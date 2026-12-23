@@ -18,6 +18,8 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 
 **After the MVP:** shop and currencies, Google and email login, Fame ranking, full profile, more modes, match modifiers, remaining pawns and commanders, notifications, iOS.
 
+**Planned later: Windows release.** The game will be released for Windows alongside Android. This needs landscape versions of every screen and mouse input. Until then only portrait phone screens are designed.
+
 **Style:** colorful 3D fantasy, portrait screen, angled camera. Characters, icons, layout and colors are original. Copying Clash Royale assets or its look is not allowed.
 
 ## Glossary
