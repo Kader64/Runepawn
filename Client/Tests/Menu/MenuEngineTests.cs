@@ -214,6 +214,10 @@ internal sealed partial class MenuEngineTests : EngineTestCase
     [EngineTest]
     public async Task Language_is_changed_and_remembered()
     {
+        // Also on a Polish phone: run with LANG=pl_PL.UTF-8 to check it.
+        Equal(Language.English, new MenuStorage(SettingsPath).Settings.Language);
+        Equal("en", TranslationServer.GetLocale());
+
         _menu.Navigator.Show(ScreenId.Settings);
         await ScreenAsync<SettingsScreen>();
         Check(_menu.Find<Button>("Back").Visible, "Settings opened as a screen need a back button.");

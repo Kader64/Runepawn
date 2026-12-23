@@ -40,7 +40,7 @@ internal sealed partial class Main : Control
         services.AddSingleton<ILocalizer>(localizer);
         _services = services.BuildServiceProvider();
 
-        Localizer.Use(_services.GetService<ISettingsStore>()?.Current.Language ?? Localizer.SystemLanguage());
+        Localizer.Use(_services.GetService<ISettingsStore>()?.Current.Language ?? Language.English);
         _events.Subscribe<SettingsChanged>(e => Localizer.Use(e.Settings.Language));
         _events.Subscribe<SessionExpired>(_ => _navigator.Show(ScreenId.Login));
 

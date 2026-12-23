@@ -42,9 +42,6 @@ internal sealed class Localizer : ILocalizer
     public static void Use(Language language) =>
         TranslationServer.SetLocale(language == Language.Polish ? "pl" : "en");
 
-    /// <summary>Language for the first start, before the player has saved any settings.</summary>
-    public static Language SystemLanguage() => OS.GetLocaleLanguage() == "pl" ? Language.Polish : Language.English;
-
     public string Translate(string key, params object[] args)
     {
         var text = TranslationServer.Translate(key).ToString();

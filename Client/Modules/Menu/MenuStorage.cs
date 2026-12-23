@@ -27,7 +27,8 @@ internal sealed class MenuStorage
     {
         get
         {
-            var language = Read("language", OS.GetLocaleLanguage()).AsString();
+            // The game starts in English on every device. Polish is a choice in the settings.
+            var language = Read("language", "en").AsString();
             return new ClientSettings(
                 Volume("music", 0.6f),
                 Volume("effects", 0.8f),
