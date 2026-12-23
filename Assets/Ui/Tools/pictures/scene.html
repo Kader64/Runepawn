@@ -1,0 +1,141 @@
+<!-- Scenes for render.js: the podium of the main screen, the die of the Battle tab and the outline of a pawn. -->
+<script type="importmap">{"imports":{"three":"/Assets/Ui/Tools/pictures/node_modules/three/build/three.module.js","three/addons/":"/Assets/Ui/Tools/pictures/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const renderer = new T.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
+document.body.append(renderer.domElement);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFShadowMap;
+renderer.toneMapping = T.NoToneMapping;
+
+const environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const model = async name => (await new GLTFLoader().loadAsync(`/Client/Assets/Models/${name}.glb`)).scene;
+
+function newScene(sunEnergy, shadowSize) {
+  const scene = new T.Scene();
+  scene.environment = environment;
+  scene.environmentIntensity = 0.42;
+  scene.add(new T.AmbientLight('#c9b8ea', 0.95));
+  const sun = new T.DirectionalLight('#fff1dc', sunEnergy);
+  sun.position.set(-6, 14, 9);
+  if (shadowSize) {
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(4096, 4096);
+    Object.assign(sun.shadow.camera, {left: -shadowSize, right: shadowSize, top: shadowSize, bottom: -shadowSize, near: 1, far: 50});
+    sun.shadow.normalBias = 0.03;
+    sun.shadow.radius = 3;
+  }
+  const rim = new T.DirectionalLight('#ffb36b', 1.1);
+  rim.position.set(5, 3, -8);
+  scene.add(sun, rim);
+  return scene;
+}
+
+function render(scene, camera, width, height) {
+  renderer.setPixelRatio(1);
+  renderer.setSize(width, height);
+  renderer.setClearColor(0, 0);
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL();
+}
+
+/** Camera which sees `visible` units of height around `centerY`, looking down by `pitch` radians. */
+function figureCamera(aspect, visible, centerY, pitch) {
+  const camera = new T.PerspectiveCamera(18, aspect, 0.1, 100);
+  const distance = visible / 2 / Math.tan(9 * Math.PI / 180);
+  camera.position.set(0, centerY + Math.sin(pitch) * distance, Math.cos(pitch) * distance);
+  camera.lookAt(0, centerY, 0);
+  return camera;
+}
+
+window.pawnOutline = async () => {
+  const scene = newScene(2.6);
+  const pawn = await model('pawn_base');
+  const head = new T.Mesh(new T.SphereGeometry(0.34, 32, 24));
+  head.position.y = 0.27;
+  pawn.getObjectByName('HeadSocket').add(head);
+  scene.add(pawn);
+  scene.overrideMaterial = new T.MeshBasicMaterial({color: '#fff'});
+  return render(scene, figureCamera(600 / 760, 2.3, 0.95, 0.18), 600, 760);
+};
+
+window.die = async () => {
+  const scene = newScene(2.6);
+  const die = await model('dice');
+  die.rotation.set(0.5, 0.6, 0);
+  scene.add(die);
+  return render(scene, figureCamera(1, 2.05, 0, 0.1), 400, 400);
+};
+
+const RUNES = [
+  [[[-.4, 1], [-.4, -1]], [[-.4, -.1], [.5, -.9]], [[-.4, .5], [.5, -.3]]],
+  [[[.45, -.9], [-.45, 0], [.45, .9]]],
+  [[[-.5, 1], [-.5, -1], [.45, -.5], [-.5, 0], [.5, 1]]],
+  [[[-.6, 1], [-.6, -1], [.6, 1], [.6, -1], [-.6, 1]]],
+  [[[0, -.9], [.6, 0], [0, .9], [-.6, 0], [0, -.9]]],
+  [[[-.5, 1], [-.5, -1], [.5, -.3], [.5, 1]]],
+  [[[-.6, 1], [-.6, -1], [.6, 0]], [[.6, 1], [.6, -1], [-.6, 0]]],
+  [[[-.5, 1], [-.5, -1]], [[.5, 1], [.5, -1]], [[-.5, -.35], [.5, .35]]],
+];
+
+window.podium = async () => {
+  const scene = newScene(2.5, 5);
+  const material = (color, roughness, metalness = 0) => new T.MeshStandardMaterial({color, roughness, metalness});
+  const add = (mesh, castsAndReceives = true) => {
+    mesh.castShadow = true;
+    mesh.receiveShadow = castsAndReceives;
+    scene.add(mesh);
+  };
+  const cylinder = (top, bottom, height, y, look) => {
+    const mesh = new T.Mesh(new T.CylinderGeometry(top, bottom, height, 96), look);
+    mesh.position.y = y;
+    add(mesh);
+  };
+  cylinder(2.72, 2.6, 0.5, -0.42, material('#3a2a5c', 0.9));
+  cylinder(1.98, 1.98, 0.3, -0.16, material('#574a80', 0.9));
+
+  const stones = 16, angle = 2 * Math.PI / stones, gap = 0.022;
+  const looks = [material('#6d6390', 0.85), material('#7d739f', 0.85)];
+  const glow = new T.MeshBasicMaterial({color: '#5ff3ea'});
+  for (let i = 0; i < stones; i++) {
+    const shape = new T.Shape();
+    shape.absarc(0, 0, 2.72, -angle / 2 + gap, angle / 2 - gap, false);
+    shape.absarc(0, 0, 2.08, angle / 2 - gap * 1.3, -angle / 2 + gap * 1.3, true);
+    shape.closePath();
+    const stone = new T.Mesh(new T.ExtrudeGeometry(shape,
+      {depth: 0.3, bevelEnabled: true, bevelSize: 0.035, bevelThickness: 0.045, bevelSegments: 3, curveSegments: 10}), looks[i % 2]);
+    stone.rotation.set(-Math.PI / 2, 0, Math.PI / 2 + angle * (i + 0.5));
+    stone.position.y = -0.33;
+    add(stone);
+
+    const rune = new T.Group(), turn = angle * (i + 0.5);
+    for (const line of RUNES[i % RUNES.length]) {
+      for (let j = 1; j < line.length; j++) {
+        const [from, to] = [line[j - 1], line[j]].map(([x, y]) => new T.Vector2(x * 0.15, y * 0.17));
+        const stroke = new T.Mesh(new T.BoxGeometry(from.distanceTo(to) + 0.045, 0.02, 0.05), glow);
+        stroke.position.set((from.x + to.x) / 2, 0, (from.y + to.y) / 2);
+        stroke.rotation.y = -Math.atan2(to.y - from.y, to.x - from.x);
+        rune.add(stroke);
+      }
+    }
+    rune.position.set(Math.sin(turn) * 2.4, 0.025, Math.cos(turn) * 2.4);
+    rune.rotation.y = turn;
+    scene.add(rune);
+  }
+  for (const [radius, tube, y] of [[2.03, 0.045, 0], [2.7, 0.05, -0.47]]) {
+    const ring = new T.Mesh(new T.TorusGeometry(radius, tube, 12, 120), material('#d8942b', 0.35, 0.75));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = y;
+    add(ring, false);
+  }
+
+  const camera = new T.PerspectiveCamera(15.6, 1080 / 900, 0.1, 100);
+  camera.position.set(0, 5.9, 16.6);
+  camera.lookAt(0, 0.45, 0);
+  return render(scene, camera, 1080, 900);
+};
+window.ready = true;
+</script>
