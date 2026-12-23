@@ -74,7 +74,7 @@ public sealed class RandomMatchTests
 
     private static Contracts.Loadout.MatchLoadout RandomLoadout(Random random)
     {
-        var pawns = Mvp.ToArray();
+        var pawns = All.ToArray();
         random.Shuffle(pawns);
         return Catalog.Loadout(pawns.Take(Board.PawnsPerPlayer));
     }
@@ -87,7 +87,9 @@ public sealed class RandomMatchTests
             Assert.Equal(pawn.Steps is { } steps ? Track.Locate(pawn.Pawn.Seat, steps) : new PawnLocation(PawnZone.StartBase, 0), pawn.Location);
             Assert.True(pawn.AbilityUsesLeft is null or >= 0);
             Assert.True(!pawn.LeftBaseThisTurn || pawn.Pawn.Seat == state.ActiveSeat);
-            Assert.True(pawn.Effects.Count == 0 || (pawn.Effects.Count == 1 && pawn.Location.Zone == PawnZone.Track && pawn.Type != Jester));
+            Assert.True(pawn.Effects.Count == 0 || (pawn.Location.Zone == PawnZone.Track && pawn.Type != Jester));
+            Assert.Equal(pawn.Effects.Count, pawn.Effects.DistinctBy(effect => effect.Id).Count());
+            Assert.True(pawn.Stacks == 0 || (pawn.Location.Zone != PawnZone.StartBase && (pawn.Type == Inferno || (pawn.Type == SoulCollector && pawn.Stacks <= 3))));
             Assert.All(pawn.Effects, effect => Assert.InRange(effect.TurnsLeft, 1, 6));
         }
 
@@ -112,7 +114,8 @@ public sealed class RandomMatchTests
         if (events.Any(e => e.Event is TrapTriggered)) return;
 
         PawnLocation? destination = null;
-        foreach (var e in events)
+        // A Siren can pull pawns once the action has ended the turn.
+        foreach (var e in events.TakeWhile(e => e.Event is not TurnStarted))
             destination = e.Event switch
             {
                 PawnMoved moved => moved.To,
@@ -122,7 +125,7 @@ public sealed class RandomMatchTests
                 _ => destination,
             };
         Assert.Equal(choice.Destination, destination);
-        Assert.Equal(choice.Captures, events.Select(e => e.Event).OfType<PawnCaptured>().Where(c => c.Cause == CaptureCause.Move).Select(c => c.Pawn));
+        Assert.Equal(choice.Captures, events.Select(e => e.Event).OfType<PawnCaptured>().Where(c => c.Cause is CaptureCause.Move or CaptureCause.Charge).Select(c => c.Pawn));
     }
 
     private static void CheckSecrecy(IReadOnlyList<EmittedEvent> events)
@@ -145,7 +148,8 @@ public sealed class RandomMatchTests
     {
         private readonly Dictionary<PawnRef, PawnLocation> _pawns =
             start.Seats.SelectMany(seat => seat.Pawns).ToDictionary(pawn => pawn.Pawn, pawn => pawn.Location);
-        private readonly Dictionary<PawnRef, int> _poison = [];
+        private readonly Dictionary<(PawnRef, StatusEffectId), int> _effects = [];
+        private readonly Dictionary<PawnRef, int> _stacks = [];
         private readonly HashSet<(PawnRef, int)> _traps = [];
         private int _activeSeat = start.ActiveSeat;
 
@@ -158,10 +162,11 @@ public sealed class RandomMatchTests
                     case PawnMoved e: Assert.Equal(_pawns[e.Pawn], e.From); _pawns[e.Pawn] = e.To; break;
                     case PawnTeleported e: Assert.Equal(_pawns[e.Pawn], e.From); _pawns[e.Pawn] = e.To; break;
                     case PawnsSwapped e: (_pawns[e.First], _pawns[e.Second]) = (e.FirstTo, e.SecondTo); break;
-                    case PawnCaptured e: Assert.Equal(_pawns[e.Pawn], e.From); _pawns[e.Pawn] = new(PawnZone.StartBase, 0); break;
-                    case EffectApplied e: _poison.Add(e.Pawn, e.Effect.TurnsLeft); break;
-                    case EffectTicked e: _poison[e.Pawn] = e.TurnsLeft; break;
-                    case EffectRemoved e: Assert.True(_poison.Remove(e.Pawn)); break;
+                    case PawnCaptured e: Assert.Equal(_pawns[e.Pawn], e.From); _pawns[e.Pawn] = new(PawnZone.StartBase, 0); _stacks.Remove(e.Pawn); break;
+                    case StacksChanged e: _stacks[e.Pawn] = e.Stacks; break;
+                    case EffectApplied e: _effects.Add((e.Pawn, e.Effect.Id), e.Effect.TurnsLeft); break;
+                    case EffectTicked e: _effects[(e.Pawn, e.Effect)] = e.TurnsLeft; break;
+                    case EffectRemoved e: Assert.True(_effects.Remove((e.Pawn, e.Effect))); break;
                     case TrapPlaced e: Assert.True(_traps.Add((e.Owner, e.TrackIndex))); break;
                     case TrapTriggered e: Assert.True(_traps.Remove((e.Owner, e.TrackIndex))); break;
                     case TrapRemoved e: Assert.True(_traps.Remove((e.Owner, e.TrackIndex))); break;
@@ -174,8 +179,10 @@ public sealed class RandomMatchTests
             foreach (var pawn in state.Seats.SelectMany(seat => seat.Pawns))
             {
                 Assert.Equal(pawn.Location, _pawns[pawn.Pawn]);
-                Assert.Equal(pawn.Effects.Count > 0 ? pawn.Effects[0].TurnsLeft : 0, _poison.GetValueOrDefault(pawn.Pawn));
+                Assert.Equal(pawn.Stacks, _stacks.GetValueOrDefault(pawn.Pawn));
+                foreach (var effect in pawn.Effects) Assert.Equal(effect.TurnsLeft, _effects[(pawn.Pawn, effect.Id)]);
             }
+            Assert.Equal(state.Seats.SelectMany(seat => seat.Pawns).Sum(pawn => pawn.Effects.Count), _effects.Count);
             Assert.True(_traps.SetEquals(state.Traps.Select(trap => (trap.Owner, trap.TrackIndex))));
             Assert.Equal(state.ActiveSeat, _activeSeat);
         }

@@ -126,7 +126,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         {
             var piece = _pawns[state.Pawn];
             Put(piece, state.Location);
-            piece.SetCounter(state.Effects.FirstOrDefault(e => e.Id == StatusEffects.Poison)?.TurnsLeft);
+            piece.ClearEffects();
+            foreach (var effect in state.Effects) piece.SetEffect(effect.Id, effect.TurnsLeft);
         }
 
         var traps = view.OwnTraps.Select(t => t.TrackIndex).ToHashSet();
@@ -196,7 +197,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     {
         var piece = _pawns[pawn];
         _effects.Play(EffectNames.PawnCapture, piece.Position, Palette.Target);
-        piece.SetCounter(null);
+        piece.ClearEffects();
         await ScaleAsync([piece], 1, Hidden, MatchTuning.CaptureMoment, cancellation);
         await _timeline.WaitAsync(MatchTuning.EffectSeconds, cancellation);
         Put(piece, new PawnLocation(PawnZone.StartBase, 0), Hidden);
@@ -232,10 +233,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         return _timeline.WaitAsync(MatchTuning.CommanderMoment, cancellation);
     }
 
-    public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft)
-    {
-        if (effect == StatusEffects.Poison) _pawns[pawn].SetCounter(turnsLeft);
-    }
+    public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft) =>
+        _pawns[pawn].SetEffect(effect, turnsLeft);
 
     public void SetTrap(int trackIndex, bool visible) => _marks.SetTrap(trackIndex, TrackPosition(trackIndex), visible);
 

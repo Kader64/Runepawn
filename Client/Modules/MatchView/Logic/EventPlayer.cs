@@ -53,6 +53,9 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud)
                 {
                     CaptureCause.Trap => "matchview.event.captured_trap",
                     CaptureCause.Poison => "matchview.event.captured_poison",
+                    CaptureCause.Fire => "matchview.event.captured_fire",
+                    CaptureCause.Starvation => "matchview.event.captured_starvation",
+                    CaptureCause.Siren => "matchview.event.captured_siren",
                     _ => "matchview.event.captured",
                 }, Tone(captured.Pawn.Seat != viewerSeat));
                 await stage.CaptureAsync(captured.Pawn, cancellation);
@@ -91,6 +94,10 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud)
                 stage.SetEffect(removed.Pawn, removed.Effect, null);
                 if (removed.Reason == EffectRemovalReason.Cured)
                     hud.Announce("matchview.event.cured", Tone(removed.Pawn.Seat == viewerSeat));
+                break;
+
+            case StacksChanged changed:
+                hud.Announce("matchview.event.stacks", Tone(changed.Pawn.Seat == viewerSeat), changed.Stacks);
                 break;
 
             case TrapPlaced placed:

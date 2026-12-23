@@ -60,6 +60,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
                 throw new ArgumentException($"Unsupported action: {action}", nameof(action));
         }
 
+        EndStatusesWithoutCause(play);
         PassWhenNothingLeft(play);
         return Result<RulesOutcome>.Ok(new RulesOutcome(play.State, play.Events));
     }
@@ -72,7 +73,8 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         state.Phase == TurnPhase.ChooseMove ? state.Roll : null,
         [.. state.Seats.Select(seat => seat.Seat == viewerSeat ? seat : HideAbilityUses(seat))],
         [.. state.Traps.Where(trap => trap.Owner.Seat == viewerSeat)],
-        state.WinnerSeat);
+        state.WinnerSeat,
+        state.RollOnlyFor);
 
     private SeatState CreateSeat(int seat, MatchLoadout loadout)
     {
@@ -108,17 +110,19 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         {
             case TurnPhase.BeforeRoll:
                 actions.Add(new LegalAction(new RollDice(), null, []));
-                AddAbilities(actions, play, seat, beforeRoll: true);
+                // A roll meant for one pawn cannot be traded for an ability that ends the turn.
+                AddAbilities(actions, play, seat, beforeRoll: state.RollOnlyFor is null);
                 break;
 
             case TurnPhase.ChooseMove:
-                foreach (var pawn in seat.Pawns)
+                var pawns = seat.Pawns.Where(pawn => state.RollOnlyFor is null || pawn.Pawn == state.RollOnlyFor).ToList();
+                foreach (var pawn in pawns)
                     if (play.PlanMove(pawn, state.Roll!.Value) is { } plan)
                         actions.Add(new LegalAction(new MovePawn(pawn.Pawn), plan.Destination, plan.Capture is { } victim ? [victim] : []));
                 var canMove = actions.Count > 0;
 
                 if (state.Roll == 6)
-                    foreach (var pawn in seat.Pawns.Where(pawn => pawn.Effects.Any(effect => play.StatusOf(effect).IsCuredBySix)))
+                    foreach (var pawn in pawns.Where(pawn => pawn.Effects.Any(effect => play.StatusOf(effect).IsCuredBySix)))
                         actions.Add(new LegalAction(new CurePawn(pawn.Pawn), null, []));
 
                 if (!state.RollIsFinal && rules.Commanders[seat.Commander].CanReroll && IsReady(seat.CommanderUsesLeft, seat.CommanderCooldownLeft))
@@ -145,10 +149,10 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             var ability = play.AbilityOf(pawn);
             if (ability.Active is not { } active || (ability.Kind == AbilityKind.ActiveTurn && !beforeRoll)) continue;
             if (pawn.Location.Zone is PawnZone.StartBase or PawnZone.Home) continue;
-            if (pawn.LeftBaseThisTurn || !IsReady(pawn.AbilityUsesLeft, pawn.AbilityCooldownLeft)) continue;
+            if (pawn.LeftBaseThisTurn || !play.CanAct(pawn) || !IsReady(pawn.AbilityUsesLeft, pawn.AbilityCooldownLeft)) continue;
 
             foreach (var option in active.GetOptions(play, pawn))
-                actions.Add(new LegalAction(new UseAbility(pawn.Pawn, option.Target), option.Destination, []));
+                actions.Add(new LegalAction(new UseAbility(pawn.Pawn, option.Target), option.Destination, option.Captures));
         }
     }
 
@@ -171,31 +175,40 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     private static void Move(Play play, PawnState pawn)
     {
         var plan = play.PlanMove(pawn, play.State.Roll!.Value)!;
-        play.Place(pawn.Pawn, plan.Steps);
-
         if (pawn.Location.Zone == PawnZone.StartBase)
         {
+            play.Place(pawn.Pawn, plan.Steps);
             play.Update(play.Pawn(pawn.Pawn) with { LeftBaseThisTurn = true });
             play.Emit(new PawnLeftBase(pawn.Pawn, plan.Destination));
             CaptureOccupant(play, pawn.Pawn, plan);
-            play.State = play.State with { Phase = TurnPhase.BeforeRoll, Roll = null, RollIsFinal = false };
-            play.Emit(new ExtraRollGranted(pawn.Pawn.Seat));
+            GrantExtraRoll(play, onlyFor: null);
             return;
         }
 
+        var wasExtraRollForPawn = play.State.RollOnlyFor is not null;
         CloseRoll(play);
-        play.Emit(new PawnMoved(pawn.Pawn, pawn.Location, plan.Destination, plan.Steps - pawn.Steps!.Value, plan.BonusSteps));
+        play.Walk(pawn.Pawn, plan.Steps, plan.BonusSteps);
 
         if (plan.Destination.Zone == PawnZone.Track)
         {
             // The trap works first, so it also protects the pawn standing on it.
-            if (!play.TriggerTrap(pawn.Pawn)) CaptureOccupant(play, pawn.Pawn, plan);
+            if (play.TriggerTrap(pawn.Pawn)) return;
+            CaptureOccupant(play, pawn.Pawn, plan);
+            var moved = play.Pawn(pawn.Pawn);
+            if (!wasExtraRollForPawn && play.PassivesOf(moved).Any(passive => passive.GivesExtraRoll(play, moved)))
+                GrantExtraRoll(play, onlyFor: pawn.Pawn);
             return;
         }
 
         foreach (var effect in play.Pawn(pawn.Pawn).Effects.Where(effect => play.StatusOf(effect).EndsOnHomeLane))
             play.RemoveEffect(pawn.Pawn, effect.Id, EffectRemovalReason.EnteredHomeLane);
         if (plan.Destination.Zone == PawnZone.Home) ReachHome(play, pawn.Pawn);
+    }
+
+    private static void GrantExtraRoll(Play play, PawnRef? onlyFor)
+    {
+        play.State = play.State with { Phase = TurnPhase.BeforeRoll, Roll = null, RollIsFinal = false, RollOnlyFor = onlyFor };
+        play.Emit(new ExtraRollGranted(play.State.ActiveSeat, onlyFor));
     }
 
     private static void CaptureOccupant(Play play, PawnRef pawn, MovePlan plan)
@@ -207,7 +220,12 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     {
         play.Emit(new PawnReachedHome(pawn));
         play.RemoveTraps(pawn);
-        if (play.State.Seats[pawn.Seat].Pawns.Any(p => p.Location.Zone != PawnZone.Home)) return;
+        if (play.State.Seats[pawn.Seat].Pawns.Any(p => p.Location.Zone != PawnZone.Home))
+        {
+            var home = play.Pawn(pawn);
+            foreach (var passive in play.PassivesOf(home)) passive.OnReachedHome(play, home);
+            return;
+        }
 
         play.State = play.State with { Phase = TurnPhase.Finished, WinnerSeat = pawn.Seat };
         play.Emit(new GameWon(pawn.Seat));
@@ -228,6 +246,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     private static void FinishTurn(Play play)
     {
         var seat = play.State.ActiveSeat;
+        EndStatusesWithoutCause(play);
         foreach (var pawn in play.State.Seats[seat].Pawns) TickEffects(play, pawn.Pawn);
         foreach (var pawn in play.State.Seats[seat].Pawns.Where(pawn => pawn.LeftBaseThisTurn))
             play.Update(pawn with { LeftBaseThisTurn = false });
@@ -240,9 +259,19 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             Phase = TurnPhase.BeforeRoll,
             Roll = null,
             RollIsFinal = false,
+            RollOnlyFor = null,
         };
         TickCooldowns(play, play.State.ActiveSeat);
         play.Emit(new TurnStarted(play.State.ActiveSeat, play.State.TurnNumber));
+        play.ForPassivesOnTrack((passive, pawn) => passive.MovePawnsAtTurnStart(play, pawn));
+        play.ForPassivesOnTrack((passive, pawn) => passive.OnTurnStarted(play, pawn));
+    }
+
+    private static void EndStatusesWithoutCause(Play play)
+    {
+        foreach (var pawn in play.Pawns.ToList())
+            foreach (var effect in pawn.Effects.Where(effect => !play.StatusOf(effect).StillHolds(play, pawn, effect)))
+                play.RemoveEffect(pawn.Pawn, effect.Id, EffectRemovalReason.Escaped);
     }
 
     private static void TickCooldowns(Play play, int seat)
@@ -286,7 +315,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     }
 
     private static void CloseRoll(Play play) =>
-        play.State = play.State with { Phase = TurnPhase.AfterMove, Roll = null, RollIsFinal = false };
+        play.State = play.State with { Phase = TurnPhase.AfterMove, Roll = null, RollIsFinal = false, RollOnlyFor = null };
 
     private SeatState HideAbilityUses(SeatState seat) => seat with
     {

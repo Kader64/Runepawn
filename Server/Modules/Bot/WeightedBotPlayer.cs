@@ -83,6 +83,14 @@ internal sealed class WeightedBotPlayer(BotWeights weights, Random random) : IBo
             return true;
         }
 
+        if (type == PawnTypes.Chivalry)
+        {
+            MoveTo(after, ability.Pawn, legal);
+            // The stun after a charge that hits nobody costs another turn of the pawn.
+            cost += legal.Captures.Count > 0 ? weights.LostTurn : 2 * weights.LostTurn;
+            return true;
+        }
+
         return false;
     }
 

@@ -142,7 +142,12 @@ internal static class Catalog
         : type == PawnTypes.Wizard ? Create(type, Abilities.Teleport, AbilityKind.ActiveTurn, 2)
         : type == PawnTypes.Poisoner ? Create(type, Abilities.ToxicShot, AbilityKind.Active, 1)
         : type == PawnTypes.Trapper ? Create(type, Abilities.PlaceTrap, AbilityKind.Active, 3)
-        : Create(type, Abilities.Backstab, AbilityKind.Active, 1);
+        : type == PawnTypes.Assassin ? Create(type, Abilities.Backstab, AbilityKind.Active, 1)
+        : type == PawnTypes.Inferno ? Create(type, Abilities.EternalFlame, AbilityKind.Passive, null)
+        : type == PawnTypes.SoulCollector ? Create(type, Abilities.SoulHarvest, AbilityKind.Passive, null)
+        : type == PawnTypes.Chivalry ? Create(type, Abilities.Charge, AbilityKind.ActiveTurn, 1)
+        : type == PawnTypes.Famine ? Create(type, Abilities.Starvation, AbilityKind.Passive, null)
+        : Create(type, Abilities.CallOfTheSea, AbilityKind.Passive, null);
 
     public static CommanderDefinition Oracle { get; } = new(Commanders.Oracle, "", "", 1);
 

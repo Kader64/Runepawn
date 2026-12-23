@@ -76,7 +76,7 @@ public sealed class RulebookTests
         game.Move(game.Mine(Trapper)).AssertOnTrack(game.Mine(Trapper), 9);
     }
 
-    private static Rulebook Changed(string from, string to)
+    internal static Rulebook Changed(string from, string to)
     {
         Assert.Contains(from, Json);
         return Rulebook.Create(GameBalance.Parse(Json.Replace(from, to)));

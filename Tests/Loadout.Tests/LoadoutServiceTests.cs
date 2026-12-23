@@ -30,7 +30,7 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
         var collection = (await Loadouts.GetCollectionAsync(_player)).Value!;
         var match = (await Loadouts.GetMatchLoadoutAsync(_player)).Value!;
 
-        Assert.Equal(PawnTypes.Mvp, collection.Pawns);
+        Assert.Equal(PawnTypes.All, collection.Pawns);
         Assert.Equal(Commanders.Mvp, collection.Commanders);
         Assert.Equal(4, match.Pawns.Distinct().Count());
         Assert.Equal(Commanders.Oracle, match.Commander.Id);
@@ -42,7 +42,7 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
         Assert.True((await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other))).IsSuccess);
 
         Assert.Equal(Other.Pawns, await SavedPawnsAsync());
-        Assert.Equal(PawnTypes.Mvp, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
+        Assert.Equal(PawnTypes.All, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
     {
         await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => RegisterAsync()));
 
-        Assert.Equal(PawnTypes.Mvp, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
+        Assert.Equal(PawnTypes.All, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
     }
 
     [Fact]
@@ -78,6 +78,20 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
         var match = (await Loadouts.GetMatchLoadoutAsync(_player)).Value!;
         Assert.Equal(Other.Pawns, match.Pawns.Select(p => p.Id));
         Assert.Equal(Abilities.Backstab, match.Pawns[0].Ability.Id);
+    }
+
+    [Fact]
+    public async Task Existing_player_gets_new_starter_content_after_a_restart()
+    {
+        await RegisterAsync();
+        await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other));
+        await database.ExecuteAsync($"DELETE FROM loadout.owned_pawns WHERE player_id = '{_player}' AND pawn = 'siren'");
+
+        await _services.DisposeAsync();
+        _services = await StartModuleAsync();
+
+        Assert.Equal(PawnTypes.All, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
+        Assert.Equal(Other.Pawns, await SavedPawnsAsync());
     }
 
     [Fact]
