@@ -8,6 +8,12 @@ namespace Runepawn.Server.Bot.Tests;
 
 public sealed class WeightedBotPlayerTests
 {
+    /// <summary>Tile where enemies start. An enemy with n steps stands n tiles further, so tests do not depend on the board size.</summary>
+    private static readonly int EnemyStart = Board.DuelStartTiles[1];
+
+    private const int Lane = Board.TrackTilesPerPawn;
+    private const int Home = Board.HomeSteps;
+
     private static readonly LegalAction Roll = Simple(new RollDice());
     private static readonly LegalAction Reroll = Simple(new RerollDice());
     private static readonly LegalAction End = Simple(new EndTurn());
@@ -28,64 +34,65 @@ public sealed class WeightedBotPlayerTests
     [Fact]
     public void Entering_home_beats_a_longer_way_to_go()
     {
-        var view = new BoardBuilder().With(0, 0, 52).With(0, 1, 10).View(TurnPhase.ChooseMove, 4);
+        var view = new BoardBuilder().With(0, 0, Home - 4).With(0, 1, 10).View(TurnPhase.ChooseMove, 4);
 
-        AlwaysChooses(Move(0, 56), view, Move(1, 14));
+        AlwaysChooses(Move(0, Home), view, Move(1, 14));
     }
 
     [Fact]
     public void Capture_beats_plain_progress()
     {
-        // Enemy steps 10 is tile 36.
-        var view = new BoardBuilder().With(0, 0, 32).With(0, 1, 40).With(1, 0, 10).View(TurnPhase.ChooseMove, 4);
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 6).With(0, 1, EnemyStart + 14).With(1, 0, 10)
+            .View(TurnPhase.ChooseMove, 4);
 
-        AlwaysChooses(Move(0, 36, Enemy(0)), view, Move(1, 44));
+        AlwaysChooses(Move(0, EnemyStart + 10, Enemy(0)), view, Move(1, EnemyStart + 18));
     }
 
     [Fact]
     public void More_advanced_enemy_is_captured_first()
     {
-        // Enemy steps 40 is tile 14, steps 10 is tile 36.
-        var view = new BoardBuilder().With(0, 0, 10).With(0, 1, 32).With(1, 0, 40).With(1, 1, 10)
+        // The advanced enemy stands on tile 14.
+        var view = new BoardBuilder().With(0, 0, 10).With(0, 1, EnemyStart + 6)
+            .With(1, 0, Board.TrackLength - EnemyStart + 14).With(1, 1, 10)
             .View(TurnPhase.ChooseMove, 4);
 
-        AlwaysChooses(Move(0, 14, Enemy(0)), view, Move(1, 36, Enemy(1)));
+        AlwaysChooses(Move(0, 14, Enemy(0)), view, Move(1, EnemyStart + 10, Enemy(1)));
     }
 
     [Fact]
     public void Threatened_pawn_escapes()
     {
-        // The enemy on tile 28 can reach the pawn on tile 30, but not after it moves to 36.
-        var view = new BoardBuilder().With(0, 0, 30).With(0, 1, 5).With(1, 0, 2).View(TurnPhase.ChooseMove, 6);
+        // The enemy is 2 tiles behind the pawn. After the move it is 8 tiles behind.
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 4).With(0, 1, 5).With(1, 0, 2).View(TurnPhase.ChooseMove, 6);
 
-        AlwaysChooses(Move(0, 36), view, Move(1, 11));
+        AlwaysChooses(Move(0, EnemyStart + 10), view, Move(1, 11));
     }
 
     [Fact]
     public void Pawn_does_not_run_from_a_Jester()
     {
-        var view = new BoardBuilder().With(0, 0, 30).With(0, 1, 5).With(1, 0, 2, PawnTypes.Jester)
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 4).With(0, 1, 5).With(1, 0, 2, PawnTypes.Jester)
             .View(TurnPhase.ChooseMove, 6);
 
-        Assert.Equal(2, Choices(view, Move(0, 36), Move(1, 11)).Count);
+        Assert.Equal(2, Choices(view, Move(0, EnemyStart + 10), Move(1, 11)).Count);
     }
 
     [Fact]
     public void Pawn_does_not_stop_in_front_of_an_enemy()
     {
-        var view = new BoardBuilder().With(0, 0, 27).With(0, 1, 5).With(1, 0, 2).View(TurnPhase.ChooseMove, 4);
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 1).With(0, 1, 5).With(1, 0, 2).View(TurnPhase.ChooseMove, 4);
 
-        AlwaysChooses(Move(1, 9), view, Move(0, 31));
+        AlwaysChooses(Move(1, 9), view, Move(0, EnemyStart + 5));
     }
 
     [Fact]
     public void Enemy_that_turns_into_its_home_lane_is_no_danger()
     {
-        // The enemy has 50 steps (tile 24), so it never reaches tile 28.
-        var view = new BoardBuilder().With(0, 0, 26).With(0, 1, 5)
-            .With(1, 0, 50).With(1, 1, 56).With(1, 2, 56).With(1, 3, 56).View(TurnPhase.ChooseMove, 2);
+        // The enemy stands on the last tile of its lap, 4 tiles behind the pawn's new tile.
+        var view = new BoardBuilder().With(0, 0, EnemyStart).With(0, 1, 5)
+            .With(1, 0, Lane - 1).With(1, 1, Home).With(1, 2, Home).With(1, 3, Home).View(TurnPhase.ChooseMove, 2);
 
-        Assert.Equal(2, Choices(view, Move(0, 28), Move(1, 7)).Count);
+        Assert.Equal(2, Choices(view, Move(0, EnemyStart + 2), Move(1, 7)).Count);
     }
 
     [Fact]
@@ -107,9 +114,9 @@ public sealed class WeightedBotPlayerTests
     [Fact]
     public void Poisoned_pawn_enters_the_home_lane_instead_of_curing()
     {
-        var view = new BoardBuilder().With(0, 0, 46, poison: 1).With(0, 1, 5).View(TurnPhase.ChooseMove, 6);
+        var view = new BoardBuilder().With(0, 0, Lane - 5, poison: 1).With(0, 1, 5).View(TurnPhase.ChooseMove, 6);
 
-        AlwaysChooses(Move(0, 52), view, Simple(new CurePawn(Own(0))), Move(1, 11));
+        AlwaysChooses(Move(0, Lane + 1), view, Simple(new CurePawn(Own(0))), Move(1, 11));
     }
 
     [Fact]
@@ -143,7 +150,7 @@ public sealed class WeightedBotPlayerTests
     [Fact]
     public void Toxic_shot_is_saved_when_the_target_reaches_safety_first()
     {
-        var view = new BoardBuilder().With(0, 0, 3, PawnTypes.Poisoner).With(1, 0, 45).View(TurnPhase.AfterMove);
+        var view = new BoardBuilder().With(0, 0, 3, PawnTypes.Poisoner).With(1, 0, Lane - 6).View(TurnPhase.AfterMove);
 
         AlwaysChooses(End, view, Ability(0, Enemy(0)));
     }
@@ -151,8 +158,7 @@ public sealed class WeightedBotPlayerTests
     [Fact]
     public void Trap_is_placed_in_front_of_approaching_enemies()
     {
-        // Enemies stand on tiles 28 and 31.
-        var view = new BoardBuilder().With(0, 0, 34, PawnTypes.Trapper).With(1, 0, 2).With(1, 1, 5).View(TurnPhase.AfterMove);
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 8, PawnTypes.Trapper).With(1, 0, 2).With(1, 1, 5).View(TurnPhase.AfterMove);
 
         AlwaysChooses(Ability(0), view, End);
     }
@@ -162,7 +168,7 @@ public sealed class WeightedBotPlayerTests
     [InlineData(null)]
     public void Trap_is_saved_when_nobody_approaches(int? enemySteps)
     {
-        var view = new BoardBuilder().With(0, 0, 34, PawnTypes.Trapper).With(1, 0, enemySteps).View(TurnPhase.AfterMove);
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 8, PawnTypes.Trapper).With(1, 0, enemySteps).View(TurnPhase.AfterMove);
 
         AlwaysChooses(End, view, Ability(0));
     }
@@ -170,19 +176,19 @@ public sealed class WeightedBotPlayerTests
     [Fact]
     public void Trapper_on_its_trap_does_not_run()
     {
-        var board = new BoardBuilder().With(0, 0, 30, PawnTypes.Trapper).With(0, 1, 5).With(1, 0, 2);
-        var moves = new[] { Move(0, 32), Move(1, 7) };
+        var board = new BoardBuilder().With(0, 0, EnemyStart + 4, PawnTypes.Trapper).With(0, 1, 5).With(1, 0, 2);
+        var moves = new[] { Move(0, EnemyStart + 6), Move(1, 7) };
 
-        AlwaysChooses(moves[1], board.WithTrap(0, 30).View(TurnPhase.ChooseMove, 2), moves[0]);
+        AlwaysChooses(moves[1], board.WithTrap(0, EnemyStart + 4).View(TurnPhase.ChooseMove, 2), moves[0]);
     }
 
     [Fact]
     public void Assassin_slips_behind_an_enemy_that_threatens_it()
     {
-        // The enemy on tile 40 looks at the Assassin on tile 42.
-        var view = new BoardBuilder().With(0, 0, 42, PawnTypes.Assassin).With(1, 0, 14).View(TurnPhase.AfterMove);
+        // The enemy is 2 tiles behind the Assassin.
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 16, PawnTypes.Assassin).With(1, 0, 14).View(TurnPhase.AfterMove);
 
-        AlwaysChooses(Ability(0, Enemy(0), toSteps: 39), view, End);
+        AlwaysChooses(Ability(0, Enemy(0), toSteps: EnemyStart + 13), view, End);
     }
 
     [Fact]
@@ -192,7 +198,7 @@ public sealed class WeightedBotPlayerTests
 
         AlwaysChooses(Roll, new BoardBuilder().With(0, 0, 45, PawnTypes.Wizard).With(0, 1, 20)
             .View(TurnPhase.BeforeRoll), swap);
-        AlwaysChooses(swap, new BoardBuilder().With(0, 0, 48, PawnTypes.Wizard).With(0, 1, 20, poison: 2)
+        AlwaysChooses(swap, new BoardBuilder().With(0, 0, Lane - 3, PawnTypes.Wizard).With(0, 1, 20, poison: 2)
             .View(TurnPhase.BeforeRoll), Roll);
     }
 

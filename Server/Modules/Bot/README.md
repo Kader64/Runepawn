@@ -37,6 +37,7 @@ It reads `GameView`, `LegalAction`, `Board` and the ids from `Common`. It publis
 
 ```
 dotnet test Tests/Bot.Tests
+dotnet test Tests/Bot.Matches.Tests
 ```
 
-The tests build states and legal actions by hand, so they need no other module.
+`Bot.Tests` builds states and legal actions by hand, so it needs no other module. `Bot.Matches.Tests` plays 1,000 matches against a random player on the real GameRules, in a separate project so that the module can still be built and tested alone. The bot wins more than 80% of them.
