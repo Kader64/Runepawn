@@ -7,7 +7,7 @@ namespace Runepawn.Client.LoadoutView;
 /// <summary>Card of a pawn or commander in the collection.</summary>
 internal sealed partial class CollectionCard : Button
 {
-    private const int Width = 328;
+    public const int Width = 328;
     private const int Height = 440;
     private const int NameSize = 50;
 

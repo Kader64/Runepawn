@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://Modules/LoadoutView/LoadoutScreen.cs" id="1"]
 [ext_resource type="Script" path="res://Modules/LoadoutView/DetailsSheet.cs" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/background_loadout.svg" id="5"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/ornament.svg" id="6"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_close.svg" id="7"]
+[ext_resource type="Script" path="res://Modules/LoadoutView/TouchButton.cs" id="8"]
 
 [node name="LoadoutScreen" type="Control"]
 layout_mode = 3
@@ -58,6 +59,7 @@ visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(0, 144)
 text = "loadout.retry"
 
 [node name="Content" type="ScrollContainer" parent="."]
@@ -106,10 +108,12 @@ offset_right = 200.0
 offset_bottom = 134.0
 mouse_filter = 1
 text = "loadout.back"
+script = ExtResource("8")
 
 [node name="Case" parent="Content/Column" instance=ExtResource("4")]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 4
 
 [node name="PawnsTitle" type="HBoxContainer" parent="Content/Column"]
 unique_name_in_owner = true
@@ -206,6 +210,7 @@ grow_vertical = 2
 color = Color(0.063, 0.031, 0.125, 0.72)
 
 [node name="Center" type="CenterContainer" parent="Details"]
+unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -215,6 +220,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Window" type="PanelContainer" parent="Details/Center"]
+unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(1000, 0)
 theme_type_variation = &"SheetPanel"
@@ -225,6 +231,7 @@ mouse_filter = 2
 theme_override_constants/separation = 14
 
 [node name="Alcove" type="Control" parent="Details/Center/Window/Rows"]
+unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(928, 520)
 mouse_filter = 2
@@ -334,3 +341,4 @@ theme_type_variation = &"CloseButton"
 icon = ExtResource("7")
 theme_override_constants/icon_max_width = 54
 icon_alignment = 1
+script = ExtResource("8")
