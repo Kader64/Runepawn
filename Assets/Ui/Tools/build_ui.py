@@ -1,4 +1,5 @@
 """Builds Client/Assets/Ui/*.svg and the shared theme. Running it overwrites both. Needs fontTools for the logo."""
+import math
 from pathlib import Path
 
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -6,7 +7,7 @@ from fontTools.ttLib import TTFont
 
 import backgrounds
 import icons
-from shapes import GOLD, OUTLINE, glow, octagon, slab, svg, vertical
+from shapes import GOLD, OUTLINE, glow, octagon, polygon, slab, svg, vertical
 
 CLIENT = Path(__file__).resolve().parents[3] / "Client"
 UI, THEME = CLIENT / "Assets" / "Ui", CLIENT / "App" / "Theme"
@@ -106,6 +107,10 @@ def buttons():
     items.extend([f"FilterButton/colors/font_pressed_color = {DARK}", f"FilterButton/colors/font_hover_pressed_color = {DARK}",
                   "FilterButton/font_sizes/font_size = 38", "FilterButton/constants/outline_size = 0", "FilterButton/constants/icon_max_width = 52"])
 
+    chosen = slab_texture("choice_chosen", 172, "violet", 36, 8, rim=10)
+    idle = slab_texture("choice", 172, "violet", 36, 8, hover=True)
+    states("ChoiceButton", idle, idle + "_bright", chosen, idle)
+
     chosen = slab_texture("tab_chosen", 262, "violet", 34, 8, rim=10, pad=8, pad_y=10)
     styles["empty"] = None
     states("TabButton", "empty", "empty", chosen, "empty")
@@ -141,9 +146,10 @@ def panels():
     panel("WindowPanel", slab_texture("window", 400, "night", 50, 10, rim=12, sheen=False, pad=28, pad_y=24))
     panel("InfoPanel", slab_texture("info", 250, "night", 50, 9, sheen=False, pad=40, pad_y=16))
     panel("EnemyPanel", slab_texture("enemy", 150, "red", 34, 8, pad=16, pad_y=10))
+    panel("OwnPanel", slab_texture("own", 150, "blue", 34, 8, pad=16, pad_y=10))
     panel("AvatarPanel", slab_texture("avatar", 114, "ember", 26, 6, rim=7, pad=6, pad_y=4))
-    panel("EnemyAvatarPanel", slab_texture("avatar_enemy", 114, "night", 26, 6, rim=7, pad=6, pad_y=4))
-
+    panel("EnemyAvatarPanel", slab_texture("avatar_enemy", 114, "violet", 26, 6, rim=7, pad=6, pad_y=4))
+    panel("PlayerPanel", slab_texture("player", 132, "violet", 30, 8, pad=16, pad_y=10))
 
     # The strip at the bottom of a match. Its shoulders are cut like the corners of every slab.
     save("controls", svg(280, 400, f'<path d="M-20 60L40 8H240L300 60V420H-20Z" fill="url(#face)" stroke="{OUTLINE}" stroke-width="16"/>'
@@ -200,6 +206,18 @@ def labels():
 
 def rich_text():
     items.extend(['RichTextLabel/fonts/normal_font = ExtResource("regular")', 'RichTextLabel/fonts/bold_font = ExtResource("bold")'])
+
+
+def rays():
+    """Light behind the winner. Drawn at half size, because it is only a soft glow."""
+    size, middle, half = 1100, 550, math.radians(7)
+    wedges = ""
+    for index in range(12):
+        angle = math.radians(30 * index)
+        points = [(middle, middle)] + [(middle + middle * math.sin(angle + side), middle - middle * math.cos(angle + side)) for side in (-half, half)]
+        wedges += polygon(points, "url(#light)")
+    save("rays", svg(size, size, wedges, f'<radialGradient id="light" gradientUnits="userSpaceOnUse" cx="{middle}" cy="{middle}" r="{middle}">'
+         '<stop offset="0" stop-color="#ffe19a" stop-opacity=".34"/><stop offset="1" stop-color="#ffe19a" stop-opacity="0"/></radialGradient>'))
 
 
 def logo():
@@ -266,8 +284,11 @@ if __name__ == "__main__":
         save(f"background_{name}", getattr(backgrounds, name)())
     for name in icons.ICONS:
         save(name, icons.icon(name), scale=2.0 if name != "slider_knob" else 1.0)
+    save("versus", icons.versus(), scale=2.0)
+    save("rune_ring", icons.rune_ring(), scale=1.5)
     save("ornament", icons.ornament(), scale=2.0)
     logo()
+    rays()
     buttons()
     cards()
     panels()
