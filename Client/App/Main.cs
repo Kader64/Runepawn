@@ -1,5 +1,6 @@
 using Godot;
 using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Client.App.Diagnostics;
 using Runepawn.Contracts.Client;
 
 namespace Runepawn.Client.App;
@@ -8,6 +9,7 @@ namespace Runepawn.Client.App;
 internal sealed partial class Main : Control
 {
     private const string AppTranslations = "res://App/Translations";
+    private const string ProbeName = "ConnectionProbe";
 
     private ServiceProvider _services = null!;
     private ClientEventBus _events = null!;
@@ -41,6 +43,20 @@ internal sealed partial class Main : Control
 
         _navigator.Show(FirstScreen());
         if (OS.IsDebugBuild() && CommandLine.Value("screenshot") is { } path) SaveScreenshot(path);
+    }
+
+    /// <summary>
+    /// Debug builds open the connection test with a three-finger tap or F12, because a phone has no other
+    /// way to change the server address.
+    /// </summary>
+    public override void _Input(InputEvent @event)
+    {
+        if (!OS.IsDebugBuild()) return;
+        if (@event is not (InputEventScreenTouch { Pressed: true, Index: 2 }
+            or InputEventKey { Pressed: true, Echo: false, Keycode: Key.F12 })) return;
+        if (_safeArea.HasNode(ProbeName)) return;
+        _safeArea.AddChild(new ConnectionProbeView { Name = ProbeName });
+        GetViewport().SetInputAsHandled();
     }
 
     public override void _Process(double delta) => _events.Pump();

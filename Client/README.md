@@ -98,5 +98,5 @@ dotnet build Client/Runepawn.Client.csproj -p:OnlyModule=Menu
 To check the connection from a phone:
 
 1. On the computer, run `dotnet run --project Tests/Client.ProbeServer`. It is a tiny test server on port 8080 that speaks the real protocol.
-2. Connect the phone to the same Wi-Fi, open the app and choose **Connection test**.
-3. Type the computer's address, e.g. `192.168.0.10:8080`, and run the test. All four steps should be green.
+2. Connect the phone to the same Wi-Fi, open the app and tap the screen with three fingers (F12 on a computer) to open the connection test.
+3. Type the computer's address, e.g. `192.168.0.10:8080`, and run the test. All four steps should be green. The app keeps the address and uses it after a restart, also for the real server. Release builds have no such panel.
