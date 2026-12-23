@@ -38,7 +38,7 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
                     hud.Announce("matchview.event.bonus", Tone(moved.Pawn.Seat == viewerSeat), moved.BonusSteps);
                     await ShowOwnAbilityAsync(moved.Pawn, cancellation);
                 }
-                await stage.MovePawnAsync(moved.Pawn, BoardLayout.Path(moved.Pawn.Seat, moved.From, moved.To), cancellation);
+                await stage.MovePawnAsync(moved.Pawn, moved.From, moved.To, cancellation);
                 break;
 
             case PawnTeleported teleported:
@@ -107,7 +107,11 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
                 await stage.TriggerTrapAsync(triggered.TrackIndex, cancellation);
                 break;
 
-            // TurnEnded needs no picture of its own. The result after PlayerFinished comes with MatchEnded.
+            case PlayerFinished finished:
+                hud.ShowFinished(finished.Seat);
+                break;
+
+            // TurnEnded needs no picture of its own.
             // An event added by a newer server is skipped: the state after the update is still shown.
         }
     }

@@ -12,10 +12,10 @@ internal sealed partial class PawnPiece : Node3D
     private readonly Dictionary<StatusEffectId, int> _effects = [];
     private readonly Node3D _model;
 
-    public PawnPiece(PawnRef pawn, PawnTypeId type, bool own)
+    public PawnPiece(PawnRef pawn, PawnTypeId type, Color owner)
     {
         (Pawn, Type) = (pawn, type);
-        _model = ModelLibrary.CreatePawn(type, Palette.Player(own));
+        _model = ModelLibrary.CreatePawn(type, owner);
         AddChild(_model);
         AddChild(_counter);
         AddChild(_stacks);

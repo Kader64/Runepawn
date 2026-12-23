@@ -3,7 +3,9 @@ using Runepawn.Contracts.Common;
 
 namespace Runepawn.Client.MatchView.Stage;
 
-/// <summary>Colors of the match. The viewer is always blue and the opponent red, whichever seat they have.</summary>
+/// <summary>
+/// Colors of the match. The viewer is always blue, whichever seat they have. The others are red, green and yellow in turn order after them.
+/// </summary>
 internal static class Palette
 {
     public static readonly Color Own = new("2f7bf0");
@@ -11,6 +13,8 @@ internal static class Palette
     /// <summary>The second and the third opponent in a match of more than two.</summary>
     public static readonly Color Green = new("2fa564");
     public static readonly Color Yellow = new("f0ac2e");
+    /// <summary>Side of the board where nobody plays.</summary>
+    public static readonly Color Nobody = new("454b60");
     public static readonly Color Gold = new("ffd166");
     /// <summary>Marks of possible moves. No tile of the board has this color.</summary>
     public static readonly Color Move = new("4dff7c");
@@ -36,5 +40,17 @@ internal static class Palette
         : effect == StatusEffects.Stunned ? Gold
         : Poison;
 
+    /// <summary>In a duel.</summary>
     public static Color Player(bool own) => own ? Own : Enemy;
+
+    public static Color Player(int seat, int viewerSeat, int players) => TurnsAfter(seat, viewerSeat, players) switch
+    {
+        0 => Own,
+        1 => Enemy,
+        2 => Green,
+        _ => Yellow,
+    };
+
+    /// <summary>How many turns after the viewer this player has theirs, when all are playing.</summary>
+    public static int TurnsAfter(int seat, int viewerSeat, int players) => (seat - viewerSeat + players) % players;
 }

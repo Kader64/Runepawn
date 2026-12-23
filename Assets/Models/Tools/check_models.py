@@ -48,25 +48,30 @@ expect(max(mesh.dimensions[:2]) <= 1, "trap: wider than a tile")
 _, mats, _ = load("commander_oracle")
 expect("PlayerColor" in mats, "commander_oracle: no PlayerColor material")
 
-mesh, mats, nodes = load("board")
-for x, y in ((3.6, -3.6), (-3.6, 3.6)):
-    top = max((mesh.matrix_world @ v.co).z for v in mesh.data.vertices
-              if ((mesh.matrix_world @ v.co).xy - Vector((x, y))).length < 1.38)
-    expect(abs(top) < .01, f"board: die tray at {x}, {y} is not flat")
-expect({"PlayerColor_0", "PlayerColor_1", "PlayerRune_0", "PlayerRune_1"} <= mats, "board: player materials are missing")
-track = [nodes.get(f"Track_{i:02d}") for i in range(56)]
-expect(None not in track, "board: some track tiles are missing")
-if None not in track:
+for name, starts, trays in (("board", (0, 28), ((3.6, -3.6), (-3.6, 3.6))),
+                            ("board_four", (0, 14, 28, 42), ((-4.5, -4.5), (-4.5, 4.5), (4.5, 4.5), (4.5, -4.5)))):
+    mesh, mats, nodes = load(name)
+    radius = 1.38 if name == "board" else 1.0
+    for x, y in trays:
+        top = max((mesh.matrix_world @ v.co).z for v in mesh.data.vertices
+                  if ((mesh.matrix_world @ v.co).xy - Vector((x, y))).length < radius)
+        expect(abs(top) < .01, f"{name}: die tray at {x}, {y} is not flat")
+    expect({f"Player{kind}_{seat}" for kind in ("Color", "Rune") for seat in range(len(starts))} <= mats,
+           f"{name}: player materials are missing")
+    track = [nodes.get(f"Track_{i:02d}") for i in range(56)]
+    expect(None not in track, f"{name}: some track tiles are missing")
+    if None in track:
+        continue
     for i in range(56):
         step = track[(i + 1) % 56] - track[i]
-        expect(abs(step.length - 1) < .01, f"board: gap after tile {i}")
-    expect(len({(round(p.x), round(p.y)) for p in track}) == 56, "board: overlapping track tiles")
-    for seat, start in enumerate((0, 28)):
+        expect(abs(step.length - 1) < .01, f"{name}: gap after tile {i}")
+    expect(len({(round(p.x), round(p.y)) for p in track}) == 56, f"{name}: overlapping track tiles")
+    for seat, start in enumerate(starts):
         lane = [nodes[f"HomeLane_{seat}_{k}"] for k in range(5)]
         path = [track[(start + 54) % 56]] + lane
-        expect(all(abs((b - a).length - 1) < .01 for a, b in zip(path, path[1:])), f"board: broken home lane {seat}")
+        expect(all(abs((b - a).length - 1) < .01 for a, b in zip(path, path[1:])), f"{name}: broken home lane {seat}")
         for group in ("StartBase", "Home"):
-            expect(all(f"{group}_{seat}_{k}" in nodes for k in range(4)), f"board: {group}_{seat} needs 4 places")
+            expect(all(f"{group}_{seat}_{k}" in nodes for k in range(4)), f"{name}: {group}_{seat} needs 4 places")
 
 print("\n".join(f"FAIL {e}" for e in errors) or "All model checks passed")
 sys.exit(1 if errors else 0)

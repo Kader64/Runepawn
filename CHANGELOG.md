@@ -8,6 +8,8 @@ The app and the server have to be updated together.
 
 **Match**
 
+- Matches of up to four players: 1v1v1v1, or you against 1 to 3 bots. The match ends when only one player still has pawns on the way.
+- New board with four bases for these matches. You are always blue, and the others are red, green and yellow in turn order.
 - When the opponent leaves a 1v1 match, you win at once.
 - Players who leave a match, or stay away until its end, have to wait before the next search: 2 minutes, then 10, 30 and 120 for the next leaves within 24 hours.
 
@@ -18,6 +20,7 @@ The app and the server have to be updated together.
 - Settings are split into sound, language and account, and the language is chosen in its own window.
 - New "Opponent found!" screen before a match, and a larger opponent's bar during it.
 - In 1v1v1v1 all four players are shown before the match, and the result lists their places. A player with all pawns home can keep watching or leave without a penalty.
+- During a match the panels of opponents who wait for their turn are darker.
 - A menu during a match, with the volume and a way to leave. The Android back button opens it too.
 - After leaving a match early, the main screen counts down to the next one.
 - New victory and defeat screens, with the winner's pawns on the podium and the number of pawns both players brought home.

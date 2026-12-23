@@ -44,10 +44,10 @@ internal sealed class FakeStage : IMatchStage
 
     public Task RollDiceAsync(int seat, int value, CancellationToken cancellation) => Play($"roll {value}", cancellation);
 
-    public async Task MovePawnAsync(PawnRef pawn, IReadOnlyList<PawnLocation> path, CancellationToken cancellation)
+    public async Task MovePawnAsync(PawnRef pawn, PawnLocation from, PawnLocation to, CancellationToken cancellation)
     {
         await Play($"move {pawn.Seat}.{pawn.Slot}", cancellation);
-        Pawns[pawn] = path[^1];
+        Pawns[pawn] = to;
     }
 
     public async Task LeaveBaseAsync(PawnRef pawn, PawnLocation to, CancellationToken cancellation)
@@ -137,6 +137,7 @@ internal sealed class FakeHud(Timeline timeline) : IMatchHud
         (View, LegalActions, TurnEndsAt) = (view, legalActions, turnEndsAt);
 
     public void Announce(string key, AnnouncementTone tone, params object[] args) { }
+    public void ShowFinished(int seat) { }
     public void ShowError(ErrorCode error) => Errors.Add(error);
     public void ShowInactivityWarning(long? endsAt) => WarningEndsAt = endsAt;
     public void ShowController(int seat, SeatController controller) => Controllers[seat] = controller;
