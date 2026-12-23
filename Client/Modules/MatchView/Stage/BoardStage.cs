@@ -11,6 +11,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 {
     private const float HorizontalFov = 0.5f;
     private const float DiceSize = 1.4f;
+    /// <summary>Size of a pawn that has vanished. Zero has no inverse, which the engine reports as an error.</summary>
+    private const float Hidden = 0.01f;
     private const float HopHeight = 0.45f;
     /// <summary>How far from a pawn a tap still counts, in tiles.</summary>
     private const float TouchRadius = 0.8f;
@@ -173,35 +175,31 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     {
         var piece = _pawns[pawn];
         var target = PositionOf(pawn, to);
-        await HopAsync(piece, piece.Position, target, 2, MatchTuning.LeaveBaseSeconds, cancellation);
-        Put(piece, to);
         _effects.Play(EffectNames.PawnLeaveBase, target, Palette.Gold);
+        await HopAsync(piece, piece.Position, target, 2, MatchTuning.LeaveBaseMoment, cancellation);
+        Put(piece, to);
     }
 
     public async Task TeleportAsync(IReadOnlyList<(PawnRef Pawn, PawnLocation To)> pawns, CancellationToken cancellation)
     {
-        await ScaleAsync(1, 0);
-        foreach (var (pawn, to) in pawns) Put(_pawns[pawn], to, scale: 0.01f);
+        var pieces = pawns.Select(p => _pawns[p.Pawn]).ToList();
+        await ScaleAsync(pieces, 1, Hidden, MatchTuning.VanishSeconds(_lastAbility), cancellation);
+        foreach (var (pawn, to) in pawns) Put(_pawns[pawn], to, Hidden);
         // In a swap both places have already had the effect.
-        if (pawns.Count == 1 && _lastAbility is { } ability)
-            _effects.Play(EffectNames.Ability(ability), _pawns[pawns[0].Pawn].Position, Palette.Magic, withSound: false);
-        await ScaleAsync(0, 1);
-
-        Task ScaleAsync(float from, float to) => _timeline.PlayAsync(MatchTuning.TeleportSeconds / 2, t =>
-        {
-            // A scale of zero has no inverse, which the engine reports as an error.
-            foreach (var (pawn, _) in pawns) _pawns[pawn].Scale = Vector3.One * Mathf.Max(0.01f, Mathf.Lerp(from, to, t));
-        }, cancellation);
+        if (pieces is [var single] && _lastAbility is { } ability)
+            _effects.Play(EffectNames.Ability(ability), single.Position, Palette.Magic, withSound: false);
+        await ScaleAsync(pieces, Hidden, 1, MatchTuning.AppearSeconds, cancellation);
     }
 
     public async Task CaptureAsync(PawnRef pawn, CancellationToken cancellation)
     {
         var piece = _pawns[pawn];
-        var home = new PawnLocation(PawnZone.StartBase, 0);
         _effects.Play(EffectNames.PawnCapture, piece.Position, Palette.Target);
         piece.SetCounter(null);
-        await HopAsync(piece, piece.Position, PositionOf(pawn, home), 3.5f, MatchTuning.CaptureSeconds, cancellation);
-        Put(piece, home);
+        await ScaleAsync([piece], 1, Hidden, MatchTuning.CaptureMoment, cancellation);
+        await _timeline.WaitAsync(MatchTuning.EffectSeconds, cancellation);
+        Put(piece, new PawnLocation(PawnZone.StartBase, 0), Hidden);
+        await ScaleAsync([piece], Hidden, 1, MatchTuning.AppearSeconds, cancellation);
     }
 
     public Task ReachHomeAsync(PawnRef pawn, CancellationToken cancellation)
@@ -209,7 +207,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         var piece = _pawns[pawn];
         Put(piece, new PawnLocation(PawnZone.Home, 0));
         _effects.Play(EffectNames.PawnEnterHome, piece.Position, Palette.Gold);
-        return HopAsync(piece, piece.Position, piece.Position, 1.2f, MatchTuning.EffectSeconds, cancellation, BoardLayout.HomeScale);
+        return HopAsync(piece, piece.Position, piece.Position, 1.2f, MatchTuning.EnterHomeMoment, cancellation, BoardLayout.HomeScale);
     }
 
     public Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation)
@@ -224,7 +222,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
             if (ability == Abilities.Teleport && target is { } ally)
                 _effects.Play(name, _pawns[ally].Position, Palette.Magic, withSound: false);
         }
-        return _timeline.WaitAsync(MatchTuning.AbilitySeconds, cancellation);
+        return _timeline.WaitAsync(MatchTuning.AbilityWait(ability), cancellation);
     }
 
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft)
@@ -306,6 +304,12 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
             piece.Scale = Vector3.One * Mathf.Lerp(startScale, scale, t);
         }, cancellation);
     }
+
+    private Task ScaleAsync(IReadOnlyList<PawnPiece> pieces, float from, float to, double seconds, CancellationToken cancellation) =>
+        _timeline.PlayAsync(seconds, t =>
+        {
+            foreach (var piece in pieces) piece.Scale = Vector3.One * Mathf.Lerp(from, to, t);
+        }, cancellation);
 
     private void PlaceDice(int seat, int value)
     {
