@@ -15,6 +15,9 @@ internal sealed partial class BattlePage : DesignedPage
         ["Showcase"] = new(new(40, 610, 1000, 1000 / 1.2f), new(150, 410, 780, 650), 0.6f),
         ["Mode"] = new(new(160, 1536, 760, 168), new(160, 1100, 760, 168), 0.8f),
         ["Play"] = new(new(200, 1744, 680, 206), new(200, 1296, 680, 206), 0.9f),
+        // In the place of Play.
+        ["Block"] = new(new(200, 1744, 680, 206), new(200, 1296, 680, 206), 0.9f),
+        ["BlockNote"] = new(new(40, 1968, 1000, 54), new(40, 1510, 1000, 54), 0.9f),
     };
 
     /// <summary>The message lies over the podium, so nothing moves when it appears.</summary>

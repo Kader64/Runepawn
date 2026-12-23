@@ -46,5 +46,6 @@ internal interface IMatchHud
     void ShowController(int seat, SeatController controller);
     void ShowOnline(bool online);
     void ShowProblem(MatchProblem? problem, ErrorCode? error = null);
-    void ShowResult(int? winnerSeat, MatchEndReason reason);
+    /// <param name="places">All seats, from the first place to the last. Empty when the match was aborted.</param>
+    void ShowResult(IReadOnlyList<int> places, MatchEndReason reason);
 }

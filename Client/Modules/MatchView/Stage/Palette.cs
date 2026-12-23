@@ -10,8 +10,9 @@ internal static class Palette
 {
     public static readonly Color Own = new("2f7bf0");
     public static readonly Color Enemy = new("dc3545");
-    public static readonly Color SecondEnemy = new("2fa84f");
-    public static readonly Color ThirdEnemy = new("f2b01e");
+    /// <summary>The second and the third opponent in a match of more than two.</summary>
+    public static readonly Color Green = new("2fa564");
+    public static readonly Color Yellow = new("f0ac2e");
     /// <summary>Side of the board where nobody plays.</summary>
     public static readonly Color Nobody = new("454b60");
     public static readonly Color Gold = new("ffd166");
@@ -24,6 +25,10 @@ internal static class Palette
     public static readonly Color Amber = new("ffc85c");
     /// <summary>Things to be careful about, e.g. an ability that uses the turn.</summary>
     public static readonly Color Coral = new("ffab94");
+    /// <summary>A warning about something that cannot be undone.</summary>
+    public static readonly Color Danger = new("ff7a78");
+    /// <summary>Less important texts.</summary>
+    public static readonly Color Pale = new("e6daf5");
     public static readonly Color Cream = new("faeed6");
     /// <summary>Title of a lost match.</summary>
     public static readonly Color Lavender = new("d5c8ee");
@@ -42,8 +47,8 @@ internal static class Palette
     {
         0 => Own,
         1 => Enemy,
-        2 => SecondEnemy,
-        _ => ThirdEnemy,
+        2 => Green,
+        _ => Yellow,
     };
 
     /// <summary>How many turns after the viewer this player has theirs, when all are playing.</summary>

@@ -36,5 +36,7 @@
   "menu.settings.account": "Konto",
   "menu.settings.guest": "Konto gościa na tym urządzeniu",
   "menu.settings.logout": "Wyloguj",
-  "menu.settings.back": "Wróć"
+  "menu.settings.back": "Wróć",
+  "menu.home.blocked_bots": "Kara za wyjście z meczu. Gra z botami działa.",
+  "menu.home.blocked": "Kara za wyjście z meczu."
 }

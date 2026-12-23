@@ -5,8 +5,16 @@ using Runepawn.Contracts.Common;
 
 namespace Runepawn.Client.MatchView.Hud;
 
+internal enum ResultLook
+{
+    Victory,
+    /// <summary>All pawns are home, but not as the first.</summary>
+    Place,
+    Defeat,
+}
+
 /// <summary>
-/// The end of a match that somebody has won: the winner's pawns on the podium and how many pawns both players brought home.
+/// The end of a match that somebody has won: pawns on the podium and how many pawns every player brought home.
 /// The design exists for a tall and for a short screen, and heights between them are interpolated.
 /// </summary>
 internal sealed partial class ResultOverlay : Control
@@ -23,8 +31,7 @@ internal sealed partial class ResultOverlay : Control
     private readonly TextureRect _ornament = Picture(TextureRect.StretchModeEnum.KeepAspectCentered);
     private readonly Label _text = HudStyle.Outlined(HudStyle.Text(56, HorizontalAlignment.Center), 16);
     private readonly WinnerPodium _podium = new();
-    private readonly ResultRow _own = new(own: true);
-    private readonly ResultRow _enemy = new(own: false);
+    private readonly List<ResultRow> _rows = [];
     private readonly Button _menu = new()
     {
         Text = "matchview.result.menu",
@@ -37,6 +44,7 @@ internal sealed partial class ResultOverlay : Control
     public event Action? Left;
 
     public bool? IsWon { get; private set; }
+    public string TitleKey => _title.Text;
 
     public override void _Ready()
     {
@@ -51,27 +59,37 @@ internal sealed partial class ResultOverlay : Control
         _background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(_rays);
         AddChild(_content);
-        foreach (var part in new Control[] { _title, _ornament, _text, _podium, _own, _enemy, _menu }) _content.AddChild(part);
+        foreach (var part in new Control[] { _title, _ornament, _text, _podium, _menu }) _content.AddChild(part);
 
         _menu.Pressed += () => Left?.Invoke();
         Resized += Arrange;
         Arrange();
     }
 
+    /// <param name="titleKey">Translation key.</param>
     /// <param name="text">One sentence below the title.</param>
-    /// <param name="pawns">Pawns of the winner.</param>
-    public void Open(bool won, string text, IEnumerable<PawnTypeId> pawns, (string Name, int Homes) own, (string Name, int Homes) enemy)
+    /// <param name="pawns">Pawns on the podium.</param>
+    /// <param name="players">From the top to the bottom.</param>
+    public void Open(ResultLook look, string titleKey, string text, IEnumerable<PawnTypeId> pawns, Color pawnColor, IReadOnlyList<ResultPlayer> players)
     {
-        IsWon = won;
-        _background.Texture = HudStyle.Ui(won ? UiNames.BackgroundMatch : UiNames.BackgroundMenu);
-        _rays.Visible = won;
-        _title.Text = won ? "matchview.result.won" : "matchview.result.lost";
-        _title.AddThemeColorOverride("font_color", won ? Palette.Amber : Palette.Lavender);
-        _ornament.SelfModulate = won ? Colors.White : Palette.Lavender;
+        IsWon = look == ResultLook.Victory;
+        var lost = look == ResultLook.Defeat;
+        _background.Texture = HudStyle.Ui(lost ? UiNames.BackgroundMenu : UiNames.BackgroundMatch);
+        _rays.Visible = look == ResultLook.Victory;
+        _title.Text = titleKey;
+        HudStyle.Sized(_title, look == ResultLook.Place ? 160 : 200);
+        _title.AddThemeColorOverride("font_color", lost ? Palette.Lavender : Palette.Amber);
+        _ornament.SelfModulate = lost ? Palette.Lavender : Colors.White;
         _text.Text = text;
-        _podium.ShowPawns(pawns, own: won);
-        _own.ShowPlayer(own.Name, own.Homes);
-        _enemy.ShowPlayer(enemy.Name, enemy.Homes);
+        _podium.ShowPawns(pawns, pawnColor);
+        foreach (var old in _rows) old.QueueFree();
+        _rows.Clear();
+        foreach (var player in players)
+        {
+            var row = new ResultRow(player);
+            _content.AddChild(row);
+            _rows.Add(row);
+        }
         Arrange();
         Visible = true;
     }
@@ -91,13 +109,15 @@ internal sealed partial class ResultOverlay : Control
         Place(_title, top - 28, 1040, 220);
         Place(_ornament, top + 244, 680, 34);
         Place(_text, top + 290, 960, 76);
-        var width = At(1000, 860);
+        // More rows need a smaller podium.
+        var many = _rows.Count > 2;
+        var width = many ? At(840, 560) : At(1000, 860);
         var podium = At(620, 416);
         Place(_podium, podium, width, width / _podium.Ratio);
-        var rows = At(1530, 1150);
-        Place(_own, rows, 960, ResultRow.Height);
-        Place(_enemy, rows + ResultRow.Height + 24, 960, ResultRow.Height);
-        Place(_menu, At(1964, 1530), 600, 176, ButtonScale);
+        var (row, gap) = many ? (136, 18) : (150, 24);
+        var rows = many ? At(1370, 890) : At(1530, 1150);
+        for (var i = 0; i < _rows.Count; i++) Place(_rows[i], rows + i * (row + gap), 960, row);
+        Place(_menu, many ? At(2078, 1540) : At(1964, 1530), 600, 176, ButtonScale);
 
         var middle = _content.Position + new Vector2(DesignWidth / 2, podium + 340 * width / 1000) * scale;
         _rays.Size = Vector2.One * 2200 * scale;

@@ -69,7 +69,7 @@ internal sealed partial class WinnerPodium : AspectRatioContainer
         });
     }
 
-    public void ShowPawns(IEnumerable<PawnTypeId> pawns, bool own)
+    public void ShowPawns(IEnumerable<PawnTypeId> pawns, Color color)
     {
         foreach (var old in _pawns.GetChildren())
         {
@@ -78,7 +78,7 @@ internal sealed partial class WinnerPodium : AspectRatioContainer
         }
         foreach (var (type, spot) in pawns.Zip(Spots))
         {
-            var pawn = ModelLibrary.CreatePawn(type, Palette.Player(own));
+            var pawn = ModelLibrary.CreatePawn(type, color);
             pawn.Position = new Vector3(spot.Position.X, 0, spot.Position.Y);
             pawn.Rotation = new Vector3(0, spot.Turn, 0);
             pawn.Scale = Vector3.One * PawnScale;

@@ -38,6 +38,8 @@ internal sealed class MatchSession(
     private long? _lastEvent;
     private bool _introShown;
     private bool _ended;
+    /// <summary>The player is leaving, so the result of the match is no longer shown.</summary>
+    private bool _leaving;
     private bool _wasOffline;
 
     private GameView? _view;
@@ -134,6 +136,27 @@ internal sealed class MatchSession(
         HideWarning();
     }
 
+    /// <summary>Leaves the match for good and goes back to the menu.</summary>
+    public async Task LeaveAsync()
+    {
+        if (_match is not { } match || _ended || _leaving) return;
+
+        _leaving = true;
+        var result = await client.LeaveMatchAsync(match, _closing.Token);
+        if (_closing.IsCancellationRequested) return;
+        if (result.Error?.Code is null or ErrorCode.MatchAlreadyEnded or ErrorCode.MatchNotFound)
+        {
+            _ended = true;
+            leave();
+            return;
+        }
+
+        _leaving = false;
+        hud.ShowError(result.Error.Code);
+        // The end of the match may have come in the meantime.
+        await CheckStillActiveAsync();
+    }
+
     public void Dispose()
     {
         foreach (var subscription in _subscriptions) subscription.Dispose();
@@ -223,7 +246,10 @@ internal sealed class MatchSession(
         Enqueue(update);
     }
 
-    private void OnEnded(MatchEnded ended) => Enqueue(ended);
+    private void OnEnded(MatchEnded ended)
+    {
+        if (!_leaving) Enqueue(ended);
+    }
 
     private void Enqueue(ServerMessage message)
     {
@@ -270,7 +296,7 @@ internal sealed class MatchSession(
                         _prompt = null;
                         HideWarning();
                         hud.ShowOnline(true);
-                        hud.ShowResult(ended.WinnerSeat, ended.Reason);
+                        hud.ShowResult(ended.Places, ended.Reason);
                         return;
                 }
                 cancellation.ThrowIfCancellationRequested();

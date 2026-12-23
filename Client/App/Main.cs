@@ -86,7 +86,7 @@ internal sealed partial class Main : Control
             case ScreenId.Loadout or ScreenId.Settings:
                 _navigator.Show(ScreenId.Home);
                 break;
-            // During a match the back button does nothing, so the player cannot leave by accident.
+            // The match handles the back button itself.
         }
     }
 
