@@ -47,7 +47,7 @@ internal static class Samples
 
     public static IReadOnlyList<GameAction> Actions { get; } =
     [
-        new RollDice(), new RerollDice(), new MovePawn(Mine), new CurePawn(Mine),
+        new RollDice(), new RerollDice(), new MovePawn(Mine), new CurePawn(Mine), new UseCommander(Mine, Theirs),
         new UseAbility(Mine, Theirs), new UseAbility(Mine, null), new EndTurn(),
     ];
 
@@ -59,7 +59,7 @@ internal static class Samples
         new PawnLeftBase(Mine, Tile), new PawnMoved(Mine, Tile, Lane, 5, 1), new PawnTeleported(Mine, Tile, Lane),
         new PawnsSwapped(Mine, Tile, new PawnRef(0, 2), Lane), new PawnCaptured(Theirs, Tile, Mine, CaptureCause.Trap),
         new PawnReachedHome(Mine), new AbilityUsed(Mine, Abilities.ToxicShot, Theirs), new AbilityUsed(Mine, Abilities.PlaceTrap, null),
-        new AbilityBlocked(Theirs, Abilities.ToxicShot, Mine), new CommanderUsed(1, Commanders.Oracle),
+        new AbilityBlocked(Theirs, Abilities.ToxicShot, Mine), new CommanderUsed(1, Commanders.Oracle), new CommanderUsed(0, Commanders.Oracle, Mine, Theirs),
         new EffectApplied(Theirs, new StatusEffect(StatusEffects.Poison, 6, Mine)), new EffectTicked(Theirs, StatusEffects.Poison, 5),
         new EffectRemoved(Theirs, StatusEffects.Poison, EffectRemovalReason.Cured), new TrapPlaced(Mine, 17),
         new TrapTriggered(Mine, 17, Theirs), new TrapRemoved(Mine, 17), new GameWon(1),

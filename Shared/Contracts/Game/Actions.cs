@@ -9,6 +9,7 @@ namespace Runepawn.Contracts.Game;
 [JsonDerivedType(typeof(MovePawn), "movePawn")]
 [JsonDerivedType(typeof(CurePawn), "curePawn")]
 [JsonDerivedType(typeof(UseAbility), "useAbility")]
+[JsonDerivedType(typeof(UseCommander), "useCommander")]
 [JsonDerivedType(typeof(EndTurn), "endTurn")]
 public abstract record GameAction;
 
@@ -25,6 +26,11 @@ public sealed record CurePawn(PawnRef Pawn) : GameAction;
 
 /// <param name="Target">Target pawn, or <c>null</c> when the ability needs none (e.g. a trap).</param>
 public sealed record UseAbility(PawnRef Pawn, PawnRef? Target) : GameAction;
+
+/// <summary>The commander gives an order to a pawn, which then acts as if the ability were its own.</summary>
+/// <param name="Pawn">The player's pawn that carries out the order.</param>
+/// <param name="Target">As in <see cref="UseAbility"/>.</param>
+public sealed record UseCommander(PawnRef Pawn, PawnRef? Target) : GameAction;
 
 /// <summary>Legal after the move, and after a roll when no move is possible but the player could still reroll.</summary>
 public sealed record EndTurn : GameAction;

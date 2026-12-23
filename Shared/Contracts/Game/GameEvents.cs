@@ -80,7 +80,9 @@ public sealed record AbilityUsed(PawnRef Pawn, AbilityId Ability, PawnRef? Targe
 /// <summary>The ability had no effect on the pawn, e.g. because of Fool's Immunity.</summary>
 public sealed record AbilityBlocked(PawnRef Pawn, AbilityId Ability, PawnRef Source) : GameEvent;
 
-public sealed record CommanderUsed(int Seat, CommanderId Commander) : GameEvent;
+/// <param name="Pawn">The pawn that carries out the order, <c>null</c> after a <see cref="RerollDice"/>.</param>
+/// <param name="Target">As in <see cref="UseCommander"/>.</param>
+public sealed record CommanderUsed(int Seat, CommanderId Commander, PawnRef? Pawn = null, PawnRef? Target = null) : GameEvent;
 
 public sealed record EffectApplied(PawnRef Pawn, StatusEffect Effect) : GameEvent;
 
