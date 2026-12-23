@@ -3,39 +3,39 @@ using Runepawn.Contracts.Common;
 
 namespace Runepawn.Contracts.Loadout;
 
-/// <summary>Sposób aktywacji umiejętności.</summary>
+/// <summary>How an ability is activated.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<AbilityKind>))]
 public enum AbilityKind
 {
-    /// <summary>PASSIVE: działa sama.</summary>
+    /// <summary>PASSIVE: works on its own.</summary>
     Passive,
-    /// <summary>ACTIVE: nie zużywa tury, można użyć przed rzutem i po ruchu.</summary>
+    /// <summary>ACTIVE: does not use the turn, can be used before the roll and after the move.</summary>
     Active,
-    /// <summary>ACTIVE_TURN: tylko przed rzutem, kończy turę.</summary>
+    /// <summary>ACTIVE_TURN: only before the roll, ends the turn.</summary>
     ActiveTurn,
 }
 
-/// <param name="NameKey">Klucz tekstu PL/EN, tłumaczy klient.</param>
-/// <param name="Uses">Liczba użyć na mecz, <c>null</c> oznacza brak limitu.</param>
+/// <param name="NameKey">PL/EN text key, translated by the client.</param>
+/// <param name="Uses">Uses per match, <c>null</c> means unlimited.</param>
 public sealed record AbilityDefinition(AbilityId Id, string NameKey, string DescriptionKey, AbilityKind Kind, int? Uses);
 
 public sealed record PawnDefinition(PawnTypeId Id, string NameKey, AbilityDefinition Ability);
 
-/// <param name="Uses">Liczba użyć na mecz, <c>null</c> oznacza brak limitu.</param>
+/// <param name="Uses">Uses per match, <c>null</c> means unlimited.</param>
 public sealed record CommanderDefinition(CommanderId Id, string NameKey, string DescriptionKey, int? Uses);
 
-/// <summary>Zestaw zapisany przez gracza: 4 różne pionki i dowódca.</summary>
-/// <param name="Pawns">Kolejność wyznacza <c>PawnRef.Slot</c> w meczu.</param>
+/// <summary>Loadout saved by the player: 4 different pawns and a commander.</summary>
+/// <param name="Pawns">The order determines <c>PawnRef.Slot</c> in the match.</param>
 public sealed record PlayerLoadout(IReadOnlyList<PawnTypeId> Pawns, CommanderId Commander);
 
-/// <summary>Zestaw z pełnymi definicjami. GameSession przekazuje go do GameRules, żeby liczby użyć miały jedno źródło.</summary>
+/// <summary>Loadout with full definitions. GameSession passes it to GameRules, so that ability uses have a single source.</summary>
 public sealed record MatchLoadout(IReadOnlyList<PawnDefinition> Pawns, CommanderDefinition Commander);
 
 public sealed record CatalogResponse(
     IReadOnlyList<PawnDefinition> Pawns,
     IReadOnlyList<CommanderDefinition> Commanders) : Message;
 
-/// <summary>Elementy posiadane przez gracza.</summary>
+/// <summary>Items owned by the player.</summary>
 public sealed record CollectionResponse(
     IReadOnlyList<PawnTypeId> Pawns,
     IReadOnlyList<CommanderId> Commanders) : Message;
@@ -44,7 +44,7 @@ public sealed record LoadoutResponse(PlayerLoadout Loadout) : Message;
 
 public sealed record SaveLoadoutRequest(PlayerLoadout Loadout) : Message;
 
-/// <summary>Implementuje Loadout. Woła Host, a <see cref="GetMatchLoadoutAsync"/> także Matchmaking i GameSession.</summary>
+/// <summary>Implemented by Loadout. Called by Host, and <see cref="GetMatchLoadoutAsync"/> also by Matchmaking and GameSession.</summary>
 public interface ILoadoutService
 {
     Task<CatalogResponse> GetCatalogAsync(CancellationToken cancellationToken = default);
@@ -52,6 +52,6 @@ public interface ILoadoutService
     Task<Result<LoadoutResponse>> GetLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default);
     Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerId player, SaveLoadoutRequest request, CancellationToken cancellationToken = default);
 
-    /// <summary>Zwraca zestaw gotowy do gry albo <see cref="ErrorCode.LoadoutIncomplete"/>.</summary>
+    /// <summary>Returns a loadout ready to play or <see cref="ErrorCode.LoadoutIncomplete"/>.</summary>
     Task<Result<MatchLoadout>> GetMatchLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default);
 }

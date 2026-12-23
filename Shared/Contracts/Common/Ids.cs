@@ -3,7 +3,7 @@ using Runepawn.Contracts.Json;
 
 namespace Runepawn.Contracts.Common;
 
-/// <summary>Identyfikator konta gracza. W JWT jest to claim <c>sub</c>.</summary>
+/// <summary>Player account id. Stored in the JWT as the <c>sub</c> claim.</summary>
 [JsonConverter(typeof(PlayerIdConverter))]
 public readonly record struct PlayerId(Guid Value)
 {
@@ -18,28 +18,28 @@ public readonly record struct MatchId(Guid Value)
     public override string ToString() => Value.ToString();
 }
 
-/// <summary>Rodzaj pionka, np. <c>wolf</c>. Znane wartości: <see cref="PawnTypes"/>.</summary>
+/// <summary>Pawn type, e.g. <c>wolf</c>. Known values: <see cref="PawnTypes"/>.</summary>
 [JsonConverter(typeof(PawnTypeIdConverter))]
 public readonly record struct PawnTypeId(string Value)
 {
     public override string ToString() => Value;
 }
 
-/// <summary>Rodzaj umiejętności. Znane wartości: <see cref="Abilities"/>.</summary>
+/// <summary>Ability type. Known values: <see cref="Abilities"/>.</summary>
 [JsonConverter(typeof(AbilityIdConverter))]
 public readonly record struct AbilityId(string Value)
 {
     public override string ToString() => Value;
 }
 
-/// <summary>Rodzaj dowódcy. Znane wartości: <see cref="Commanders"/>.</summary>
+/// <summary>Commander type. Known values: <see cref="Commanders"/>.</summary>
 [JsonConverter(typeof(CommanderIdConverter))]
 public readonly record struct CommanderId(string Value)
 {
     public override string ToString() => Value;
 }
 
-/// <summary>Efekt utrzymujący się na pionku. Znane wartości: <see cref="StatusEffects"/>.</summary>
+/// <summary>Effect that stays on a pawn. Known values: <see cref="StatusEffects"/>.</summary>
 [JsonConverter(typeof(StatusEffectIdConverter))]
 public readonly record struct StatusEffectId(string Value)
 {

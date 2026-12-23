@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Runepawn.Contracts.Game;
 
-/// <summary>Zamiar gracza. O skutkach decyduje GameRules.</summary>
+/// <summary>The player's intent. GameRules decides the outcome.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(RollDice), "rollDice")]
 [JsonDerivedType(typeof(RerollDice), "rerollDice")]
@@ -14,24 +14,24 @@ public abstract record GameAction;
 
 public sealed record RollDice : GameAction;
 
-/// <summary>Umiejętność dowódcy Oracle: powtórzenie rzutu przed wyborem ruchu.</summary>
+/// <summary>Oracle commander ability: reroll before choosing a move.</summary>
 public sealed record RerollDice : GameAction;
 
-/// <summary>Ruch o wynik rzutu. Dla pionka w bazie startowej oznacza wyjście po wyrzuceniu 6.</summary>
+/// <summary>Move by the dice result. For a pawn in StartBase it means leaving the base after rolling a 6.</summary>
 public sealed record MovePawn(PawnRef Pawn) : GameAction;
 
-/// <summary>Po wyrzuceniu 6: wyleczenie zatrutego pionka zamiast ruchu. Kończy turę.</summary>
+/// <summary>After rolling a 6: cure a poisoned pawn instead of moving. Ends the turn.</summary>
 public sealed record CurePawn(PawnRef Pawn) : GameAction;
 
-/// <param name="Target">Pionek docelowy albo <c>null</c>, gdy umiejętność go nie wymaga (np. pułapka).</param>
+/// <param name="Target">Target pawn, or <c>null</c> when the ability needs none (e.g. a trap).</param>
 public sealed record UseAbility(PawnRef Pawn, PawnRef? Target) : GameAction;
 
-/// <summary>Dozwolone po ruchu oraz po rzucie, gdy żaden ruch nie jest możliwy, a gracz mógłby jeszcze powtórzyć rzut.</summary>
+/// <summary>Legal after the move, and after a roll when no move is possible but the player could still reroll.</summary>
 public sealed record EndTurn : GameAction;
 
 /// <summary>
-/// Dozwolona akcja z podglądem skutku, żeby klient i bot nie liczyły zasad. Podgląd nie może zdradzać ukrytej pułapki.
+/// Legal action with a preview of its outcome, so the client and the bot do not compute rules. The preview must not reveal a hidden trap.
 /// </summary>
-/// <param name="Destination">Gdzie stanie pionek wykonujący akcję, <c>null</c> gdy się nie rusza.</param>
-/// <param name="Captures">Wrogie pionki, które zostaną od razu zbite.</param>
+/// <param name="Destination">Where the acting pawn will stand, <c>null</c> when it does not move.</param>
+/// <param name="Captures">Enemy pawns that will be captured immediately.</param>
 public sealed record LegalAction(GameAction Action, PawnLocation? Destination, IReadOnlyList<PawnRef> Captures);
