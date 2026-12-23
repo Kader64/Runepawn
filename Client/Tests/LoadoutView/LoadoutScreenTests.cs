@@ -196,7 +196,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Press(_screen.GetNode<Button>("%Case/%StatusButton"));
 
         Equal(PawnTypes.Trapper, _client.Stored.Pawns[0]);
-        Equal("loadout.status.saved", _screen.GetNode<Label>("%Case/%Status").Text);
+        Equal("", _screen.GetNode<Label>("%Case/%Status").Text);
     }
 
     [EngineTest]
@@ -265,6 +265,21 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     }
 
     [EngineTest]
+    public async Task Rules_unfold_and_fold_again()
+    {
+        await OpenAsync();
+        Press(Cards("%PawnGrid")[0]);
+        var rules = _screen.GetNode<Button>("%Rules");
+        var description = _screen.GetNode("%Description");
+        Equal(1, description.GetChildCount());
+        Press(rules);
+        Equal("loadout.action.less", rules.Text);
+        Press(rules);
+        Equal(1, description.GetChildCount());
+        Equal("loadout.action.details", rules.Text);
+    }
+
+    [EngineTest]
     public async Task Details_stay_clear_of_the_camera_hole_and_system_bars()
     {
         FakeServices.AddMorePawns(_client);
@@ -275,6 +290,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         {
             _screen.GetNode<DetailsSheet>("Details").SafeArea = _ => safe;
             Press(card);
+            Press(_screen.GetNode<Button>("%Rules"));
             await NextFrameAsync();
             await NextFrameAsync();
             Check(safe.Encloses(_screen.GetNode<Control>("%Window").GetGlobalRect()), $"The window is at {_screen.GetNode<Control>("%Window").GetGlobalRect()}.");

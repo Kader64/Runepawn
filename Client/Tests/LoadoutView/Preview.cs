@@ -57,10 +57,14 @@ internal sealed partial class Preview : Control
             for (var i = 0; i < grid.GetChildCount(); i++)
             {
                 Press(grid.GetChild(i));
+                await SaveAsync($"short-{i:00}");
+                Press(_screen.GetNode("%Rules"));
                 await SaveAsync($"pawn-{i:00}");
                 _screen.HandleBackButton();
             }
             Press(_screen.GetNode("%Case/%Lid"));
+            await SaveAsync("short-commander");
+            Press(_screen.GetNode("%Rules"));
             await SaveAsync("pawn-commander");
         }
 

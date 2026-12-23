@@ -31,6 +31,8 @@ internal sealed partial class DetailsSheet : CanvasLayer
     private Vector2 _shadow;
     private float _shadowHeight;
     private Action? _onAction;
+    private string _description = "";
+    private bool _detailed;
 
     /// <summary>The part of the viewport without the camera cut-out and system bars. The window covers the whole screen, so App does not keep it away from them.</summary>
     public Func<Viewport, Rect2> SafeArea { get; set; } = DeviceSafeArea;
@@ -50,6 +52,7 @@ internal sealed partial class DetailsSheet : CanvasLayer
             Close();
             action?.Invoke();
         };
+        GetNode<Button>("%Rules").Pressed += () => ShowRules(!_detailed);
         GetNode<Button>("%Close").Pressed += Close;
         GetNode<Control>("%Shade").GuiInput += input =>
         {
@@ -94,7 +97,8 @@ internal sealed partial class DetailsSheet : CanvasLayer
         GetNode<TextureRect>("%Picture").Texture = picture;
         GetNode<Label>("%Name").Text = name;
         GetNode<Label>("%Ability").Text = ability;
-        GetNode<RuleText>("%Description").Show(description);
+        _description = description;
+        ShowRules(false);
         var row = GetNode<Container>("%Tags");
         Look.Clear(row);
         foreach (var tag in tags) row.AddChild(Sign(tag));
@@ -107,6 +111,16 @@ internal sealed partial class DetailsSheet : CanvasLayer
         FitHeight();
         Look.Fit(GetNode<Label>("%Name"), 92, 880);
         Look.Fit(GetNode<Label>("%Ability"), 60, 800);
+    }
+
+    /// <summary>The card first says only what the ability does. The exact rules unfold on request.</summary>
+    private void ShowRules(bool detailed)
+    {
+        _detailed = detailed;
+        GetNode<RuleText>("%Description").Show(_description, detailed);
+        GetNode<Button>("%Rules").Text = detailed ? "loadout.action.less" : "loadout.action.details";
+        // A container does not get lower by itself.
+        _window.ResetSize();
     }
 
     /// <summary>An icon and a text without a frame, so the line does not look like something to press.</summary>

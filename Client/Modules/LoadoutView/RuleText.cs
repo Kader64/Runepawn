@@ -28,10 +28,11 @@ internal sealed partial class RuleText : VBoxContainer
         AddThemeConstantOverride("separation", 16);
     }
 
-    public void Show(string description)
+    /// <param name="detailed"><c>false</c> shows only what the ability does.</param>
+    public void Show(string description, bool detailed)
     {
         Look.Clear(this);
-        foreach (var line in description.Split('\n'))
+        foreach (var line in description.Split('\n').Take(detailed ? int.MaxValue : 1))
         {
             if (line.StartsWith("- ")) AddChild(WithMark(Text(line[2..], RuleSize, Rule)));
             else if (line.StartsWith("> "))
