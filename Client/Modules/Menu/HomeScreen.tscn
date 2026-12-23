@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_settings_chosen.svg" id="21"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/ModeWindow.cs" id="17"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/ChoiceCard.cs" id="18"]
+[ext_resource type="Script" path="res://Modules/Menu/Controls/SearchBlock.cs" id="22"]
 
 [node name="HomeScreen" type="Control"]
 layout_mode = 3
@@ -156,6 +157,20 @@ layout_mode = 2
 theme_type_variation = &"PrimaryLargeButton"
 theme_override_font_sizes/font_size = 116
 text = "menu.home.play"
+
+[node name="Block" type="PanelContainer" parent="Pager/BattlePage"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+script = ExtResource("22")
+
+[node name="BlockNote" type="Label" parent="Pager/BattlePage"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+theme_type_variation = &"NoteLabel"
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
 
 [node name="Notice" type="PanelContainer" parent="Pager/BattlePage"]
 unique_name_in_owner = true

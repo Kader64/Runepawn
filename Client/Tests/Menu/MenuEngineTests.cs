@@ -121,6 +121,35 @@ internal sealed partial class MenuEngineTests : EngineTestCase
     }
 
     [EngineTest]
+    public async Task Player_who_left_a_match_sees_a_countdown_instead_of_play()
+    {
+        _menu.Server.BlockedForMs = 107_000;
+        await ShowHomeAsync();
+        await NextFrameAsync();
+        var block = _menu.Find<SearchBlock>("Block");
+        Check(block.Visible && !_menu.Find<Button>("Play").Visible, "Expected the countdown.");
+        Equal("1:47", block.Time);
+
+        block.Start(7_200_000);
+        Equal("2:00:00", block.Time);
+
+        block.Start(1);
+        await UntilAsync(() => _menu.Find<Button>("Play").Visible && !block.Visible, "Expected the button after the block.");
+    }
+
+    [EngineTest]
+    public async Task Refused_search_starts_the_countdown()
+    {
+        await ShowHomeAsync();
+        (_menu.Server.JoinError, _menu.Server.JoinRetryAfterMs) = (ErrorCode.SearchBlocked, 60_000);
+        Press("Play");
+        await NextFrameAsync();
+
+        Check(_menu.Find<SearchBlock>("Block").Visible, "Expected the countdown.");
+        Check(!_menu.Find<Control>("SearchOverlay").Visible && !_menu.Find<Control>("Notice").Visible, "The countdown is enough.");
+    }
+
+    [EngineTest]
     public async Task Search_can_be_cancelled_and_started_again()
     {
         await ShowHomeAsync();

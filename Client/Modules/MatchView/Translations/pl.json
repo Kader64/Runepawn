@@ -59,5 +59,18 @@
   "matchview.result.lost_text": "Mecz wygrywa {0}",
   "matchview.result.aborted": "Mecz przerwany",
   "matchview.result.aborted_text": "Wystąpił błąd serwera. Nikt nie wygrywa.",
-  "matchview.result.menu": "Wróć do menu"
+  "matchview.result.menu": "Wróć do menu",
+  "matchview.menu.title": "Menu",
+  "matchview.menu.music": "Muzyka",
+  "matchview.menu.effects": "Efekty",
+  "matchview.menu.not_paused": "Mecz trwa, gdy menu jest otwarte",
+  "matchview.menu.back": "Wróć do meczu",
+  "matchview.menu.leave": "Opuść mecz",
+  "matchview.leave.title": "Opuścić mecz?",
+  "matchview.leave.opponent_wins": "Mecz wygra przeciwnik",
+  "matchview.leave.place_3": "Zajmiesz 3. miejsce",
+  "matchview.leave.place_4": "Zajmiesz 4. miejsce",
+  "matchview.leave.penalty": "Wcześniejsze wyjście skutkuje karą",
+  "matchview.leave.stay": "Graj dalej",
+  "matchview.leave.confirm": "Wyjdź"
 }

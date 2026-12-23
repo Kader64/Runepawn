@@ -6,7 +6,8 @@ The match screen: 3D board, players, die, legal moves, abilities, turn time, ina
 
 | Contract | How MatchView uses it |
 | --- | --- |
-| `IMatchClient` | Finds the active match, joins it, sends actions and presence |
+| `IMatchClient` | Finds the active match, joins it, sends actions and presence, leaves it |
+| `ISettingsStore` | Volume in the menu of the match. Optional |
 | `ILoadoutClient.GetCatalogAsync` | Names, descriptions and kinds of abilities on the pawn card. Optional |
 | `IClientEventBus` | `MatchSnapshot`, `MatchUpdate`, `MatchEnded`, `InactivityWarning`, `SeatControlChanged`, `ConnectionStateChanged` |
 | `IScreenNavigator` | Shows `Home` after the match, or when there is none |
@@ -36,6 +37,7 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 - **Starting draw:** `GameStarted` is normally already included in the first snapshot, so the draw is also shown for a snapshot of turn 1 with all pawns in the start base.
 - **Opponent found:** `IntroOverlay` covers the match with both players until the starting draw is shown.
 - **Result:** `ResultOverlay` covers the match when somebody has won. A match without a winner and problems use the window `MessageOverlay`.
+- **Leaving:** the menu (`MenuWindow`) asks through `LeaveWindow` first. The match goes on behind them. The back button opens and closes the menu, and never leaves by itself. After `LeaveMatchAsync` the player returns to `Home` without a result.
 - **Colors:** the viewer is always blue and at the bottom, whichever seat they have.
 - **Camera:** `CameraFraming` fits the board between the panels, `BoardZoom` enlarges the picture with two fingers or the mouse wheel.
 - **Taps:** a pawn or its card at the bottom do the same. A pawn whose only action is a move goes at once. Otherwise its description opens. An ability always needs the Use button, and then a target if it has one.

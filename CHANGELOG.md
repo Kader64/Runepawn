@@ -17,6 +17,8 @@ The app and the server have to be updated together.
 - New login, loading and search screens. A ring of runes lights up while the game looks for an opponent.
 - Settings are split into sound, language and account, and the language is chosen in its own window.
 - New "Opponent found!" screen before a match, and a larger opponent's bar during it.
+- A menu during a match, with the volume and a way to leave. The Android back button opens it too.
+- After leaving a match early, the main screen counts down to the next one.
 - New victory and defeat screens, with the winner's pawns on the podium and the number of pawns both players brought home.
 
 **Pawns**

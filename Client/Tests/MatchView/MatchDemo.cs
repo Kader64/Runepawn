@@ -14,7 +14,7 @@ namespace Runepawn.Client.Tests.MatchView;
 /// <c>godot --path Client res://Tests/MatchView/match_demo.tscn -- --at=40 --screenshot=/tmp/a.png</c>.
 /// Arguments: <c>seat</c> (0 or 1), <c>at</c> (message to start from), <c>play</c> (how many messages to play after it),
 /// <c>select</c> (slot of the viewer's pawn), <c>use</c>, <c>zoom</c> (e.g. 2), <c>cutout</c> and <c>bar</c> (unsafe pixels at the top and the bottom),
-/// <c>show</c> (warning, bot, offline, won, lost), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
+/// <c>show</c> (warning, bot, offline, won, lost, menu, leave), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
 /// </summary>
 internal sealed partial class MatchDemo : Control, IScreenNavigator
 {
@@ -56,6 +56,7 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
             .AddSingleton<ILocalizer>(localizer)
             .AddSingleton<IMatchClient>(server)
             .AddSingleton<ILoadoutClient>(server)
+            .AddSingleton<ISettingsStore>(new FakeSettings())
             .BuildServiceProvider());
         AddChild(screen);
         screen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -74,6 +75,11 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
             case "warning": _events.Publish(new InactivityWarning(match, 24_000)); break;
             case "bot": _events.Publish(new SeatControlChanged(match, seat, SeatController.Bot)); break;
             case "offline": _events.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting)); break;
+            case "menu": screen.Hud.PressBack(); break;
+            case "leave":
+                screen.Hud.PressBack();
+                screen.Hud.Menu.FindChildren("*", nameof(Button), owned: false).Cast<Button>().Single(b => b.Text == "matchview.menu.leave").EmitSignal(BaseButton.SignalName.Pressed);
+                break;
             case "won": _events.Publish(new MatchEnded(match, [seat, 1 - seat], MatchEndReason.AllPawnsHome)); break;
             case "lost": _events.Publish(new MatchEnded(match, [1 - seat, seat], MatchEndReason.AllPawnsHome)); break;
         }

@@ -36,5 +36,7 @@
   "menu.settings.account": "Account",
   "menu.settings.guest": "Guest account, tied to this device",
   "menu.settings.logout": "Log out",
-  "menu.settings.back": "Back"
+  "menu.settings.back": "Back",
+  "menu.home.blocked_bots": "You left a match. Bot matches are still open.",
+  "menu.home.blocked": "You left a match."
 }

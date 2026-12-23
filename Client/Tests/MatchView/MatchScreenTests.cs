@@ -17,6 +17,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
 {
     private readonly ClientEventBus _events = new(e => throw new InvalidOperationException("A handler failed.", e));
     private readonly FakeMatchServer _server = new();
+    private readonly FakeSettings _settings = new();
     private MatchScreen _screen = null!;
     private Vector2I _scaleSize;
     private Window.ContentScaleAspectEnum _scaleAspect;
@@ -282,6 +283,16 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             Check(hud.Message.GetGlobalRect().Encloses(_screen.GetViewportRect()), $"{size}: the message does not cover the screen.");
             hud.ShowProblem(null);
 
+            foreach (var (window, open) in new (MatchWindow, Action)[] { (hud.Menu, hud.Menu.Open), (hud.Leave, () => hud.Leave.Open("Result", penalty: true)) })
+            {
+                open();
+                await NextFrameAsync();
+                await NextFrameAsync();
+                CheckButtons(window.GetType().Name);
+                Check(window.GetGlobalRect().Encloses(_screen.GetViewportRect()), $"{size}: the window does not cover the screen.");
+                window.Visible = false;
+            }
+
             hud.ShowResult(0, MatchEndReason.AllPawnsHome);
             await NextFrameAsync();
             await NextFrameAsync();
@@ -300,6 +311,44 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
                 }
             }
         }
+    }
+
+    [EngineTest]
+    public async Task Player_leaves_through_the_menu_and_has_to_confirm()
+    {
+        await OpenAsync(0, m => m.Prompt is not null);
+        var hud = _screen.Hud;
+
+        hud.OpenMenu.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(hud.Menu.Visible, "The menu must open.");
+        var sliders = hud.Menu.FindChildren("*", nameof(HSlider), owned: false).Cast<HSlider>().ToList();
+        Check(Mathf.IsEqualApprox((float)sliders[0].Value, 0.6f), "The slider must show the volume.");
+        sliders[0].Value = 0.25;
+        Equal(new ClientSettings(0.25f, 0.8f, Language.English), _settings.Current);
+        Press(hud.Menu, "matchview.menu.leave");
+        Check(hud.Leave.Visible && !hud.Menu.Visible, "The player must be asked first.");
+        Press(hud.Leave, "matchview.leave.stay");
+        Equal(0, _server.Leaves);
+        Check(!hud.Leave.Visible, "The match must be back.");
+
+        hud.OpenMenu.EmitSignal(BaseButton.SignalName.Pressed);
+        Press(hud.Menu, "matchview.menu.leave");
+        Press(hud.Leave, "matchview.leave.confirm");
+        Equal(1, _server.Leaves);
+        Equal(ScreenId.Home, Current);
+
+        static void Press(Node window, string text) =>
+            window.FindChildren("*", nameof(Button), owned: false).Cast<Button>().Single(b => b.Text == text).EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
+    [EngineTest]
+    public async Task Back_button_opens_and_closes_the_menu()
+    {
+        await OpenAsync(0, m => m.Prompt is not null);
+
+        Check(_screen.HandleBackButton() && _screen.Hud.Menu.Visible, "The menu must open.");
+        Check(_screen.HandleBackButton() && !_screen.Hud.Menu.Visible, "The menu must close.");
+        Equal(0, _server.Leaves);
     }
 
     [EngineTest]
@@ -355,6 +404,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             .AddSingleton<ILocalizer>(localizer)
             .AddSingleton<IMatchClient>(_server)
             .AddSingleton<ILoadoutClient>(_server)
+            .AddSingleton<ISettingsStore>(_settings)
             .BuildServiceProvider());
         AddChild(_screen);
     }

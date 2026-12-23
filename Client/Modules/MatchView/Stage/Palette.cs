@@ -18,6 +18,10 @@ internal static class Palette
     public static readonly Color Amber = new("ffc85c");
     /// <summary>Things to be careful about, e.g. an ability that uses the turn.</summary>
     public static readonly Color Coral = new("ffab94");
+    /// <summary>A warning about something that cannot be undone.</summary>
+    public static readonly Color Danger = new("ff7a78");
+    /// <summary>Less important texts.</summary>
+    public static readonly Color Pale = new("e6daf5");
     public static readonly Color Cream = new("faeed6");
     /// <summary>Title of a lost match.</summary>
     public static readonly Color Lavender = new("d5c8ee");

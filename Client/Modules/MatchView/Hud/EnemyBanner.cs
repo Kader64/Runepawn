@@ -23,7 +23,7 @@ internal sealed partial class EnemyBanner : Control
 
     public override void _Ready()
     {
-        CustomMinimumSize = new Vector2(HudStyle.ContentWidth, Height);
+        CustomMinimumSize = new Vector2(HudStyle.OpponentWidth, Height);
         var panel = new PanelContainer { ThemeTypeVariation = ThemeVariations.EnemyPanel };
         AddChild(panel);
         panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

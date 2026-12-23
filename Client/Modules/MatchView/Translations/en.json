@@ -59,5 +59,18 @@
   "matchview.result.lost_text": "{0} wins this match",
   "matchview.result.aborted": "Match cancelled",
   "matchview.result.aborted_text": "A server error occurred. Nobody wins.",
-  "matchview.result.menu": "Back to menu"
+  "matchview.result.menu": "Back to menu",
+  "matchview.menu.title": "Menu",
+  "matchview.menu.music": "Music",
+  "matchview.menu.effects": "Effects",
+  "matchview.menu.not_paused": "The match goes on while the menu is open",
+  "matchview.menu.back": "Back to match",
+  "matchview.menu.leave": "Leave match",
+  "matchview.leave.title": "Leave the match?",
+  "matchview.leave.opponent_wins": "Your opponent wins the match",
+  "matchview.leave.place_3": "You finish in 3rd place",
+  "matchview.leave.place_4": "You finish in 4th place",
+  "matchview.leave.penalty": "Leaving early will result in a penalty",
+  "matchview.leave.stay": "Keep playing",
+  "matchview.leave.confirm": "Leave"
 }

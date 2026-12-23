@@ -35,6 +35,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly IntroOverlay _intro;
     private readonly MessageOverlay _message = new();
     private readonly ResultOverlay _result = new();
+    private readonly Button _openMenu = new() { Name = "OpenMenu", FocusMode = FocusModeEnum.None };
+    private readonly MenuWindow _menu;
+    private readonly LeaveWindow _leave = new();
 
     private readonly PanelContainer _warning = new() { ThemeTypeVariation = ThemeVariations.PlaquePanel, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _warningText = HudStyle.Text(42, HorizontalAlignment.Center);
@@ -44,19 +47,21 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     private GameView? _view;
     private CatalogResponse? _catalog;
+    private IReadOnlyList<MatchSeat> _seats = [];
     private int _viewerSeat;
     private string _ownName = "";
     private long _turnEndsAt;
     private long? _warningEndsAt;
     private bool _botPlaysForViewer;
 
-    public MatchHud(ILocalizer localizer, Timeline timeline, PortraitStudio portraits, TurnInput input, Func<long> now)
+    public MatchHud(ILocalizer localizer, Timeline timeline, PortraitStudio portraits, TurnInput input, ISettingsStore? settings, Func<long> now)
     {
         (_localizer, _portraits, _input, _now) = (localizer, portraits, input, now);
         _enemy = new EnemyBanner(localizer);
         _cards = new CardRow(portraits, localizer);
         _card = new PawnCard(portraits, localizer, Translate);
         _intro = new IntroOverlay(timeline, localizer);
+        _menu = new MenuWindow(settings);
     }
 
     public event Action<GameAction>? ActionChosen;
@@ -64,7 +69,10 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public event Action? SelectionChanged;
     public event Action? PresenceConfirmed;
     public event Action? RetryPressed;
+    /// <summary>The match is over for the player, who goes back to the menu.</summary>
     public event Action? Left;
+    /// <summary>The player wants to leave a match that is still going on.</summary>
+    public event Action? LeaveConfirmed;
 
     public event Action? WholeBoardPressed;
 
@@ -75,6 +83,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public PawnCard Card => _card;
     public MessageOverlay Message => _message;
     public ResultOverlay Result => _result;
+    public Button OpenMenu => _openMenu;
+    public MenuWindow Menu => _menu;
+    public LeaveWindow Leave => _leave;
     public Button Primary => _turnPanel.Button;
     public Button WholeBoard => _wholeBoard;
     public string AnnouncementText => _announcement.Text;
@@ -116,9 +127,14 @@ internal sealed partial class MatchHud : Control, IMatchHud
         icon.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         (icon.OffsetLeft, icon.OffsetTop, icon.OffsetRight, icon.OffsetBottom) = (40, 34, -40, -48);
 
+        AddChild(_openMenu);
+        var lines = HudStyle.Picture(HudStyle.Ui(UiNames.IconMenu));
+        _openMenu.AddChild(lines);
+        (lines.Position, lines.Size) = (new Vector2(35, 30), new Vector2(90, 90));
+
         BuildWarning();
         BuildOffline();
-        foreach (var overlay in new Control[] { _intro, _message, _result }) AddChild(overlay);
+        foreach (var overlay in Overlays) AddChild(overlay);
 
         Resized += Arrange;
         Arrange();
@@ -131,6 +147,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _card.MovePressed += () => Choose(_input.SelectedMove);
         _card.CurePressed += () => Choose(_input.SelectedCure);
         _card.ClosePressed += () => { _input.ClearSelection(); Refresh(); };
+        _openMenu.Pressed += _menu.Open;
+        _menu.LeavePressed += AskToLeave;
+        _leave.LeaveConfirmed += () => LeaveConfirmed?.Invoke();
         _message.Left += () => Left?.Invoke();
         _result.Left += () => Left?.Invoke();
         Refresh();
@@ -170,7 +189,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     public void ShowSeats(IReadOnlyList<MatchSeat> seats, int viewerSeat)
     {
-        _viewerSeat = viewerSeat;
+        (_seats, _viewerSeat) = (seats, viewerSeat);
         foreach (var seat in seats)
         {
             if (seat.Seat == viewerSeat) _ownName = seat.Player.DisplayName;
@@ -247,6 +266,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
                 _message.Open("matchview.problem.load", detail, Palette.Cream, "matchview.problem.retry", () => RetryPressed?.Invoke());
                 break;
             case MatchProblem.EndedWhileAway:
+                CloseWindows();
                 _message.Open("matchview.problem.ended", _localizer.Translate("matchview.problem.ended_text"), Palette.Cream);
                 break;
         }
@@ -254,6 +274,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     public void ShowResult(int? winnerSeat, MatchEndReason reason)
     {
+        CloseWindows();
         if (winnerSeat is null)
             _message.Open("matchview.result.aborted", _localizer.Translate("matchview.result.aborted_text"), Palette.Cream);
         else
@@ -265,6 +286,27 @@ internal sealed partial class MatchHud : Control, IMatchHud
                 _view?.Seats.First(s => s.Seat == winnerSeat).Pawns.Select(p => p.Type) ?? [],
                 (_ownName, Homes(own: true)), (_enemy.PlayerName, Homes(own: false)));
         }
+    }
+
+    /// <summary>Closes the window that is open, or opens the menu.</summary>
+    public void PressBack()
+    {
+        if (_leave.Visible || _menu.Visible) CloseWindows();
+        else if (!_intro.Visible && !_message.Visible && !_result.Visible) _menu.Open();
+    }
+
+    /// <summary>They cover the whole screen, the later ones on top.</summary>
+    private Control[] Overlays => [_intro, _menu, _leave, _message, _result];
+
+    private void CloseWindows() => _menu.Visible = _leave.Visible = false;
+
+    private void AskToLeave()
+    {
+        _menu.Visible = false;
+        var others = _seats.Where(s => s.Seat != _viewerSeat).ToList();
+        _leave.Open(
+            others.Count == 1 ? _localizer.Translate("matchview.leave.opponent_wins") : _localizer.Translate($"matchview.leave.place_{_seats.Count}"),
+            penalty: others.Any(s => !s.IsBot));
     }
 
     private int Homes(bool own) =>
@@ -321,17 +363,22 @@ internal sealed partial class MatchHud : Control, IMatchHud
         var extra = Mathf.Floor(110 * air);
 
         // The dark cover hides the whole screen, also behind the camera hole and the gesture bar.
-        foreach (var overlay in new Control[] { _intro, _message, _result })
+        foreach (var overlay in Overlays)
         {
             overlay.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             (overlay.OffsetLeft, overlay.OffsetTop) = (-safe.Position.X, -safe.Position.Y);
             (overlay.OffsetRight, overlay.OffsetBottom) = (viewport.X - safe.End.X, viewport.Y - safe.End.Y);
         }
 
-        _enemy.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
-        _enemy.GrowHorizontal = GrowDirection.Both;
         var top = Mathf.Lerp(16, 60, air);
-        (_enemy.OffsetTop, _enemy.OffsetBottom) = (top, top + EnemyBanner.Height);
+        const float half = HudStyle.ContentWidth / 2f;
+        foreach (var part in new Control[] { _enemy, _openMenu })
+        {
+            part.SetAnchorsPreset(LayoutPreset.CenterTop);
+            (part.OffsetTop, part.OffsetBottom) = (top, top + EnemyBanner.Height);
+        }
+        (_enemy.OffsetLeft, _enemy.OffsetRight) = (-half, -half + HudStyle.OpponentWidth);
+        (_openMenu.OffsetLeft, _openMenu.OffsetRight) = (half - HudStyle.MenuButtonSize, half);
 
         // The panel goes to the edge of the screen, also under the part that is not safe for buttons.
         var below = Mathf.Max(0, viewport.Y - safe.End.Y);
