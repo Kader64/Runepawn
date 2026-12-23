@@ -31,10 +31,20 @@ internal static class ModelLibrary
     public static Node3D CreateBoard(IReadOnlyList<Color> seatColors)
     {
         var board = Load(ModelNames.Board) ?? Shape(new BoxMesh { Size = new Vector3(15, 0.4f, 15) }, -0.2f, new Color("c9b48a"));
-        // The board shows both players, so it has one color material for each seat.
+        // The board shows both players, so it has its own color materials for each seat.
         for (var seat = 0; seat < seatColors.Count; seat++)
+        {
             SetColor(board, $"{ModelNames.PlayerColorMaterial}_{seat}", seatColors[seat]);
+            SetColor(board, $"{ModelNames.PlayerRuneMaterial}_{seat}", seatColors[seat]);
+        }
         return board;
+    }
+
+    public static Node3D CreateTrap(Color owner)
+    {
+        var trap = Load(ModelNames.Trap) ?? Shape(new TorusMesh { InnerRadius = 0.26f, OuterRadius = 0.36f }, 0.04f, owner);
+        SetColor(trap, ModelNames.PlayerColorMaterial, owner);
+        return trap;
     }
 
     public static Node3D CreateDice() => Load(ModelNames.Dice) ?? Shape(new BoxMesh(), 0, Palette.Cream);

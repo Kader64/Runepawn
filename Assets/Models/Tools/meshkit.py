@@ -39,10 +39,12 @@ def make_materials(player=PLAYER_BLUE, suffix="", names=MATERIALS):
         mat.use_nodes = True
         nodes, links = mat.node_tree.nodes, mat.node_tree.links
         bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-        if name == "Rune":
-            bsdf.inputs["Base Color"].default_value = (*RUNE_GLOW, 1)
-            bsdf.inputs["Emission Color"].default_value = (*RUNE_GLOW, 1)
-            bsdf.inputs["Emission Strength"].default_value = 0.8
+        if name == "Rune" or name.startswith("PlayerRune"):
+            owner = PLAYER_RED if name.endswith("_1") else player
+            glow = RUNE_GLOW if name == "Rune" else mix(owner, WHITE, .04)
+            bsdf.inputs["Base Color"].default_value = (*glow, 1)
+            bsdf.inputs["Emission Color"].default_value = (*glow, 1)
+            bsdf.inputs["Emission Strength"].default_value = 0.8 if name == "Rune" else 0.3
             bsdf.inputs["Roughness"].default_value = 0.4
         else:
             col = nodes.new("ShaderNodeVertexColor")
@@ -280,16 +282,17 @@ GLYPHS = (
 def glyph(index, size, stroke, height):
     """Sign lying on the XY plane, raised by height towards +Z."""
     verts, faces = [], []
-    for (x0, y0), (x1, y1) in GLYPHS[index % len(GLYPHS)]:
+    for i, ((x0, y0), (x1, y1)) in enumerate(GLYPHS[index % len(GLYPHS)]):
+        top = height + i * .0008  # strokes at the same height would flicker where they cross
         a, b = Vector((x0 * .8, y0)) * size, Vector((x1 * .8, y1)) * size
         t = (b - a).normalized()
         n = Vector((-t.y, t.x)) * stroke
         e = t * stroke
         loop = [a - e, a + n, b + n, b + e, b - n, a - n]
         k = len(verts)
-        verts += [(p.x, p.y, -height) for p in loop] + [(p.x, p.y, height) for p in loop]
-        faces += [tuple(k + 6 + i for i in range(6))]
-        faces += [(k + i, k + (i + 1) % 6, k + 6 + (i + 1) % 6, k + 6 + i) for i in range(6)]
+        verts += [(p.x, p.y, -height) for p in loop] + [(p.x, p.y, top) for p in loop]
+        faces += [tuple(k + 6 + j for j in range(6))]
+        faces += [(k + j, k + (j + 1) % 6, k + 6 + (j + 1) % 6, k + 6 + j) for j in range(6)]
     return verts, faces
 
 

@@ -40,21 +40,8 @@ internal sealed partial class BoardMarks : Node3D
         if (_traps.Remove(trackIndex)) old.Shape.QueueFree();
         if (owner is not { } color) return;
 
-        var trap = new Node3D { Position = position };
-        trap.AddChild(new MeshInstance3D
-        {
-            Mesh = new TorusMesh { InnerRadius = 0.26f, OuterRadius = 0.36f, Rings = 24, RingSegments = 6, Material = Metal(color) },
-            Position = new Vector3(0, 0.04f, 0),
-        });
-        for (var i = 0; i < 8; i++)
-        {
-            var angle = Mathf.Tau * i / 8;
-            trap.AddChild(new MeshInstance3D
-            {
-                Mesh = new CylinderMesh { TopRadius = 0, BottomRadius = 0.05f, Height = 0.2f, RadialSegments = 6, Rings = 1, Material = Metal(new Color("59606e")) },
-                Position = new Vector3(Mathf.Sin(angle) * 0.31f, 0.12f, Mathf.Cos(angle) * 0.31f),
-            });
-        }
+        var trap = ModelLibrary.CreateTrap(color);
+        trap.Position = position;
         _traps[trackIndex] = (trap, color);
         AddChild(trap);
     }
@@ -82,6 +69,4 @@ internal sealed partial class BoardMarks : Node3D
             Transparency = color.A < 1 ? BaseMaterial3D.TransparencyEnum.Alpha : BaseMaterial3D.TransparencyEnum.Disabled,
         };
     }
-
-    private static StandardMaterial3D Metal(Color color) => new() { AlbedoColor = color, Metallic = 0.6f, Roughness = 0.4f };
 }
