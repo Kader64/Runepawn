@@ -14,7 +14,7 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 - matchmaking that can be cancelled,
 - online 1v1 match with reconnection,
 - a simple bot that replaces an inactive player,
-- settings: volume, language (Polish, English), log out.
+- settings: volume, language (English by default, Polish), log out.
 
 **After the MVP:** shop and currencies, Google and email login, Fame ranking, full profile, more modes, match modifiers, remaining pawns and commanders, notifications, iOS.
 

@@ -11,7 +11,7 @@ The Godot 4.8 project, C# only. `App/` starts the game and joins the modules. Ea
 | `ILocalizer` | Implements, with the texts from every module. |
 | `IScreen` | Calls `Initialize` before the screen enters the tree. |
 | `IBackButtonHandler` | Asks the current screen, never its mounted tabs. |
-| `ISettingsStore`, `SettingsChanged` | Reads the language. Without a store it uses the phone's language. |
+| `ISettingsStore`, `SettingsChanged` | Reads the language. Without a store it uses English. |
 | `SessionExpired` | Shows `Login`. |
 | `AudioBuses` | Creates the `Music` and `Effects` buses. |
 
