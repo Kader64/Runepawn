@@ -63,7 +63,7 @@ internal sealed record Rulebook(
         return new Rulebook(abilities, commanders, statuses, [new Trap()]);
 
         Ability Passive(AbilityId id, params IReadOnlyList<PassivePart> parts) => new(id, balance.Of(id).Kind, null, parts);
-        Ability Active(AbilityId id, Targeting targets, ActiveEffect effect) =>
-            new(id, balance.Of(id).Kind, new ActivePart(targets, effect), []);
+        Ability Active(AbilityId id, Targeting targets, ActiveEffect effect, params IReadOnlyList<PassivePart> parts) =>
+            new(id, balance.Of(id).Kind, new ActivePart(targets, effect), parts);
     }
 }

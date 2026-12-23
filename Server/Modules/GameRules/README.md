@@ -33,9 +33,8 @@ Host finds the module by itself and registers it with `AddGameRules()`.
 
 1. Add the pawn to [`Shared/Balance/characters.json`](../../../Shared/Balance/README.md) with its texts, limits and numbers.
 2. Add its ids to `PawnTypes` and `Abilities` in the contracts.
-3. Put its ability together in `Rulebook`, e.g. a pawn that poisons enemies is `Active(id, Targets.EnemiesOnTrack, new ApplyStatus(StatusEffects.Poison, turns))`. One ability may join an active part with any number of passive ones.
+3. Put its ability together in `Rulebook`, e.g. a pawn that poisons enemies is `Active(id, Targets.EnemiesOnTrack, new ApplyStatus(StatusEffects.Poison, turns))`. More passive parts can follow the effect.
 4. Only when no part fits, write a new `ActiveEffect`, `PassivePart`, `Status` or `BoardObject`. The other pawns do not change, and the engine changes only when a part must react to a moment that it does not report yet.
-
 5. Tell the bot about it in its [`Playbook`](../Bot/README.md).
 
 ## Adding a commander
