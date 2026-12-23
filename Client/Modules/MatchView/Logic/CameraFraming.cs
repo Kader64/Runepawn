@@ -6,7 +6,7 @@ namespace Runepawn.Client.MatchView.Logic;
 internal static class CameraFraming
 {
     /// <summary>With the rim around the tiles.</summary>
-    private const float BoardHalf = 8.25f;
+    private const float BoardHalf = 7.25f;
     /// <summary>Pawns at the far edge must fit too.</summary>
     private const float PawnHeight = 1.6f;
 
@@ -21,7 +21,7 @@ internal static class CameraFraming
     /// Must fit between the sides of the screen: the widest part of the near start base, so that all tiles fit too.
     /// The empty near corners may be cut, because larger tiles matter more on a phone.
     /// </summary>
-    private static readonly Vector3[] Sides = [new(-7.6f, 0, 4.5f), new(7.6f, 0, 4.5f)];
+    private static readonly Vector3[] Sides = [new(-6.6f, 0, 4), new(6.6f, 0, 4)];
 
     private const float LowestPitch = 0.85f;
     /// <summary>Steeper than this the pawns' faces are hard to see.</summary>

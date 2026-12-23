@@ -13,19 +13,19 @@ internal sealed class BoardLayout(int viewerSeat, int players)
     /// <summary>Runs of tiles seen from seat 0, clockwise from its start tile: first tile, direction, number of tiles.</summary>
     private static readonly (Vector2I From, Vector2I Step, int Count)[] TrackRuns =
     [
-        (new(-1, 6), new(0, -1), 6),
-        (new(-2, 1), new(-1, 0), 6),
-        (new(-7, 0), new(0, -1), 1),
-        (new(-7, -1), new(1, 0), 7),
-        (new(-1, -2), new(0, -1), 6),
-        (new(0, -7), new(1, 0), 1),
-        (new(1, -7), new(0, 1), 7),
-        (new(2, -1), new(1, 0), 6),
-        (new(7, 0), new(0, 1), 1),
-        (new(7, 1), new(-1, 0), 7),
-        (new(1, 2), new(0, 1), 6),
-        (new(0, 7), new(-1, 0), 1),
-        (new(-1, 7), new(0, -1), 1),
+        (new(-1, 5), new(0, -1), 5),
+        (new(-2, 1), new(-1, 0), 5),
+        (new(-6, 0), new(0, -1), 1),
+        (new(-6, -1), new(1, 0), 6),
+        (new(-1, -2), new(0, -1), 5),
+        (new(0, -6), new(1, 0), 1),
+        (new(1, -6), new(0, 1), 6),
+        (new(2, -1), new(1, 0), 5),
+        (new(6, 0), new(0, 1), 1),
+        (new(6, 1), new(-1, 0), 6),
+        (new(1, 2), new(0, 1), 5),
+        (new(0, 6), new(-1, 0), 1),
+        (new(-1, 6), new(0, -1), 1),
     ];
 
     /// <summary>Size of a pawn in home, where four of them share one tile.</summary>
@@ -45,13 +45,16 @@ internal sealed class BoardLayout(int viewerSeat, int players)
     /// when every corner has one.
     /// </summary>
     public Vector3 DiceTray(int seat) =>
-        FromSeat(seat, players == Board.MinPlayers ? new Vector3(3.6f, 0, 3.6f) : new Vector3(-4.5f, 0, 4.5f));
+        FromSeat(seat, players == Board.MinPlayers ? new Vector3(3.25f, 0, 3.25f) : new Vector3(-4, 0, 4));
+
+    /// <summary>The die is smaller when it rolls between the pawns in a start base.</summary>
+    public float DiceSize => players == Board.MinPlayers ? 1.15f : 0.98f;
 
     public Vector3 Position(PawnRef pawn, PawnLocation location) => location.Zone switch
     {
         PawnZone.Track => FromSeat(0, Track[location.Index]),
-        PawnZone.HomeLane => FromSeat(pawn.Seat, new Vector3(0, 0, 6 - location.Index)),
-        PawnZone.StartBase => FromSeat(pawn.Seat, new Vector3(-4.5f, 0, 4.5f) + Corner(pawn.Slot) * 1.1f),
+        PawnZone.HomeLane => FromSeat(pawn.Seat, new Vector3(0, 0, 5 - location.Index)),
+        PawnZone.StartBase => FromSeat(pawn.Seat, new Vector3(-4, 0, 4) + Corner(pawn.Slot) * 0.94f),
         PawnZone.Home => FromSeat(pawn.Seat, new Vector3(0, 0.1f, 1) + Corner(pawn.Slot) * 0.225f),
         _ => throw new ArgumentOutOfRangeException(nameof(location)),
     };

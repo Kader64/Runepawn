@@ -9,14 +9,19 @@ import random
 
 from mathutils import Matrix, Vector
 
-from board import GOLD, SAND2, STONE, STONE_LIGHT, add_nodes, block, place, tile
+from board import GOLD, REACH, SAND2, STONE, STONE_LIGHT, add_nodes, block, place, tile
 from meshkit import METAL, PAINTED, SIGNS, Builder, ball, lathe, mix, polar, screen, strokes, tube, tuft
 
 MID = Vector((-4.5, -4.5, 0))  # centre of the corner
-BASE_RADIUS, CENTRE_RADIUS = 2.72, 1.06
-START, LANE = Vector((-1, -6, 0)), [place((7, 13 - k)) for k in range(5)]
+BASE_RADIUS, CENTRE_RADIUS = 2.72, .744
+START, LANE = Vector((-1, 1 - REACH, 0)), [place((REACH, 2 * REACH - 1 - k)) for k in range(REACH - 2)]
 HOME_HEIGHT, HOME_SCALE = .10, .5  # finished pawns stand on a podium at half size
 GROUND = -.05  # height of the lawn, the water and so on
+# The corner is drawn for a 6 x 6 one around MID and then shrunk to its place.
+CORNER = Vector((-(REACH + 2) / 2, -(REACH + 2) / 2, 0))
+FIT = Matrix.Translation(CORNER + Vector((0, 0, GROUND))) @ Matrix.Scale((REACH - 1) / 6, 4) @ Matrix.Translation(-MID - Vector((0, 0, GROUND)))
+# Places of the pawns, from the centre of the corner along each axis: halfway between the inner and the outer ring.
+SLOT = (2.40 + CENTRE_RADIUS + .035) / 2 * (REACH - 1) / 6 / math.sqrt(2)
 
 
 # Three tones of one colour: the player's colour on tiles, a light circle, and one dark tone for the sign and every ring. Then the ground around the circle.
@@ -224,21 +229,23 @@ def sign(mats, name, parent, at, color, size, ring):
 def build_side(mats, color):
     b = Builder("Side", mats)
     main, light, ring, land = (screen(tone) for tone in TONES[color])
+    b.transform = FIT
     ground(b, land)
     LANDSCAPES[color](b, random.Random(7))
 
     # Light circle in a raised ring, with a flat centre for the die.
     m = Matrix.Translation(MID)
     b.add(*lathe([(BASE_RADIUS, -.08), (BASE_RADIUS, 0), (2.62, .03), (2.44, .03), (2.40, -.03), (.02, -.03)], 64), PAINTED, ring, matrix=m, sharp=40)
-    v, f = lathe([(2.40, -.06), (2.40, -.012), (2.25, -.012), (1.2, -.012), (1.0, -.012), (1.0, -.06), (2.40, -.06)], 64)
+    v, f = lathe([(2.40, -.06), (2.40, -.012), (2.25, -.012), *((r / 100, -.012) for r in range(210, 70, -10)), (.70, -.012), (.70, -.06), (2.40, -.06)], 64)
     b.add(v, f[:-2], PAINTED, light, matrix=m)
-    b.add(*lathe([(CENTRE_RADIUS, -.05), (CENTRE_RADIUS, 0), (.90, 0), (.02, 0)], 48), PAINTED, mix(light, WHITE, .35), matrix=m)
+    b.add(*lathe([(CENTRE_RADIUS, -.05), (CENTRE_RADIUS, 0), (.60, 0), (.02, 0)], 48), PAINTED, mix(light, WHITE, .35), matrix=m)
     b.add(*tube([(math.cos(a) * CENTRE_RADIUS, math.sin(a) * CENTRE_RADIUS, .002) for a in (2 * math.pi * k / 48 for k in range(48))],
                 .035, 5, closed=True), PAINTED, ring, matrix=m, sharp=80)
+    b.transform = None
     nodes, homes = {}, {}
-    for k, (x, y) in enumerate(((-1.24, -1.24), (1.24, -1.24), (-1.24, 1.24), (1.24, 1.24))):
-        nodes[f"StartBase_{k}"] = spot(x, y, .06)
-        p = Matrix.Translation(spot(x, y, 0)) @ Matrix.Diagonal((.9, .9, 1, 1))
+    for k, (x, y) in enumerate(((-SLOT, -SLOT), (SLOT, -SLOT), (-SLOT, SLOT), (SLOT, SLOT))):
+        nodes[f"StartBase_{k}"] = CORNER + Vector((x, y, .05))
+        p = Matrix.Translation(CORNER + Vector((x, y, -.01))) @ Matrix.Diagonal((.86, .86, 1, 1))
         b.add(*lathe([(.62, -.05), (.62, .02), (.56, .06), (.01, .06)], 28), PAINTED, screen("#bcb3dc"), matrix=p, sharp=40)
         b.add(*tube([(.575 * math.cos(t), .575 * math.sin(t), .045) for t in (2 * math.pi * j / 28 for j in range(28))],
                     .028, 5, closed=True), PAINTED, ring, matrix=p, sharp=80)
@@ -259,13 +266,14 @@ def build_side(mats, color):
     obj = b.finish(ao_distance=.45, ao_strength=.5)
     add_nodes(obj, nodes)
     add_nodes(obj, homes, HOME_SCALE)
-    sign(mats, "SignBase", obj, MID, color, .68, 0)
+    sign(mats, "SignBase", obj, CORNER + Vector((0, 0, -.006)), color, .38, 0)
     sign(mats, "SignStart", obj, START, color, .21, .36)
     return obj
 
 
 def build_grove(mats):
     b, rng = Builder("Side", mats), random.Random(11)
+    b.transform = FIT
     ground(b, GRASS)
     die_tray(b, Matrix.Translation(TRAY))
     for x, y, s in TREES:
@@ -277,8 +285,9 @@ def build_grove(mats):
         grass(b, rng, scatter(rng, .1) + low)
     for _ in range(4):
         mushroom(b, scatter(rng, .2) + low, rng.uniform(.8, 1.2))
+    b.transform = None
     tile(b, START, SAND2)
-    for at in [*LANE, place((7, 8))]:
+    for at in [*LANE, place((REACH, REACH + 1))]:
         tile(b, at, STONE)
     return b.finish(ao_distance=.45, ao_strength=.5)
 
