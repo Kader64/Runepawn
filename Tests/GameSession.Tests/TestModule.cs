@@ -122,30 +122,31 @@ internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IPlayerDire
     }
 }
 
-/// <summary>One match between two players, A on seat 0 and B on seat 1.</summary>
+/// <summary>One match between two players, A on seat 0 and B on seat 1, and in some tests C on seat 2.</summary>
 internal sealed class TestMatch(TestModule module)
 {
     public MatchId Id { get; } = MatchId.New();
     public PlayerId A { get; } = PlayerId.New();
     public PlayerId B { get; } = PlayerId.New();
+    public PlayerId C { get; } = PlayerId.New();
+    private bool HasThreePlayers { get; init; }
 
-    public static async Task<TestMatch> CreateAsync(TestModule module)
+    public static async Task<TestMatch> CreateAsync(TestModule module, bool threePlayers = false)
     {
-        var match = new TestMatch(module);
+        var match = new TestMatch(module) { HasThreePlayers = threePlayers };
         await module.FindMatchAsync(match.Found);
         return match;
     }
 
-    /// <summary>Both players have joined and A is asked for the first decision.</summary>
-    public static async Task<TestMatch> StartAsync(TestModule module)
+    /// <summary>All players have joined and A is asked for the first decision.</summary>
+    public static async Task<TestMatch> StartAsync(TestModule module, bool threePlayers = false)
     {
-        var match = await CreateAsync(module);
-        Assert.Null(await match.JoinAsync(match.A));
-        Assert.Null(await match.JoinAsync(match.B));
+        var match = await CreateAsync(module, threePlayers);
+        foreach (var player in match.Found.Players) Assert.Null(await match.JoinAsync(player));
         return match;
     }
 
-    public MatchFound Found => new(Id, [A, B]);
+    public MatchFound Found => new(Id, HasThreePlayers ? [A, B, C] : [A, B]);
 
     public IReadOnlyList<ServerMessage> SentTo(PlayerId player) =>
         [.. module.Sent.Where(sent => sent.Player == player).Select(sent => sent.Message)];
@@ -169,6 +170,9 @@ internal sealed class TestMatch(TestModule module)
 
     public async Task<ErrorCode?> ConfirmAsync(PlayerId player) =>
         (await module.Service.ConfirmPresenceAsync(player, new ConfirmPresenceRequest(Id))).Error?.Code;
+
+    public async Task<ErrorCode?> LeaveAsync(PlayerId player) =>
+        (await module.Service.LeaveMatchAsync(player, new LeaveMatchRequest(Id))).Error?.Code;
 
     public async Task<ErrorCode?> SubmitAsync(PlayerId player, long number, GameAction action) =>
         (await module.Service.SubmitActionAsync(player, new SubmitActionRequest(Id, number, action))).Error?.Code;

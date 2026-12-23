@@ -16,11 +16,17 @@ internal sealed class FakeRules : IGameRules
     /// <summary>Makes creating a game and every action throw.</summary>
     public bool IsBroken { get; set; }
 
+    /// <summary>All pawns of this seat are home from the start.</summary>
+    public int? FinishedSeat { get; set; }
+
     public RulesOutcome CreateGame(MatchSetup setup)
     {
         if (IsBroken) throw new InvalidOperationException("Broken on purpose.");
         var seats = setup.Seats.Select((loadout, seat) => new SeatState(seat, loadout.Commander.Id, null,
-            [.. Enumerable.Range(0, 4).Select(slot => Pawn(new PawnRef(seat, slot), null))])).ToArray();
+            [.. Enumerable.Range(0, 4).Select(slot => Pawn(new PawnRef(seat, slot), null) with
+            {
+                Location = new PawnLocation(seat == FinishedSeat ? PawnZone.Home : PawnZone.StartBase, 0),
+            })])).ToArray();
         return new RulesOutcome(
             new GameState(setup.StartingSeat, 1, TurnPhase.BeforeRoll, null, false, seats, [], []),
             [new(new GameStarted(setup.StartingSeat)), new(new TurnStarted(setup.StartingSeat, 1))]);
@@ -52,10 +58,16 @@ internal sealed class FakeRules : IGameRules
             RollDice => new(state with { Phase = TurnPhase.ChooseMove, Roll = dice }, [new(new DiceRolled(seat, dice!.Value, false))]),
             MovePawn move => Move(state, move.Pawn),
             UseAbility use => new(state, [new(new AbilityUsed(use.Pawn, Abilities.PlaceTrap, null), seat)]),
-            _ => new(
-                state with { ActiveSeat = 1 - seat, TurnNumber = state.TurnNumber + 1, Phase = TurnPhase.BeforeRoll },
-                [new(new TurnEnded(seat)), new(new TurnStarted(1 - seat, state.TurnNumber + 1))]),
+            _ => EndTurn(state),
         });
+    }
+
+    private static RulesOutcome EndTurn(GameState state)
+    {
+        var (seat, next) = (state.ActiveSeat, (state.ActiveSeat + 1) % state.Seats.Count);
+        return new(
+            state with { ActiveSeat = next, TurnNumber = state.TurnNumber + 1, Phase = TurnPhase.BeforeRoll },
+            [new(new TurnEnded(seat)), new(new TurnStarted(next, state.TurnNumber + 1))]);
     }
 
     public GameView GetView(GameState state, int viewerSeat) =>

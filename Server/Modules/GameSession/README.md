@@ -10,6 +10,8 @@ Runs a 1v1 match from `MatchFound` to the saved result: whose decision it is, di
 - **Turn time:** 20 s for the whole turn, again after an extra roll. When it runs out, the server rolls, moves the most advanced pawn that can move and ends the turn. If the server rolls an extra roll for the player, the player gets it with new time.
 - **Inactivity:** a turn without any action by the player brings an `InactivityWarning`. After 30 s the bot takes the seat. `JoinMatch`, `ConfirmPresence` or an accepted action cancels the warning and takes the seat back at any time. The return button also counts as an action in the turn in progress.
 - **Taking control back:** both players get `SeatControlChanged`. If it is the returning player's turn, they get new turn time and a `MatchSnapshot` with the prompt.
+- **Leaving:** `LeaveMatch` takes the player out for good: no more messages, no return, and they can search again. The bot plays on for them. The match ends as `PlayersLeft` when at most one player who has not left still has pawns to bring home, so a duel ends at once with a win for the opponent. Players who left with all pawns home keep their result.
+- **Announcing a leave:** `PlayerLeftMatch` is published before the reply to `LeaveMatch`, so the penalty already counts in the next search. It is also published for players whose seat the bot still holds when the match is played to the end. Coming back before that prevents it.
 - **Disconnection:** has no effect of its own. The turn time and the inactivity rules cover it.
 - **Hidden events:** no rule hides an event now. If one does, the opponent gets no message at all when nothing in it is visible to them, and event numbers are counted for each player separately.
 - **End:** players get `MatchEnded`, then the result is saved, then `MatchCompleted` is published. If saving fails or takes over 5 s, the result goes to the log and the players are released anyway.
@@ -32,7 +34,7 @@ Matches in progress are kept in memory. A server restart ends them without a res
 
 | Implements | Calls | Publishes | Handles |
 | --- | --- | --- | --- |
-| `IGameSessionService` | `IGameRules`, `IBotPlayer`, `ILoadoutService`, `IPlayerDirectory`, `IPlayerNotifier`, `IServerEventBus` | `MatchCreationFailed`, `MatchCompleted` | `MatchFound` |
+| `IGameSessionService` | `IGameRules`, `IBotPlayer`, `ILoadoutService`, `IPlayerDirectory`, `IPlayerNotifier`, `IServerEventBus` | `MatchCreationFailed`, `PlayerLeftMatch`, `MatchCompleted` | `MatchFound` |
 
 It sends `MatchReady`, `MatchSnapshot`, `MatchUpdate`, `InactivityWarning`, `SeatControlChanged` and `MatchEnded`.
 

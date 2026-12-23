@@ -7,15 +7,17 @@ using Xunit;
 
 namespace Runepawn.Server.Matchmaking.Tests;
 
-public sealed class MatchmakingTests : IAsyncDisposable
+public sealed class MatchmakingTests(Database database) : IClassFixture<Database>, IAsyncLifetime
 {
-    private readonly TestModule _module = new();
+    private TestModule _module = null!;
     private readonly PlayerId _anna = PlayerId.New();
     private readonly PlayerId _bartek = PlayerId.New();
     private readonly PlayerId _celina = PlayerId.New();
     private readonly PlayerId _darek = PlayerId.New();
 
-    public ValueTask DisposeAsync() => _module.DisposeAsync();
+    public async Task InitializeAsync() => _module = await TestModule.StartAsync(database.ConnectionString);
+
+    public async Task DisposeAsync() => await _module.DisposeAsync();
 
     [Fact]
     public async Task Players_are_paired_in_the_order_they_joined()

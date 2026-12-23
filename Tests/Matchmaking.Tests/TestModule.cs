@@ -1,5 +1,8 @@
 using System.Collections.Concurrent;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Time.Testing;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Matchmaking;
@@ -12,15 +15,27 @@ internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IAsyncDispo
 {
     private readonly ServiceProvider _services;
 
-    public TestModule()
+    private TestModule(string connectionString)
     {
         var services = new ServiceCollection();
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder()
+            .AddInMemoryCollection([new("ConnectionStrings:Runepawn", connectionString)]).Build());
+        services.AddSingleton<TimeProvider>(_ => Clock);
         services.AddSingleton<IPlayerNotifier>(_ => this);
         services.AddSingleton<IServerEventBus>(_ => this);
         services.AddScoped<ILoadoutService>(_ => new FakeLoadouts(this));
         services.AddMatchmaking();
         _services = services.BuildServiceProvider(
             new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+    }
+
+    public FakeTimeProvider Clock { get; } = new(DateTimeOffset.UtcNow);
+
+    public static async Task<TestModule> StartAsync(string connectionString)
+    {
+        var module = new TestModule(connectionString);
+        foreach (var hosted in module._services.GetServices<IHostedService>()) await hosted.StartAsync(default);
+        return module;
     }
 
     /// <summary>Answers the loadout check. By default every loadout is ready.</summary>
@@ -36,11 +51,20 @@ internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IAsyncDispo
     public IEnumerable<ServerMessage> SentTo(PlayerId player) => Sent.Where(s => s.Player == player).Select(s => s.Message);
 
     /// <returns>The error code or <c>null</c> on success.</returns>
-    public async Task<ErrorCode?> JoinAsync(PlayerId player, GameMode mode = GameMode.Duel1v1)
+    public async Task<ErrorCode?> JoinAsync(PlayerId player, GameMode mode = GameMode.Duel1v1) =>
+        (await TryJoinAsync(player, mode)).Error?.Code;
+
+    public async Task<Result> TryJoinAsync(PlayerId player, GameMode mode = GameMode.Duel1v1)
     {
         await using var scope = _services.CreateAsyncScope();
         var service = scope.ServiceProvider.GetRequiredService<IMatchmakingService>();
-        return (await service.JoinQueueAsync(player, new JoinQueueRequest(mode))).Error?.Code;
+        return await service.JoinQueueAsync(player, new JoinQueueRequest(mode));
+    }
+
+    public async Task<LeavePenaltyResponse> GetPenaltyAsync(PlayerId player)
+    {
+        await using var scope = _services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<IMatchmakingService>().GetLeavePenaltyAsync(player);
     }
 
     /// <returns>The error code or <c>null</c> on success.</returns>

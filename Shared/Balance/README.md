@@ -40,3 +40,12 @@ Keywords such as `**Line of Sight**` stand between `**` and are shown in gold. N
 | `starvation` | `captures` | How many enemy pawns are captured: `"half"` (rounded up), `"all"`, or a number, e.g. `2` |
 | `call_of_the_sea` | `range` | How far the Siren reaches in each direction, in tiles |
 | `call_of_the_sea` | `pullSteps` | Tiles that a pawn is pulled each turn |
+
+## Penalty for leaving
+
+[`leave-penalty.json`](leave-penalty.json) says how long a player who left a match cannot search for the next one. The Matchmaking module builds it in, so rebuild the server after a change. The new numbers also apply to earlier leaves.
+
+| Field | Meaning |
+| --- | --- |
+| `windowHours` | Only leaves from this many last hours count |
+| `blockMinutes` | Block after the 1st, 2nd, 3rd... leave. The last number also applies to all further ones |

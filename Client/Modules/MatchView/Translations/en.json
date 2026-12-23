@@ -54,6 +54,7 @@
   "matchview.problem.ended_text": "It ended while you were offline.",
   "matchview.result.won": "Victory!",
   "matchview.result.won_text": "All your pawns are home",
+  "matchview.result.won_left_text": "Everyone else left",
   "matchview.result.lost": "Defeat",
   "matchview.result.lost_text": "{0} wins this match",
   "matchview.result.aborted": "Match cancelled",

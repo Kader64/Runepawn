@@ -6,6 +6,11 @@ using Runepawn.Contracts.Match;
 
 namespace Runepawn.Server.GameSession;
 
+/// <summary>A player who is out of the match for good.</summary>
+/// <param name="HasFinished">All their pawns were already home.</param>
+/// <param name="AgainstPlayers">As in <c>PlayerLeftMatch</c>.</param>
+internal sealed record Leaver(PlayerId Player, bool HasFinished, bool AgainstPlayers);
+
 /// <summary>
 /// The course of one match: whose decision it is, how much time is left, and what each player is told.
 /// It has no clock, network or threads. <see cref="LiveMatch"/> calls it with the time since the match was created,
@@ -22,6 +27,7 @@ internal sealed class MatchFlow
 
     private readonly Seat[] _seats;
     private readonly List<(PlayerId Player, ServerMessage Message)> _messages = [];
+    private readonly List<Leaver> _leavers = [];
     private GameState _state;
 
     /// <summary>Events of creating the game. They are sent when the first turn starts, <c>null</c> after that.</summary>
@@ -76,6 +82,14 @@ internal sealed class MatchFlow
         return messages;
     }
 
+    /// <returns>Players who left since the last call, also those who were away when the match ended.</returns>
+    public IReadOnlyList<Leaver> TakeLeavers()
+    {
+        var leavers = _leavers.ToArray();
+        _leavers.Clear();
+        return leavers;
+    }
+
     public Result Join(PlayerId player, TimeSpan now)
     {
         if (Find(player, out var seat) is { } error) return error;
@@ -83,7 +97,7 @@ internal sealed class MatchFlow
         seat.HasJoined = true;
         Return(seat, now);
         SendSnapshot(seat, now);
-        if (_openingEvents is not null && _seats.All(s => s.HasJoined)) StartFirstTurn(now);
+        if (_openingEvents is not null && _seats.All(s => s.HasJoined || s.HasLeft)) StartFirstTurn(now);
         return Result.Ok;
     }
 
@@ -116,6 +130,28 @@ internal sealed class MatchFlow
         seat.AcceptedActions.Add(actionNumber);
         Return(seat, now);
         Advance(outcome.Value, now, isAutomatic: false);
+        return Result.Ok;
+    }
+
+    /// <summary>Lets the player out for good. The bot takes the seat, unless nothing remains to be decided without them.</summary>
+    public Result Leave(PlayerId player, TimeSpan now)
+    {
+        var error = Find(player, out var seat);
+        // The player repeats the request when the first reply was lost.
+        if (seat is { HasLeft: true }) return Result.Ok;
+        if (error is not null) return error;
+
+        seat.HasLeft = true;
+        seat.WarningEnds = null;
+        AddLeaver(seat);
+        if (IsDecided())
+        {
+            End(_seats.First(s => !s.HasLeft).Index, MatchEndReason.PlayersLeft);
+            return Result.Ok;
+        }
+
+        if (seat.Controller == SeatController.Player) HandToBot(seat, now);
+        if (_openingEvents is not null && _seats.All(s => s.HasJoined || s.HasLeft)) StartFirstTurn(now);
         return Result.Ok;
     }
 
@@ -153,8 +189,15 @@ internal sealed class MatchFlow
     {
         seat = _seats.FirstOrDefault(s => s.Player.Player == player)!;
         if (seat is null) return Result.Fail(ErrorCode.NotMatchParticipant);
-        return Ending is null ? null : Result.Fail(ErrorCode.MatchAlreadyEnded);
+        return Ending is null && !seat.HasLeft ? null : Result.Fail(ErrorCode.MatchAlreadyEnded);
     }
+
+    /// <summary>At most one player who has not left still has pawns to bring home.</summary>
+    private bool IsDecided() => _seats.Count(seat => !seat.HasLeft && !HasFinished(seat)) <= 1;
+
+    private bool HasFinished(Seat seat) => _state.Seats[seat.Index].Pawns.All(pawn => pawn.Location.Zone == PawnZone.Home);
+
+    private void AddLeaver(Seat seat) => _leavers.Add(new Leaver(seat.Player.Player, HasFinished(seat), _seats.Length > 1));
 
     private void StartFirstTurn(TimeSpan now)
     {
@@ -279,6 +322,11 @@ internal sealed class MatchFlow
     {
         Ending = new MatchEnded(_match, places, reason);
         SendToAll(Ending);
+
+        // Staying away until the end is the same as leaving. When the others left first, the player could still have returned.
+        if (reason != MatchEndReason.AllPawnsHome) return;
+        foreach (var seat in _seats)
+            if (seat is { HasLeft: false, Controller: SeatController.Bot } && seat.Index != winner) AddLeaver(seat);
     }
 
     private void SendUpdates(IReadOnlyList<EmittedEvent> events, TimeSpan now)
@@ -311,7 +359,10 @@ internal sealed class MatchFlow
 
     private static int Milliseconds(TimeSpan time) => (int)time.TotalMilliseconds;
 
-    private void Send(Seat seat, ServerMessage message) => _messages.Add((seat.Player.Player, message));
+    private void Send(Seat seat, ServerMessage message)
+    {
+        if (!seat.HasLeft) _messages.Add((seat.Player.Player, message));
+    }
 
     private void SendToAll(ServerMessage message)
     {

@@ -54,6 +54,7 @@
   "matchview.problem.ended_text": "Skończył się, gdy nie było połączenia.",
   "matchview.result.won": "Wygrana!",
   "matchview.result.won_text": "Wszystkie pionki w bazie",
+  "matchview.result.won_left_text": "Reszta opuściła mecz",
   "matchview.result.lost": "Porażka",
   "matchview.result.lost_text": "Mecz wygrywa {0}",
   "matchview.result.aborted": "Mecz przerwany",

@@ -51,12 +51,26 @@ internal sealed class TestPlayer : IAsyncDisposable
 
     public async Task FindMatchAsync()
     {
+        await FindOpponentAsync();
+        _match = Assert.IsType<MatchReady>(await ReceiveAsync()).Match;
+    }
+
+    /// <summary>Only starts the search.</summary>
+    public async Task FindOpponentAsync()
+    {
         await ConnectAsync();
         // The players of a finished match are released a moment after they learn the result.
         while (await CallAsync(GameHub.JoinQueue, new JoinQueueRequest(GameMode.Duel1v1), ErrorCode.AlreadyInMatch) is not null)
             await Task.Delay(20);
         Assert.IsType<SearchStarted>(await ReceiveAsync());
-        _match = Assert.IsType<MatchReady>(await ReceiveAsync()).Match;
+    }
+
+    /// <returns>How long the player must wait before the next search, <c>null</c> when it started.</returns>
+    public async Task<int?> LeaveAndSearchAgainAsync()
+    {
+        await CallAsync(GameHub.LeaveMatch, new LeaveMatchRequest(_match));
+        var refused = await CallAsync(GameHub.JoinQueue, new JoinQueueRequest(GameMode.Duel1v1), ErrorCode.SearchBlocked);
+        return refused?.RetryAfterMs;
     }
 
     /// <summary>Joins the match and plays random moves to the end.</summary>

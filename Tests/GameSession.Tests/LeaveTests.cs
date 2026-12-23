@@ -1,0 +1,176 @@
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Server;
+using Xunit;
+
+namespace Runepawn.Server.GameSession.Tests;
+
+/// <summary>Players who leave for good, and what the others see.</summary>
+public sealed class LeaveTests(Database database) : IClassFixture<Database>
+{
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Leaving_a_match_of_two_gives_the_win_to_the_opponent(bool hasStarted)
+    {
+        await using var module = await StartModuleAsync();
+        var match = hasStarted ? await TestMatch.StartAsync(module) : await TestMatch.CreateAsync(module);
+
+        Assert.Null(await match.LeaveAsync(match.A));
+
+        Assert.Equal(new MatchEnded(match.Id, 1, MatchEndReason.PlayersLeft), match.SentTo(match.B)[^1]);
+        Assert.Empty(match.SentTo<MatchEnded>(match.A));
+        var completed = await module.WaitForAsync<MatchCompleted>();
+        Assert.Equal((match.B, MatchEndReason.PlayersLeft), (completed.Winner, completed.Reason));
+        Assert.Equal(
+            [new PlayerLeftMatch(match.Id, match.A, HasFinished: false, AgainstPlayers: true, module.Clock.GetUtcNow()), completed],
+            module.Published);
+    }
+
+    [Fact]
+    public async Task Leaving_is_announced_before_the_reply()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await TestMatch.StartAsync(module, threePlayers: true);
+
+        await match.LeaveAsync(match.B);
+
+        Assert.IsType<PlayerLeftMatch>(Assert.Single(module.Published));
+    }
+
+    [Fact]
+    public async Task Bot_plays_on_for_a_player_who_left_a_bigger_match()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await TestMatch.StartAsync(module, threePlayers: true);
+
+        await match.LeaveAsync(match.A);
+        var sent = match.SentTo(match.A).Count;
+        Assert.Equal(new SeatControlChanged(match.Id, 0, SeatController.Bot), match.SentTo(match.B)[^1]);
+        // Rolls, moves and ends the turn.
+        for (var i = 0; i < 3; i++) match.Pass(1.5);
+
+        Assert.Equal(3, module.Bot.Decisions);
+        Assert.NotNull(match.PromptOf(match.B));
+        Assert.Equal(sent, match.SentTo(match.A).Count);
+    }
+
+    [Fact]
+    public async Task Player_who_left_cannot_come_back()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await TestMatch.StartAsync(module, threePlayers: true);
+        await match.LeaveAsync(match.A);
+
+        Assert.Null((await module.Service.GetActiveMatchAsync(match.A)).Match);
+        Assert.Equal(ErrorCode.MatchAlreadyEnded, await match.JoinAsync(match.A));
+        Assert.Equal(ErrorCode.MatchAlreadyEnded, await match.ConfirmAsync(match.A));
+        Assert.Equal(ErrorCode.MatchAlreadyEnded, await match.SubmitAsync(match.A, 1, new RollDice()));
+        Assert.Null(await match.LeaveAsync(match.A));
+        Assert.Single(module.Published);
+    }
+
+    [Fact]
+    public async Task Player_who_left_can_play_another_match_while_the_first_one_goes_on()
+    {
+        await using var module = await StartModuleAsync();
+        var first = await TestMatch.StartAsync(module, threePlayers: true);
+        await first.LeaveAsync(first.A);
+        var second = new MatchFound(MatchId.New(), [first.A, PlayerId.New()]);
+        await module.FindMatchAsync(second);
+
+        // The end of the first match must not take the player out of the second one.
+        await first.LeaveAsync(first.B);
+        await module.WaitForAsync<MatchCompleted>();
+
+        Assert.Equal(second.Match, (await module.Service.GetActiveMatchAsync(first.A)).Match);
+    }
+
+    [Fact]
+    public async Task Match_ends_when_one_player_is_left()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await TestMatch.StartAsync(module, threePlayers: true);
+
+        await match.LeaveAsync(match.C);
+        Assert.Empty(match.SentTo<MatchEnded>(match.B));
+        await match.LeaveAsync(match.A);
+
+        Assert.Equal(new MatchEnded(match.Id, 1, MatchEndReason.PlayersLeft), match.SentTo(match.B)[^1]);
+    }
+
+    [Fact]
+    public async Task First_turn_does_not_wait_for_a_player_who_left()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await TestMatch.CreateAsync(module, threePlayers: true);
+        await match.JoinAsync(match.A);
+        await match.JoinAsync(match.B);
+
+        await match.LeaveAsync(match.C);
+
+        Assert.NotNull(match.PromptOf(match.A));
+    }
+
+    [Fact]
+    public async Task Player_with_all_pawns_home_leaves_as_finished()
+    {
+        await using var module = await StartModuleAsync();
+        module.Rules.FinishedSeat = 2;
+        var match = await TestMatch.StartAsync(module, threePlayers: true);
+
+        await match.LeaveAsync(match.C);
+
+        Assert.True(Assert.IsType<PlayerLeftMatch>(Assert.Single(module.Published)).HasFinished);
+        Assert.Empty(match.SentTo<MatchEnded>(match.A));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Staying_away_until_the_end_counts_as_leaving(bool comesBack)
+    {
+        await using var module = await StartModuleAsync();
+        var match = await TestMatch.StartAsync(module);
+        await match.PlayTurnAsync(match.A);
+        // B does nothing for a turn and the 30 s of the warning.
+        match.Pass(20);
+        while (match.SentTo<SeatControlChanged>(match.A).Count == 0)
+        {
+            await match.PlayTurnAsync(match.A);
+            match.Pass(20);
+        }
+        if (comesBack) await match.JoinAsync(match.B);
+
+        while (match.SentTo<MatchEnded>(match.A).Count == 0)
+        {
+            if (match.PromptOf(match.A) is null)
+            {
+                if (comesBack) await match.PlayTurnAsync(match.B);
+                else match.Pass(1.5);
+                continue;
+            }
+            module.Dice.Enqueue(5);
+            await match.ActAsync(match.A, new RollDice(), new MovePawn(new PawnRef(0, 0)));
+            if (match.SentTo<MatchEnded>(match.A).Count == 0) await match.ActAsync(match.A, new EndTurn());
+        }
+
+        await module.WaitForAsync<MatchCompleted>();
+        Assert.Equal(comesBack ? [] : [match.B], module.Published.OfType<PlayerLeftMatch>().Select(left => left.Player));
+    }
+
+    [Fact]
+    public async Task Wrong_requests_are_refused()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await TestMatch.StartAsync(module);
+
+        Assert.Equal(ErrorCode.NotMatchParticipant, await match.LeaveAsync(PlayerId.New()));
+        Assert.Equal(ErrorCode.MatchNotFound, await new TestMatch(module).LeaveAsync(match.A));
+        await match.LeaveAsync(match.A);
+        Assert.Equal(ErrorCode.MatchAlreadyEnded, await match.LeaveAsync(match.B));
+    }
+
+    private Task<TestModule> StartModuleAsync() => TestModule.StartAsync(database.ConnectionString);
+}
