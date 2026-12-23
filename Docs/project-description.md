@@ -1,0 +1,241 @@
+# Runepawn: project description and module requirements
+
+As of December 23, 2026. Editable document: https://claude.ai/artifact/RySLg6rFnkMzT9gLnQhEKh
+
+## Goal and MVP scope
+
+Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo rules with strategy. Every pawn has its own ability, and before a match the player builds a loadout: 4 pawns and a commander. Abilities and decisions should matter more than the dice roll alone.
+
+**In the MVP:**
+
+- loading screen and guest login,
+- home screen with a Play button and Clash Royale style navigation: a bottom bar and tabs swiped with a finger,
+- loadout: browsing and choosing pawns and the commander,
+- matchmaking that can be cancelled,
+- online 1v1 match with reconnection,
+- a simple bot that replaces an inactive player,
+- settings: volume, language (Polish, English), log out.
+
+**After the MVP:** shop and currencies, Google and email login, Fame ranking, full profile, more modes, match modifiers, remaining pawns and commanders, notifications, iOS.
+
+**Style:** colorful 3D fantasy, portrait screen, angled camera. Characters, icons, layout and colors are original. Copying Clash Royale assets or its look is not allowed.
+
+## Glossary
+
+| Term | Name in code | Meaning |
+| --- | --- | --- |
+| Start base | `StartBase` | Where pawns wait off the board |
+| Start tile | `StartTile` | The tile a pawn enters when it leaves the start base |
+| Track | `Track` | The 52 shared board tiles |
+| Home lane | `HomeLane` | Tiles for one player only, before the finish |
+| Home | `Home` | The pawn’s finish |
+| Capture | `Capture` | The pawn returns to its start base |
+| Loadout | `Loadout` | 4 pawns and a commander |
+| Commander | `Commander` | An effect for the whole player |
+
+## 1v1 game rules
+
+The first player to bring all 4 pawns home wins.
+
+### Board
+
+- Classic cross: 52 track tiles indexed 0–51, movement is clockwise.
+- In 1v1 the start tiles are 0 and 26, so the players sit opposite each other.
+- A pawn travels 51 track tiles, counting its start tile, then 5 home lane tiles, then enters home.
+- Entering home requires an exact roll. A move that overshoots home is not allowed.
+
+### Turn flow
+
+1. The server draws who starts. Players then alternate.
+2. Before rolling, the player may use abilities. `ACTIVE_TURN` ends the turn, `ACTIVE` does not consume it.
+3. The player rolls the die (1–6) and chooses a pawn to move.
+4. Leaving the start base requires a 6. After leaving, the player gets an extra roll. A 6 used for a normal move does not give one.
+5. A pawn that has just left the base cannot use its ability until the end of the turn.
+6. After moving, the player may still use `ACTIVE` abilities, then ends the turn.
+7. When the player has no possible action, the turn passes automatically.
+
+### Capturing
+
+- A pawn that ends its move on an opponent’s tile captures all of the opponent’s pawns there.
+- On a start tile, only a pawn that is just leaving its start base captures. Any other pawn stands next to the opponent without capturing.
+- In 1v1 this protection applies to tiles 0 and 26.
+- There is no capturing on the home lane or in home.
+- A player’s own pawns may share a tile. They do not form a block and can be jumped over.
+- A captured pawn loses its active effects. Spent ability uses do not come back.
+
+### Time and inactivity
+
+- A turn lasts 20 s. An extra roll resets this time.
+- When time runs out, the server rolls and moves the most advanced pawn that can move.
+- After a turn with no action, the player sees a warning with a return button and a 30 s countdown. The game continues meanwhile.
+- After 30 s the bot takes control and the opponent is informed.
+- The player can return and regain control until the match ends.
+
+### Effect duration
+
+An effect is counted in turns of the owner of the affected pawn. The counter decreases at the end of that player’s turn.
+
+## Pawns and commander in the MVP
+
+The MVP has 6 pawns and one commander. The “Clarification” column completes the original ability descriptions.
+
+| Pawn | Ability | Type | Uses | Effect | Clarification |
+| --- | --- | --- | --- | --- | --- |
+| Wolf | Scent | PASSIVE | unlimited | +1 movement when the nearest pawn ahead of it is an enemy | Line of sight has no distance limit and covers the whole track ahead |
+| Jester | Fool’s Immunity | PASSIVE | unlimited | Immune to negative effects, cannot capture | Can be captured normally; stands next to an enemy on the same tile |
+| Wizard | Teleport | ACTIVE_TURN | 2 | Swaps places with an allied pawn | Both pawns must be on the track |
+| Poisoner | Toxic Shot | ACTIVE | 1 | Poisons an enemy pawn; after 6 turns it is captured | The target must be on the track. After rolling a 6, its owner may cure the pawn instead of moving, which ends the turn. Entering the home lane removes the poison |
+| Trapper | Place trap | ACTIVE | 3 | Places a hidden trap on its tile; an enemy that enters it is captured and the Trapper regains a use | Triggers when an enemy ends its move on the tile. Cannot be placed on a start tile. Disappears when the Trapper is captured or enters home |
+| Assassin | Backstab | ACTIVE | 1 | When the Assassin is in an enemy’s line of sight within 3 tiles, it can teleport to the tile directly behind that enemy | The enemy’s line of sight counts, not the Assassin’s. The tile 1 behind the enemy must be free, otherwise the ability cannot be used. Does not consume the turn. The teleport itself does not capture |
+
+**Common rules:** passive abilities work only on the track. Abilities of pawns in the start base or home are inactive. Line of sight runs forward along the track from the pawn that is looking and ends at the first pawn in range. A pawn standing in between hides those behind it.
+
+**Commander (working name: Oracle):** once per match, lets the player repeat a dice roll before choosing a move. The second result is final.
+
+**After the MVP:** Inferno, Soul Collector, Chivalry, Famine, Siren, and the Special and Reaction types.
+
+## Architecture and module rules
+
+Modules know only the shared contracts, never each other. The server alone decides rolls, rules and results; the client sends intents and displays events.
+
+**Technologies:** Godot 4.8 with C# (no GDScript), ASP.NET Core on .NET 10, SignalR in matches and matchmaking, REST outside matches, PostgreSQL, Blender.
+
+```
+Client/     Godot project: App/ and Modules/<Name>/
+Server/     Host/ and Modules/<Name>/ (separate project per module)
+Shared/     Contracts/ (interfaces, DTOs, events, identifiers)
+Assets/     .blend sources and .glb exports
+Tests/      module, architecture and end-to-end tests
+Docs/       project description and requirements
+```
+
+### Independence rules
+
+1. A module references only `Shared/Contracts` and external libraries.
+2. A request for a result goes through a contract interface; information about a fact goes through an event.
+3. Only `Server/Host` and `Client/App` know the implementations and connect them.
+4. `Contracts` contains no logic. It is changed in a separate pull request, before the modules change.
+5. Each module has its own database schema. It does not read another module’s tables and has no foreign keys to them.
+6. A module can be built and tested alone, with fakes in place of other modules.
+7. An architecture test fails the build when a module references another module.
+
+### Game security
+
+- The server validates every action and rejects those that are not allowed.
+- The state sent to a player does not contain the opponent’s hidden traps.
+- The rules engine is deterministic: it receives rolls from outside, so a match can be replayed in a test.
+- Actions carry a sequence number so that a repeated message is not executed twice.
+
+### Git
+
+- `main` is production, `develop` is the stable development version.
+- Each module is built on `features/<module>` and reaches `develop` through a pull request.
+- Kader approves changes to `develop`.
+
+## Module requirements
+
+The MVP is divided into 15 modules. Contracts and the Host and App skeletons come first, because the rest depends on them. The remaining modules can then be built in parallel.
+
+Every module is done when it builds without other modules, its tests pass, the architecture test passes, and a short README describes the contracts it uses.
+
+### Foundation
+
+**1. Contracts** (`features/contracts`)
+
+- Identifiers, DTOs, events, error codes and interfaces of all modules.
+- REST and SignalR messages with a version number.
+- Done when every message passes a JSON write and read test.
+
+**2. Host** (`features/server-host`)
+
+- Starts the server, connects modules, exposes REST and SignalR, validates JWTs.
+- Docker Compose with PostgreSQL, logs and a `/health` address.
+- Done when the server starts with one command and a request without a token is rejected.
+
+**3. App** (`features/client-app`)
+
+- Starts the client, connects modules, switches screens, provides the event bus, shared UI theme and PL/EN texts.
+- The first step is a trial Android export with a SignalR connection, to find problems early.
+- Done when the APK connects to the server on a real phone.
+
+### Server
+
+**4. Identity** (`features/identity`)
+
+- Creates guest accounts, issues and refreshes JWTs, logs out.
+- The device secret is stored in the database only as a hash.
+- Done when a guest returns to the same account after a restart and an expired token does not work.
+
+**5. Loadout** (`features/loadout`)
+
+- Catalog of pawns and commanders, owned items, saved loadout.
+- A new player gets all MVP content and a ready loadout. A loadout must have 4 different pawns and a commander.
+- Done when an incomplete loadout, or one with a pawn the player does not own, is rejected.
+
+**6. Matchmaking** (`features/matchmaking`)
+
+- 1v1 queue ordered by request time. The search lasts until an opponent is found, the player cancels, or an error occurs, which the player is told about.
+- Publishes the `MatchFound` event after pairing.
+- Done when a player cannot be in two matches at once and disconnecting removes them from the queue.
+
+**7. GameRules** (`features/game-rules`)
+
+- A pure rules engine: state and action in, new state and events out. No network, database or clock.
+- Returns the list of allowed actions. Each ability is a separate class.
+- Done when tests cover every rule and ability, and 10,000 random matches finish without an invalid state.
+
+**8. GameSession** (`features/game-session`)
+
+- Runs the match: action order, rolls, turn time, inactivity, reconnection, saving the result.
+- Sends each player only what they are allowed to see. Calls the rules and the bot through interfaces.
+- Done when a full match between two test clients ends with a result, also after a disconnect and return.
+
+**9. Bot** (`features/bot`)
+
+- Chooses one of the allowed actions by weights: home, capture, escape, leaving the base, progress. Similar scores are settled at random.
+- Sees only what the player would see.
+- Done when it always returns an allowed action and wins more often than a random player over 1,000 matches.
+
+### Client
+
+**10. Network** (`features/client-network`)
+
+- REST and SignalR client, token attachment, reconnection, turning messages into events.
+- Done when, after losing the network, it returns to the match by itself and fetches the current state.
+
+**11. Menu** (`features/client-menu`)
+
+- Loading with a progress bar, guest entry, home screen, bottom bar, search with a timer and cancel (after 60 s, a note that the search is taking longer than usual), settings and sound.
+- Done when the whole path from launch to a found match works on fakes, also when the server fails.
+
+**12. LoadoutView** (`features/client-loadout`)
+
+- Grid of pawns and commanders, filter by ability type, details, building a loadout.
+- Done when an incomplete loadout cannot be saved and the layout works on 16:9 and 20:9 screens.
+
+**13. MatchView** (`features/client-match`)
+
+- 3D board, player banner, starting order draw, die, highlighted allowed moves, ability buttons, timer, inactivity warning, result.
+- Plays server events in order and does not compute the rules itself.
+- Done when a recorded match plays back correctly without a server.
+
+### Assets
+
+**14. Models** (`features/assets-models`)
+
+- One pawn base per set and 6 interchangeable heads with the same attachment point. Also the board, die and commander.
+- `.blend` and `.glb` files, player color changed through the material.
+- Done when every head fits the base without adjustments and is recognizable in the game view.
+
+**15. Effects** (`features/assets-effects`)
+
+- Effects for moving, capturing, leaving the base, entering home and the 6 abilities, plus icons and sounds.
+- Done when every effect works as a separate scene and has a fixed name from the contracts.
+
+## Organizational decisions
+
+- Runepawn is a working name until it is checked before release. The repository and folder are still called Ludo.
+- A loadout has 4 different pawns, no duplicates.
+- In the MVP a new player has all pawns and the commander unlocked.
+- The server initially runs in Docker on Kader’s computer. The final hosting will be chosen later.
+- Documentation is written in English.
