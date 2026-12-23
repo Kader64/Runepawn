@@ -20,7 +20,7 @@ The app and the server have to be updated together.
 
 **Interface**
 
-- New main screen, with a list of game modes: 1v1, 1v1v1v1 and matches against one to three bots.
+- New main screen, with a list of game modes: 1v1, 1v1v1v1 and matches against one to three bots. The game remembers your last choice.
 - New login, loading and search screens. A ring of runes lights up while the game looks for an opponent.
 - Settings are split into sound, language and account, and the language is chosen in its own window.
 - New "Opponent found!" screen before a match, and a larger opponent's bar during it.

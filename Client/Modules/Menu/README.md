@@ -13,7 +13,7 @@ Everything between launching the game and entering a match: loading, guest entry
 
 | Contract | How Menu uses it |
 | --- | --- |
-| `ISettingsStore`, `SettingsChanged` | Implements and publishes. Settings are kept in `user://menu.cfg`. |
+| `ISettingsStore`, `SettingsChanged` | Implements and publishes. Settings are kept in `user://menu.cfg`, together with the last chosen game mode and number of bots. |
 | `AudioBuses` | Sets the volume of both buses. |
 | `ISessionClient` | `CurrentPlayer` is `null` only for a player who has to log in. |
 | `IMatchClient` | Only `GetActiveMatchAsync`, to return to an ongoing match after launch. |

@@ -459,6 +459,16 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         await NextFrameAsync();
         Equal((GameMode.BotMatch, 2), _menu.Server.Joined);
 
+        // The screen is created again after every match, and the file is read again after a restart.
+        _menu.Navigator.Show(ScreenId.Home);
+        await ScreenAsync<HomeScreen>();
+        Press("Play");
+        await NextFrameAsync();
+        Equal(2, _menu.Server.Joins);
+        Equal((GameMode.BotMatch, 2), _menu.Server.Joined);
+        var stored = new MenuStorage(SettingsPath).Mode;
+        Equal((GameMode.BotMatch, 2), (stored.Option.Mode, stored.Bots));
+
         Button Card(string name) => (Button)modes.FindChild(name, owned: false);
     }
 
@@ -513,6 +523,10 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         using (var file = FileAccess.Open(SettingsPath, FileAccess.ModeFlags.Write)) file.StoreString("[settings\nmusic=");
 
         Equal(0.6f, new MenuStorage(SettingsPath).Settings.MusicVolume);
+        Equal(ModeChoice.Default, new MenuStorage(SettingsPath).Mode);
+
+        using (var file = FileAccess.Open(SettingsPath, FileAccess.ModeFlags.Write)) file.StoreString("[settings]\nmode=\"Chess\"\nbots=9\n");
+        Equal(ModeChoice.Default with { Bots = 3 }, new MenuStorage(SettingsPath).Mode);
     }
 
     /// <summary>Stands in for a loadout page with an open window.</summary>
