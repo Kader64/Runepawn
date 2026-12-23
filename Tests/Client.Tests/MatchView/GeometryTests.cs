@@ -1,0 +1,100 @@
+using Godot;
+using Runepawn.Client.MatchView.Logic;
+using Runepawn.Contracts.Game;
+using Xunit;
+
+namespace Runepawn.Client.Tests.MatchView;
+
+public sealed class GeometryTests
+{
+    private static readonly IEnumerable<PawnLocation> Track =
+        Enumerable.Range(0, Board.TrackLength).Select(i => new PawnLocation(PawnZone.Track, i));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Track_is_a_loop_of_touching_tiles(int viewer)
+    {
+        var layout = new BoardLayout(viewer);
+        var tiles = Track.Select(location => layout.Position(default, location)).ToList();
+
+        Assert.Equal(Board.TrackLength, tiles.Distinct().Count());
+        for (var i = 0; i < tiles.Count; i++)
+            Assert.Equal(1, tiles[i].DistanceTo(tiles[(i + 1) % tiles.Count]), 3);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Viewer_starts_at_the_bottom_left(int viewer)
+    {
+        var layout = new BoardLayout(viewer);
+
+        Assert.Equal(new Vector3(-1, 0, 6), layout.Position(default, new(PawnZone.Track, Board.DuelStartTiles[viewer])));
+        Assert.Equal(new Vector3(1, 0, -6), layout.Position(default, new(PawnZone.Track, Board.DuelStartTiles[1 - viewer])));
+        Assert.True(layout.Position(new PawnRef(viewer, 0), new(PawnZone.StartBase, 0)) is { X: < 0, Z: > 0 });
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Whole_way_of_a_pawn_has_no_gaps(int seat)
+    {
+        var start = new PawnLocation(PawnZone.Track, Board.DuelStartTiles[seat]);
+        var layout = new BoardLayout(0);
+
+        var path = BoardLayout.Path(seat, start, new(PawnZone.Home, 0));
+
+        Assert.Equal(Board.HomeSteps, path.Count);
+        Assert.Equal(Board.TrackTilesPerPawn - 1, path.Count(l => l.Zone == PawnZone.Track));
+        Assert.Equal(Board.HomeLaneLength, path.Count(l => l.Zone == PawnZone.HomeLane));
+        var tiles = path.SkipLast(1).Prepend(start).Select(l => layout.Position(new PawnRef(seat, 0), l)).ToList();
+        for (var i = 1; i < tiles.Count; i++) Assert.Equal(1, tiles[i].DistanceTo(tiles[i - 1]), 3);
+    }
+
+    [Fact]
+    public void Path_goes_over_the_end_of_the_track_and_backwards()
+    {
+        var last = Board.TrackLength - 1;
+
+        Assert.Equal([new(PawnZone.Track, last), new(PawnZone.Track, 0), new(PawnZone.Track, 1)],
+            BoardLayout.Path(1, new(PawnZone.Track, last - 1), new(PawnZone.Track, 1)));
+        Assert.Equal([new(PawnZone.Track, 4), new(PawnZone.Track, 3)],
+            BoardLayout.Path(0, new(PawnZone.Track, 5), new(PawnZone.Track, 3)));
+    }
+
+    [Theory]
+    [InlineData(1, 0, 1, 0)]
+    [InlineData(2, 0, 0, 1)]
+    [InlineData(3, 1, 0, 0)]
+    [InlineData(4, -1, 0, 0)]
+    [InlineData(5, 0, 0, -1)]
+    [InlineData(6, 0, -1, 0)]
+    public void Rolled_face_ends_on_top(int value, float x, float y, float z) =>
+        Assert.True((DiceFaces.Rotation(value) * new Vector3(x, y, z)).DistanceTo(Vector3.Up) < 0.001f);
+
+    [Theory]
+    [InlineData(1920)]
+    [InlineData(2400)]
+    [InlineData(1440)]
+    public void Board_fits_between_the_panels(float height)
+    {
+        const float width = 1080, top = 150, bottomPanels = 620, fov = 0.5f;
+        var camera = CameraFraming.Fit(fov, height / width, top / height, 1 - bottomPanels / height);
+
+        var corners = new[] { new Vector3(-8.2f, 0, 8.2f), new Vector3(8.2f, 0, 8.2f), new Vector3(-8.2f, 1.5f, -8.2f), new Vector3(8.2f, 1.5f, -8.2f) };
+        var points = corners.Select(Project).ToList();
+
+        Assert.All(points, p => Assert.InRange(p.X, 0, width));
+        Assert.All(points, p => Assert.InRange(p.Y, top - 1, height - bottomPanels + 1));
+        // It touches the sides or the panels, so no space is wasted.
+        Assert.True(points.Max(p => p.X) > width * 0.98f || points.Max(p => p.Y) - points.Min(p => p.Y) > (height - bottomPanels - top) * 0.97f);
+
+        Vector2 Project(Vector3 point)
+        {
+            var local = camera.Basis.Inverse() * (point - camera.Origin);
+            var scale = width / 2 / Mathf.Tan(fov / 2) / -local.Z;
+            return new Vector2(width / 2 + local.X * scale, height / 2 - local.Y * scale);
+        }
+    }
+}

@@ -1,0 +1,20 @@
+using Godot;
+
+namespace Runepawn.Client.MatchView.Stage;
+
+/// <summary>Colors of the match. The viewer is always blue and the opponent red, whichever seat they have.</summary>
+internal static class Palette
+{
+    public static readonly Color Own = new("2f7bf0");
+    public static readonly Color Enemy = new("dc3545");
+    public static readonly Color Gold = new("ffd166");
+    /// <summary>Marks of possible moves. No tile of the board has this color.</summary>
+    public static readonly Color Move = new("4dff7c");
+    public static readonly Color Target = new("ff5a4f");
+    public static readonly Color Poison = new("7bd957");
+    public static readonly Color Magic = new("b388ff");
+    public static readonly Color Cream = new("faeed6");
+    public static readonly Color Night = new("211633");
+
+    public static Color Player(bool own) => own ? Own : Enemy;
+}

@@ -1,0 +1,48 @@
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Loadout;
+using Runepawn.Contracts.Match;
+
+namespace Runepawn.Client.MatchView.Logic;
+
+internal enum AnnouncementTone
+{
+    Neutral,
+    Good,
+    Bad,
+}
+
+internal enum MatchProblem
+{
+    /// <summary>The match could not be loaded. The player may try again.</summary>
+    LoadFailed,
+    /// <summary>The match ended while the player was offline, so the result is unknown.</summary>
+    EndedWhileAway,
+}
+
+/// <summary>Everything drawn over the board.</summary>
+internal interface IMatchHud
+{
+    void ShowSeats(IReadOnlyList<MatchSeat> seats, int viewerSeat);
+    void ShowCatalog(CatalogResponse catalog);
+
+    /// <summary>Player banner and the draw of the starting player.</summary>
+    Task ShowIntroAsync(int startingSeat, CancellationToken cancellation);
+
+    void ShowActiveSeat(int seat);
+
+    /// <param name="legalActions">Empty when the player has nothing to decide now.</param>
+    /// <param name="turnEndsAt">In the time of the session's clock.</param>
+    void ShowState(GameView view, IReadOnlyList<LegalAction> legalActions, long turnEndsAt);
+
+    /// <param name="key">Translation key.</param>
+    void Announce(string key, AnnouncementTone tone, params object[] args);
+    void ShowError(ErrorCode error);
+
+    /// <param name="endsAt">When the bot takes over, <c>null</c> hides the warning.</param>
+    void ShowInactivityWarning(long? endsAt);
+    void ShowController(int seat, SeatController controller);
+    void ShowOnline(bool online);
+    void ShowProblem(MatchProblem? problem, ErrorCode? error = null);
+    void ShowResult(int? winnerSeat, MatchEndReason reason);
+}
