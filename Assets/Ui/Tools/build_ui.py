@@ -1,0 +1,274 @@
+"""Builds Client/Assets/Ui/*.svg and the shared theme. Running it overwrites both. Needs fontTools for the logo."""
+from pathlib import Path
+
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.ttLib import TTFont
+
+import backgrounds
+import icons
+from shapes import GOLD, OUTLINE, glow, octagon, slab, svg, vertical
+
+CLIENT = Path(__file__).resolve().parents[3] / "Client"
+UI, THEME = CLIENT / "Assets" / "Ui", CLIENT / "App" / "Theme"
+CREAM = "Color(0.98, 0.933, 0.839, 1)"
+DARK = "Color(0.169, 0.082, 0.2, 1)"
+NIGHT = "Color(0.106, 0.067, 0.2, 1)"
+GOLD_TEXT = "Color(1, 0.784, 0.361, 1)"
+
+IMPORT = """[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+
+[params]
+
+compress/mode=0
+mipmaps/generate={mipmaps}
+detect_3d/compress_to=0
+svg/scale={scale}
+"""
+
+styles, items = {}, []
+
+
+def save(name, content, scale=1.0):
+    path = UI / f"{name}.svg"
+    path.write_text(content)
+    settings = path.with_name(path.name + ".import")
+    if not settings.exists():
+        settings.write_text(IMPORT.format(scale=scale, mipmaps="true" if scale > 1 else "false"))
+
+
+def texture(name, margins, content, tint=None):
+    """Registers a stretchable style. Margins and content are (left, top, right, bottom)."""
+    key = name + ("_bright" if tint else "")
+    styles[key] = (name, margins, content, tint)
+    return key
+
+
+def slab_texture(name, h, palette, cut, depth, rim=0, sheen=True, stud=False, pad=36, pad_y=14, pressed=False, hover=False):
+    side = 6 + rim + cut + (20 if stud else 8)
+    w = side * 2 + 16
+    shift = max(depth - 6, 0) if pressed else 0
+    body, defs = slab(w, h - shift, palette, cut, depth - shift, rim, sheen, stud)
+    save(name, svg(w, h, f'<g transform="translate(0 {shift})">{body}</g>' if shift else body, defs))
+    margins = (side, side + shift, side, side + depth - shift)
+    content = (pad + rim, pad_y + rim + shift, pad + rim, pad_y + rim + depth - shift)
+    if hover:
+        texture(name, margins, content, tint="Color(1.12, 1.12, 1.12, 1)")
+    return texture(name, margins, content)
+
+
+def button(variation, name, h, palette, cut, depth, **options):
+    """A button with its normal, hover, pressed and disabled look."""
+    normal = slab_texture(name, h, palette, cut, depth, hover=True, **options)
+    pressed = slab_texture(name + "_pressed", h, palette, cut, depth, pressed=True, **options)
+    disabled = slab_texture(name + "_disabled", h, "off", cut, depth, **{**options, "stud": False})
+    states(variation, normal, normal + "_bright", pressed, disabled)
+
+
+def states(variation, normal, hover, pressed, disabled, base="Button"):
+    if variation != "Button":
+        items.append(f'{variation}/base_type = &"{base}"')
+    for state, style in dict(normal=normal, hover=hover, pressed=pressed, hover_pressed=pressed, disabled=disabled).items():
+        items.append(f'{variation}/styles/{state} = SubResource("{style}")')
+
+
+def panel(variation, style):
+    if variation != "PanelContainer":
+        items.append(f'{variation}/base_type = &"PanelContainer"')
+    items.append(f'{variation}/styles/panel = SubResource("{style}")')
+
+
+def label(variation, size, color=CREAM, bold=True, outline=0):
+    if variation != "Label":
+        items.append(f'{variation}/base_type = &"Label"')
+        items.append(f"{variation}/font_sizes/font_size = {size}")
+    items.append(f"{variation}/colors/font_color = {color}")
+    if bold:
+        items.append(f'{variation}/fonts/font = ExtResource("bold")')
+    if outline:
+        # The shadow repeats the outline a little lower, which gives the letters weight.
+        items.extend([f"{variation}/colors/font_outline_color = {NIGHT}", f"{variation}/colors/font_shadow_color = {NIGHT}",
+                      f"{variation}/constants/outline_size = {outline}", f"{variation}/constants/shadow_outline_size = {outline}",
+                      f"{variation}/constants/shadow_offset_x = 0", f"{variation}/constants/shadow_offset_y = {max(3, round(size * .07))}"])
+
+
+def buttons():
+    button("Button", "button", 150, "violet", 26, 14)
+    button("PrimaryButton", "primary", 160, "ember", 26, 14, rim=8)
+    button("PrimaryLargeButton", "primary_large", 230, "ember", 46, 22, rim=13, stud=True)
+    button("CloseButton", "close", 130, "ember", 30, 12, pad=20)
+
+    chosen = slab_texture("filter_chosen", 112, "cream", 24, 10, pad=20, pad_y=10)
+    idle = slab_texture("filter", 112, "violet", 24, 10, pad=20, pad_y=10, hover=True)
+    states("FilterButton", idle, idle + "_bright", chosen, idle)
+    items.extend([f"FilterButton/colors/font_pressed_color = {DARK}", f"FilterButton/colors/font_hover_pressed_color = {DARK}",
+                  "FilterButton/font_sizes/font_size = 38", "FilterButton/constants/outline_size = 0", "FilterButton/constants/icon_max_width = 52"])
+
+    chosen = slab_texture("tab_chosen", 262, "violet", 34, 12, rim=10, pad=8, pad_y=10)
+    styles["empty"] = None
+    states("TabButton", "empty", "empty", chosen, "empty")
+    items.extend(["TabButton/font_sizes/font_size = 42", f"TabButton/colors/font_color = Color(0.804, 0.749, 0.902, 1)"])
+
+
+def card(name, height, palette, cut, depth, rim=0, sheen=False):
+    """The collection card: a slab with a lit niche for the figure and a place for the name below."""
+    side = 6 + rim + cut + 8
+    w = side * 2 + 40
+    body, defs = slab(w, height, palette, cut, depth, rim, sheen)
+    body += f'<path d="{octagon(22, 22, w - 44, height - 130, 30)}" fill="url(#niche)"/>'
+    save(name, svg(w, height, body, defs + glow("niche", "#a98bdc", "#4a3178")))
+    return texture(name, (side, side + 10, side, 140), (22, 22, 22, depth + 14))
+
+
+def cards():
+    for variation, name, rim in [("PawnCard", "pawn_card", 0), ("PawnCardChosen", "pawn_card_chosen", 12)]:
+        style = card(name, 440, "violet", 40, 16, rim)
+        states(variation, style, style, style, style)
+
+    off = slab_texture("match_card_off", 290, "off", 30, 14, sheen=False, pad=8, pad_y=8)
+    for variation, name, palette, rim in [("MatchCard", "match_card", "violet", 0), ("MatchCardReady", "match_card_ready", "violet", 10),
+                                          ("CommanderCardReady", "commander_card_ready", "ember", 10)]:
+        style = slab_texture(name, 290, palette, 30, 14, rim=rim, sheen=False, pad=8, pad_y=8)
+        states(variation, style, style, style, off)
+
+
+def panels():
+    panel("CardPanel", slab_texture("panel", 200, "night", 34, 12, sheen=False, pad=34, pad_y=30))
+    panel("PlaquePanel", slab_texture("plaque", 196, "night", 40, 12, rim=10, stud=True, pad=40, pad_y=12))
+    panel("SheetPanel", slab_texture("sheet", 400, "violet", 60, 22, rim=14, sheen=False, pad=22, pad_y=20))
+    panel("WindowPanel", slab_texture("window", 400, "night", 50, 16, rim=12, sheen=False, pad=28, pad_y=24))
+    panel("InfoPanel", slab_texture("info", 250, "night", 50, 14, sheen=False, pad=40, pad_y=16))
+    panel("EnemyPanel", slab_texture("enemy", 150, "red", 34, 12, pad=16, pad_y=10))
+    panel("AvatarPanel", slab_texture("avatar", 114, "ember", 26, 8, rim=7, pad=6, pad_y=4))
+    panel("EnemyAvatarPanel", slab_texture("avatar_enemy", 114, "night", 26, 8, rim=7, pad=6, pad_y=4))
+
+    # The strip at the bottom of a match. Its shoulders are cut like the corners of every slab.
+    save("controls", svg(280, 400, f'<path d="M-20 60L40 8H240L300 60V420H-20Z" fill="url(#face)" stroke="{OUTLINE}" stroke-width="16"/>'
+         f'<path d="M-20 70L44 17H236L300 70" fill="none" stroke="{GOLD}" stroke-width="9"/>'
+         '<path d="M-20 84L48 28H232L300 84" fill="none" stroke="#9a78d6" stroke-width="5"/>', vertical("face", "#4a3278", "#241540")))
+    panel("ControlsPanel", texture("controls", (110, 90, 110, 20), (24, 52, 24, 24)))
+
+    save("tab_bar", svg(64, 290, f'<path d="M0 40H64V290H0Z" fill="url(#face)"/><path d="M0 40H64" stroke="{OUTLINE}" stroke-width="18"/>'
+         f'<path d="M0 47H64" stroke="{GOLD}" stroke-width="7"/><path d="M0 54H64" stroke="#7a59b3" stroke-width="5"/>', vertical("face", "#3d2a66", "#1f1338")))
+    panel("TabBarPanel", texture("tab_bar", (8, 64, 8, 8), (16, 0, 16, 28)))
+
+
+def case():
+    """The pawn case of the loadout screen."""
+    panel("CaseLidPanel", slab_texture("case_lid", 430, "violet", 60, 0, pad=14, pad_y=14))
+    panel("CaseTrayPanel", slab_texture("case_tray", 608, "violet", 60, 26, pad=14, pad_y=34))
+    save("case_felt", svg(200, 400, f'<path d="{octagon(5, 5, 190, 390, 36)}" fill="url(#felt)" stroke="{GOLD}" stroke-width="10" stroke-linejoin="round"/>'
+         f'<path d="{octagon(13, 13, 174, 374, 32)}" fill="none" stroke="#150c28" stroke-width="7" stroke-linejoin="round"/>',
+         '<linearGradient id="felt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1036"/><stop offset=".12" stop-color="#2b1b4e"/>'
+         '<stop offset="1" stop-color="#38246a"/></linearGradient>'))
+    panel("CaseFeltPanel", texture("case_felt", (56, 60, 56, 56), (26, 22, 26, 22)))
+    save("case_slot_chosen", svg(200, 360, f'<path d="{octagon(6, 6, 188, 348, 34)}" fill="#ffc85c" fill-opacity=".16" stroke="#ffc85c" stroke-width="8" stroke-linejoin="round"/>'))
+    panel("CaseSlotChosenPanel", texture("case_slot_chosen", (48, 48, 48, 48), (0, 0, 0, 0)))
+    save("commander_niche", svg(290, 292, f'<path d="{octagon(6, 6, 278, 280, 60)}" fill="#160c2c" stroke="#7a59b3" stroke-width="6" stroke-linejoin="round"/>'
+         '<circle cx="145" cy="150" r="118" fill="#5ff3ea" fill-opacity=".16"/><circle cx="145" cy="150" r="86" fill="#5ff3ea" fill-opacity=".16"/>'))
+    save("name_plate", svg(214, 72, f'<path d="{octagon(4, 4, 206, 64, 18)}" fill="url(#face)" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
+         f'<path d="{octagon(10, 9, 194, 24, 12)}" fill="#fff" fill-opacity=".3"/>', vertical("face", "#ffc05c", "#f0a83f")))
+    save("name_plate_empty", svg(214, 72, f'<path d="{octagon(4, 4, 206, 64, 18)}" fill="#241540" stroke="#7a59b3" stroke-width="6" stroke-linejoin="round" stroke-dasharray="14 10"/>'))
+    panel("NamePlatePanel", texture("name_plate", (28, 34, 28, 26), (10, 4, 10, 6)))
+    panel("NamePlateEmptyPanel", texture("name_plate_empty", (28, 26, 28, 26), (10, 4, 10, 6)))
+    save("case_hinge", icons.hinge())
+    save("case_clasp", icons.clasp())
+
+
+def bars():
+    save("bar", svg(80, 60, f'<path d="{octagon(4, 4, 72, 52, 18)}" fill="#160c2c" stroke="{OUTLINE}" stroke-width="8" stroke-linejoin="round"/>'))
+    save("bar_fill", svg(80, 60, f'<path d="{octagon(11, 11, 58, 38, 13)}" fill="#ffb13d"/><path d="{octagon(17, 15, 46, 12, 5)}" fill="#fff" fill-opacity=".45"/>'))
+    background, fill = (texture(name, (30, 29, 30, 29), (0, 30, 0, 30)) for name in ("bar", "bar_fill"))
+    items.extend([f'ProgressBar/styles/background = SubResource("{background}")', f'ProgressBar/styles/fill = SubResource("{fill}")',
+                  f'HSlider/styles/slider = SubResource("{background}")', f'HSlider/styles/grabber_area = SubResource("{fill}")',
+                  f'HSlider/styles/grabber_area_highlight = SubResource("{fill}")',
+                  *(f'HSlider/icons/{name} = ExtResource("slider_knob")' for name in ("grabber", "grabber_highlight", "grabber_disabled"))])
+
+
+def labels():
+    label("Label", 44, bold=False)
+    label("TitleLabel", 112, outline=30)
+    label("HeadingLabel", 76, outline=22)
+    label("SubheadingLabel", 54, outline=16)
+    label("AccentLabel", 44, GOLD_TEXT)
+    label("NoteLabel", 40, "Color(0.851, 0.796, 0.933, 1)", bold=False)
+    label("NamePlateLabel", 40, DARK)
+    label("SuccessLabel", 48, "Color(0.553, 1, 0.729, 1)", outline=14)
+    label("ErrorLabel", 48, "Color(1, 0.671, 0.58, 1)", outline=14)
+
+
+def logo():
+    """The game's name as outlines, because Godot does not draw text inside an SVG."""
+    font = TTFont(THEME / "Fonts" / "Grenze_800ExtraBold.ttf")
+    glyphs, names, size = font.getGlyphSet(), font.getBestCmap(), 214 / font["head"].unitsPerEm
+    paths, x = "", 0
+    for letter in "Runepawn":
+        pen = SVGPathPen(glyphs)
+        glyphs[names[ord(letter)]].draw(pen)
+        paths += f'<path transform="translate({x} 0)" d="{pen.getCommands()}"/>'
+        x += glyphs[names[ord(letter)]].width
+    width = round(x * size)
+
+    def layer(y, fill, stroke, thickness):
+        # The y axis of a font points up.
+        return (f'<g transform="translate(40 {190 + y}) scale({size:.5f} {-size:.5f})" fill="{fill}" stroke="{stroke}" '
+                f'stroke-width="{thickness / size:.1f}" stroke-linejoin="round">{paths}</g>')
+
+    letters = ('<linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="{0:.0f}" x2="0" y2="0"><stop offset=".1" stop-color="#fff8e6"/>'
+               '<stop offset=".5" stop-color="#ffd98a"/><stop offset="1" stop-color="#f2a23c"/></linearGradient>').format(135 / size)
+    # Each letter has the gradient in the units of the font, so all of them change color at the same height.
+    save("logo", svg(width + 80, 290, layer(16, OUTLINE, OUTLINE, 44) + layer(12, "#7d2413", "#7d2413", 14) + layer(0, "#7d2413", "#7d2413", 14)
+                     + layer(0, "url(#gold)", "none", 0), letters), scale=1.5)
+
+
+def theme():
+    used = [name for name in styles if styles[name]]
+    files = sorted({styles[name][0] for name in used} | {"slider_knob"})
+    out = ['[gd_resource type="Theme" format=3]', "",
+           '[ext_resource type="FontFile" path="res://App/Theme/Fonts/Grenze_600SemiBold.ttf" id="regular"]',
+           '[ext_resource type="FontFile" path="res://App/Theme/Fonts/Grenze_800ExtraBold.ttf" id="bold"]']
+    out += [f'[ext_resource type="Texture2D" path="res://Assets/Ui/{name}.svg" id="{name}"]' for name in files]
+    sides = ("left", "top", "right", "bottom")
+    for key in used:
+        name, margins, content, tint = styles[key]
+        out += ["", f'[sub_resource type="StyleBoxTexture" id="{key}"]', *(f"content_margin_{s} = {float(v)}" for s, v in zip(sides, content)),
+                f'texture = ExtResource("{name}")', *(f"texture_margin_{s} = {float(v)}" for s, v in zip(sides, margins))]
+        if tint:
+            out.append(f"modulate_color = {tint}")
+    out += ["", '[sub_resource type="StyleBoxEmpty" id="empty"]', "content_margin_left = 8.0", "content_margin_top = 20.0", "content_margin_right = 8.0", "content_margin_bottom = 22.0"]
+    out += ["", '[sub_resource type="StyleBoxFlat" id="screen"]', *(f"content_margin_{s} = 64.0" for s in sides), "bg_color = Color(0.165, 0.102, 0.282, 1)"]
+    out += ["", '[sub_resource type="StyleBoxFlat" id="edit"]', "content_margin_left = 36.0", "content_margin_top = 20.0", "content_margin_right = 36.0",
+            "content_margin_bottom = 24.0", "bg_color = Color(0.129, 0.086, 0.2, 1)", *(f"border_width_{s} = 4" for s in sides),
+            "border_color = Color(0.478, 0.349, 0.702, 1)", *(f"corner_radius_{c} = 18" for c in ("top_left", "top_right", "bottom_right", "bottom_left")), "corner_detail = 1"]
+    out += ["", '[sub_resource type="StyleBoxFlat" id="focus"]', "draw_center = false", *(f"border_width_{s} = 5" for s in sides), f"border_color = {CREAM}",
+            *(f"corner_radius_{c} = 30" for c in ("top_left", "top_right", "bottom_right", "bottom_left")), "corner_detail = 1"]
+    faded = CREAM.replace(", 1)", ", 0.55)")
+    items.extend([*(f"Button/colors/font_{state}color = {CREAM}" for state in ("", "focus_", "hover_", "pressed_", "hover_pressed_")),
+                  f"Button/colors/font_disabled_color = {faded}", f"Button/colors/font_outline_color = {NIGHT}", "Button/constants/outline_size = 14",
+                  "Button/constants/h_separation = 16", 'Button/fonts/font = ExtResource("bold")', "Button/font_sizes/font_size = 52", 'Button/styles/focus = SubResource("focus")',
+                  "PrimaryButton/font_sizes/font_size = 60", "PrimaryButton/constants/outline_size = 18",
+                  "PrimaryLargeButton/font_sizes/font_size = 104", "PrimaryLargeButton/constants/outline_size = 28",
+                  f"LineEdit/colors/caret_color = {CREAM}", f"LineEdit/colors/font_color = {CREAM}", f"LineEdit/colors/font_placeholder_color = {faded}",
+                  'LineEdit/styles/focus = SubResource("focus")', 'LineEdit/styles/normal = SubResource("edit")',
+                  'Panel/styles/panel = SubResource("screen")', 'PanelContainer/styles/panel = SubResource("screen")'])
+    out += ["", "[resource]", 'default_font = ExtResource("regular")', "default_font_size = 44", *sorted(items)]
+    (THEME / "runepawn_theme.tres").write_text("\n".join(out) + "\n")
+
+
+if __name__ == "__main__":
+    UI.mkdir(parents=True, exist_ok=True)
+    for name in ("menu", "loadout", "match"):
+        save(f"background_{name}", getattr(backgrounds, name)())
+    for name in icons.ICONS:
+        save(name, icons.icon(name), scale=2.0 if name != "slider_knob" else 1.0)
+    save("ornament", icons.ornament(), scale=2.0)
+    logo()
+    buttons()
+    cards()
+    panels()
+    case()
+    bars()
+    labels()
+    theme()

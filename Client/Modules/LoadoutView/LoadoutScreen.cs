@@ -224,19 +224,13 @@ internal sealed partial class LoadoutScreen : Control, IScreen
             var button = new Button
             {
                 Text = key,
+                ThemeTypeVariation = ThemeVariations.FilterButton,
                 ToggleMode = true,
                 ButtonGroup = group,
                 ButtonPressed = kind == _filter,
                 MouseFilter = MouseFilterEnum.Pass,
             };
             row.AddChild(button);
-            var chosen = (StyleBoxFlat)button.GetThemeStylebox("pressed", "Button").Duplicate();
-            chosen.BgColor = Look.Cream;
-            foreach (var state in new[] { "pressed", "hover_pressed" })
-            {
-                button.AddThemeStyleboxOverride(state, chosen);
-                button.AddThemeColorOverride($"font_{state}_color", Look.Hollow);
-            }
             button.Pressed += () =>
             {
                 _filter = kind;

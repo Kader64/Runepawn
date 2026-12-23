@@ -1,0 +1,50 @@
+# Interface graphics
+
+The common look of all screens: backgrounds, frames, symbols and the project theme. The files contain no code, so every client module may use them by the names in `Shared/Contracts/Assets/AssetNames.cs` without a reference to another module.
+
+| Names | What they are | How to use them |
+| --- | --- | --- |
+| `ThemeVariations` | Looks of buttons, panels and labels | `ThemeTypeVariation = ThemeVariations.PrimaryButton`, or `theme_type_variation` in a scene |
+| `UiNames` | Pictures which a screen places itself | `GD.Load<Texture2D>(AssetFolders.Ui + UiNames.Logo)` |
+
+The other files in `Client/Assets/Ui/` are frames which the theme cuts into nine parts. Do not use them directly.
+
+To see everything at once, open `Client/Tests/App/ui_gallery.tscn` in Godot and press F6. The [approved designs](https://claude.ai/artifact/1NNyHoSLpWuvhvRqtRNE3e) show how they are meant to be combined.
+
+## Style
+
+- Every frame is a slab with cut corners: a dark outline, an optional gold rim, a thick bottom edge and a light top.
+- Orange is for the most important action of a screen, violet for the other ones, gold for what is chosen or ready, grey for what is not available.
+- Cyan is only for small gems and runes.
+- Text on buttons and titles has a dark outline from the theme. Do not add another one.
+- Backgrounds are drawn for 1080x2400. Use `StretchMode = KeepAspectCovered`, so that shorter and wider screens cut the edges.
+- Sizes are in units of the 1080 wide viewport. Give buttons at least 110 units of height.
+
+## Showing pawns
+
+Render the real models instead of adding pictures, so that a new pawn needs no graphics here.
+
+| Picture | Camera |
+| --- | --- |
+| One pawn in a card or in the case | Field of view 18°, looking at the height 0.95 from an angle of 0.18 rad, 2.3 units of height visible. `pawn_dent.png` (600x760) uses the same camera, so a pawn rendered at this ratio fits the hollow |
+| Pawns on `podium.png` (1080x900) | Field of view 15.6°, at (0, 5.9, 16.6), looking at (0, 0.45, 0). Pawns at scale 1.12 at (∓0.72, 0.75) and (∓1.45, -0.55), turned by ±0.18 and ±0.25 rad towards the middle |
+
+Keep the ratio of the podium picture and fit it to the width. A camera which only keeps its vertical field of view cuts the outer pawns on tall phones.
+
+## Changing the graphics
+
+The SVG files and the theme are generated, so do not edit them by hand.
+
+```
+python3 Assets/Ui/Tools/build_ui.py
+godot --headless --path Client --import
+```
+
+| File in `Tools/` | Contents |
+| --- | --- |
+| `shapes.py` | Colors, the slab and the runes |
+| `icons.py`, `backgrounds.py` | Symbols, ornaments and backgrounds |
+| `build_ui.py` | All frames, the logo and `Client/App/Theme/runepawn_theme.tres`. Needs `fonttools` |
+| `build_pictures.py` | The podium, the die and the hollow for a pawn, rendered from the 3D models. Needs Pillow, Node and `npm install` in `pictures/` |
+
+A new file or variation also needs its name in the contracts. `Tests/Client.Tests/App/UiFilesTests.cs` compares them. Commit the `.import` files.
