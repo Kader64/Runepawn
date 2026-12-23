@@ -7,7 +7,6 @@ The other nodes: StartBase_0..3, HomeLane_0..4, Home_0..3.
 import math
 import random
 
-import bpy
 from mathutils import Matrix, Vector
 
 from board import GOLD, SAND2, STONE, STONE_LIGHT, add_nodes, block, place, tile

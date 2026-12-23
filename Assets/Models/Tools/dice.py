@@ -3,7 +3,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from meshkit import METAL, PAINTED, RUNE, WHITE, Builder, frame, lathe, mix, srgb, tube
+from meshkit import METAL, PAINTED, RUNE, WHITE, Builder, frame, lathe, srgb, tube
 
 # Value -> outward direction in Blender. Opposite sides add up to 7.
 FACES = {1: (0, 0, 1), 6: (0, 0, -1), 2: (0, -1, 0), 5: (0, 1, 0), 3: (1, 0, 0), 4: (-1, 0, 0)}
