@@ -48,7 +48,7 @@ internal sealed class PullEnemies(AbilityId ability, int range, int steps) : Pas
         if (position != start.Steps)
         {
             play.Walk(enemy, position);
-            if (play.TriggerTrap(enemy)) return;
+            if (play.EnterTile(enemy)) return;
         }
         if (reached) play.Capture(enemy, siren.Pawn, CaptureCause.Siren);
     }

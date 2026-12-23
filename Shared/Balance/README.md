@@ -6,7 +6,7 @@
 | --- | --- |
 | `id` | Fixed name used in code and in asset files. Do not change it |
 | `name`, `description` | Texts for the player in English (`en`) and Polish (`pl`) |
-| `kind` | `Passive`: works on its own. `Active`: does not use the turn. `ActiveTurn`: used instead of the roll, ends the turn |
+| `kind` | `Passive`: works on its own. `Active`: does not use the turn. `ActiveTurn`: used instead of the roll, ends the turn. For a commander only when it gives orders to pawns |
 | `usesPerLife` | Uses of a pawn's ability until it is captured, which gives them all back. Leave out when there is no limit |
 | `usesPerMatch` | The same for a commander, but the uses never come back |
 | `cooldownTurns` | The ability is ready again this many of the owner's turns later. Leave out when there is no cooldown |

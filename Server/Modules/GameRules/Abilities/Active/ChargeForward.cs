@@ -27,7 +27,7 @@ internal sealed class ChargeForward(int stunTurns) : ActiveEffect
         var route = Plan(play, user)!;
         play.Walk(user.Pawn, route.Steps);
         // The trap works first, as in a move by a roll.
-        if (play.TriggerTrap(user.Pawn)) return;
+        if (play.EnterTile(user.Pawn)) return;
 
         if (route.Victim is { } victim) play.Capture(victim, user.Pawn, CaptureCause.Charge);
         // The charge uses the current turn, whose end already counts.

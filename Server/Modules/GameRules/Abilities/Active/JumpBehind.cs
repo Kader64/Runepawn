@@ -15,7 +15,7 @@ internal sealed class JumpBehind(int sightRange) : ActiveEffect
     {
         var to = play.Place(user.Pawn, StepsBehind(play, user, target!)!.Value);
         play.Emit(new PawnTeleported(user.Pawn, user.Location, to));
-        play.TriggerTrap(user.Pawn);
+        play.EnterTile(user.Pawn);
     }
 
     private int? StepsBehind(Play play, PawnState user, PawnState target)
