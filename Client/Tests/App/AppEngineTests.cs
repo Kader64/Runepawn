@@ -71,6 +71,50 @@ internal sealed partial class AppEngineTests : EngineTestCase
     }
 
     [EngineTest]
+    public async Task Back_button_goes_to_the_current_screen_and_not_to_its_tabs()
+    {
+        var navigator = Navigator(new() { [ScreenId.Home] = TestScene, [ScreenId.Loadout] = TestScene });
+        navigator.Show(ScreenId.Home);
+        await NextFrameAsync();
+        var home = (TestScreen)_host.GetChild(0);
+        navigator.MountTab(ScreenId.Loadout, home.GetPath());
+        var tab = (TestScreen)home.GetChild(0);
+        tab.HandlesBackButton = true;
+
+        Check(!navigator.HandleBackButton(), "App must act when the screen does not handle the press.");
+        home.HandlesBackButton = true;
+        Check(navigator.HandleBackButton(), "App must not act when the screen handled the press.");
+
+        Equal(2, home.BackButtonPresses);
+        Equal(0, tab.BackButtonPresses);
+    }
+
+    [EngineTest]
+    public async Task Back_button_without_a_handler_is_left_to_the_app()
+    {
+        var navigator = Navigator([]);
+        navigator.Show(ScreenId.Settings);
+        await NextFrameAsync();
+
+        Check(!navigator.HandleBackButton(), "A screen without the interface cannot handle the press.");
+    }
+
+    [EngineTest]
+    public async Task Back_button_is_ignored_while_screens_are_changing()
+    {
+        var navigator = Navigator(new() { [ScreenId.Home] = TestScene, [ScreenId.Settings] = TestScene });
+        navigator.Show(ScreenId.Home);
+        await NextFrameAsync();
+        var home = (TestScreen)_host.GetChild(0);
+
+        navigator.Show(ScreenId.Settings);
+
+        Check(navigator.HandleBackButton(), "App must not act on a press during a change of screens.");
+        Equal(0, home.BackButtonPresses);
+        await NextFrameAsync();
+    }
+
+    [EngineTest]
     public void Language_changes_texts_of_code_and_nodes()
     {
         var localizer = new Localizer();
