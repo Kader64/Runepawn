@@ -11,9 +11,10 @@ from mathutils import Matrix, Vector
 
 from meshkit import METAL, PAINTED, PLAYER, RUNE, WHITE, Builder, ball, glyph, lathe, mix, polar, srgb, tube, tuft
 
-BOARD_MATERIALS = ("Painted", "Metal", "PlayerColor_0", "Rune", "PlayerColor_1")
-PLAYERS = (PLAYER, 4)
+BOARD_MATERIALS = ("Painted", "Metal", "PlayerColor_0", "Rune", "PlayerColor_1", "PlayerRune_0", "PlayerRune_1")
+PLAYERS, PLAYER_RUNES = (PLAYER, 4), (5, 6)  # material indices for each seat
 START_TILES = (0, 28)
+FLOWERS = (srgb("#ffffff"), srgb("#ff9ec4"), srgb("#c9a2ff"))
 HOME_HEIGHT, HOME_SCALE = .10, .5  # finished pawns stand on a podium at half size
 GOLD, SAND, SAND2 = srgb("#f2b63c"), srgb("#ecd9a8"), srgb("#d8bd84")
 STONE, STONE_DARK, GRASS, GRASS2 = srgb("#8d93a8"), srgb("#343a56"), srgb("#6fae3d"), srgb("#4a8a3a")
@@ -74,9 +75,55 @@ def tile(b, at, mat, color, size=.47):
     b.add(v, f, mat, color, bevel=.045, sharp=30)
 
 
-def sign(b, at, index, size, turn=0):
+def sign(b, at, index, size, mat, turn=0):
     m = Matrix.Translation(at) @ Matrix.Rotation(turn, 4, "Z")
-    b.add(*glyph(index, size, size * .19, .004), RUNE, WHITE, matrix=m)
+    b.add(*glyph(index, size, size * .19, .004), mat, WHITE, matrix=m)
+
+
+def start_rune(b, at, mat):
+    """Round sign of a beginning: a four-pointed guiding star in a ring."""
+    m = Matrix.Translation(at)
+    seg = 40
+    ring = [(r * math.sin(a), r * math.cos(a), z) for r, z in ((.385, -.01), (.385, .006), (.325, .006), (.325, -.01))
+            for a in (2 * math.pi * k / seg for k in range(seg))]
+    b.add(ring, [(r * seg + k, r * seg + (k + 1) % seg, r * seg + seg + (k + 1) % seg, r * seg + seg + k)
+                 for r in range(3) for k in range(seg)], mat, WHITE, matrix=m, sharp=30)
+    star = []
+    for k in range(8):
+        a, r = math.pi * k / 4, .275 if k % 2 == 0 else .085
+        star.append((r * math.sin(a), r * math.cos(a), .004))
+    b.add(star + [(0, 0, .022)], [(k, (k + 1) % 8, 8) for k in range(8)], mat, WHITE, matrix=m, sharp=5)
+    for k in range(4):
+        a = math.pi * (k + .5) / 2
+        b.add(*lathe([(.034, -.01), (.034, .006), (.004, .008)], 12), mat, WHITE,
+              matrix=m @ Matrix.Translation((.215 * math.sin(a), .215 * math.cos(a), 0)))
+
+
+def stone(b, rng, at, s):
+    b.add(*lathe([(s, 0), (s * .95, s * .5), (s * .5, s * .85), (.02, s * .9)], 7,
+                 lambda a, i: (1 + .12 * math.sin(2 * a + 1), 0)), PAINTED,
+          mix(STONE, srgb("#b3aebb"), rng.random()), matrix=Matrix.Translation(at), sharp=25)
+
+
+def grass(b, rng, at):
+    for _ in range(3):
+        a = rng.uniform(0, 6.28)
+        tip = at + Vector((.10 * math.cos(a), .10 * math.sin(a), rng.uniform(.14, .24)))
+        b.add(*tuft(at, tip, .035, .012, (math.sin(a), 1, 0)), PAINTED, GRASS2, sharp=75)
+
+
+def flower(b, rng, at, tone):
+    """Five petals on a short stem, tilted towards the camera."""
+    s = rng.uniform(.85, 1.15)
+    b.add(*tube([(0, 0, 0), (0, 0, .15)], .014, 5), PAINTED, GRASS2, matrix=Matrix.Translation(at) @ Matrix.Scale(s, 4), sharp=80)
+    m = Matrix.Translation(at + Vector((0, 0, .16 * s))) @ Matrix.Rotation(.35, 4, "X") \
+        @ Matrix.Rotation(rng.uniform(0, 1.2), 4, "Z") @ Matrix.Scale(s, 4)
+    petal = ([(.025, -.028, 0), (.085, -.056, 0), (.128, -.034, 0), (.128, .034, 0), (.085, .056, 0), (.025, .028, 0), (.080, 0, .020)],
+             [(k, (k + 1) % 6, 6) for k in range(6)])
+    for k in range(5):
+        a = 2 * math.pi * k / 5
+        b.add(*petal, PAINTED, tone, matrix=m @ Matrix.Rotation(a, 4, "Z"), sharp=80)
+    b.add(*ball((0, 0, .014), (.042, .042, .026), 6, 3), PAINTED, srgb("#ffd24a"), matrix=m, sharp=80)
 
 
 def tree(b, x, y, s, tone):
@@ -118,8 +165,9 @@ def build_board(mats):
         at = place(cell)
         nodes[f"Track_{i:02d}"] = at
         if i in START_TILES:
-            tile(b, at, PLAYERS[START_TILES.index(i)], WHITE)
-            sign(b, at + Vector((0, 0, .002)), 5, .27, math.pi * START_TILES.index(i))
+            seat = START_TILES.index(i)
+            tile(b, at, PLAYERS[seat], (.30,) * 3)
+            start_rune(b, at + Vector((0, 0, .002)), PLAYER_RUNES[seat])
         else:
             tone = SAND if sum(cell) % 2 else SAND2
             tile(b, at, PAINTED, mix(tone, STONE, rng.uniform(0, .10)))
@@ -160,16 +208,16 @@ def build_board(mats):
     for q in range(4):
         turn = Matrix.Rotation(-q * math.pi / 2, 4, "Z")
         v, f = block(-7.44, -7.44, -1.56, -1.56, -.3, -.05)
-        b.add(v, f, PAINTED, GRASS if q % 2 else STONE, bevel=.06, sharp=30, matrix=turn)
+        b.add(v, f, PAINTED, GRASS, bevel=.06, sharp=30, matrix=turn)
         if q % 2 == 0:
             seat, mid = q // 2, Vector((-4.5, -4.5, 0))
             m = turn @ Matrix.Translation(mid)
             b.add(*lathe([(2.72, -.08), (2.72, .0), (2.60, .03), (2.40, .03), (2.36, -.03), (.02, -.03)], 40),
                   METAL, GOLD, matrix=m, sharp=40)
-            b.add(*lathe([(2.36, -.06), (2.36, -.012), (.02, -.012)], 40), PLAYERS[seat], (.62,) * 3, matrix=m)
+            b.add(*lathe([(2.36, -.06), (2.36, -.012), (.02, -.012)], 40), PLAYERS[seat], (.30,) * 3, matrix=m)
             for k in range(8):
                 a = 2 * math.pi * (k + .5) / 8
-                sign(b, m @ Vector((1.98 * math.sin(a), 1.98 * math.cos(a), -.010)), k, .19, -a)
+                sign(b, m @ Vector((1.98 * math.sin(a), 1.98 * math.cos(a), -.010)), k, .19, PLAYER_RUNES[seat], -a)
             for k, (x, y) in enumerate(((-.85, -.85), (.85, -.85), (-.85, .85), (.85, .85))):
                 at = m @ Vector((x, y, 0))
                 nodes[f"StartBase_{seat}_{k}"] = Vector((at.x, at.y, .06))
@@ -177,11 +225,24 @@ def build_board(mats):
                 b.add(*lathe([(.62, -.05), (.62, .02), (.56, .06), (.01, .06)], 24), PAINTED, STONE, matrix=p, sharp=40)
                 b.add(*tube([(.575 * math.cos(t), .575 * math.sin(t), .045) for t in (2 * math.pi * j / 24 for j in range(24))],
                             .028, 5, closed=True), METAL, GOLD, matrix=p, sharp=80)
-            for x, y in ((-6.95, -6.95), (-6.95, -2.05), (-2.05, -6.95), (-2.05, -2.05)):
-                spot = turn @ Vector((x, y, 0))
-                b.add(*lathe([(.26, -.06), (.24, .12), (.18, .16)], 8), PAINTED, STONE_DARK, sharp=30,
-                      matrix=Matrix.Translation(spot))
-                crystal(b, spot.x, spot.y, .14, .34, .11)
+            # A few stones, flowers and tufts of grass in the corners around the circle.
+            for sx, sy, stones, flowers in ((-1, -1, 2, 2), (-1, 1, 1, 3), (1, -1, 1, 3), (1, 1, 1, 2)):
+                taken = []
+
+                def corner_spot(margin):
+                    while True:
+                        p = Vector((rng.uniform(1.75, 2.75) * sx, rng.uniform(1.75, 2.75) * sy, 0))
+                        if p.length > 2.78 + margin and all((p - o).length > margin + r for o, r in taken):
+                            taken.append((p, margin))
+                            return turn @ (mid + p) + Vector((0, 0, -.05))
+
+                for k in range(stones):
+                    s = rng.uniform(.17, .24) if k == 0 else .12
+                    stone(b, rng, corner_spot(s), s)
+                for _ in range(flowers):
+                    flower(b, rng, corner_spot(.13), rng.choice(FLOWERS))
+                for _ in range(4):
+                    grass(b, rng, corner_spot(.07))
         else:
             die_tray(b, turn @ Matrix.Translation(TRAY))
             for x, y, s in TREES:
@@ -189,16 +250,11 @@ def build_board(mats):
                 tree(b, spot.x, spot.y, s, mix(srgb("#3f9a4c"), srgb("#2f7f6a"), rng.random()))
             for _ in range(9):
                 spot = turn @ scatter(rng, .3) + Vector((0, 0, -.05))
-                s = rng.uniform(.12, .30)
-                b.add(*lathe([(s, 0), (s * .95, s * .5), (s * .5, s * .85), (.02, s * .9)], 7,
-                             lambda a, i: (1 + .12 * math.sin(2 * a + 1), 0)), PAINTED,
-                      mix(STONE, srgb("#b3aebb"), rng.random()), matrix=Matrix.Translation(spot), sharp=25)
+                stone(b, rng, spot, rng.uniform(.12, .30))
             for _ in range(26):
-                spot = turn @ scatter(rng, .1) + Vector((0, 0, -.06))
-                for k in range(3):
-                    a = rng.uniform(0, 6.28)
-                    tip = spot + Vector((.10 * math.cos(a), .10 * math.sin(a), rng.uniform(.14, .24)))
-                    b.add(*tuft(spot, tip, .035, .012, (math.sin(a), 1, 0)), PAINTED, GRASS2, sharp=75)
+                grass(b, rng, turn @ scatter(rng, .1) + Vector((0, 0, -.06)))
+            for _ in range(6):
+                flower(b, rng, turn @ scatter(rng, .15) + Vector((0, 0, -.05)), rng.choice(FLOWERS))
             for _ in range(5):
                 spot = turn @ scatter(rng, .2) + Vector((0, 0, -.05))
                 m = Matrix.Translation(spot) @ Matrix.Scale(rng.uniform(.8, 1.3), 4)
