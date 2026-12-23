@@ -63,7 +63,8 @@ public sealed class RandomMatchTests
 
             CheckState(characters.Balance, result.Value.State);
             CheckPreview(choice, events);
-            CheckSecrecy(events);
+            // The rules have no secrets now.
+            Assert.All(events, e => Assert.Null(e.OnlyVisibleToSeat));
             replay.Play(events);
             replay.AssertMatches(result.Value.State);
             if (seen is not null) foreach (var e in events) seen.TryAdd(e.Event.GetType(), true);
@@ -111,19 +112,17 @@ public sealed class RandomMatchTests
             Assert.True(owner.Location.Zone is PawnZone.Track or PawnZone.HomeLane);
             Assert.True(owner.AbilityUses is not { } uses || traps.Count() + owner.AbilityUsesLeft <= uses);
             Assert.DoesNotContain(traps, trap => Board.DuelStartTiles.Contains(trap.TrackIndex));
-            Assert.Equal(traps.Count(), traps.DistinctBy(trap => trap.TrackIndex).Count());
         }
+        Assert.Equal(state.Traps.Count, state.Traps.DistinctBy(trap => trap.TrackIndex).Count());
 
         var places = pawns.Where(pawn => pawn.Location.Zone is PawnZone.Track or PawnZone.HomeLane)
             .Select(pawn => (pawn.Location, Lane: pawn.Location.Zone == PawnZone.HomeLane ? pawn.Pawn.Seat : -1)).ToArray();
         Assert.Equal(places.Length, places.Distinct().Count());
     }
 
-    /// <summary>The preview shown to the player comes true, unless a hidden trap works.</summary>
+    /// <summary>The preview shown to the player comes true, also when a trap works.</summary>
     private static void CheckPreview(LegalAction choice, IReadOnlyList<EmittedEvent> events)
     {
-        if (events.Any(e => e.Event is TrapTriggered)) return;
-
         PawnLocation? destination = null;
         // A Siren can pull pawns once the action has ended the turn.
         foreach (var e in events.TakeWhile(e => e.Event is not TurnStarted))
@@ -137,21 +136,6 @@ public sealed class RandomMatchTests
             };
         Assert.Equal(choice.Destination, destination);
         Assert.Equal(choice.Captures, events.Select(e => e.Event).OfType<PawnCaptured>().Where(c => c.Cause is CaptureCause.Move or CaptureCause.Charge).Select(c => c.Pawn));
-    }
-
-    private static void CheckSecrecy(IReadOnlyList<EmittedEvent> events)
-    {
-        foreach (var (gameEvent, seat) in events)
-        {
-            int? owner = gameEvent switch
-            {
-                TrapPlaced placed => placed.Owner.Seat,
-                TrapRemoved removed => removed.Owner.Seat,
-                AbilityUsed used when used.Ability == Abilities.PlaceTrap => used.Pawn.Seat,
-                _ => null,
-            };
-            Assert.Equal(owner, seat);
-        }
     }
 
     /// <summary>Rebuilds the board from events alone, the way MatchView does.</summary>

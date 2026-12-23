@@ -117,7 +117,9 @@ public sealed class TurnTests
     {
         var game = new Scenario().WithRerolls(1);
         var trapper = game.Mine(Trapper);
-        game.OnTrack(trapper, Places.EnemyStart - 2).OnTrack(game.Theirs(Wizard), Places.EnemyStart).Roll(2);
+        // Each pawn is two tiles behind the next one, and the first one would overshoot home.
+        game.At(trapper, Board.HomeSteps - 7).At(game.Mine(Wizard), Board.HomeSteps - 5)
+            .At(game.Mine(Poisoner), Board.HomeSteps - 3).At(game.Mine(Assassin), Board.HomeSteps - 1).Roll(2);
         Assert.Equal([new RerollDice(), new UseAbility(trapper, null), new EndTurn()], game.Legal.Select(l => l.Action));
 
         Assert.Equal(1, game.Use(trapper).State.ActiveSeat);
@@ -207,7 +209,7 @@ public sealed class TurnTests
     }
 
     [Fact]
-    public void View_hides_the_opponents_traps_and_trap_uses()
+    public void View_shows_both_players_the_same_board()
     {
         var game = new Scenario();
         var trapper = game.Mine(Trapper);
@@ -216,13 +218,11 @@ public sealed class TurnTests
         var own = Rules.GetView(game.State, 0);
         var enemy = Rules.GetView(game.State, 1);
 
-        Assert.Single(own.Traps);
-        Assert.Equal(2, own.Seats[0].Pawns[trapper.Slot].AbilityUsesLeft);
-        Assert.Empty(enemy.Traps);
-        Assert.Null(enemy.Seats[0].Pawns[trapper.Slot].AbilityUsesLeft);
-        Assert.Equal(2, enemy.Seats[0].Pawns[game.Mine(Wizard).Slot].AbilityUsesLeft);
-        Assert.Equal(3, enemy.Seats[1].Pawns[trapper.Slot].AbilityUsesLeft);
-        Assert.Equal((1, 0, 2), (enemy.ViewerSeat, enemy.ActiveSeat, enemy.Roll));
+        Assert.Equal([new TrapState(trapper, 5)], enemy.Traps);
+        Assert.Equal(2, enemy.Seats[0].Pawns[trapper.Slot].AbilityUsesLeft);
+        Assert.Equal((0, 1), (own.ViewerSeat, enemy.ViewerSeat));
+        Assert.Equal(own, enemy with { ViewerSeat = 0 });
+        Assert.Equal((0, 2), (enemy.ActiveSeat, enemy.Roll));
         Assert.Null(Rules.GetView(game.Move(trapper).State, 1).Roll);
     }
 }

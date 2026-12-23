@@ -2,14 +2,14 @@ using Godot;
 
 namespace Runepawn.Client.MatchView.Stage;
 
-/// <summary>Pulsing marks on the tiles: pawns that can move, where they would stand, and targets. Also the player's traps.</summary>
+/// <summary>Pulsing marks on the tiles: pawns that can move, where they would stand, and targets. Also the traps of both players.</summary>
 internal sealed partial class BoardMarks : Node3D
 {
     private readonly Node3D _marks = new();
     private readonly TorusMesh _ring = new() { InnerRadius = 0.43f, OuterRadius = 0.6f, Rings = 32, RingSegments = 6 };
     private readonly CylinderMesh _disc = new() { TopRadius = 0.3f, BottomRadius = 0.3f, Height = 0.04f, RadialSegments = 28, Rings = 1 };
     private readonly Dictionary<Color, StandardMaterial3D> _glows = [];
-    private readonly Dictionary<int, Node3D> _traps = [];
+    private readonly Dictionary<int, (Node3D Shape, Color Owner)> _traps = [];
     private double _time;
 
     public override void _Ready()
@@ -33,15 +33,17 @@ internal sealed partial class BoardMarks : Node3D
 
     public void AddDisc(Vector3 position, Color color) => AddMark(position, _disc, color with { A = 0.85f });
 
-    public void SetTrap(int trackIndex, Vector3 position, bool visible)
+    /// <param name="owner">Colour of the player whose trap it is, <c>null</c> removes the trap.</param>
+    public void SetTrap(int trackIndex, Vector3 position, Color? owner)
     {
-        if (_traps.Remove(trackIndex, out var old)) old.QueueFree();
-        if (!visible) return;
+        if (_traps.TryGetValue(trackIndex, out var old) && old.Owner == owner) return;
+        if (_traps.Remove(trackIndex)) old.Shape.QueueFree();
+        if (owner is not { } color) return;
 
         var trap = new Node3D { Position = position };
         trap.AddChild(new MeshInstance3D
         {
-            Mesh = new TorusMesh { InnerRadius = 0.26f, OuterRadius = 0.36f, Rings = 24, RingSegments = 6, Material = Metal() },
+            Mesh = new TorusMesh { InnerRadius = 0.26f, OuterRadius = 0.36f, Rings = 24, RingSegments = 6, Material = Metal(color) },
             Position = new Vector3(0, 0.04f, 0),
         });
         for (var i = 0; i < 8; i++)
@@ -49,11 +51,11 @@ internal sealed partial class BoardMarks : Node3D
             var angle = Mathf.Tau * i / 8;
             trap.AddChild(new MeshInstance3D
             {
-                Mesh = new CylinderMesh { TopRadius = 0, BottomRadius = 0.05f, Height = 0.2f, RadialSegments = 6, Rings = 1, Material = Metal() },
+                Mesh = new CylinderMesh { TopRadius = 0, BottomRadius = 0.05f, Height = 0.2f, RadialSegments = 6, Rings = 1, Material = Metal(new Color("59606e")) },
                 Position = new Vector3(Mathf.Sin(angle) * 0.31f, 0.12f, Mathf.Cos(angle) * 0.31f),
             });
         }
-        _traps[trackIndex] = trap;
+        _traps[trackIndex] = (trap, color);
         AddChild(trap);
     }
 
@@ -81,5 +83,5 @@ internal sealed partial class BoardMarks : Node3D
         };
     }
 
-    private static StandardMaterial3D Metal() => new() { AlbedoColor = new Color("59606e"), Metallic = 0.6f, Roughness = 0.4f };
+    private static StandardMaterial3D Metal(Color color) => new() { AlbedoColor = color, Metallic = 0.6f, Roughness = 0.4f };
 }

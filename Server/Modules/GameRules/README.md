@@ -8,7 +8,7 @@ The rules engine of a 1v1 match: a state and an action go in, a new state and ev
 | --- | --- |
 | `IGameRules` | implemented here, called by GameSession |
 | `MatchSetup`, `MatchLoadout` | input of `CreateGame`; ability and commander uses come from here |
-| `GameState`, `GameView` | full state for the server and the state without hidden information |
+| `GameState`, `GameView` | full state for the server and the state as one player sees it |
 | `GameAction`, `LegalAction` | player intents and the list of allowed ones with a preview |
 | `GameEvent`, `EmittedEvent` | what happened, in the order to play it, and who may see it |
 
@@ -64,7 +64,7 @@ An ability can have uses, a cooldown, both or neither. No character has a cooldo
 - A wrong action from a player returns an error. Wrong dice or a wrong `MatchSetup` throw, because they come from the server.
 - `CreateGame` checks that the ability id and kind in the loadout match the rules. The limits of use may differ freely.
 - `Apply` ends the turn by itself when the player could only end it.
-- The `LegalAction` preview ignores the opponent's hidden traps, also when the tile is trapped.
+- The `LegalAction` preview lists no captures when a trap on the destination works first.
 - `AbilityBlocked` is never emitted for now, because an immune pawn is not a legal target.
 
 ## Rule details
@@ -79,18 +79,17 @@ Agreed with Kader on December 23, 2026:
 6. An `ACTIVE_TURN` ability may be used instead of the extra roll.
 7. The Assassin cannot use Backstab when it would land before its own start tile.
 8. The Jester cannot end its move on a tile with another pawn.
-9. A pawn leaving the start base captures an enemy on the start tile. It cannot leave while an ally stands there.
+9. A start tile protects nobody. A pawn leaving the start base captures an enemy that stands there, and cannot leave while an ally does.
 
 The rules of Inferno, Soul Collector, Cavalry, Famine and Siren are in `Docs/project-description.md`. Details of the engine:
 
-- At the start of a turn a Siren pulls first and then fire is counted, so a pulled pawn starts the count again.
+- A Siren pulls at the start of her owner's turn, so the enemies always have a whole turn after her move. A pulled pawn changes its tile, so its count in the fire starts again.
 - A Siren pulls the nearest pawns first, so they make room for those behind them.
 - A status is removed right after the action that removes its cause, e.g. when Inferno moves away.
 - Backstab can still aim at a Jester, because it does nothing to it.
 
 Consequences of the rule of one pawn per tile, inferred by Claude:
 
-- A pawn cannot end its move on a protected start tile where an enemy stands.
 - The Jester cannot leave the start base while an enemy stands on the start tile, because it cannot capture.
 - Teleport swaps two allied pawns, so it never meets a third one.
 - When a roll allows no move, using an `ACTIVE` ability closes that roll: no reroll and no move follow. A poisoned pawn that cannot move can still be cured after a 6.
@@ -101,4 +100,4 @@ Consequences of the rule of one pawn per tile, inferred by Claude:
 dotnet test Tests/GameRules.Tests
 ```
 
-They cover every rule and ability with fixed numbers (`Characters.Pinned`), and play 10,000 random matches, and 2,000 more with the numbers from the balance file. After every action the matches check the state, the preview, the secrecy of traps, and that the events alone rebuild the same board.
+They cover every rule and ability with fixed numbers (`Characters.Pinned`), and play 10,000 random matches, and 2,000 more with the numbers from the balance file. After every action the matches check the state, the preview, that no event is hidden from anyone, and that the events alone rebuild the same board.

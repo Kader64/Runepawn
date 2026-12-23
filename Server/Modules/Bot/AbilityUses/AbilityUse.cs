@@ -64,11 +64,16 @@ internal sealed class Reposition : AbilityUse
     }
 }
 
-/// <summary>Runs forward instead of the roll. When it captures nobody, the pawn is stunned.</summary>
+/// <summary>Runs forward instead of the roll. A pawn that runs into a corner is stunned.</summary>
 /// <param name="stunTurns">Turns that a stunned pawn loses.</param>
 internal sealed class Rush(int stunTurns) : AbilityUse
 {
-    public override int TurnsLost(LegalAction legal) => legal.Captures.Count > 0 ? 1 : 1 + stunTurns;
+    public override int TurnsLost(LegalAction legal) => EndsAtCorner(legal) ? 1 + stunTurns : 1;
+
+    /// <summary>The last track tile of the pawn works like a corner.</summary>
+    private static bool EndsAtCorner(LegalAction legal) =>
+        legal is { Captures.Count: 0, Destination: { Zone: PawnZone.Track } end, Action: UseAbility use }
+        && (Board.TrackCorners.Contains(end.Index) || BotPawn.StepsAt(use.Pawn.Seat, end) == Board.TrackTilesPerPawn - 1);
 
     public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
     {

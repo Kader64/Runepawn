@@ -11,7 +11,7 @@ Runs a 1v1 match from `MatchFound` to the saved result: whose decision it is, di
 - **Inactivity:** a turn without any action by the player brings an `InactivityWarning`. After 30 s the bot takes the seat. `JoinMatch`, `ConfirmPresence` or an accepted action cancels the warning and takes the seat back at any time. The return button also counts as an action in the turn in progress.
 - **Taking control back:** both players get `SeatControlChanged`. If it is the returning player's turn, they get new turn time and a `MatchSnapshot` with the prompt.
 - **Disconnection:** has no effect of its own. The turn time and the inactivity rules cover it.
-- **Hidden events:** the opponent gets no message at all when nothing in it is visible to them, and event numbers are counted for each player separately.
+- **Hidden events:** no rule hides an event now. If one does, the opponent gets no message at all when nothing in it is visible to them, and event numbers are counted for each player separately.
 - **End:** players get `MatchEnded`, then the result is saved, then `MatchCompleted` is published. If saving fails or takes over 5 s, the result goes to the log and the players are released anyway.
 - **Errors:** an exception in the rules ends the match as `Aborted`, without a winner. When the bot fails, the server plays as for a player whose time ran out.
 
