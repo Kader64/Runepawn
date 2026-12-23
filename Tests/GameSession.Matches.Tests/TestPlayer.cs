@@ -79,6 +79,20 @@ internal sealed class TestPlayer : IAsyncDisposable
         return refused?.RetryAfterMs;
     }
 
+    /// <summary>Starts another match against a bot, over the connection that is already open.</summary>
+    /// <returns>The error or <c>null</c> on success.</returns>
+    public async Task<Error?> PlayAgainstBotAsync()
+    {
+        if (await CallAsync(GameHub.JoinQueue, new JoinQueueRequest(GameMode.BotMatch, 1), ErrorCode.SearchBlocked) is { } error) return error;
+        ServerMessage message;
+        while ((message = await ReceiveAsync()) is not MatchReady) { }
+        _match = ((MatchReady)message).Match;
+        return null;
+    }
+
+    public async Task<LeavePenaltyResponse> GetLeavePenaltyAsync() =>
+        (await _http.GetFromJsonAsync<LeavePenaltyResponse>(ApiRoutes.LeavePenalty, ContractsJson.Options))!;
+
     public async Task LeaveAsync() => await CallAsync(GameHub.LeaveMatch, new LeaveMatchRequest(_match));
 
     /// <summary>Joins the match and plays random moves to the end.</summary>

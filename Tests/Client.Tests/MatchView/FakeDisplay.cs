@@ -143,7 +143,7 @@ internal sealed class FakeHud(Timeline timeline) : IMatchHud
     public void ShowController(int seat, SeatController controller) => Controllers[seat] = controller;
     public void ShowOnline(bool online) => Online = online;
     public void ShowProblem(MatchProblem? problem, ErrorCode? error = null) => Problem = problem;
-    public void ShowResult(int? winnerSeat, MatchEndReason reason) => Result = (winnerSeat, reason);
+    public void ShowResult(IReadOnlyList<int> places, MatchEndReason reason) => Result = (places.Count > 0 ? places[0] : null, reason);
 }
 
 internal sealed class FakeBus : IClientEventBus

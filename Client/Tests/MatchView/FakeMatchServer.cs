@@ -13,12 +13,17 @@ internal sealed class FakeMatchServer : IMatchClient, ILoadoutClient
     public Result JoinResult { get; set; } = Result.Ok;
     public Func<Task<Result>> SubmitResult { get; set; } = () => Task.FromResult(Result.Ok);
 
+    public Result LeaveResult { get; set; } = Result.Ok;
+
     public int Joins { get; private set; }
+    public int Leaves { get; private set; }
     public int Confirmations { get; private set; }
     public List<(long Number, GameAction Action)> Submitted { get; } = [];
 
     /// <summary>Called when the client joins, e.g. to publish a snapshot.</summary>
     public Action? OnJoin { get; set; }
+    /// <summary>Called when the client leaves, before the reply.</summary>
+    public Action? OnLeave { get; set; }
 
     public Task<Result<ActiveMatchResponse>> GetActiveMatchAsync(CancellationToken cancellationToken = default) => Task.FromResult(Active);
 
@@ -41,7 +46,12 @@ internal sealed class FakeMatchServer : IMatchClient, ILoadoutClient
         return Task.FromResult(Result.Ok);
     }
 
-    public Task<Result> LeaveMatchAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result> LeaveMatchAsync(MatchId match, CancellationToken cancellationToken = default)
+    {
+        Leaves++;
+        OnLeave?.Invoke();
+        return Task.FromResult(LeaveResult);
+    }
 
     public Task<Result<CatalogResponse>> GetCatalogAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(Result<CatalogResponse>.Ok(Catalog));

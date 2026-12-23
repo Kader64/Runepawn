@@ -1,78 +1,61 @@
 using Godot;
-using Runepawn.Client.MatchView.Stage;
-using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
-using Runepawn.Contracts.Match;
 
 namespace Runepawn.Client.MatchView.Hud;
 
 /// <summary>
 /// The opponents over the board, in turn order after the viewer: one wide banner in a duel, a tile for each of them otherwise.
 /// </summary>
-internal sealed partial class OpponentRow : Control
+internal sealed partial class OpponentRow : HBoxContainer
 {
-    public const int Height = EnemyBanner.Height;
+    public const int Height = OpponentPanel.Height;
     private const int Gap = 12;
 
     private readonly ILocalizer _localizer;
-    private readonly Dictionary<int, EnemyBanner> _banner = [];
-    private readonly Dictionary<int, OpponentTile> _tiles = [];
+    private readonly Dictionary<int, OpponentPanel> _panels = [];
+    private IReadOnlyList<(int Seat, SeatInfo Player)> _shown = [];
 
     public OpponentRow(ILocalizer localizer)
     {
         _localizer = localizer;
-        CustomMinimumSize = new Vector2(HudStyle.ContentWidth, Height);
+        CustomMinimumSize = new Vector2(HudStyle.OpponentWidth, Height);
+        HudStyle.Spaced(this, Gap);
     }
 
-    public IReadOnlyDictionary<int, OpponentTile> Tiles => _tiles;
+    /// <summary>By seat.</summary>
+    public IReadOnlyDictionary<int, OpponentPanel> Panels => _panels;
 
-    /// <summary>Creates the panels on the first call. The players of a match never change.</summary>
-    public void ShowSeats(IReadOnlyList<MatchSeat> seats, int viewerSeat)
+    /// <param name="opponents">In turn order after the viewer.</param>
+    public void ShowSeats(IReadOnlyList<(int Seat, SeatInfo Player)> opponents)
     {
-        if (GetChildCount() > 0) return;
-        MatchSeat[] opponents = [.. seats.Where(seat => seat.Seat != viewerSeat).OrderBy(seat => Palette.TurnsAfter(seat.Seat, viewerSeat, seats.Count))];
-        if (opponents is [var only])
+        // Every snapshot repeats the same players.
+        if (opponents.SequenceEqual(_shown)) return;
+        _shown = opponents;
+        foreach (var panel in _panels.Values)
         {
-            var banner = _banner[only.Seat] = new EnemyBanner(_localizer);
-            AddChild(banner);
-            banner.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            banner.ShowName(only.Player.DisplayName);
-            return;
+            RemoveChild(panel);
+            panel.QueueFree();
         }
-
-        var row = HudStyle.Spaced(new HBoxContainer(), Gap);
-        AddChild(row);
-        row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach (var opponent in opponents)
-        {
-            var tile = _tiles[opponent.Seat] =
-                new OpponentTile(opponent.Player.DisplayName, Palette.TurnsAfter(opponent.Seat, viewerSeat, seats.Count));
-            row.AddChild(tile);
-        }
+        _panels.Clear();
+        foreach (var (seat, player) in opponents)
+            AddChild(_panels[seat] = opponents.Count == 1 ? new EnemyBanner(player, _localizer) : new OpponentTile(player));
     }
 
     /// <param name="isStandIn">A bot plays for a player who is away or left. A bot from the start needs no such note.</param>
-    public void ShowBot(int seat, bool isStandIn)
-    {
-        if (_banner.TryGetValue(seat, out var banner)) banner.ShowBot(isStandIn);
-        else _tiles[seat].ShowBot(isStandIn);
-    }
+    public void ShowBot(int seat, bool isStandIn) => _panels[seat].ShowBot(isStandIn);
 
     public void ShowHomes(int seat, int count)
     {
-        if (_banner.TryGetValue(seat, out var banner)) banner.ShowHomes(count);
-        else if (_tiles.TryGetValue(seat, out var tile)) tile.ShowHomes(count);
+        if (_panels.TryGetValue(seat, out var panel)) panel.ShowHomes(count);
     }
 
     public void ShowTime(long leftMs)
     {
-        foreach (var banner in _banner.Values) banner.ShowTime(leftMs);
-        foreach (var tile in _tiles.Values) tile.ShowTime(leftMs);
+        foreach (var panel in _panels.Values) panel.ShowTime(leftMs);
     }
 
     public void ShowActiveSeat(int seat)
     {
-        foreach (var (owner, banner) in _banner) banner.SetActive(owner == seat);
-        foreach (var (owner, tile) in _tiles) tile.SetActive(owner == seat);
+        foreach (var (owner, panel) in _panels) panel.SetActive(owner == seat);
     }
 }

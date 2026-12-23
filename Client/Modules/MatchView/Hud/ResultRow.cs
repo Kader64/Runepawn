@@ -1,45 +1,52 @@
 using Godot;
-using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.MatchView.Hud;
 
-/// <summary>One player on the result screen: the first letter from edge to edge, the name and the pawns in home.</summary>
-internal sealed partial class ResultRow(bool own) : Control
-{
-    public const int Height = 150;
+/// <param name="Homes">Pawns in home.</param>
+/// <param name="Place"><c>null</c> in a match of two, where the title says it all.</param>
+internal sealed record ResultPlayer(SeatInfo Info, int Homes, int? Place);
 
-    private readonly Label _letter = HudStyle.Outlined(HudStyle.Text(80, HorizontalAlignment.Center), 18);
-    private readonly Label _name = HudStyle.Outlined(HudStyle.Text(54), 16);
-    private readonly HomeRow _homes = new() { Alignment = BoxContainer.AlignmentMode.End };
+/// <summary>One player on the result screen: the avatar from edge to edge, the place, the name and the pawns in home.</summary>
+internal sealed partial class ResultRow(ResultPlayer player) : Control
+{
+    private readonly Avatar _avatar = new();
+    private readonly Control _avatarSpace = new() { MouseFilter = MouseFilterEnum.Ignore };
 
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        var panel = new PanelContainer { ThemeTypeVariation = own ? ThemeVariations.OwnPanel : ThemeVariations.EnemyPanel };
+        var panel = new PanelContainer { ThemeTypeVariation = player.Info.Style.Panel };
         AddChild(panel);
         panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var row = HudStyle.Spaced(new HBoxContainer(), 16);
         panel.AddChild(row);
-        row.AddChild(new Control { CustomMinimumSize = new Vector2(Height - 16, 0), MouseFilter = MouseFilterEnum.Ignore });
-        _name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        row.AddChild(_name);
-        row.AddChild(_homes);
+        row.AddChild(_avatarSpace);
+        if (player.Place is { } place)
+        {
+            var number = HudStyle.Outlined(HudStyle.Text(56, HorizontalAlignment.Center), 16);
+            number.Text = $"{place}";
+            number.CustomMinimumSize = new Vector2(48, 0);
+            row.AddChild(number);
+        }
+        var name = HudStyle.Outlined(HudStyle.Text(54), 16);
+        name.Text = player.Info.Name;
+        name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        row.AddChild(name);
+        var homes = new HomeRow { Alignment = BoxContainer.AlignmentMode.End, HomeIcon = player.Info.Style.HomeIcon };
+        row.AddChild(homes);
+        homes.Show(player.Homes);
         row.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0), MouseFilter = MouseFilterEnum.Ignore });
 
-        var avatar = new PanelContainer
-        {
-            ThemeTypeVariation = own ? ThemeVariations.AvatarPanel : ThemeVariations.EnemyAvatarPanel,
-            Size = new Vector2(Height, Height),
-        };
-        avatar.AddChild(_letter);
-        AddChild(avatar);
+        AddChild(_avatar);
+        _avatar.ShowPlayer(player.Info);
+        Resized += Arrange;
+        Arrange();
     }
 
-    public void ShowPlayer(string name, int homes)
+    private void Arrange()
     {
-        _letter.Text = HudStyle.FirstLetter(name);
-        _name.Text = name;
-        _homes.Show(homes);
+        _avatar.Size = Vector2.One * Size.Y;
+        _avatarSpace.CustomMinimumSize = new Vector2(Size.Y - 16, 0);
     }
 }
