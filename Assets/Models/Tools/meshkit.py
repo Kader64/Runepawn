@@ -1,0 +1,295 @@
+"""Shared helpers for building Runepawn models in Blender (bpy)."""
+import math
+import random
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+# Four materials shared by all pawns. Surface colour lives in vertex colours.
+MATERIALS = ("M_Painted", "M_Metal", "M_Player", "M_Rune")
+PAINTED, METAL, PLAYER, RUNE = range(4)
+PLAYER_BLUE = (0.035, 0.20, 0.85)
+WHITE = (1.0, 1.0, 1.0)
+
+
+def srgb(hex_color):
+    """'#rrggbb' -> linear RGB."""
+    raw = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in raw)
+
+
+def mix(a, b, t):
+    t = max(0.0, min(1.0, t))
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
+def make_materials(player=PLAYER_BLUE, suffix=""):
+    """Creates the materials; suffix allows a second player colour in previews."""
+    result = []
+    for name in MATERIALS:
+        mat = bpy.data.materials.new(name + suffix)
+        mat.use_nodes = True
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+        if name == "M_Rune":
+            glow = mix(player, WHITE, 0.22)
+            bsdf.inputs["Base Color"].default_value = (*glow, 1)
+            bsdf.inputs["Emission Color"].default_value = (*glow, 1)
+            bsdf.inputs["Emission Strength"].default_value = 1.3
+            bsdf.inputs["Roughness"].default_value = 0.4
+        else:
+            col = nodes.new("ShaderNodeVertexColor")
+            col.layer_name = "Col"
+            source = col.outputs["Color"]
+            if name == "M_Player":
+                mul = nodes.new("ShaderNodeMix")
+                mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
+                mul.inputs["Factor"].default_value = 1
+                mul.inputs[7].default_value = (*player, 1)
+                links.new(source, mul.inputs[6])
+                source = mul.outputs[2]
+            links.new(source, bsdf.inputs["Base Color"])
+            bsdf.inputs["Roughness"].default_value = 0.32 if name == "M_Metal" else 0.62
+            bsdf.inputs["Metallic"].default_value = 0.85 if name == "M_Metal" else 0.0
+        result.append(mat)
+    return result
+
+
+class Builder:
+    """Collects parts and joins them into one object using the four materials."""
+
+    def __init__(self, name, materials):
+        self.name, self.materials, self.objects = name, materials, []
+        self.transform = None  # extra transform applied to all following parts
+
+    def add(self, verts, faces, mat, color, subdiv=0, bevel=0.0, solid=0.0,
+            sharp=40, matrix=None, mirror=False):
+        """color: RGB, a function(position) -> RGB (smooth blend, evaluated before `matrix`)
+        or a list of RGB, one per input face (sharp borders along mesh edges)."""
+        palette = sorted(set(color)) if isinstance(color, list) else None
+        mesh = bpy.data.meshes.new("part")
+        mesh.from_pydata([tuple(v) for v in verts], [], faces)
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        if palette:
+            bm.faces.ensure_lookup_table()
+            for i, c in enumerate(color):
+                bm.faces[i].material_index = palette.index(c)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(mesh)
+        bm.free()
+        obj = bpy.data.objects.new("part", mesh)
+        bpy.context.collection.objects.link(obj)
+        if solid:
+            m = obj.modifiers.new("s", "SOLIDIFY")
+            m.thickness, m.offset = solid, 0
+        if bevel:
+            m = obj.modifiers.new("b", "BEVEL")
+            m.width, m.segments, m.limit_method = bevel, 1, "ANGLE"
+        if subdiv:
+            m = obj.modifiers.new("d", "SUBSURF")
+            m.levels = m.render_levels = subdiv
+        final = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        bpy.data.objects.remove(obj)
+        bpy.data.meshes.remove(mesh)
+        slots = [p.material_index for p in final.polygons]
+        final.materials.clear()
+        for m in self.materials:
+            final.materials.append(m)
+        attr = final.color_attributes.new("Col", "FLOAT_COLOR", "CORNER")
+        for poly in final.polygons:
+            poly.material_index = mat
+            for li in poly.loop_indices:
+                if palette:
+                    c = palette[slots[poly.index]]
+                else:
+                    c = color(final.vertices[final.loops[li].vertex_index].co) if callable(color) else color
+                attr.data[li].color = (*c, 1)
+        copies = [final]
+        if mirror:
+            other = final.copy()
+            other.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
+            other.flip_normals()
+            copies.append(other)
+        for m in copies:
+            for x in (matrix, self.transform):
+                if x is not None:
+                    m.transform(x)
+            m.shade_smooth()
+            m.set_sharp_from_angle(angle=math.radians(sharp))
+            o = bpy.data.objects.new("part", m)
+            bpy.context.collection.objects.link(o)
+            self.objects.append(o)
+
+    def finish(self, ao_distance=0.22, ao_strength=0.75):
+        with bpy.context.temp_override(active_object=self.objects[0], object=self.objects[0],
+                                       selected_objects=self.objects,
+                                       selected_editable_objects=self.objects):
+            bpy.ops.object.join()
+        obj = self.objects[0]
+        obj.name = obj.data.name = self.name
+        _bake_ao(obj.data, ao_distance, ao_strength)
+        return obj
+
+
+def _bake_ao(mesh, distance, strength, rays=40):
+    """Soft shadows in crevices stored in vertex colours, without textures."""
+    mesh.calc_loop_triangles()
+    tree = BVHTree.FromPolygons([v.co for v in mesh.vertices], [p.vertices[:] for p in mesh.polygons])
+    rng = random.Random(7)
+    dirs = []
+    while len(dirs) < rays:
+        d = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)))
+        if 0.1 < d.length < 1:
+            dirs.append(d.normalized())
+    shade = []
+    for v in mesh.vertices:
+        blocked = 0.0
+        for d in dirs:
+            ray = (v.normal * 1.02 + d).normalized()
+            hit = tree.ray_cast(v.co + v.normal * 0.004, ray, distance)
+            if hit[0] is not None:
+                blocked += 1 - hit[3] / distance
+        shade.append(1 - strength * blocked / rays)
+    col = mesh.color_attributes["Col"]
+    for loop in mesh.loops:
+        k = shade[loop.vertex_index]
+        c = col.data[loop.index].color
+        col.data[loop.index].color = (c[0] * k, c[1] * k, c[2] * k, 1)
+
+
+# --- shapes: every function returns (vertices, faces) ---
+
+def lathe(profile, seg=32, shape=None):
+    """Solid of revolution from (radius, z) pairs. shape(angle, index) -> (radius factor, z offset)."""
+    verts, faces = [], []
+    for i, (r, z) in enumerate(profile):
+        for s in range(seg):
+            a = 2 * math.pi * s / seg
+            k, dz = shape(a, i) if shape else (1, 0)
+            verts.append((r * k * math.sin(a), -r * k * math.cos(a), z + dz))
+    for i in range(len(profile) - 1):
+        for s in range(seg):
+            t = (s + 1) % seg
+            faces.append((i * seg + s, i * seg + t, (i + 1) * seg + t, (i + 1) * seg + s))
+    faces.append(tuple(range(seg)))
+    faces.append(tuple((len(profile) - 1) * seg + s for s in range(seg)))
+    return verts, faces
+
+
+def loft(rings, seg=16, power=2.2):
+    """Solid along the Y axis. Ring: (y, centre z, half width, up, down)."""
+    verts, faces = [], []
+    for y, zc, w, up, down in rings:
+        for s in range(seg):
+            a = 2 * math.pi * s / seg
+            c, n = math.cos(a), math.sin(a)
+            x = math.copysign(abs(c) ** (2 / power), c) * w
+            z = math.copysign(abs(n) ** (2 / power), n) * (up if n > 0 else down)
+            verts.append((x, y, zc + z))
+    for i in range(len(rings) - 1):
+        for s in range(seg):
+            t = (s + 1) % seg
+            faces.append((i * seg + s, i * seg + t, (i + 1) * seg + t, (i + 1) * seg + s))
+    faces.append(tuple(range(seg)))
+    faces.append(tuple((len(rings) - 1) * seg + s for s in range(seg)))
+    return verts, faces
+
+
+def tube(path, radius, seg=6, closed=False):
+    """Tube along a polyline; radius is a number or a function(0..1)."""
+    pts = [Vector(p) for p in path]
+    n = len(pts)
+    verts, faces = [], []
+    for i, p in enumerate(pts):
+        a = pts[(i - 1) % n] if closed or i else p
+        b = pts[(i + 1) % n] if closed or i < n - 1 else p
+        t = (b - a).normalized()
+        ref = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((0, 1, 0))
+        u = t.cross(ref).normalized()
+        w = u.cross(t)
+        r = radius(i / (n - 1)) if callable(radius) else radius
+        for s in range(seg):
+            q = 2 * math.pi * s / seg
+            verts.append(p + u * math.cos(q) * r + w * math.sin(q) * r)
+    for i in range(n if closed else n - 1):
+        j = (i + 1) % n
+        for s in range(seg):
+            t = (s + 1) % seg
+            faces.append((i * seg + s, i * seg + t, j * seg + t, j * seg + s))
+    if not closed:
+        faces.append(tuple(range(seg)))
+        faces.append(tuple((n - 1) * seg + s for s in range(seg)))
+    return verts, faces
+
+
+def tuft(root, tip, width, thick, normal, bend=0.0):
+    """Fur tuft: a flattened, curved spike from root to tip."""
+    root, tip, normal = Vector(root), Vector(tip), Vector(normal).normalized()
+    axis = tip - root
+    side = axis.cross(normal).normalized()
+    out = side.cross(axis).normalized()
+    verts, faces = [], []
+    steps = ((0.0, 0.8), (0.28, 1.0), (0.55, 0.82), (0.8, 0.45))
+    last = len(steps) - 1
+    for t, k in steps:
+        c = root + axis * t + out * bend * math.sin(math.pi * t)
+        for sx, sy in ((1, 0), (0.4, 1), (-0.4, 1), (-1, 0), (-0.4, -1), (0.4, -1)):
+            verts.append(c + side * sx * width * k + out * sy * thick * k)
+    verts.append(tip)
+    for i in range(last):
+        for s in range(6):
+            t = (s + 1) % 6
+            faces.append((i * 6 + s, i * 6 + t, i * 6 + 6 + t, i * 6 + 6 + s))
+    faces += [(last * 6 + s, last * 6 + (s + 1) % 6, last * 6 + 6) for s in range(6)]
+    faces.append(tuple(range(6)))
+    return verts, faces
+
+
+def ball(center, radii, seg=14, rings=8):
+    prof = []
+    for i in range(rings + 1):
+        a = -math.pi / 2 + math.pi * i / rings
+        prof.append((max(math.cos(a), 0.02), math.sin(a)))
+    v, f = lathe(prof, seg)
+    c = Vector(center)
+    return [(c.x + x * radii[0], c.y + y * radii[1], c.z + z * radii[2]) for x, y, z in v], f
+
+
+# Original Runepawn signs, deliberately not historical runes: segments on a -1..1 grid.
+GLYPHS = (
+    (((0, -1), (0, 1)), ((0, 1), (.6, .4)), ((0, -.1), (-.6, .5))),
+    (((-.5, -1), (-.5, .5)), ((-.5, .5), (.5, 1)), ((.5, 1), (.5, -.4))),
+    (((0, 1), (.6, 0)), ((.6, 0), (0, -1)), ((0, -1), (-.6, 0)), ((-.25, .45), (.2, 0))),
+    (((-.5, .7), (.5, .7)), ((.5, .7), (.5, -.7)), ((.5, -.7), (-.5, -.2))),
+    (((-.5, 1), (0, .2)), ((.5, 1), (0, .2)), ((0, .2), (0, -1)), ((0, -1), (.5, -.5))),
+    (((-.5, -1), (0, 1)), ((0, 1), (.5, -1)), ((-.1, -.3), (.5, .4))),
+    (((-.5, 1), (-.5, -1)), ((-.5, 0), (.5, .7)), ((.5, .7), (.5, -.2))),
+    (((0, 1), (.6, 0)), ((.6, 0), (-.6, 0)), ((-.6, 0), (0, 1)), ((0, 0), (0, -1))),
+)
+
+
+def glyph(index, size, stroke, height):
+    """Sign lying on the XY plane, raised by height towards +Z."""
+    verts, faces = [], []
+    for (x0, y0), (x1, y1) in GLYPHS[index % len(GLYPHS)]:
+        a, b = Vector((x0 * .8, y0)) * size, Vector((x1 * .8, y1)) * size
+        t = (b - a).normalized()
+        n = Vector((-t.y, t.x)) * stroke
+        e = t * stroke
+        loop = [a - e, a + n, b + n, b + e, b - n, a - n]
+        k = len(verts)
+        verts += [(p.x, p.y, -height) for p in loop] + [(p.x, p.y, height) for p in loop]
+        faces += [tuple(k + 6 + i for i in range(6))]
+        faces += [(k + i, k + (i + 1) % 6, k + 6 + (i + 1) % 6, k + 6 + i) for i in range(6)]
+    return verts, faces
+
+
+def frame(origin, normal, up):
+    """Matrix placing the XY plane on a surface with the given normal."""
+    z = Vector(normal).normalized()
+    x = Vector(up).cross(z).normalized()
+    y = z.cross(x)
+    return Matrix.Translation(origin) @ Matrix((x, y, z)).transposed().to_4x4()
