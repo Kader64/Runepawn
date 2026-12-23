@@ -101,10 +101,10 @@ Modules know only the shared contracts, never each other. The server alone decid
 **Technologies:** Godot 4.8 with C# (no GDScript), ASP.NET Core on .NET 10, SignalR in matches and matchmaking, REST outside matches, PostgreSQL, Blender.
 
 ```
-Client/     Godot project: App/ and Modules/<Name>/
+Client/     Godot project: App/, Modules/<Name>/ and Assets/ (.glb exports)
 Server/     Host/ and Modules/<Name>/ (separate project per module)
 Shared/     Contracts/ (interfaces, DTOs, events, identifiers)
-Assets/     .blend sources and .glb exports
+Assets/     .blend sources
 Tests/      module, architecture and end-to-end tests
 Docs/       project description and requirements
 ```
@@ -224,7 +224,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 **14. Models** (`features/assets-models`)
 
 - One pawn base per set and 6 interchangeable heads with the same attachment point. Also the board, die and commander.
-- `.blend` and `.glb` files, player color changed through the material.
+- `.blend` sources in `Assets/` and `.glb` exports in `Client/Assets/`, player color changed through the material.
 - Done when every head fits the base without adjustments and is recognizable in the game view.
 
 **15. Effects** (`features/assets-effects`)
