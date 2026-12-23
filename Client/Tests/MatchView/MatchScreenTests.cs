@@ -308,7 +308,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             await NextFrameAsync();
             var board = hud.FreeArea;
             CheckButtons("turn");
-            Check(board.Bottom - board.Top > 720, $"{size}: the board has only {board}.");
+            Check(board.Bottom - board.Top > 750, $"{size}: the board has only {board}.");
 
             foreach (var pawn in Enumerable.Range(0, Board.PawnsPerPlayer).Select(slot => new PawnRef(0, slot)))
             {

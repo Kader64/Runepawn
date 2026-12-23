@@ -80,7 +80,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public event Action? WholeBoardPressed;
 
     /// <summary>The part of the screen that is free for the board, in viewport pixels.</summary>
-    public (float Top, float Bottom) FreeArea => (_opponents.GetGlobalRect().End.Y, _controls.GetGlobalRect().Position.Y - 2);
+    public (float Top, float Bottom) FreeArea => (_opponents.GetGlobalRect().End.Y + 8, _controls.GetGlobalRect().Position.Y - 2);
 
     public OpponentRow Opponents => _opponents;
     public CardRow Cards => _cards;
@@ -437,9 +437,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
         foreach (var part in new Control[] { _opponents, _openMenu })
         {
             part.SetAnchorsPreset(LayoutPreset.CenterTop);
-            (part.OffsetTop, part.OffsetBottom) = (top, top + HudStyle.MenuButtonSize);
+            (part.OffsetTop, part.OffsetBottom) = (top, top + OpponentRow.Height);
         }
-        _opponents.OffsetBottom = top + OpponentRow.Height;
         (_opponents.OffsetLeft, _opponents.OffsetRight) = (-half, -half + HudStyle.OpponentWidth);
         (_openMenu.OffsetLeft, _openMenu.OffsetRight) = (half - HudStyle.MenuButtonSize, half);
 
