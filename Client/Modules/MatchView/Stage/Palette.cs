@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Contracts.Common;
 
 namespace Runepawn.Client.MatchView.Stage;
 
@@ -15,6 +16,12 @@ internal static class Palette
     public static readonly Color Magic = new("b388ff");
     public static readonly Color Cream = new("faeed6");
     public static readonly Color Night = new("211633");
+
+    /// <summary>Color of the counter above a pawn.</summary>
+    public static Color Effect(StatusEffectId effect) =>
+        effect == StatusEffects.Burning ? new Color("ff9d3b")
+        : effect == StatusEffects.Stunned ? Gold
+        : Poison;
 
     public static Color Player(bool own) => own ? Own : Enemy;
 }

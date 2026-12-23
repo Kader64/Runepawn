@@ -19,12 +19,14 @@ const int TurnMs = 20_000;
 var rules = new ServiceCollection().AddGameRules().BuildServiceProvider().GetRequiredService<IGameRules>();
 var oracle = new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", 1);
 var wolf = Pawn(PawnTypes.Wolf, Abilities.Scent, AbilityKind.Passive, null);
-var jester = Pawn(PawnTypes.Jester, Abilities.FoolsImmunity, AbilityKind.Passive, null);
 var wizard = Pawn(PawnTypes.Wizard, Abilities.Teleport, AbilityKind.ActiveTurn, 2);
 var poisoner = Pawn(PawnTypes.Poisoner, Abilities.ToxicShot, AbilityKind.Active, 1);
 var trapper = Pawn(PawnTypes.Trapper, Abilities.PlaceTrap, AbilityKind.Active, 3);
 var assassin = Pawn(PawnTypes.Assassin, Abilities.Backstab, AbilityKind.Active, 1);
-MatchLoadout[] loadouts = [new([wolf, wizard, poisoner, trapper], oracle), new([assassin, jester, wolf, trapper], oracle)];
+var inferno = Pawn(PawnTypes.Inferno, Abilities.EternalFlame, AbilityKind.Passive, null);
+var chivalry = Pawn(PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1);
+var siren = Pawn(PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive, null);
+MatchLoadout[] loadouts = [new([wolf, wizard, poisoner, trapper], oracle), new([assassin, inferno, chivalry, siren], oracle)];
 
 var match = new MatchId(Guid.Parse("0198a000-0000-7000-8000-000000000001"));
 MatchSeat[] seats =

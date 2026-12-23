@@ -18,6 +18,13 @@ internal static class Track
     /// <summary>The tile <paramref name="offset"/> tiles further clockwise, or behind when it is negative.</summary>
     public static int Offset(int trackIndex, int offset) => Wrap(trackIndex + offset);
 
+    /// <summary>The shorter way between two tiles: positive when <paramref name="to"/> is ahead, negative when it is behind.</summary>
+    public static int Distance(int from, int to)
+    {
+        var ahead = Wrap(to - from);
+        return ahead <= Board.TrackLength / 2 ? ahead : ahead - Board.TrackLength;
+    }
+
     public static bool IsStartTile(int trackIndex) => Board.DuelStartTiles.Contains(trackIndex);
 
     private static int Wrap(int index) => (index % Board.TrackLength + Board.TrackLength) % Board.TrackLength;

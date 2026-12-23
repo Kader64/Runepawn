@@ -56,6 +56,11 @@ internal sealed class FakeMatchServer : IMatchClient, ILoadoutClient
             Pawn(PawnTypes.Poisoner, Abilities.ToxicShot, AbilityKind.Active, 1),
             Pawn(PawnTypes.Trapper, Abilities.PlaceTrap, AbilityKind.Active, 3),
             Pawn(PawnTypes.Assassin, Abilities.Backstab, AbilityKind.Active, 1),
+            Pawn(PawnTypes.Inferno, Abilities.EternalFlame, AbilityKind.Passive, null),
+            Pawn(PawnTypes.SoulCollector, Abilities.SoulHarvest, AbilityKind.Passive, null),
+            Pawn(PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1),
+            Pawn(PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive, null),
+            Pawn(PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive, null),
         ],
         [new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", 1)]);
 

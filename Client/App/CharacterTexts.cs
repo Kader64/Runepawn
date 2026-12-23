@@ -4,7 +4,7 @@ namespace Runepawn.Client.App;
 
 /// <summary>
 /// Names and descriptions of pawns, abilities and commanders from <c>Shared/Balance/characters.json</c>, under the keys that the
-/// server's catalog uses. A description may name a number of its character, e.g. <c>{poisonTurns}</c>.
+/// server's catalog uses. A description may name a value of its character, e.g. <c>{poisonTurns}</c>.
 /// </summary>
 internal static class CharacterTexts
 {
@@ -39,13 +39,16 @@ internal static class CharacterTexts
         void Add(string group, JsonElement item, string field) => texts.Add(
             $"{group}.{item.GetProperty("id").GetString()}.{field}",
             FillIn(item.GetProperty(field).GetProperty(locale).GetString()!, item));
-    }
 
-    private static string FillIn(string text, JsonElement item)
-    {
-        IEnumerable<JsonProperty> numbers = item.EnumerateObject().Where(property => property.Value.ValueKind == JsonValueKind.Number);
-        if (item.TryGetProperty("values", out var values)) numbers = numbers.Concat(values.EnumerateObject());
-        foreach (var number in numbers) text = text.Replace($"{{{number.Name}}}", number.Value.GetRawText());
-        return text;
+        string FillIn(string text, JsonElement item)
+        {
+            IEnumerable<JsonProperty> values = item.EnumerateObject().Where(property => property.Value.ValueKind == JsonValueKind.Number);
+            if (item.TryGetProperty("values", out var own)) values = values.Concat(own.EnumerateObject());
+            foreach (var value in values)
+                text = text.Replace($"{{{value.Name}}}", value.Value.ValueKind == JsonValueKind.String
+                    ? document.RootElement.GetProperty("words").GetProperty(value.Value.GetString()!).GetProperty(locale).GetString()
+                    : value.Value.GetRawText());
+            return text;
+        }
     }
 }

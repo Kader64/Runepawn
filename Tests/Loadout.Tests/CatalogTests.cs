@@ -8,13 +8,13 @@ namespace Runepawn.Server.Loadout.Tests;
 public sealed class CatalogTests
 {
     [Fact]
-    public void Catalog_has_the_MVP_content()
+    public void Catalog_has_every_character()
     {
         var catalog = Catalog.Load();
 
-        Assert.Equal(PawnTypes.Mvp, catalog.Pawns.Select(p => p.Id));
+        Assert.Equal(PawnTypes.All, catalog.Pawns.Select(p => p.Id));
         Assert.Equal(Commanders.Mvp, catalog.Commanders.Select(c => c.Id));
-        Assert.Equal(PawnTypes.Mvp, catalog.Starter.Pawns);
+        Assert.Equal(PawnTypes.All, catalog.Starter.Pawns);
         Assert.Equal(Commanders.Mvp, catalog.Starter.Commanders);
     }
 
@@ -29,6 +29,11 @@ public sealed class CatalogTests
                 (PawnTypes.Poisoner, Abilities.ToxicShot, AbilityKind.Active, 1),
                 (PawnTypes.Trapper, Abilities.PlaceTrap, AbilityKind.Active, 3),
                 (PawnTypes.Assassin, Abilities.Backstab, AbilityKind.Active, 1),
+                (PawnTypes.Inferno, Abilities.EternalFlame, AbilityKind.Passive, null),
+                (PawnTypes.SoulCollector, Abilities.SoulHarvest, AbilityKind.Passive, null),
+                (PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1),
+                (PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive, null),
+                (PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive, null),
             ],
             Catalog.Load().Pawns.Select(p => (p.Id, p.Ability.Id, p.Ability.Kind, p.Ability.Uses)));
         Assert.Equal(1, Catalog.Load().Commanders.Single().Uses);

@@ -21,9 +21,10 @@ Rolling and ending the turn score zero. An ability must gain more than its cost,
 | Toxic Shot | after the roll, on an enemy with much to lose and little chance to reach its home lane |
 | Place trap | when enemies approach the Trapper's tile |
 | Backstab | when it takes the Assassin out of danger or sets up a capture |
+| Charge | when it captures an enemy with something to lose |
 | Oracle reroll | when no move is worth more than `Reroll` |
 
-All numbers are in `BotWeights.cs`. The chances are estimates and not rules: they ignore, for example, the Scent bonus. What is allowed always comes from the list of legal actions. The bot never uses an ability it does not know unless nothing else is allowed, so a new pawn needs an entry in `WeightedBotPlayer.TryUseAbility`.
+All numbers are in `BotWeights.cs`. The chances are estimates and not rules: they ignore, for example, the Scent bonus, fire and the pull of a Siren. What is allowed always comes from the list of legal actions. The bot never uses an ability it does not know unless nothing else is allowed, so a new pawn needs an entry in `WeightedBotPlayer.TryUseAbility`.
 
 ## Contracts used
 

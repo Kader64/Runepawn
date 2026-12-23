@@ -1,5 +1,6 @@
 using Godot;
 using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Client.App;
 using Runepawn.Contracts.Client;
 
 namespace Runepawn.Client.Tests.LoadoutView;
@@ -28,6 +29,7 @@ internal static class FakeServices
                 var texts = Json.ParseString(FileAccess.GetFileAsString($"{folder}/{locale}.json")).AsGodotDictionary<string, string>();
                 foreach (var (key, text) in texts) translation.AddMessage(key, text);
             }
+            foreach (var (key, text) in CharacterTexts.Load(locale)) translation.AddMessage(key, text);
             TranslationServer.AddTranslation(translation);
         }
     }
