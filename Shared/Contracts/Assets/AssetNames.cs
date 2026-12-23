@@ -152,8 +152,6 @@ public static class ThemeVariations
     /// <summary>Panel which slides in from the bottom.</summary>
     public const string SheetPanel = "SheetPanel";
     public const string TabBarPanel = "TabBarPanel";
-    /// <summary>Small sign with one fact, such as the kind of an ability.</summary>
-    public const string TagPanel = "TagPanel";
     /// <summary>Window over the whole screen.</summary>
     public const string WindowPanel = "WindowPanel";
 

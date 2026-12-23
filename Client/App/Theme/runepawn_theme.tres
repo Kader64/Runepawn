@@ -41,7 +41,6 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/slider_knob.svg" id="slider_knob"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/tab_bar.svg" id="tab_bar"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/tab_chosen.svg" id="tab_chosen"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/tag.svg" id="tag"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/window.svg" id="window"]
 
 [sub_resource type="StyleBoxTexture" id="button_bright"]
@@ -423,17 +422,6 @@ texture_margin_top = 47.0
 texture_margin_right = 47.0
 texture_margin_bottom = 53.0
 
-[sub_resource type="StyleBoxTexture" id="tag"]
-content_margin_left = 22.0
-content_margin_top = 8.0
-content_margin_right = 22.0
-content_margin_bottom = 8.0
-texture = ExtResource("tag")
-texture_margin_left = 34.0
-texture_margin_top = 34.0
-texture_margin_right = 34.0
-texture_margin_bottom = 34.0
-
 [sub_resource type="StyleBoxTexture" id="controls"]
 content_margin_left = 24.0
 content_margin_top = 52.0
@@ -777,8 +765,6 @@ TabButton/styles/hover = SubResource("empty")
 TabButton/styles/hover_pressed = SubResource("tab_chosen")
 TabButton/styles/normal = SubResource("empty")
 TabButton/styles/pressed = SubResource("tab_chosen")
-TagPanel/base_type = &"PanelContainer"
-TagPanel/styles/panel = SubResource("tag")
 TitleLabel/base_type = &"Label"
 TitleLabel/colors/font_color = Color(0.98, 0.933, 0.839, 1)
 TitleLabel/colors/font_outline_color = Color(0.106, 0.067, 0.2, 1)

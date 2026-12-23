@@ -144,7 +144,6 @@ def panels():
     panel("AvatarPanel", slab_texture("avatar", 114, "ember", 26, 6, rim=7, pad=6, pad_y=4))
     panel("EnemyAvatarPanel", slab_texture("avatar_enemy", 114, "night", 26, 6, rim=7, pad=6, pad_y=4))
 
-    panel("TagPanel", slab_texture("tag", 80, "night", 20, 0, sheen=False, pad=22, pad_y=8))
 
     # The strip at the bottom of a match. Its shoulders are cut like the corners of every slab.
     save("controls", svg(280, 400, f'<path d="M-20 60L40 8H240L300 60V420H-20Z" fill="url(#face)" stroke="{OUTLINE}" stroke-width="16"/>'

@@ -17,10 +17,10 @@ internal sealed partial class RuleText : VBoxContainer
     private const int FirstLineHeight = 50;
     private const int MarkDrop = 12;
 
-    private static readonly Color Keyword = new("ffc85c");
+    private static readonly Color Keyword = new("ffd070");
     private static readonly Color Number = new("fff6e3");
-    private static readonly Color Rule = new("e6daf5");
-    private static readonly Color Note = new("b9a9d9");
+    private static readonly Color Rule = new("f1e9fb");
+    private static readonly Color Note = new("d9cdf0");
 
     public RuleText()
     {
@@ -36,7 +36,7 @@ internal sealed partial class RuleText : VBoxContainer
             if (line.StartsWith("- ")) AddChild(WithMark(Text(line[2..], RuleSize, Rule)));
             else if (line.StartsWith("> "))
             {
-                AddChild(new ColorRect { Color = new Color("7a59b3") { A = 0.6f }, CustomMinimumSize = new Vector2(0, 4), MouseFilter = MouseFilterEnum.Ignore });
+                AddChild(new ColorRect { Color = new Color("c9b0f2") { A = 0.35f }, CustomMinimumSize = new Vector2(0, 4), MouseFilter = MouseFilterEnum.Ignore });
                 AddChild(Text(line[2..], NoteSize, Note));
             }
             else AddChild(Text(line, EffectSize, Number));

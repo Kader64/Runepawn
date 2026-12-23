@@ -10,6 +10,17 @@
 [ext_resource type="Script" path="res://Modules/LoadoutView/TouchButton.cs" id="8"]
 [ext_resource type="Script" path="res://Modules/LoadoutView/RuleText.cs" id="9"]
 
+[sub_resource type="StyleBoxFlat" id="block"]
+content_margin_left = 12.0
+content_margin_top = 28.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+draw_center = false
+border_width_top = 3
+border_color = Color(0.788, 0.69, 0.949, 0.45)
+expand_margin_left = -12.0
+expand_margin_right = -12.0
+
 [node name="LoadoutScreen" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -258,7 +269,7 @@ horizontal_alignment = 1
 [node name="Text" type="PanelContainer" parent="Details/Center/Window/Rows"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"CardPanel"
+theme_override_styles/panel = SubResource("block")
 
 [node name="Lines" type="VBoxContainer" parent="Details/Center/Window/Rows/Text"]
 layout_mode = 2
@@ -274,7 +285,7 @@ theme_type_variation = &"AccentLabel"
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 40
 
 [node name="Description" type="VBoxContainer" parent="Details/Center/Window/Rows/Text/Lines"]
 unique_name_in_owner = true

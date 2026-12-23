@@ -11,7 +11,8 @@ internal sealed record DetailsAction(string TextKey, bool IsMain, Action Run);
 
 /// <summary>A fact about the ability in a few words.</summary>
 /// <param name="Icon">A name from <see cref="UiNames"/>, or <c>null</c>.</param>
-internal sealed record Tag(string? Icon, string Text);
+/// <param name="IsCost">In the color that the match uses for abilities that end the turn.</param>
+internal sealed record Tag(string? Icon, string Text, bool IsCost = false);
 
 /// <summary>Window over the whole screen, the menu's bar included, that describes one pawn or commander and offers one action.</summary>
 internal sealed partial class DetailsSheet : CanvasLayer
@@ -21,6 +22,8 @@ internal sealed partial class DetailsSheet : CanvasLayer
     /// <summary>Free space above the window, which the close button reaches into.</summary>
     private const float Above = 60;
     private const float Below = 16;
+    private static readonly Color Fact = new("e4d9f7");
+    private static readonly Color Cost = new("ffab94");
 
     private Button _action = null!;
     private Control _window = null!;
@@ -67,7 +70,7 @@ internal sealed partial class DetailsSheet : CanvasLayer
         var tags = new List<Tag>();
         if (ability.Kind == AbilityKind.Passive) tags.Add(new(UiNames.IconPassive, texts.Translate("loadout.tag.passive")));
         else tags.AddRange(Limits("loadout.tag.charges", ability.Uses, ability.CooldownTurns, texts));
-        if (ability.Kind == AbilityKind.ActiveTurn) tags.Add(new(null, texts.Translate("loadout.tag.ends_turn")));
+        if (ability.Kind == AbilityKind.ActiveTurn) tags.Add(new(null, texts.Translate("loadout.tag.ends_turn"), IsCost: true));
         Fill(picture, pawn.NameKey, ability.NameKey, tags, texts.Translate(ability.DescriptionKey), action);
     }
 
@@ -106,21 +109,22 @@ internal sealed partial class DetailsSheet : CanvasLayer
         Look.Fit(GetNode<Label>("%Ability"), 60, 800);
     }
 
-    private static PanelContainer Sign(Tag tag)
+    /// <summary>An icon and a text without a frame, so the line does not look like something to press.</summary>
+    private static HBoxContainer Sign(Tag tag)
     {
-        var sign = new PanelContainer { ThemeTypeVariation = ThemeVariations.TagPanel, MouseFilter = Control.MouseFilterEnum.Ignore };
-        var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", 12);
+        var sign = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        sign.AddThemeConstantOverride("separation", 14);
         if (tag.Icon is not null)
         {
             var icon = Look.Picture(Look.Ui(tag.Icon), default);
-            icon.CustomMinimumSize = new Vector2(48, 48);
-            row.AddChild(icon);
+            icon.CustomMinimumSize = new Vector2(44, 44);
+            sign.AddChild(icon);
         }
-        var text = Look.Line(tag.Text, ThemeVariations.NoteLabel, 40, default);
+        // On the light card the small text needs more contrast than in a dark panel.
+        var text = Look.Line(tag.Text, ThemeVariations.NoteLabel, 42, default);
         text.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
-        row.AddChild(text);
-        sign.AddChild(row);
+        text.AddThemeColorOverride("font_color", tag.IsCost ? Cost : Fact);
+        sign.AddChild(text);
         return sign;
     }
 
