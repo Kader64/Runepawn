@@ -52,7 +52,7 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
             : Result<ActiveMatchResponse>.Ok(new ActiveMatchResponse(ActiveMatch));
     }
 
-    public async Task<Result> JoinQueueAsync(GameMode mode, CancellationToken cancellationToken = default)
+    public async Task<Result> JoinQueueAsync(GameMode mode, int bots = 0, CancellationToken cancellationToken = default)
     {
         Joins++;
         await Task.Delay(Delay, CancellationToken.None);

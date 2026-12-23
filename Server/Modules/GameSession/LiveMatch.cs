@@ -13,6 +13,7 @@ internal sealed class LiveMatch : IDisposable
     private readonly TimeProvider _clock;
     private readonly IPlayerNotifier _notifier;
     private readonly Action<LiveMatch> _onEnded;
+    private readonly Func<LiveMatch, Leaver, Task> _onLeft;
     private readonly ILogger _logger;
     private readonly long _created;
     private readonly ITimer _timer;
@@ -21,9 +22,12 @@ internal sealed class LiveMatch : IDisposable
     private readonly Dictionary<PlayerId, Task> _sending;
 
     /// <param name="onEnded">Called once, under the lock, so it must return at once.</param>
-    public LiveMatch(MatchFlow flow, TimeProvider clock, IPlayerNotifier notifier, Action<LiveMatch> onEnded, ILogger logger)
+    /// <param name="onLeft">Called for each player who left, one at a time and outside the lock.</param>
+    public LiveMatch(
+        MatchFlow flow, TimeProvider clock, IPlayerNotifier notifier, Action<LiveMatch> onEnded,
+        Func<LiveMatch, Leaver, Task> onLeft, ILogger logger)
     {
-        (_flow, _clock, _notifier, _onEnded, _logger) = (flow, clock, notifier, onEnded, logger);
+        (_flow, _clock, _notifier, _onEnded, _onLeft, _logger) = (flow, clock, notifier, onEnded, onLeft, logger);
         Id = flow.Id;
         Players = flow.Players;
         StartedAt = clock.GetUtcNow();
@@ -41,6 +45,9 @@ internal sealed class LiveMatch : IDisposable
     {
         get { lock (_lock) return _flow.Ending; }
     }
+
+    /// <summary>Completes when everything about the players who have left so far is done.</summary>
+    public Task Departures { get; private set; } = Task.CompletedTask;
 
     /// <summary>Tells the players that the match is ready and starts measuring the time.</summary>
     public void Start() => Run((_, _) => Result.Ok);
@@ -68,6 +75,8 @@ internal sealed class LiveMatch : IDisposable
             foreach (var (player, message) in _flow.TakeMessages())
                 _sending[player] = SendAsync(_sending[player], player, message);
 
+            foreach (var leaver in _flow.TakeLeavers()) Departures = DepartAsync(Departures, leaver);
+
             if (_flow.NextTick is { } next) WakeUpAt(next);
             else if (wasRunning)
             {
@@ -91,6 +100,14 @@ internal sealed class LiveMatch : IDisposable
         // Rounded up, because a timer that fires a fraction of a millisecond early would find nothing to do.
         var delay = Math.Ceiling((time - _clock.GetElapsedTime(_created)).TotalMilliseconds);
         _timer.Change(TimeSpan.FromMilliseconds(Math.Max(0, delay)), Timeout.InfiniteTimeSpan);
+    }
+
+    private async Task DepartAsync(Task previous, Leaver leaver)
+    {
+        // Leaves the lock first.
+        await Task.Yield();
+        await previous;
+        await _onLeft(this, leaver);
     }
 
     /// <summary>The match does not wait for this, so a player with a slow connection does not hold up the opponent.</summary>

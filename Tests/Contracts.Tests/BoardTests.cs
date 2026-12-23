@@ -13,5 +13,19 @@ public class BoardTests
         // A pawn turns into its home lane one tile before its start tile.
         Assert.Equal(Board.TrackLength - 1, Board.TrackTilesPerPawn);
         Assert.Equal([0, Board.TrackLength / 2], Board.DuelStartTiles);
+        // Every side of the board looks the same to its player.
+        Assert.All(Board.TrackCorners, corner => Assert.Contains((corner + Board.TrackLength / 4) % Board.TrackLength, Board.TrackCorners));
+    }
+
+    [Fact]
+    public void Every_player_starts_on_their_own_side()
+    {
+        Assert.Equal(Enumerable.Range(Board.MinPlayers, Board.MaxPlayers - Board.MinPlayers + 1), Board.StartTiles.Keys.Order());
+        foreach (var (players, tiles) in Board.StartTiles)
+        {
+            Assert.Equal(players, tiles.Count);
+            Assert.Equal(tiles.Distinct().Order(), tiles);
+            Assert.All(tiles, tile => Assert.Equal(0, tile % (Board.TrackLength / 4)));
+        }
     }
 }

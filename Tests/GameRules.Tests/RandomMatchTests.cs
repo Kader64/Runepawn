@@ -73,7 +73,7 @@ public sealed class RandomMatchTests
         }
 
         Assert.Empty(rules.GetLegalActions(state));
-        Assert.All(state.Seats[state.WinnerSeat!.Value].Pawns, pawn => Assert.Equal(PawnZone.Home, pawn.Location.Zone));
+        Assert.All(state.Seats[state.FinishedSeats[0]].Pawns, pawn => Assert.Equal(PawnZone.Home, pawn.Location.Zone));
         return state;
     }
 

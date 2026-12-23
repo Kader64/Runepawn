@@ -47,7 +47,7 @@ public interface IIdentityService
     Task<Result> LogoutAsync(PlayerId player, LogoutRequest request, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Implemented by Identity, called by GameSession.</summary>
+/// <summary>Implemented by Identity, called by GameSession and Matchmaking.</summary>
 public interface IPlayerDirectory
 {
     /// <summary>Returns <c>null</c> when the player does not exist.</summary>

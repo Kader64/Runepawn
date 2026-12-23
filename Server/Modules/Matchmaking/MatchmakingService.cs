@@ -6,7 +6,8 @@ using Runepawn.Contracts.Server;
 namespace Runepawn.Server.Matchmaking;
 
 internal sealed class MatchmakingService(
-    MatchQueue queue, ILoadoutService loadouts, IPlayerNotifier notifier, IServerEventBus events) : IMatchmakingService
+    MatchQueue queue, LeaveHistory leaves, LeavePenalty penalty, ILoadoutService loadouts, IPlayerNotifier notifier,
+    IServerEventBus events, TimeProvider clock) : IMatchmakingService
 {
     public async Task<Result> JoinQueueAsync(PlayerId player, JoinQueueRequest request, CancellationToken cancellationToken)
     {
@@ -18,6 +19,10 @@ internal sealed class MatchmakingService(
         var ready = false;
         try
         {
+            var blocked = penalty.TimeLeft(await leaves.FindAsync(player, cancellationToken), clock.GetUtcNow());
+            if (blocked > TimeSpan.Zero)
+                return new Result(new Error(ErrorCode.SearchBlocked, "The player left a match.", Milliseconds(blocked)));
+
             var loadout = await loadouts.GetMatchLoadoutAsync(player, cancellationToken);
             if (!loadout.IsSuccess) return new Result(loadout.Error);
 
@@ -44,7 +49,13 @@ internal sealed class MatchmakingService(
         return Result.Ok;
     }
 
-    // Not built yet, only the contract exists.
-    public Task<LeavePenaltyResponse> GetLeavePenaltyAsync(PlayerId player, CancellationToken cancellationToken) =>
-        Task.FromResult(new LeavePenaltyResponse(0, 0));
+    public async Task<LeavePenaltyResponse> GetLeavePenaltyAsync(PlayerId player, CancellationToken cancellationToken)
+    {
+        var history = await leaves.FindAsync(player, cancellationToken);
+        var now = clock.GetUtcNow();
+        return new LeavePenaltyResponse(Milliseconds(penalty.TimeLeft(history, now)), Milliseconds(penalty.Next(history, now)));
+    }
+
+    /// <summary>Rounded up, so that a player who waits this long is not refused again.</summary>
+    private static int Milliseconds(TimeSpan time) => (int)Math.Ceiling(time.TotalMilliseconds);
 }

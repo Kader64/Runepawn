@@ -26,7 +26,7 @@ namespace Runepawn.Contracts.Game;
 [JsonDerivedType(typeof(TrapPlaced), "trapPlaced")]
 [JsonDerivedType(typeof(TrapTriggered), "trapTriggered")]
 [JsonDerivedType(typeof(TrapRemoved), "trapRemoved")]
-[JsonDerivedType(typeof(GameWon), "gameWon")]
+[JsonDerivedType(typeof(PlayerFinished), "playerFinished")]
 public abstract record GameEvent;
 
 /// <summary>Start of the match, MatchView shows the draw for turn order.</summary>
@@ -115,5 +115,6 @@ public sealed record TrapTriggered(PawnRef Owner, int TrackIndex, PawnRef Victim
 /// <summary>The trap disappeared without triggering.</summary>
 public sealed record TrapRemoved(PawnRef Owner, int TrackIndex) : GameEvent;
 
-/// <summary>The player brought all pawns to Home.</summary>
-public sealed record GameWon(int WinnerSeat) : GameEvent;
+/// <summary>The player brought all pawns to Home and has no more turns.</summary>
+/// <param name="Place">1 is the winner. The match goes on until only one player has not finished.</param>
+public sealed record PlayerFinished(int Seat, int Place) : GameEvent;

@@ -11,6 +11,9 @@ internal sealed class Seat(int index, PlayerSummary player)
     public SeatController Controller { get; set; } = SeatController.Player;
     public bool HasJoined { get; set; }
 
+    /// <summary>The player left for good. The bot plays for them and they are told nothing more.</summary>
+    public bool HasLeft { get; set; }
+
     /// <summary>When the bot takes over, <c>null</c> without a warning.</summary>
     public TimeSpan? WarningEnds { get; set; }
 

@@ -14,9 +14,14 @@ internal sealed class GameSessionService(LiveMatches matches, MatchResults resul
     public Task<Result> ConfirmPresenceAsync(PlayerId player, ConfirmPresenceRequest request, CancellationToken cancellationToken) =>
         RunAsync(player, request.Match, (flow, now) => flow.ConfirmPresence(player, now), cancellationToken);
 
-    // Not built yet, only the contract exists.
-    public Task<Result> LeaveMatchAsync(PlayerId player, LeaveMatchRequest request, CancellationToken cancellationToken) =>
-        Task.FromResult(Result.Fail(ErrorCode.ServerUnavailable));
+    public async Task<Result> LeaveMatchAsync(PlayerId player, LeaveMatchRequest request, CancellationToken cancellationToken)
+    {
+        var match = matches.Find(request.Match);
+        var result = await RunAsync(player, request.Match, (flow, now) => flow.Leave(player, now), cancellationToken);
+        // After the reply the player can search again, so the penalty must already count.
+        if (match is not null) await match.Departures;
+        return result;
+    }
 
     public Task<ActiveMatchResponse> GetActiveMatchAsync(PlayerId player, CancellationToken cancellationToken) =>
         Task.FromResult(new ActiveMatchResponse(matches.FindActive(player)));

@@ -61,7 +61,7 @@ public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
         }
 
         Assert.Equal(TurnPhase.Finished, state.Phase);
-        return state.WinnerSeat == botSeat;
+        return state.FinishedSeats[0] == botSeat;
     }
 
     private static MatchLoadout RandomLoadout(Random random) => new(

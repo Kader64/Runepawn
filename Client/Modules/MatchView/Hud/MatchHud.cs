@@ -260,7 +260,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
         {
             var won = winnerSeat == _viewerSeat;
             _result.Open(won,
-                won ? _localizer.Translate("matchview.result.won_text") : _localizer.Translate("matchview.result.lost_text", _enemy.PlayerName),
+                !won ? _localizer.Translate("matchview.result.lost_text", _enemy.PlayerName)
+                    : _localizer.Translate(reason == MatchEndReason.PlayersLeft ? "matchview.result.won_left_text" : "matchview.result.won_text"),
                 _view?.Seats.First(s => s.Seat == winnerSeat).Pawns.Select(p => p.Type) ?? [],
                 (_ownName, Homes(own: true)), (_enemy.PlayerName, Homes(own: false)));
         }

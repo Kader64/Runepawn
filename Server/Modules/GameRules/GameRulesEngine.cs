@@ -16,7 +16,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             throw new ArgumentException($"Unknown starting seat {setup.StartingSeat}.", nameof(setup));
 
         var seats = setup.Seats.Select((loadout, seat) => CreateSeat(seat, loadout)).ToArray();
-        var state = new GameState(setup.StartingSeat, 1, TurnPhase.BeforeRoll, null, false, seats, [], null);
+        var state = new GameState(setup.StartingSeat, 1, TurnPhase.BeforeRoll, null, false, seats, [], []);
         return new RulesOutcome(state,
             [new EmittedEvent(new GameStarted(setup.StartingSeat)), new EmittedEvent(new TurnStarted(setup.StartingSeat, 1))]);
     }
@@ -77,7 +77,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         state.Phase == TurnPhase.ChooseMove ? state.Roll : null,
         state.Seats,
         state.Traps,
-        state.WinnerSeat,
+        state.FinishedSeats,
         state.RollOnlyFor);
 
     private SeatState CreateSeat(int seat, MatchLoadout loadout)
@@ -247,8 +247,8 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             return;
         }
 
-        play.State = play.State with { Phase = TurnPhase.Finished, WinnerSeat = pawn.Seat };
-        play.Emit(new GameWon(pawn.Seat));
+        play.State = play.State with { Phase = TurnPhase.Finished, FinishedSeats = [pawn.Seat] };
+        play.Emit(new PlayerFinished(pawn.Seat, 1));
     }
 
     private static void ActivateAbility(Play play, PawnState pawn, PawnRef? target)

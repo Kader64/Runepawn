@@ -4,8 +4,9 @@ using Runepawn.Contracts.Server;
 
 namespace Runepawn.Server.Matchmaking;
 
-internal sealed class MatchmakingEvents(MatchQueue queue, IPlayerNotifier notifier) :
-    IServerEventHandler<PlayerDisconnected>, IServerEventHandler<MatchCreationFailed>, IServerEventHandler<MatchCompleted>
+internal sealed class MatchmakingEvents(MatchQueue queue, IPlayerNotifier notifier, LeaveHistory leaves) :
+    IServerEventHandler<PlayerDisconnected>, IServerEventHandler<MatchCreationFailed>, IServerEventHandler<MatchCompleted>,
+    IServerEventHandler<PlayerLeftMatch>
 {
     public async Task HandleAsync(PlayerDisconnected serverEvent, CancellationToken cancellationToken)
     {
@@ -20,6 +21,20 @@ internal sealed class MatchmakingEvents(MatchQueue queue, IPlayerNotifier notifi
     {
         foreach (var player in queue.EndMatch(serverEvent.Match, serverEvent.Players))
             await notifier.SendAsync(player, new SearchFailed(serverEvent.Error), cancellationToken);
+    }
+
+    public async Task HandleAsync(PlayerLeftMatch serverEvent, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (serverEvent is { HasFinished: false, AgainstPlayers: true })
+                await leaves.AddAsync(serverEvent.Player, serverEvent.Match, serverEvent.LeftAt, cancellationToken);
+        }
+        finally
+        {
+            // Last, so that the player cannot search before the penalty counts, and always, so that they are not stuck.
+            queue.EndMatch(serverEvent.Match, [serverEvent.Player]);
+        }
     }
 
     public Task HandleAsync(MatchCompleted serverEvent, CancellationToken cancellationToken)

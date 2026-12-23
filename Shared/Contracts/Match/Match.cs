@@ -37,7 +37,10 @@ public enum SeatController
     Bot,
 }
 
-public sealed record MatchSeat(int Seat, PlayerSummary Player, SeatController Controller);
+/// <param name="Player">For a bot only the name matters.</param>
+/// <param name="Controller">Who decides now. A bot can also stand in for a player who is away.</param>
+/// <param name="IsBot">The seat has belonged to a bot from the start.</param>
+public sealed record MatchSeat(int Seat, PlayerSummary Player, SeatController Controller, bool IsBot = false);
 
 /// <summary>Request for a decision. Only the active player gets it.</summary>
 /// <param name="ActionNumber">Consecutive decision number, counted separately for each player from 1.</param>
@@ -81,6 +84,7 @@ public sealed record SeatControlChanged(MatchId Match, int Seat, SeatController 
 [JsonConverter(typeof(JsonStringEnumConverter<MatchEndReason>))]
 public enum MatchEndReason
 {
+    /// <summary>All players but one have brought their pawns home.</summary>
     AllPawnsHome,
     /// <summary>So many players left that nothing remained to be decided.</summary>
     PlayersLeft,
@@ -88,8 +92,13 @@ public enum MatchEndReason
     Aborted,
 }
 
-/// <param name="WinnerSeat"><c>null</c> when the match was aborted.</param>
-public sealed record MatchEnded(MatchId Match, int? WinnerSeat, MatchEndReason Reason) : ServerMessage;
+/// <param name="Places">All seats, from the first place to the last. Empty when the match was aborted.</param>
+public sealed record MatchEnded(MatchId Match, IReadOnlyList<int> Places, MatchEndReason Reason) : ServerMessage
+{
+    /// <summary><c>null</c> when the match was aborted.</summary>
+    [JsonIgnore]
+    public int? WinnerSeat => Places.Count > 0 ? Places[0] : null;
+}
 
 /// <summary>Implemented by GameSession, called by Host. Match creation starts with the <c>MatchFound</c> event.</summary>
 public interface IGameSessionService

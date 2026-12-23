@@ -1,5 +1,6 @@
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Contracts.Server;
 
@@ -37,9 +38,10 @@ public sealed record PlayerRegistered(PlayerId Player) : IServerEvent;
 /// <summary>Published by Host when the player's last hub connection closes.</summary>
 public sealed record PlayerDisconnected(PlayerId Player) : IServerEvent;
 
-/// <summary>Published by Matchmaking after pairing players. GameSession then creates the match.</summary>
+/// <summary>Published by Matchmaking when a match has all its players. GameSession then creates the match.</summary>
 /// <param name="Players">Players in seat order: the list index is the seat number.</param>
-public sealed record MatchFound(MatchId Match, IReadOnlyList<PlayerId> Players) : IServerEvent;
+/// <param name="Bots">Number of bots. They take the seats after the players.</param>
+public sealed record MatchFound(MatchId Match, IReadOnlyList<PlayerId> Players, GameMode Mode = GameMode.Duel1v1, int Bots = 0) : IServerEvent;
 
 /// <summary>Published by GameSession when the match could not be created. Matchmaking sends the players <c>SearchFailed</c>.</summary>
 public sealed record MatchCreationFailed(MatchId Match, IReadOnlyList<PlayerId> Players, Error Error) : IServerEvent;
@@ -54,7 +56,8 @@ public sealed record PlayerLeftMatch(
     MatchId Match, PlayerId Player, bool HasFinished, bool AgainstPlayers, DateTimeOffset LeftAt) : IServerEvent;
 
 /// <summary>Published by GameSession after saving the result. From then on the players can search for another match.</summary>
-/// <param name="Winner"><c>null</c> when the match was aborted.</param>
+/// <param name="Players">Without the bots.</param>
+/// <param name="Winner"><c>null</c> when a bot won or the match was aborted.</param>
 public sealed record MatchCompleted(
     MatchId Match,
     IReadOnlyList<PlayerId> Players,

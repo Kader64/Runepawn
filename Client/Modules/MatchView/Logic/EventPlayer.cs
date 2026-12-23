@@ -107,7 +107,7 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
                 await stage.TriggerTrapAsync(triggered.TrackIndex, cancellation);
                 break;
 
-            // TurnEnded needs no picture of its own. The result of GameWon comes with MatchEnded.
+            // TurnEnded needs no picture of its own. The result after PlayerFinished comes with MatchEnded.
             // An event added by a newer server is skipped: the state after the update is still shown.
         }
     }

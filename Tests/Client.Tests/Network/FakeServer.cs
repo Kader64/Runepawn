@@ -131,7 +131,7 @@ internal sealed class FakeServer : IAsyncDisposable
     public async ValueTask DisposeAsync() => await StopAsync();
 
     public static MatchSnapshot Snapshot(MatchId match) => new(
-        match, [], new GameView(0, 0, 1, TurnPhase.BeforeRoll, null, [], [], null), 0, 20_000, null);
+        match, [], new GameView(0, 0, 1, TurnPhase.BeforeRoll, null, [], [], []), 0, 20_000, null);
 
     private AuthResponse IssueTokens()
     {
