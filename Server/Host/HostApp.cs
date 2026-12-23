@@ -15,6 +15,9 @@ internal static class HostApp
 {
     public const string ConnectionStringName = "Runepawn";
 
+    /// <summary>The largest real request is a loadout of a few hundred bytes. Login needs no token, so anyone could send more.</summary>
+    public const int MaxRequestBytes = 16 * 1024;
+
     /// <param name="addModules">Registers the modules. Tests pass fakes here.</param>
     public static WebApplication Create(string[] args, Action<IServiceCollection> addModules)
     {
@@ -28,6 +31,7 @@ internal static class HostApp
         if (string.IsNullOrWhiteSpace(connectionString))
             throw new InvalidOperationException($"Set the environment variable ConnectionStrings__{ConnectionStringName}.");
 
+        builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = MaxRequestBytes);
         services.AddPlayerAuthentication();
         // Everything needs a token unless the endpoint explicitly allows anonymous access.
         services.AddAuthorizationBuilder()

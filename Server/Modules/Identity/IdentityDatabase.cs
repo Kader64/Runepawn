@@ -22,7 +22,10 @@ internal sealed class IdentityDatabase(IConfiguration configuration) : IAsyncDis
 /// <summary>Creates the tables before the server accepts requests.</summary>
 internal sealed class SchemaSetup(IdentityDatabase database) : IHostedService
 {
+    // The lock covers servers starting together: IF NOT EXISTS alone can still fail in a race.
     private const string Schema = """
+        BEGIN;
+        SELECT pg_advisory_xact_lock(hashtext('runepawn.identity'));
         CREATE SCHEMA IF NOT EXISTS identity;
 
         CREATE TABLE IF NOT EXISTS identity.players (
@@ -48,6 +51,7 @@ internal sealed class SchemaSetup(IdentityDatabase database) : IHostedService
             expires_at timestamptz NOT NULL
         );
         CREATE INDEX IF NOT EXISTS sessions_player_id ON identity.sessions (player_id);
+        COMMIT;
         """;
 
     public async Task StartAsync(CancellationToken cancellationToken)
