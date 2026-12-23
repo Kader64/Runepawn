@@ -48,8 +48,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
                 BackgroundMode = Godot.Environment.BGMode.Canvas,
                 BackgroundCanvasMaxLayer = BackgroundLayer,
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
-                AmbientLightColor = new Color("c4cdf2"),
-                AmbientLightEnergy = 0.95f,
+                AmbientLightColor = new Color("d9d6f5"),
+                AmbientLightEnergy = 0.55f,
                 TonemapMode = Godot.Environment.ToneMapper.Linear,
             },
         });
@@ -57,7 +57,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         {
             RotationDegrees = new Vector3(-55, 35, 0),
             LightColor = new Color("fff1d8"),
-            LightEnergy = 1.7f,
+            LightEnergy = 0.85f,
             ShadowEnabled = true,
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal,
             DirectionalShadowMaxDistance = 70,
@@ -300,15 +300,18 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         _layout = new BoardLayout(view.ViewerSeat, view.Seats.Count);
         _players = view.Seats.Count;
 
-        var colors = view.Seats.OrderBy(s => s.Seat).Select(s => ColorOf(s.Seat)).ToList();
-        var board = ModelLibrary.CreateBoard(colors);
-        board.Rotation = new Vector3(0, _layout.BoardRotation, 0);
-        AddChild(board);
+        AddChild(ModelLibrary.CreateBoard());
+        var sides = view.Seats.ToDictionary(s => _layout.QuartersTo(s.Seat), s => s.Seat);
+        for (var quarter = 0; quarter < 4; quarter++)
+        {
+            int? seat = sides.TryGetValue(quarter, out var player) ? player : null;
+            var side = ModelLibrary.CreateSide(seat is { } s ? Palette.Side(s, view.ViewerSeat, _players) : ModelNames.Grove, quarter);
+            AddChild(side);
+            if (seat is not null) ReadSlots(side, seat.Value);
+        }
 
         foreach (var state in view.Seats.SelectMany(s => s.Pawns))
         {
-            ReadSlot(board, PawnZone.StartBase, state.Pawn);
-            ReadSlot(board, PawnZone.Home, state.Pawn);
             var piece = new PawnPiece(state.Pawn, state.Type, ColorOf(state.Pawn.Seat));
             _pawns[state.Pawn] = piece;
             AddChild(piece);
@@ -317,11 +320,13 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 
     private Color ColorOf(int seat) => Palette.Player(seat, _viewerSeat ?? 0, _players);
 
-    /// <summary>The board model says where its pedestals are. Without them the layout is used.</summary>
-    private void ReadSlot(Node3D board, PawnZone zone, PawnRef pawn)
+    /// <summary>The model of a side says where its pedestals are. Without them the layout is used.</summary>
+    private void ReadSlots(Node3D side, int seat)
     {
-        if (board.FindChild($"{zone}_{pawn.Seat}_{pawn.Slot}", owned: false) is Node3D slot)
-            _slots[(zone, pawn)] = ToLocal(slot.GlobalPosition);
+        foreach (var zone in new[] { PawnZone.StartBase, PawnZone.Home })
+            for (var slot = 0; slot < Board.PawnsPerPlayer; slot++)
+                if (side.FindChild($"{zone}_{slot}", owned: false) is Node3D place)
+                    _slots[(zone, new PawnRef(seat, slot))] = ToLocal(place.GlobalPosition);
     }
 
     private Vector3 PositionOf(PawnRef pawn, PawnLocation location) =>

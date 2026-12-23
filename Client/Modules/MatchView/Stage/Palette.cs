@@ -46,6 +46,15 @@ internal static class Palette
         _ => ThirdEnemy,
     };
 
+    /// <summary>Name of the side of the board with the color of this player.</summary>
+    public static string Side(int seat, int viewerSeat, int players) => TurnsAfter(seat, viewerSeat, players) switch
+    {
+        0 => "blue",
+        1 => "red",
+        2 => "green",
+        _ => "yellow",
+    };
+
     /// <summary>How many turns after the viewer this player has theirs, when all are playing.</summary>
     public static int TurnsAfter(int seat, int viewerSeat, int players) => (seat - viewerSeat + players) % players;
 }

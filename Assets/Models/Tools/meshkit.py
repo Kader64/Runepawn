@@ -22,6 +22,11 @@ def srgb(hex_color):
     return tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in raw)
 
 
+def screen(hex_color):
+    """Vertex colour that looks like hex_color in the light of the match, measured on screenshots of the game."""
+    return tuple((c / 2.2) ** (1 / 2.2) for c in srgb(hex_color))
+
+
 def mix(a, b, t):
     t = max(0.0, min(1.0, t))
     return tuple(x + (y - x) * t for x, y in zip(a, b))
@@ -280,10 +285,34 @@ GLYPHS = (
 )
 
 
+def _line(*points):
+    return tuple(zip(points, points[1:]))
+
+
+# One sign for each player colour, drawn in the same way.
+SIGNS = {
+    # Drop with a wave.
+    "blue": _line((0, 1), (.52, .25), (.78, -.30), (.50, -.82), (0, -1), (-.50, -.82), (-.78, -.30), (-.52, .25), (0, 1))
+    + _line((-.36, -.22), (0, -.46), (.36, -.22)),
+    # Flame with three tips.
+    "red": _line((-.72, .45), (-.62, -.50), (0, -1), (.62, -.50), (.72, .45), (.30, .05), (0, 1), (-.30, .05), (-.72, .45)),
+    # Leaf with a stem and veins.
+    "green": _line((0, 1), (.62, .55), (.72, .02), (0, -.55), (-.72, .02), (-.62, .55), (0, 1)) + _line((0, .45), (0, -1)),
+    # Sun with eight rays.
+    "yellow": _line((.20, .45), (.45, .20), (.45, -.20), (.20, -.45), (-.20, -.45), (-.45, -.20), (-.45, .20), (-.20, .45), (.20, .45))
+    + (((0, .74), (0, 1)), ((0, -.74), (0, -1)), ((.88, 0), (1.2, 0)), ((-.88, 0), (-1.2, 0)),
+       ((.64, .56), (.86, .74)), ((-.64, .56), (-.86, .74)), ((.64, -.56), (.86, -.74)), ((-.64, -.56), (-.86, -.74))),
+}
+
+
 def glyph(index, size, stroke, height):
+    return strokes(GLYPHS[index % len(GLYPHS)], size, stroke, height)
+
+
+def strokes(segments, size, stroke, height):
     """Sign lying on the XY plane, raised by height towards +Z."""
     verts, faces = [], []
-    for i, ((x0, y0), (x1, y1)) in enumerate(GLYPHS[index % len(GLYPHS)]):
+    for i, ((x0, y0), (x1, y1)) in enumerate(segments):
         top = height + i * .0008  # strokes at the same height would flicker where they cross
         a, b = Vector((x0 * .8, y0)) * size, Vector((x1 * .8, y1)) * size
         t = (b - a).normalized()

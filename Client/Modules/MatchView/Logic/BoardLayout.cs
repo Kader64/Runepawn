@@ -40,8 +40,8 @@ internal sealed class BoardLayout(int viewerSeat, int players)
 
     private const int TilesPerSide = Board.TrackLength / 4;
 
-    /// <summary>Turns the board model so that the viewer's side is at the bottom.</summary>
-    public float BoardRotation => Side(viewerSeat) * Mathf.Pi / 2;
+    /// <summary>Quarter turns from the bottom of the screen to the side of a player, clockwise.</summary>
+    public int QuartersTo(int seat) => (Side(seat) - Side(viewerSeat) + 4) % 4;
 
     /// <summary>
     /// Where the die of a player rolls: in the empty corner next to their arm of the cross, or in the middle of their start base
@@ -96,7 +96,7 @@ internal sealed class BoardLayout(int viewerSeat, int players)
     /// <summary>Turns a position on the viewer's side to the side of another player, a quarter turn for each side in between.</summary>
     private Vector3 FromSeat(int seat, Vector3 position)
     {
-        for (var turns = (Side(seat) - Side(viewerSeat) + 4) % 4; turns > 0; turns--) position = new Vector3(-position.Z, position.Y, position.X);
+        for (var turns = QuartersTo(seat); turns > 0; turns--) position = new Vector3(-position.Z, position.Y, position.X);
         return position;
     }
 }
