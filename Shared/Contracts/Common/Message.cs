@@ -5,7 +5,7 @@ namespace Runepawn.Contracts.Common;
 public static class ProtocolVersion
 {
     /// <summary>Raise it with every change that an older client or server would not understand.</summary>
-    public const int Current = 1;
+    public const int Current = 2;
 }
 
 /// <summary>
