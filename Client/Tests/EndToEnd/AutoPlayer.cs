@@ -16,10 +16,12 @@ namespace Runepawn.Client.Tests.EndToEnd;
 /// <summary>
 /// Runs the whole game against a real server and plays one match with clicks on the screen, from the guest login to the result:
 /// <c>godot --path Client res://Tests/EndToEnd/auto_player.tscn -- --server-url=http://localhost:8080 --label=a --shots=/tmp/a</c>.
-/// A match needs two of them with different <c>XDG_DATA_HOME</c> folders, because the account is kept there.
+/// A match needs one for each person, with different <c>XDG_DATA_HOME</c> folders, because the account is kept there.
 /// Exits with 0 after the result, with 1 when a click did something else than intended or the time ran out.
 /// Arguments: <c>label</c>, <c>shots</c> (folder for pictures), <c>lang</c>, <c>idle-from</c> (turn number from which the player does nothing),
 /// <c>idle-seconds</c>, <c>sleep-seconds</c> (the game stands still at the start of the idle time, like an app in the background),
+/// <c>mode</c> (<c>duel</c>, <c>four</c> or <c>bots</c>), <c>bots</c> (how many), <c>leave-from</c> (turn number from which the player leaves through the menu),
+/// <c>leave-finished</c> (leaves after getting a place instead of watching the others),
 /// <c>pawns</c> (comma-separated IDs to put into the first slots, instead of one random pawn), <c>limit</c> (minutes).
 /// </summary>
 internal sealed partial class AutoPlayer : Control
@@ -35,6 +37,7 @@ internal sealed partial class AutoPlayer : Control
     private int _problems;
     private ulong? _idleSince;
     private bool _loadoutChanged;
+    private bool _modeChosen;
 
     public override void _Ready() => _ = RunAsync();
 
@@ -93,12 +96,29 @@ internal sealed partial class AutoPlayer : Control
             await ClickAsync(Shown<Button>("BattleTab")!);
             await Seconds(1);
         }
+        else if (!_modeChosen && CommandLine.Value("mode") is { } mode && Shown<Button>("Mode") is { } modeCard)
+        {
+            _modeChosen = true;
+            await ClickAsync(modeCard);
+            await Seconds(0.5);
+            await ClickAsync(Shown<Button>(mode)!);
+            await Seconds(0.3);
+            if (CommandLine.Value("bots") is { } bots) await ClickAsync(Shown<Button>($"Bots{bots}")!);
+            await Seconds(0.3);
+            await ShotAsync("modes");
+            await ClickAsync(Shown<Button>("ChooseMode")!);
+            await Seconds(0.5);
+            await ShotAsync("home-mode");
+        }
         else if (Shown<Button>("Play") is { } play && Shown<Control>("SearchOverlay") is null)
         {
             if (Shown<Label>("Error") is { Text: not "" }) await ShotAsync("search-error");
             await ClickAsync(play);
             await Seconds(1);
             await ShotAsync("search");
+            // Later the overlay shows who else is waiting.
+            await Seconds(2);
+            if (Shown<Control>("SearchOverlay") is not null) await ShotAsync("search-waiting");
         }
         return false;
     }
@@ -170,6 +190,32 @@ internal sealed partial class AutoPlayer : Control
             return true;
         }
 
+        if (match.Hud.Finished.Visible)
+        {
+            await Seconds(0.5);
+            var leaves = CommandLine.Value("leave-finished") is not null;
+            Log($"finished early, {(leaves ? "leaving" : "watching the others")}");
+            await ShotAsync("finished-early");
+            await ClickAsync(ButtonIn(match.Hud.Finished, leaves ? "matchview.menu.leave" : "matchview.finished.watch"));
+            await Seconds(0.5);
+            if (leaves) return await CheckLeftAsync(penalty: false);
+            Check(!match.Hud.Finished.Visible, "The window about the place did not close.");
+            return false;
+        }
+
+        if (CommandLine.Value("leave-from")?.ToInt() is { } leaveFrom && _turn >= leaveFrom)
+        {
+            Log("leaving through the menu");
+            await ClickAsync(match.Hud.OpenMenu);
+            await Seconds(0.5);
+            await ShotAsync("menu");
+            await ClickAsync(ButtonIn(match.Hud.Menu, "matchview.menu.leave"));
+            await Seconds(0.5);
+            await ShotAsync("leave");
+            await ClickAsync(ButtonIn(match.Hud.Leave, "matchview.leave.confirm"));
+            return await CheckLeftAsync(penalty: CommandLine.Value("mode") != "bots");
+        }
+
         if (IsIdle())
         {
             if (match.Hud.IsWarningVisible) await ShotAsync("warning");
@@ -188,6 +234,20 @@ internal sealed partial class AutoPlayer : Control
         if (input.LegalActions.Count > 0) await ActAsync(match, input, Choose(input.LegalActions));
         return false;
     }
+
+    /// <summary>The way back to the main menu after leaving a match that goes on.</summary>
+    private async Task<bool> CheckLeftAsync(bool penalty)
+    {
+        for (var i = 0; i < 20 && Shown<Control>("BattleTab") is null; i++) await Seconds(0.5);
+        await Seconds(1.5);
+        await ShotAsync("home-after");
+        Check(Shown<Control>("BattleTab") is not null, "The menu did not open after leaving.");
+        Check(Shown<Control>("Block") is not null == penalty, penalty ? "There is no penalty for leaving." : "There is a penalty for leaving.");
+        return true;
+    }
+
+    private static Button ButtonIn(Node window, string text) =>
+        window.FindChildren("*", nameof(Button), owned: false).Cast<Button>().Single(b => b.Text == text);
 
     private bool IsIdle()
     {
@@ -279,7 +339,7 @@ internal sealed partial class AutoPlayer : Control
             Log($"seat {e.Seat} is played by {e.Controller}");
             ShotLater($"control-{e.Controller}", 1);
         });
-        events.Subscribe<MatchEnded>(e => Log($"match ended, winner {e.WinnerSeat}, {e.Reason}"));
+        events.Subscribe<MatchEnded>(e => Log($"match ended, places {string.Join(" ", e.Places)}, {e.Reason}"));
         events.Subscribe<MatchUpdate>(e =>
         {
             _turn = e.View.TurnNumber;
