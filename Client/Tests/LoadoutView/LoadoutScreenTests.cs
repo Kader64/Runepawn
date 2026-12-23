@@ -116,6 +116,26 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Check(!_screen.GetNode<Control>("%Back").Visible, "The menu has its own navigation.");
     }
 
+    [EngineTest]
+    public async Task Every_button_and_card_clicks()
+    {
+        await OpenAsync();
+        var click = _screen.GetNode<AudioStreamPlayer>("Click");
+
+        // Runs again after a change, because the cards are then new.
+        for (var slot = 0; slot < 2; slot++)
+        {
+            foreach (var button in _screen.FindChildren("*", nameof(BaseButton), owned: false).Cast<BaseButton>())
+            {
+                click.Stop();
+                button.EmitSignal(BaseButton.SignalName.ButtonDown);
+                Check(click.Playing, $"The button {button.Name} is silent.");
+            }
+            Press(Cards("%Slots")[slot]);
+            Press(_screen.GetNode<Button>("%Action"));
+        }
+    }
+
     /// <summary>16:9 and 20:9, as a whole screen and as a tab between the menu's bars.</summary>
     [EngineTest]
     public async Task Layout_fits_every_screen_and_language()

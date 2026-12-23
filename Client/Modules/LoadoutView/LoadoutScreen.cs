@@ -1,5 +1,6 @@
 using Godot;
 using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Loadout;
@@ -29,6 +30,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen
     private GridContainer _pawnGrid = null!;
 
     private readonly FigurePictures _pictures = new();
+    private readonly AudioStreamPlayer _click = new() { Name = "Click", Bus = AudioBuses.Effects };
     private AbilityKind? _filter;
     /// <summary>Pawn waiting for the player to point at the slot it should take.</summary>
     private PawnTypeId? _incoming;
@@ -46,6 +48,8 @@ internal sealed partial class LoadoutScreen : Control, IScreen
         _pawnGrid = GetNode<GridContainer>("%PawnGrid");
 
         AddChild(_pictures);
+        _click.Stream = GD.Load<AudioStream>($"{AssetFolders.Sounds}{SoundNames.ButtonPress}.wav");
+        AddChild(_click);
 
         // As a tab, the menu's own bar is the way out.
         var back = GetNode<Button>("%Back");
@@ -56,6 +60,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen
         GetNode<Button>("%RetrySave").Pressed += _editor.RetrySave;
         GetNode<Button>("%CancelSwap").Pressed += () => SetIncoming(null);
         AddFilters();
+        foreach (var button in FindChildren("*", nameof(BaseButton), owned: false)) AddClick((BaseButton)button);
         Resized += FitColumns;
         FitColumns();
 
@@ -99,6 +104,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen
         var commanderCard = SlabButton.ForCommander(commander, PictureOf(commander), "loadout.commander", owned: true, chosen: false);
         commanderCard.Disabled = commander is null;
         if (commander is not null) commanderCard.Pressed += () => ShowCommander(commander);
+        AddClick(commanderCard);
         commanderSlot.AddChild(commanderCard);
 
         var slots = GetNode<Container>("%Slots");
@@ -109,6 +115,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen
             var pawn = _editor.Pawn(_editor.Slots[slot]);
             var card = SlabButton.ForSlot(pawn, PictureOf(pawn), highlighted: _incoming is not null);
             card.Pressed += () => OnSlotPressed(slot, pawn);
+            AddClick(card);
             slots.AddChild(card);
         }
     }
@@ -138,6 +145,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen
         {
             var card = SlabButton.ForPawn(pawn, PictureOf(pawn), _editor.Owns(pawn.Id), _editor.SlotOf(pawn.Id) >= 0);
             card.Pressed += () => ShowPawn(pawn);
+            AddClick(card);
             _pawnGrid.AddChild(card);
         }
 
@@ -149,6 +157,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen
             var caption = !owned ? "loadout.card.locked" : chosen ? "loadout.card.chosen" : "loadout.card.available";
             var card = SlabButton.ForCommander(commander, PictureOf(commander), caption, owned, chosen);
             card.Pressed += () => ShowCommander(commander);
+            AddClick(card);
             commanders.AddChild(card);
         }
     }
@@ -202,6 +211,9 @@ internal sealed partial class LoadoutScreen : Control, IScreen
         RenderLoadout();
         RenderStatus();
     }
+
+    /// <summary>The menu does not add its own click to the buttons of a mounted tab.</summary>
+    private void AddClick(BaseButton button) => button.ButtonDown += () => _click.Play();
 
     private void AddFilters()
     {
