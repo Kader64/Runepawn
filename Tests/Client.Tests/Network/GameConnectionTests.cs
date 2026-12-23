@@ -113,6 +113,20 @@ public sealed class GameConnectionTests
     }
 
     [Fact]
+    public async Task Silent_server_means_a_lost_connection()
+    {
+        await using var network = await NetworkFixture.CreateLoggedInAsync();
+        await network.Server.StopAsync();
+        network.Server.PingInterval = TimeSpan.FromMinutes(1);
+        await network.Server.StartAsync();
+        await network.Match.JoinMatchAsync(Match);
+
+        // No call is in progress, like while waiting for the opponent.
+        await network.Bus.WaitForStateAsync(ConnectionState.Reconnecting);
+        await network.Bus.WaitForAsync<MatchSnapshot>(2);
+    }
+
+    [Fact]
     public async Task Joining_a_match_while_offline_succeeds_later()
     {
         await using var network = await NetworkFixture.CreateLoggedInAsync();

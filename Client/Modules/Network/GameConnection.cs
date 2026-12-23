@@ -199,6 +199,8 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
             .WithUrl(new Uri(_options.ServerUrl, GameHub.Route),
                 options => options.AccessTokenProvider = () => Task.FromResult<string?>(accessToken))
             .AddJsonProtocol(options => ContractsJson.Configure(options.PayloadSerializerOptions))
+            .WithServerTimeout(_options.ServerTimeout)
+            .WithKeepAliveInterval(_options.PingInterval)
             .Build();
         hub.On<ServerEnvelope>(GameHub.Receive, envelope => Receive(hub, envelope.Message));
         hub.Closed += _ =>
@@ -288,7 +290,7 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
         }
         catch (Exception exception)
         {
-            // No reply in time is the first sign of a dead network. SignalR itself would notice only after 30 s.
+            // No reply in time is the first sign of a dead network. Waiting for a missing ping would take longer.
             Lose(hub);
             _ = DisposeQuietlyAsync(hub);
             return Result.Fail(ErrorCode.NoConnection, exception.Message);

@@ -57,6 +57,7 @@ internal sealed class NetworkFixture : IAsyncDisposable
             ServerUrl = Server.Url,
             AccountFile = AccountFile,
             CallTimeout = TimeSpan.FromSeconds(2),
+            ServerTimeout = TimeSpan.FromSeconds(3),
             LogoutTimeout = TimeSpan.FromSeconds(1),
             ReconnectDelays = [TimeSpan.FromMilliseconds(20), TimeSpan.FromMilliseconds(100)],
         })
