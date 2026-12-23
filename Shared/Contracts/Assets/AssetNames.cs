@@ -71,6 +71,8 @@ public static class UiNames
     public const string Ornament = "ornament.svg";
     /// <summary>Empty stone circle on which the chosen pawns stand on the main screen.</summary>
     public const string Podium = "podium.png";
+    /// <summary>Square with rays of light from its middle, placed behind the winner's pawns.</summary>
+    public const string Rays = "rays.svg";
 
     /// <summary>Hollow in the pawn case in the shape of a pawn.</summary>
     public const string PawnDent = "pawn_dent.png";
@@ -140,6 +142,8 @@ public static class ThemeVariations
     public const string InfoPanel = "InfoPanel";
     public const string NamePlateEmptyPanel = "NamePlateEmptyPanel";
     public const string NamePlatePanel = "NamePlatePanel";
+    /// <summary>The player, next to <c>EnemyPanel</c> of the opponent.</summary>
+    public const string OwnPanel = "OwnPanel";
     /// <summary>Wide sign with gems. Give it a height close to 180, so that the gems keep their shape.</summary>
     public const string PlaquePanel = "PlaquePanel";
     /// <summary>Panel which slides in from the bottom.</summary>

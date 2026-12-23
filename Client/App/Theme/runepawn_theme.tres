@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/match_card_ready.svg" id="match_card_ready"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/name_plate.svg" id="name_plate"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/name_plate_empty.svg" id="name_plate_empty"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/own.svg" id="own"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/panel.svg" id="panel"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/pawn_card.svg" id="pawn_card"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/pawn_card_chosen.svg" id="pawn_card_chosen"]
@@ -399,6 +400,17 @@ texture_margin_top = 48.0
 texture_margin_right = 48.0
 texture_margin_bottom = 56.0
 
+[sub_resource type="StyleBoxTexture" id="own"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 18.0
+texture = ExtResource("own")
+texture_margin_left = 48.0
+texture_margin_top = 48.0
+texture_margin_right = 48.0
+texture_margin_bottom = 56.0
+
 [sub_resource type="StyleBoxTexture" id="avatar"]
 content_margin_left = 13.0
 content_margin_top = 11.0
@@ -683,6 +695,8 @@ NamePlatePanel/styles/panel = SubResource("name_plate")
 NoteLabel/base_type = &"Label"
 NoteLabel/colors/font_color = Color(0.851, 0.796, 0.933, 1)
 NoteLabel/font_sizes/font_size = 40
+OwnPanel/base_type = &"PanelContainer"
+OwnPanel/styles/panel = SubResource("own")
 Panel/styles/panel = SubResource("screen")
 PanelContainer/styles/panel = SubResource("screen")
 PawnCard/base_type = &"Button"
