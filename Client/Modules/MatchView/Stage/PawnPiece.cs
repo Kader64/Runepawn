@@ -1,0 +1,53 @@
+using Godot;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+
+namespace Runepawn.Client.MatchView.Stage;
+
+/// <summary>A pawn on the board with the counter of its effect.</summary>
+internal sealed partial class PawnPiece : Node3D
+{
+    private readonly Label3D _counter = new()
+    {
+        Position = new Vector3(0.42f, 1.55f, 0.2f),
+        Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+        NoDepthTest = true,
+        FontSize = 110,
+        PixelSize = 0.006f,
+        OutlineSize = 36,
+        Modulate = Palette.Poison,
+        OutlineModulate = new Color("16330c"),
+        Visible = false,
+    };
+
+    private readonly Node3D _model;
+
+    public PawnPiece(PawnRef pawn, PawnTypeId type, bool own)
+    {
+        (Pawn, Type) = (pawn, type);
+        _model = ModelLibrary.CreatePawn(type, Palette.Player(own));
+        AddChild(_model);
+        AddChild(_counter);
+    }
+
+    public PawnRef Pawn { get; }
+    public PawnTypeId Type { get; }
+    public PawnLocation Location { get; set; }
+
+    /// <summary>Middle of the pawn, where a finger is expected.</summary>
+    public Vector3 TouchPoint => GlobalPosition + Vector3.Up * 0.6f;
+
+    public void Face(Vector3 direction)
+    {
+        if (direction.LengthSquared() > 0.001f) _model.Rotation = new Vector3(0, Mathf.Atan2(direction.X, direction.Z), 0);
+    }
+
+    /// <summary>At rest every pawn looks at the player, so its head can be recognized.</summary>
+    public void FacePlayer() => Face(Vector3.Back);
+
+    public void SetCounter(int? turnsLeft)
+    {
+        _counter.Visible = turnsLeft is not null;
+        _counter.Text = turnsLeft?.ToString() ?? "";
+    }
+}

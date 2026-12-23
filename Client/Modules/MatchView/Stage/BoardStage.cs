@@ -1,0 +1,324 @@
+using Godot;
+using Runepawn.Client.MatchView.Logic;
+using Runepawn.Contracts.Assets;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+
+namespace Runepawn.Client.MatchView.Stage;
+
+/// <summary>The 3D board with pawns, die, marks and effects.</summary>
+internal sealed partial class BoardStage : Node3D, IMatchStage
+{
+    private const float HorizontalFov = 0.5f;
+    private const float DiceSize = 1.4f;
+    private const float HopHeight = 0.45f;
+    /// <summary>How far from a pawn a tap still counts, in tiles.</summary>
+    private const float TouchRadius = 0.8f;
+
+    private readonly Timeline _timeline;
+    private readonly Dictionary<PawnRef, PawnPiece> _pawns = [];
+    private readonly Dictionary<(PawnZone Zone, PawnRef Pawn), Vector3> _slots = [];
+    private readonly BoardMarks _marks = new();
+    private readonly EffectLibrary _effects = new();
+    private readonly Node3D _dice = new() { Visible = false };
+    private readonly Camera3D _camera = new() { KeepAspect = Camera3D.KeepAspectEnum.Width, Fov = Mathf.RadToDeg(HorizontalFov), Near = 1, Far = 120 };
+    private readonly RandomNumberGenerator _random = new();
+
+    private BoardLayout _layout = new(0);
+    private AbilityId? _lastAbility;
+    private int? _viewerSeat;
+    private IReadOnlyList<PawnLocation> _destinations = [];
+
+    public BoardStage(Timeline timeline) => _timeline = timeline;
+
+    public override void _Ready()
+    {
+        AddChild(new WorldEnvironment
+        {
+            Environment = new Godot.Environment
+            {
+                BackgroundMode = Godot.Environment.BGMode.Color,
+                BackgroundColor = new Color("22315f"),
+                AmbientLightSource = Godot.Environment.AmbientSource.Color,
+                AmbientLightColor = new Color("c4cdf2"),
+                AmbientLightEnergy = 0.95f,
+                TonemapMode = Godot.Environment.ToneMapper.Linear,
+            },
+        });
+        AddChild(new DirectionalLight3D
+        {
+            RotationDegrees = new Vector3(-55, 35, 0),
+            LightColor = new Color("fff1d8"),
+            LightEnergy = 1.7f,
+            ShadowEnabled = true,
+            DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal,
+            DirectionalShadowMaxDistance = 70,
+        });
+        AddChild(_camera);
+        AddChild(_marks);
+        AddChild(_effects);
+
+        var dice = ModelLibrary.CreateDice();
+        dice.Scale = Vector3.One * DiceSize;
+        _dice.AddChild(dice);
+        AddChild(_dice);
+    }
+
+    /// <summary>Fits the board between two screen heights given in viewport pixels.</summary>
+    public void Frame(Vector2 viewport, float top, float bottom)
+    {
+        if (viewport.X <= 0 || bottom - top < 100) return;
+        _camera.Transform = CameraFraming.Fit(HorizontalFov, viewport.Y / viewport.X, top / viewport.Y, bottom / viewport.Y);
+    }
+
+    public PawnRef? PawnAt(Vector2 screen) => _pawns.Values
+        .Select(piece => (piece, distance: ScreenDistance(screen, piece.TouchPoint)))
+        .Where(x => x.distance < TouchRadius)
+        // Pawns in home are done, so they must not catch a tap meant for a pawn next to them.
+        .OrderBy(x => x.piece.Location.Zone == PawnZone.Home)
+        .ThenBy(x => x.distance)
+        .Select(x => (PawnRef?)x.piece.Pawn)
+        .FirstOrDefault();
+
+    /// <summary>The highlighted destination under the finger.</summary>
+    public PawnLocation? DestinationAt(Vector2 screen, int seat) => _destinations
+        .Select(location => (location, distance: ScreenDistance(screen, PositionOf(new PawnRef(seat, 0), location))))
+        .Where(x => x.distance < TouchRadius)
+        .OrderBy(x => x.distance)
+        .Select(x => (PawnLocation?)x.location)
+        .FirstOrDefault();
+
+    public bool IsDiceAt(Vector2 screen) => _dice.Visible && ScreenDistance(screen, _dice.GlobalPosition) < DiceSize;
+
+    public void ShowMarks(TurnInput input)
+    {
+        _marks.Clear();
+        foreach (var pawn in input.MovablePawns)
+        {
+            Ring(pawn, Palette.Move);
+            if (_pawns.TryGetValue(pawn, out var piece)) _marks.AddArrow(piece.Position, Palette.Move);
+        }
+        foreach (var pawn in input.Targets) Ring(pawn, Palette.Target);
+        if (input.Selected is { } selected && !input.MovablePawns.Contains(selected)) Ring(selected, Palette.Cream);
+
+        var moves = input.VisibleMoves.Where(m => m.Destination is not null).ToList();
+        _destinations = [.. moves.Select(m => m.Destination!.Value).Distinct()];
+        foreach (var move in moves)
+        {
+            if (move.Action is MovePawn { Pawn: var pawn })
+                _marks.AddDisc(PositionOf(pawn, move.Destination!.Value), Palette.Move);
+            foreach (var captured in move.Captures) Ring(captured, Palette.Target);
+        }
+
+        void Ring(PawnRef pawn, Color color)
+        {
+            if (_pawns.TryGetValue(pawn, out var piece)) _marks.AddRing(piece.Position, color);
+        }
+    }
+
+    public void ShowState(GameView view)
+    {
+        BuildFor(view);
+
+        foreach (var state in view.Seats.SelectMany(s => s.Pawns))
+        {
+            var piece = _pawns[state.Pawn];
+            Put(piece, state.Location);
+            piece.SetCounter(state.Effects.FirstOrDefault(e => e.Id == StatusEffects.Poison)?.TurnsLeft);
+        }
+
+        var traps = view.OwnTraps.Select(t => t.TrackIndex).ToHashSet();
+        foreach (var index in _marks.Traps.Except(traps)) SetTrap(index, visible: false);
+        foreach (var index in traps.Except(_marks.Traps)) SetTrap(index, visible: true);
+
+        if (view.Roll is { } roll) PlaceDice(view.ActiveSeat, roll);
+        else if (!_dice.Visible) PlaceDice(view.ActiveSeat, 6);
+    }
+
+    public async Task RollDiceAsync(int seat, int value, CancellationToken cancellation)
+    {
+        var target = _layout.DiceTray(seat);
+        // Falls in from the middle of the board, where no tree stands in the way.
+        var start = target * 0.4f;
+        var end = DiceFaces.Rotation(value);
+        var axis = new Vector3(_random.RandfRange(-1, 1), _random.RandfRange(-0.3f, 0.3f), 1).Normalized();
+        _dice.Visible = true;
+
+        await _timeline.PlayAsync(MatchTuning.DiceSeconds, t =>
+        {
+            var slide = 1 - (1 - t) * (1 - t);
+            var bounce = Mathf.Abs(Mathf.Cos(t * Mathf.Pi * 2.5f)) * (1 - t) * (1 - t) * 4;
+            var ground = start.Lerp(target, slide);
+            _dice.Position = new Vector3(ground.X, DiceSize / 2 + bounce, ground.Z);
+            // The spin runs out exactly on the value from the server.
+            _dice.Quaternion = new Quaternion(axis, (1 - slide) * Mathf.Tau * 2.5f) * end;
+        }, cancellation);
+        await _timeline.WaitAsync(MatchTuning.DiceRestSeconds, cancellation);
+    }
+
+    public async Task MovePawnAsync(PawnRef pawn, IReadOnlyList<PawnLocation> path, CancellationToken cancellation)
+    {
+        var piece = _pawns[pawn];
+        foreach (var location in path)
+        {
+            var (from, to) = (piece.Position, PositionOf(pawn, location));
+            piece.Face(to - from);
+            await HopAsync(piece, from, to, HopHeight, MatchTuning.StepSeconds, cancellation, BoardLayout.PawnScale(location));
+            _effects.Play(EffectNames.PawnMove, to, Palette.Cream with { A = 0.6f });
+        }
+        Put(piece, path[^1]);
+    }
+
+    public async Task LeaveBaseAsync(PawnRef pawn, PawnLocation to, CancellationToken cancellation)
+    {
+        var piece = _pawns[pawn];
+        var target = PositionOf(pawn, to);
+        await HopAsync(piece, piece.Position, target, 2, MatchTuning.LeaveBaseSeconds, cancellation);
+        Put(piece, to);
+        _effects.Play(EffectNames.PawnLeaveBase, target, Palette.Gold);
+    }
+
+    public async Task TeleportAsync(IReadOnlyList<(PawnRef Pawn, PawnLocation To)> pawns, CancellationToken cancellation)
+    {
+        await ScaleAsync(1, 0);
+        foreach (var (pawn, to) in pawns) Put(_pawns[pawn], to, scale: 0.01f);
+        // In a swap both places have already had the effect.
+        if (pawns.Count == 1 && _lastAbility is { } ability)
+            _effects.Play(EffectNames.Ability(ability), _pawns[pawns[0].Pawn].Position, Palette.Magic, withSound: false);
+        await ScaleAsync(0, 1);
+
+        Task ScaleAsync(float from, float to) => _timeline.PlayAsync(MatchTuning.TeleportSeconds / 2, t =>
+        {
+            // A scale of zero has no inverse, which the engine reports as an error.
+            foreach (var (pawn, _) in pawns) _pawns[pawn].Scale = Vector3.One * Mathf.Max(0.01f, Mathf.Lerp(from, to, t));
+        }, cancellation);
+    }
+
+    public async Task CaptureAsync(PawnRef pawn, CancellationToken cancellation)
+    {
+        var piece = _pawns[pawn];
+        var home = new PawnLocation(PawnZone.StartBase, 0);
+        _effects.Play(EffectNames.PawnCapture, piece.Position, Palette.Target);
+        piece.SetCounter(null);
+        await HopAsync(piece, piece.Position, PositionOf(pawn, home), 3.5f, MatchTuning.CaptureSeconds, cancellation);
+        Put(piece, home);
+    }
+
+    public Task ReachHomeAsync(PawnRef pawn, CancellationToken cancellation)
+    {
+        var piece = _pawns[pawn];
+        Put(piece, new PawnLocation(PawnZone.Home, 0));
+        _effects.Play(EffectNames.PawnEnterHome, piece.Position, Palette.Gold);
+        return HopAsync(piece, piece.Position, piece.Position, 1.2f, MatchTuning.EffectSeconds, cancellation, BoardLayout.HomeScale);
+    }
+
+    public Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation)
+    {
+        _lastAbility = ability;
+        var name = EffectNames.Ability(ability);
+        // A shot is shown where it hits, a swap at both ends, everything else on the pawn itself.
+        if (ability == Abilities.ToxicShot && target is { } victim) _effects.Play(name, _pawns[victim].Position, Palette.Magic);
+        else
+        {
+            _effects.Play(name, _pawns[pawn].Position, Palette.Magic);
+            if (ability == Abilities.Teleport && target is { } ally)
+                _effects.Play(name, _pawns[ally].Position, Palette.Magic, withSound: false);
+        }
+        return _timeline.WaitAsync(MatchTuning.AbilitySeconds, cancellation);
+    }
+
+    public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft)
+    {
+        if (effect == StatusEffects.Poison) _pawns[pawn].SetCounter(turnsLeft);
+    }
+
+    public void SetTrap(int trackIndex, bool visible) => _marks.SetTrap(trackIndex, TrackPosition(trackIndex), visible);
+
+    public async Task TriggerTrapAsync(int trackIndex, CancellationToken cancellation)
+    {
+        // The opponent's trap was hidden until now.
+        SetTrap(trackIndex, visible: true);
+        await _timeline.WaitAsync(MatchTuning.AbilitySeconds, cancellation);
+        SetTrap(trackIndex, visible: false);
+    }
+
+    public Task WaitAsync(double seconds, CancellationToken cancellation) => _timeline.WaitAsync(seconds, cancellation);
+
+    public void SetSpeed(float speed) => _timeline.Speed = speed;
+
+    public PawnPiece Piece(PawnRef pawn) => _pawns[pawn];
+
+    /// <summary>Where a finger would touch the pawn, in viewport pixels.</summary>
+    public Vector2 ScreenPosition(PawnRef pawn) => _camera.UnprojectPosition(_pawns[pawn].TouchPoint);
+
+    /// <summary>The value on top of the die.</summary>
+    public int DiceValue => Enumerable.Range(1, 6).MaxBy(value => Mathf.Abs(_dice.Quaternion.Normalized().Dot(DiceFaces.Rotation(value))));
+
+    /// <summary>Creates the models on the first state. The pawns of a match never change.</summary>
+    private void BuildFor(GameView view)
+    {
+        if (_viewerSeat == view.ViewerSeat) return;
+        if (_viewerSeat is not null) throw new InvalidOperationException("The viewer's seat cannot change during a match.");
+        _viewerSeat = view.ViewerSeat;
+        _layout = new BoardLayout(view.ViewerSeat);
+
+        var colors = view.Seats.OrderBy(s => s.Seat).Select(s => Palette.Player(s.Seat == view.ViewerSeat)).ToList();
+        var board = ModelLibrary.CreateBoard(colors);
+        board.Rotation = new Vector3(0, _layout.BoardRotation, 0);
+        AddChild(board);
+
+        foreach (var state in view.Seats.SelectMany(s => s.Pawns))
+        {
+            ReadSlot(board, PawnZone.StartBase, state.Pawn);
+            ReadSlot(board, PawnZone.Home, state.Pawn);
+            var piece = new PawnPiece(state.Pawn, state.Type, state.Pawn.Seat == view.ViewerSeat);
+            _pawns[state.Pawn] = piece;
+            AddChild(piece);
+        }
+    }
+
+    /// <summary>The board model says where its pedestals are. Without them the layout is used.</summary>
+    private void ReadSlot(Node3D board, PawnZone zone, PawnRef pawn)
+    {
+        if (board.FindChild($"{zone}_{pawn.Seat}_{pawn.Slot}", owned: false) is Node3D slot)
+            _slots[(zone, pawn)] = ToLocal(slot.GlobalPosition);
+    }
+
+    private Vector3 PositionOf(PawnRef pawn, PawnLocation location) =>
+        _slots.TryGetValue((location.Zone, pawn), out var slot) ? slot : _layout.Position(pawn, location);
+
+    private Vector3 TrackPosition(int index) => _layout.Position(default, new PawnLocation(PawnZone.Track, index));
+
+    private void Put(PawnPiece piece, PawnLocation location, float? scale = null)
+    {
+        piece.Location = location;
+        piece.Position = PositionOf(piece.Pawn, location);
+        piece.Scale = Vector3.One * (scale ?? BoardLayout.PawnScale(location));
+        piece.FacePlayer();
+    }
+
+    private Task HopAsync(PawnPiece piece, Vector3 from, Vector3 to, float height, double seconds, CancellationToken cancellation, float scale = 1)
+    {
+        var startScale = piece.Scale.X;
+        return _timeline.PlayAsync(seconds, t =>
+        {
+            piece.Position = from.Lerp(to, t) + Vector3.Up * (4 * height * t * (1 - t));
+            piece.Scale = Vector3.One * Mathf.Lerp(startScale, scale, t);
+        }, cancellation);
+    }
+
+    private void PlaceDice(int seat, int value)
+    {
+        _dice.Visible = true;
+        _dice.Position = _layout.DiceTray(seat) + Vector3.Up * (DiceSize / 2);
+        _dice.Quaternion = DiceFaces.Rotation(value);
+    }
+
+    /// <summary>Distance on the screen in units of a tile at that place.</summary>
+    private float ScreenDistance(Vector2 screen, Vector3 world)
+    {
+        var center = _camera.UnprojectPosition(world);
+        var tile = _camera.UnprojectPosition(world + Vector3.Right).DistanceTo(center);
+        return screen.DistanceTo(center) / Mathf.Max(tile, 1);
+    }
+}

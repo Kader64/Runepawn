@@ -36,7 +36,7 @@ public sealed class ScentTests
     [Fact]
     public void Wolf_sees_past_the_turn_to_its_home_lane()
     {
-        _game.OnTrack(MyWolf, 48).OnTrack(_game.Theirs(Wizard), 3);
+        _game.OnTrack(MyWolf, Places.LastTrackStep - 2).OnTrack(_game.Theirs(Wizard), 3);
         Assert.Equal(1, Bonus());
     }
 
@@ -50,7 +50,7 @@ public sealed class ScentTests
     [Fact]
     public void Works_only_on_the_track()
     {
-        _game.At(MyWolf, 51).OnTrack(_game.Theirs(Wizard), 30);
+        _game.At(MyWolf, Places.FirstLaneStep).OnTrack(_game.Theirs(Wizard), 30);
         Assert.Equal(0, Bonus());
     }
 
@@ -66,7 +66,7 @@ public sealed class ScentTests
     [InlineData(6, false)]
     public void Wolf_cannot_move_when_the_bonus_would_overshoot_home(int roll, bool allowed)
     {
-        _game.At(MyWolf, 50).At(_game.Mine(Wizard), 51).OnTrack(_game.Theirs(Wizard), 30).Roll(roll);
+        _game.At(MyWolf, Places.LastTrackStep).At(_game.Mine(Wizard), Places.FirstLaneStep).OnTrack(_game.Theirs(Wizard), 30).Roll(roll);
         Assert.Equal(allowed, _game.Can(new MovePawn(MyWolf)));
     }
 }
@@ -79,7 +79,7 @@ public sealed class FoolsImmunityTests
     public void Cannot_end_a_move_on_an_enemy()
     {
         var jester = _game.Mine(Jester);
-        _game.OnTrack(jester, 5).OnTrack(_game.Theirs(Wizard), 8).At(_game.Mine(Wizard), 51).Roll(3);
+        _game.OnTrack(jester, 5).OnTrack(_game.Theirs(Wizard), 8).At(_game.Mine(Wizard), Places.FirstLaneStep).Roll(3);
         Assert.Equal([new MovePawn(_game.Mine(Wizard))], _game.Legal.Select(l => l.Action));
     }
 
@@ -140,12 +140,12 @@ public sealed class TeleportTests
     }
 
     [Theory]
-    [InlineData(51)]
+    [InlineData(Places.FirstLaneStep)]
     [InlineData(Board.HomeSteps)]
     public void Both_pawns_must_be_on_the_track(int steps)
     {
         Assert.False(_game.OnTrack(MyWizard, 5).At(Ally, steps).Can(new UseAbility(MyWizard, Ally)));
-        Assert.False(_game.At(MyWizard, 51).OnTrack(Ally, 5).Can(new UseAbility(MyWizard, Ally)));
+        Assert.False(_game.At(MyWizard, Places.FirstLaneStep).OnTrack(Ally, 5).Can(new UseAbility(MyWizard, Ally)));
     }
 
     [Fact]
@@ -201,7 +201,7 @@ public sealed class ToxicShotTests
     public void Target_must_be_on_the_track_and_not_poisoned()
     {
         var other = _game.Theirs(Trapper);
-        _game.OnTrack(Shooter, 5).At(Victim, 52).OnTrack(other, 40).WithPoison(other, Shooter);
+        _game.OnTrack(Shooter, 5).At(Victim, Places.FirstLaneStep + 1).OnTrack(other, 40).WithPoison(other, Shooter);
         Assert.Equal([new RollDice()], _game.Legal.Select(l => l.Action));
     }
 
@@ -241,7 +241,7 @@ public sealed class ToxicShotTests
         // Each pawn is six tiles behind the next one, and the first one is six tiles before the protected tile 0.
         var (ally, last) = (_game.Theirs(Trapper), _game.Theirs(Poisoner));
         _game.TurnOf(1).OnTrack(_game.Mine(Wizard), 0).At(_game.Theirs(Assassin), Board.HomeSteps);
-        _game.At(ally, 20).At(Victim, 14).At(last, 8).WithPoison(Victim, Shooter).Roll(6);
+        _game.OnTrack(ally, Board.TrackLength - 6).OnTrack(Victim, Board.TrackLength - 12).OnTrack(last, Board.TrackLength - 18).WithPoison(Victim, Shooter).Roll(6);
 
         Assert.Equal([new CurePawn(Victim), new UseAbility(last, _game.Mine(Wizard)), new UseAbility(ally, null), new EndTurn()],
             _game.Legal.Select(l => l.Action));
@@ -260,7 +260,7 @@ public sealed class ToxicShotTests
     [InlineData(6, PawnZone.Home)]
     public void Home_lane_removes_the_poison(int roll, PawnZone zone)
     {
-        _game.TurnOf(1).At(Victim, 50).WithPoison(Victim, Shooter, 1).Roll(roll).Move(Victim);
+        _game.TurnOf(1).At(Victim, Places.LastTrackStep).WithPoison(Victim, Shooter, 1).Roll(roll).Move(Victim);
 
         Assert.Equal(zone, _game[Victim].Location.Zone);
         Assert.Equal(EffectRemovalReason.EnteredHomeLane, _game.Single<EffectRemoved>().Reason);
@@ -327,8 +327,8 @@ public sealed class PlaceTrapTests
 
     [Theory]
     [InlineData(0)]
-    [InlineData(26)]
-    [InlineData(51)]
+    [InlineData(Places.EnemyStart)]
+    [InlineData(Places.FirstLaneStep)]
     public void Cannot_be_placed_on_a_start_tile_or_the_home_lane(int steps) =>
         Assert.False(_game.At(MyTrapper, steps).Can(new UseAbility(MyTrapper, null)));
 
@@ -361,7 +361,7 @@ public sealed class PlaceTrapTests
     [InlineData(3, 0)]
     public void Traps_stay_on_the_home_lane_and_disappear_in_home(int roll, int trapsLeft)
     {
-        _game.At(MyTrapper, 53).WithTrap(MyTrapper, 10).Roll(roll).Move(MyTrapper);
+        _game.At(MyTrapper, Board.HomeSteps - 3).WithTrap(MyTrapper, 10).Roll(roll).Move(MyTrapper);
         Assert.Equal(trapsLeft, _game.State.Traps.Count);
     }
 }
@@ -433,7 +433,7 @@ public sealed class BackstabTests
         _game.TurnOf(1);
         var (assassin, enemy) = (_game.Theirs(Assassin), _game.Mine(Wizard));
         _game.OnTrack(enemy, 0).OnTrack(assassin, 2).Use(assassin, enemy);
-        _game.AssertOnTrack(assassin, 51);
+        _game.AssertOnTrack(assassin, Board.TrackLength - 1);
     }
 
     [Fact]

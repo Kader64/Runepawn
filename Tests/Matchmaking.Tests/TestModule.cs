@@ -1,0 +1,89 @@
+using System.Collections.Concurrent;
+using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Loadout;
+using Runepawn.Contracts.Matchmaking;
+using Runepawn.Contracts.Server;
+
+namespace Runepawn.Server.Matchmaking.Tests;
+
+/// <summary>The module as the Host runs it: every call and event has its own scope. Everything else is a fake.</summary>
+internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IAsyncDisposable
+{
+    private readonly ServiceProvider _services;
+
+    public TestModule()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IPlayerNotifier>(_ => this);
+        services.AddSingleton<IServerEventBus>(_ => this);
+        services.AddScoped<ILoadoutService>(_ => new FakeLoadouts(this));
+        services.AddMatchmaking();
+        _services = services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+    }
+
+    /// <summary>Answers the loadout check. By default every loadout is ready.</summary>
+    public Func<PlayerId, Task<Result<MatchLoadout>>> OnLoadoutCheck { get; set; } =
+        _ => Task.FromResult(Result<MatchLoadout>.Ok(new MatchLoadout([], new CommanderDefinition(Commanders.Oracle, "", "", null))));
+
+    /// <summary>Stands in for GameSession.</summary>
+    public Func<MatchFound, Task> OnMatchFound { get; set; } = _ => Task.CompletedTask;
+
+    public ConcurrentQueue<MatchFound> Matches { get; } = new();
+    public ConcurrentQueue<(PlayerId Player, ServerMessage Message)> Sent { get; } = new();
+
+    public IEnumerable<ServerMessage> SentTo(PlayerId player) => Sent.Where(s => s.Player == player).Select(s => s.Message);
+
+    /// <returns>The error code or <c>null</c> on success.</returns>
+    public async Task<ErrorCode?> JoinAsync(PlayerId player, GameMode mode = GameMode.Duel1v1)
+    {
+        await using var scope = _services.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IMatchmakingService>();
+        return (await service.JoinQueueAsync(player, new JoinQueueRequest(mode))).Error?.Code;
+    }
+
+    /// <returns>The error code or <c>null</c> on success.</returns>
+    public async Task<ErrorCode?> LeaveAsync(PlayerId player)
+    {
+        await using var scope = _services.CreateAsyncScope();
+        return (await scope.ServiceProvider.GetRequiredService<IMatchmakingService>().LeaveQueueAsync(player)).Error?.Code;
+    }
+
+    public async Task PublishAsync<TEvent>(TEvent serverEvent, CancellationToken cancellationToken = default)
+        where TEvent : IServerEvent
+    {
+        if (serverEvent is MatchFound found)
+        {
+            Matches.Enqueue(found);
+            await OnMatchFound(found);
+            return;
+        }
+
+        await using var scope = _services.CreateAsyncScope();
+        foreach (var handler in scope.ServiceProvider.GetServices<IServerEventHandler<TEvent>>())
+            await handler.HandleAsync(serverEvent, cancellationToken);
+    }
+
+    Task IPlayerNotifier.SendAsync(PlayerId player, ServerMessage message, CancellationToken cancellationToken)
+    {
+        Sent.Enqueue((player, message));
+        return Task.CompletedTask;
+    }
+
+    public ValueTask DisposeAsync() => _services.DisposeAsync();
+
+    private sealed class FakeLoadouts(TestModule module) : ILoadoutService
+    {
+        public Task<Result<MatchLoadout>> GetMatchLoadoutAsync(PlayerId player, CancellationToken cancellationToken) =>
+            module.OnLoadoutCheck(player);
+
+        public Task<CatalogResponse> GetCatalogAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<CollectionResponse>> GetCollectionAsync(PlayerId player, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+        public Task<Result<LoadoutResponse>> GetLoadoutAsync(PlayerId player, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+        public Task<Result<LoadoutResponse>> SaveLoadoutAsync(
+            PlayerId player, SaveLoadoutRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+}

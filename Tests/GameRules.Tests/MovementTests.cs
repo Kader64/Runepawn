@@ -13,21 +13,24 @@ public sealed class MovementTests
 
     [Theory]
     [InlineData(0, 0, PawnZone.Track, 0)]
-    [InlineData(0, 50, PawnZone.Track, 50)]
-    [InlineData(1, 0, PawnZone.Track, 26)]
-    [InlineData(1, 26, PawnZone.Track, 0)]
-    [InlineData(1, 50, PawnZone.Track, 24)]
-    [InlineData(1, 51, PawnZone.HomeLane, 0)]
-    [InlineData(0, 55, PawnZone.HomeLane, 4)]
-    [InlineData(0, 56, PawnZone.Home, 0)]
+    [InlineData(0, Places.LastTrackStep, PawnZone.Track, Places.LastTrackStep)]
+    [InlineData(1, 0, PawnZone.Track, Places.EnemyStart)]
+    [InlineData(1, Places.EnemyStart, PawnZone.Track, 0)]
+    [InlineData(1, Places.LastTrackStep, PawnZone.Track, Places.EnemyStart - 2)]
+    [InlineData(1, Places.FirstLaneStep, PawnZone.HomeLane, 0)]
+    [InlineData(0, Board.HomeSteps - 1, PawnZone.HomeLane, Board.HomeLaneLength - 1)]
+    [InlineData(0, Board.HomeSteps, PawnZone.Home, 0)]
     public void Steps_match_the_board(int seat, int steps, PawnZone zone, int index) =>
         Assert.Equal(new PawnLocation(zone, index), Track.Locate(seat, steps));
 
     [Fact]
+    public void Players_start_on_opposite_sides() => Assert.Equal([0, Places.EnemyStart], Board.DuelStartTiles);
+
+    [Fact]
     public void Move_enters_the_home_lane()
     {
-        _game.At(Mover, 49).Roll(4).Move(Mover);
-        Assert.Equal(new PawnMoved(Mover, new(PawnZone.Track, 49), new(PawnZone.HomeLane, 2), 4, 0), _game.Events[0]);
+        _game.At(Mover, Places.LastTrackStep - 1).Roll(4).Move(Mover);
+        Assert.Equal(new PawnMoved(Mover, new(PawnZone.Track, Places.LastTrackStep - 1), new(PawnZone.HomeLane, 2), 4, 0), _game.Events[0]);
     }
 
     [Theory]
@@ -36,7 +39,7 @@ public sealed class MovementTests
     [InlineData(4, false)]
     public void Home_needs_an_exact_roll(int roll, bool reachesHome)
     {
-        _game.At(Mover, 53).At(_game.Mine(Trapper), 0).Roll(roll);
+        _game.At(Mover, Board.HomeSteps - 3).At(_game.Mine(Trapper), 0).Roll(roll);
         Assert.Equal(roll <= 3, _game.Can(new MovePawn(Mover)));
         if (roll > 3) return;
 
@@ -56,7 +59,7 @@ public sealed class MovementTests
     public void Four_pawns_home_win()
     {
         foreach (var pawn in _game.State.Seats[0].Pawns) _game.At(pawn.Pawn, Board.HomeSteps);
-        _game.At(Mover, 55).Roll(1).Move(Mover);
+        _game.At(Mover, Board.HomeSteps - 1).Roll(1).Move(Mover);
 
         Assert.Equal(new GameWon(0), _game.Events[^1]);
         Assert.Equal((TurnPhase.Finished, 0), (_game.State.Phase, _game.State.WinnerSeat));
@@ -103,11 +106,11 @@ public sealed class MovementTests
     public void Own_pawn_blocks_its_home_lane_tile_but_not_home()
     {
         var ally = _game.Mine(Trapper);
-        _game.At(Mover, 50).At(ally, 53).Roll(3);
+        _game.At(Mover, Places.LastTrackStep).At(ally, Places.LastTrackStep + 3).Roll(3);
         Assert.False(_game.Can(new MovePawn(Mover)));
 
         var other = new Scenario();
-        other.At(Mover, 50).At(ally, Board.HomeSteps).Roll(6).Move(Mover);
+        other.At(Mover, Places.LastTrackStep).At(ally, Board.HomeSteps).Roll(6).Move(Mover);
         Assert.Equal(PawnZone.Home, other[Mover].Location.Zone);
     }
 
@@ -121,19 +124,19 @@ public sealed class MovementTests
     [Fact]
     public void Turn_passes_when_every_pawn_is_blocked()
     {
-        _game.OnTrack(Mover, 24).OnTrack(_game.Theirs(Wizard), 26).Roll(2);
+        _game.OnTrack(Mover, Places.EnemyStart - 2).OnTrack(_game.Theirs(Wizard), Places.EnemyStart).Roll(2);
         Assert.Equal(1, _game.State.ActiveSeat);
     }
 
     [Theory]
     [InlineData(0)]
-    [InlineData(26)]
+    [InlineData(Places.EnemyStart)]
     public void Enemy_on_a_start_tile_blocks_a_normal_move(int tile)
     {
-        // Seat 1 reaches tile 0 on its way, seat 0 reaches tile 26.
+        // Seat 1 reaches tile 0 on its way, seat 0 reaches the start tile of seat 1.
         var mover = tile == 0 ? _game.Theirs(Wizard) : Mover;
         var other = tile == 0 ? _game.Mine(Trapper) : _game.Theirs(Trapper);
-        _game.TurnOf(mover.Seat).OnTrack(other, tile).OnTrack(mover, tile == 0 ? 50 : 24).Roll(2);
+        _game.TurnOf(mover.Seat).OnTrack(other, tile).OnTrack(mover, tile == 0 ? Board.TrackLength - 2 : Places.EnemyStart - 2).Roll(2);
 
         Assert.False(_game.Can(new MovePawn(mover)));
     }

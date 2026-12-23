@@ -40,6 +40,17 @@ internal sealed class ScreenNavigator(
         container.AddChild(tab);
     }
 
+    /// <summary>
+    /// Offers the Android back button to the current screen, not to its tabs. Returns <c>false</c> when App
+    /// should do its default action.
+    /// </summary>
+    public bool HandleBackButton()
+    {
+        // The old screen is leaving and the new one does not exist yet, so this press belongs to neither.
+        if (_swapQueued) return true;
+        return _shown is IBackButtonHandler handler && handler.HandleBackButton();
+    }
+
     private void Swap()
     {
         _swapQueued = false;

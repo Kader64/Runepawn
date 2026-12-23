@@ -1,0 +1,89 @@
+using Godot;
+using Runepawn.Contracts.Game;
+
+namespace Runepawn.Client.MatchView.Logic;
+
+/// <summary>
+/// Where everything stands on the board, as the viewer sees it: the viewer's side is always at +Z, the bottom of the screen.
+/// One unit is one tile and the walking surface is at y = 0. This is geometry only, no rules.
+/// </summary>
+internal sealed class BoardLayout(int viewerSeat)
+{
+    /// <summary>Distance from the center to the edge of the 15x15 tiles.</summary>
+    public const float HalfSize = 7.5f;
+
+    /// <summary>Runs of tiles seen from seat 0, clockwise from its start tile: first tile, direction, number of tiles.</summary>
+    private static readonly (Vector2I From, Vector2I Step, int Count)[] TrackRuns =
+    [
+        (new(-1, 6), new(0, -1), 6),
+        (new(-2, 1), new(-1, 0), 6),
+        (new(-7, 0), new(0, -1), 1),
+        (new(-7, -1), new(1, 0), 7),
+        (new(-1, -2), new(0, -1), 6),
+        (new(0, -7), new(1, 0), 1),
+        (new(1, -7), new(0, 1), 7),
+        (new(2, -1), new(1, 0), 6),
+        (new(7, 0), new(0, 1), 1),
+        (new(7, 1), new(-1, 0), 7),
+        (new(1, 2), new(0, 1), 6),
+        (new(0, 7), new(-1, 0), 1),
+        (new(-1, 7), new(0, -1), 1),
+    ];
+
+    /// <summary>Size of a pawn in home, where four of them share one tile.</summary>
+    public const float HomeScale = 0.5f;
+
+    private static readonly Vector3[] Track =
+        [.. TrackRuns.SelectMany(run => Enumerable.Range(0, run.Count).Select(i => run.From + run.Step * i))
+            .Select(tile => new Vector3(tile.X, 0, tile.Y))];
+
+    /// <summary>Turns the board model so that the viewer's side is at the bottom.</summary>
+    public float BoardRotation => viewerSeat == 0 ? 0 : Mathf.Pi;
+
+    /// <summary>The empty corner next to a player's arm of the cross. The die rolls there.</summary>
+    public Vector3 DiceTray(int seat) => FromSeat(seat, new Vector3(3.6f, 0, 3.6f));
+
+    public Vector3 Position(PawnRef pawn, PawnLocation location) => location.Zone switch
+    {
+        PawnZone.Track => FromSeat(0, Track[location.Index]),
+        PawnZone.HomeLane => FromSeat(pawn.Seat, new Vector3(0, 0, 6 - location.Index)),
+        PawnZone.StartBase => FromSeat(pawn.Seat, new Vector3(-4.5f, 0, 4.5f) + Corner(pawn.Slot) * 1.1f),
+        PawnZone.Home => FromSeat(pawn.Seat, new Vector3(0, 0.1f, 1) + Corner(pawn.Slot) * 0.225f),
+        _ => throw new ArgumentOutOfRangeException(nameof(location)),
+    };
+
+    public static float PawnScale(PawnLocation location) => location.Zone == PawnZone.Home ? HomeScale : 1;
+
+    /// <summary>Tiles a pawn passes on its way, without the first and with the last one.</summary>
+    public static IReadOnlyList<PawnLocation> Path(int seat, PawnLocation from, PawnLocation to)
+    {
+        var (first, last) = (Steps(seat, from), Steps(seat, to));
+        if (first is null || last is null || first == last) return [to];
+
+        var direction = Math.Sign(last.Value - first.Value);
+        return [.. Enumerable.Range(1, Math.Abs(last.Value - first.Value)).Select(i => Location(seat, first.Value + i * direction))];
+    }
+
+    private static int? Steps(int seat, PawnLocation location) => location.Zone switch
+    {
+        PawnZone.Track => Modulo(location.Index - Board.DuelStartTiles[seat]),
+        PawnZone.HomeLane => Board.TrackTilesPerPawn + location.Index,
+        PawnZone.Home => Board.HomeSteps,
+        _ => null,
+    };
+
+    private static PawnLocation Location(int seat, int steps) => steps switch
+    {
+        < Board.TrackTilesPerPawn => new(PawnZone.Track, Modulo(Board.DuelStartTiles[seat] + steps)),
+        < Board.HomeSteps => new(PawnZone.HomeLane, steps - Board.TrackTilesPerPawn),
+        _ => new(PawnZone.Home, 0),
+    };
+
+    private static int Modulo(int index) => (index + Board.TrackLength) % Board.TrackLength;
+
+    private static Vector3 Corner(int slot) => new(slot % 2 == 0 ? -1 : 1, 0, slot < 2 ? -1 : 1);
+
+    /// <summary>Players sit opposite each other, so the other side is a half turn.</summary>
+    private Vector3 FromSeat(int seat, Vector3 position) =>
+        seat == viewerSeat ? position : new Vector3(-position.X, position.Y, -position.Z);
+}

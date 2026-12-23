@@ -1,0 +1,174 @@
+using Godot;
+using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Client.App;
+using Runepawn.Client.MatchView;
+using Runepawn.Contracts.Client;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Match;
+
+namespace Runepawn.Client.Tests.MatchView;
+
+/// <summary>The whole screen with real nodes and models, fed with recorded messages instead of a server.</summary>
+internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigator
+{
+    private readonly ClientEventBus _events = new(e => throw new InvalidOperationException("A handler failed.", e));
+    private readonly FakeMatchServer _server = new();
+    private MatchScreen _screen = null!;
+
+    public ScreenId Current { get; private set; } = ScreenId.Match;
+    public void Show(ScreenId screen) => Current = screen;
+    public void MountTab(ScreenId screen, string containerNodePath) => throw new NotSupportedException();
+
+    [EngineTest]
+    public async Task Recorded_match_ends_with_the_board_as_the_server_says()
+    {
+        foreach (var seat in new[] { 0, 1 })
+        {
+            var messages = await OpenAsync(seat, 0);
+            foreach (var message in messages.Skip(1))
+            {
+                _events.Publish(message);
+                for (var i = 0; i < 40; i++) _screen.Timeline.Advance(100);
+                if (message is not MatchUpdate update) continue;
+
+                foreach (var pawn in update.View.Seats.SelectMany(s => s.Pawns))
+                {
+                    var piece = _screen.Stage.Piece(pawn.Pawn);
+                    Equal(pawn.Location, piece.Location);
+                    Check(Mathf.IsEqualApprox(piece.Scale.X, pawn.Location.Zone == PawnZone.Home ? 0.5f : 1), $"{pawn.Pawn} has size {piece.Scale.X}.");
+                }
+                if (update.View.Roll is { } roll) Equal(roll, _screen.Stage.DiceValue);
+            }
+
+            var winner = ((MatchEnded)messages[^1]).WinnerSeat;
+            Check(_screen.Hud.Message.Visible, "The result must be visible.");
+            Equal(winner == seat ? "matchview.result.won" : "matchview.result.lost", _screen.Hud.Message.TitleKey);
+            await CloseAsync();
+        }
+    }
+
+    [EngineTest]
+    public async Task Roll_button_sends_the_roll()
+    {
+        await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is RollDice));
+
+        Check(!_screen.Hud.Primary.Disabled, "The roll button must be active.");
+        _screen.Hud.Primary.EmitSignal(BaseButton.SignalName.Pressed);
+
+        Equal(new RollDice(), _server.Submitted.Single().Action);
+        Check(_screen.Hud.Primary.Disabled, "Only one action may be sent for one decision.");
+    }
+
+    [EngineTest]
+    public async Task Tapping_a_marked_pawn_moves_it()
+    {
+        var update = await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is MovePawn));
+        var move = (MovePawn)update.Prompt!.LegalActions.First(a => a.Action is MovePawn).Action;
+
+        _screen.TapBoard(_screen.Stage.ScreenPosition(move.Pawn));
+
+        Equal(move, _server.Submitted.Single().Action);
+    }
+
+    [EngineTest]
+    public async Task Ability_with_a_target_is_used_from_the_card()
+    {
+        var update = await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is UseAbility { Target: not null }));
+        var use = (UseAbility)update.Prompt!.LegalActions.First(a => a.Action is UseAbility { Target: not null }).Action;
+        Check(_screen.Hud.Abilities.IsLit(use.Pawn), "The ability button must light up.");
+
+        _screen.TapBoard(_screen.Stage.ScreenPosition(use.Pawn));
+        Check(_screen.Hud.Card is { Visible: true, CanUse: true }, "The card must offer the ability.");
+        _screen.Hud.UseSelected();
+        Equal(0, _server.Submitted.Count);
+        _screen.TapBoard(_screen.Stage.ScreenPosition(use.Target!.Value));
+
+        Equal(use, _server.Submitted.Single().Action);
+    }
+
+    [EngineTest]
+    public async Task Inactivity_warning_shows_and_disappears()
+    {
+        var update = await OpenAsync(0, m => m.Prompt is not null);
+
+        _events.Publish(new InactivityWarning(update.Match, 30_000));
+        Check(_screen.Hud.IsWarningVisible, "No warning.");
+        _events.Publish(new SeatControlChanged(update.Match, 0, SeatController.Bot));
+        Check(_screen.Hud.IsWarningVisible, "The way back must stay while the bot is playing.");
+        _events.Publish(new SeatControlChanged(update.Match, 0, SeatController.Player));
+        Check(!_screen.Hud.IsWarningVisible, "The warning must disappear.");
+    }
+
+    [EngineTest]
+    public async Task Panels_fit_on_the_screen()
+    {
+        await OpenAsync(0, m => m.Prompt is not null);
+
+        var (top, bottom) = _screen.Hud.FreeArea;
+        var height = _screen.GetViewportRect().Size.Y;
+        Check(top is > 100 and < 260, $"The opponent's banner ends at {top}.");
+        Check(bottom > height * 0.55f, $"The controls start at {bottom} of {height}.");
+        foreach (var pawn in Enumerable.Range(0, 2).SelectMany(s => Enumerable.Range(0, Board.PawnsPerPlayer).Select(i => new PawnRef(s, i))))
+            Check(_screen.Stage.ScreenPosition(pawn).Y > top && _screen.Stage.ScreenPosition(pawn).Y < bottom, $"A panel covers {pawn}.");
+    }
+
+    [EngineTest]
+    public async Task Without_a_match_the_menu_opens()
+    {
+        _server.Active = Result<ActiveMatchResponse>.Ok(new ActiveMatchResponse(null));
+        AddScreen();
+        await NextFrameAsync();
+
+        Equal(ScreenId.Home, Current);
+    }
+
+    private async Task<IReadOnlyList<ServerMessage>> OpenAsync(int seat, int at)
+    {
+        var messages = RecordedMatch.Load(ProjectSettings.GlobalizePath("res://Tests/MatchView"), seat);
+        var snapshot = (MatchSnapshot)messages[0];
+        if (messages[at] is MatchUpdate update)
+            snapshot = snapshot with
+            {
+                View = update.View,
+                Prompt = update.Prompt,
+                LastEventNumber = update.FirstEventNumber + update.Events.Count - 1,
+            };
+        _server.Active = Result<ActiveMatchResponse>.Ok(new ActiveMatchResponse(snapshot.Match));
+        _server.OnJoin = () => _events.Publish(snapshot);
+        AddScreen();
+        await NextFrameAsync();
+        for (var i = 0; i < 40; i++) _screen.Timeline.Advance(100);
+        return messages;
+    }
+
+    /// <summary>Opens the match right after the first message that fits.</summary>
+    private async Task<MatchUpdate> OpenAsync(int seat, Func<MatchUpdate, bool> when)
+    {
+        var messages = RecordedMatch.Load(ProjectSettings.GlobalizePath("res://Tests/MatchView"), seat);
+        var at = messages.ToList().FindIndex(m => m is MatchUpdate update && when(update));
+        await OpenAsync(seat, at);
+        return (MatchUpdate)messages[at];
+    }
+
+    private void AddScreen()
+    {
+        var localizer = new Localizer();
+        localizer.Load(["res://Modules/MatchView/Translations"]);
+        _screen = GD.Load<PackedScene>("res://Modules/MatchView/MatchScreen.tscn").Instantiate<MatchScreen>();
+        _screen.Initialize(new ServiceCollection()
+            .AddSingleton<IClientEventBus>(_events)
+            .AddSingleton<IScreenNavigator>(this)
+            .AddSingleton<ILocalizer>(localizer)
+            .AddSingleton<IMatchClient>(_server)
+            .AddSingleton<ILoadoutClient>(_server)
+            .BuildServiceProvider());
+        AddChild(_screen);
+    }
+
+    private async Task CloseAsync()
+    {
+        _screen.QueueFree();
+        await NextFrameAsync();
+    }
+}

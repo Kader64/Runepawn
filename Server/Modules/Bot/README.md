@@ -1,0 +1,43 @@
+# Bot
+
+Plays for a player who stopped responding. It implements `IBotPlayer`: it gets the state its player would see and the legal actions, and returns one of those actions. It keeps no state, so GameSession can call it for any number of matches at once.
+
+## How it decides
+
+1. Every legal action comes with a preview (`Destination`, `Captures`). The bot applies the preview to a copy of the state.
+2. It scores the state before and after the action. The unit is one tile of progress. The score covers:
+   - **home and progress:** tiles travelled, with a bonus for reaching Home,
+   - **capture:** the progress the enemy loses, with a bonus,
+   - **escape:** the chance that an enemy captures the pawn with its next roll,
+   - **leaving the base:** a pawn in StartBase has a negative value,
+   - **poison and own traps:** the chance that they capture a pawn.
+3. The action with the highest gain wins. Actions within `SimilarScore` of it are drawn at random.
+
+Rolling and ending the turn score zero. An ability must gain more than its cost, so limited uses are not wasted:
+
+| Ability | When the bot uses it |
+| --- | --- |
+| Teleport | mostly to move a poisoned pawn closer to its home lane, because it costs the turn |
+| Toxic Shot | after the roll, on an enemy with much to lose and little chance to reach its home lane |
+| Place trap | when enemies approach the Trapper's tile |
+| Backstab | when it takes the Assassin out of danger or sets up a capture |
+| Oracle reroll | when no move is worth more than `Reroll` |
+
+All numbers are in `BotWeights.cs`. The chances are estimates and not rules: they ignore, for example, the Scent bonus. What is allowed always comes from the list of legal actions. The bot never uses an ability it does not know unless nothing else is allowed, so a new pawn needs an entry in `WeightedBotPlayer.TryUseAbility`.
+
+## Contracts used
+
+| Implements | Calls |
+| --- | --- |
+| `IBotPlayer` | none |
+
+It reads `GameView`, `LegalAction`, `Board` and the ids from `Common`. It publishes and handles no events.
+
+## Tests
+
+```
+dotnet test Tests/Bot.Tests
+dotnet test Tests/Bot.Matches.Tests
+```
+
+`Bot.Tests` builds states and legal actions by hand, so it needs no other module. `Bot.Matches.Tests` plays 1,000 matches against a random player on the real GameRules, in a separate project so that the module can still be built and tested alone. The bot wins more than 80% of them.

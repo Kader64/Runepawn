@@ -10,11 +10,12 @@ The Godot 4.8 project, C# only. `App/` starts the game and joins the modules. Ea
 | `IScreenNavigator` | Implements. `Show` swaps screens at the end of the frame. `MountTab` needs a node that is already in the tree, so call it from `_Ready`. |
 | `ILocalizer` | Implements, with the texts from every module. |
 | `IScreen` | Calls `Initialize` before the screen enters the tree. |
+| `IBackButtonHandler` | Asks the current screen, never its mounted tabs. |
 | `ISettingsStore`, `SettingsChanged` | Reads the language. Without a store it uses the phone's language. |
 | `SessionExpired` | Shows `Login`. |
 | `AudioBuses` | Creates the `Music` and `Effects` buses. |
 
-App shows `Loading` first. After that the modules move between screens themselves. The Android back button closes the app on `Loading`, `Login` and `Home`, returns to `Home` from `Loadout` and `Settings`, and does nothing during a match.
+App shows `Loading` first. After that the modules move between screens themselves. The Android back button first goes to the current screen if it implements `IBackButtonHandler`. When the screen does not handle it, App closes the app on `Loading`, `Login` and `Home`, returns to `Home` from `Loadout` and `Settings`, and does nothing during a match.
 
 ## Adding a module
 
