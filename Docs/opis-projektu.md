@@ -81,14 +81,14 @@ MVP ma 6 pionków i jednego dowódcę. Kolumna „Doprecyzowanie” uzupełnia o
 
 | Pionek | Umiejętność | Typ | Użycia | Działanie | Doprecyzowanie |
 | --- | --- | --- | --- | --- | --- |
-| Wolf | Scent | PASSIVE | bez limitu | +1 do ruchu, gdy najbliższy pionek przed nim jest wrogi | Linia wzroku biegnie trasą do najbliższego pionka, własnego lub wrogiego. Własny pionek ją blokuje i nie daje premii |
+| Wolf | Scent | PASSIVE | bez limitu | +1 do ruchu, gdy najbliższy pionek przed nim jest wrogi | Linia wzroku bez limitu odległości, na całą trasę przed nim |
 | Jester | Fool’s Immunity | PASSIVE | bez limitu | Odporny na negatywne efekty, sam nie zbija | Zwykłe bicie na niego działa; na polu wroga staje obok |
 | Wizard | Teleport | ACTIVE_TURN | 2 | Zamienia się miejscem z własnym pionkiem | Oba pionki muszą być na trasie |
 | Poisoner | Toxic Shot | ACTIVE | 1 | Zatruwa wrogi pionek; po 6 turach zostaje on zbity | Cel musi być na trasie. Po wyrzuceniu 6 właściciel może wyleczyć pionek zamiast ruszyć i kończy turę. Wejście na ścieżkę końcową usuwa truciznę |
 | Trapper | Place trap | ACTIVE | 3 | Stawia ukrytą pułapkę na swoim polu; wróg, który na nie wejdzie, zostaje zbity, a Trapper odzyskuje użycie | Działa, gdy wróg kończy ruch na polu. Nie wolno jej stawiać na polu startowym. Znika, gdy Trapper zostanie zbity lub wejdzie do bazy |
-| Assassin | Backstab | ACTIVE | 1 | Teleport na pierwsze wolne pole za wrogiem, przed którym stoi w odległości do 3 pól | Liczy się tylko liczba pól, pionki pomiędzy nie blokują. Sam teleport nie zbija |
+| Assassin | Backstab | ACTIVE | 1 | Gdy Assassin jest w linii wzroku wroga do 3 pól, może teleportować się na pole tuż za nim | Liczy się linia wzroku wroga, a nie Assassina. Pole 1 za wrogiem musi być wolne, inaczej umiejętności nie da się użyć. Nie zużywa tury. Sam teleport nie zbija |
 
-**Zasady wspólne:** pasywne umiejętności działają tylko na trasie. Umiejętności pionków w bazach są nieaktywne.
+**Zasady wspólne:** pasywne umiejętności działają tylko na trasie. Umiejętności pionków w bazach są nieaktywne. Linia wzroku biegnie trasą do przodu od pionka, który patrzy, i kończy się na pierwszym pionku w zasięgu. Pionek stojący pomiędzy zasłania dalsze.
 
 **Dowódca (nazwa robocza: Oracle):** raz na mecz pozwala powtórzyć rzut kostką, zanim gracz wybierze ruch. Drugi wynik jest ostateczny.
 
