@@ -1,0 +1,44 @@
+# Loadout
+
+The catalog of pawns and commanders, the items each player owns, and the loadout they saved.
+
+## Contracts used
+
+| Implements | Handles | Calls |
+| --- | --- | --- |
+| `ILoadoutService` | `PlayerRegistered` | nothing |
+
+## Catalog
+
+[`catalog.json`](catalog.json) holds every pawn, ability and commander with its number of uses, and the starter content of a new player. Change balance numbers there, not in code. The server does not start when the file contradicts itself, e.g. when the starter loadout names an unknown pawn.
+
+In the MVP the starter content is the whole catalog, and the ready loadout is Wolf, Wizard, Trapper, Assassin with Oracle. Adding an item to the starter content does not give it to existing players.
+
+The text keys are `pawn.<id>.name`, `ability.<id>.name`, `ability.<id>.description`, `commander.<id>.name` and `commander.<id>.description`. The client translates them.
+
+## Behavior
+
+- `PlayerRegistered` can arrive more than once. A repeat changes nothing, also when the player has saved another loadout.
+- A player without data, e.g. because the event was lost, receives the starter content on their first request.
+- The order of pawns in a loadout is kept, because it sets the pawn slots in a match.
+
+| A loadout with | Error |
+| --- | --- |
+| fewer than 4 pawns or no commander | `LoadoutIncomplete` |
+| more than 4 pawns | `InvalidRequest` |
+| the same pawn twice | `LoadoutDuplicatePawn` |
+| a pawn or commander that is unknown or not owned | `PawnNotOwned`, `CommanderNotOwned` |
+
+`GetMatchLoadoutAsync` checks the saved loadout again and returns `LoadoutIncomplete` for any of these.
+
+## Database
+
+Schema `loadout`, created at the start: `owned_pawns`, `owned_commanders`, `loadouts`. It has no foreign keys to other modules.
+
+## Tests
+
+```
+dotnet test Tests/Loadout.Tests
+```
+
+The tests use a real PostgreSQL and start it in Docker by themselves. To use a running server instead, set `RUNEPAWN_TEST_POSTGRES` to its connection string. The tests create a temporary database there and delete it afterwards.

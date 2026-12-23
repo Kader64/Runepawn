@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <ProjectReference Include="../../../Shared/Contracts/Runepawn.Contracts.csproj" />
+    <EmbeddedResource Include="catalog.json" LogicalName="catalog.json" />
+    <InternalsVisibleTo Include="Runepawn.Server.Loadout.Tests" />
+  </ItemGroup>
+</Project>
