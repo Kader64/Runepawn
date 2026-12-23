@@ -25,6 +25,8 @@ The screen where the player browses pawns and commanders and builds a loadout. I
 - **Pictures:** each character is photographed once from its 3D model, one after another, so a new character needs no graphics here. The camera is described in `Assets/Ui/README.md`.
 - **Filters:** by what limits an ability. A new kind is one line in `AbilityFilter.Kinds`. It also gives the icon on the cards.
 - **Commanders:** their list appears only when there is more than one to choose from.
+- **Screen sizes:** the page needs a width of 1080. From about 1400, on an unfolded phone or a tablet, the grids get a fourth column and the case stays centered. The details window covers the menu's bar too, so it keeps clear of the camera hole and system bars itself, and its figure shrinks when the screen is short.
+- **Touch:** everything reacts over at least 144x144 units, which is 48 dp on a 360 dp wide phone. `TouchButton` does it for buttons that look smaller.
 - **Long names:** the text gets smaller until it fits.
 - **Background:** drawn only for a whole screen. The menu draws it behind a tab.
 
@@ -41,15 +43,16 @@ The module holds only its own `loadout.*` keys. The names and descriptions of pa
 | `PawnCase.cs`, `.tscn` | The case with the commander, places and status |
 | `CollectionCard.cs` | Card of a pawn or commander |
 | `DetailsSheet.cs` | Window with the description and the action |
+| `TouchButton.cs` | Button with a touch area larger than its look |
 | `AbilityFilter.cs` | Kinds of abilities |
 | `FigurePictures.cs`, `Stage.cs`, `Look.cs` | Pictures of characters, their shadow and helpers |
 
 ## Tests and preview
 
-`Tests/Client.Tests/LoadoutView` tests the editor, `Client/Tests/LoadoutView` the screen, including the layout on 16:9 and 20:9. To see the screen without a server:
+`Tests/Client.Tests/LoadoutView` tests the editor, `Client/Tests/LoadoutView` the screen, including the layout and touch areas from 16:9 to 23:9, on an unfolded phone and on a tablet. To see the screen without a server:
 
 ```
 godot --path Client res://Tests/LoadoutView/preview.tscn -- locale=pl
 ```
 
-With `shots=/some/folder` it saves pictures of the main states and quits.
+With `shots=/some/folder` it saves pictures of the main states and quits. `insets=130,70` keeps the top and bottom free, like a camera hole and a gesture bar do.

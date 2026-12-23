@@ -13,6 +13,10 @@ namespace Runepawn.Client.LoadoutView;
 /// </summary>
 internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandler
 {
+    private const int Columns = 3;
+    /// <summary>For unfolded phones and tablets.</summary>
+    private const int MostColumns = 4;
+
     private const float ScrollSeconds = 0.3f;
     private const int FilterFont = 38;
     private const int SmallestFilterFont = 28;
@@ -60,6 +64,8 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         AddFilters();
         foreach (var button in FindChildren("*", nameof(BaseButton), owned: false)) AddClick((BaseButton)button);
 
+        Resized += FitColumns;
+        FitColumns();
         _editor.Changed += Render;
         Load();
     }
@@ -246,7 +252,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         var group = new ButtonGroup();
         foreach (var filter in AbilityFilter.Kinds.Prepend(AbilityFilter.All))
         {
-            var button = new Button
+            var button = new TouchButton
             {
                 Text = filter.NameKey,
                 Icon = Look.Ui(filter.Icon),
@@ -265,6 +271,16 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
                 RenderPawns();
             };
             row.AddChild(button);
+        }
+    }
+
+    private void FitColumns()
+    {
+        foreach (var name in new[] { "%PawnGrid", "%CommanderGrid" })
+        {
+            var grid = GetNode<GridContainer>(name);
+            var gap = grid.GetThemeConstant("h_separation");
+            grid.Columns = Math.Clamp((int)(Size.X + gap) / (CollectionCard.Width + gap), Columns, MostColumns);
         }
     }
 

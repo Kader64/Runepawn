@@ -7,6 +7,7 @@ namespace Runepawn.Client.Tests.LoadoutView;
 /// <summary>
 /// The screen on fake data, without a server: <c>godot --path Client res://Tests/LoadoutView/preview.tscn</c>.
 /// <c>-- shots=/folder</c> saves pictures of the main states and quits. <c>locale=pl</c> changes the language.
+/// <c>insets=130,70</c> keeps the top and bottom free, like a camera hole and a gesture bar do.
 /// </summary>
 internal sealed partial class Preview : Control
 {
@@ -21,6 +22,13 @@ internal sealed partial class Preview : Control
         FakeServices.AddMorePawns(client);
         _screen.Initialize(FakeServices.Create(client, new FakeNavigator(ScreenId.Loadout)));
         AddChild(_screen);
+        if (Argument("insets")?.Split(',').Select(int.Parse).ToArray() is [var top, var bottom])
+        {
+            _screen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            (_screen.OffsetTop, _screen.OffsetBottom) = (top, -bottom);
+            _screen.GetNode<DetailsSheet>("Details").SafeArea = view =>
+                view.GetVisibleRect().GrowIndividual(0, -top, 0, -bottom);
+        }
         if (Argument("shots") is { } folder) _ = SaveShotsAsync(folder);
     }
 

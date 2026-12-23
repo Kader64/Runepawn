@@ -213,12 +213,12 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Equal(second, _client.Stored.Commander);
     }
 
-    /// <summary>16:9 and 20:9, as a whole screen and as a tab above the menu's bar, and a wide window on a computer.</summary>
+    /// <summary>From 16:9 with a camera hole and gesture bar to 23:9, as a whole screen and as a tab above the menu's bar, an unfolded phone, a tablet and a window on a computer.</summary>
     [EngineTest]
     public async Task Layout_fits_every_screen_and_language()
     {
         FakeServices.AddMorePawns(_client);
-        foreach (var size in new Vector2I[] { new(1080, 1920), new(1080, 2400), new(1080, 1670), new(1080, 2150), new(3413, 1920) })
+        foreach (var size in new Vector2I[] { new(1080, 1470), new(1080, 1720), new(1080, 1920), new(1080, 2090), new(1080, 2640), new(1440, 1920), new(1720, 1670), new(3413, 1920) })
             foreach (var locale in new[] { "pl", "en" })
             {
                 TranslationServer.SetLocale(locale);
@@ -230,8 +230,8 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
                     Press(Cards("%PawnGrid")[i]);
                     await NextFrameAsync();
                     var window = _screen.GetNode<Control>("Details/Center/Window").GetGlobalRect().Grow(1);
-                    // In a tab the window covers the whole screen, never lower than 1920.
-                    Check(size.Y < 1920 || (window.Position.Y >= 48 && window.End.Y <= size.Y + 1), $"{size} {locale}: details {i} do not fit: {window}.");
+                    // In a tab the window covers the whole screen, which has at least 1720 free.
+                    Check(size.Y < 1720 || (window.Position.Y >= 48 && window.End.Y <= size.Y + 1), $"{size} {locale}: details {i} do not fit: {window}.");
                     CheckFits(size, locale);
                     if (_client.Stored.Pawns.Contains(_client.OwnedPawns[i])) _screen.HandleBackButton();
                     else Press(_screen.GetNode<Button>("%Action"));
@@ -256,7 +256,40 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
             var rect = _screen.GetNode<Control>(name).GetGlobalRect();
             Check(rect.Position.X >= 0 && rect.End.X <= size.X, $"{where}: {name} sticks out: {rect}.");
         }
-        Equal(1040, (int)_screen.GetNode<Control>("%Filters").Size.X);
+        Equal(size.X >= 1440 ? 1396 : 1040, (int)_screen.GetNode<Control>("%Filters").Size.X);
+        foreach (var button in _screen.FindChildren("*", "Button", owned: false).Cast<Button>().Where(button => button.IsVisibleInTree()))
+        {
+            var touch = button is TouchButton small ? small.TouchArea.Size : button.Size;
+            Check(touch.X >= TouchButton.SmallestTouch && touch.Y >= TouchButton.SmallestTouch, $"{where}: {button.Name} is hard to touch: {touch}.");
+        }
+    }
+
+    [EngineTest]
+    public async Task Details_stay_clear_of_the_camera_hole_and_system_bars()
+    {
+        FakeServices.AddMorePawns(_client);
+        await OpenAsync(new Vector2I(1080, 1920));
+        // The second one is lower than any phone, as if a description were longer: the figure has to get smaller.
+        foreach (var safe in new Rect2[] { new(0, 130, 1080, 1660), new(0, 130, 1080, 1400) })
+        foreach (var card in Cards("%PawnGrid"))
+        {
+            _screen.GetNode<DetailsSheet>("Details").SafeArea = _ => safe;
+            Press(card);
+            await NextFrameAsync();
+            await NextFrameAsync();
+            Check(safe.Encloses(_screen.GetNode<Control>("%Window").GetGlobalRect()), $"The window is at {_screen.GetNode<Control>("%Window").GetGlobalRect()}.");
+            Check(safe.Encloses(_screen.GetNode<Control>("%Close").GetGlobalRect()), "The close button is outside.");
+            _screen.HandleBackButton();
+        }
+    }
+
+    [EngineTest]
+    public async Task Touch_just_next_to_a_small_button_counts()
+    {
+        await OpenAsync();
+        var filter = (TouchButton)_screen.GetNode("%Filters").GetChild(1);
+        Check(filter._HasPoint(new Vector2(20, -10)), "A touch above the filter is lost.");
+        Check(!filter._HasPoint(new Vector2(20, -30)), "The filter takes touches meant for something else.");
     }
 
     private bool IsSwapping => _screen.GetNode<Control>("%Case/%Cancel").Visible;
