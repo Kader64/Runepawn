@@ -19,7 +19,8 @@ namespace Runepawn.Client.Tests.EndToEnd;
 /// A match needs two of them with different <c>XDG_DATA_HOME</c> folders, because the account is kept there.
 /// Exits with 0 after the result, with 1 when a click did something else than intended or the time ran out.
 /// Arguments: <c>label</c>, <c>shots</c> (folder for pictures), <c>lang</c>, <c>idle-from</c> (turn number from which the player does nothing),
-/// <c>idle-seconds</c>, <c>limit</c> (minutes).
+/// <c>idle-seconds</c>, <c>sleep-seconds</c> (the game stands still at the start of the idle time, like an app in the background),
+/// <c>limit</c> (minutes).
 /// </summary>
 internal sealed partial class AutoPlayer : Control
 {
@@ -161,8 +162,8 @@ internal sealed partial class AutoPlayer : Control
         }
         if (match.Hud.IsWarningVisible)
         {
-            Log("pressing the return button");
-            await ClickAsync(match.Hud.FindChildren("*", "Button", owned: false).OfType<Button>().First(b => b.Text == "matchview.warning.back"));
+            Log("touching the screen to return");
+            await ClickAsync(Field<Control>(match.Hud, "_warning"));
             await Seconds(1);
             Check(!match.Hud.IsWarningVisible, "The warning did not disappear.");
             return false;
@@ -176,7 +177,12 @@ internal sealed partial class AutoPlayer : Control
     private bool IsIdle()
     {
         if (CommandLine.Value("idle-from")?.ToInt() is not { } from || _turn < from) return false;
-        _idleSince ??= Time.GetTicksMsec();
+        if (_idleSince is null)
+        {
+            _idleSince = Time.GetTicksMsec();
+            // The network threads keep running, as they do on Android until the system freezes the whole process.
+            if (CommandLine.Value("sleep-seconds")?.ToInt() is { } sleep) Thread.Sleep(sleep * 1000);
+        }
         return Time.GetTicksMsec() - _idleSince < (ulong)(CommandLine.Value("idle-seconds")?.ToInt() ?? 90) * 1000;
     }
 

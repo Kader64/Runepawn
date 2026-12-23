@@ -67,9 +67,9 @@ The first player to bring all 4 pawns home wins.
 
 - A turn lasts 20 s. An extra roll resets this time.
 - When time runs out, the server rolls and moves the most advanced pawn that can move.
-- After a turn with no action, the player sees a warning with a return button and a 30 s countdown. The game continues meanwhile.
+- After a turn with no action, the player sees a warning with a 30 s countdown. The game continues meanwhile.
 - After 30 s the bot takes control and the opponent is informed.
-- The player can return and regain control until the match ends.
+- The player can return and regain control until the match ends. Touching the screen anywhere is enough, both during the warning and while the bot plays.
 
 ### Effect duration
 

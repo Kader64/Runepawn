@@ -146,6 +146,15 @@ internal sealed partial class MatchHud : Control, IMatchHud
             _warningText.Text = _localizer.Translate("matchview.warning.countdown", Math.Max(0, (endsAt - _now() + 999) / 1000));
     }
 
+    /// <summary>
+    /// Any touch shows that the player is back. The touch still does what it was meant for, e.g. rolls the die.
+    /// </summary>
+    public override void _Input(InputEvent input)
+    {
+        if (input is InputEventMouseButton { Pressed: true } && _warning.Visible && !_offline.Visible && !_message.Visible)
+            PresenceConfirmed?.Invoke();
+    }
+
     /// <summary>Sends the action, or only redraws when the tap changed the selection.</summary>
     public void Choose(GameAction? action)
     {
@@ -314,15 +323,10 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _warning.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
         (_warning.OffsetLeft, _warning.OffsetTop, _warning.OffsetRight) = (SideMargin, 150, -SideMargin);
         _warning.AddThemeStyleboxOverride("panel", HudStyle.Box(new Color("7a2b1a"), margin: 24, border: Palette.Gold, borderWidth: 5));
-        var row = HudStyle.Spaced(new HBoxContainer(), 20);
-        _warning.AddChild(row);
-        _warningText.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _warning.MouseFilter = MouseFilterEnum.Ignore;
         _warningText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        row.AddChild(_warningText);
-        var back = new Button { Text = "matchview.warning.back", ThemeTypeVariation = "PrimaryButton", FocusMode = FocusModeEnum.None };
-        HudStyle.Sized(back, 44);
-        back.Pressed += () => PresenceConfirmed?.Invoke();
-        row.AddChild(back);
+        _warningText.HorizontalAlignment = HorizontalAlignment.Center;
+        _warning.AddChild(_warningText);
     }
 
     private void RefreshWarning()
