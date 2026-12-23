@@ -11,23 +11,26 @@ namespace Runepawn.Client.MatchView.Hud;
 /// <summary>What a pawn can do, with buttons for its legal actions. Replaces the cards and the big button while a pawn is selected.</summary>
 internal sealed partial class PawnCard : PanelContainer
 {
-    private const int TextWidth = 680;
-    private const int DescriptionHeight = 212;
+    private const int TextWidth = 720;
+    /// <summary>On the shortest screen.</summary>
+    private const int DescriptionHeight = 162;
     private const int LineSpacing = -8;
+    private const int ButtonHeight = 144;
 
     private readonly PortraitStudio _portraits;
     private readonly ILocalizer _localizer;
     private readonly Func<string, string> _translate;
 
-    private readonly Portrait _picture = new(1.35f) { CustomMinimumSize = new Vector2(250, 340) };
+    private readonly Portrait _picture = new(1.35f) { CustomMinimumSize = new Vector2(210, 290) };
     private readonly Label _title = new() { ThemeTypeVariation = ThemeVariations.HeadingLabel, AutoTranslateMode = AutoTranslateModeEnum.Disabled };
     private readonly UseMarks _uses = new(46);
     private readonly Label _details = HudStyle.Text(40);
     private readonly Label _description = HudStyle.Text(44);
-    private readonly Button _use = Action("matchview.card.use", ThemeVariations.PrimaryButton, 88, weight: 2);
+    private readonly Button _use = Action("matchview.card.use", ThemeVariations.PrimaryButton, 64, weight: 2);
     private readonly Button _move = Action("matchview.card.move", ThemeVariations.PrimaryButton, 64, weight: 2);
     private readonly Button _cure = Action("matchview.card.cure", ThemeVariations.PrimaryButton, 64, weight: 2);
     private readonly Button _close = Action("matchview.card.back", "", 60, weight: 1);
+    private int _descriptionHeight = DescriptionHeight;
 
     public PawnCard(PortraitStudio portraits, ILocalizer localizer, Func<string, string> translate) =>
         (_portraits, _localizer, _translate) = (portraits, localizer, translate);
@@ -40,7 +43,7 @@ internal sealed partial class PawnCard : PanelContainer
     public override void _Ready()
     {
         ThemeTypeVariation = ThemeVariations.SheetPanel;
-        var column = HudStyle.Spaced(new VBoxContainer(), 14);
+        var column = HudStyle.Spaced(new VBoxContainer(), 6);
         AddChild(column);
 
         var top = HudStyle.Spaced(new HBoxContainer(), 26);
@@ -65,7 +68,7 @@ internal sealed partial class PawnCard : PanelContainer
 
         _description.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _description.VerticalAlignment = VerticalAlignment.Center;
-        _description.CustomMinimumSize = new Vector2(TextWidth, DescriptionHeight);
+        _description.CustomMinimumSize = new Vector2(TextWidth, _descriptionHeight);
         _description.AddThemeConstantOverride("line_spacing", LineSpacing);
         texts.AddChild(_description);
 
@@ -77,6 +80,14 @@ internal sealed partial class PawnCard : PanelContainer
         _move.Pressed += () => MovePressed?.Invoke();
         _cure.Pressed += () => CurePressed?.Invoke();
         _close.Pressed += () => ClosePressed?.Invoke();
+    }
+
+    /// <summary>Taller screens give the description more room, so its letters can be larger.</summary>
+    public void SetExtraHeight(float height)
+    {
+        _descriptionHeight = DescriptionHeight + (int)height;
+        _description.CustomMinimumSize = new Vector2(TextWidth, _descriptionHeight);
+        ShowDescription(_description.Text);
     }
 
     public bool CanUse => _use.Visible;
@@ -110,7 +121,7 @@ internal sealed partial class PawnCard : PanelContainer
     {
         var font = _description.GetThemeFont("font");
         var size = 44;
-        while (size > 26 && Height(size) > DescriptionHeight) size -= 2;
+        while (size > 26 && Height(size) > _descriptionHeight) size -= 2;
         HudStyle.Sized(_description, size);
         _description.Text = text;
 
@@ -124,6 +135,7 @@ internal sealed partial class PawnCard : PanelContainer
     private static Button Action(string key, string variation, int fontSize, int weight) => HudStyle.Sized(new Button
     {
         Text = key,
+        CustomMinimumSize = new Vector2(0, ButtonHeight),
         ThemeTypeVariation = variation,
         SizeFlagsHorizontal = SizeFlags.ExpandFill,
         SizeFlagsStretchRatio = weight,

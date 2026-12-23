@@ -13,7 +13,8 @@ namespace Runepawn.Client.Tests.MatchView;
 /// Plays the recorded match without a server, to look at the screen while working on it:
 /// <c>godot --path Client res://Tests/MatchView/match_demo.tscn -- --at=40 --screenshot=/tmp/a.png</c>.
 /// Arguments: <c>seat</c> (0 or 1), <c>at</c> (message to start from), <c>play</c> (how many messages to play after it),
-/// <c>select</c> (slot of the viewer's pawn), <c>use</c>, <c>zoom</c> (e.g. 2), <c>show</c> (warning, bot, offline, won, lost), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
+/// <c>select</c> (slot of the viewer's pawn), <c>use</c>, <c>zoom</c> (e.g. 2), <c>cutout</c> and <c>bar</c> (unsafe pixels at the top and the bottom),
+/// <c>show</c> (warning, bot, offline, won, lost), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
 /// </summary>
 internal sealed partial class MatchDemo : Control, IScreenNavigator
 {
@@ -58,6 +59,8 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
             .BuildServiceProvider());
         AddChild(screen);
         screen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        // App keeps the screens away from the camera hole and the gesture bar.
+        (screen.OffsetTop, screen.OffsetBottom) = (Number("cutout", 0), -Number("bar", 0));
 
         foreach (var message in messages.Skip(at + 1).Take(Number("play", CommandLine.Value("screenshot") is null ? int.MaxValue : 0)))
         {
