@@ -4,6 +4,7 @@
 [ext_resource type="FontFile" path="res://App/Theme/Fonts/Grenze_800ExtraBold.ttf" id="bold"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/avatar.svg" id="avatar"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/avatar_enemy.svg" id="avatar_enemy"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/avatar_rival.svg" id="avatar_rival"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/bar.svg" id="bar"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/bar_fill.svg" id="bar_fill"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/button.svg" id="button"]
@@ -469,6 +470,17 @@ texture_margin_top = 47.0
 texture_margin_right = 47.0
 texture_margin_bottom = 53.0
 
+[sub_resource type="StyleBoxTexture" id="avatar_rival"]
+content_margin_left = 13.0
+content_margin_top = 11.0
+content_margin_right = 13.0
+content_margin_bottom = 17.0
+texture = ExtResource("avatar_rival")
+texture_margin_left = 47.0
+texture_margin_top = 47.0
+texture_margin_right = 47.0
+texture_margin_bottom = 53.0
+
 [sub_resource type="StyleBoxTexture" id="controls"]
 content_margin_left = 24.0
 content_margin_top = 52.0
@@ -775,6 +787,8 @@ ProgressBar/styles/background = SubResource("bar")
 ProgressBar/styles/fill = SubResource("bar_fill")
 RichTextLabel/fonts/bold_font = ExtResource("bold")
 RichTextLabel/fonts/normal_font = ExtResource("regular")
+RivalAvatarPanel/base_type = &"PanelContainer"
+RivalAvatarPanel/styles/panel = SubResource("avatar_rival")
 SheetPanel/base_type = &"PanelContainer"
 SheetPanel/styles/panel = SubResource("sheet")
 SubheadingLabel/base_type = &"Label"

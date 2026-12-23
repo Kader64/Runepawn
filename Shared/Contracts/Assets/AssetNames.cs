@@ -156,6 +156,8 @@ public static class ThemeVariations
     public const string OwnPanel = "OwnPanel";
     /// <summary>Wide sign with gems. Give it a height close to 180, so that the gems keep their shape.</summary>
     public const string PlaquePanel = "PlaquePanel";
+    /// <summary>First letter of the opponent on screens that cover the board.</summary>
+    public const string RivalAvatarPanel = "RivalAvatarPanel";
     /// <summary>Panel which slides in from the bottom.</summary>
     public const string SheetPanel = "SheetPanel";
     public const string TabBarPanel = "TabBarPanel";
