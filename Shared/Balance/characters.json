@@ -64,7 +64,7 @@
         "kind": "Active",
         "name": { "en": "Place Trap", "pl": "Pułapka" },
         "description": {
-          "en": "Leaves a **Trap** that captures an enemy landing on it.\n- Each capture gives back 1 charge.\n- Not on start tiles.\n- Traps vanish when the Trapper is captured or enters home.",
+          "en": "Leaves a **Trap** that captures enemies.\n- Each capture gives back 1 charge.\n- Not on start tiles.\n- Traps vanish when the Trapper is captured or enters home.",
           "pl": "Zostawia **pułapkę**, która zbija przeciwnika, gdy na niej stanie.\n- Każde zbicie zwraca 1 ładunek.\n- Nie na polach startowych.\n- Pułapki znikają, gdy Traper zostanie zbity lub wejdzie do bazy."
         },
         "usesPerLife": 3
@@ -150,7 +150,7 @@
         "kind": "Passive",
         "name": { "en": "Call of the Sea", "pl": "Zew morza" },
         "description": {
-          "en": "At the start of your turn, **pulls** enemies within {range} tiles {pullSteps} tile closer.\n- Works in both directions.\n- An enemy that reaches the Siren is captured.\n- A taken tile or the end of its path stops an enemy.",
+          "en": "At the start of your turn, **pulls** enemies within {range} tiles closer by {pullSteps}.\n- Works in both directions.\n- An enemy that reaches the Siren is captured.\n- A taken tile or the end of its path stops an enemy.",
           "pl": "Na początku twojej tury **przyciąga** przeciwników z {range} pól o {pullSteps} pole.\n- Działa w obie strony.\n- Przeciwnik, który dotrze do Syreny, zostaje zbity.\n- Zatrzymuje go zajęte pole lub koniec jego trasy."
         },
         "values": { "range": 5, "pullSteps": 1 }

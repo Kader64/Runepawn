@@ -17,7 +17,7 @@ The screen where the player browses pawns and commanders and builds a loadout. I
 
 ## Behaviour
 
-- **Case:** the loadout is an open case with a commander in the lid and four places for pawns. It scrolls together with the collection.
+- **Case:** the loadout is a case with four places for pawns and a strip with the commander below them. It scrolls together with the collection. The strip also carries the status: what is missing stands next to the commander, and a swap or a failed save takes the whole strip.
 - **Saving:** there is no Save button. Every change that leaves the loadout complete is saved at once. An incomplete loadout is never sent, so the server keeps the last complete one. After an error the choice stays on the screen and a touch of the status line repeats the save.
 - **One request at a time:** changes made during a save are sent after it, only the newest state. A save that is running when the screen closes still finishes.
 - **Swapping:** with a full loadout, the player picks a pawn and then points at the place it should take. A touch of the status line or the back button cancels. A pawn already in the loadout trades places, so there are no duplicates.
@@ -42,7 +42,8 @@ The module holds only its own `loadout.*` keys. The names and descriptions of pa
 | `LoadoutScreen.cs`, `.tscn` | The screen |
 | `PawnCase.cs`, `.tscn` | The case with the commander, places and status |
 | `CollectionCard.cs` | Card of a pawn or commander |
-| `DetailsSheet.cs` | Window with the description and the action |
+| `DetailsSheet.cs` | Window with one sentence about the ability, the action, and the exact rules after a touch of "Details" |
+| `RuleText.cs` | A description in the scheme from [`Shared/Balance`](../../../Shared/Balance/README.md#descriptions) |
 | `TouchButton.cs` | Button with a touch area larger than its look |
 | `AbilityFilter.cs` | Kinds of abilities |
 | `FigurePictures.cs`, `Stage.cs`, `Look.cs` | Pictures of characters, their shadow and helpers |
