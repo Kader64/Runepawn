@@ -460,6 +460,8 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         Equal((GameMode.BotMatch, 2), _menu.Server.Joined);
 
         // The screen is created again after every match, and the file is read again after a restart.
+        _menu.Navigator.Show(ScreenId.Settings);
+        await ScreenAsync<SettingsScreen>();
         _menu.Navigator.Show(ScreenId.Home);
         await ScreenAsync<HomeScreen>();
         Press("Play");
