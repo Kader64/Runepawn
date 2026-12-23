@@ -30,7 +30,7 @@ internal sealed partial class PawnCase : Control
         for (var i = 0; i < LoadoutEditor.SlotCount; i++)
         {
             var slot = i;
-            var place = new Place { Name = $"Place{slot}", Position = new Vector2(FirstPlace + slot * PlaceStep, 462) };
+            var place = new Place { Name = $"Place{slot}", Position = new Vector2(FirstPlace + slot * PlaceStep, 292) };
             place.Pressed += () => PlacePressed?.Invoke(slot);
             _places.Add(place);
             GetNode("%Places").AddChild(place);
@@ -42,8 +42,12 @@ internal sealed partial class PawnCase : Control
         GetNode<Button>("%Lid").Disabled = commander is null;
         GetNode<TextureRect>("%Commander").Texture = picture;
         GetNode<Label>("%CommanderName").Text = commander?.NameKey ?? "loadout.commander.none";
-        Look.Fit(GetNode<Label>("%CommanderName"), 76, 600);
-        GetNode<Label>("%CommanderEffect").Text = commander?.DescriptionKey ?? "";
+        Look.Fit(GetNode<Label>("%CommanderName"), 64, 420);
+
+        // The first line of a description says what the commander does, see Shared/Balance/README.md.
+        var effect = GetNode<Label>("%CommanderEffect");
+        effect.Text = commander is null ? "" : Tr(commander.DescriptionKey).Split('\n')[0].Replace("**", "");
+        Look.Fit(effect, 42, 736);
     }
 
     /// <param name="pawn"><c>null</c> leaves the place empty.</param>

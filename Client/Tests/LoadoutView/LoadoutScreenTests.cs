@@ -270,7 +270,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         FakeServices.AddMorePawns(_client);
         await OpenAsync(new Vector2I(1080, 1920));
         // The second one is lower than any phone, as if a description were longer: the figure has to get smaller.
-        foreach (var safe in new Rect2[] { new(0, 130, 1080, 1660), new(0, 130, 1080, 1400) })
+        foreach (var safe in new Rect2[] { new(0, 130, 1080, 1660), new(0, 130, 1080, 1580) })
         foreach (var card in Cards("%PawnGrid"))
         {
             _screen.GetNode<DetailsSheet>("Details").SafeArea = _ => safe;

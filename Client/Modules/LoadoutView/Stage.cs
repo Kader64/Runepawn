@@ -16,9 +16,9 @@ internal sealed partial class Stage : Control
     private static readonly GradientTexture2D Light = new()
     {
         Fill = GradientTexture2D.FillEnum.Radial,
-        FillFrom = new Vector2(0.5f, 0.6f),
-        FillTo = new Vector2(1.15f, 0.6f),
-        Gradient = new Gradient { Offsets = [0, 1], Colors = [new Color("c3a4f0"), new Color("432b70")] },
+        FillFrom = new Vector2(0.5f, 0.5f),
+        FillTo = new Vector2(1, 0.5f),
+        Gradient = new Gradient { Offsets = [0, 1], Colors = [new Color("c3a4f0"), new Color("c3a4f0") { A = 0 }] },
     };
 
     public Stage() => MouseFilter = MouseFilterEnum.Ignore;

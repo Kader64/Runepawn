@@ -10,6 +10,9 @@ internal sealed partial class CollectionCard : Button
     public const int Width = 328;
     private const int Height = 440;
     private const int NameSize = 50;
+    private const int IconSize = 64;
+    /// <summary>From the edges of the card to the middle of an icon, the same in both directions.</summary>
+    private const int IconInset = 62;
 
     private Label _name = null!;
 
@@ -29,6 +32,12 @@ internal sealed partial class CollectionCard : Button
 
     public override void _Ready() => Look.Fit(_name, NameSize, Width - 44);
 
+    private static Rect2 IconPlace(bool isLeft)
+    {
+        var middle = new Vector2(isLeft ? IconInset : Width - IconInset, IconInset);
+        return new Rect2(middle - Vector2.One * IconSize / 2, Vector2.One * IconSize);
+    }
+
     private static CollectionCard Create(string name, Texture2D? picture, string? icon, bool owned, bool chosen)
     {
         var card = new CollectionCard { ThemeTypeVariation = chosen ? ThemeVariations.PawnCardChosen : ThemeVariations.PawnCard };
@@ -36,8 +45,8 @@ internal sealed partial class CollectionCard : Button
         var figure = Look.Picture(picture, new Rect2(Width / 2 - 172, -68, 344, 436));
         if (!owned) figure.Modulate = Look.NotOwned;
         card.AddChild(figure);
-        if (icon is not null) card.AddChild(Look.Picture(Look.Ui(icon), new Rect2(18, 20, 76, 76)));
-        if (chosen) card.AddChild(Look.Picture(Look.Ui(UiNames.IconCheck), new Rect2(Width - 92, 22, 72, 72)));
+        if (icon is not null) card.AddChild(Look.Picture(Look.Ui(icon), IconPlace(isLeft: true)));
+        if (chosen) card.AddChild(Look.Picture(Look.Ui(UiNames.IconCheck), IconPlace(isLeft: false)));
         card._name = Look.Line(name, ThemeVariations.SubheadingLabel, NameSize, new Rect2(0, Height - 112, Width, 72));
         card.AddChild(card._name);
         return card;

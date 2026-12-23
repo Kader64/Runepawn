@@ -49,7 +49,7 @@ def texture(name, margins, content, tint=None):
 def slab_texture(name, h, palette, cut, depth, rim=0, sheen=True, stud=False, pad=36, pad_y=14, pressed=False, hover=False):
     side = 6 + rim + cut + (20 if stud else 8)
     w = side * 2 + 16
-    shift = max(depth - 6, 0) if pressed else 0
+    shift = max(depth - 3, 0) if pressed else 0
     body, defs = slab(w, h - shift, palette, cut, depth - shift, rim, sheen, stud)
     save(name, svg(w, h, f'<g transform="translate(0 {shift})">{body}</g>' if shift else body, defs))
     margins = (side, side + shift, side, side + depth - shift)
@@ -95,18 +95,18 @@ def label(variation, size, color=CREAM, bold=True, outline=0):
 
 
 def buttons():
-    button("Button", "button", 150, "violet", 26, 14)
-    button("PrimaryButton", "primary", 160, "ember", 26, 14, rim=8)
-    button("PrimaryLargeButton", "primary_large", 250, "ember", 46, 22, rim=13, stud=True)
-    button("CloseButton", "close", 130, "ember", 30, 12, pad=20)
+    button("Button", "button", 150, "violet", 26, 8)
+    button("PrimaryButton", "primary", 160, "ember", 26, 8, rim=8)
+    button("PrimaryLargeButton", "primary_large", 250, "ember", 46, 13, rim=13, stud=True)
+    button("CloseButton", "close", 130, "ember", 30, 7, pad=20)
 
-    chosen = slab_texture("filter_chosen", 112, "cream", 24, 10, pad=20, pad_y=10)
-    idle = slab_texture("filter", 112, "violet", 24, 10, pad=20, pad_y=10, hover=True)
+    chosen = slab_texture("filter_chosen", 112, "cream", 24, 6, pad=20, pad_y=10)
+    idle = slab_texture("filter", 112, "violet", 24, 6, pad=20, pad_y=10, hover=True)
     states("FilterButton", idle, idle + "_bright", chosen, idle)
     items.extend([f"FilterButton/colors/font_pressed_color = {DARK}", f"FilterButton/colors/font_hover_pressed_color = {DARK}",
                   "FilterButton/font_sizes/font_size = 38", "FilterButton/constants/outline_size = 0", "FilterButton/constants/icon_max_width = 52"])
 
-    chosen = slab_texture("tab_chosen", 262, "violet", 34, 12, rim=10, pad=8, pad_y=10)
+    chosen = slab_texture("tab_chosen", 262, "violet", 34, 8, rim=10, pad=8, pad_y=10)
     styles["empty"] = None
     states("TabButton", "empty", "empty", chosen, "empty")
     items.extend(["TabButton/font_sizes/font_size = 42", f"TabButton/colors/font_color = Color(0.804, 0.749, 0.902, 1)"])
@@ -124,25 +124,27 @@ def card(name, height, palette, cut, depth, rim=0, sheen=False):
 
 def cards():
     for variation, name, rim in [("PawnCard", "pawn_card", 0), ("PawnCardChosen", "pawn_card_chosen", 12)]:
-        style = card(name, 440, "violet", 40, 16, rim)
+        style = card(name, 440, "violet", 40, 10, rim)
         states(variation, style, style, style, style)
 
-    off = slab_texture("match_card_off", 290, "off", 30, 14, sheen=False, pad=8, pad_y=8)
+    off = slab_texture("match_card_off", 290, "off", 30, 9, sheen=False, pad=8, pad_y=8)
     for variation, name, palette, rim in [("MatchCard", "match_card", "violet", 0), ("MatchCardReady", "match_card_ready", "violet", 10),
                                           ("CommanderCardReady", "commander_card_ready", "ember", 10)]:
-        style = slab_texture(name, 290, palette, 30, 14, rim=rim, sheen=False, pad=8, pad_y=8)
+        style = slab_texture(name, 290, palette, 30, 9, rim=rim, sheen=False, pad=8, pad_y=8)
         states(variation, style, style, style, off)
 
 
 def panels():
-    panel("CardPanel", slab_texture("panel", 200, "night", 34, 12, sheen=False, pad=34, pad_y=30))
-    panel("PlaquePanel", slab_texture("plaque", 196, "night", 40, 12, rim=10, stud=True, pad=40, pad_y=12))
-    panel("SheetPanel", slab_texture("sheet", 400, "violet", 60, 22, rim=14, sheen=False, pad=22, pad_y=20))
-    panel("WindowPanel", slab_texture("window", 400, "night", 50, 16, rim=12, sheen=False, pad=28, pad_y=24))
-    panel("InfoPanel", slab_texture("info", 250, "night", 50, 14, sheen=False, pad=40, pad_y=16))
-    panel("EnemyPanel", slab_texture("enemy", 150, "red", 34, 12, pad=16, pad_y=10))
-    panel("AvatarPanel", slab_texture("avatar", 114, "ember", 26, 8, rim=7, pad=6, pad_y=4))
-    panel("EnemyAvatarPanel", slab_texture("avatar_enemy", 114, "night", 26, 8, rim=7, pad=6, pad_y=4))
+    panel("CardPanel", slab_texture("panel", 200, "night", 34, 8, sheen=False, pad=34, pad_y=30))
+    panel("PlaquePanel", slab_texture("plaque", 196, "night", 40, 8, rim=10, stud=True, pad=40, pad_y=12))
+    panel("SheetPanel", slab_texture("sheet", 400, "violet", 60, 12, rim=12, sheen=False, pad=28, pad_y=28))
+    panel("WindowPanel", slab_texture("window", 400, "night", 50, 10, rim=12, sheen=False, pad=28, pad_y=24))
+    panel("InfoPanel", slab_texture("info", 250, "night", 50, 9, sheen=False, pad=40, pad_y=16))
+    panel("EnemyPanel", slab_texture("enemy", 150, "red", 34, 8, pad=16, pad_y=10))
+    panel("AvatarPanel", slab_texture("avatar", 114, "ember", 26, 6, rim=7, pad=6, pad_y=4))
+    panel("EnemyAvatarPanel", slab_texture("avatar_enemy", 114, "night", 26, 6, rim=7, pad=6, pad_y=4))
+
+    panel("TagPanel", slab_texture("tag", 80, "night", 20, 0, sheen=False, pad=22, pad_y=8))
 
     # The strip at the bottom of a match. Its shoulders are cut like the corners of every slab.
     save("controls", svg(280, 400, f'<path d="M-20 60L40 8H240L300 60V420H-20Z" fill="url(#face)" stroke="{OUTLINE}" stroke-width="16"/>'
@@ -158,7 +160,7 @@ def panels():
 def case():
     """The pawn case of the loadout screen."""
     panel("CaseLidPanel", slab_texture("case_lid", 430, "violet", 60, 0, pad=14, pad_y=14))
-    panel("CaseTrayPanel", slab_texture("case_tray", 608, "violet", 60, 26, pad=14, pad_y=34))
+    panel("CaseTrayPanel", slab_texture("case_tray", 608, "violet", 60, 14, pad=14, pad_y=34))
     save("case_felt", svg(200, 400, f'<path d="{octagon(5, 5, 190, 390, 36)}" fill="url(#felt)" stroke="{GOLD}" stroke-width="10" stroke-linejoin="round"/>'
          f'<path d="{octagon(13, 13, 174, 374, 32)}" fill="none" stroke="#150c28" stroke-width="7" stroke-linejoin="round"/>',
          '<linearGradient id="felt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1036"/><stop offset=".12" stop-color="#2b1b4e"/>'
@@ -169,7 +171,7 @@ def case():
     save("commander_niche", svg(290, 292, f'<path d="{octagon(6, 6, 278, 280, 60)}" fill="#160c2c" stroke="#7a59b3" stroke-width="6" stroke-linejoin="round"/>'
          '<circle cx="145" cy="150" r="118" fill="#5ff3ea" fill-opacity=".16"/><circle cx="145" cy="150" r="86" fill="#5ff3ea" fill-opacity=".16"/>'))
     save("name_plate", svg(214, 72, f'<path d="{octagon(4, 4, 206, 64, 18)}" fill="url(#face)" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
-         f'<path d="{octagon(10, 9, 194, 24, 12)}" fill="#fff" fill-opacity=".3"/>', vertical("face", "#ffc05c", "#f0a83f")))
+         "", vertical("face", "#ffd27e", "#f0a83f")))
     save("name_plate_empty", svg(214, 72, f'<path d="{octagon(4, 4, 206, 64, 18)}" fill="#241540" stroke="#7a59b3" stroke-width="6" stroke-linejoin="round" stroke-dasharray="14 10"/>'))
     panel("NamePlatePanel", texture("name_plate", (28, 34, 28, 26), (10, 4, 10, 6)))
     panel("NamePlateEmptyPanel", texture("name_plate_empty", (28, 26, 28, 26), (10, 4, 10, 6)))
@@ -179,7 +181,7 @@ def case():
 
 def bars():
     save("bar", svg(80, 60, f'<path d="{octagon(4, 4, 72, 52, 18)}" fill="#160c2c" stroke="{OUTLINE}" stroke-width="8" stroke-linejoin="round"/>'))
-    save("bar_fill", svg(80, 60, f'<path d="{octagon(11, 11, 58, 38, 13)}" fill="#ffb13d"/><path d="{octagon(17, 15, 46, 12, 5)}" fill="#fff" fill-opacity=".45"/>'))
+    save("bar_fill", svg(80, 60, f'<path d="{octagon(11, 11, 58, 38, 13)}" fill="url(#fill)"/>', vertical("fill", "#ffd488", "#fb9f2f")))
     background, fill = (texture(name, (30, 29, 30, 29), (0, 30, 0, 30)) for name in ("bar", "bar_fill"))
     items.extend([f'ProgressBar/styles/background = SubResource("{background}")', f'ProgressBar/styles/fill = SubResource("{fill}")',
                   f'HSlider/styles/slider = SubResource("{background}")', f'HSlider/styles/grabber_area = SubResource("{fill}")',
@@ -197,6 +199,10 @@ def labels():
     label("NamePlateLabel", 40, DARK)
     label("SuccessLabel", 48, "Color(0.553, 1, 0.729, 1)", outline=14)
     label("ErrorLabel", 48, "Color(1, 0.671, 0.58, 1)", outline=14)
+
+
+def rich_text():
+    items.extend(['RichTextLabel/fonts/normal_font = ExtResource("regular")', 'RichTextLabel/fonts/bold_font = ExtResource("bold")'])
 
 
 def logo():
@@ -271,4 +277,5 @@ if __name__ == "__main__":
     case()
     bars()
     labels()
+    rich_text()
     theme()

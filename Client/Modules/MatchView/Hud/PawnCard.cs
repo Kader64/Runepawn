@@ -108,13 +108,16 @@ internal sealed partial class PawnCard : PanelContainer
 
         ShowDescription(input.IsTargeting
             ? _localizer.Translate("matchview.hint.target")
-            : definition is null ? "" : _translate(definition.Ability.DescriptionKey));
+            : definition is null ? "" : Effect(_translate(definition.Ability.DescriptionKey)));
 
         _use.Visible = input.CanUseSelected && !input.IsTargeting;
         _move.Visible = input.SelectedMove is not null && !input.IsTargeting;
         _cure.Visible = input.SelectedCure is not null && !input.IsTargeting;
         _close.Text = input.IsTargeting ? "matchview.card.cancel" : "matchview.card.back";
     }
+
+    /// <summary>The first line of a description says what the ability does. The rules below it are read before the match.</summary>
+    private static string Effect(string description) => description.Split('\n')[0].Replace("**", "");
 
     /// <summary>Long descriptions get smaller letters instead of losing their end.</summary>
     private void ShowDescription(string text)

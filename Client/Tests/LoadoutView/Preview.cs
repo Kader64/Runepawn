@@ -6,7 +6,7 @@ namespace Runepawn.Client.Tests.LoadoutView;
 
 /// <summary>
 /// The screen on fake data, without a server: <c>godot --path Client res://Tests/LoadoutView/preview.tscn</c>.
-/// <c>-- shots=/folder</c> saves pictures of the main states and quits. <c>locale=pl</c> changes the language.
+/// <c>-- shots=/folder all=1</c> also saves every description, and <c>-- shots=/folder</c> saves pictures of the main states and quits. <c>locale=pl</c> changes the language.
 /// <c>insets=130,70</c> keeps the top and bottom free, like a camera hole and a gesture bar do.
 /// </summary>
 internal sealed partial class Preview : Control
@@ -48,7 +48,21 @@ internal sealed partial class Preview : Control
         await SaveAsync("5-chosen-details");
         Press(_screen.GetNode("%Action"));
         await SaveAsync("6-empty");
+        if (Argument("all") is not null) await SaveDetailsAsync();
         GetTree().Quit();
+
+        async Task SaveDetailsAsync()
+        {
+            var grid = _screen.GetNode("%PawnGrid");
+            for (var i = 0; i < grid.GetChildCount(); i++)
+            {
+                Press(grid.GetChild(i));
+                await SaveAsync($"pawn-{i:00}");
+                _screen.HandleBackButton();
+            }
+            Press(_screen.GetNode("%Case/%Lid"));
+            await SaveAsync("pawn-commander");
+        }
 
         async Task SaveAsync(string name)
         {

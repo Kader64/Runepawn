@@ -27,7 +27,7 @@
   "matchview.card.stacks": "Ładunki: {0}",
   "matchview.kind.Passive": "Pasywna",
   "matchview.kind.Active": "Aktywna",
-  "matchview.kind.ActiveTurn": "Zużywa całą turę",
+  "matchview.kind.ActiveTurn": "Kończy turę",
   "matchview.event.extra_roll": "Dodatkowy rzut!",
   "matchview.event.bonus": "Premia: +{0}",
   "matchview.event.captured_move": "Zbicie!",

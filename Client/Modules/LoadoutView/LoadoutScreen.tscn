@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://Modules/LoadoutView/LoadoutScreen.cs" id="1"]
 [ext_resource type="Script" path="res://Modules/LoadoutView/DetailsSheet.cs" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/ornament.svg" id="6"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_close.svg" id="7"]
 [ext_resource type="Script" path="res://Modules/LoadoutView/TouchButton.cs" id="8"]
+[ext_resource type="Script" path="res://Modules/LoadoutView/RuleText.cs" id="9"]
 
 [node name="LoadoutScreen" type="Control"]
 layout_mode = 3
@@ -155,7 +156,7 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/h_separation = 28
-theme_override_constants/v_separation = 18
+theme_override_constants/v_separation = 28
 columns = 3
 
 [node name="Commanders" type="VBoxContainer" parent="Content/Column"]
@@ -187,7 +188,7 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/h_separation = 28
-theme_override_constants/v_separation = 18
+theme_override_constants/v_separation = 28
 columns = 3
 
 [node name="End" type="Control" parent="Content/Column"]
@@ -228,25 +229,21 @@ theme_type_variation = &"SheetPanel"
 [node name="Rows" type="VBoxContainer" parent="Details/Center/Window"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 24
 
 [node name="Alcove" type="Control" parent="Details/Center/Window/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(928, 520)
+custom_minimum_size = Vector2(908, 440)
 mouse_filter = 2
 script = ExtResource("3")
 HasAlcove = true
-Shadow = Vector2(190, 34)
-ShadowHeight = 52.0
+Shadow = Vector2(156, 28)
+ShadowHeight = 48.0
 
 [node name="Picture" type="TextureRect" parent="Details/Center/Window/Rows/Alcove"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 180.0
-offset_top = -142.0
-offset_right = 748.0
-offset_bottom = 577.0
 texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
@@ -258,69 +255,40 @@ layout_mode = 2
 theme_type_variation = &"TitleLabel"
 horizontal_alignment = 1
 
-[node name="AbilityMargin" type="MarginContainer" parent="Details/Center/Window/Rows"]
+[node name="Text" type="PanelContainer" parent="Details/Center/Window/Rows"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 34
-theme_override_constants/margin_right = 34
+theme_type_variation = &"CardPanel"
 
-[node name="AbilityRow" type="HBoxContainer" parent="Details/Center/Window/Rows/AbilityMargin"]
+[node name="Lines" type="VBoxContainer" parent="Details/Center/Window/Rows/Text"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 18
 
-[node name="Kind" type="TextureRect" parent="Details/Center/Window/Rows/AbilityMargin/AbilityRow"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(120, 120)
-expand_mode = 1
-stretch_mode = 5
-mouse_filter = 2
-
-[node name="Facts" type="VBoxContainer" parent="Details/Center/Window/Rows/AbilityMargin/AbilityRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 2
-theme_override_constants/separation = -4
-
-[node name="Ability" type="Label" parent="Details/Center/Window/Rows/AbilityMargin/AbilityRow/Facts"]
+[node name="Ability" type="Label" parent="Details/Center/Window/Rows/Text/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
-theme_override_colors/font_outline_color = Color(0.106, 0.067, 0.2, 1)
-theme_override_constants/outline_size = 16
-theme_override_font_sizes/font_size = 66
 
-[node name="Limits" type="Label" parent="Details/Center/Window/Rows/AbilityMargin/AbilityRow/Facts"]
+[node name="Tags" type="HBoxContainer" parent="Details/Center/Window/Rows/Text/Lines"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"NoteLabel"
-theme_override_font_sizes/font_size = 44
-autowrap_mode = 2
-
-[node name="TextMargin" type="MarginContainer" parent="Details/Center/Window/Rows"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 34
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 34
-theme_override_constants/margin_bottom = 22
+theme_override_constants/separation = 14
 
-[node name="Description" type="Label" parent="Details/Center/Window/Rows/TextMargin"]
+[node name="Description" type="VBoxContainer" parent="Details/Center/Window/Rows/Text/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/line_spacing = -8
-theme_override_font_sizes/font_size = 48
-autowrap_mode = 2
+mouse_filter = 2
+script = ExtResource("9")
 
 [node name="Action" type="Button" parent="Details/Center/Window/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(760, 236)
+custom_minimum_size = Vector2(520, 144)
 size_flags_horizontal = 4
-theme_type_variation = &"PrimaryLargeButton"
-theme_override_font_sizes/font_size = 78
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 60
 text = "loadout.action.add"
 
 [node name="Corner" type="Control" parent="Details/Center/Window"]
