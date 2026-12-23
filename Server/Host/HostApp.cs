@@ -43,6 +43,8 @@ internal static class HostApp
                 // Lets the client notice a silent network loss well within a 20 s turn. The client's ServerTimeout
                 // must stay at least twice as long.
                 options.KeepAliveInterval = TimeSpan.FromSeconds(5);
+                // The same in the other direction. Clients must also ping about every 5 s.
+                options.ClientTimeoutInterval = TimeSpan.FromSeconds(12);
             })
             .AddJsonProtocol(options => ContractsJson.Configure(options.PayloadSerializerOptions));
         services.AddSingleton<IUserIdProvider, PlayerUserIdProvider>();

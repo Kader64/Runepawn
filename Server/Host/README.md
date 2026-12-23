@@ -59,6 +59,7 @@ The server also starts when modules are missing. It logs a warning for each miss
 | 503 | `ServerUnavailable` |
 
 - The server pings each hub connection every 5 s, so a client can treat about 12 s of silence as a lost connection.
+- The server closes a connection after 12 s of silence from the client. Clients must ping about every 5 s (`KeepAliveInterval`), because the SignalR default of 15 s is too slow.
 - Hub methods return errors in `HubReply`. Only a message that cannot be read as JSON ends with a SignalR exception instead.
 - Calls on one hub connection run one at a time. `PlayerDisconnected` is published after the call in progress ends, and only when the player's last connection closes.
 
