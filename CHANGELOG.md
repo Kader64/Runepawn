@@ -26,6 +26,7 @@ The app and the server have to be updated together.
 - New "Opponent found!" screen before a match, and a larger opponent's bar during it.
 - In 1v1v1v1 all four players are shown before the match, and the result lists their places. A player with all pawns home can keep watching or leave without a penalty.
 - During a match the panels of opponents who wait for their turn are darker.
+- The seconds left in a turn stand level with the time bar.
 - A menu during a match, with the volume and a way to leave. The Android back button opens it too.
 - After leaving a match early, the main screen counts down to the next one.
 - New victory and defeat screens, with the winner's pawns on the podium and the number of pawns both players brought home.
