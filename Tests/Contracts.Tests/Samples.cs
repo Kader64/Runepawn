@@ -35,7 +35,7 @@ internal static class Samples
     [
         new(0, Commanders.Oracle, 1,
         [
-            new PawnState(Mine, PawnTypes.Wizard, Tile, 17, 2, true, [new StatusEffect(StatusEffects.Poison, 6, Theirs)], 2, 3, 1),
+            new PawnState(Mine, PawnTypes.Wizard, Tile, 17, 2, true, [new StatusEffect(StatusEffects.Poison, 6, Theirs)], 2, 3, 1, 2),
             new PawnState(new PawnRef(0, 0), PawnTypes.Wolf, new PawnLocation(PawnZone.StartBase, 0), null, null, false, []),
         ], 4, 2),
         new(1, Commanders.Oracle, null, []),
@@ -43,7 +43,7 @@ internal static class Samples
 
     private static readonly TrapState[] Traps = [new(Mine, 12)];
 
-    private static readonly GameView View = new(0, 0, 9, TurnPhase.ChooseMove, 6, Seats, Traps, null);
+    private static readonly GameView View = new(0, 0, 9, TurnPhase.ChooseMove, 6, Seats, Traps, null, Mine);
 
     public static IReadOnlyList<GameAction> Actions { get; } =
     [
@@ -55,7 +55,7 @@ internal static class Samples
 
     public static IReadOnlyList<GameEvent> Events { get; } =
     [
-        new GameStarted(1), new TurnStarted(1, 2), new TurnEnded(1), new DiceRolled(1, 6, true), new ExtraRollGranted(1),
+        new GameStarted(1), new TurnStarted(1, 2), new TurnEnded(1), new DiceRolled(1, 6, true), new ExtraRollGranted(1), new ExtraRollGranted(0, Mine), new StacksChanged(Mine, 2),
         new PawnLeftBase(Mine, Tile), new PawnMoved(Mine, Tile, Lane, 5, 1), new PawnTeleported(Mine, Tile, Lane),
         new PawnsSwapped(Mine, Tile, new PawnRef(0, 2), Lane), new PawnCaptured(Theirs, Tile, Mine, CaptureCause.Trap),
         new PawnReachedHome(Mine), new AbilityUsed(Mine, Abilities.ToxicShot, Theirs), new AbilityUsed(Mine, Abilities.PlaceTrap, null),
@@ -94,7 +94,7 @@ internal static class Samples
     /// <summary>Not messages, but GameSession may persist them to be able to replay a match.</summary>
     public static IReadOnlyList<object> Persisted { get; } =
     [
-        new GameState(0, 9, TurnPhase.ChooseMove, 6, true, Seats, Traps, null),
+        new GameState(0, 9, TurnPhase.ChooseMove, 6, true, Seats, Traps, null, Mine),
         new MatchSetup([new MatchLoadout([Wizard, Wolf], Oracle)], 0),
     ];
 }

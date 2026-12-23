@@ -26,8 +26,10 @@ public sealed class RandomMatchTests
 
         // Without this the matches could pass while never reaching some rule. GameStarted comes from CreateGame,
         // and AbilityBlocked has no use yet, because an immune pawn is never a legal target.
+        // StacksChanged is a contract only: the pawns that gain stacks come in the next change, which removes this exception.
         var expected = typeof(GameEvent).Assembly.GetTypes()
-            .Where(type => type.IsSubclassOf(typeof(GameEvent)) && type != typeof(GameStarted) && type != typeof(AbilityBlocked));
+            .Where(type => type.IsSubclassOf(typeof(GameEvent)) && type != typeof(GameStarted) && type != typeof(AbilityBlocked)
+                && type != typeof(StacksChanged));
         Assert.Empty(expected.Except(seen.Keys));
     }
 

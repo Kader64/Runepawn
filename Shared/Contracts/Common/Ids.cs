@@ -55,7 +55,15 @@ public static class PawnTypes
     public static readonly PawnTypeId Trapper = new("trapper");
     public static readonly PawnTypeId Assassin = new("assassin");
 
+    public static readonly PawnTypeId Inferno = new("inferno");
+    public static readonly PawnTypeId SoulCollector = new("soul_collector");
+    /// <summary>Shown to the player as Cavalry.</summary>
+    public static readonly PawnTypeId Chivalry = new("chivalry");
+    public static readonly PawnTypeId Famine = new("famine");
+    public static readonly PawnTypeId Siren = new("siren");
+
     public static readonly IReadOnlyList<PawnTypeId> Mvp = [Wolf, Jester, Wizard, Poisoner, Trapper, Assassin];
+    public static readonly IReadOnlyList<PawnTypeId> All = [.. Mvp, Inferno, SoulCollector, Chivalry, Famine, Siren];
 }
 
 public static class Abilities
@@ -67,7 +75,14 @@ public static class Abilities
     public static readonly AbilityId PlaceTrap = new("place_trap");
     public static readonly AbilityId Backstab = new("backstab");
 
+    public static readonly AbilityId EternalFlame = new("eternal_flame");
+    public static readonly AbilityId SoulHarvest = new("soul_harvest");
+    public static readonly AbilityId Charge = new("charge");
+    public static readonly AbilityId Starvation = new("starvation");
+    public static readonly AbilityId CallOfTheSea = new("call_of_the_sea");
+
     public static readonly IReadOnlyList<AbilityId> Mvp = [Scent, FoolsImmunity, Teleport, ToxicShot, PlaceTrap, Backstab];
+    public static readonly IReadOnlyList<AbilityId> All = [.. Mvp, EternalFlame, SoulHarvest, Charge, Starvation, CallOfTheSea];
 }
 
 public static class Commanders
@@ -80,4 +95,8 @@ public static class Commanders
 public static class StatusEffects
 {
     public static readonly StatusEffectId Poison = new("poison");
+    /// <summary>The pawn stands in an enemy Inferno's fire.</summary>
+    public static readonly StatusEffectId Burning = new("burning");
+    /// <summary>The pawn cannot move or use its ability.</summary>
+    public static readonly StatusEffectId Stunned = new("stunned");
 }
