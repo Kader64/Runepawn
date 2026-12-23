@@ -5,13 +5,13 @@ using Runepawn.Server.GameRules.Abilities.Active;
 
 namespace Runepawn.Server.GameRules;
 
-/// <summary>Turn flow of a 1v1 match. Moves and captures are in <see cref="Play"/>, everything that characters do in <see cref="Rulebook"/>.</summary>
+/// <summary>Turn flow of a match of 2 to 4 players, every one alone. Moves and captures are in <see cref="Play"/>, everything that characters do in <see cref="Rulebook"/>.</summary>
 internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 {
     public RulesOutcome CreateGame(MatchSetup setup)
     {
-        if (setup.Seats.Count != Board.DuelStartTiles.Count)
-            throw new ArgumentException($"A match needs {Board.DuelStartTiles.Count} seats, got {setup.Seats.Count}.", nameof(setup));
+        if (setup.Seats.Count is < Board.MinPlayers or > Board.MaxPlayers)
+            throw new ArgumentException($"A match needs {Board.MinPlayers} to {Board.MaxPlayers} seats, got {setup.Seats.Count}.", nameof(setup));
         if (setup.StartingSeat < 0 || setup.StartingSeat >= setup.Seats.Count)
             throw new ArgumentException($"Unknown starting seat {setup.StartingSeat}.", nameof(setup));
 
@@ -240,15 +240,22 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     {
         play.Emit(new PawnReachedHome(pawn));
         play.LeaveObjects(pawn);
-        if (play.State.Seats[pawn.Seat].Pawns.Any(p => p.Location.Zone != PawnZone.Home))
-        {
-            var home = play.Pawn(pawn);
-            foreach (var passive in play.PassivesOf(home)) passive.OnReachedHome(play, home);
-            return;
-        }
+        if (play.State.Seats[pawn.Seat].Pawns.All(p => p.Location.Zone == PawnZone.Home) && FinishPlayer(play, pawn.Seat)) return;
 
-        play.State = play.State with { Phase = TurnPhase.Finished, FinishedSeats = [pawn.Seat] };
-        play.Emit(new PlayerFinished(pawn.Seat, 1));
+        var home = play.Pawn(pawn);
+        foreach (var passive in play.PassivesOf(home)) passive.OnReachedHome(play, home);
+    }
+
+    /// <returns><c>true</c> when only one player is left, which settles all places and ends the match.</returns>
+    private static bool FinishPlayer(Play play, int seat)
+    {
+        IReadOnlyList<int> finished = [.. play.State.FinishedSeats, seat];
+        play.State = play.State with { FinishedSeats = finished };
+        play.Emit(new PlayerFinished(seat, finished.Count));
+        if (finished.Count < play.State.Seats.Count - 1) return false;
+
+        play.State = play.State with { Phase = TurnPhase.Finished };
+        return true;
     }
 
     private static void ActivateAbility(Play play, PawnState pawn, PawnRef? target)
@@ -287,7 +294,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 
         play.State = play.State with
         {
-            ActiveSeat = (seat + 1) % play.State.Seats.Count,
+            ActiveSeat = NextSeat(play.State),
             TurnNumber = play.State.TurnNumber + 1,
             Phase = TurnPhase.BeforeRoll,
             Roll = null,
@@ -299,6 +306,11 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         play.ForPassivesOnTrack((passive, pawn) => passive.MovePawnsAtTurnStart(play, pawn));
         play.ForPassivesOnTrack((passive, pawn) => passive.OnTurnStarted(play, pawn));
     }
+
+    /// <summary>Players who have finished have no more turns.</summary>
+    private static int NextSeat(GameState state) => Enumerable.Range(1, state.Seats.Count)
+        .Select(i => (state.ActiveSeat + i) % state.Seats.Count)
+        .First(seat => !state.FinishedSeats.Contains(seat));
 
     private static void EndStatusesWithoutCause(Play play)
     {

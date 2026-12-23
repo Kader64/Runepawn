@@ -7,12 +7,13 @@ internal static class Track
 {
     public static readonly PawnLocation StartBase = new(PawnZone.StartBase, 0);
 
-    public static PawnLocation Locate(int seat, int steps) => steps switch
+    /// <param name="players">Number of seats in the match, which decides where each of them starts.</param>
+    public static PawnLocation Locate(int players, int seat, int steps) => steps switch
     {
         < 0 or > Board.HomeSteps => throw new ArgumentOutOfRangeException(nameof(steps), steps, null),
         Board.HomeSteps => new PawnLocation(PawnZone.Home, 0),
         >= Board.TrackTilesPerPawn => new PawnLocation(PawnZone.HomeLane, steps - Board.TrackTilesPerPawn),
-        _ => new PawnLocation(PawnZone.Track, Wrap(Board.DuelStartTiles[seat] + steps)),
+        _ => new PawnLocation(PawnZone.Track, Wrap(Board.StartTiles[players][seat] + steps)),
     };
 
     /// <summary>The tile <paramref name="offset"/> tiles further clockwise, or behind when it is negative.</summary>
@@ -24,8 +25,6 @@ internal static class Track
         var ahead = Wrap(to - from);
         return ahead <= Board.TrackLength / 2 ? ahead : ahead - Board.TrackLength;
     }
-
-    public static bool IsStartTile(int trackIndex) => Board.DuelStartTiles.Contains(trackIndex);
 
     private static int Wrap(int index) => (index % Board.TrackLength + Board.TrackLength) % Board.TrackLength;
 }

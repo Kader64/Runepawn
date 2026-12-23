@@ -28,6 +28,8 @@ internal sealed class MatchFlow
     private readonly Seat[] _seats;
     private readonly List<(PlayerId Player, ServerMessage Message)> _messages = [];
     private readonly List<Leaver> _leavers = [];
+    /// <summary>Seats in the order in which their players forfeited.</summary>
+    private readonly List<int> _forfeited = [];
     private GameState _state;
 
     /// <summary>Events of creating the game. They are sent when the first turn starts, <c>null</c> after that.</summary>
@@ -44,18 +46,21 @@ internal sealed class MatchFlow
     /// <summary>The active player acted or came back during this turn, so it does not count as inactivity.</summary>
     private bool _activePlayerIsPresent;
 
+    /// <param name="players">In seat order. The bots take the seats after them.</param>
     public MatchFlow(
-        MatchId match, IReadOnlyList<PlayerSummary> players, RulesOutcome opening,
+        MatchId match, IReadOnlyList<PlayerSummary> players, IReadOnlyList<PlayerSummary> bots, RulesOutcome opening,
         IGameRules rules, IBotPlayer bot, IRandomness random, MatchTiming timing, ILogger logger)
     {
         (_match, _rules, _bot, _random, _timing, _logger) = (match, rules, bot, random, timing, logger);
-        _seats = [.. players.Select((player, index) => new Seat(index, player))];
+        _seats = [.. players.Concat(bots).Select((player, index) => new Seat(index, player, isBot: index >= players.Count))];
         (_state, _openingEvents) = (opening.State, opening.Events);
         SendToAll(new MatchReady(match));
     }
 
     public MatchId Id => _match;
-    public IReadOnlyList<PlayerId> Players => [.. _seats.Select(seat => seat.Player.Player)];
+
+    /// <summary>In seat order, without the bots.</summary>
+    public IReadOnlyList<PlayerId> Players => [.. _seats.Where(seat => !seat.IsBot).Select(seat => seat.Player.Player)];
 
     /// <summary><c>null</c> while the match is running.</summary>
     public MatchEnded? Ending { get; private set; }
@@ -71,6 +76,9 @@ internal sealed class MatchFlow
             return _seats.Select(seat => seat.WarningEnds ?? decision).Append(decision).Min();
         }
     }
+
+    /// <summary>Everyone who can still join has done it.</summary>
+    private bool IsEveryoneHere => _seats.All(seat => seat.IsBot || seat.HasJoined || seat.HasLeft);
 
     private Seat Active => _seats[_state.ActiveSeat];
 
@@ -97,7 +105,7 @@ internal sealed class MatchFlow
         seat.HasJoined = true;
         Return(seat, now);
         SendSnapshot(seat, now);
-        if (_openingEvents is not null && _seats.All(s => s.HasJoined || s.HasLeft)) StartFirstTurn(now);
+        if (_openingEvents is not null && IsEveryoneHere) StartFirstTurn(now);
         return Result.Ok;
     }
 
@@ -143,15 +151,16 @@ internal sealed class MatchFlow
 
         seat.HasLeft = true;
         seat.WarningEnds = null;
+        if (!HasFinished(seat)) _forfeited.Add(seat.Index);
         AddLeaver(seat);
         if (IsDecided())
         {
-            End(_seats.First(s => !s.HasLeft).Index, MatchEndReason.PlayersLeft);
+            End(MatchEndReason.PlayersLeft);
             return Result.Ok;
         }
 
         if (seat.Controller == SeatController.Player) HandToBot(seat, now);
-        if (_openingEvents is not null && _seats.All(s => s.HasJoined || s.HasLeft)) StartFirstTurn(now);
+        if (_openingEvents is not null && IsEveryoneHere) StartFirstTurn(now);
         return Result.Ok;
     }
 
@@ -182,22 +191,32 @@ internal sealed class MatchFlow
     /// <summary>Ends the match without a winner after an error of the server.</summary>
     public void Abort()
     {
-        if (Ending is null) End([], MatchEndReason.Aborted);
+        if (Ending is null) End(MatchEndReason.Aborted);
     }
 
     private Result? Find(PlayerId player, out Seat seat)
     {
-        seat = _seats.FirstOrDefault(s => s.Player.Player == player)!;
+        seat = _seats.FirstOrDefault(s => !s.IsBot && s.Player.Player == player)!;
         if (seat is null) return Result.Fail(ErrorCode.NotMatchParticipant);
         return Ending is null && !seat.HasLeft ? null : Result.Fail(ErrorCode.MatchAlreadyEnded);
     }
 
-    /// <summary>At most one player who has not left still has pawns to bring home.</summary>
-    private bool IsDecided() => _seats.Count(seat => !seat.HasLeft && !HasFinished(seat)) <= 1;
+    /// <summary>All places are known, or nobody is left to play for one.</summary>
+    private bool IsDecided() =>
+        _state.Phase == TurnPhase.Finished
+        || _seats.Count(seat => !seat.HasLeft && !HasFinished(seat)) <= 1
+        || _seats.All(seat => seat.IsBot || seat.HasLeft);
 
-    private bool HasFinished(Seat seat) => _state.Seats[seat.Index].Pawns.All(pawn => pawn.Location.Zone == PawnZone.Home);
+    private bool HasFinished(Seat seat) => _state.FinishedSeats.Contains(seat.Index);
 
-    private void AddLeaver(Seat seat) => _leavers.Add(new Leaver(seat.Player.Player, HasFinished(seat), _seats.Length > 1));
+    /// <summary>First those who brought their pawns home, then those who stayed, then those who forfeited, the first of them last.</summary>
+    private IReadOnlyList<int> Places()
+    {
+        var places = _state.FinishedSeats.Union(_seats.Select(seat => seat.Index)).Except(_forfeited);
+        return [.. places, .. _forfeited.AsEnumerable().Reverse()];
+    }
+
+    private void AddLeaver(Seat seat) => _leavers.Add(new Leaver(seat.Player.Player, HasFinished(seat), Players.Count > 1));
 
     private void StartFirstTurn(TimeSpan now)
     {
@@ -207,6 +226,7 @@ internal sealed class MatchFlow
         _activePlayerIsPresent = false;
         _turnEnds = now + _timing.Intro + _timing.Turn;
         AskForDecision(now);
+        _botActsAt += _timing.Intro;
         SendUpdates(events, now);
     }
 
@@ -284,10 +304,12 @@ internal sealed class MatchFlow
         _state = outcome.State;
         _prompt = null;
 
-        if (_state.Phase == TurnPhase.Finished)
+        // A player who has finished has nothing more to miss.
+        if (HasFinished(previous)) previous.WarningEnds = null;
+        if (IsDecided())
         {
             SendUpdates(outcome.Events, now);
-            End([.. _state.FinishedSeats, .. _seats.Select(seat => seat.Index).Except(_state.FinishedSeats)], MatchEndReason.AllPawnsHome);
+            End(MatchEndReason.AllPawnsHome);
             return false;
         }
 
@@ -307,7 +329,7 @@ internal sealed class MatchFlow
 
     private void Warn(Seat seat, TimeSpan now)
     {
-        if (seat.Controller == SeatController.Bot || seat.WarningEnds is not null) return;
+        if (seat.Controller == SeatController.Bot || seat.WarningEnds is not null || HasFinished(seat)) return;
         seat.WarningEnds = now + _timing.Warning;
         Send(seat, new InactivityWarning(_match, Milliseconds(_timing.Warning)));
     }
@@ -318,15 +340,15 @@ internal sealed class MatchFlow
         else _prompt = new ActionPrompt(++Active.LastActionNumber, _rules.GetLegalActions(_state));
     }
 
-    private void End(IReadOnlyList<int> places, MatchEndReason reason)
+    private void End(MatchEndReason reason)
     {
-        Ending = new MatchEnded(_match, places, reason);
+        Ending = new MatchEnded(_match, reason == MatchEndReason.Aborted ? [] : Places(), reason);
         SendToAll(Ending);
 
         // Staying away until the end is the same as leaving. When the others left first, the player could still have returned.
         if (reason != MatchEndReason.AllPawnsHome) return;
         foreach (var seat in _seats)
-            if (seat is { HasLeft: false, Controller: SeatController.Bot } && seat.Index != winner) AddLeaver(seat);
+            if (seat is { IsBot: false, HasLeft: false, Controller: SeatController.Bot } && !HasFinished(seat)) AddLeaver(seat);
     }
 
     private void SendUpdates(IReadOnlyList<EmittedEvent> events, TimeSpan now)
@@ -346,7 +368,7 @@ internal sealed class MatchFlow
 
     private void SendSnapshot(Seat seat, TimeSpan now) => Send(seat, new MatchSnapshot(
         _match,
-        [.. _seats.Select(s => new MatchSeat(s.Index, s.Player, s.Controller))],
+        [.. _seats.Select(s => new MatchSeat(s.Index, s.Player, s.Controller, s.IsBot))],
         _rules.GetView(_state, seat.Index),
         seat.LastEvent,
         TurnTimeLeft(now),
@@ -361,7 +383,7 @@ internal sealed class MatchFlow
 
     private void Send(Seat seat, ServerMessage message)
     {
-        if (!seat.HasLeft) _messages.Add((seat.Player.Player, message));
+        if (seat is { IsBot: false, HasLeft: false }) _messages.Add((seat.Player.Player, message));
     }
 
     private void SendToAll(ServerMessage message)

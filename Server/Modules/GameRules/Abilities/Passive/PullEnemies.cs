@@ -33,7 +33,7 @@ internal sealed class PullEnemies(AbilityId ability, int range, int steps) : Pas
         {
             var next = position + direction;
             if (next is < 0 or >= Board.TrackTilesPerPawn) break;
-            var occupant = play.PawnOnTrack(Track.Locate(enemy.Seat, next).Index);
+            var occupant = play.PawnOnTrack(play.Locate(enemy.Seat, next).Index);
             if (occupant is not null && occupant.Pawn != siren.Pawn) break;
             reached = occupant is not null;
             if (!reached) position = next;

@@ -57,7 +57,7 @@ internal sealed class ChargeAhead(BotWeights weights) : Threat
     {
         for (var steps = source.Steps!.Value + 1; steps < Board.TrackTilesPerPawn; steps++)
         {
-            var tile = BotPawn.TileAt(source.Ref.Seat, steps);
+            var tile = source.TileAt(steps);
             if (situation.PawnOn(tile) is { } nearest) return nearest.Ref == victim.Ref && !situation.IsTrapped(source, tile);
             if (Board.TrackCorners.Contains(tile)) return false;
         }

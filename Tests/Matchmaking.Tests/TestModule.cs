@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Matchmaking;
 using Runepawn.Contracts.Server;
@@ -11,18 +12,20 @@ using Runepawn.Contracts.Server;
 namespace Runepawn.Server.Matchmaking.Tests;
 
 /// <summary>The module as the Host runs it: every call and event has its own scope. Everything else is a fake.</summary>
-internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IAsyncDisposable
+internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IPlayerDirectory, IAsyncDisposable
 {
     private readonly ServiceProvider _services;
 
     private TestModule(string connectionString)
     {
         var services = new ServiceCollection();
+        services.AddLogging();
         services.AddSingleton<IConfiguration>(new ConfigurationBuilder()
             .AddInMemoryCollection([new("ConnectionStrings:Runepawn", connectionString)]).Build());
         services.AddSingleton<TimeProvider>(_ => Clock);
         services.AddSingleton<IPlayerNotifier>(_ => this);
         services.AddSingleton<IServerEventBus>(_ => this);
+        services.AddSingleton<IPlayerDirectory>(_ => this);
         services.AddScoped<ILoadoutService>(_ => new FakeLoadouts(this));
         services.AddMatchmaking();
         _services = services.BuildServiceProvider(
@@ -51,14 +54,14 @@ internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IAsyncDispo
     public IEnumerable<ServerMessage> SentTo(PlayerId player) => Sent.Where(s => s.Player == player).Select(s => s.Message);
 
     /// <returns>The error code or <c>null</c> on success.</returns>
-    public async Task<ErrorCode?> JoinAsync(PlayerId player, GameMode mode = GameMode.Duel1v1) =>
-        (await TryJoinAsync(player, mode)).Error?.Code;
+    public async Task<ErrorCode?> JoinAsync(PlayerId player, GameMode mode = GameMode.Duel1v1, int bots = 0) =>
+        (await TryJoinAsync(player, mode, bots)).Error?.Code;
 
-    public async Task<Result> TryJoinAsync(PlayerId player, GameMode mode = GameMode.Duel1v1)
+    public async Task<Result> TryJoinAsync(PlayerId player, GameMode mode = GameMode.Duel1v1, int bots = 0)
     {
         await using var scope = _services.CreateAsyncScope();
         var service = scope.ServiceProvider.GetRequiredService<IMatchmakingService>();
-        return await service.JoinQueueAsync(player, new JoinQueueRequest(mode));
+        return await service.JoinQueueAsync(player, new JoinQueueRequest(mode, bots));
     }
 
     public async Task<LeavePenaltyResponse> GetPenaltyAsync(PlayerId player)
@@ -94,6 +97,12 @@ internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IAsyncDispo
         Sent.Enqueue((player, message));
         return Task.CompletedTask;
     }
+
+    /// <summary>The name of a test player, made of their id.</summary>
+    public static PlayerSummary Summary(PlayerId player) => new(player, $"Guest {player}");
+
+    Task<PlayerSummary?> IPlayerDirectory.FindAsync(PlayerId player, CancellationToken cancellationToken) =>
+        Task.FromResult<PlayerSummary?>(Summary(player));
 
     public ValueTask DisposeAsync() => _services.DisposeAsync();
 

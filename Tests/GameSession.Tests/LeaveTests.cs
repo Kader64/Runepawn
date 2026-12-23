@@ -19,7 +19,7 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
 
         Assert.Null(await match.LeaveAsync(match.A));
 
-        Assert.Equal(new MatchEnded(match.Id, 1, MatchEndReason.PlayersLeft), match.SentTo(match.B)[^1]);
+        AssertEnded(match.SentTo(match.B)[^1], 1, 0);
         Assert.Empty(match.SentTo<MatchEnded>(match.A));
         var completed = await module.WaitForAsync<MatchCompleted>();
         Assert.Equal((match.B, MatchEndReason.PlayersLeft), (completed.Winner, completed.Reason));
@@ -32,7 +32,7 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
     public async Task Leaving_is_announced_before_the_reply()
     {
         await using var module = await StartModuleAsync();
-        var match = await TestMatch.StartAsync(module, threePlayers: true);
+        var match = await TestMatch.StartAsync(module, players: 3);
 
         await match.LeaveAsync(match.B);
 
@@ -43,7 +43,7 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
     public async Task Bot_plays_on_for_a_player_who_left_a_bigger_match()
     {
         await using var module = await StartModuleAsync();
-        var match = await TestMatch.StartAsync(module, threePlayers: true);
+        var match = await TestMatch.StartAsync(module, players: 3);
 
         await match.LeaveAsync(match.A);
         var sent = match.SentTo(match.A).Count;
@@ -60,7 +60,7 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
     public async Task Player_who_left_cannot_come_back()
     {
         await using var module = await StartModuleAsync();
-        var match = await TestMatch.StartAsync(module, threePlayers: true);
+        var match = await TestMatch.StartAsync(module, players: 3);
         await match.LeaveAsync(match.A);
 
         Assert.Null((await module.Service.GetActiveMatchAsync(match.A)).Match);
@@ -75,7 +75,7 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
     public async Task Player_who_left_can_play_another_match_while_the_first_one_goes_on()
     {
         await using var module = await StartModuleAsync();
-        var first = await TestMatch.StartAsync(module, threePlayers: true);
+        var first = await TestMatch.StartAsync(module, players: 3);
         await first.LeaveAsync(first.A);
         var second = new MatchFound(MatchId.New(), [first.A, PlayerId.New()]);
         await module.FindMatchAsync(second);
@@ -91,20 +91,21 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
     public async Task Match_ends_when_one_player_is_left()
     {
         await using var module = await StartModuleAsync();
-        var match = await TestMatch.StartAsync(module, threePlayers: true);
+        var match = await TestMatch.StartAsync(module, players: 3);
 
         await match.LeaveAsync(match.C);
         Assert.Empty(match.SentTo<MatchEnded>(match.B));
         await match.LeaveAsync(match.A);
 
-        Assert.Equal(new MatchEnded(match.Id, 1, MatchEndReason.PlayersLeft), match.SentTo(match.B)[^1]);
+        // The first to leave is the last.
+        AssertEnded(match.SentTo(match.B)[^1], 1, 0, 2);
     }
 
     [Fact]
     public async Task First_turn_does_not_wait_for_a_player_who_left()
     {
         await using var module = await StartModuleAsync();
-        var match = await TestMatch.CreateAsync(module, threePlayers: true);
+        var match = await TestMatch.CreateAsync(module, players: 3);
         await match.JoinAsync(match.A);
         await match.JoinAsync(match.B);
 
@@ -118,7 +119,7 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
     {
         await using var module = await StartModuleAsync();
         module.Rules.FinishedSeat = 2;
-        var match = await TestMatch.StartAsync(module, threePlayers: true);
+        var match = await TestMatch.StartAsync(module, players: 3);
 
         await match.LeaveAsync(match.C);
 
@@ -170,6 +171,53 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
         Assert.Equal(ErrorCode.MatchNotFound, await new TestMatch(module).LeaveAsync(match.A));
         await match.LeaveAsync(match.A);
         Assert.Equal(ErrorCode.MatchAlreadyEnded, await match.LeaveAsync(match.B));
+    }
+
+    [Fact]
+    public async Task Player_who_left_is_last_even_if_the_bot_brings_their_pawns_home()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await TestMatch.StartAsync(module, players: 3);
+        await match.LeaveAsync(match.A);
+        for (var i = 0; i < 4; i++) module.Dice.Enqueue(i < 3 ? 6 : 2);
+
+        // With its extra rolls the bot finishes in one turn.
+        for (var i = 0; i < 8; i++) match.Pass(1.5);
+        Assert.Contains(new PlayerFinished(0, 1), match.EventsOf(match.B));
+        Assert.Empty(match.SentTo<MatchEnded>(match.B));
+
+        foreach (var roll in new[] { 6, 6, 6, 2 })
+        {
+            module.Dice.Enqueue(roll);
+            await match.ActAsync(match.B, new RollDice(), new MovePawn(new PawnRef(1, 0)));
+        }
+
+        // Only C is left, so the match does not go on against the bot.
+        AssertEnded(match.SentTo(match.C)[^1], MatchEndReason.AllPawnsHome, 1, 2, 0);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public async Task Leaving_a_match_against_bots_ends_it_and_is_not_against_players(int bots)
+    {
+        await using var module = await StartModuleAsync();
+        var match = await TestMatch.StartAsync(module, players: 1, bots);
+
+        Assert.Null(await match.LeaveAsync(match.A));
+
+        Assert.False(Assert.Single(module.Published.OfType<PlayerLeftMatch>()).AgainstPlayers);
+        Assert.Null((await module.WaitForAsync<MatchCompleted>()).Winner);
+    }
+
+    private static void AssertEnded(ServerMessage message, params int[] places) =>
+        AssertEnded(message, MatchEndReason.PlayersLeft, places);
+
+    private static void AssertEnded(ServerMessage message, MatchEndReason reason, params int[] places)
+    {
+        var ended = Assert.IsType<MatchEnded>(message);
+        Assert.Equal(reason, ended.Reason);
+        Assert.Equal(places, ended.Places);
     }
 
     private Task<TestModule> StartModuleAsync() => TestModule.StartAsync(database.ConnectionString);

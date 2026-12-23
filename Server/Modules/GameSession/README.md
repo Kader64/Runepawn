@@ -1,19 +1,21 @@
 # GameSession
 
-Runs a 1v1 match from `MatchFound` to the saved result: whose decision it is, dice rolls, turn time, inactivity, returning players, and what each player may see. The rules are in GameRules and the choices of an absent player in Bot, both behind contract interfaces.
+Runs a match from `MatchFound` to the saved result: whose decision it is, dice rolls, turn time, inactivity, returning players, and what each player may see. The rules are in GameRules and the choices of an absent player in Bot, both behind contract interfaces.
 
 ## Behavior
 
 - **Creating:** fetches the names and loadouts, draws who starts and sends `MatchReady`. Every failure ends with `MatchCreationFailed`, because Matchmaking holds the players until then.
-- **Start:** the first turn begins when both players have joined, or 10 s after the match was created. Until then a snapshot has no prompt and `LastEventNumber` 0. `GameStarted` then arrives in the first `MatchUpdate`. The first turn is 4 s longer, because the client first shows the players and the starting draw.
+- **Bots:** `MatchFound` says how many bots play. They take the seats after the players, get a random loadout from Loadout and are named `Bot`, or `Bot 1` to `Bot 3`. Nobody waits for them to join, they get no messages, and `MatchCompleted` does not list them.
+- **Start:** the first turn begins when all players have joined, or 10 s after the match was created. Until then a snapshot has no prompt and `LastEventNumber` 0. `GameStarted` then arrives in the first `MatchUpdate`. The first turn is 4 s longer, because the client first shows the players and the starting draw.
 - **Decisions:** the active player gets a numbered prompt. Only decisions the player was asked for have a number, so the bot's do not. A repeated number is not run twice.
 - **Turn time:** 20 s for the whole turn, again after an extra roll. When it runs out, the server rolls, moves the most advanced pawn that can move and ends the turn. If the server rolls an extra roll for the player, the player gets it with new time.
 - **Inactivity:** a turn without any action by the player brings an `InactivityWarning`. After 30 s the bot takes the seat. `JoinMatch`, `ConfirmPresence` or an accepted action cancels the warning and takes the seat back at any time. The return button also counts as an action in the turn in progress.
-- **Taking control back:** both players get `SeatControlChanged`. If it is the returning player's turn, they get new turn time and a `MatchSnapshot` with the prompt.
-- **Leaving:** `LeaveMatch` takes the player out for good: no more messages, no return, and they can search again. The bot plays on for them. The match ends as `PlayersLeft` when at most one player who has not left still has pawns to bring home, so a duel ends at once with a win for the opponent. Players who left with all pawns home keep their result.
+- **Taking control back:** all players get `SeatControlChanged`. If it is the returning player's turn, they get new turn time and a `MatchSnapshot` with the prompt.
+- **Leaving:** `LeaveMatch` takes the player out for good: no more messages, no return, and they can search again. The bot plays on for them. The match ends as `PlayersLeft` when at most one player who has not left still has pawns to bring home, so a duel ends at once with a win for the opponent. Players who left with all pawns home keep their result. A match against bots ends when the player leaves.
 - **Announcing a leave:** `PlayerLeftMatch` is published before the reply to `LeaveMatch`, so the penalty already counts in the next search. It is also published for players whose seat the bot still holds when the match is played to the end. Coming back before that prevents it.
 - **Disconnection:** has no effect of its own. The turn time and the inactivity rules cover it.
-- **Hidden events:** no rule hides an event now. If one does, the opponent gets no message at all when nothing in it is visible to them, and event numbers are counted for each player separately.
+- **Hidden events:** no rule hides an event now. If one does, the others get no message at all when nothing in it is visible to them, and event numbers are counted for each player separately.
+- **Places:** first those who brought their pawns home, then those who stayed, then those who left earlier, the first of them last. The last ones stay last also when the bot brings their pawns home. A player who has finished has no more turns, so they get no warning.
 - **End:** players get `MatchEnded`, then the result is saved, then `MatchCompleted` is published. If saving fails or takes over 5 s, the result goes to the log and the players are released anyway.
 - **Errors:** an exception in the rules ends the match as `Aborted`, without a winner. When the bot fails, the server plays as for a player whose time ran out.
 
@@ -45,6 +47,6 @@ dotnet test Tests/GameSession.Tests
 dotnet test Tests/GameSession.Matches.Tests
 ```
 
-`GameSession.Tests` uses fakes for other modules and a clock moved by the test. `GameSession.Matches.Tests` plays whole matches on the real server with all modules: two clients over SignalR, one of which keeps losing the connection, and a match abandoned to the bots.
+`GameSession.Tests` uses fakes for other modules and a clock moved by the test. `GameSession.Matches.Tests` plays whole matches on the real server with all modules: two clients over SignalR, one of which keeps losing the connection, four players of whom one leaves, a player against bots, and a match abandoned to the bots.
 
 Both need PostgreSQL. They start it in Docker, or use the server from `RUNEPAWN_TEST_POSTGRES`.

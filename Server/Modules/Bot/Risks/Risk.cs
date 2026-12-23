@@ -21,13 +21,17 @@ internal sealed class EnemyRoll(BotWeights weights) : Risk
         var attackers = situation.EnemiesOf(victim)
             // Whoever attacks a pawn standing on a trap of its player is captured instead.
             .Where(enemy => !enemy.Traits.CannotCapture && situation.CanActNextTurn(enemy) && !situation.IsTrapped(enemy, tile));
-        return attackers.Select(enemy => RollTo(enemy, tile)).Where(distance => distance is >= 1 and <= Situation.DiceSides).Distinct().Count()
-            / (double)Situation.DiceSides;
+        // Every enemy player has a roll of their own.
+        return 1 - attackers.GroupBy(enemy => enemy.Ref.Seat).Aggregate(1.0, (safe, pawns) => safe * (1 - ChanceOfRoll(pawns, tile)));
     }
+
+    private static double ChanceOfRoll(IEnumerable<BotPawn> pawns, int tile) =>
+        pawns.Select(pawn => RollTo(pawn, tile)).Where(distance => distance is >= 1 and <= Situation.DiceSides).Distinct().Count()
+        / (double)Situation.DiceSides;
 
     /// <summary>A pawn leaves its StartBase with a 6.</summary>
     private static int? RollTo(BotPawn enemy, int tile) =>
-        enemy.Steps is null && BotPawn.TileAt(enemy.Ref.Seat, 0) == tile ? Situation.DiceSides : enemy.DistanceTo(tile);
+        enemy.Steps is null && enemy.TileAt(0) == tile ? Situation.DiceSides : enemy.DistanceTo(tile);
 }
 
 /// <summary>Poison works before the pawn reaches its home lane, which would cure it.</summary>

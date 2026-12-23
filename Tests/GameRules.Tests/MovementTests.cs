@@ -21,10 +21,10 @@ public sealed class MovementTests
     [InlineData(0, Board.HomeSteps - 1, PawnZone.HomeLane, Board.HomeLaneLength - 1)]
     [InlineData(0, Board.HomeSteps, PawnZone.Home, 0)]
     public void Steps_match_the_board(int seat, int steps, PawnZone zone, int index) =>
-        Assert.Equal(new PawnLocation(zone, index), Track.Locate(seat, steps));
+        Assert.Equal(new PawnLocation(zone, index), Track.Locate(2, seat, steps));
 
     [Fact]
-    public void Players_start_on_opposite_sides() => Assert.Equal([0, Places.EnemyStart], Board.DuelStartTiles);
+    public void Players_start_on_opposite_sides() => Assert.Equal([0, Places.EnemyStart], Board.StartTiles[2]);
 
     [Fact]
     public void Move_enters_the_home_lane()

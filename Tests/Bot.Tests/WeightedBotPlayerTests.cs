@@ -10,14 +10,14 @@ namespace Runepawn.Server.Bot.Tests;
 public sealed class WeightedBotPlayerTests
 {
     /// <summary>Tile where enemies start. An enemy with n steps stands n tiles further, so tests do not depend on the board size.</summary>
-    private static readonly int EnemyStart = Board.DuelStartTiles[1];
+    private static readonly int EnemyStart = Board.StartTiles[2][1];
 
     private const int Lane = Board.TrackTilesPerPawn;
     private const int Home = Board.HomeSteps;
 
     /// <summary>Fixed here, so that a change of the balance file does not break the tests.</summary>
     private static readonly BotBalance Balance = new(
-        PoisonTurns: 6, FireRadius: 2, BurningTurns: 3, PullRange: 5, Souls: 3, StunTurns: 1, StarvationCaptures: total => (total + 1) / 2);
+        PoisonTurns: 6, FireRadius: 2, BurningTurns: 3, PullRange: 5, Souls: new Dictionary<int, int> { [2] = 3, [3] = 5, [4] = 7 }, StunTurns: 1, StarvationCaptures: total => (total + 1) / 2);
 
     private static readonly LegalAction Roll = Simple(new RollDice());
     private static readonly LegalAction Reroll = Simple(new RerollDice());

@@ -219,10 +219,67 @@ public sealed class MatchmakingTests(Database database) : IClassFixture<Database
         Assert.Null(await _module.JoinAsync(_anna));
     }
 
-    [Fact]
-    public async Task Unknown_mode_is_rejected()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public async Task Bot_match_is_found_at_once(int bots)
     {
-        Assert.Equal(ErrorCode.InvalidRequest, await _module.JoinAsync(_anna, (GameMode)99));
+        await _module.JoinAsync(_bartek);
+
+        Assert.Null(await _module.JoinAsync(_anna, GameMode.BotMatch, bots));
+
+        var match = Assert.Single(_module.Matches);
+        Assert.Equal((GameMode.BotMatch, bots), (match.Mode, match.Bots));
+        Assert.Equal([_anna], match.Players);
+        Assert.Equal([new SearchStarted(GameMode.BotMatch)], _module.SentTo(_anna));
+        Assert.Equal(ErrorCode.AlreadyInMatch, await _module.JoinAsync(_anna));
+    }
+
+    [Fact]
+    public async Task Four_players_are_gathered_apart_from_the_duels()
+    {
+        foreach (var player in new[] { _anna, _bartek, _celina })
+        {
+            Assert.Null(await _module.JoinAsync(player, GameMode.FourPlayers));
+            Assert.Null(await _module.JoinAsync(PlayerId.New()));
+        }
+        Assert.DoesNotContain(_module.Matches, found => found.Mode == GameMode.FourPlayers);
+
+        Assert.Null(await _module.JoinAsync(_darek, GameMode.FourPlayers));
+
+        var match = Assert.Single(_module.Matches, found => found.Mode == GameMode.FourPlayers);
+        Assert.Equal([_anna, _bartek, _celina, _darek], match.Players);
+        Assert.Equal(0, match.Bots);
+    }
+
+    [Fact]
+    public async Task Everyone_waiting_for_four_players_sees_who_is_there()
+    {
+        await _module.JoinAsync(_anna, GameMode.FourPlayers);
+        AssertProgress(_anna, _anna);
+        await _module.JoinAsync(_bartek, GameMode.FourPlayers);
+        await _module.JoinAsync(_celina, GameMode.FourPlayers);
+        AssertProgress(_anna, _anna, _bartek, _celina);
+        AssertProgress(_celina, _anna, _bartek, _celina);
+
+        await _module.LeaveAsync(_anna);
+        AssertProgress(_bartek, _bartek, _celina);
+        Assert.IsType<SearchCancelled>(_module.SentTo(_anna).Last());
+
+        await _module.PublishAsync(new PlayerDisconnected(_celina));
+        AssertProgress(_bartek, _bartek);
+        Assert.Empty(_module.Matches);
+    }
+
+    [Theory]
+    [InlineData(GameMode.BotMatch, 0)]
+    [InlineData(GameMode.BotMatch, JoinQueueRequest.MaxBots + 1)]
+    [InlineData(GameMode.Duel1v1, 1)]
+    [InlineData(GameMode.FourPlayers, 1)]
+    [InlineData((GameMode)99, 0)]
+    public async Task Wrong_mode_or_number_of_bots_is_rejected(GameMode mode, int bots)
+    {
+        Assert.Equal(ErrorCode.InvalidRequest, await _module.JoinAsync(_anna, mode, bots));
         Assert.Equal(ErrorCode.NotInQueue, await _module.LeaveAsync(_anna));
     }
 
@@ -249,6 +306,13 @@ public sealed class MatchmakingTests(Database database) : IClassFixture<Database
         Assert.Null(await _module.JoinAsync(first));
         Assert.Null(await _module.JoinAsync(second));
         return _module.Matches.Last();
+    }
+
+    private void AssertProgress(PlayerId receiver, params PlayerId[] waiting)
+    {
+        var progress = Assert.IsType<SearchProgress>(_module.SentTo(receiver).Last());
+        Assert.Equal(4, progress.PlayersNeeded);
+        Assert.Equal(waiting.Select(TestModule.Summary), progress.Players);
     }
 
     private static MatchCompleted Completed(MatchFound match) =>

@@ -10,7 +10,7 @@ internal abstract class AbilityUse
     public virtual bool IsGoodMoment(TurnPhase phase) => true;
 
     /// <summary>Turns that the ability costs, counted next to the used up use.</summary>
-    public virtual int TurnsLost(LegalAction legal) => 0;
+    public virtual int TurnsLost(Situation situation, LegalAction legal) => 0;
 
     /// <summary>Changes the situation the way the ability would, without the captures listed in <paramref name="legal"/>.</summary>
     /// <returns><c>false</c> when the action does not look like this ability.</returns>
@@ -20,7 +20,7 @@ internal abstract class AbilityUse
 /// <summary>Trades places with an ally instead of the roll.</summary>
 internal sealed class SwapWithAlly : AbilityUse
 {
-    public override int TurnsLost(LegalAction legal) => 1;
+    public override int TurnsLost(Situation situation, LegalAction legal) => 1;
 
     public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
     {
@@ -68,12 +68,12 @@ internal sealed class Reposition : AbilityUse
 /// <param name="stunTurns">Turns that a stunned pawn loses.</param>
 internal sealed class Rush(int stunTurns) : AbilityUse
 {
-    public override int TurnsLost(LegalAction legal) => EndsAtCorner(legal) ? 1 + stunTurns : 1;
+    public override int TurnsLost(Situation situation, LegalAction legal) => EndsAtCorner(situation, legal) ? 1 + stunTurns : 1;
 
     /// <summary>The last track tile of the pawn works like a corner.</summary>
-    private static bool EndsAtCorner(LegalAction legal) =>
+    private static bool EndsAtCorner(Situation situation, LegalAction legal) =>
         legal is { Captures.Count: 0, Destination: { Zone: PawnZone.Track } end, Action: UseAbility use }
-        && (Board.TrackCorners.Contains(end.Index) || BotPawn.StepsAt(use.Pawn.Seat, end) == Board.TrackTilesPerPawn - 1);
+        && (Board.TrackCorners.Contains(end.Index) || situation[use.Pawn].StepsAt(end) == Board.TrackTilesPerPawn - 1);
 
     public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
     {
