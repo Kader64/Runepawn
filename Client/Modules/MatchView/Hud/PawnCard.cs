@@ -22,6 +22,12 @@ internal sealed partial class PawnCard : PanelContainer
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
         SizeFlagsVertical = SizeFlags.ShrinkBegin,
     };
+    private readonly TextureRect _abilityIcon = new()
+    {
+        CustomMinimumSize = new Vector2(56, 56),
+        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+    };
     private readonly Label _title = HudStyle.Text(46);
     private readonly Label _subtitle = HudStyle.Text(33);
     private readonly Label _description = HudStyle.Text(34);
@@ -57,7 +63,10 @@ internal sealed partial class PawnCard : PanelContainer
         _description.VerticalAlignment = VerticalAlignment.Top;
         _description.SizeFlagsVertical = SizeFlags.ExpandFill;
         _description.ClipText = true;
-        foreach (var label in new[] { _title, _subtitle, _description }) texts.AddChild(label);
+        var ability = HudStyle.Spaced(new HBoxContainer(), 12);
+        ability.AddChild(_abilityIcon);
+        ability.AddChild(_subtitle);
+        foreach (var control in new Control[] { _title, ability, _description }) texts.AddChild(control);
 
         var buttons = HudStyle.Spaced(new HBoxContainer(), 14);
         column.AddChild(buttons);
@@ -75,6 +84,9 @@ internal sealed partial class PawnCard : PanelContainer
     {
         _picture.Texture = _portraits.Pawn(pawn.Type, own);
         _title.Text = _translate(definition?.NameKey ?? CatalogTexts.PawnName(pawn.Type));
+
+        _abilityIcon.Texture = definition is null ? null : PortraitStudio.Ability(definition.Ability.Id);
+        _abilityIcon.Visible = _abilityIcon.Texture is not null;
 
         var details = new List<string>();
         if (definition is not null)

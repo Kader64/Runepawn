@@ -20,6 +20,9 @@ internal sealed partial class PortraitStudio : Node
     public Texture2D Commander(CommanderId commander, bool own) =>
         Get(IconNames.Commander(commander), own, () => Photograph(ModelLibrary.CreateCommander(commander, Palette.Player(own)), CommanderFace));
 
+    /// <summary><c>null</c> when there is no icon.</summary>
+    public static Texture2D? Ability(AbilityId ability) => Icon(IconNames.Ability(ability));
+
     private Texture2D Get(string icon, bool own, Func<Texture2D> photograph) =>
         _portraits.TryGetValue((icon, own), out var portrait) ? portrait : _portraits[(icon, own)] = Icon(icon) ?? photograph();
 
