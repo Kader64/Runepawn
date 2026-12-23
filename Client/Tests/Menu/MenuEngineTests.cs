@@ -218,6 +218,122 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         }
     }
 
+    /// <summary>
+    /// Area that a screen gets on different phones: 16:9 with a camera hole and a navigation bar, 16:9, tall, very tall
+    /// and unfolded. The view is never narrower than 1080, and App takes the safe area off its height of at least 1920.
+    /// </summary>
+    private static readonly Vector2[] PhoneAreas = [new(1080, 1720), new(1080, 1920), new(1080, 2340), new(1080, 2640), new(1720, 1920)];
+
+    [EngineTest]
+    public async Task Every_screen_fits_and_can_be_touched_on_every_phone()
+    {
+        _menu.Server.CurrentPlayer = FakeServer.Player;
+        var problems = new List<string>();
+        foreach (var language in new[] { Language.English, Language.Polish })
+        {
+            Localizer.Use(language);
+
+            _menu.Server.LoginError = ErrorCode.NoConnection;
+            _menu.Navigator.Show(ScreenId.Loading);
+            await ScreenAsync<LoadingScreen>();
+            await UntilAsync(() => _menu.Find<Button>("Retry").Visible, "Expected a retry button.");
+            await CheckPhonesAsync("Loading with an error");
+            _menu.Find<Control>("Error").Visible = _menu.Find<Control>("Retry").Visible = false;
+            _menu.Find<Control>("Bar").Visible = _menu.Find<Control>("Step").Visible = true;
+            await CheckPhonesAsync("Loading");
+
+            _menu.Navigator.Show(ScreenId.Login);
+            await ScreenAsync<LoginScreen>();
+            Press("Guest");
+            await UntilAsync(() => _menu.Find<Label>("Error").Text != "", "Expected an error.");
+            await CheckPhonesAsync("Login with an error");
+            _menu.Server.LoginError = null;
+
+            _menu.Navigator.Show(ScreenId.Settings);
+            await ScreenAsync<SettingsScreen>();
+            ShowSettingsError(_menu.Screen);
+            await CheckPhonesAsync("Settings");
+
+            await ShowHomeAsync();
+            var pager = _menu.Find<TabPager>("Pager");
+            await CheckPhonesAsync("Battle tab");
+            ShowSettingsError(_menu.Find<Control>("SettingsPage"));
+            pager.GoTo(2, animate: false);
+            await CheckPhonesAsync("Settings tab");
+            pager.GoTo(1, animate: false);
+
+            Press("Play");
+            _menu.Find<Label>("SearchError").Text = $"error.{ErrorCode.NoConnection}";
+            await CheckPhonesAsync("Search");
+        }
+        Localizer.Use(Language.English);
+        Check(problems.Count == 0, string.Join("\n", problems));
+
+        async Task CheckPhonesAsync(string name)
+        {
+            foreach (var area in PhoneAreas)
+            {
+                _menu.Size = area;
+                await NextFrameAsync();
+                await NextFrameAsync();
+                foreach (var problem in LayoutProblems(area)) problems.Add($"{name}, {area}: {problem}");
+            }
+        }
+    }
+
+    [EngineTest]
+    public async Task Backgrounds_cover_the_strips_that_screens_leave_free()
+    {
+        _menu.Position = new Vector2(0, 130);
+        _menu.Size = new Vector2(1080, 1720);
+        foreach (var (screen, name) in new[] { (ScreenId.Login, "Backdrop"), (ScreenId.Settings, "Backdrop"), (ScreenId.Home, "Background"), (ScreenId.Home, "SearchOverlay/Shade") })
+        {
+            _menu.Navigator.Show(screen);
+            await NextFrameAsync();
+            await NextFrameAsync();
+            var place = _menu.Screen.GetNode<Control>(name).GetGlobalRect();
+            Check(place.IsEqualApprox(_menu.GetViewportRect()), $"{screen}/{name} covers {place}.");
+        }
+    }
+
+    private static void ShowSettingsError(Node settings)
+    {
+        var error = settings.FindChild("Error", owned: false) as Label ?? throw new InvalidOperationException("No error label.");
+        error.Text = $"error.{ErrorCode.NoConnection}";
+        error.Visible = true;
+    }
+
+    private IEnumerable<string> LayoutProblems(Vector2 area)
+    {
+        // 48 dp, the smallest comfortable size for a finger, on a phone 360 dp wide.
+        const float touch = 144;
+        var screen = new Rect2(_menu.GlobalPosition, area).Grow(1);
+        var search = _menu.Screen.GetNodeOrNull<Control>("%SearchOverlay");
+        Node root = search is { Visible: true } ? search : _menu.Screen;
+        var parts = root.FindChildren("*", "Control", owned: false).Cast<Control>()
+            .Where(part => part.IsVisibleInTree() && part is Label or BaseButton or Slider or ProgressBar)
+            .Select(part => (Part: part, Area: part.GetGlobalRect()))
+            // The other tabs are beside the screen.
+            .Where(part => part.Area.End.X > screen.Position.X + 1 && part.Area.Position.X < screen.End.X - 1)
+            .ToList();
+        if (parts.Count == 0) yield return "nothing is visible";
+
+        foreach (var (part, place) in parts)
+        {
+            if (!screen.Encloses(place)) yield return $"{part.Name} leaves the screen: {place}";
+            if (part is BaseButton or Slider && (place.Size.X < touch || place.Size.Y < touch))
+                yield return $"{part.Name} is too small to touch: {place.Size}";
+            if (part is Label { ClipText: false } label && label.GetLineCount() > label.GetVisibleLineCount())
+                yield return $"{part.Name} is cut off";
+        }
+
+        var touched = parts.Where(part => part.Part is BaseButton or Slider).ToList();
+        for (var i = 0; i < touched.Count; i++)
+            foreach (var other in touched.Skip(i + 1))
+                if (touched[i].Area.Grow(-1).Intersects(other.Area.Grow(-1)))
+                    yield return $"{touched[i].Part.Name} covers {other.Part.Name}";
+    }
+
     [EngineTest]
     public async Task Vertical_movement_and_a_tap_do_not_change_the_tab()
     {

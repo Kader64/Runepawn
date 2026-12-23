@@ -16,6 +16,7 @@ internal sealed partial class Backdrop : Control
         MouseFilter = MouseFilterEnum.Ignore;
         AddChild(Motes());
         Resized += PlaceMotes;
+        WholeScreen.Cover(this);
         PlaceMotes();
     }
 

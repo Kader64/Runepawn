@@ -16,6 +16,7 @@ internal sealed partial class SearchOverlay : Control
 
     public override void _Ready()
     {
+        WholeScreen.Cover(GetNode<Control>("Shade"));
         _title = GetNode<Label>("%SearchTitle");
         _time = GetNode<Label>("%SearchTime");
         _slow = GetNode<Label>("%SearchSlow");
