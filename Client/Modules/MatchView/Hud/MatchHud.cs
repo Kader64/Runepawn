@@ -34,6 +34,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly Button _wholeBoard = new() { FocusMode = FocusModeEnum.None, Visible = false };
     private readonly IntroOverlay _intro;
     private readonly MessageOverlay _message = new();
+    private readonly ResultOverlay _result = new();
 
     private readonly PanelContainer _warning = new() { ThemeTypeVariation = ThemeVariations.PlaquePanel, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _warningText = HudStyle.Text(42, HorizontalAlignment.Center);
@@ -73,6 +74,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public CardRow Cards => _cards;
     public PawnCard Card => _card;
     public MessageOverlay Message => _message;
+    public ResultOverlay Result => _result;
     public Button Primary => _turnPanel.Button;
     public Button WholeBoard => _wholeBoard;
     public string AnnouncementText => _announcement.Text;
@@ -116,7 +118,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
         BuildWarning();
         BuildOffline();
-        foreach (var overlay in new Control[] { _intro, _message }) AddChild(overlay);
+        foreach (var overlay in new Control[] { _intro, _message, _result }) AddChild(overlay);
 
         Resized += Arrange;
         Arrange();
@@ -130,6 +132,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _card.CurePressed += () => Choose(_input.SelectedCure);
         _card.ClosePressed += () => { _input.ClearSelection(); Refresh(); };
         _message.Left += () => Left?.Invoke();
+        _result.Left += () => Left?.Invoke();
         Refresh();
     }
 
@@ -147,7 +150,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// </summary>
     public override void _Input(InputEvent input)
     {
-        if (input is InputEventMouseButton { Pressed: true } && _warning.Visible && !_offline.Visible && !_message.Visible)
+        if (input is InputEventMouseButton { Pressed: true } && _warning.Visible && !_offline.Visible && !_message.Visible && !_result.Visible)
             PresenceConfirmed?.Invoke();
     }
 
@@ -253,11 +256,18 @@ internal sealed partial class MatchHud : Control, IMatchHud
     {
         if (winnerSeat is null)
             _message.Open("matchview.result.aborted", _localizer.Translate("matchview.result.aborted_text"), Palette.Cream);
-        else if (winnerSeat == _viewerSeat)
-            _message.Open("matchview.result.won", _localizer.Translate("matchview.result.won_text"), Palette.Gold);
         else
-            _message.Open("matchview.result.lost", _localizer.Translate("matchview.result.lost_text", _enemy.PlayerName), Palette.Cream);
+        {
+            var won = winnerSeat == _viewerSeat;
+            _result.Open(won,
+                won ? _localizer.Translate("matchview.result.won_text") : _localizer.Translate("matchview.result.lost_text", _enemy.PlayerName),
+                _view?.Seats.First(s => s.Seat == winnerSeat).Pawns.Select(p => p.Type) ?? [],
+                (_ownName, Homes(own: true)), (_enemy.PlayerName, Homes(own: false)));
+        }
     }
+
+    private int Homes(bool own) =>
+        _view?.Seats.First(s => s.Seat == _viewerSeat == own).Pawns.Count(p => p.Location.Zone == PawnZone.Home) ?? 0;
 
     private string Translate(string key) => CatalogTexts.Readable(key, _localizer.Translate(key));
 
@@ -310,7 +320,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         var extra = Mathf.Floor(110 * air);
 
         // The dark cover hides the whole screen, also behind the camera hole and the gesture bar.
-        foreach (var overlay in new Control[] { _intro, _message })
+        foreach (var overlay in new Control[] { _intro, _message, _result })
         {
             overlay.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             (overlay.OffsetLeft, overlay.OffsetTop) = (-safe.Position.X, -safe.Position.Y);
@@ -320,7 +330,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _enemy.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         _enemy.GrowHorizontal = GrowDirection.Both;
         var top = Mathf.Lerp(16, 60, air);
-        (_enemy.OffsetTop, _enemy.OffsetBottom) = (top, top + 150);
+        (_enemy.OffsetTop, _enemy.OffsetBottom) = (top, top + EnemyBanner.Height);
 
         // The panel goes to the edge of the screen, also under the part that is not safe for buttons.
         var below = Mathf.Max(0, viewport.Y - safe.End.Y);
@@ -331,7 +341,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _controls.OffsetTop = below - (ControlsHeight + extra + below);
         _card.SetExtraHeight(extra);
 
-        var free = top + 150;
+        var free = top + EnemyBanner.Height;
         _warning.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         _warning.GrowHorizontal = GrowDirection.Both;
         (_warning.OffsetTop, _warning.OffsetBottom) = (free + 12, free + 192);

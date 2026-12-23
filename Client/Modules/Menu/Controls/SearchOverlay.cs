@@ -16,7 +16,6 @@ internal sealed partial class SearchOverlay : Control
 
     public override void _Ready()
     {
-        WholeScreen.Cover(GetNode<Control>("Shade"));
         _title = GetNode<Label>("%SearchTitle");
         _time = GetNode<Label>("%SearchTime");
         _slow = GetNode<Label>("%SearchSlow");
@@ -41,7 +40,7 @@ internal sealed partial class SearchOverlay : Control
     public void ShowTime(TimeSpan elapsed, bool slow)
     {
         _time.Text = $"{(int)elapsed.TotalMinutes}:{elapsed.Seconds:00}";
-        // Keeps its place, so the button below does not jump under the finger.
-        _slow.Modulate = slow ? Colors.White : Colors.Transparent;
+        // Keeps its place, so the button below does not jump under the finger. An error takes the same place.
+        _slow.Modulate = slow && _error.Text == "" ? Colors.White : Colors.Transparent;
     }
 }

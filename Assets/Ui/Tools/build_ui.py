@@ -7,14 +7,14 @@ from fontTools.ttLib import TTFont
 
 import backgrounds
 import icons
-from shapes import GOLD, OUTLINE, glow, octagon, polygon, slab, svg, vertical
+from shapes import CYAN, GOLD, OUTLINE, glow, octagon, polygon, slab, svg, vertical
 
 CLIENT = Path(__file__).resolve().parents[3] / "Client"
 UI, THEME = CLIENT / "Assets" / "Ui", CLIENT / "App" / "Theme"
 CREAM = "Color(0.98, 0.933, 0.839, 1)"
 DARK = "Color(0.169, 0.082, 0.2, 1)"
 NIGHT = "Color(0.106, 0.067, 0.2, 1)"
-GOLD_TEXT = "Color(1, 0.784, 0.361, 1)"
+GOLD_TEXT, GOLD_TEXT_HEX = "Color(1, 0.784, 0.361, 1)", "#ffc85c"
 
 IMPORT = """[remap]
 
@@ -111,7 +111,13 @@ def buttons():
     idle = slab_texture("choice", 172, "violet", 36, 8, hover=True)
     states("ChoiceButton", idle, idle + "_bright", chosen, idle)
 
-    chosen = slab_texture("tab_chosen", 262, "violet", 34, 8, rim=10, pad=8, pad_y=10)
+    # Light behind the symbol and a line with a gem under the name, in the size of a tab. It never leaves the bar.
+    save("tab_chosen", svg(360, 290, '<g transform="translate(180 135) scale(1 .63)"><circle r="150" fill="url(#light)"/></g>'
+         f'<path d="M85 268H160M200 268H275" stroke="{GOLD_TEXT_HEX}" stroke-width="6" stroke-linecap="round"/>'
+         f'<path d="M180 255L198 268L180 281L162 268Z" fill="{CYAN}" stroke="{OUTLINE}" stroke-width="5" stroke-linejoin="round"/>',
+         '<radialGradient id="light" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="150"><stop offset="0" stop-color="#ffb84d" stop-opacity=".5"/>'
+         '<stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>'))
+    chosen = texture("tab_chosen", (0, 0, 0, 0), (0, 0, 0, 0))
     styles["empty"] = None
     states("TabButton", "empty", "empty", chosen, "empty")
     items.extend(["TabButton/font_sizes/font_size = 42", f"TabButton/colors/font_color = Color(0.804, 0.749, 0.902, 1)"])

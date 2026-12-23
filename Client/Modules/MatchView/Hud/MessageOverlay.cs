@@ -3,7 +3,7 @@ using Runepawn.Client.MatchView.Stage;
 
 namespace Runepawn.Client.MatchView.Hud;
 
-/// <summary>A window over the whole match: the result, or a problem the player must know about.</summary>
+/// <summary>A window over the whole match: a match without a winner, or a problem the player must know about.</summary>
 internal sealed partial class MessageOverlay : ColorRect
 {
     private readonly Label _title = new()

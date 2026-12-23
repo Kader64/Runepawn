@@ -34,6 +34,8 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 - **State:** after the events of an update the board takes the positions from its `View`, so a mistake in an animation cannot last.
 - **Gaps:** a missing event number makes the client join the match again. A snapshot stops all animations.
 - **Starting draw:** `GameStarted` is normally already included in the first snapshot, so the draw is also shown for a snapshot of turn 1 with all pawns in the start base.
+- **Opponent found:** `IntroOverlay` covers the match with both players until the starting draw is shown.
+- **Result:** `ResultOverlay` covers the match when somebody has won. A match without a winner and problems use the window `MessageOverlay`.
 - **Colors:** the viewer is always blue and at the bottom, whichever seat they have.
 - **Camera:** `CameraFraming` fits the board between the panels, `BoardZoom` enlarges the picture with two fingers or the mouse wheel.
 - **Taps:** a pawn or its card at the bottom do the same. A pawn whose only action is a move goes at once. Otherwise its description opens. An ability always needs the Use button, and then a target if it has one.

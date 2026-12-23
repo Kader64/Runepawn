@@ -13,6 +13,7 @@ internal sealed partial class LoginScreen : Control, IScreen
     private MenuAudio _audio = null!;
     private Button _guest = null!;
     private Label _error = null!;
+    private Label _note = null!;
 
     public void Initialize(IServiceProvider services)
     {
@@ -25,24 +26,33 @@ internal sealed partial class LoginScreen : Control, IScreen
     {
         _guest = GetNode<Button>("%Guest");
         _error = GetNode<Label>("%Error");
+        _note = GetNode<Label>("%Note");
         _guest.Pressed += Login;
         _audio.Attach(this);
     }
 
     public override void _ExitTree() => _closed.Cancel();
 
+    /// <summary>The error takes the place of the note, so the button stays where it is.</summary>
+    private void ShowError(string key)
+    {
+        _error.Text = key;
+        _error.Visible = key != "";
+        _note.Visible = key == "";
+    }
+
     private async void Login()
     {
         _guest.Disabled = true;
         _guest.Text = "menu.login.busy";
-        _error.Text = "";
+        ShowError("");
 
         var result = await _entry.LoginAsync((_, _) => { }, _closed.Token);
         if (_closed.IsCancellationRequested) return;
 
         if (result.Error is { } error)
         {
-            _error.Text = $"error.{error.Code}";
+            ShowError($"error.{error.Code}");
             _guest.Text = "menu.login.guest";
             _guest.Disabled = false;
             return;
