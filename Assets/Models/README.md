@@ -8,7 +8,7 @@
 | File | Contents | Triangles |
 | --- | --- | --- |
 | `pawn_base` | Shared base of the Runestone set, with the `HeadSocket` node | 6.8k |
-| `head_wolf`, `head_jester`, `head_wizard`, `head_poisoner`, `head_trapper`, `head_assassin` | Interchangeable heads | 2.9k–5.9k |
+| `head_wolf`, `head_jester`, `head_wizard`, `head_poisoner`, `head_trapper`, `head_assassin`, `head_inferno`, `head_soul_collector`, `head_chivalry`, `head_famine`, `head_siren` | Interchangeable heads | 2.9k–8.9k |
 | `board` | Cross board with position nodes | 30k |
 | `dice` | Die | 4.7k |
 | `commander_oracle` | Oracle | 11.9k |
@@ -44,7 +44,7 @@ There are no textures. Surface colors and soft shadows are stored in vertex colo
 | --- | --- |
 | `Painted` | Stone, leather, fur, cloth |
 | `Metal` | Gold and steel |
-| `PlayerColor` | Set the albedo color to the player's color (pawn base, commander) |
+| `PlayerColor` | Set the albedo color to the player's color (pawn base, commander, Chivalry's plume) |
 | `PlayerColor_0`, `PlayerColor_1` | The same for each seat on the board |
 | `Rune` | Turquoise glow, the same for both players |
 
