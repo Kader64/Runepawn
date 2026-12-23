@@ -245,6 +245,8 @@ _data = {
 }
 
 [node name="CommanderOracle" type="Node3D"]
+metadata/moment = 0.45
+metadata/place = "pawn"
 
 [node name="Circle" type="CPUParticles3D" parent="."]
 cast_shadow = 0

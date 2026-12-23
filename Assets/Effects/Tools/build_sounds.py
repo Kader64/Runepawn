@@ -206,6 +206,82 @@ def ability_backstab():
 
 
 @sound
+def ability_eternal_flame():
+    m = Mix(1.6, 14)
+    m.add(0, swell(m.noise(.55, 180, 1500), .3), .9)  # the fire catches
+    m.add(.1, decay(glide(130, 45, .5, .6), .16, .01), .9)
+    burn = m.noise(1.4, 250, 1900) * (.7 + .3 * np.sin(2 * np.pi * 9 * times(1.4)))
+    m.add(.1, swell(burn, .2), .45)
+    for i in range(22):  # crackles
+        at = .2 + m.random.uniform(0, 1.1)
+        m.add(at, decay(m.noise(.03, 1200, 7000), .004), m.random.uniform(.25, .7) * (1.4 - at))
+    return room(m.data, .35)
+
+
+@sound
+def ability_soul_harvest():
+    m = Mix(1.65, 15)
+    t = times(.85)
+    for i, (low, high) in enumerate(((220, 392), (277, 494), (330, 587))):  # three voices rise towards the pawn
+        wobble = 1 + .02 * np.sin(2 * np.pi * (5 + i) * t)
+        pitch = low * (high / low) ** ((t / .85) ** 1.5) * wobble
+        phase = 2 * np.pi * np.cumsum(pitch) / RATE
+        m.add(i * .02, swell(np.sin(phase) + .25 * np.sin(2 * phase), .8), .3)
+    m.add(0, swell(m.noise(.88, 700, 2600), .9), .3)
+    m.add(.85, decay(glide(180, 70, .3), .09), .8)
+    for step, volume in ((-10, .5), (2, .45), (5, .35), (9, .35)):
+        m.add(.86, bell(note(step), .22), volume)
+    return room(m.data, .9)
+
+
+@sound
+def ability_charge():
+    m = Mix(1.15, 16)
+    for i, (at, volume) in enumerate(((0, .8), (.09, .7), (.2, 1), (.4, .75), (.49, .65), (.6, .9), (.78, .4), (.86, .35), (.96, .4))):  # gallop
+        pitch = 1 + .12 * (i % 3)
+        m.add(at, modes([175 * pitch, 420 * pitch, 890 * pitch], [.045, .03, .015], .2), volume)
+        m.add(at, decay(m.noise(.05, 500, 3000), .009), volume * .4)
+    for at, length, pitch in ((.06, .14, 293.66), (.2, .6, 440.0)):  # a short horn call
+        t = times(length)
+        horn = np.tanh(2.2 * np.sin(2 * np.pi * pitch * t + .15 * np.sin(2 * np.pi * 5.5 * t))) + .3 * np.sin(4 * np.pi * pitch * t)
+        m.add(at, horn * np.minimum(t / .03, 1) * np.minimum((length - t) / (length * .5), 1), .22)
+    return room(m.data, .5)
+
+
+@sound
+def ability_starvation():
+    m = Mix(2.05, 17)
+    for i in range(16):  # dry straw
+        m.add(.02 + i * .03 + m.random.uniform(0, .02), decay(m.noise(.05, 2200, 7500), .01), .3)
+    m.add(.1, swell(glide(392, 175, .55), .5), .25)
+    m.add(.55, decay(glide(120, 42, .6, .5), .2), 1.0)
+    for step, volume in ((-29, .55), (-23, .4), (-17, .22)):  # a hollow, uneasy chord
+        m.add(.55, bell(note(step), .3), volume)
+    m.add(.5, swell(m.noise(1.3, 250, 1100), .25), .6)
+    for i in range(12):  # grains falling on the stone
+        pitch = m.random.uniform(1700, 3200)
+        m.add(.85 + i * .06 + m.random.uniform(0, .04), modes([pitch, pitch * 1.7], [.012, .007], .06), .22 * .92 ** i)
+    return room(m.data, .7)
+
+
+@sound
+def ability_call_of_the_sea():
+    m = Mix(1.85, 18)
+    m.add(0, swell(m.noise(1.2, 250, 1500), .68), .5)  # a wave comes in
+    m.add(.85, decay(m.noise(.9, 600, 4000), .22, .02), .35)
+    for at, length, start, end in ((.05, .5, 0, 7), (.45, .5, 7, 5), (.85, .75, 5, 12)):  # the song slides from note to note
+        t = times(length)
+        pitch = note(start) * 2 ** ((end - start) / 12 * np.minimum(t / (length * .4), 1)) * (1 + .012 * np.sin(2 * np.pi * 5.8 * t))
+        phase = 2 * np.pi * np.cumsum(pitch) / RATE
+        voice = np.sin(phase) + .35 * np.sin(2 * phase) + .12 * np.sin(3 * phase)
+        m.add(at, voice * np.minimum(t / .07, 1) * np.minimum((length - t) / .18, 1), .3)
+    for i in range(6):
+        pitch = m.random.uniform(500, 1000)
+        m.add(.95 + i * .08, decay(glide(pitch, pitch * 1.9, .06), .02, .005), .22)
+    return room(m.data, 1.0)
+
+
+@sound
 def dice_roll():
     m = Mix(1.3, 11)
     # The die touches the board at these moments of the 0.9 s roll in the match, each time more softly.

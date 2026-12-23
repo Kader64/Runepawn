@@ -182,5 +182,84 @@ def slash():
     return from_alpha(body / .02, .5 + np.clip(body / .07, 0, 1) * .5)
 
 
-for texture in (glow, ring, sparkle, star, impact, beam, magic_circle, bubble, jester_shield, paw, eye, slash):
+def flame():
+    """A tongue of fire in three colours, like on the icon of the ability. Each point: x, y and the two handles before it."""
+    size = 128 * DETAIL
+    outside = [(52, 12, 10, -56, 50, -36), (0, 70, 53, 48, 28, 70), (-52, 12, -28, 70, -53, 48), (-32, -40, -51, -8, -40, -22),
+               (-16, -20, -28, -28, -24, -22), (4, -84, -18, -44, -10, -66)]
+    middle = [(34, 24, 8, -18, 34, -6), (0, 62, 34, 48, 18, 62), (-34, 24, -18, 62, -34, 48), (-20, -8, -34, 10, -26, 2),
+              (-6, 4, -16, 0, -12, 4), (2, -38, -8, -12, -4, -26)]
+    heart = [(17, 40, 4, 20, 17, 26), (0, 60, 17, 53, 9, 60), (-17, 40, -9, 60, -17, 53), (0, 8, -17, 26, -4, 20)]
+
+    def outline(curves):
+        points, (x, y) = [], curves[-1][:2]
+        for end_x, end_y, ax, ay, bx, by in curves:
+            for step in range(1, 17):
+                t = step / 16
+                a, b, c, d = (1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3
+                points.append((size / 2 + (a * x + b * ax + c * bx + d * end_x) * size / 180,
+                               size / 2 + (a * y + b * ay + c * by + d * end_y + 7) * size / 180))
+            x, y = end_x, end_y
+        return points
+
+    inside = Image.new("L", (size, size))
+    ImageDraw.Draw(inside).polygon(outline(outside), fill=255)
+    image = Image.new("RGB", (size, size), "#a02318")
+    draw = ImageDraw.Draw(image)
+    for curves, code in ((outside, "#ff7424"), (middle, "#ffb62e"), (heart, "#fff3b0")):
+        draw.polygon(outline(curves), fill=code)
+    image.putalpha(inside.filter(ImageFilter.MaxFilter(2 * (size // 55) + 1)))
+    return image.resize((128, 128), Image.LANCZOS)
+
+
+def ear():
+    """An ear of wheat."""
+    def shape(draw, c, r):
+        def grain(x, y, turn):
+            points = []
+            for i in range(24):
+                a = 2 * math.pi * i / 24
+                px, py = .13 * math.sin(a) * (1 - .35 * abs(math.cos(a))), -.17 * math.cos(a)
+                points.append((c + (x + px * math.cos(turn) - py * math.sin(turn)) * r, c + (y + px * math.sin(turn) + py * math.cos(turn)) * r))
+            draw.polygon(points, fill=255)
+
+        draw.line((c, c + .9 * r, c, c - .3 * r), fill=255, width=int(.07 * r))
+        grain(0, -.74, 0)
+        for i in range(4):
+            for side in (-1, 1):
+                grain(side * .22, -.46 + i * .31, side * .5)
+
+    return drawn(128, shape)
+
+
+def note():
+    def shape(draw, c, r):
+        def at(x, y):
+            return c + x * r, c + y * r
+
+        for x, y in ((-.38, .58), (.42, .42)):
+            draw.ellipse((*at(x - .26, y - .20), *at(x + .26, y + .20)), fill=255)
+        draw.polygon([at(-.24, .58), at(-.24, -.62), at(.68, -.80), at(.68, .42), at(.52, .42), at(.52, -.42), at(-.10, -.30), at(-.10, .58)], fill=255)
+
+    return drawn(128, shape)
+
+
+def horseshoe():
+    def shape(draw, c, r):
+        outside, inside = [], []
+        for i in range(61):
+            a = math.radians(-148 + 296 * i / 60)
+            outside.append((c + .80 * r * math.sin(a), c - .86 * r * math.cos(a)))
+            inside.append((c + .44 * r * math.sin(a), c - .50 * r * math.cos(a)))
+        draw.polygon(outside + inside[::-1], fill=255)
+        for i in range(6):
+            a = math.radians(-110 + 44 * i)
+            x, y = c + .62 * r * math.sin(a), c - .68 * r * math.cos(a)
+            draw.ellipse((x - .075 * r, y - .075 * r, x + .075 * r, y + .075 * r), fill=0)
+
+    return drawn(128, shape)
+
+
+for texture in (glow, ring, sparkle, star, impact, beam, magic_circle, bubble, jester_shield, paw, eye, slash,
+                flame, ear, note, horseshoe):
     save_texture(texture(), TEXTURES / f"{texture.__name__}.png")
