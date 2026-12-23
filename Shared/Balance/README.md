@@ -28,7 +28,6 @@ Keywords such as `**Line of Sight**` stand between `**` and are shown in gold. N
 
 ## Values
 
-
 | Ability | Value | Meaning |
 | --- | --- | --- |
 | `scent` | `bonusSteps` | Tiles added to a move |
