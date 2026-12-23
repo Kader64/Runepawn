@@ -1,7 +1,7 @@
 """Interface icons on a 100x100 field: two tones and a thick dark outline."""
 import math
 
-from shapes import CYAN, OUTLINE, svg
+from shapes import CYAN, OUTLINE, svg, vertical
 
 O = f'stroke="{OUTLINE}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"'
 
@@ -77,6 +77,13 @@ def ornament():
     return svg(580, 34, f'<g transform="translate(0 2)"><path d="M4 15H230M350 15H576" stroke="#ffc85c" stroke-width="5" stroke-linecap="round" opacity=".8"/>'
                f'<path d="M290 0L312 15L290 30L268 15Z" fill="{CYAN}" stroke="{OUTLINE}" stroke-width="5"/>'
                '<path d="M246 6L256 15L246 24L236 15ZM334 6L344 15L334 24L324 15Z" fill="#ffc85c"/></g>')
+
+
+def versus():
+    """Even diamond between two players. The letters are a label on top of it."""
+    return svg(150, 150, f'<path d="M75 7L143 75L75 143L7 75Z" fill="url(#face)" stroke="{OUTLINE}" stroke-width="12" stroke-linejoin="round"/>'
+               '<path d="M75 14.5L135.5 75L75 135.5L14.5 75Z" fill="none" stroke="#ffc85c" stroke-width="6" stroke-linejoin="round"/>',
+               vertical("face", "#7a59b3", "#4a3178"))
 
 
 def hinge():

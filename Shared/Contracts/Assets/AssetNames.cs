@@ -73,6 +73,8 @@ public static class UiNames
     public const string Podium = "podium.png";
     /// <summary>Square with rays of light from its middle, placed behind the winner's pawns.</summary>
     public const string Rays = "rays.svg";
+    /// <summary>Diamond between two opponents, without the letters.</summary>
+    public const string Versus = "versus.svg";
 
     /// <summary>Hollow in the pawn case in the shape of a pawn.</summary>
     public const string PawnDent = "pawn_dent.png";

@@ -148,7 +148,7 @@ def panels():
     panel("EnemyPanel", slab_texture("enemy", 150, "red", 34, 8, pad=16, pad_y=10))
     panel("OwnPanel", slab_texture("own", 150, "blue", 34, 8, pad=16, pad_y=10))
     panel("AvatarPanel", slab_texture("avatar", 114, "ember", 26, 6, rim=7, pad=6, pad_y=4))
-    panel("EnemyAvatarPanel", slab_texture("avatar_enemy", 114, "night", 26, 6, rim=7, pad=6, pad_y=4))
+    panel("EnemyAvatarPanel", slab_texture("avatar_enemy", 114, "violet", 26, 6, rim=7, pad=6, pad_y=4))
 
 
     # The strip at the bottom of a match. Its shoulders are cut like the corners of every slab.
@@ -284,6 +284,7 @@ if __name__ == "__main__":
         save(f"background_{name}", getattr(backgrounds, name)())
     for name in icons.ICONS:
         save(name, icons.icon(name), scale=2.0 if name != "slider_knob" else 1.0)
+    save("versus", icons.versus(), scale=2.0)
     save("ornament", icons.ornament(), scale=2.0)
     logo()
     rays()
