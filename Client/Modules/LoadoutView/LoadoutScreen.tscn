@@ -293,6 +293,13 @@ layout_mode = 2
 mouse_filter = 2
 script = ExtResource("9")
 
+[node name="Line" type="ColorRect" parent="Details/Center/Window/Rows"]
+layout_mode = 2
+custom_minimum_size = Vector2(896, 3)
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.788, 0.69, 0.949, 0.45)
+
 [node name="Buttons" type="HBoxContainer" parent="Details/Center/Window/Rows"]
 layout_mode = 2
 mouse_filter = 2

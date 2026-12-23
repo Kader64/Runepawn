@@ -21,6 +21,8 @@ internal sealed partial class DetailsSheet : CanvasLayer
     private const float SmallestAlcove = 190;
     /// <summary>Free space above the window, which the close button reaches into.</summary>
     private const float Above = 60;
+    /// <summary>A commander fills the whole picture, a pawn leaves space above its head.</summary>
+    private const float CommanderScale = 0.84f;
     private const float Below = 16;
     private static readonly Color Fact = new("e4d9f7");
     private static readonly Color Cost = new("ffab94");
@@ -33,6 +35,7 @@ internal sealed partial class DetailsSheet : CanvasLayer
     private Action? _onAction;
     private string _description = "";
     private bool _detailed;
+    private float _figureScale = 1;
 
     /// <summary>The part of the viewport without the camera cut-out and system bars. The window covers the whole screen, so App does not keep it away from them.</summary>
     public Func<Viewport, Rect2> SafeArea { get; set; } = DeviceSafeArea;
@@ -74,12 +77,16 @@ internal sealed partial class DetailsSheet : CanvasLayer
         if (ability.Kind == AbilityKind.Passive) tags.Add(new(UiNames.IconPassive, texts.Translate("loadout.tag.passive")));
         else tags.AddRange(Limits("loadout.tag.charges", ability.Uses, ability.CooldownTurns, texts));
         if (ability.Kind == AbilityKind.ActiveTurn) tags.Add(new(null, texts.Translate("loadout.tag.ends_turn"), IsCost: true));
+        _figureScale = 1;
         Fill(picture, pawn.NameKey, ability.NameKey, tags, texts.Translate(ability.DescriptionKey), action);
     }
 
-    public void Open(CommanderDefinition commander, Texture2D? picture, ILocalizer texts, DetailsAction? action) =>
+    public void Open(CommanderDefinition commander, Texture2D? picture, ILocalizer texts, DetailsAction? action)
+    {
+        _figureScale = CommanderScale;
         Fill(picture, commander.NameKey, "loadout.commander", Limits("loadout.tag.charges_match", commander.Uses, commander.CooldownTurns, texts),
             texts.Translate(commander.DescriptionKey), action);
+    }
 
     public void Close() => Visible = false;
 
@@ -158,12 +165,12 @@ internal sealed partial class DetailsSheet : CanvasLayer
         var height = Mathf.Clamp(safe.Size.Y - Above - Below - rest, SmallestAlcove, AlcoveHeight);
         var scale = height / AlcoveHeight;
         _alcove.CustomMinimumSize = new Vector2(_alcove.CustomMinimumSize.X, height);
-        _alcove.Shadow = _shadow * scale;
+        _alcove.Shadow = _shadow * scale * _figureScale;
         _alcove.ShadowHeight = _shadowHeight * scale;
 
         // The figure stands a little in front of the alcove.
         var picture = GetNode<Control>("%Picture");
-        picture.Size = new Vector2(470, 595) * scale;
+        picture.Size = new Vector2(470, 595) * scale * _figureScale;
         picture.Position = new Vector2((_alcove.CustomMinimumSize.X - picture.Size.X) / 2, height + 30 * scale - picture.Size.Y);
     }
 
