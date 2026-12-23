@@ -11,6 +11,7 @@ from mathutils.bvhtree import BVHTree
 MATERIALS = ("Painted", "Metal", "PlayerColor", "Rune")
 PAINTED, METAL, PLAYER, RUNE = range(4)
 PLAYER_BLUE, PLAYER_RED = (0.035, 0.20, 0.85), (0.80, 0.035, 0.045)
+SEAT_COLORS = {"_1": PLAYER_RED, "_2": (0.05, 0.42, 0.10), "_3": (0.90, 0.50, 0.03)}  # the game sets its own colours
 RUNE_GLOW = (0.10, 0.85, 0.72)  # neutral: the client recolours only PlayerColor
 WHITE = (1.0, 1.0, 1.0)
 
@@ -40,7 +41,7 @@ def make_materials(player=PLAYER_BLUE, suffix="", names=MATERIALS):
         nodes, links = mat.node_tree.nodes, mat.node_tree.links
         bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
         if name == "Rune" or name.startswith("PlayerRune"):
-            owner = PLAYER_RED if name.endswith("_1") else player
+            owner = SEAT_COLORS.get(name[-2:], player)
             glow = RUNE_GLOW if name == "Rune" else mix(owner, WHITE, .04)
             bsdf.inputs["Base Color"].default_value = (*glow, 1)
             bsdf.inputs["Emission Color"].default_value = (*glow, 1)
@@ -54,7 +55,7 @@ def make_materials(player=PLAYER_BLUE, suffix="", names=MATERIALS):
                 mul = nodes.new("ShaderNodeMix")
                 mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
                 mul.inputs["Factor"].default_value = 1
-                mul.inputs[7].default_value = (*(PLAYER_RED if name.endswith("_1") else player), 1)
+                mul.inputs[7].default_value = (*(SEAT_COLORS.get(name[-2:], player)), 1)
                 links.new(source, mul.inputs[6])
                 source = mul.outputs[2]
             links.new(source, bsdf.inputs["Base Color"])

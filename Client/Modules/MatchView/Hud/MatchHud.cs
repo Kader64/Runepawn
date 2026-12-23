@@ -20,7 +20,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly Func<long> _now;
     private readonly TurnInput _input;
 
-    private readonly EnemyBanner _enemy;
+    private readonly OpponentRow _opponents;
     private readonly PanelContainer _controls = new() { ThemeTypeVariation = ThemeVariations.ControlsPanel };
     private readonly VBoxContainer _content = HudStyle.Spaced(new VBoxContainer(), 22);
     /// <summary>Keeps the buttons above the part of the screen that is not safe for them.</summary>
@@ -45,7 +45,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private GameView? _view;
     private CatalogResponse? _catalog;
     private int _viewerSeat;
-    private string _ownName = "";
+    private IReadOnlyList<MatchSeat> _seats = [];
     private long _turnEndsAt;
     private long? _warningEndsAt;
     private bool _botPlaysForViewer;
@@ -53,7 +53,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public MatchHud(ILocalizer localizer, Timeline timeline, PortraitStudio portraits, TurnInput input, Func<long> now)
     {
         (_localizer, _portraits, _input, _now) = (localizer, portraits, input, now);
-        _enemy = new EnemyBanner(localizer);
+        _opponents = new OpponentRow(localizer);
         _cards = new CardRow(portraits, localizer);
         _card = new PawnCard(portraits, localizer, Translate);
         _intro = new IntroOverlay(timeline, localizer);
@@ -69,8 +69,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public event Action? WholeBoardPressed;
 
     /// <summary>The part of the screen that is free for the board, in viewport pixels.</summary>
-    public (float Top, float Bottom) FreeArea => (_enemy.GetGlobalRect().End.Y + 8, _controls.GetGlobalRect().Position.Y - 2);
+    public (float Top, float Bottom) FreeArea => (_opponents.GetGlobalRect().End.Y + 8, _controls.GetGlobalRect().Position.Y - 2);
 
+    public OpponentRow Opponents => _opponents;
     public CardRow Cards => _cards;
     public PawnCard Card => _card;
     public MessageOverlay Message => _message;
@@ -87,7 +88,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     {
         MouseFilter = MouseFilterEnum.Ignore;
 
-        AddChild(_enemy);
+        AddChild(_opponents);
         AddChild(_controls);
         var column = HudStyle.Spaced(new VBoxContainer(), 0);
         _controls.AddChild(column);
@@ -140,7 +141,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     {
         var left = _turnEndsAt - _now();
         _timer.ShowTime(left);
-        _enemy.ShowTime(left);
+        _opponents.ShowTime(left);
         if (_warningEndsAt is { } endsAt)
             _warningText.Text = _localizer.Translate("matchview.warning.countdown", Math.Max(0, (endsAt - _now() + 999) / 1000));
     }
@@ -170,11 +171,10 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     public void ShowSeats(IReadOnlyList<MatchSeat> seats, int viewerSeat)
     {
-        _viewerSeat = viewerSeat;
+        (_viewerSeat, _seats) = (viewerSeat, seats);
+        _opponents.ShowSeats(seats, viewerSeat);
         foreach (var seat in seats)
         {
-            if (seat.Seat == viewerSeat) _ownName = seat.Player.DisplayName;
-            else _enemy.ShowName(seat.Player.DisplayName);
             ShowController(seat.Seat, seat.Controller);
         }
     }
@@ -186,13 +186,13 @@ internal sealed partial class MatchHud : Control, IMatchHud
     }
 
     public Task ShowIntroAsync(int startingSeat, CancellationToken cancellation) =>
-        _intro.PlayAsync(_ownName, _enemy.PlayerName, startingSeat == _viewerSeat, cancellation);
+        _intro.PlayAsync(NameOf(_viewerSeat), OpponentName, startingSeat == _viewerSeat, cancellation);
 
     public void ShowActiveSeat(int seat)
     {
         // Hidden without changing the size of the row.
         _timer.Modulate = seat == _viewerSeat ? Colors.White : Colors.Transparent;
-        _enemy.SetActive(seat != _viewerSeat);
+        _opponents.ShowActiveSeat(seat);
     }
 
     public void ShowState(GameView view, IReadOnlyList<LegalAction> legalActions, long turnEndsAt)
@@ -203,13 +203,21 @@ internal sealed partial class MatchHud : Control, IMatchHud
         {
             var homes = seat.Pawns.Count(p => p.Location.Zone == PawnZone.Home);
             if (seat.Seat == view.ViewerSeat) _homes.Show(homes);
-            else _enemy.ShowHomes(homes);
+            else _opponents.ShowHomes(seat.Seat, homes);
         }
         Refresh();
     }
 
     public void Announce(string key, AnnouncementTone tone, params object[] args) =>
         ShowAnnouncement(args.Length == 0 ? Translate(key) : _localizer.Translate(key, args), tone);
+
+    public void ShowFinished(int seat)
+    {
+        // A duel ends at once, and the result says it.
+        if (_seats.Count <= Board.MinPlayers) return;
+        if (seat == _viewerSeat) Announce("matchview.event.finished_own", AnnouncementTone.Good);
+        else Announce("matchview.event.finished", AnnouncementTone.Bad, NameOf(seat));
+    }
 
     public void ShowError(ErrorCode error) => Announce("error." + error, AnnouncementTone.Bad);
 
@@ -223,7 +231,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     {
         if (seat != _viewerSeat)
         {
-            _enemy.ShowBot(controller == SeatController.Bot);
+            _opponents.ShowBot(seat, controller == SeatController.Bot && !_seats.First(s => s.Seat == seat).IsBot);
             return;
         }
         _botPlaysForViewer = controller == SeatController.Bot;
@@ -260,12 +268,17 @@ internal sealed partial class MatchHud : Control, IMatchHud
         {
             var won = winnerSeat == _viewerSeat;
             _result.Open(won,
-                !won ? _localizer.Translate("matchview.result.lost_text", _enemy.PlayerName)
+                !won ? _localizer.Translate("matchview.result.lost_text", NameOf(winnerSeat.Value))
                     : _localizer.Translate(reason == MatchEndReason.PlayersLeft ? "matchview.result.won_left_text" : "matchview.result.won_text"),
                 _view?.Seats.First(s => s.Seat == winnerSeat).Pawns.Select(p => p.Type) ?? [],
-                (_ownName, Homes(own: true)), (_enemy.PlayerName, Homes(own: false)));
+                (NameOf(_viewerSeat), Homes(own: true)), (OpponentName, Homes(own: false)));
         }
     }
+
+    /// <summary>The one opponent of a duel. The overlays do not show more players yet.</summary>
+    private string OpponentName => NameOf(_seats.FirstOrDefault(s => s.Seat != _viewerSeat)?.Seat ?? -1);
+
+    private string NameOf(int seat) => _seats.FirstOrDefault(s => s.Seat == seat)?.Player.DisplayName ?? "";
 
     private int Homes(bool own) =>
         _view?.Seats.First(s => s.Seat == _viewerSeat == own).Pawns.Count(p => p.Location.Zone == PawnZone.Home) ?? 0;
@@ -285,7 +298,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         if (_input.Selected is not { } selected) return;
 
         var pawn = _view.Seats.SelectMany(s => s.Pawns).First(p => p.Pawn == selected);
-        _card.Update(pawn, selected.Seat == _viewerSeat, _catalog?.Pawns.FirstOrDefault(p => p.Id == pawn.Type), _input);
+        _card.Update(pawn, Palette.Player(selected.Seat, _viewerSeat, _view.Seats.Count), _catalog?.Pawns.FirstOrDefault(p => p.Id == pawn.Type), _input);
         _card.Visible = true;
         _turn.Visible = false;
     }
@@ -295,7 +308,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
         var rolled = view.Roll is { } roll ? _localizer.Translate("matchview.turn.rolled", roll) : "";
         var die = view.Roll is { } value ? _portraits.Die(value) : null;
 
-        if (view.ActiveSeat != _viewerSeat)
+        if (view.FinishedSeats.Contains(_viewerSeat) && view.Phase != TurnPhase.Finished)
+            _turnPanel.ShowInfo(null, _localizer.Translate("matchview.event.finished_own"), _localizer.Translate("matchview.turn.finished"));
+        else if (view.ActiveSeat != _viewerSeat)
             _turnPanel.ShowInfo(null, _localizer.Translate("matchview.turn.opponent"));
         else if (_input.IsOrdering)
             _turnPanel.ShowInfo(null, Translate(CatalogTexts.CommanderName(view.Seats.First(s => s.Seat == _viewerSeat).Commander)),
@@ -328,10 +343,10 @@ internal sealed partial class MatchHud : Control, IMatchHud
             (overlay.OffsetRight, overlay.OffsetBottom) = (viewport.X - safe.End.X, viewport.Y - safe.End.Y);
         }
 
-        _enemy.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
-        _enemy.GrowHorizontal = GrowDirection.Both;
+        _opponents.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
+        _opponents.GrowHorizontal = GrowDirection.Both;
         var top = Mathf.Lerp(16, 60, air);
-        (_enemy.OffsetTop, _enemy.OffsetBottom) = (top, top + EnemyBanner.Height);
+        (_opponents.OffsetTop, _opponents.OffsetBottom) = (top, top + OpponentRow.Height);
 
         // The panel goes to the edge of the screen, also under the part that is not safe for buttons.
         var below = Mathf.Max(0, viewport.Y - safe.End.Y);
@@ -342,7 +357,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _controls.OffsetTop = below - (ControlsHeight + extra + below);
         _card.SetExtraHeight(extra);
 
-        var free = top + EnemyBanner.Height;
+        var free = top + OpponentRow.Height;
         _warning.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         _warning.GrowHorizontal = GrowDirection.Both;
         (_warning.OffsetTop, _warning.OffsetBottom) = (free + 12, free + 192);

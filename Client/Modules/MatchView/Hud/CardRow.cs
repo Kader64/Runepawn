@@ -32,7 +32,7 @@ internal sealed partial class CardRow : HBoxContainer
         {
             if (!_cards.TryGetValue(pawn.Pawn, out var card))
             {
-                card = _cards[pawn.Pawn] = new PortraitCard(_portraits.Pawn(pawn.Type, own: true));
+                card = _cards[pawn.Pawn] = new PortraitCard(_portraits.Pawn(pawn.Type, Palette.Own));
                 card.Pressed += () => PawnPressed?.Invoke(pawn.Pawn);
                 AddChild(card);
             }
@@ -42,7 +42,7 @@ internal sealed partial class CardRow : HBoxContainer
 
         if (_commander is null)
         {
-            _commander = new PortraitCard(_portraits.Commander(seat.Commander, own: true), isCommander: true);
+            _commander = new PortraitCard(_portraits.Commander(seat.Commander, Palette.Own), isCommander: true);
             _commander.Pressed += () => CommanderPressed?.Invoke();
             AddChild(_commander);
         }

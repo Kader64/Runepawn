@@ -23,6 +23,8 @@ internal enum MatchProblem
 /// <summary>Everything drawn over the board.</summary>
 internal interface IMatchHud
 {
+    /// <summary>All pawns of the player are home. The places are not final before the end, because players can still leave.</summary>
+    void ShowFinished(int seat);
     void ShowSeats(IReadOnlyList<MatchSeat> seats, int viewerSeat);
     void ShowCatalog(CatalogResponse catalog);
 

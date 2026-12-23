@@ -7,7 +7,8 @@ namespace Runepawn.Client.MatchView.Logic;
 /// Where everything stands on the board, as the viewer sees it: the viewer's side is always at +Z, the bottom of the screen.
 /// One unit is one tile and the walking surface is at y = 0. This is geometry only, no rules.
 /// </summary>
-internal sealed class BoardLayout(int viewerSeat)
+/// <param name="players">Number of players in the match.</param>
+internal sealed class BoardLayout(int viewerSeat, int players)
 {
     /// <summary>Distance from the center to the edge of the 15x15 tiles.</summary>
     public const float HalfSize = 7.5f;
@@ -37,11 +38,17 @@ internal sealed class BoardLayout(int viewerSeat)
         [.. TrackRuns.SelectMany(run => Enumerable.Range(0, run.Count).Select(i => run.From + run.Step * i))
             .Select(tile => new Vector3(tile.X, 0, tile.Y))];
 
-    /// <summary>Turns the board model so that the viewer's side is at the bottom.</summary>
-    public float BoardRotation => viewerSeat == 0 ? 0 : Mathf.Pi;
+    private const int TilesPerSide = Board.TrackLength / 4;
 
-    /// <summary>The empty corner next to a player's arm of the cross. The die rolls there.</summary>
-    public Vector3 DiceTray(int seat) => FromSeat(seat, new Vector3(3.6f, 0, 3.6f));
+    /// <summary>Turns the board model so that the viewer's side is at the bottom.</summary>
+    public float BoardRotation => Side(viewerSeat) * Mathf.Pi / 2;
+
+    /// <summary>
+    /// Where the die of a player rolls: in the empty corner next to their arm of the cross, or in the middle of their start base
+    /// when every corner has one.
+    /// </summary>
+    public Vector3 DiceTray(int seat) =>
+        FromSeat(seat, players == Board.MinPlayers ? new Vector3(3.6f, 0, 3.6f) : new Vector3(-4.5f, 0, 4.5f));
 
     public Vector3 Position(PawnRef pawn, PawnLocation location) => location.Zone switch
     {
@@ -55,7 +62,7 @@ internal sealed class BoardLayout(int viewerSeat)
     public static float PawnScale(PawnLocation location) => location.Zone == PawnZone.Home ? HomeScale : 1;
 
     /// <summary>Tiles a pawn passes on its way, without the first and with the last one.</summary>
-    public static IReadOnlyList<PawnLocation> Path(int seat, PawnLocation from, PawnLocation to)
+    public IReadOnlyList<PawnLocation> Path(int seat, PawnLocation from, PawnLocation to)
     {
         var (first, last) = (Steps(seat, from), Steps(seat, to));
         if (first is null || last is null || first == last) return [to];
@@ -64,17 +71,17 @@ internal sealed class BoardLayout(int viewerSeat)
         return [.. Enumerable.Range(1, Math.Abs(last.Value - first.Value)).Select(i => Location(seat, first.Value + i * direction))];
     }
 
-    private static int? Steps(int seat, PawnLocation location) => location.Zone switch
+    private int? Steps(int seat, PawnLocation location) => location.Zone switch
     {
-        PawnZone.Track => Modulo(location.Index - Board.DuelStartTiles[seat]),
+        PawnZone.Track => Modulo(location.Index - Board.StartTiles[players][seat]),
         PawnZone.HomeLane => Board.TrackTilesPerPawn + location.Index,
         PawnZone.Home => Board.HomeSteps,
         _ => null,
     };
 
-    private static PawnLocation Location(int seat, int steps) => steps switch
+    private PawnLocation Location(int seat, int steps) => steps switch
     {
-        < Board.TrackTilesPerPawn => new(PawnZone.Track, Modulo(Board.DuelStartTiles[seat] + steps)),
+        < Board.TrackTilesPerPawn => new(PawnZone.Track, Modulo(Board.StartTiles[players][seat] + steps)),
         < Board.HomeSteps => new(PawnZone.HomeLane, steps - Board.TrackTilesPerPawn),
         _ => new(PawnZone.Home, 0),
     };
@@ -83,7 +90,13 @@ internal sealed class BoardLayout(int viewerSeat)
 
     private static Vector3 Corner(int slot) => new(slot % 2 == 0 ? -1 : 1, 0, slot < 2 ? -1 : 1);
 
-    /// <summary>Players sit opposite each other, so the other side is a half turn.</summary>
-    private Vector3 FromSeat(int seat, Vector3 position) =>
-        seat == viewerSeat ? position : new Vector3(-position.X, position.Y, -position.Z);
+    /// <summary>Side of the board where a player sits, clockwise from seat 0.</summary>
+    private int Side(int seat) => Board.StartTiles[players][seat] / TilesPerSide;
+
+    /// <summary>Turns a position on the viewer's side to the side of another player, a quarter turn for each side in between.</summary>
+    private Vector3 FromSeat(int seat, Vector3 position)
+    {
+        for (var turns = (Side(seat) - Side(viewerSeat) + 4) % 4; turns > 0; turns--) position = new Vector3(-position.Z, position.Y, position.X);
+        return position;
+    }
 }

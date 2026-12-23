@@ -107,8 +107,8 @@
         "kind": "Passive",
         "name": { "en": "Soul Harvest", "pl": "Żniwa dusz" },
         "description": {
-          "en": "Collects a **Soul** for every pawn captured while it is on the track.\n- With {soulsFor2Players} Souls, its move gives an **Extra Roll**, once per turn.\n- Only it can use that roll, and must stay on the track.\n- Loses all Souls when captured.",
-          "pl": "Zbiera **duszę** za każdy pionek zbity, gdy sam stoi na trasie.\n- Gdy ma {soulsFor2Players} dusze, jego ruch daje **dodatkowy rzut**, raz na turę.\n- Tylko on może go użyć i musi zostać na trasie.\n- Po zbiciu traci wszystkie dusze."
+          "en": "Collects a **Soul** for every pawn captured while it is on the track.\n- With {soulsFor2Players} Souls ({soulsFor3Players} with 3 players, {soulsFor4Players} with 4), its move gives an **Extra Roll**, once per turn.\n- Only it can use that roll, and must stay on the track.\n- Loses all Souls when captured.",
+          "pl": "Zbiera **duszę** za każdy pionek zbity, gdy sam stoi na trasie.\n- Gdy ma {soulsFor2Players} dusze ({soulsFor3Players} przy 3 graczach, {soulsFor4Players} przy 4), jego ruch daje **dodatkowy rzut**, raz na turę.\n- Tylko on może go użyć i musi zostać na trasie.\n- Po zbiciu traci wszystkie dusze."
         },
         "values": { "soulsFor2Players": 3, "soulsFor3Players": 5, "soulsFor4Players": 7 }
       }

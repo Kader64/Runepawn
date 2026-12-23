@@ -1,7 +1,7 @@
 """Classic cross board on a 15 x 15 grid. The top of the tiles is z = 0, the origin is the centre.
 
 Nodes mark positions: Track_00..55, HomeLane_<seat>_0..4, StartBase_<seat>_0..3, Home_<seat>_0..3.
-Seat 0 plays from the bottom of the screen (-Y in Blender, +Z in Godot).
+Seat 0 plays from the bottom of the screen (-Y in Blender, +Z in Godot). The board for four has seats 1 to 3 clockwise from it.
 """
 import math
 import random
@@ -12,8 +12,8 @@ from mathutils import Matrix, Vector
 from meshkit import METAL, PAINTED, PLAYER, RUNE, WHITE, Builder, glyph, lathe, mix, polar, srgb, tube, tuft
 
 BOARD_MATERIALS = ("Painted", "Metal", "PlayerColor_0", "Rune", "PlayerColor_1", "PlayerRune_0", "PlayerRune_1")
-PLAYERS, PLAYER_RUNES = (PLAYER, 4), (5, 6)  # material indices for each seat
-START_TILES = (0, 28)
+BOARD_FOUR_MATERIALS = BOARD_MATERIALS + ("PlayerColor_2", "PlayerColor_3", "PlayerRune_2", "PlayerRune_3")
+PLAYERS, PLAYER_RUNES = (PLAYER, 4, 7, 8), (5, 6, 9, 10)  # material indices for each seat
 HOME_HEIGHT, HOME_SCALE = .10, .5  # finished pawns stand on a podium at half size
 GOLD, SAND, SAND2 = srgb("#f2b63c"), srgb("#ecd9a8"), srgb("#d8bd84")
 STONE, STONE_DARK, GRASS, GRASS2 = srgb("#8d93a8"), srgb("#343a56"), srgb("#6fae3d"), srgb("#4a8a3a")
@@ -21,6 +21,7 @@ STONE, STONE_DARK, GRASS, GRASS2 = srgb("#8d93a8"), srgb("#343a56"), srgb("#6fae
 
 TRAY, TRAY_RADIUS = Vector((-3.6, -3.6, 0)), 1.4  # flat spot for the die roll, in quarter 0 coordinates
 BASE_RADIUS, BASE_LAWN = 2.72, 2.90  # start base circle and half the side of the lawn around it
+INNER_TRAY_RADIUS = 1.06  # the same spot inside a start base, on the board without groves
 TREES = ((-6.4, -6.3, 1.25), (-5.1, -6.7, .95), (-6.8, -4.8, 1.0), (-2.5, -6.6, .85), (-6.6, -2.5, .9), (-5.6, -5.4, .7))
 
 
@@ -126,6 +127,32 @@ def crystal(b, x, y, z, h, r, lean=(0, 0)):
     b.add(*lathe([(r * .7, 0), (r, h * .55), (.01, h)], 6), RUNE, WHITE, matrix=m, sharp=10)
 
 
+def start_base(b, seat, m, die_inside):
+    """Circle in the player's colour with four pedestals. Returns their places."""
+    b.add(*lathe([(BASE_RADIUS, -.08), (BASE_RADIUS, .0), (2.60, .03), (2.40, .03), (2.36, -.03), (.02, -.03)], 40),
+          METAL, GOLD, matrix=m, sharp=40)
+    b.add(*lathe([(2.36, -.06), (2.36, -.012), (.02, -.012)], 40), PLAYERS[seat], (.30,) * 3, matrix=m)
+    signs, ring, offset, size = (8, 1.98, .85, 1) if not die_inside else (4, 1.72, 1.24, .9)
+    for k in range(signs):
+        a = 2 * math.pi * (k + (0 if die_inside else .5)) / signs
+        sign(b, m @ Vector((ring * math.sin(a), ring * math.cos(a), -.010)), k if signs == 8 else (2 * k + seat) % 8, .19 if signs == 8 else .24,
+             PLAYER_RUNES[seat], -a)
+    if die_inside:
+        # Flat stone floor at z = 0 for the die roll.
+        b.add(*lathe([(INNER_TRAY_RADIUS, -.05), (INNER_TRAY_RADIUS, 0), (.02, 0)], 40), PAINTED, srgb("#4a5478"), matrix=m)
+        b.add(*tube([(math.cos(a) * INNER_TRAY_RADIUS, math.sin(a) * INNER_TRAY_RADIUS, .005)
+                     for a in (2 * math.pi * k / 40 for k in range(40))], .035, 5, closed=True), METAL, GOLD, matrix=m, sharp=80)
+    places = []
+    for x, y in ((-offset, -offset), (offset, -offset), (-offset, offset), (offset, offset)):
+        at = m @ Vector((x, y, 0))
+        places.append(Vector((at.x, at.y, .06)))
+        p = Matrix.Translation(at) @ Matrix.Diagonal((size, size, 1, 1))
+        b.add(*lathe([(.62, -.05), (.62, .02), (.56, .06), (.01, .06)], 24), PAINTED, STONE, matrix=p, sharp=40)
+        b.add(*tube([(.575 * math.cos(t), .575 * math.sin(t), .045) for t in (2 * math.pi * j / 24 for j in range(24))],
+                    .028, 5, closed=True), METAL, GOLD, matrix=p, sharp=80)
+    return places
+
+
 def lawn(b, rng, m):
     """Stones in the four corners around a start base and tufts of grass at random all around it."""
     taken = []
@@ -152,8 +179,10 @@ def lawn(b, rng, m):
             tufts += 1
 
 
-def build_board(mats):
+def build_board(mats, players=2):
     b = Builder("Board", mats)
+    sides = {q * players // 4: q for q in range(0, 4, 4 // players)}  # quarter of the board for each seat
+    seats = {q: seat for seat, q in sides.items()}
     rng = random.Random(11)
     nodes = {}
 
@@ -176,18 +205,18 @@ def build_board(mats):
     for i, cell in enumerate(track):
         at = place(cell)
         nodes[f"Track_{i:02d}"] = at
-        if i in START_TILES:
-            seat = START_TILES.index(i)
+        if i % 14 == 0 and i // 14 in seats:
+            seat = seats[i // 14]
             tile(b, at, PLAYERS[seat], (.30,) * 3)
             start_rune(b, at + Vector((0, 0, .002)), PLAYER_RUNES[seat])
         else:
             tone = SAND if sum(cell) % 2 else SAND2
             tile(b, at, PAINTED, mix(tone, STONE, rng.uniform(0, .10)))
 
-    # Home lanes: two in player colours, two plain for future four-player modes.
+    # Home lanes: in player colours, or plain where nobody plays.
     for q in range(4):
         turn = Matrix.Rotation(-q * math.pi / 2, 4, "Z")
-        seat = {0: 0, 2: 1}.get(q)
+        seat = seats.get(q)
         for k in range(5):
             at = turn @ place((7, 13 - k))
             if seat is None:
@@ -197,16 +226,16 @@ def build_board(mats):
                 tile(b, at, PLAYERS[seat], (.72,) * 3 if k % 2 else WHITE)
 
     # Home: a podium at the end of each lane for four half-size pawns. A crystal stands in the middle.
-    for cell in ((0, 0), (-1, 0), (1, 0)):
+    for cell in ((0, 0), (-1, 0), (1, 0)) if players == 2 else ((0, 0),):
         tile(b, Vector((*cell, 0)), PAINTED, mix(STONE, STONE_DARK, .25))
-    for seat in range(2):
-        s = 1 if seat == 0 else -1
-        v, f = block(-.47, -s - .47, .47, -s + .47, -.16, .05)
-        b.add(v, f, METAL, GOLD, bevel=.045, sharp=30)
-        v, f = block(-.41, -s - .41, .41, -s + .41, 0, HOME_HEIGHT)
-        b.add(v, f, PLAYERS[seat], WHITE, bevel=.02, sharp=30)
+    for seat, q in sides.items():
+        turn = Matrix.Rotation(-q * math.pi / 2, 4, "Z")
+        v, f = block(-.47, -1.47, .47, -.53, -.16, .05)
+        b.add(v, f, METAL, GOLD, bevel=.045, sharp=30, matrix=turn)
+        v, f = block(-.41, -1.41, .41, -.59, 0, HOME_HEIGHT)
+        b.add(v, f, PLAYERS[seat], WHITE, bevel=.02, sharp=30, matrix=turn)
         for k, (x, y) in enumerate(((-.225, -.775), (.225, -.775), (-.225, -1.225), (.225, -1.225))):
-            at = Vector((x * s, y * s, HOME_HEIGHT))
+            at = turn @ Vector((x, y, HOME_HEIGHT))
             nodes[f"Home_{seat}_{k}"] = at
             b.add(*lathe([(.185, -.01), (.185, .004), (.160, .006), (.155, -.004)], 20), METAL, GOLD,
                   matrix=Matrix.Translation(at))
@@ -216,27 +245,15 @@ def build_board(mats):
         a = 2 * math.pi * k / 5 + .3
         crystal(b, .17 * math.cos(a), .17 * math.sin(a), .08, .46, .09, (-.35 * math.sin(a), .35 * math.cos(a)))
 
-    # Corners: two start bases and two groves. Quarter 0 is bottom left.
+    # Corners: start bases, and groves where nobody plays. Quarter 0 is bottom left.
     for q in range(4):
         turn = Matrix.Rotation(-q * math.pi / 2, 4, "Z")
         v, f = block(-7.44, -7.44, -1.56, -1.56, -.3, -.05)
         b.add(v, f, PAINTED, GRASS, bevel=.06, sharp=30, matrix=turn)
-        if q % 2 == 0:
-            seat, mid = q // 2, Vector((-4.5, -4.5, 0))
-            m = turn @ Matrix.Translation(mid)
-            b.add(*lathe([(BASE_RADIUS, -.08), (BASE_RADIUS, .0), (2.60, .03), (2.40, .03), (2.36, -.03), (.02, -.03)], 40),
-                  METAL, GOLD, matrix=m, sharp=40)
-            b.add(*lathe([(2.36, -.06), (2.36, -.012), (.02, -.012)], 40), PLAYERS[seat], (.30,) * 3, matrix=m)
-            for k in range(8):
-                a = 2 * math.pi * (k + .5) / 8
-                sign(b, m @ Vector((1.98 * math.sin(a), 1.98 * math.cos(a), -.010)), k, .19, PLAYER_RUNES[seat], -a)
-            for k, (x, y) in enumerate(((-.85, -.85), (.85, -.85), (-.85, .85), (.85, .85))):
-                at = m @ Vector((x, y, 0))
-                nodes[f"StartBase_{seat}_{k}"] = Vector((at.x, at.y, .06))
-                p = Matrix.Translation(at)
-                b.add(*lathe([(.62, -.05), (.62, .02), (.56, .06), (.01, .06)], 24), PAINTED, STONE, matrix=p, sharp=40)
-                b.add(*tube([(.575 * math.cos(t), .575 * math.sin(t), .045) for t in (2 * math.pi * j / 24 for j in range(24))],
-                            .028, 5, closed=True), METAL, GOLD, matrix=p, sharp=80)
+        if q in seats:
+            seat, m = seats[q], turn @ Matrix.Translation((-4.5, -4.5, 0))
+            for k, at in enumerate(start_base(b, seat, m, die_inside=players == 4)):
+                nodes[f"StartBase_{seat}_{k}"] = at
             lawn(b, random.Random(5 + seat), m)
         else:
             die_tray(b, turn @ Matrix.Translation(TRAY))
@@ -262,3 +279,7 @@ def build_board(mats):
         if name.startswith("Home_"):
             e.scale = (HOME_SCALE,) * 3
     return obj
+
+
+def build_board_four(mats):
+    return build_board(mats, players=4)

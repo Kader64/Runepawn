@@ -8,6 +8,8 @@ The app and the server have to be updated together.
 
 **Match**
 
+- Matches of up to four players: 1v1v1v1, or you against 1 to 3 bots. The match ends when only one player still has pawns on the way.
+- New board with four bases for these matches. You are always blue, and the others are red, green and yellow in turn order.
 - When the opponent leaves a 1v1 match, you win at once.
 - Players who leave a match, or stay away until its end, have to wait before the next search: 2 minutes, then 10, 30 and 120 for the next leaves within 24 hours.
 

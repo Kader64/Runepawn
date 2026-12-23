@@ -28,9 +28,9 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     [EngineTest]
     public async Task Recorded_match_ends_with_the_board_as_the_server_says()
     {
-        foreach (var seat in new[] { 0, 1 })
+        foreach (var (seat, players) in new[] { (0, 2), (1, 2), (1, 3), (1, 4) })
         {
-            var messages = await OpenAsync(seat, 0);
+            var messages = await OpenAsync(seat, 0, players);
             foreach (var message in messages.Skip(1))
             {
                 _events.Publish(message);
@@ -69,11 +69,54 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
 
         Color TrapPlate() => ColorOf("PlayerColor", _screen.Stage.FindChildren("Trap", nameof(MeshInstance3D), owned: false).Cast<Node3D>().Last());
 
-        Color ColorOf(string material, Node3D? model = null) =>
-            (model is null ? _screen.Stage.FindChildren("Board", nameof(MeshInstance3D), owned: false).Cast<Node3D>() : [model])
-            .OfType<MeshInstance3D>()
-            .SelectMany(mesh => Enumerable.Range(0, mesh.Mesh.GetSurfaceCount()).Select(mesh.GetActiveMaterial))
-            .OfType<BaseMaterial3D>().First(m => m.ResourceName == material).AlbedoColor;
+        Color ColorOf(string material, Node3D? model = null) => model is null ? BoardColor(material) : MaterialColor([model], material);
+    }
+
+    private Color BoardColor(string material) =>
+        MaterialColor(_screen.Stage.FindChildren("Board", nameof(MeshInstance3D), owned: false).Cast<Node3D>(), material);
+
+    private static Color MaterialColor(IEnumerable<Node3D> models, string material) => models.OfType<MeshInstance3D>()
+        .SelectMany(mesh => Enumerable.Range(0, mesh.Mesh.GetSurfaceCount()).Select(mesh.GetActiveMaterial))
+        .OfType<BaseMaterial3D>().First(m => m.ResourceName == material).AlbedoColor;
+
+    [EngineTest]
+    public async Task Every_player_has_their_own_colour_and_tile()
+    {
+        foreach (var players in new[] { 3, 4 })
+        {
+            await OpenAsync(1, 0, players);
+            var hud = _screen.Hud;
+
+            Color[] inTurnOrder = [Palette.Own, Palette.Enemy, Palette.SecondEnemy, Palette.ThirdEnemy];
+            for (var side = 0; side < Board.MaxPlayers; side++)
+            {
+                // The viewer has seat 1. With three players the last side is empty.
+                var expected = side < players ? inTurnOrder[(side - 1 + players) % players] : Palette.Nobody;
+                Equal(expected, BoardColor($"PlayerColor_{side}"));
+            }
+
+            var tiles = Enumerable.Range(1, players - 1).Select(turns => hud.Opponents.Tiles[(1 + turns) % players]).ToList();
+            Check(tiles.Zip(tiles.Skip(1)).All(pair => pair.First.GetGlobalRect().End.X < pair.Second.GetGlobalRect().Position.X), "The tiles must stand in turn order.");
+            hud.ShowActiveSeat(0);
+            Equal(1, tiles.Count(tile => tile.IsActive));
+            Check(hud.Opponents.Tiles[0].IsActive, "The tile of the active player must light up.");
+            hud.ShowActiveSeat(1);
+            Check(!tiles.Any(tile => tile.IsActive), "It is the viewer's turn.");
+            await CloseAsync();
+        }
+    }
+
+    [EngineTest]
+    public async Task Die_rolls_inside_the_base_without_touching_the_pawns()
+    {
+        await OpenAsync(1, 0, players: 4);
+        var layout = new BoardLayout(1, 4);
+
+        foreach (var pawn in Enumerable.Range(0, 4).SelectMany(s => Enumerable.Range(0, Board.PawnsPerPlayer).Select(i => new PawnRef(s, i))))
+        {
+            var distance = _screen.Stage.Piece(pawn).Position.DistanceTo(layout.DiceTray(pawn.Seat));
+            Check(distance is > 1.5f and < 2, $"{pawn} stands {distance} from the die.");
+        }
     }
 
     [EngineTest]
@@ -312,9 +355,9 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         Equal(ScreenId.Home, Current);
     }
 
-    private async Task<IReadOnlyList<ServerMessage>> OpenAsync(int seat, int at)
+    private async Task<IReadOnlyList<ServerMessage>> OpenAsync(int seat, int at, int players = 2)
     {
-        var messages = RecordedMatch.Load(ProjectSettings.GlobalizePath("res://Tests/MatchView"), seat);
+        var messages = RecordedMatch.Load(ProjectSettings.GlobalizePath("res://Tests/MatchView"), seat, players);
         var snapshot = (MatchSnapshot)messages[0];
         if (messages[at] is MatchUpdate update)
             snapshot = snapshot with

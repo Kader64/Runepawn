@@ -19,22 +19,22 @@ internal sealed partial class PortraitStudio : Node
 
     private const float Fov = 18;
 
-    private readonly Dictionary<(object Model, bool Own), Texture2D> _portraits = [];
+    private readonly Dictionary<(object Model, Color Owner), Texture2D> _portraits = [];
 
-    public Texture2D Pawn(PawnTypeId type, bool own) => Get(type, own, PawnShot, () => ModelLibrary.CreatePawn(type, Palette.Player(own)));
+    public Texture2D Pawn(PawnTypeId type, Color owner) => Get(type, owner, PawnShot, () => ModelLibrary.CreatePawn(type, owner));
 
-    public Texture2D Commander(CommanderId commander, bool own) =>
-        Get(commander, own, CommanderShot, () => ModelLibrary.CreateCommander(commander, Palette.Player(own)));
+    public Texture2D Commander(CommanderId commander, Color owner) =>
+        Get(commander, owner, CommanderShot, () => ModelLibrary.CreateCommander(commander, owner));
 
-    public Texture2D Die(int value) => Get(value, true, DieShot, () =>
+    public Texture2D Die(int value) => Get(value, Palette.Cream, DieShot, () =>
     {
         var die = new Node3D { Quaternion = DiceFaces.Rotation(value) };
         die.AddChild(ModelLibrary.CreateDice());
         return die;
     });
 
-    private Texture2D Get(object model, bool own, Shot shot, Func<Node3D> create) =>
-        _portraits.TryGetValue((model, own), out var portrait) ? portrait : _portraits[(model, own)] = Photograph(create(), shot);
+    private Texture2D Get(object model, Color owner, Shot shot, Func<Node3D> create) =>
+        _portraits.TryGetValue((model, owner), out var portrait) ? portrait : _portraits[(model, owner)] = Photograph(create(), shot);
 
     private ViewportTexture Photograph(Node3D model, Shot shot)
     {

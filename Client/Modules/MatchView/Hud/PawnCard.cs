@@ -94,9 +94,9 @@ internal sealed partial class PawnCard : PanelContainer
     public bool CanUse => _use.Visible;
 
     /// <param name="definition"><c>null</c> until the catalog is loaded.</param>
-    public void Update(PawnState pawn, bool own, PawnDefinition? definition, TurnInput input)
+    public void Update(PawnState pawn, Color owner, PawnDefinition? definition, TurnInput input)
     {
-        _picture.Texture = _portraits.Pawn(pawn.Type, own);
+        _picture.Texture = _portraits.Pawn(pawn.Type, owner);
         _title.Text = _translate(definition?.Ability.NameKey ?? CatalogTexts.PawnName(pawn.Type));
         _uses.Show(pawn.AbilityUsesLeft, pawn.AbilityUses, pawn.AbilityCooldownTurns is not null, pawn.AbilityCooldownLeft);
 

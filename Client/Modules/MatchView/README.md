@@ -36,7 +36,9 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 - **Starting draw:** `GameStarted` is normally already included in the first snapshot, so the draw is also shown for a snapshot of turn 1 with all pawns in the start base.
 - **Opponent found:** `IntroOverlay` covers the match with both players until the starting draw is shown.
 - **Result:** `ResultOverlay` covers the match when somebody has won. A match without a winner and problems use the window `MessageOverlay`.
-- **Colors:** the viewer is always blue and at the bottom, whichever seat they have.
+- **Colors:** the viewer is always blue and at the bottom, whichever seat they have. The others are red, green and yellow in turn order. A match of 3 players leaves one side of the board gray.
+- **Opponents:** `OpponentRow` shows one wide banner in a duel and a tile for each opponent otherwise. The places are not shown before the end, because a player can still leave and lose theirs.
+- **Die:** in a duel it rolls in the empty corner of the player. With more players every corner has a start base, so it rolls in the middle of the base.
 - **Camera:** `CameraFraming` fits the board between the panels, `BoardZoom` enlarges the picture with two fingers or the mouse wheel.
 - **Taps:** a pawn or its card at the bottom do the same. A pawn whose only action is a move goes at once. Otherwise its description opens. An ability always needs the Use button, and then a target if it has one.
 
@@ -61,7 +63,7 @@ dotnet build Client/Runepawn.Client.csproj
 godot --path Client res://Tests/MatchView/match_demo.tscn
 ```
 
-It plays a recorded match. Arguments for single moments and screenshots are described in `Client/Tests/MatchView/MatchDemo.cs`.
+It plays a recorded match, of 3 or 4 players with `--players=4`. Arguments for single moments and screenshots are described in `Client/Tests/MatchView/MatchDemo.cs`.
 
 The recording comes from the real rules engine. Make it again after a change to the rules or the board:
 
