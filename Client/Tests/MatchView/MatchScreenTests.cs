@@ -16,6 +16,8 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     private readonly ClientEventBus _events = new(e => throw new InvalidOperationException("A handler failed.", e));
     private readonly FakeMatchServer _server = new();
     private MatchScreen _screen = null!;
+    private Vector2I _scaleSize;
+    private Window.ContentScaleAspectEnum _scaleAspect;
 
     public ScreenId Current { get; private set; } = ScreenId.Match;
     public void Show(ScreenId screen) => Current = screen;
@@ -54,11 +56,11 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     {
         await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is RollDice));
 
-        Check(!_screen.Hud.Primary.Disabled, "The roll button must be active.");
+        Check(_screen.Hud.Primary.Visible, "The roll button must be there.");
         _screen.Hud.Primary.EmitSignal(BaseButton.SignalName.Pressed);
 
         Equal(new RollDice(), _server.Submitted.Single().Action);
-        Check(_screen.Hud.Primary.Disabled, "Only one action may be sent for one decision.");
+        Check(!_screen.Hud.Primary.IsVisibleInTree(), "Only one action may be sent for one decision.");
     }
 
     [EngineTest]
@@ -69,7 +71,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         Check(!sound.Playing, "Nothing was pressed yet.");
 
         // The pawn buttons exist only after the first snapshot.
-        _screen.Hud.Abilities.FindChildren("*", nameof(Button), owned: false)[0].EmitSignal(BaseButton.SignalName.ButtonDown);
+        _screen.Hud.Cards.FindChildren("*", nameof(Button), owned: false)[0].EmitSignal(BaseButton.SignalName.ButtonDown);
 
         Check(sound.Playing, "The press must be heard.");
     }
@@ -88,6 +90,60 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task Card_of_a_pawn_moves_it()
+    {
+        var update = await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is MovePawn));
+        var move = (MovePawn)update.Prompt!.LegalActions.First(a => a.Action is MovePawn).Action;
+        Check(!_screen.Hud.Primary.Visible, "There is nothing to roll now.");
+
+        _screen.Hud.Cards.Of(move.Pawn).EmitSignal(BaseButton.SignalName.Pressed);
+
+        Equal(move, _server.Submitted.Single().Action);
+    }
+
+    /// <summary>The whole board is visible, so a pawn outside the free area means that touches look in the wrong place.</summary>
+    [EngineTest]
+    public async Task Touches_find_every_pawn_inside_the_visible_board()
+    {
+        var update = await OpenAsync(0, m => m.Prompt is not null);
+        var (top, bottom) = _screen.Hud.FreeArea;
+        var board = new Rect2(0, top, _screen.GetViewportRect().Size.X, bottom - top);
+
+        foreach (var pawn in update.View.Seats.SelectMany(s => s.Pawns).Select(p => p.Pawn))
+        {
+            var point = _screen.Stage.ScreenPosition(pawn);
+            Check(board.HasPoint(point), $"{pawn} is touched at {point}, outside {board}.");
+        }
+    }
+
+    [EngineTest]
+    public async Task Two_fingers_enlarge_the_board_and_a_button_shows_all_of_it()
+    {
+        var update = await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is MovePawn));
+        var move = (MovePawn)update.Prompt!.LegalActions.First(a => a.Action is MovePawn).Action;
+        var before = _screen.Stage.ScreenPosition(move.Pawn);
+        var (top, bottom) = _screen.Hud.FreeArea;
+        var middle = new Vector2(_screen.GetViewportRect().Size.X / 2, (top + bottom) / 2);
+
+        Finger(0, middle + Vector2.Left * 100, true);
+        Finger(1, middle + Vector2.Right * 100, true);
+        _screen._GuiInput(new InputEventScreenDrag { Index = 1, Position = middle + Vector2.Right * 300 });
+        Finger(1, default, false);
+        Finger(0, default, false);
+
+        Check(_screen.Zoom.Scale > 1.9f && _screen.Hud.WholeBoard.Visible, "The board must be larger.");
+        var expected = before * _screen.Zoom.Scale + _screen.Zoom.Offset;
+        Check(_screen.Stage.ScreenPosition(move.Pawn).DistanceTo(expected) < 2, $"The pawn is at {_screen.Stage.ScreenPosition(move.Pawn)}, not {expected}.");
+        Equal(0, _server.Submitted.Count);
+
+        _screen.Hud.WholeBoard.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(_screen.Stage.ScreenPosition(move.Pawn).DistanceTo(before) < 2 && !_screen.Hud.WholeBoard.Visible, "The whole board must be back.");
+
+        void Finger(int index, Vector2 position, bool pressed) =>
+            _screen._GuiInput(new InputEventScreenTouch { Index = index, Position = position, Pressed = pressed });
+    }
+
+    [EngineTest]
     public async Task Tapping_a_marked_pawn_moves_it()
     {
         var update = await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is MovePawn));
@@ -103,7 +159,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     {
         var update = await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is UseAbility { Target: not null }));
         var use = (UseAbility)update.Prompt!.LegalActions.First(a => a.Action is UseAbility { Target: not null }).Action;
-        Check(_screen.Hud.Abilities.IsLit(use.Pawn), "The ability button must light up.");
+        Check(_screen.Hud.Cards.Of(use.Pawn).IsLit, "The ability button must light up.");
 
         _screen.TapBoard(_screen.Stage.ScreenPosition(use.Pawn));
         Check(_screen.Hud.Card is { Visible: true, CanUse: true }, "The card must offer the ability.");
@@ -205,6 +261,10 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
 
     private void AddScreen()
     {
+        // The window of a headless run is a square, which hides mistakes in the shape of the picture.
+        (_scaleSize, _scaleAspect) = (GetWindow().ContentScaleSize, GetWindow().ContentScaleAspect);
+        (GetWindow().ContentScaleSize, GetWindow().ContentScaleAspect) = (new Vector2I(1080, 2400), Window.ContentScaleAspectEnum.Ignore);
+
         var localizer = new Localizer();
         localizer.Load(["res://App/Translations", "res://Modules/MatchView/Translations"]);
         _screen = GD.Load<PackedScene>("res://Modules/MatchView/MatchScreen.tscn").Instantiate<MatchScreen>();
@@ -220,6 +280,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
 
     private async Task CloseAsync()
     {
+        (GetWindow().ContentScaleSize, GetWindow().ContentScaleAspect) = (_scaleSize, _scaleAspect);
         _screen.QueueFree();
         await NextFrameAsync();
     }

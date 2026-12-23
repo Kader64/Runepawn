@@ -4,7 +4,7 @@ using Runepawn.Contracts.Game;
 namespace Runepawn.Client.MatchView.Logic;
 
 /// <summary>Turns one server event into what the player sees. Knows no rules.</summary>
-internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud)
+internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef, AbilityId?> abilityOf)
 {
     public async Task PlayAsync(GameEvent gameEvent, int viewerSeat, CancellationToken cancellation)
     {
@@ -25,6 +25,7 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud)
 
             case ExtraRollGranted extra:
                 hud.Announce("matchview.event.extra_roll", Tone(extra.Seat == viewerSeat));
+                if (extra.OnlyFor is { } earner) await ShowOwnAbilityAsync(earner, cancellation);
                 break;
 
             case PawnLeftBase left:
@@ -35,7 +36,7 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud)
                 if (moved.BonusSteps > 0)
                 {
                     hud.Announce("matchview.event.bonus", Tone(moved.Pawn.Seat == viewerSeat), moved.BonusSteps);
-                    await stage.UseAbilityAsync(moved.Pawn, Abilities.Scent, null, cancellation);
+                    await ShowOwnAbilityAsync(moved.Pawn, cancellation);
                 }
                 await stage.MovePawnAsync(moved.Pawn, BoardLayout.Path(moved.Pawn.Seat, moved.From, moved.To), cancellation);
                 break;
@@ -49,15 +50,7 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud)
                 break;
 
             case PawnCaptured captured:
-                hud.Announce(captured.Cause switch
-                {
-                    CaptureCause.Trap => "matchview.event.captured_trap",
-                    CaptureCause.Poison => "matchview.event.captured_poison",
-                    CaptureCause.Fire => "matchview.event.captured_fire",
-                    CaptureCause.Starvation => "matchview.event.captured_starvation",
-                    CaptureCause.Siren => "matchview.event.captured_siren",
-                    _ => "matchview.event.captured",
-                }, Tone(captured.Pawn.Seat != viewerSeat));
+                hud.Announce(CaptureText(captured.Cause), Tone(captured.Pawn.Seat != viewerSeat));
                 await stage.CaptureAsync(captured.Pawn, cancellation);
                 break;
 
@@ -78,7 +71,7 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud)
 
             case CommanderUsed commander:
                 hud.Announce(CatalogTexts.CommanderName(commander.Commander), Tone(commander.Seat == viewerSeat));
-                await stage.UseCommanderAsync(commander.Commander, cancellation);
+                await stage.UseCommanderAsync(commander.Commander, commander.Pawn, commander.Target, cancellation);
                 break;
 
             case EffectApplied applied:
@@ -97,7 +90,9 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud)
                 break;
 
             case StacksChanged changed:
+                stage.SetStacks(changed.Pawn, changed.Stacks);
                 hud.Announce("matchview.event.stacks", Tone(changed.Pawn.Seat == viewerSeat), changed.Stacks);
+                await ShowOwnAbilityAsync(changed.Pawn, cancellation);
                 break;
 
             case TrapPlaced placed:
@@ -116,6 +111,13 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud)
             // An event added by a newer server is skipped: the state after the update is still shown.
         }
     }
+
+    /// <summary>For events which only say that something passive has worked: the effect of the pawn's own ability.</summary>
+    private Task ShowOwnAbilityAsync(PawnRef pawn, CancellationToken cancellation) =>
+        abilityOf(pawn) is { } ability ? stage.UseAbilityAsync(pawn, ability, null, cancellation) : Task.CompletedTask;
+
+    /// <summary>Every cause has its own text, so a new one needs only a translation.</summary>
+    public static string CaptureText(CaptureCause cause) => $"matchview.event.captured_{cause.ToString().ToLowerInvariant()}";
 
     private static AnnouncementTone Tone(bool goodForViewer) => goodForViewer ? AnnouncementTone.Good : AnnouncementTone.Bad;
 }

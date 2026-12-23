@@ -5,22 +5,29 @@ namespace Runepawn.Client.MatchView.Logic;
 /// <summary>Finds the camera position that fits the board between the top and bottom panels on any screen.</summary>
 internal static class CameraFraming
 {
-    /// <summary>The rim around the tiles.</summary>
+    /// <summary>With the rim around the tiles.</summary>
     private const float BoardHalf = 8.25f;
     /// <summary>Pawns at the far edge must fit too.</summary>
     private const float PawnHeight = 1.6f;
 
+    /// <summary>Must fit between the panels.</summary>
     private static readonly Vector3[] Corners =
     [
         new(-BoardHalf, 0, BoardHalf), new(BoardHalf, 0, BoardHalf),
         new(-BoardHalf, PawnHeight, -BoardHalf), new(BoardHalf, PawnHeight, -BoardHalf),
     ];
 
+    /// <summary>
+    /// Must fit between the sides of the screen: the widest part of the near start base, so that all tiles fit too.
+    /// The empty near corners may be cut, because larger tiles matter more on a phone.
+    /// </summary>
+    private static readonly Vector3[] Sides = [new(-7.6f, 0, 4.5f), new(7.6f, 0, 4.5f)];
+
     private const float LowestPitch = 0.85f;
     /// <summary>Steeper than this the pawns' faces are hard to see.</summary>
-    private const float SteepestPitch = 1.15f;
+    private const float SteepestPitch = 1.02f;
 
-    /// <summary>Takes the angle that shows the board the largest, so tall screens look at it more from above.</summary>
+    /// <summary>Takes the angle that shows the board the largest, so a short screen looks at it from a lower angle.</summary>
     /// <param name="horizontalFov">In radians.</param>
     /// <param name="aspect">Screen height divided by its width.</param>
     /// <param name="top">Free area, 0 is the top of the screen and 1 the bottom.</param>
@@ -64,14 +71,15 @@ internal static class CameraFraming
         // X from -1 to 1, Y from 0 (top) to 1 (bottom).
         Rect2 Project(Vector3 origin)
         {
-            var points = Corners.Select(corner =>
+            var (xs, ys) = (Sides.Select(p => OnScreen(p).X).ToList(), Corners.Select(p => OnScreen(p).Y).ToList());
+            return new Rect2(xs.Min(), ys.Min(), xs.Max() - xs.Min(), ys.Max() - ys.Min());
+
+            Vector2 OnScreen(Vector3 point)
             {
-                var local = basis.Inverse() * (corner - origin);
+                var local = basis.Inverse() * (point - origin);
                 var depth = Mathf.Max(-local.Z, 0.01f);
                 return new Vector2(local.X * scale / depth, 0.5f - local.Y * scale / depth / aspect / 2);
-            }).ToArray();
-            var min = points.Aggregate((a, b) => a.Min(b));
-            return new Rect2(min, points.Aggregate((a, b) => a.Max(b)) - min);
+            }
         }
     }
 }

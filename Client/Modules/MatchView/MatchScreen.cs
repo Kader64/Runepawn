@@ -10,10 +10,18 @@ namespace Runepawn.Client.MatchView;
 /// <summary>Root of the match screen. Joins the session, the board and the panels, and passes taps on the board to them.</summary>
 internal sealed partial class MatchScreen : Control, IScreen
 {
+    /// <summary>A finger that moved less than this has only tapped.</summary>
+    private const float DragDistance = 24;
+    private const float WheelFactor = 1.15f;
+
     private readonly Timeline _timeline = new();
     private readonly TurnInput _input = new();
     private MatchSession _session = null!;
     private IServiceProvider _services = null!;
+    private readonly BoardZoom _zoom = new();
+    private readonly Dictionary<int, Vector2> _touches = [];
+    /// <summary>Where the finger or the mouse went down, <c>null</c> when it can no longer be a tap.</summary>
+    private Vector2? _tap;
     private (Vector2, float, float) _framed;
 
     public BoardStage Stage { get; private set; } = null!;
@@ -50,6 +58,7 @@ internal sealed partial class MatchScreen : Control, IScreen
         Hud.SelectionChanged += () => Stage.ShowMarks(_input);
         Hud.PresenceConfirmed += () => Run(_session.ConfirmPresenceAsync());
         Hud.RetryPressed += () => Run(_session.EnterAsync());
+        Hud.WholeBoardPressed += () => { _zoom.Reset(); ShowZoom(); };
         Hud.Left += () => navigator.Show(ScreenId.Home);
         Run(_session.StartAsync());
     }
@@ -64,15 +73,60 @@ internal sealed partial class MatchScreen : Control, IScreen
         if (frame == _framed) return;
         _framed = frame;
         Stage.Frame(frame.Size, top, bottom);
+        _zoom.SetArea(new Rect2(0, top, frame.Size.X, bottom - top));
+        ShowZoom();
     }
 
     public override void _ExitTree() => _session.Dispose();
 
-    /// <summary>Taps that no panel has taken.</summary>
+    public BoardZoom Zoom => _zoom;
+
+    /// <summary>
+    /// Touches of the board, which no panel has taken. One finger or the mouse taps and moves the enlarged board,
+    /// two fingers or the wheel change its size.
+    /// </summary>
     public override void _GuiInput(InputEvent input)
     {
-        if (input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } tap) return;
-        TapBoard(GetGlobalTransform() * tap.Position);
+        var toScreen = GetGlobalTransform();
+        switch (input)
+        {
+            // The first finger also arrives as the mouse.
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left } click:
+                var point = toScreen * click.Position;
+                if (click.Pressed) _tap = point;
+                else if (_tap is not null)
+                {
+                    _tap = null;
+                    TapBoard(point);
+                }
+                break;
+
+            case InputEventMouseMotion motion when motion.ButtonMask.HasFlag(MouseButtonMask.Left) && _touches.Count < 2:
+                if (_tap is { } start && start.DistanceTo(toScreen * motion.Position) < DragDistance) break;
+                _tap = null;
+                _zoom.Move(motion.Relative);
+                ShowZoom();
+                break;
+
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel:
+                _zoom.ZoomAt(toScreen * wheel.Position, wheel.ButtonIndex == MouseButton.WheelUp ? WheelFactor : 1 / WheelFactor);
+                ShowZoom();
+                break;
+
+            case InputEventScreenTouch touch:
+                if (touch.Pressed) _touches[touch.Index] = toScreen * touch.Position;
+                else _touches.Remove(touch.Index);
+                if (_touches.Count > 1) _tap = null;
+                break;
+
+            case InputEventScreenDrag drag when _touches.ContainsKey(drag.Index):
+                var before = Fingers();
+                _touches[drag.Index] = toScreen * drag.Position;
+                if (before is not { } from || Fingers() is not { } to) break;
+                _zoom.Pinch(from, to);
+                ShowZoom();
+                break;
+        }
     }
 
     public void TapBoard(Vector2 screen)
@@ -91,6 +145,14 @@ internal sealed partial class MatchScreen : Control, IScreen
             _input.ClearSelection();
             Hud.Choose(null);
         }
+    }
+
+    private (Vector2, Vector2)? Fingers() => _touches.Values.ToArray() is [var a, var b, ..] ? (a, b) : null;
+
+    public void ShowZoom()
+    {
+        Stage.Look(_zoom);
+        Hud.ShowZoomed(_zoom.IsZoomed);
     }
 
     private static long Now() => (long)Time.GetTicksMsec();

@@ -9,7 +9,9 @@ namespace Runepawn.Client.MatchView.Stage;
 /// <summary>The 3D board with pawns, die, marks and effects.</summary>
 internal sealed partial class BoardStage : Node3D, IMatchStage
 {
-    private const float HorizontalFov = 0.5f;
+    private const int BackgroundLayer = -10;
+    private const float HorizontalFov = 0.34f;
+    private const float NearPlane = 1;
     private const float DiceSize = 1.4f;
     /// <summary>Size of a pawn that has vanished. Zero has no inverse, which the engine reports as an error.</summary>
     private const float Hidden = 0.01f;
@@ -23,11 +25,13 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     private readonly BoardMarks _marks = new();
     private readonly EffectLibrary _effects = new();
     private readonly Node3D _dice = new() { Visible = false };
-    private readonly Camera3D _camera = new() { KeepAspect = Camera3D.KeepAspectEnum.Width, Fov = Mathf.RadToDeg(HorizontalFov), Near = 1, Far = 120 };
+    private readonly Camera3D _camera = new() { Near = NearPlane, Far = 150 };
     private readonly RandomNumberGenerator _random = new();
 
     private BoardLayout _layout = new(0);
-    private AbilityId? _lastAbility;
+    private Vector2 _viewport = Vector2.One;
+    /// <summary>The last effect on a pawn. It is repeated where a pawn lands after a jump.</summary>
+    private string? _jump;
     private int? _viewerSeat;
     private IReadOnlyList<PawnLocation> _destinations = [];
 
@@ -39,8 +43,9 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         {
             Environment = new Godot.Environment
             {
-                BackgroundMode = Godot.Environment.BGMode.Color,
-                BackgroundColor = new Color("22315f"),
+                // Shows the 2D picture that lies under everything.
+                BackgroundMode = Godot.Environment.BGMode.Canvas,
+                BackgroundCanvasMaxLayer = BackgroundLayer,
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
                 AmbientLightColor = new Color("c4cdf2"),
                 AmbientLightEnergy = 0.95f,
@@ -56,6 +61,17 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal,
             DirectionalShadowMaxDistance = 70,
         });
+        var background = new CanvasLayer { Layer = BackgroundLayer };
+        AddChild(background);
+        var picture = new TextureRect
+        {
+            Texture = GD.Load<Texture2D>(AssetFolders.Ui + UiNames.BackgroundMatch),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        background.AddChild(picture);
+        picture.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_camera);
         AddChild(_marks);
         AddChild(_effects);
@@ -70,7 +86,23 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     public void Frame(Vector2 viewport, float top, float bottom)
     {
         if (viewport.X <= 0 || bottom - top < 100) return;
+        _viewport = viewport;
         _camera.Transform = CameraFraming.Fit(HorizontalFov, viewport.Y / viewport.X, top / viewport.Y, bottom / viewport.Y);
+    }
+
+    /// <summary>
+    /// Shows only a part of the same picture, as if it was enlarged. The camera does not move, so the perspective stays the same.
+    /// </summary>
+    public void Look(BoardZoom zoom)
+    {
+        var center = (_viewport / 2 - zoom.Offset) / zoom.Scale;
+        var width = 2 * NearPlane * Mathf.Tan(HorizontalFov / 2);
+        var offset = (center - _viewport / 2) * width / Mathf.Max(_viewport.X, 1);
+
+        // The size is the height of the picture. With KeepAspect = Width the engine draws a frustum correctly, but
+        // UnprojectPosition still takes the width for the height, so touches would miss the pawns.
+        var height = width * _viewport.Y / Mathf.Max(_viewport.X, 1);
+        _camera.SetFrustum(Mathf.Max(height, 0.001f) / zoom.Scale, new Vector2(offset.X, -offset.Y), NearPlane, _camera.Far);
     }
 
     public PawnRef? PawnAt(Vector2 screen) => _pawns.Values
@@ -95,11 +127,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     public void ShowMarks(TurnInput input)
     {
         _marks.Clear();
-        foreach (var pawn in input.MovablePawns)
-        {
-            Ring(pawn, Palette.Move);
-            if (_pawns.TryGetValue(pawn, out var piece)) _marks.AddArrow(piece.Position, Palette.Move);
-        }
+        foreach (var pawn in input.MovablePawns) Ring(pawn, Palette.Move);
         foreach (var pawn in input.Targets) Ring(pawn, Palette.Target);
         if (input.Selected is { } selected && !input.MovablePawns.Contains(selected)) Ring(selected, Palette.Cream);
 
@@ -128,6 +156,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
             Put(piece, state.Location);
             piece.ClearEffects();
             foreach (var effect in state.Effects) piece.SetEffect(effect.Id, effect.TurnsLeft);
+            piece.SetStacks(state.Stacks);
         }
 
         var traps = view.OwnTraps.Select(t => t.TrackIndex).ToHashSet();
@@ -185,11 +214,11 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     public async Task TeleportAsync(IReadOnlyList<(PawnRef Pawn, PawnLocation To)> pawns, CancellationToken cancellation)
     {
         var pieces = pawns.Select(p => _pawns[p.Pawn]).ToList();
-        await ScaleAsync(pieces, 1, Hidden, MatchTuning.VanishSeconds(_lastAbility), cancellation);
+        await ScaleAsync(pieces, 1, Hidden, MatchTuning.VanishSeconds, cancellation);
         foreach (var (pawn, to) in pawns) Put(_pawns[pawn], to, Hidden);
         // In a swap both places have already had the effect.
-        if (pieces is [var single] && _lastAbility is { } ability)
-            _effects.Play(EffectNames.Ability(ability), single.Position, Palette.Magic, withSound: false);
+        if (pieces is [var single] && _jump is { } effect)
+            _effects.Play(effect, single.Position, Palette.Magic, withSound: false);
         await ScaleAsync(pieces, Hidden, 1, MatchTuning.AppearSeconds, cancellation);
     }
 
@@ -198,6 +227,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         var piece = _pawns[pawn];
         _effects.Play(EffectNames.PawnCapture, piece.Position, Palette.Target);
         piece.ClearEffects();
+        piece.SetStacks(0);
         await ScaleAsync([piece], 1, Hidden, MatchTuning.CaptureMoment, cancellation);
         await _timeline.WaitAsync(MatchTuning.EffectSeconds, cancellation);
         Put(piece, new PawnLocation(PawnZone.StartBase, 0), Hidden);
@@ -212,26 +242,30 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         return HopAsync(piece, piece.Position, piece.Position, 1.2f, MatchTuning.EnterHomeMoment, cancellation, BoardLayout.HomeScale);
     }
 
-    public Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation)
+    public Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation) =>
+        ShowOnPawnsAsync(EffectNames.Ability(ability), pawn, target, cancellation);
+
+    public Task UseCommanderAsync(CommanderId commander, PawnRef? pawn, PawnRef? target, CancellationToken cancellation)
     {
-        _lastAbility = ability;
-        var name = EffectNames.Ability(ability);
-        // A shot is shown where it hits, a swap at both ends, everything else on the pawn itself.
-        if (ability == Abilities.ToxicShot && target is { } victim) _effects.Play(name, _pawns[victim].Position, Palette.Magic);
-        else
-        {
-            _effects.Play(name, _pawns[pawn].Position, Palette.Magic);
-            if (ability == Abilities.Teleport && target is { } ally)
-                _effects.Play(name, _pawns[ally].Position, Palette.Magic, withSound: false);
-        }
-        return _timeline.WaitAsync(MatchTuning.AbilityWait(ability), cancellation);
+        var name = EffectNames.Commander(commander);
+        if (pawn is { } ordered) return ShowOnPawnsAsync(name, ordered, target, cancellation);
+        _effects.Play(name, _dice.Position with { Y = 0 }, Palette.Magic);
+        return _timeline.WaitAsync(_effects.Describe(name).Moment, cancellation);
     }
 
-    public Task UseCommanderAsync(CommanderId commander, CancellationToken cancellation)
+    private Task ShowOnPawnsAsync(string name, PawnRef pawn, PawnRef? target, CancellationToken cancellation)
     {
-        _effects.Play(EffectNames.Commander(commander), _dice.Position with { Y = 0 }, Palette.Magic);
-        return _timeline.WaitAsync(MatchTuning.CommanderMoment, cancellation);
+        _jump = name;
+        var (moment, place) = _effects.Describe(name);
+        PawnRef[] pawns = target is not { } other || place == EffectPlace.Pawn ? [pawn]
+            : place == EffectPlace.Target ? [other]
+            : [pawn, other];
+        foreach (var at in pawns) _effects.Play(name, _pawns[at].Position, Palette.Magic, withSound: at == pawns[0]);
+        // The result follows at the key moment, after a jumping pawn has vanished.
+        return _timeline.WaitAsync(Math.Max(0, moment - MatchTuning.VanishSeconds), cancellation);
     }
+
+    public void SetStacks(PawnRef pawn, int stacks) => _pawns[pawn].SetStacks(stacks);
 
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft) =>
         _pawns[pawn].SetEffect(effect, turnsLeft);
@@ -242,7 +276,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     {
         // The opponent's trap was hidden until now.
         SetTrap(trackIndex, visible: true);
-        await _timeline.WaitAsync(MatchTuning.AbilitySeconds, cancellation);
+        await _timeline.WaitAsync(MatchTuning.TrapSeconds, cancellation);
         SetTrap(trackIndex, visible: false);
     }
 

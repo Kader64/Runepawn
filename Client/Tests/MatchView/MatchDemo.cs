@@ -13,7 +13,7 @@ namespace Runepawn.Client.Tests.MatchView;
 /// Plays the recorded match without a server, to look at the screen while working on it:
 /// <c>godot --path Client res://Tests/MatchView/match_demo.tscn -- --at=40 --screenshot=/tmp/a.png</c>.
 /// Arguments: <c>seat</c> (0 or 1), <c>at</c> (message to start from), <c>play</c> (how many messages to play after it),
-/// <c>select</c> (slot of the viewer's pawn), <c>use</c>, <c>show</c> (warning, bot, offline, won, lost), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
+/// <c>select</c> (slot of the viewer's pawn), <c>use</c>, <c>zoom</c> (e.g. 2), <c>show</c> (warning, bot, offline, won, lost), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
 /// </summary>
 internal sealed partial class MatchDemo : Control, IScreenNavigator
 {
@@ -46,7 +46,7 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
         // Every module that is present, because the names of pawns come from LoadoutView.
         localizer.Load(DirAccess.GetDirectoriesAt("res://Modules").Select(m => $"res://Modules/{m}/Translations")
             .Where(folder => FileAccess.FileExists(folder + "/pl.json")).Append("res://App/Translations"));
-        Localizer.Use(CommandLine.Value("lang") == "en" ? Language.English : Language.Polish);
+        Localizer.Use(CommandLine.Value("lang") == "pl" ? Language.Polish : Language.English);
 
         var screen = GD.Load<PackedScene>("res://Modules/MatchView/MatchScreen.tscn").Instantiate<MatchScreen>();
         screen.Initialize(new ServiceCollection()
@@ -79,6 +79,11 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
         await Seconds(0.3);
         if (CommandLine.Value("select") is { } slot) screen.TapBoard(screen.Stage.ScreenPosition(new PawnRef(seat, slot.ToInt())));
         if (CommandLine.Value("use") is not null) screen.Hud.UseSelected();
+        if (CommandLine.Value("zoom")?.ToFloat() is { } zoom)
+        {
+            screen.Zoom.ZoomAt(new Vector2(300, 900), zoom);
+            screen.ShowZoom();
+        }
         await Seconds(CommandLine.Value("wait")?.ToFloat() ?? 0.7);
         GetViewport().GetTexture().GetImage().SavePng(path);
         GetTree().Quit();

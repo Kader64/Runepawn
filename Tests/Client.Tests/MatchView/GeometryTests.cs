@@ -92,16 +92,17 @@ public sealed class GeometryTests
     [InlineData(1440)]
     public void Board_fits_between_the_panels(float height)
     {
-        const float width = 1080, top = 150, bottomPanels = 620, fov = 0.5f;
+        const float width = 1080, top = 150, bottomPanels = 620, fov = 0.34f;
         var camera = CameraFraming.Fit(fov, height / width, top / height, 1 - bottomPanels / height);
 
-        var corners = new[] { new Vector3(-8.2f, 0, 8.2f), new Vector3(8.2f, 0, 8.2f), new Vector3(-8.2f, 1.5f, -8.2f), new Vector3(8.2f, 1.5f, -8.2f) };
-        var points = corners.Select(Project).ToList();
-
-        Assert.All(points, p => Assert.InRange(p.X, 0, width));
-        Assert.All(points, p => Assert.InRange(p.Y, top - 1, height - bottomPanels + 1));
+        var layout = new BoardLayout(0);
+        var tiles = Track.Select(tile => Project(layout.Position(default, tile))).ToList();
+        Assert.All(tiles, p => Assert.InRange(p.X, 20, width - 20));
+        var (far, near) = (Project(new Vector3(0, 1.5f, -8.2f)).Y, Project(new Vector3(0, 0, 8.2f)).Y);
+        Assert.InRange(far, top - 1, near);
+        Assert.InRange(near, far, height - bottomPanels + 1);
         // It touches the sides or the panels, so no space is wasted.
-        Assert.True(points.Max(p => p.X) > width * 0.98f || points.Max(p => p.Y) - points.Min(p => p.Y) > (height - bottomPanels - top) * 0.97f);
+        Assert.True(Project(new Vector3(7.6f, 0, 4.5f)).X > width * 0.98f || near - far > (height - bottomPanels - top) * 0.97f);
 
         Vector2 Project(Vector3 point)
         {

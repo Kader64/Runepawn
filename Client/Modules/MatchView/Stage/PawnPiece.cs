@@ -4,21 +4,11 @@ using Runepawn.Contracts.Game;
 
 namespace Runepawn.Client.MatchView.Stage;
 
-/// <summary>A pawn on the board with the counter of its most urgent effect.</summary>
+/// <summary>A pawn on the board with the counter of its most urgent effect on the right and what its ability has collected on the left.</summary>
 internal sealed partial class PawnPiece : Node3D
 {
-    private readonly Label3D _counter = new()
-    {
-        Position = new Vector3(0.42f, 1.55f, 0.2f),
-        Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-        NoDepthTest = true,
-        FontSize = 110,
-        PixelSize = 0.006f,
-        OutlineSize = 36,
-        OutlineModulate = new Color("16330c"),
-        Visible = false,
-    };
-
+    private readonly Label3D _counter = Number(new Vector3(0.42f, 1.55f, 0.2f));
+    private readonly Label3D _stacks = Number(new Vector3(-0.42f, 1.55f, 0.2f));
     private readonly Dictionary<StatusEffectId, int> _effects = [];
     private readonly Node3D _model;
 
@@ -28,6 +18,8 @@ internal sealed partial class PawnPiece : Node3D
         _model = ModelLibrary.CreatePawn(type, Palette.Player(own));
         AddChild(_model);
         AddChild(_counter);
+        AddChild(_stacks);
+        _stacks.Modulate = Palette.Cream;
     }
 
     public PawnRef Pawn { get; }
@@ -58,6 +50,24 @@ internal sealed partial class PawnPiece : Node3D
         _effects.Clear();
         ShowCounter();
     }
+
+    public void SetStacks(int stacks)
+    {
+        _stacks.Visible = stacks > 0;
+        _stacks.Text = stacks.ToString();
+    }
+
+    private static Label3D Number(Vector3 position) => new()
+    {
+        Position = position,
+        Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+        NoDepthTest = true,
+        FontSize = 110,
+        PixelSize = 0.006f,
+        OutlineSize = 36,
+        OutlineModulate = Palette.Night,
+        Visible = false,
+    };
 
     private void ShowCounter()
     {

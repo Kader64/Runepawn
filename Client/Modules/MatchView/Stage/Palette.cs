@@ -14,6 +14,10 @@ internal static class Palette
     public static readonly Color Target = new("ff5a4f");
     public static readonly Color Poison = new("7bd957");
     public static readonly Color Magic = new("b388ff");
+    /// <summary>Titles and results in the panels.</summary>
+    public static readonly Color Amber = new("ffc85c");
+    /// <summary>Things to be careful about, e.g. an ability that uses the turn.</summary>
+    public static readonly Color Coral = new("ffab94");
     public static readonly Color Cream = new("faeed6");
     public static readonly Color Night = new("211633");
 

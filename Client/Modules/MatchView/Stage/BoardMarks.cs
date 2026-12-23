@@ -6,10 +6,8 @@ namespace Runepawn.Client.MatchView.Stage;
 internal sealed partial class BoardMarks : Node3D
 {
     private readonly Node3D _marks = new();
-    private readonly Node3D _arrows = new();
     private readonly TorusMesh _ring = new() { InnerRadius = 0.43f, OuterRadius = 0.6f, Rings = 32, RingSegments = 6 };
     private readonly CylinderMesh _disc = new() { TopRadius = 0.3f, BottomRadius = 0.3f, Height = 0.04f, RadialSegments = 28, Rings = 1 };
-    private readonly CylinderMesh _arrow = new() { TopRadius = 0.24f, BottomRadius = 0, Height = 0.4f, RadialSegments = 4, Rings = 1 };
     private readonly Dictionary<Color, StandardMaterial3D> _glows = [];
     private readonly Dictionary<int, Node3D> _traps = [];
     private double _time;
@@ -17,7 +15,6 @@ internal sealed partial class BoardMarks : Node3D
     public override void _Ready()
     {
         AddChild(_marks);
-        AddChild(_arrows);
     }
 
     public override void _Process(double delta)
@@ -25,20 +22,16 @@ internal sealed partial class BoardMarks : Node3D
         _time += delta;
         var size = 1 + 0.07f * Mathf.Sin((float)_time * 5);
         foreach (var mark in _marks.GetChildren().Cast<Node3D>()) mark.Scale = new Vector3(size, 1, size);
-        _arrows.Position = Vector3.Up * (0.15f * Mathf.Abs(Mathf.Sin((float)_time * 4)));
     }
 
     public void Clear()
     {
-        foreach (var mark in _marks.GetChildren().Concat(_arrows.GetChildren())) mark.QueueFree();
+        foreach (var mark in _marks.GetChildren()) mark.QueueFree();
     }
 
     public void AddRing(Vector3 position, Color color) => AddMark(position, _ring, color);
 
     public void AddDisc(Vector3 position, Color color) => AddMark(position, _disc, color with { A = 0.85f });
-
-    /// <summary>A bouncing arrow over a pawn that can move.</summary>
-    public void AddArrow(Vector3 position, Color color) => _arrows.AddChild(Mark(_arrow, position + Vector3.Up * 2.05f, color));
 
     public void SetTrap(int trackIndex, Vector3 position, bool visible)
     {

@@ -60,7 +60,7 @@ public sealed class TurnInputTests
     public void Ability_without_a_target_is_used_at_once()
     {
         Legal(Roll(), Use(Trapper, null));
-        _input.Select(Trapper);
+        _input.TapPawn(Trapper);
 
         Assert.True(_input.CanUseSelected);
         Assert.Equal(new UseAbility(Trapper, null), _input.UseSelected());
@@ -85,10 +85,31 @@ public sealed class TurnInputTests
     }
 
     [Fact]
+    public void Commander_orders_a_pawn_and_then_its_target()
+    {
+        Legal(Roll(), new(new UseCommander(Wolf, Enemy), null, []), new(new UseCommander(Trapper, null), null, []));
+        Assert.True(_input.CanUseCommander);
+
+        Assert.Null(_input.PressCommander());
+        Assert.Equal([Wolf, Trapper], _input.MovablePawns);
+        Assert.Null(_input.TapPawn(Wolf));
+        Assert.Equal([Enemy], _input.Targets);
+        Assert.Equal(new UseCommander(Wolf, Enemy), _input.TapPawn(Enemy));
+        Assert.False(_input.IsOrdering);
+
+        _input.PressCommander();
+        Assert.Equal(new UseCommander(Trapper, null), _input.TapPawn(Trapper));
+
+        _input.PressCommander();
+        Assert.Null(_input.TapPawn(Enemy));
+        Assert.False(_input.IsOrdering);
+    }
+
+    [Fact]
     public void Without_legal_actions_nothing_can_be_sent()
     {
         Legal(Roll(), Use(Wizard, Wolf));
-        _input.Select(Wizard);
+        _input.TapPawn(Wizard);
         _input.UseSelected();
 
         Legal();
@@ -103,12 +124,12 @@ public sealed class TurnInputTests
     public void Card_open_since_the_opponents_turn_closes_when_the_pawn_can_do_nothing()
     {
         Legal();
-        _input.Select(Enemy);
+        _input.TapPawn(Enemy);
         Legal(Roll());
         Assert.Null(_input.Selected);
 
         Legal();
-        _input.Select(Wizard);
+        _input.TapPawn(Wizard);
         Legal(Roll(), Use(Wizard, Wolf));
         Assert.Equal(Wizard, _input.Selected);
     }
