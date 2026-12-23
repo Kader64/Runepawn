@@ -1,5 +1,6 @@
 using Godot;
 using Runepawn.Client.App.Diagnostics;
+using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 
 namespace Runepawn.Client.App;
@@ -28,7 +29,7 @@ internal sealed partial class PlaceholderScreen : Control
         {
             Text = _screen.ToString(),
             AutoTranslateMode = AutoTranslateModeEnum.Disabled,
-            ThemeTypeVariation = "TitleLabel",
+            ThemeTypeVariation = ThemeVariations.TitleLabel,
             HorizontalAlignment = HorizontalAlignment.Center,
         });
         column.AddChild(new Label
@@ -54,7 +55,7 @@ internal sealed partial class PlaceholderScreen : Control
 
         foreach (var screen in Enum.GetValues<ScreenId>().Where(s => s != _screen))
             AddButton(column, screen.ToString(), () => _navigator.Show(screen));
-        AddButton(column, "app.probe.title", () => AddChild(new ConnectionProbeView()), "PrimaryButton");
+        AddButton(column, "app.probe.title", () => AddChild(new ConnectionProbeView()), ThemeVariations.PrimaryButton);
     }
 
     private static void AddButton(Container parent, string text, Action pressed, string variation = "")

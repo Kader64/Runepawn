@@ -82,7 +82,7 @@ godot --headless --path Client --import
 godot --headless --path Client res://Tests/run.tscn
 ```
 
-The import is needed once, and again after adding assets. The engine tests use the last `dotnet build`. They run every `[EngineTest]` method in classes derived from `EngineTestCase`, and exit with code 1 on a failure.
+The import is needed once, and again after adding assets. The engine tests use the last `dotnet build`. They run every `[EngineTest]` method in classes derived from `EngineTestCase`, and exit with code 1 on a failure. `-- --only=MenuEngineTests` at the end runs only the tests with this text in their name. GitHub runs both kinds on every pull request.
 
 The whole game against the real server is played by two automatic players, which click on the screen from the guest login to the result. Start the server (see `Server/Host/README.md`), then two of these in separate terminals:
 

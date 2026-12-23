@@ -1,5 +1,6 @@
 using Godot;
 using Runepawn.Client.MatchView.Stage;
+using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.MatchView.Hud;
 
@@ -8,12 +9,12 @@ internal sealed partial class MessageOverlay : ColorRect
 {
     private readonly Label _title = new()
     {
-        ThemeTypeVariation = "TitleLabel",
+        ThemeTypeVariation = ThemeVariations.TitleLabel,
         HorizontalAlignment = HorizontalAlignment.Center,
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
     };
     private readonly Label _text = HudStyle.Text(48, HorizontalAlignment.Center);
-    private readonly Button _primary = new() { ThemeTypeVariation = "PrimaryButton", FocusMode = FocusModeEnum.None };
+    private readonly Button _primary = new() { ThemeTypeVariation = ThemeVariations.PrimaryButton, FocusMode = FocusModeEnum.None };
     private readonly Button _secondary = new() { Text = "matchview.result.menu", FocusMode = FocusModeEnum.None };
     private Action? _onPrimary;
 

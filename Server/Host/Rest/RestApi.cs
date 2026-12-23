@@ -19,10 +19,10 @@ internal static class RestApi
 
         api.MapPost(ApiRoutes.GuestLogin,
             async (GuestLoginRequest request, Module<IIdentityService> identity, CancellationToken cancellationToken) =>
-                Respond(await identity.Service.LoginAsGuestAsync(request, cancellationToken))).AllowAnonymous();
+                Respond(await identity.Service.LoginAsGuestAsync(request, cancellationToken))).AllowAnonymous().RequireRateLimiting(LoginLimit.Policy);
         api.MapPost(ApiRoutes.Refresh,
             async (RefreshTokenRequest request, Module<IIdentityService> identity, CancellationToken cancellationToken) =>
-                Respond(await identity.Service.RefreshAsync(request, cancellationToken))).AllowAnonymous();
+                Respond(await identity.Service.RefreshAsync(request, cancellationToken))).AllowAnonymous().RequireRateLimiting(LoginLimit.Policy);
         api.MapPost(ApiRoutes.Logout,
             async (LogoutRequest request, ClaimsPrincipal user, Module<IIdentityService> identity, CancellationToken cancellationToken) =>
                 await identity.Service.LogoutAsync(user.GetPlayerId(), request, cancellationToken) is { Error: { } error }

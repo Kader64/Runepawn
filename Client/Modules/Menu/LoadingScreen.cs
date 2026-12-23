@@ -32,14 +32,16 @@ internal sealed partial class LoadingScreen : Control, IScreen
         _step = GetNode<Label>("%Step");
         _error = GetNode<Label>("%Error");
         _retry = GetNode<Button>("%Retry");
-        _retry.Pressed += Run;
+        _retry.Pressed += Start;
         _audio.Attach(this);
-        Run();
+        Start();
     }
 
     public override void _ExitTree() => _closed.Cancel();
 
-    private async void Run()
+    private void Start() => ScreenTask.Run(ResumeAsync());
+
+    private async Task ResumeAsync()
     {
         _error.Visible = _retry.Visible = false;
         _bar.Visible = _step.Visible = true;

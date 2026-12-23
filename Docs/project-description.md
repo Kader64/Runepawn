@@ -1,6 +1,6 @@
 # Runepawn: project description and module requirements
 
-As of December 23, 2026. Editable document: https://claude.ai/artifact/RySLg6rFnkMzT9gLnQhEKh
+As of December 23, 2026. This file is the only current version of the description.
 
 ## Goal and MVP scope
 
@@ -16,11 +16,9 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 - a simple bot that replaces an inactive player,
 - settings: volume, language (English by default, Polish), log out.
 
-**After the MVP:** shop and currencies, Google and email login, Fame ranking, full profile, more modes, match modifiers, remaining pawns and commanders, notifications, iOS.
+**After the MVP:** shop and currencies, Google and email login, Fame ranking, full profile, more modes, match modifiers, more pawns and commanders, notifications, iOS.
 
-**Planned later: Windows release.** The game will be released for Windows alongside Android. This needs landscape versions of every screen and mouse input. Until then only portrait phone screens are designed.
-
-**Planned later: new look of the remaining screens.** Login, loading, search, opponent found, settings and match result are designed in the new style (last row of the [designs](https://claude.ai/artifact/1NNyHoSLpWuvhvRqtRNE3e)), but Kader has not approved them. They are not part of the current version and must not be built before that approval.
+**Planned later: Windows release.** The game will be released for Windows alongside Android. This needs landscape versions of every screen and mouse input. Until then only portrait phone screens are built.
 
 **Style:** colorful 3D fantasy, portrait screen, angled camera. Characters, icons, layout and colors are original. Copying Clash Royale assets or its look is not allowed.
 
@@ -98,7 +96,6 @@ The game has 11 pawns and one commander. The “Clarification” column complete
 | Poisoner | Toxic Shot | ACTIVE | 1 | Poisons an enemy pawn; after 6 turns it is captured | The target must be on the track and cannot be a Jester. After rolling a 6, its owner may cure the pawn instead of moving, which ends the turn. Entering the home lane removes the poison |
 | Trapper | Place trap | ACTIVE | 3 | Places a trap on its tile, visible to all players; an enemy that enters it is captured and the Trapper regains a use | Triggers when an enemy ends up on the tile, by a dice move, Teleport, Backstab, a charge or a pull. If the Trapper still stands there, the enemy is captured and the Trapper is safe. Cannot be placed on a start tile or on another trap. Disappears when the Trapper is captured or enters home |
 | Assassin | Backstab | ACTIVE | 1 | When the Assassin is in an enemy's line of sight within 3 tiles, it can teleport to the tile directly behind that enemy | The enemy's line of sight counts, not the Assassin's. The tile 1 behind the enemy must be free, otherwise the ability cannot be used. It also cannot be used if the Assassin would land before its own start tile. Does not consume the turn. The teleport itself does not capture |
-
 | Inferno | Eternal Flame | PASSIVE | unlimited | Burns the track 2 tiles ahead of it and behind it. An enemy that does not move for 3 turns in the fire is captured, and the fire grows by 1 tile | Counted in turns of the threatened pawn's owner, from the first turn that it starts in the fire. Any change of its tile starts the count again. The growth has no limit and is lost when Inferno is captured |
 | Soul Collector | Soul Harvest | PASSIVE | unlimited | Every captured pawn gives a soul. With 3, 5 or 7 souls in a match of 2, 3 or 4 players, its move gives an extra roll | Counts pawns of all players, while the Soul Collector is on the track. The extra roll can be used only by the Soul Collector, once per turn, and not traded for an `ACTIVE_TURN` ability. The move must end on the track. Souls stay until it is captured |
 | Cavalry (`chivalry` in code) | Charge! | ACTIVE_TURN | 1 | Runs to the nearest pawn or the next corner of the track. It captures an enemy and stops on its tile. At a corner it is stunned: it cannot move or use its ability in its owner's next turn | Stops right before an ally or a Jester, without a stun. Cannot be used when such a pawn stands directly ahead. The last track tile before the home lane works like a corner. Only a trap on the final tile works |
@@ -146,12 +143,15 @@ Docs/       project description and requirements
 - A player is sent only what the rules let them see. Nothing on the board is hidden now.
 - The rules engine is deterministic: it receives rolls from outside, so a match can be replayed in a test.
 - Actions carry a sequence number so that a repeated message is not executed twice.
+- Logins are limited for each address, so nobody can flood the server with accounts.
+- Before a public release the server needs HTTPS. The test server speaks plain HTTP.
 
 ### Git
 
 - `main` is production, `develop` is the stable development version.
 - Each module is built on `features/<module>` and reaches `develop` through a pull request.
 - A branch is deleted once its pull request is merged. `main` and `develop` stay.
+- GitHub runs all tests on every pull request to `develop`, also those of the screens in the engine.
 - Claude may open and merge pull requests to `develop` when the checks pass, and asks Kader when something is unclear. Only Kader approves changes to `main`.
 - Every change that players notice adds its entry to [CHANGELOG.md](../CHANGELOG.md) in the same pull request, under the next version.
 
@@ -249,7 +249,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 **14. Models** (`features/assets-models`)
 
 - The foot of a pawn, a smooth stone with a plain gold ring, is the same for every pawn in every set. A new set changes only the clothes above it.
-- One pawn base per set and 6 interchangeable heads with the same attachment point. Also the board, die and commander.
+- One pawn base per set and a head for every pawn, all with the same attachment point. Also the board, die and commander.
 - `.blend` sources in `Assets/` and `.glb` exports in `Client/Assets/`, player color changed through the material.
 - Done when every head fits the base without adjustments and is recognizable in the game view.
 

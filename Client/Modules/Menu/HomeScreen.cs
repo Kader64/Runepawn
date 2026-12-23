@@ -89,7 +89,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _pager.PageChanged += OnPageChanged;
         _pager.GoTo(BattleTab, animate: false);
 
-        _play.Pressed += async () => await _search.StartAsync(_mode.Option.Mode, _mode.Bots);
+        _play.Pressed += () => ScreenTask.Run(_search.StartAsync(_mode.Option.Mode, _mode.Bots));
         _modeCard.ShowMark(UiNames.IconExpand);
         ShowMode(_storage.Mode);
         _modeCard.Pressed += () => _modes.Open(_mode);
@@ -99,8 +99,8 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
             ShowMode(mode);
         };
         _block.Ended += RefreshBlock;
-        LoadBlock();
-        _overlay.CancelPressed += async () => await _search.CancelAsync();
+        ScreenTask.Run(LoadBlockAsync());
+        _overlay.CancelPressed += () => ScreenTask.Run(_search.CancelAsync());
         _fixLoadout.Pressed += () => _pager.GoTo(LoadoutTab);
         _search.Changed += OnSearchChanged;
         _connection = _events.Subscribe<ConnectionStateChanged>(e =>
@@ -112,7 +112,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         if (_search.State != SearchState.Idle)
         {
             // Does nothing when the search is already being cancelled or a match was found.
-            _ = _search.CancelAsync();
+            ScreenTask.Run(_search.CancelAsync());
             return true;
         }
 
@@ -149,10 +149,10 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         for (var i = 0; i < _tabs.Length; i++) _tabs[i].SetChosen(i == page);
         if (page != BattleTab) _search.ClearError();
         // The player may have just changed the loadout in the other tab.
-        else RefreshShowcase();
+        else ScreenTask.Run(RefreshShowcaseAsync());
     }
 
-    private async void RefreshShowcase()
+    private async Task RefreshShowcaseAsync()
     {
         var result = await _loadout.GetLoadoutAsync(_closed.Token);
         if (!_closed.IsCancellationRequested && result.IsSuccess) _showcase.ShowPawns(result.Value.Loadout.Pawns);
@@ -166,7 +166,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     }
 
     /// <summary>The player may have left the last match. Without an answer the server still refuses the search with the time left.</summary>
-    private async void LoadBlock()
+    private async Task LoadBlockAsync()
     {
         var result = await _matchmaking.GetLeavePenaltyAsync(_closed.Token);
         if (!_closed.IsCancellationRequested && result.IsSuccess) StartBlock(result.Value.BlockedForMs);

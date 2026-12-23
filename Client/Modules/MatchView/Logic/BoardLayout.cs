@@ -10,9 +10,6 @@ namespace Runepawn.Client.MatchView.Logic;
 /// <param name="players">Number of players in the match.</param>
 internal sealed class BoardLayout(int viewerSeat, int players)
 {
-    /// <summary>Distance from the center to the edge of the 15x15 tiles.</summary>
-    public const float HalfSize = 7.5f;
-
     /// <summary>Runs of tiles seen from seat 0, clockwise from its start tile: first tile, direction, number of tiles.</summary>
     private static readonly (Vector2I From, Vector2I Step, int Count)[] TrackRuns =
     [

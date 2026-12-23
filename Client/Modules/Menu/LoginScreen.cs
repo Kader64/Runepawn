@@ -27,7 +27,7 @@ internal sealed partial class LoginScreen : Control, IScreen
         _guest = GetNode<Button>("%Guest");
         _error = GetNode<Label>("%Error");
         _note = GetNode<Label>("%Note");
-        _guest.Pressed += Login;
+        _guest.Pressed += () => ScreenTask.Run(LoginAsync());
         _audio.Attach(this);
     }
 
@@ -41,7 +41,7 @@ internal sealed partial class LoginScreen : Control, IScreen
         _note.Visible = key == "";
     }
 
-    private async void Login()
+    private async Task LoginAsync()
     {
         _guest.Disabled = true;
         _guest.Text = "menu.login.busy";

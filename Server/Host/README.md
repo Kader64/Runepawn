@@ -56,6 +56,7 @@ The server also starts when modules are missing. It logs a warning for each miss
 | 404 | `MatchNotFound`. An unknown address returns `InvalidRequest`. |
 | 409 | all other codes, e.g. `LoadoutIncomplete` |
 | 413 | `InvalidRequest`, for a body over 16 KB |
+| 429 | `ServerUnavailable`, for more than 120 logins and refreshes a minute from one address |
 | 500 | `Unknown` |
 | 503 | `ServerUnavailable` |
 
