@@ -1,6 +1,6 @@
 """Renders previews from the exported .glb files, i.e. what the game will load.
 
-blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|sides|game|dice|commander|hero|turn|parts|board> [samples]
+blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|sides|game|home|dice|commander|hero|turn|parts|board> [samples]
 """
 import math
 import sys
@@ -107,13 +107,27 @@ def main():
         bpy.context.view_layer.update()
         spots = {o.name: o.matrix_world.translation.copy() for o in board if o.type == "EMPTY"}
         for spot, name, mats, turn in (
-                ("StartBase_0_0", "jester", blue, 0), ("StartBase_0_3", "trapper", blue, 0), ("Track_04", "wolf", blue, 0),
-                ("Track_41", "wizard", blue, 0), ("StartBase_1_1", "poisoner", red, 0), ("StartBase_1_2", "wizard", red, 0),
-                ("Track_08", "assassin", red, 0), ("HomeLane_1_2", "trapper", red, 0)):
+                ("StartBase_0_0", "jester", blue, 0), ("StartBase_0_3", "trapper", blue, 0), ("Track_05", "wolf", blue, 0),
+                ("Track_44", "wizard", blue, 0), ("StartBase_1_1", "poisoner", red, 0), ("StartBase_1_2", "wizard", red, 0),
+                ("Track_09", "assassin", red, 0), ("HomeLane_1_2", "trapper", red, 0)):
             pawn(name, mats, at=spots[spot], turn=turn)
+        for spot, name, mats in (("Home_0_0", "poisoner", blue), ("Home_0_1", "assassin", blue), ("Home_1_0", "wolf", red)):
+            pawn(name, mats, at=spots[spot]).scale = (.5,) * 3
         for o in load("dice", blue):
-            o.location, o.rotation_euler = (3.6, -4.6, .5), (0, 0, .5)
+            o.location, o.rotation_euler = (3.6, -3.6, .7), (0, 0, .5)
+            o.scale = (1.4,) * 3
         stage((1080, 1500), (0, -21.5, 25), (0, -.6, 0), 62, samples, floor=-.8, power=9)
+    elif shot == "home":
+        board = load("board", make_materials(names=("Painted", "Metal", "PlayerColor_0", "Rune", "PlayerColor_1")))
+        bpy.context.view_layer.update()
+        spots = {o.name: o.matrix_world.translation.copy() for o in board if o.type == "EMPTY"}
+        for i, name in enumerate(("wolf", "jester", "wizard", "trapper")):
+            pawn(name, blue, at=spots[f"Home_0_{i}"]).scale = (.5,) * 3
+        for i, name in enumerate(("poisoner", "assassin", "wolf")):
+            pawn(name, red, at=spots[f"Home_1_{i}"]).scale = (.5,) * 3
+        pawn("trapper", red, at=spots["Track_05"])
+        pawn("jester", red, at=spots["Track_19"])
+        stage((1200, 1100), (0, -8.5, 9), (0, -.1, .1), 62, samples, floor=-.8, power=3)
     elif shot == "dice":
         for i, turn in enumerate(((0, 0, .5), (math.pi / 2, 0, .4), (math.pi, .0, .9))):
             for o in load("dice", blue):

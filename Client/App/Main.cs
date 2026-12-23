@@ -54,7 +54,7 @@ internal sealed partial class Main : Control
 
     public override void _Notification(int what)
     {
-        if (what != NotificationWMGoBackRequest) return;
+        if (what != NotificationWMGoBackRequest || _navigator.HandleBackButton()) return;
         switch (_navigator.Current)
         {
             case ScreenId.Loading or ScreenId.Login or ScreenId.Home:

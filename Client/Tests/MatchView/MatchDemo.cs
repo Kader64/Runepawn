@@ -1,0 +1,90 @@
+using Godot;
+using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Client.App;
+using Runepawn.Client.MatchView;
+using Runepawn.Contracts.Client;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Match;
+
+namespace Runepawn.Client.Tests.MatchView;
+
+/// <summary>
+/// Plays the recorded match without a server, to look at the screen while working on it:
+/// <c>godot --path Client res://Tests/MatchView/match_demo.tscn -- --at=40 --screenshot=/tmp/a.png</c>.
+/// Arguments: <c>seat</c> (0 or 1), <c>at</c> (message to start from), <c>play</c> (how many messages to play after it),
+/// <c>select</c> (slot of the viewer's pawn), <c>use</c>, <c>show</c> (warning, bot, offline, won, lost), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
+/// </summary>
+internal sealed partial class MatchDemo : Control, IScreenNavigator
+{
+    private readonly ClientEventBus _events = new(e => GD.PushError(e.ToString()));
+
+    public ScreenId Current => ScreenId.Match;
+    public void Show(ScreenId screen) => GetTree().Quit();
+    public void MountTab(ScreenId screen, string containerNodePath) => throw new NotSupportedException();
+
+    public override void _Ready() => _ = RunAsync();
+
+    public override void _Process(double delta) => _events.Pump();
+
+    private async Task RunAsync()
+    {
+        var seat = Number("seat", 0);
+        var messages = RecordedMatch.Load(ProjectSettings.GlobalizePath("res://Tests/MatchView"), seat);
+        var first = (MatchSnapshot)messages[0];
+        var at = Number("at", 0);
+        var start = at > 0 && messages[at] is MatchUpdate update
+            ? first with { View = update.View, Prompt = update.Prompt, LastEventNumber = update.FirstEventNumber + update.Events.Count - 1 }
+            : first;
+
+        var server = new FakeMatchServer
+        {
+            Active = Result<ActiveMatchResponse>.Ok(new ActiveMatchResponse(first.Match)),
+            OnJoin = () => _events.Publish(start),
+        };
+        var localizer = new Localizer();
+        // Every module that is present, because the names of pawns come from LoadoutView.
+        localizer.Load(DirAccess.GetDirectoriesAt("res://Modules").Select(m => $"res://Modules/{m}/Translations")
+            .Where(folder => FileAccess.FileExists(folder + "/pl.json")).Append("res://App/Translations"));
+        Localizer.Use(CommandLine.Value("lang") == "en" ? Language.English : Language.Polish);
+
+        var screen = GD.Load<PackedScene>("res://Modules/MatchView/MatchScreen.tscn").Instantiate<MatchScreen>();
+        screen.Initialize(new ServiceCollection()
+            .AddSingleton<IClientEventBus>(_events)
+            .AddSingleton<IScreenNavigator>(this)
+            .AddSingleton<ILocalizer>(localizer)
+            .AddSingleton<IMatchClient>(server)
+            .AddSingleton<ILoadoutClient>(server)
+            .BuildServiceProvider());
+        AddChild(screen);
+        screen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+        foreach (var message in messages.Skip(at + 1).Take(Number("play", CommandLine.Value("screenshot") is null ? int.MaxValue : 0)))
+        {
+            _events.Publish(message);
+            if (CommandLine.Value("screenshot") is null) await Seconds(1.5);
+        }
+
+        var match = first.Match;
+        switch (CommandLine.Value("show"))
+        {
+            case "warning": _events.Publish(new InactivityWarning(match, 24_000)); break;
+            case "bot": _events.Publish(new SeatControlChanged(match, seat, SeatController.Bot)); break;
+            case "offline": _events.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting)); break;
+            case "won": _events.Publish(new MatchEnded(match, seat, MatchEndReason.AllPawnsHome)); break;
+            case "lost": _events.Publish(new MatchEnded(match, 1 - seat, MatchEndReason.AllPawnsHome)); break;
+        }
+
+        if (CommandLine.Value("screenshot") is not { } path) return;
+        await Seconds(0.3);
+        if (CommandLine.Value("select") is { } slot) screen.TapBoard(screen.Stage.ScreenPosition(new PawnRef(seat, slot.ToInt())));
+        if (CommandLine.Value("use") is not null) screen.Hud.UseSelected();
+        await Seconds(CommandLine.Value("wait")?.ToFloat() ?? 0.7);
+        GetViewport().GetTexture().GetImage().SavePng(path);
+        GetTree().Quit();
+    }
+
+    private async Task Seconds(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+
+    private static int Number(string name, int fallback) => CommandLine.Value(name)?.ToInt() ?? fallback;
+}
