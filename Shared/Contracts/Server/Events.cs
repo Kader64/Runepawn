@@ -3,12 +3,12 @@ using Runepawn.Contracts.Match;
 
 namespace Runepawn.Contracts.Server;
 
-/// <summary>Fakt ogłaszany między modułami serwera, wewnątrz jednego procesu.</summary>
+/// <summary>Fact announced between server modules, within one process.</summary>
 public interface IServerEvent;
 
 /// <summary>
-/// Szyna zdarzeń serwera, implementowana przez Host. <see cref="PublishAsync"/> kończy się dopiero po
-/// zakończeniu wszystkich odbiorców. Błąd odbiorcy jest logowany i nie przerywa pozostałych ani nadawcy.
+/// Server event bus, implemented by Host. <see cref="PublishAsync"/> completes only after
+/// all handlers have finished. A handler's error is logged and stops neither the other handlers nor the publisher.
 /// </summary>
 public interface IServerEventBus
 {
@@ -16,36 +16,36 @@ public interface IServerEventBus
         where TEvent : IServerEvent;
 }
 
-/// <summary>Odbiorca zdarzenia. Moduł rejestruje go w kontenerze DI, a Host go wywołuje.</summary>
+/// <summary>Event handler. The module registers it in the DI container and Host calls it.</summary>
 public interface IServerEventHandler<in TEvent> where TEvent : IServerEvent
 {
     Task HandleAsync(TEvent serverEvent, CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// Wysyła wiadomość do gracza przez SignalR. Implementuje Host, który pakuje ją w <see cref="ServerEnvelope"/>.
-/// Kolejność wiadomości do jednego gracza jest zachowana. Gdy gracz nie ma połączenia, wiadomość przepada.
+/// Sends a message to a player over SignalR. Implemented by Host, which wraps it in <see cref="ServerEnvelope"/>.
+/// The order of messages to one player is preserved. If the player is not connected, the message is dropped.
 /// </summary>
 public interface IPlayerNotifier
 {
     Task SendAsync(PlayerId player, ServerMessage message, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Publikuje Identity po utworzeniu konta, przed zwróceniem tokenu. Loadout nadaje wtedy zawartość startową.</summary>
+/// <summary>Published by Identity after creating an account, before returning the token. Loadout then grants the starting content.</summary>
 public sealed record PlayerRegistered(PlayerId Player) : IServerEvent;
 
-/// <summary>Publikuje Host, gdy zamknie się ostatnie połączenie gracza z hubem.</summary>
+/// <summary>Published by Host when the player's last hub connection closes.</summary>
 public sealed record PlayerDisconnected(PlayerId Player) : IServerEvent;
 
-/// <summary>Publikuje Matchmaking po dobraniu graczy. GameSession tworzy wtedy mecz.</summary>
-/// <param name="Players">Gracze w kolejności miejsc: indeks na liście to numer miejsca.</param>
+/// <summary>Published by Matchmaking after pairing players. GameSession then creates the match.</summary>
+/// <param name="Players">Players in seat order: the list index is the seat number.</param>
 public sealed record MatchFound(MatchId Match, IReadOnlyList<PlayerId> Players) : IServerEvent;
 
-/// <summary>Publikuje GameSession, gdy nie udało się utworzyć meczu. Matchmaking wysyła graczom <c>SearchFailed</c>.</summary>
+/// <summary>Published by GameSession when the match could not be created. Matchmaking sends the players <c>SearchFailed</c>.</summary>
 public sealed record MatchCreationFailed(MatchId Match, IReadOnlyList<PlayerId> Players, Error Error) : IServerEvent;
 
-/// <summary>Publikuje GameSession po zapisaniu wyniku. Od tej chwili gracze mogą szukać kolejnego meczu.</summary>
-/// <param name="Winner"><c>null</c>, gdy mecz został przerwany.</param>
+/// <summary>Published by GameSession after saving the result. From then on the players can search for another match.</summary>
+/// <param name="Winner"><c>null</c> when the match was aborted.</param>
 public sealed record MatchCompleted(
     MatchId Match,
     IReadOnlyList<PlayerId> Players,

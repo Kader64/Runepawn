@@ -1,22 +1,22 @@
 # Contracts
 
-Wspólny język modułów Runepawn: identyfikatory, komunikaty, zdarzenia, kody błędów i interfejsy. Bez logiki gry i bez pakietów zewnętrznych. Każdy moduł odwołuje się tylko do tego projektu.
+The shared language of the Runepawn modules: ids, messages, events, error codes and interfaces. It has no game logic and no external packages. Every module references only this project.
 
-| Folder | Zawartość |
+| Folder | Contents |
 | --- | --- |
-| `Common` | identyfikatory, `Error` i `Result`, wersja protokołu, adresy REST, nazwy metod huba |
-| `Identity`, `Loadout`, `Matchmaking`, `Match` | komunikaty i interfejs serwerowy modułu (`Match` to GameSession) |
-| `Game` | stan gry, akcje, zdarzenia, `IGameRules`, `IBotPlayer` |
-| `Server` | szyna i zdarzenia serwera, `IPlayerNotifier` |
-| `Client` | szyna klienta, ekrany, ustawienia, interfejsy Network |
-| `Assets` | foldery i stałe nazwy modeli, efektów, ikon i dźwięków |
-| `Json` | `ContractsJson`, jedyne ustawienia JSON |
+| `Common` | ids, `Error` and `Result`, protocol version, REST routes, hub method names |
+| `Identity`, `Loadout`, `Matchmaking`, `Match` | messages and the server interface of the module (`Match` is GameSession) |
+| `Game` | game state, actions, events, `IGameRules`, `IBotPlayer` |
+| `Server` | server bus and events, `IPlayerNotifier` |
+| `Client` | client bus, screens, settings, Network interfaces |
+| `Assets` | folders and fixed names of models, effects, icons and sounds |
+| `Json` | `ContractsJson`, the only JSON settings |
 
-## Kto co implementuje
+## Who implements what
 
-| Interfejs | Implementuje | Używa |
+| Interface | Implemented by | Used by |
 | --- | --- | --- |
-| `IServerEventBus`, `IPlayerNotifier` | Host | moduły serwera |
+| `IServerEventBus`, `IPlayerNotifier` | Host | server modules |
 | `IIdentityService` | Identity | Host |
 | `IPlayerDirectory` | Identity | GameSession |
 | `ILoadoutService` | Loadout | Host, Matchmaking, GameSession |
@@ -24,37 +24,37 @@ Wspólny język modułów Runepawn: identyfikatory, komunikaty, zdarzenia, kody 
 | `IGameSessionService` | GameSession | Host |
 | `IGameRules` | GameRules | GameSession |
 | `IBotPlayer` | Bot | GameSession |
-| `IClientEventBus`, `IScreenNavigator`, `ILocalizer` | App | moduły klienta |
-| `ISettingsStore` | Menu | App, moduły klienta |
-| `ISessionClient`, `ILoadoutClient`, `IMatchmakingClient`, `IMatchClient` | Network | moduły klienta |
+| `IClientEventBus`, `IScreenNavigator`, `ILocalizer` | App | client modules |
+| `ISettingsStore` | Menu | App, client modules |
+| `ISessionClient`, `ILoadoutClient`, `IMatchmakingClient`, `IMatchClient` | Network | client modules |
 | `IScreen` | Menu, LoadoutView, MatchView | App |
 
-## Od przycisku Graj do końca meczu
+## From the Play button to the end of a match
 
-1. Klient woła `JoinQueue`. Matchmaking sprawdza zestaw i wysyła `SearchStarted`.
-2. Matchmaking dobiera parę i publikuje `MatchFound`.
-3. GameSession pobiera zestawy, tworzy mecz przez `IGameRules` i wysyła `MatchReady`. Przy błędzie publikuje `MatchCreationFailed`, a Matchmaking wysyła `SearchFailed`.
-4. Klient woła `JoinMatch` i dostaje `MatchSnapshot`. Tak samo wraca po rozłączeniu.
-5. Aktywny gracz dostaje `ActionPrompt` z numerem i listą dozwolonych akcji. Odsyła `SubmitAction` z tym numerem.
-6. Obaj dostają `MatchUpdate`: zdarzenia do odtworzenia i stan po nich.
-7. GameSession wysyła `MatchEnded` i publikuje `MatchCompleted`.
+1. The client calls `JoinQueue`. Matchmaking checks the loadout and sends `SearchStarted`.
+2. Matchmaking pairs two players and publishes `MatchFound`.
+3. GameSession fetches the loadouts, creates the game through `IGameRules` and sends `MatchReady`. On an error it publishes `MatchCreationFailed`, and Matchmaking sends `SearchFailed`.
+4. The client calls `JoinMatch` and receives `MatchSnapshot`. It returns after a disconnection the same way.
+5. The active player receives an `ActionPrompt` with a number and the list of legal actions, and answers with `SubmitAction` carrying that number.
+6. Both players receive `MatchUpdate`: the events to play and the state after them.
+7. GameSession sends `MatchEnded` and publishes `MatchCompleted`.
 
-## Zasady dla modułów
+## Rules for modules
 
-- **JSON:** Host i Network ustawiają SignalR oraz REST przez `ContractsJson.Configure`. Nie tworzymy własnych opcji.
-- **SignalR:** serwer wysyła wyłącznie `ServerEnvelope`. Bez koperty SignalR gubi pole `type`.
-- **Tajność:** `GameState` nigdy nie opuszcza serwera. Gracz i bot dostają `GameView`, a zdarzenia z `OnlyVisibleToSeat` trafiają tylko do wskazanego miejsca. Zdarzenia i decyzje numerujemy osobno dla każdego gracza.
-- **Nazwy:** moduł serwera to projekt i przestrzeń `Runepawn.Server.<Moduł>`, a moduł klienta to przestrzeń `Runepawn.Client.<Moduł>`. Folder w `Modules/` nazywa się tak samo jak moduł. Na tym opiera się test architektury.
-- **Rejestracja:** moduł serwera udostępnia metodę `Add<Moduł>(this IServiceCollection)`, którą woła Host.
+- **JSON:** Host and Network configure SignalR and REST with `ContractsJson.Configure`. Do not create other options.
+- **SignalR:** the server only sends `ServerEnvelope`. Without the envelope SignalR loses the `type` field.
+- **Secrecy:** `GameState` never leaves the server. Players and the bot get `GameView`, and events with `OnlyVisibleToSeat` go only to that seat. Events and decisions are numbered separately for each player.
+- **Names:** a server module is the project and namespace `Runepawn.Server.<Module>`, a client module is the namespace `Runepawn.Client.<Module>`. Its folder in `Modules/` has the same name as the module. The architecture test relies on this.
+- **Registration:** a server module exposes `Add<Module>(this IServiceCollection)`, which Host calls.
 
-## Zmiana kontraktu
+## Changing a contract
 
-Robimy ją w osobnym pull requeście, przed zmianą w modułach. Nowy komunikat dopisz do `ContractsJsonContext` i `Samples.cs`, a klasę pochodną także do `[JsonDerivedType]`. Testy wykryją brak. Gdy starsza wersja nie zrozumie zmiany, podnieś `ProtocolVersion.Current`.
+Use a separate pull request, before changing the modules. Add a new message to `ContractsJsonContext` and `Samples.cs`, and a derived class also to `[JsonDerivedType]`. The tests detect omissions. When an older version would not understand the change, raise `ProtocolVersion.Current`.
 
-## Testy
+## Tests
 
 ```
 dotnet test Runepawn.slnx
 ```
 
-`Tests/Contracts.Tests` zapisuje i odczytuje każdy komunikat, także protokołem SignalR. `Tests/Architecture.Tests` przerywa build, gdy moduł używa innego modułu.
+`Tests/Contracts.Tests` writes and reads every message, also through the SignalR protocol. `Tests/Architecture.Tests` fails the build when a module uses another module.

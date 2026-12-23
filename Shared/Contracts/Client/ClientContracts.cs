@@ -6,19 +6,19 @@ using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Contracts.Client;
 
-/// <summary>Fakt ogłaszany między modułami klienta. Należą do nich też wszystkie <see cref="ServerMessage"/>.</summary>
+/// <summary>Fact announced between client modules. Every <see cref="ServerMessage"/> is one too.</summary>
 public interface IClientEvent;
 
 /// <summary>
-/// Szyna zdarzeń klienta, implementowana przez App. Odbiorcy są wołani po kolei w głównym wątku Godota,
-/// także gdy <see cref="Publish"/> wywołano z innego wątku.
+/// Client event bus, implemented by App. Handlers are called one by one on Godot's main thread,
+/// even when <see cref="Publish"/> was called from another thread.
 /// </summary>
 public interface IClientEventBus
 {
-    /// <summary>Doręcza zdarzenie według rzeczywistego typu obiektu.</summary>
+    /// <summary>Delivers the event by the object's runtime type.</summary>
     void Publish(IClientEvent clientEvent);
 
-    /// <summary>Subskrypcja dokładnie typu <typeparamref name="TEvent"/>. <c>Dispose</c> ją kończy.</summary>
+    /// <summary>Subscribes to exactly the type <typeparamref name="TEvent"/>. <c>Dispose</c> ends the subscription.</summary>
     IDisposable Subscribe<TEvent>(Action<TEvent> handler) where TEvent : IClientEvent;
 }
 
@@ -26,7 +26,7 @@ public enum ScreenId
 {
     Loading,
     Login,
-    /// <summary>Menu główne z dolnym paskiem.</summary>
+    /// <summary>Main menu with the bottom bar.</summary>
     Home,
     Loadout,
     Settings,
@@ -34,27 +34,27 @@ public enum ScreenId
 }
 
 /// <summary>
-/// Implementuje główny węzeł sceny każdego ekranu. App tworzy scenę i woła <see cref="Initialize"/>
-/// przed dodaniem jej do drzewa. Moduł pobiera stąd interfejsy z kontraktów.
+/// Implemented by the root node of every screen's scene. App creates the scene and calls <see cref="Initialize"/>
+/// before adding it to the tree. The module gets the contract interfaces from here.
 /// </summary>
 public interface IScreen
 {
     void Initialize(IServiceProvider services);
 }
 
-/// <summary>Implementuje App. Tylko App zna ścieżki scen.</summary>
+/// <summary>Implemented by App. Only App knows the scene paths.</summary>
 public interface IScreenNavigator
 {
     ScreenId Current { get; }
 
     void Show(ScreenId screen);
 
-    /// <summary>Wstawia ekran innego modułu jako zakładkę, np. Loadout do menu głównego.</summary>
-    /// <param name="containerNodePath">Bezwzględna ścieżka węzła, który przyjmie ekran.</param>
+    /// <summary>Inserts another module's screen as a tab, e.g. Loadout into the main menu.</summary>
+    /// <param name="containerNodePath">Absolute path of the node that will hold the screen.</param>
     void MountTab(ScreenId screen, string containerNodePath);
 }
 
-/// <summary>Teksty PL/EN. Implementuje App.</summary>
+/// <summary>PL/EN texts. Implemented by App.</summary>
 public interface ILocalizer
 {
     string Translate(string key, params object[] args);
@@ -70,16 +70,16 @@ public enum Language
 /// <param name="EffectsVolume">0–1</param>
 public sealed record ClientSettings(float MusicVolume, float EffectsVolume, Language Language);
 
-/// <summary>Ustawienia zapisane na urządzeniu. Implementuje Menu.</summary>
+/// <summary>Settings stored on the device. Implemented by Menu.</summary>
 public interface ISettingsStore
 {
     ClientSettings Current { get; }
 
-    /// <summary>Zapisuje i publikuje <see cref="SettingsChanged"/>.</summary>
+    /// <summary>Saves and publishes <see cref="SettingsChanged"/>.</summary>
     void Save(ClientSettings settings);
 }
 
-/// <summary>App zmienia wtedy język.</summary>
+/// <summary>App then changes the language.</summary>
 public sealed record SettingsChanged(ClientSettings Settings) : IClientEvent;
 
 public enum ConnectionState
@@ -90,26 +90,26 @@ public enum ConnectionState
     Reconnecting,
 }
 
-/// <summary>Publikuje Network.</summary>
+/// <summary>Published by Network.</summary>
 public sealed record ConnectionStateChanged(ConnectionState State) : IClientEvent;
 
-/// <summary>Publikuje Network, gdy tokenu nie da się odświeżyć. Klient wraca do ekranu logowania.</summary>
+/// <summary>Published by Network when the token cannot be refreshed. The client returns to the login screen.</summary>
 public sealed record SessionExpired : IClientEvent;
 
 /// <summary>
-/// Logowanie. Implementuje Network, które przechowuje sekret urządzenia i tokeny oraz samo je odświeża.
-/// Metody interfejsów Network nie rzucają wyjątku przy braku sieci, tylko zwracają <see cref="ErrorCode.NoConnection"/>.
+/// Login. Implemented by Network, which stores the device secret and tokens and refreshes them itself.
+/// The methods of Network's interfaces do not throw when offline, they return <see cref="ErrorCode.NoConnection"/>.
 /// </summary>
 public interface ISessionClient
 {
-    /// <summary>Zalogowany gracz albo <c>null</c>.</summary>
+    /// <summary>The logged in player or <c>null</c>.</summary>
     PlayerSummary? CurrentPlayer { get; }
 
     Task<Result<PlayerSummary>> LoginAsGuestAsync(CancellationToken cancellationToken = default);
     Task<Result> LogoutAsync(CancellationToken cancellationToken = default);
 }
 
-/// <summary>Implementuje Network.</summary>
+/// <summary>Implemented by Network.</summary>
 public interface ILoadoutClient
 {
     Task<Result<CatalogResponse>> GetCatalogAsync(CancellationToken cancellationToken = default);
@@ -118,17 +118,17 @@ public interface ILoadoutClient
     Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Implementuje Network. Przebieg szukania przychodzi szyną jako <see cref="ServerMessage"/>.</summary>
+/// <summary>Implemented by Network. Search progress arrives on the bus as <see cref="ServerMessage"/>.</summary>
 public interface IMatchmakingClient
 {
     Task<Result> JoinQueueAsync(GameMode mode, CancellationToken cancellationToken = default);
     Task<Result> LeaveQueueAsync(CancellationToken cancellationToken = default);
 }
 
-/// <summary>Implementuje Network. Stan i zdarzenia meczu przychodzą szyną jako <see cref="ServerMessage"/>.</summary>
+/// <summary>Implemented by Network. Match state and events arrive on the bus as <see cref="ServerMessage"/>.</summary>
 public interface IMatchClient
 {
-    /// <summary>Mecz, do którego należy wrócić po starcie aplikacji.</summary>
+    /// <summary>The match to return to after the app starts.</summary>
     Task<Result<Match.ActiveMatchResponse>> GetActiveMatchAsync(CancellationToken cancellationToken = default);
     Task<Result> JoinMatchAsync(MatchId match, CancellationToken cancellationToken = default);
     Task<Result> SubmitActionAsync(MatchId match, long actionNumber, GameAction action, CancellationToken cancellationToken = default);

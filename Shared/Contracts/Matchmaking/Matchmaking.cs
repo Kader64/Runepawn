@@ -13,18 +13,18 @@ public sealed record JoinQueueRequest(GameMode Mode) : Message;
 
 public sealed record LeaveQueueRequest : Message;
 
-/// <summary>Wysyła Matchmaking po wejściu do kolejki. Czas szukania klient liczy od odebrania.</summary>
+/// <summary>Sent by Matchmaking after joining the queue. The client counts the search time from receiving it.</summary>
 public sealed record SearchStarted(GameMode Mode) : ServerMessage;
 
-/// <summary>Wysyła Matchmaking po anulowaniu przez gracza.</summary>
+/// <summary>Sent by Matchmaking after the player cancels.</summary>
 public sealed record SearchCancelled : ServerMessage;
 
-/// <summary>Wysyła Matchmaking, gdy szukanie przerwał błąd.</summary>
+/// <summary>Sent by Matchmaking when an error stopped the search.</summary>
 public sealed record SearchFailed(Error Error) : ServerMessage;
 
 /// <summary>
-/// Implementuje Matchmaking, woła Host. Rozłączenie przychodzi jako zdarzenie <c>PlayerDisconnected</c>.
-/// Od <c>MatchFound</c> do <c>MatchCompleted</c> lub <c>MatchCreationFailed</c> gracz nie może wejść do kolejki.
+/// Implemented by Matchmaking, called by Host. A disconnection arrives as the <c>PlayerDisconnected</c> event.
+/// From <c>MatchFound</c> until <c>MatchCompleted</c> or <c>MatchCreationFailed</c> the player cannot join the queue.
 /// </summary>
 public interface IMatchmakingService
 {
