@@ -12,6 +12,8 @@ public static class AssetFolders
     public const string Effects = "res://Assets/Effects/";
     public const string Icons = "res://Assets/Icons/";
     public const string Sounds = "res://Assets/Sounds/";
+    /// <summary>Backgrounds, frames, symbols and other graphics of the interface. The names are in <see cref="UiNames"/>.</summary>
+    public const string Ui = "res://Assets/Ui/";
 }
 
 /// <summary>Names of <c>.glb</c> files without the extension.</summary>
@@ -55,6 +57,114 @@ public static class IconNames
     public static string Pawn(PawnTypeId pawn) => "pawn_" + pawn.Value;
     public static string Ability(AbilityId ability) => "ability_" + ability.Value;
     public static string Commander(CommanderId commander) => "commander_" + commander.Value;
+}
+
+/// <summary>
+/// File names, with the extension, of the interface graphics in <see cref="AssetFolders.Ui"/> which screens place themselves.
+/// The other files there are the frames used by the theme, see <see cref="ThemeVariations"/>.
+/// </summary>
+public static class UiNames
+{
+    public const string BackgroundMenu = "background_menu.svg";
+    public const string BackgroundLoadout = "background_loadout.svg";
+    public const string BackgroundMatch = "background_match.svg";
+
+    /// <summary>The name of the game.</summary>
+    public const string Logo = "logo.svg";
+    /// <summary>Thin line with a gem, placed under a title.</summary>
+    public const string Ornament = "ornament.svg";
+    /// <summary>Empty stone circle on which the chosen pawns stand on the main screen.</summary>
+    public const string Podium = "podium.png";
+
+    /// <summary>Hollow in the pawn case in the shape of a pawn.</summary>
+    public const string PawnDent = "pawn_dent.png";
+    public const string CommanderNiche = "commander_niche.svg";
+    public const string CaseHinge = "case_hinge.svg";
+    public const string CaseClasp = "case_clasp.svg";
+
+    public const string IconBattle = "icon_battle.png";
+    public const string IconLoadout = "icon_loadout.svg";
+    public const string IconSettings = "icon_settings.svg";
+    public const string IconClose = "icon_close.svg";
+    public const string IconCheck = "icon_check.svg";
+    /// <summary>Button which shows the whole board again after zooming.</summary>
+    public const string IconWholeBoard = "icon_whole_board.svg";
+
+    /// <summary>All kinds of abilities, in the filter of the collection.</summary>
+    public const string IconAll = "icon_all.svg";
+    public const string IconPassive = "icon_passive.svg";
+    /// <summary>Ability with a limited number of uses.</summary>
+    public const string IconCharges = "icon_charges.svg";
+    /// <summary>Ability which has to wait after a use.</summary>
+    public const string IconCooldown = "icon_cooldown.svg";
+
+    public const string IconUseLeft = "icon_use.svg";
+    public const string IconUseSpent = "icon_use_spent.svg";
+    public const string IconPawnHome = "icon_home.svg";
+    public const string IconPawnNotHome = "icon_home_empty.svg";
+}
+
+/// <summary>
+/// Values of <c>theme_type_variation</c> in the project theme, which reaches every screen without a reference to it.
+/// Plain controls of these types: <c>Button</c>, <c>Panel</c>, <c>Label</c>, <c>LineEdit</c>, <c>ProgressBar</c>, <c>HSlider</c> have a look too.
+/// </summary>
+public static class ThemeVariations
+{
+    // Button
+    /// <summary>Square button with an icon.</summary>
+    public const string CloseButton = "CloseButton";
+    /// <summary>The commander's ability can be used.</summary>
+    public const string CommanderCardReady = "CommanderCardReady";
+    /// <summary>Toggle button in a row of filters.</summary>
+    public const string FilterButton = "FilterButton";
+    /// <summary>Card of an own pawn in the match.</summary>
+    public const string MatchCard = "MatchCard";
+    /// <summary>The pawn can move or use its ability.</summary>
+    public const string MatchCardReady = "MatchCardReady";
+    public const string PawnCard = "PawnCard";
+    public const string PawnCardChosen = "PawnCardChosen";
+    public const string PrimaryButton = "PrimaryButton";
+    /// <summary>The one most important button of a screen.</summary>
+    public const string PrimaryLargeButton = "PrimaryLargeButton";
+    /// <summary>Toggle button in <c>TabBarPanel</c>.</summary>
+    public const string TabButton = "TabButton";
+
+    // PanelContainer
+    public const string AvatarPanel = "AvatarPanel";
+    public const string CardPanel = "CardPanel";
+    /// <summary>Lining in the tray, under the pawns.</summary>
+    public const string CaseFeltPanel = "CaseFeltPanel";
+    /// <summary>Lid of the pawn case.</summary>
+    public const string CaseLidPanel = "CaseLidPanel";
+    /// <summary>Frame around the slot which is being changed.</summary>
+    public const string CaseSlotChosenPanel = "CaseSlotChosenPanel";
+    /// <summary>Body of the pawn case.</summary>
+    public const string CaseTrayPanel = "CaseTrayPanel";
+    /// <summary>Bottom of the match screen, from edge to edge.</summary>
+    public const string ControlsPanel = "ControlsPanel";
+    public const string EnemyAvatarPanel = "EnemyAvatarPanel";
+    public const string EnemyPanel = "EnemyPanel";
+    public const string InfoPanel = "InfoPanel";
+    public const string NamePlateEmptyPanel = "NamePlateEmptyPanel";
+    public const string NamePlatePanel = "NamePlatePanel";
+    /// <summary>Wide sign with gems. Give it a height close to 180, so that the gems keep their shape.</summary>
+    public const string PlaquePanel = "PlaquePanel";
+    /// <summary>Panel which slides in from the bottom.</summary>
+    public const string SheetPanel = "SheetPanel";
+    public const string TabBarPanel = "TabBarPanel";
+    /// <summary>Window over the whole screen.</summary>
+    public const string WindowPanel = "WindowPanel";
+
+    // Label
+    public const string AccentLabel = "AccentLabel";
+    public const string ErrorLabel = "ErrorLabel";
+    public const string HeadingLabel = "HeadingLabel";
+    /// <summary>Dark text on <c>NamePlatePanel</c>.</summary>
+    public const string NamePlateLabel = "NamePlateLabel";
+    public const string NoteLabel = "NoteLabel";
+    public const string SubheadingLabel = "SubheadingLabel";
+    public const string SuccessLabel = "SuccessLabel";
+    public const string TitleLabel = "TitleLabel";
 }
 
 /// <summary>Audio buses in Godot. Menu sets their volume, the other modules play on them.</summary>
