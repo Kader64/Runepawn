@@ -43,4 +43,8 @@ internal sealed class MatchmakingService(
         await notifier.SendAsync(player, new SearchCancelled(), cancellationToken);
         return Result.Ok;
     }
+
+    // Not built yet, only the contract exists.
+    public Task<LeavePenaltyResponse> GetLeavePenaltyAsync(PlayerId player, CancellationToken cancellationToken) =>
+        Task.FromResult(new LeavePenaltyResponse(0, 0));
 }

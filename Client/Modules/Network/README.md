@@ -32,6 +32,7 @@ The hub connection opens on the first search or match and stays open until the l
 | During a search | `SearchFailed` with `NoConnection`. After reconnecting, Network leaves the queue. If the server had already paired the player, it publishes `MatchReady` |
 
 - A call without a reply for 10 s counts as a broken connection. With no calls, a silent break is noticed after 12 s without a ping from the Host, which pings every 5 s. The Host's interval must stay below half of that limit. The client also pings every 5 s.
+- After `LeaveMatchAsync` Network no longer returns to that match. When the reply is lost, it asks the server again after reconnecting: the player is either back in the match and can leave again, or already out.
 - An action is never sent again. The new snapshot has the current prompt.
 - Network does not check `FirstEventNumber`. The module that plays the events does.
 - Cancelling a call works until it is sent. `LeaveQueueAsync` waits for a `JoinQueueAsync` in progress.

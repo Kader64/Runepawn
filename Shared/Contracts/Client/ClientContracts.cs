@@ -136,6 +136,7 @@ public interface IMatchmakingClient
 {
     Task<Result> JoinQueueAsync(GameMode mode, CancellationToken cancellationToken = default);
     Task<Result> LeaveQueueAsync(CancellationToken cancellationToken = default);
+    Task<Result<LeavePenaltyResponse>> GetLeavePenaltyAsync(CancellationToken cancellationToken = default);
 }
 
 /// <summary>Implemented by Network. Match state and events arrive on the bus as <see cref="ServerMessage"/>.</summary>
@@ -146,4 +147,8 @@ public interface IMatchClient
     Task<Result> JoinMatchAsync(MatchId match, CancellationToken cancellationToken = default);
     Task<Result> SubmitActionAsync(MatchId match, long actionNumber, GameAction action, CancellationToken cancellationToken = default);
     Task<Result> ConfirmPresenceAsync(MatchId match, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Leaves for good. <see cref="ErrorCode.MatchAlreadyEnded"/> also means that the player is out of the match.
+    /// </summary>
+    Task<Result> LeaveMatchAsync(MatchId match, CancellationToken cancellationToken = default);
 }

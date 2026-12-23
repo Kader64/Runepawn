@@ -66,6 +66,15 @@ internal sealed class FakeModules : IIdentityService, ILoadoutService, IMatchmak
     public Task<Result> ConfirmPresenceAsync(PlayerId player, ConfirmPresenceRequest request, CancellationToken cancellationToken) =>
         Answer($"confirmPresence {player} {request.Match}");
 
+    public Task<Result> LeaveMatchAsync(PlayerId player, LeaveMatchRequest request, CancellationToken cancellationToken) =>
+        Answer($"leaveMatch {player} {request.Match}");
+
+    public Task<LeavePenaltyResponse> GetLeavePenaltyAsync(PlayerId player, CancellationToken cancellationToken)
+    {
+        Calls.Enqueue($"leavePenalty {player}");
+        return Task.FromResult(new LeavePenaltyResponse(90_000, 600_000));
+    }
+
     public Task<ActiveMatchResponse> GetActiveMatchAsync(PlayerId player, CancellationToken cancellationToken)
     {
         Calls.Enqueue($"activeMatch {player}");

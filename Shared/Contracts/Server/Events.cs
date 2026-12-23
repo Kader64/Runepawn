@@ -44,6 +44,15 @@ public sealed record MatchFound(MatchId Match, IReadOnlyList<PlayerId> Players) 
 /// <summary>Published by GameSession when the match could not be created. Matchmaking sends the players <c>SearchFailed</c>.</summary>
 public sealed record MatchCreationFailed(MatchId Match, IReadOnlyList<PlayerId> Players, Error Error) : IServerEvent;
 
+/// <summary>
+/// Published by GameSession when a player left the match for good, also when they were away at its end. It always comes before
+/// <see cref="MatchCompleted"/>. From then on the player can search for another match.
+/// </summary>
+/// <param name="HasFinished">All pawns of the player were already home.</param>
+/// <param name="AgainstPlayers">The match had other players, not only bots from the start.</param>
+public sealed record PlayerLeftMatch(
+    MatchId Match, PlayerId Player, bool HasFinished, bool AgainstPlayers, DateTimeOffset LeftAt) : IServerEvent;
+
 /// <summary>Published by GameSession after saving the result. From then on the players can search for another match.</summary>
 /// <param name="Winner"><c>null</c> when the match was aborted.</param>
 public sealed record MatchCompleted(

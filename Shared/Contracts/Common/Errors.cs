@@ -28,6 +28,8 @@ public enum ErrorCode
     NotInQueue,
     AlreadyInMatch,
     MatchCreationFailed,
+    /// <summary>The player left matches too often and must wait for <see cref="Error.RetryAfterMs"/>.</summary>
+    SearchBlocked,
 
     // Match
     MatchNotFound,
@@ -44,7 +46,8 @@ public enum ErrorCode
 
 /// <param name="Code">Code for programmatic handling.</param>
 /// <param name="Detail">Description for developers. Never shown to the player.</param>
-public sealed record Error(ErrorCode Code, string? Detail = null);
+/// <param name="RetryAfterMs">Time until the same request can succeed, at the moment of sending. <c>null</c> when it is not a matter of time.</param>
+public sealed record Error(ErrorCode Code, string? Detail = null, int? RetryAfterMs = null);
 
 /// <summary>Result of an operation without data. A <c>null</c> <see cref="Error"/> means success.</summary>
 public sealed record Result(Error? Error)
