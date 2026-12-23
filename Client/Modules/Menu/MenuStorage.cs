@@ -1,5 +1,6 @@
 using Godot;
 using Runepawn.Contracts.Client;
+using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Client.Menu;
 
@@ -39,6 +40,24 @@ internal sealed class MenuStorage
             _file.SetValue("settings", "music", value.MusicVolume);
             _file.SetValue("settings", "effects", value.EffectsVolume);
             _file.SetValue("settings", "language", value.Language == Language.Polish ? "pl" : "en");
+            Save();
+        }
+    }
+
+    /// <summary>What the player chose to play the last time.</summary>
+    public ModeChoice Mode
+    {
+        get
+        {
+            var name = Read("mode", "").AsString();
+            return new ModeChoice(
+                ModeOption.All.FirstOrDefault(option => option.Mode.ToString() == name) ?? ModeChoice.Default.Option,
+                Math.Clamp(Read("bots", ModeChoice.Default.Bots).AsInt32(), 1, JoinQueueRequest.MaxBots));
+        }
+        set
+        {
+            _file.SetValue("settings", "mode", value.Option.Mode.ToString());
+            _file.SetValue("settings", "bots", value.Bots);
             Save();
         }
     }

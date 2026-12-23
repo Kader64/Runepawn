@@ -22,6 +22,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private IClientEventBus _events = null!;
     private MatchSearch _search = null!;
     private MenuAudio _audio = null!;
+    private MenuStorage _storage = null!;
     private IDisposable? _connection;
 
     private TabPager _pager = null!;
@@ -49,6 +50,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _matchmaking = services.GetRequiredService<IMatchmakingClient>();
         _events = services.GetRequiredService<IClientEventBus>();
         _audio = services.GetRequiredService<MenuAudio>();
+        _storage = services.GetRequiredService<MenuStorage>();
         _search = ActivatorUtilities.CreateInstance<MatchSearch>(services);
     }
 
@@ -89,9 +91,13 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
 
         _play.Pressed += async () => await _search.StartAsync(_mode.Option.Mode, _mode.Bots);
         _modeCard.ShowMark(UiNames.IconExpand);
-        ShowMode(_mode);
+        ShowMode(_storage.Mode);
         _modeCard.Pressed += () => _modes.Open(_mode);
-        _modes.Chosen += ShowMode;
+        _modes.Chosen += mode =>
+        {
+            _storage.Mode = mode;
+            ShowMode(mode);
+        };
         _block.Ended += RefreshBlock;
         LoadBlock();
         _overlay.CancelPressed += async () => await _search.CancelAsync();
