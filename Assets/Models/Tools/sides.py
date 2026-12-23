@@ -241,15 +241,17 @@ def build_side(mats, color):
     ground(b, land)
     LANDSCAPES[color](b, random.Random(7))
 
-    # Everything in the circle is flat: a ring at its edge, the centre, where the die lands, and the places of the pawns.
+    # The circle is flat, with a ring at its edge and another around the centre, where the die lands. Only the pawns stand on stones.
     m, pale = Matrix.Translation(MID + Vector((0, 0, PAINT))), mix(light, WHITE, .35)
     for outer, inner, tone in ((BASE_RADIUS, 2.48, ring), (2.48, CENTRE_RADIUS, light), (CENTRE_RADIUS, .97, ring), (.97, 0, pale)):
         b.add(*painted_ring(outer, inner), PAINTED, tone, matrix=m)
     nodes, homes = {}, {}
     for k, (x, y) in enumerate(((-1.24, -1.24), (1.24, -1.24), (-1.24, 1.24), (1.24, 1.24))):
-        nodes[f"StartBase_{k}"] = at = spot(x, y, PAINT + .003)  # close to the circle, or the circle would get a soft shadow
-        b.add(*painted_ring(.61, .53, 36), PAINTED, ring, matrix=Matrix.Translation(at))
-        b.add(*painted_ring(.53, 0, 36), PAINTED, pale, matrix=Matrix.Translation(at))
+        nodes[f"StartBase_{k}"] = spot(x, y, PAINT + .072)
+        p = Matrix.Translation(spot(x, y, PAINT + .012)) @ Matrix.Diagonal((.9, .9, 1, 1))
+        b.add(*lathe([(.62, -.05), (.62, .02), (.56, .06), (.01, .06)], 28), PAINTED, screen("#bcb3dc"), matrix=p, sharp=40)
+        b.add(*tube([(.575 * math.cos(t), .575 * math.sin(t), .045) for t in (2 * math.pi * j / 28 for j in range(28))],
+                    .028, 5, closed=True), METAL, GOLD, matrix=p, sharp=80)
 
     # Start tile, home lane and podium.
     tile(b, START, light)
@@ -262,7 +264,7 @@ def build_side(mats, color):
     b.add(v, f, PAINTED, main, bevel=.02, sharp=30)
     for k, (x, y) in enumerate(((-.225, -.775), (.225, -.775), (-.225, -1.225), (.225, -1.225))):
         homes[f"Home_{k}"] = at = Vector((x, y, HOME_HEIGHT))
-        b.add(*painted_ring(.185, .155, 24), PAINTED, ring, matrix=Matrix.Translation(at + Vector((0, 0, .003))))
+        b.add(*lathe([(.185, -.01), (.185, .004), (.160, .006), (.155, -.004)], 20), METAL, GOLD, matrix=Matrix.Translation(at))
 
     obj = b.finish(ao_distance=.45, ao_strength=.5)
     add_nodes(obj, nodes)

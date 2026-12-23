@@ -42,7 +42,7 @@ A match uses one `board` and four sides. Every colour has an element: blue is wa
 
 The die rolls on a flat place: in the middle of a start base (radius 0.97, centred at (-4.5, 0, 4.5) in Godot) or on the stone circle of a grove (radius 1.4, centred at (-3.6, 0, 3.6)).
 
-**Colours of a side** are in `TONES` in `Tools/sides.py`: one for the tiles, a light one for the circle, and one dark tone for the sign and every ring. Keep to these, so that the board stays calm on a small screen. The start base is flat, as if painted on the ground. `screen()` turns a colour as seen in the match into a vertex colour, for the light set in `BoardStage`.
+**Colours of a side** are in `TONES` in `Tools/sides.py`: one for the tiles, a light one for the circle, and one dark tone for the sign and the rings of the circle. Keep to these, so that the board stays calm on a small screen. The circle is flat, as if painted on the ground, and the pawns stand on low stones with a gold edge, like their own foot. `screen()` turns a colour as seen in the match into a vertex colour, for the light set in `BoardStage`.
 
 The import of the board and the sides has `generate_lods` off. Simplified meshes lose the round shape of the flat circles.
 

@@ -16,7 +16,7 @@ The app and the server have to be updated together.
 **Board**
 
 - New look of the board in every match. Each color has its own element, sign and surroundings: blue is water, red is fire, green is nature and yellow is earth.
-- Start bases are flat and brighter, and every home lane has one color.
+- The circles of the start bases are flat and brighter, and every home lane has one color.
 
 **Interface**
 
