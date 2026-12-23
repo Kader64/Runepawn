@@ -12,6 +12,10 @@ What players notice in each version, newest first. Every such change adds its li
 - New "Opponent found!" screen before a match, and a larger opponent's bar during it.
 - New victory and defeat screens, with the winner's pawns on the podium and the number of pawns both players brought home.
 
+**Pawns**
+
+- Pawns stand on a simpler base: a smooth stone with a plain gold ring, without signs.
+
 ## 0.3.0 (2026-12-23)
 
 The app and the server have to be updated together.
