@@ -33,6 +33,14 @@ On `MatchReady` Menu only shows the `Match` screen. MatchView finds the match wi
 
 Check the colors of the pawns with the Vulkan renderer, which phones use (`--rendering-method mobile`). The OpenGL one shows them darker.
 
+## Phone sizes
+
+The view is at least 1080x1920, and App takes the safe area off it. Screens keep to these rules, which `Every_screen_fits_and_can_be_touched_on_every_phone` checks in both languages:
+
+- The content stays 1080 wide in the middle. Only backgrounds fill a wider screen and the strips of the safe area (`WholeScreen`).
+- Everything fits in 1080x1720, also with an error message.
+- Everything the player taps is at least 144x144, which is 48 dp on a phone 360 dp wide.
+
 ## A screen mounted as a tab
 
 - It gets the area from the top of the safe area to the tab bar, and the background is already behind it.
@@ -53,6 +61,7 @@ godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8
 | `--login-error=NoConnection`, `--join-error=LoadoutIncomplete` | The fake server refuses with this `ErrorCode` |
 | `--opponent-after=8` | Seconds until an opponent is found |
 | `--top-inset=100` | Leaves a strip free at the top, as on a phone with a camera hole |
+| `--bottom-inset=60` | Leaves a strip free at the bottom, as on a phone with a navigation bar |
 | `--search-for=65` | Starts a search at once, as if it had already lasted this long |
 
 ## Sounds

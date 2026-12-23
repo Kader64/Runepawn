@@ -70,23 +70,27 @@ script = ExtResource("2")
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
 anchor_bottom = 1.0
+offset_left = -540.0
+offset_right = 540.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 50
+theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 50
+theme_override_constants/margin_bottom = 24
 
 [node name="Column" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 32
+theme_override_constants/separation = 20
 
 [node name="Title" type="Label" parent="Margin/Column"]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 92
 text = "menu.settings.title"
 horizontal_alignment = 1
 
@@ -96,7 +100,7 @@ theme_type_variation = &"CardPanel"
 
 [node name="Column" type="VBoxContainer" parent="Margin/Column/Sound"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 8
 
 [node name="Header" type="Label" parent="Margin/Column/Sound/Column"]
 layout_mode = 2
@@ -115,7 +119,7 @@ text = "menu.settings.music"
 [node name="Music" type="HSlider" parent="Margin/Column/Sound/Column/MusicRow"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 90)
+custom_minimum_size = Vector2(0, 144)
 size_flags_horizontal = 3
 theme_override_icons/grabber = ExtResource("3")
 theme_override_icons/grabber_highlight = ExtResource("3")
@@ -137,7 +141,7 @@ text = "menu.settings.effects"
 [node name="Effects" type="HSlider" parent="Margin/Column/Sound/Column/EffectsRow"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 90)
+custom_minimum_size = Vector2(0, 144)
 size_flags_horizontal = 3
 theme_override_icons/grabber = ExtResource("3")
 theme_override_icons/grabber_highlight = ExtResource("3")
@@ -153,7 +157,7 @@ theme_type_variation = &"CardPanel"
 
 [node name="Column" type="VBoxContainer" parent="Margin/Column/Language"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 8
 
 [node name="Header" type="Label" parent="Margin/Column/Language/Column"]
 layout_mode = 2
@@ -167,6 +171,7 @@ theme_override_constants/separation = 20
 [node name="Polish" type="Button" parent="Margin/Column/Language/Column/Row"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(0, 144)
 auto_translate_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/normal = SubResource("unselected")
@@ -180,6 +185,7 @@ text = "Polski"
 [node name="English" type="Button" parent="Margin/Column/Language/Column/Row"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(0, 144)
 auto_translate_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/normal = SubResource("unselected")
@@ -196,7 +202,7 @@ theme_type_variation = &"CardPanel"
 
 [node name="Column" type="VBoxContainer" parent="Margin/Column/AccountCard"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 8
 
 [node name="Header" type="Label" parent="Margin/Column/AccountCard/Column"]
 layout_mode = 2
@@ -219,12 +225,14 @@ autowrap_mode = 2
 [node name="Logout" type="Button" parent="Margin/Column/AccountCard/Column"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(0, 144)
 theme_override_styles/normal = SubResource("unselected")
 text = "menu.settings.logout"
 
 [node name="Back" type="Button" parent="Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(0, 144)
 visible = false
 size_flags_horizontal = 4
 text = "menu.settings.back"

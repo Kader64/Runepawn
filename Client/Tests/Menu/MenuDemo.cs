@@ -23,6 +23,7 @@ internal sealed partial class MenuDemo : Control
         AddChild(_harness);
         // What App does on a phone with a camera hole.
         if (float.TryParse(CommandLine.Value("top-inset"), out var inset)) _harness.SetOffset(Side.Top, inset);
+        if (float.TryParse(CommandLine.Value("bottom-inset"), out var below)) _harness.SetOffset(Side.Bottom, -below);
 
         var server = _harness.Server;
         if (CommandLine.Value("new-player") is null) server.CurrentPlayer = FakeServer.Player;
