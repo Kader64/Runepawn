@@ -7,19 +7,26 @@ The screen where the player browses pawns and commanders and builds a loadout. I
 | Contract | How LoadoutView uses it |
 | --- | --- |
 | `IScreen` | Implements, in `LoadoutScreen` |
+| `IBackButtonHandler` | Implements: closes the details, then cancels a swap. The menu has to pass the press on to a tab |
 | `ILoadoutClient` | Reads the catalog, collection and loadout once, when the screen opens. Saves the loadout |
 | `IScreenNavigator` | Returns to `Home`. `Current` tells whether the screen is a tab |
 | `ILocalizer` | Texts with numbers |
-| `AssetFolders`, `IconNames`, `ModelNames` | Pictures of pawns, abilities and commanders |
+| `AssetFolders`, `UiNames`, `ModelNames` | Interface graphics and the models of the characters |
+| `ThemeVariations` | Looks of all buttons, panels and labels |
 | `SoundNames`, `AudioBuses` | Click of every button and card, also in a tab |
 
 ## Behaviour
 
-- **Saving:** there is no Save button. Every change that leaves the loadout complete is saved at once. An incomplete loadout is never sent, so the server keeps the last complete one. After an error the choice stays on the screen with a Retry button.
+- **Case:** the loadout is an open case with a commander in the lid and four places for pawns. It scrolls together with the collection.
+- **Saving:** there is no Save button. Every change that leaves the loadout complete is saved at once. An incomplete loadout is never sent, so the server keeps the last complete one. After an error the choice stays on the screen and a touch of the status line repeats the save.
 - **One request at a time:** changes made during a save are sent after it, only the newest state. A save that is running when the screen closes still finishes.
-- **Swapping:** with a full loadout, the player picks a pawn and then points at the slot it should take. A pawn already in the loadout trades places, so there are no duplicates.
+- **Swapping:** with a full loadout, the player picks a pawn and then points at the place it should take. A touch of the status line or the back button cancels. A pawn already in the loadout trades places, so there are no duplicates.
 - **Not owned:** such pawns and commanders are darkened and can only be viewed.
-- **Pictures:** `Assets/Icons/<name>.png` is used when it exists. Otherwise the picture is rendered once from the 3D model.
+- **Pictures:** each character is photographed once from its 3D model, one after another, so a new character needs no graphics here. The camera is described in `Assets/Ui/README.md`.
+- **Filters:** by what limits an ability. A new kind is one line in `AbilityFilter.Kinds`. It also gives the icon on the cards.
+- **Commanders:** their list appears only when there is more than one to choose from.
+- **Long names:** the text gets smaller until it fits.
+- **Background:** drawn only for a whole screen. The menu draws it behind a tab.
 
 ## Texts
 
@@ -31,16 +38,18 @@ The module holds only its own `loadout.*` keys. The names and descriptions of pa
 | --- | --- |
 | `LoadoutEditor.cs` | The edited loadout and saving, without Godot types |
 | `LoadoutScreen.cs`, `.tscn` | The screen |
-| `DetailsSheet.cs` | Sheet with the description and the action |
-| `SlabButton.cs` | Card of a pawn, slot or commander |
-| `FigurePictures.cs`, `Look.cs` | Pictures, colors and shapes |
+| `PawnCase.cs`, `.tscn` | The case with the commander, places and status |
+| `CollectionCard.cs` | Card of a pawn or commander |
+| `DetailsSheet.cs` | Window with the description and the action |
+| `AbilityFilter.cs` | Kinds of abilities |
+| `FigurePictures.cs`, `Stage.cs`, `Look.cs` | Pictures of characters, their shadow and helpers |
 
 ## Tests and preview
 
 `Tests/Client.Tests/LoadoutView` tests the editor, `Client/Tests/LoadoutView` the screen, including the layout on 16:9 and 20:9. To see the screen without a server:
 
 ```
-godot --path Client res://Tests/LoadoutView/preview.tscn -- locale=en
+godot --path Client res://Tests/LoadoutView/preview.tscn -- locale=pl
 ```
 
 With `shots=/some/folder` it saves pictures of the main states and quits.

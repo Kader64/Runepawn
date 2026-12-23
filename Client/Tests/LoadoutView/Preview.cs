@@ -6,7 +6,7 @@ namespace Runepawn.Client.Tests.LoadoutView;
 
 /// <summary>
 /// The screen on fake data, without a server: <c>godot --path Client res://Tests/LoadoutView/preview.tscn</c>.
-/// <c>-- shots=/folder</c> saves pictures of the main states and quits. <c>locale=en</c> changes the language.
+/// <c>-- shots=/folder</c> saves pictures of the main states and quits. <c>locale=pl</c> changes the language.
 /// </summary>
 internal sealed partial class Preview : Control
 {
@@ -15,26 +15,31 @@ internal sealed partial class Preview : Control
     public override void _Ready()
     {
         FakeServices.LoadTexts();
-        TranslationServer.SetLocale(Argument("locale") ?? "pl");
+        TranslationServer.SetLocale(Argument("locale") ?? "en");
         _screen = GD.Load<PackedScene>("res://Modules/LoadoutView/LoadoutScreen.tscn").Instantiate<LoadoutScreen>();
-        _screen.Initialize(FakeServices.Create(new FakeLoadoutClient(), new FakeNavigator(ScreenId.Loadout)));
+        var client = new FakeLoadoutClient();
+        FakeServices.AddMorePawns(client);
+        _screen.Initialize(FakeServices.Create(client, new FakeNavigator(ScreenId.Loadout)));
         AddChild(_screen);
         if (Argument("shots") is { } folder) _ = SaveShotsAsync(folder);
     }
 
     private async Task SaveShotsAsync(string folder)
     {
+        await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
         await SaveAsync("1-loadout");
-        _screen.GetNode<ScrollContainer>("%Collection").ScrollVertical = 10000;
+        _screen.GetNode<ScrollContainer>("%Content").ScrollVertical = 10000;
         await SaveAsync("2-collection");
-        Press(_screen.GetNode("%PawnGrid").GetChild(4));
+        Press(_screen.GetNode("%PawnGrid").GetChild(5));
         await SaveAsync("3-details");
         Press(_screen.GetNode("%Action"));
+        await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
         await SaveAsync("4-swap");
-        Press(_screen.GetNode("%CancelSwap"));
-        Press(_screen.GetNode("%Slots").GetChild(0));
+        _screen.HandleBackButton();
+        Press(_screen.GetNode("%Case/%Places").GetChild(2));
+        await SaveAsync("5-chosen-details");
         Press(_screen.GetNode("%Action"));
-        await SaveAsync("5-incomplete");
+        await SaveAsync("6-empty");
         GetTree().Quit();
 
         async Task SaveAsync(string name)

@@ -8,30 +8,25 @@ using Runepawn.Contracts.Loadout;
 namespace Runepawn.Client.LoadoutView;
 
 /// <summary>
-/// The loadout on top, the collection below. Works as a whole screen and as a tab of the main menu.
+/// The case with the loadout and the collection below, which scroll together.
+/// Works as a whole screen and as a tab of the main menu.
 /// </summary>
-internal sealed partial class LoadoutScreen : Control, IScreen
+internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandler
 {
-    private const int MinCardWidth = 300;
-
-    private static readonly (string Key, AbilityKind? Kind)[] Filters =
-    [
-        ("loadout.filter.all", null),
-        ("loadout.kind.passive", AbilityKind.Passive),
-        ("loadout.kind.active", AbilityKind.Active),
-        ("loadout.kind.active_turn", AbilityKind.ActiveTurn),
-    ];
+    private const float ScrollSeconds = 0.3f;
+    private const int FilterFont = 38;
+    private const int SmallestFilterFont = 28;
 
     private readonly CancellationTokenSource _closed = new();
+    private readonly FigurePictures _pictures = new();
+    private readonly AudioStreamPlayer _click = new() { Name = "Click", Bus = AudioBuses.Effects };
     private LoadoutEditor _editor = null!;
     private ILocalizer _texts = null!;
     private IScreenNavigator _navigator = null!;
     private DetailsSheet _details = null!;
-    private GridContainer _pawnGrid = null!;
+    private PawnCase _case = null!;
 
-    private readonly FigurePictures _pictures = new();
-    private readonly AudioStreamPlayer _click = new() { Name = "Click", Bus = AudioBuses.Effects };
-    private AbilityKind? _filter;
+    private AbilityFilter _filter = AbilityFilter.All;
     /// <summary>Pawn waiting for the player to point at the slot it should take.</summary>
     private PawnTypeId? _incoming;
 
@@ -45,24 +40,25 @@ internal sealed partial class LoadoutScreen : Control, IScreen
     public override void _Ready()
     {
         _details = GetNode<DetailsSheet>("Details");
-        _pawnGrid = GetNode<GridContainer>("%PawnGrid");
+        _case = GetNode<PawnCase>("%Case");
 
         AddChild(_pictures);
         _click.Stream = GD.Load<AudioStream>($"{AssetFolders.Sounds}{SoundNames.ButtonPress}.wav");
         AddChild(_click);
 
-        // As a tab, the menu's own bar is the way out.
+        // As a tab, the menu draws the background and its own bar is the way out.
+        var isTab = _navigator.Current != ScreenId.Loadout;
+        GetNode<Control>("Background").Visible = !isTab;
         var back = GetNode<Button>("%Back");
-        back.Visible = _navigator.Current == ScreenId.Loadout;
+        back.Visible = !isTab;
         back.Pressed += () => _navigator.Show(ScreenId.Home);
 
         GetNode<Button>("%RetryLoad").Pressed += Load;
-        GetNode<Button>("%RetrySave").Pressed += _editor.RetrySave;
-        GetNode<Button>("%CancelSwap").Pressed += () => SetIncoming(null);
+        _case.CommanderPressed += () => ShowCommander(Commander!);
+        _case.PlacePressed += OnPlacePressed;
+        _case.StatusPressed += OnStatusPressed;
         AddFilters();
         foreach (var button in FindChildren("*", nameof(BaseButton), owned: false)) AddClick((BaseButton)button);
-        Resized += FitColumns;
-        FitColumns();
 
         _editor.Changed += Render;
         Load();
@@ -81,84 +77,97 @@ internal sealed partial class LoadoutScreen : Control, IScreen
         if (what == NotificationTranslationChanged && IsNodeReady()) Render();
     }
 
+    public bool HandleBackButton()
+    {
+        if (_details.Visible) _details.Close();
+        else if (_incoming is not null) SetIncoming(null);
+        else return false;
+        return true;
+    }
+
+    private CommanderDefinition? Commander => _editor.Commanders.FirstOrDefault(commander => commander.Id == _editor.Commander);
+
     private void Load() => _ = _editor.LoadAsync(_closed.Token);
 
     private void Render()
     {
         GetNode<Control>("%Content").Visible = _editor.IsLoaded;
         GetNode<Control>("%Message").Visible = !_editor.IsLoaded;
-        GetNode<Label>("%MessageText").Text = _editor.LoadError is { } error ? ErrorKey(error) : "loadout.loading";
+        GetNode<Label>("%MessageText").Text = _editor.LoadError is { } error ? "error." + error.Code : "loadout.loading";
         GetNode<Button>("%RetryLoad").Visible = _editor.LoadError is not null;
         if (!_editor.IsLoaded) return;
 
-        RenderLoadout();
-        RenderStatus();
-        RenderCollection();
+        FitFilters();
+        RenderCase();
+        RenderPawns();
+        RenderCommanders();
     }
 
-    private void RenderLoadout()
+    private void RenderCase()
     {
-        var commanderSlot = GetNode<Container>("%CommanderSlot");
-        Look.Clear(commanderSlot);
-        var commander = _editor.Commanders.FirstOrDefault(c => c.Id == _editor.Commander);
-        var commanderCard = SlabButton.ForCommander(commander, PictureOf(commander), "loadout.commander", owned: true, chosen: false);
-        commanderCard.Disabled = commander is null;
-        if (commander is not null) commanderCard.Pressed += () => ShowCommander(commander);
-        AddClick(commanderCard);
-        commanderSlot.AddChild(commanderCard);
-
-        var slots = GetNode<Container>("%Slots");
-        Look.Clear(slots);
-        for (var i = 0; i < LoadoutEditor.SlotCount; i++)
+        _case.ShowCommander(Commander, PictureOf(Commander));
+        for (var slot = 0; slot < LoadoutEditor.SlotCount; slot++)
         {
-            var slot = i;
             var pawn = _editor.Pawn(_editor.Slots[slot]);
-            var card = SlabButton.ForSlot(pawn, PictureOf(pawn), highlighted: _incoming is not null);
-            card.Pressed += () => OnSlotPressed(slot, pawn);
-            AddClick(card);
-            slots.AddChild(card);
+            _case.ShowPawn(slot, pawn, PictureOf(pawn), highlighted: _incoming is not null);
+        }
+
+        if (_incoming is { } incoming)
+        {
+            var name = _texts.Translate(_editor.Pawn(incoming)!.NameKey);
+            _case.ShowStatus(_texts.Translate("loadout.status.swap", name), ThemeVariations.AccentLabel, canPress: true, canCancel: true);
+            return;
+        }
+
+        switch (_editor.SaveState)
+        {
+            case SaveState.Saved:
+                _case.ShowStatus("loadout.status.saved", ThemeVariations.SuccessLabel, canPress: false);
+                break;
+            case SaveState.Saving:
+                _case.ShowStatus("loadout.status.saving", ThemeVariations.SuccessLabel, canPress: false);
+                break;
+            case SaveState.Failed:
+                _case.ShowStatus("loadout.status.failed", ThemeVariations.ErrorLabel, canPress: true);
+                break;
+            default:
+                var missing = _editor.MissingPawns;
+                _case.ShowStatus(
+                    missing == 0 ? "loadout.status.missing_commander"
+                    : missing == 1 ? "loadout.status.missing_pawn"
+                    : _texts.Translate("loadout.status.missing_pawns", missing),
+                    ThemeVariations.ErrorLabel, canPress: false);
+                break;
         }
     }
 
-    private void RenderStatus()
+    private void RenderPawns()
     {
-        var status = GetNode<Label>("%Status");
-        (status.Text, status.ThemeTypeVariation) = _incoming is { } incoming
-            ? (_texts.Translate("loadout.status.swap", _texts.Translate(_editor.Pawn(incoming)!.NameKey)), "")
-            : _editor.SaveState switch
-            {
-                SaveState.Saved => ("loadout.status.saved", "SuccessLabel"),
-                SaveState.Saving => ("loadout.status.saving", ""),
-                SaveState.Failed => (ErrorKey(_editor.SaveError!), "ErrorLabel"),
-                _ => _editor.MissingPawns > 0
-                    ? (_texts.Translate("loadout.status.missing_pawns", _editor.MissingPawns), "ErrorLabel")
-                    : ("loadout.status.missing_commander", "ErrorLabel"),
-            };
-        GetNode<Button>("%CancelSwap").Visible = _incoming is not null;
-        GetNode<Button>("%RetrySave").Visible = _incoming is null && _editor.SaveState == SaveState.Failed;
-    }
-
-    private void RenderCollection()
-    {
-        Look.Clear(_pawnGrid);
-        foreach (var pawn in _editor.PawnsOf(_filter))
+        var grid = GetNode<Container>("%PawnGrid");
+        Look.Clear(grid);
+        foreach (var pawn in _editor.PawnsWith(_filter.Matches))
         {
-            var card = SlabButton.ForPawn(pawn, PictureOf(pawn), _editor.Owns(pawn.Id), _editor.SlotOf(pawn.Id) >= 0);
+            var card = CollectionCard.ForPawn(pawn, PictureOf(pawn), _editor.Owns(pawn.Id), _editor.SlotOf(pawn.Id) >= 0);
             card.Pressed += () => ShowPawn(pawn);
             AddClick(card);
-            _pawnGrid.AddChild(card);
+            grid.AddChild(card);
         }
+        GetNode<Control>("%NoPawns").Visible = grid.GetChildCount() == 0;
+    }
 
-        var commanders = GetNode<Container>("%CommanderGrid");
-        Look.Clear(commanders);
+    /// <summary>With a single commander, already in the lid, there is nothing to choose.</summary>
+    private void RenderCommanders()
+    {
+        GetNode<Control>("%Commanders").Visible = _editor.Commanders.Count > 1 || Commander is null;
+        var grid = GetNode<Container>("%CommanderGrid");
+        Look.Clear(grid);
         foreach (var commander in _editor.Commanders)
         {
-            var (owned, chosen) = (_editor.Owns(commander.Id), _editor.Commander == commander.Id);
-            var caption = !owned ? "loadout.card.locked" : chosen ? "loadout.card.chosen" : "loadout.card.available";
-            var card = SlabButton.ForCommander(commander, PictureOf(commander), caption, owned, chosen);
+            var card = CollectionCard.ForCommander(
+                commander, PictureOf(commander), _editor.Owns(commander.Id), _editor.Commander == commander.Id);
             card.Pressed += () => ShowCommander(commander);
             AddClick(card);
-            commanders.AddChild(card);
+            grid.AddChild(card);
         }
     }
 
@@ -167,80 +176,110 @@ internal sealed partial class LoadoutScreen : Control, IScreen
     private Texture2D? PictureOf(CommanderDefinition? commander) =>
         commander is null ? null : _pictures.Commander(commander.Id);
 
-    private void OnSlotPressed(int slot, PawnDefinition? pawn)
+    private void OnPlacePressed(int slot)
     {
         if (_incoming is { } incoming)
         {
             _incoming = null;
             _editor.Place(incoming, slot);
         }
-        else if (pawn is not null)
+        else if (_editor.Pawn(_editor.Slots[slot]) is { } pawn)
         {
             ShowPawn(pawn);
         }
         else
         {
-            GetNode<ScrollContainer>("%Collection").EnsureControlVisible(_pawnGrid);
+            ScrollTo(GetNode<Control>("%PawnsTitle"));
         }
+    }
+
+    private void OnStatusPressed()
+    {
+        if (_incoming is not null) SetIncoming(null);
+        else _editor.RetrySave();
     }
 
     private void ShowPawn(PawnDefinition pawn)
     {
         SetIncoming(null);
-        if (!_editor.Owns(pawn.Id))
-            _details.Open(pawn, PictureOf(pawn), _texts, null, null);
-        else if (_editor.SlotOf(pawn.Id) >= 0)
-            _details.Open(pawn, PictureOf(pawn), _texts, "loadout.action.remove", () => _editor.Remove(pawn.Id));
-        else if (_editor.MissingPawns > 0)
-            _details.Open(pawn, PictureOf(pawn), _texts, "loadout.action.add", () => _editor.Add(pawn.Id));
-        else
-            _details.Open(pawn, PictureOf(pawn), _texts, "loadout.action.swap", () => SetIncoming(pawn.Id));
+        DetailsAction? action =
+            !_editor.Owns(pawn.Id) ? null
+            : _editor.SlotOf(pawn.Id) >= 0 ? new("loadout.action.remove", false, () => _editor.Remove(pawn.Id))
+            : _editor.MissingPawns > 0 ? new("loadout.action.add", true, () => _editor.Add(pawn.Id))
+            : new("loadout.action.swap", true, () => StartSwap(pawn.Id));
+        _details.Open(pawn, PictureOf(pawn), _texts, action);
     }
 
     private void ShowCommander(CommanderDefinition commander)
     {
         SetIncoming(null);
-        var canChoose = _editor.Owns(commander.Id) && _editor.Commander != commander.Id;
-        _details.Open(commander, PictureOf(commander), _texts, canChoose ? "loadout.action.choose" : null, () => _editor.Choose(commander.Id));
+        DetailsAction? action = _editor.Owns(commander.Id) && _editor.Commander != commander.Id
+            ? new("loadout.action.choose", true, () => _editor.Choose(commander.Id))
+            : null;
+        _details.Open(commander, PictureOf(commander), _texts, action);
+    }
+
+    private void StartSwap(PawnTypeId pawn)
+    {
+        SetIncoming(pawn);
+        ScrollTo(_case);
     }
 
     private void SetIncoming(PawnTypeId? pawn)
     {
         if (_incoming == pawn) return;
         _incoming = pawn;
-        RenderLoadout();
-        RenderStatus();
+        RenderCase();
     }
 
-    /// <summary>The menu does not add its own click to the buttons of a mounted tab.</summary>
-    private void AddClick(BaseButton button) => button.ButtonDown += () => _click.Play();
+    private void ScrollTo(Control target)
+    {
+        var scroll = GetNode<ScrollContainer>("%Content");
+        var top = target.GlobalPosition.Y - scroll.GlobalPosition.Y + scroll.ScrollVertical;
+        CreateTween().TweenProperty(scroll, "scroll_vertical", (int)top - 16, ScrollSeconds)
+            .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+    }
 
     private void AddFilters()
     {
         var row = GetNode<Container>("%Filters");
         var group = new ButtonGroup();
-        foreach (var (key, kind) in Filters)
+        foreach (var filter in AbilityFilter.Kinds.Prepend(AbilityFilter.All))
         {
             var button = new Button
             {
-                Text = key,
+                Text = filter.NameKey,
+                Icon = Look.Ui(filter.Icon),
                 ThemeTypeVariation = ThemeVariations.FilterButton,
+                CustomMinimumSize = new Vector2(0, 112),
                 ToggleMode = true,
                 ButtonGroup = group,
-                ButtonPressed = kind == _filter,
+                ButtonPressed = filter == _filter,
                 MouseFilter = MouseFilterEnum.Pass,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
             };
-            row.AddChild(button);
+            button.AddThemeConstantOverride("h_separation", 8);
             button.Pressed += () =>
             {
-                _filter = kind;
-                RenderCollection();
+                _filter = filter;
+                RenderPawns();
             };
+            row.AddChild(button);
         }
     }
 
-    /// <summary>Three cards in a row on a phone, more on a wide tablet.</summary>
-    private void FitColumns() => _pawnGrid.Columns = Math.Max(3, (int)(Size.X / (MinCardWidth + 60)));
+    /// <summary>One size for the whole row, the largest at which it is not wider than the case.</summary>
+    private void FitFilters()
+    {
+        var row = GetNode<Container>("%Filters");
+        var buttons = row.GetChildren().Cast<Button>().ToList();
+        for (var size = FilterFont; size >= SmallestFilterFont; size--)
+        {
+            foreach (var button in buttons) button.AddThemeFontSizeOverride("font_size", size);
+            if (row.GetCombinedMinimumSize().X <= _case.CustomMinimumSize.X) return;
+        }
+    }
 
-    private static string ErrorKey(Contracts.Common.Error error) => "error." + error.Code;
+    /// <summary>The menu does not add its own click to the buttons of a mounted tab.</summary>
+    private void AddClick(BaseButton button) => button.ButtonDown += () => _click.Play();
 }

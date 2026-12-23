@@ -141,8 +141,25 @@ public sealed class LoadoutEditorTests
     {
         await _editor.LoadAsync();
 
-        Assert.Equal(6, _editor.PawnsOf(null).Count());
-        Assert.Equal([PawnTypes.Wolf, PawnTypes.Jester], _editor.PawnsOf(AbilityKind.Passive).Select(pawn => pawn.Id));
+        Assert.Equal(6, _editor.PawnsWith(AbilityFilter.All.Matches).Count());
+        Assert.Equal([PawnTypes.Wolf, PawnTypes.Jester], PawnsOf("loadout.filter.passive"));
+        Assert.Equal([PawnTypes.Wizard, PawnTypes.Poisoner, PawnTypes.Trapper, PawnTypes.Assassin], PawnsOf("loadout.filter.charges"));
+        Assert.Empty(PawnsOf("loadout.filter.cooldown"));
+
+        IEnumerable<PawnTypeId> PawnsOf(string key) =>
+            _editor.PawnsWith(AbilityFilter.Kinds.Single(kind => kind.NameKey == key).Matches).Select(pawn => pawn.Id);
+    }
+
+    [Theory]
+    [InlineData(AbilityKind.Passive, null, null, "loadout.filter.passive")]
+    [InlineData(AbilityKind.Active, 1, null, "loadout.filter.charges")]
+    [InlineData(AbilityKind.ActiveTurn, null, 3, "loadout.filter.cooldown")]
+    [InlineData(AbilityKind.Active, null, null, "loadout.filter.all")]
+    public void Every_ability_has_an_icon(AbilityKind kind, int? uses, int? cooldown, string expected)
+    {
+        var ability = new AbilityDefinition(Abilities.Scent, "name", "description", kind, uses, cooldown);
+
+        Assert.Equal(expected, AbilityFilter.Of(ability).NameKey);
     }
 
     private static async Task WaitUntilAsync(Func<bool> condition)
