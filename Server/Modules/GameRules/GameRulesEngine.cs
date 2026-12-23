@@ -1,0 +1,281 @@
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Loadout;
+using Runepawn.Server.GameRules.Abilities;
+
+namespace Runepawn.Server.GameRules;
+
+/// <summary>Turn flow of a 1v1 match. Moves and captures are in <see cref="Play"/>, abilities in their own classes.</summary>
+internal sealed class GameRulesEngine(GameBalance? balance = null) : IGameRules
+{
+    private readonly AbilityCatalog _abilities = new(balance ?? GameBalance.Default);
+
+    public RulesOutcome CreateGame(MatchSetup setup)
+    {
+        if (setup.Seats.Count != Board.DuelStartTiles.Count)
+            throw new ArgumentException($"A match needs {Board.DuelStartTiles.Count} seats, got {setup.Seats.Count}.", nameof(setup));
+        if (setup.StartingSeat < 0 || setup.StartingSeat >= setup.Seats.Count)
+            throw new ArgumentException($"Unknown starting seat {setup.StartingSeat}.", nameof(setup));
+
+        var seats = setup.Seats.Select((loadout, seat) => CreateSeat(seat, loadout)).ToArray();
+        var state = new GameState(setup.StartingSeat, 1, TurnPhase.BeforeRoll, null, false, seats, [], null);
+        return new RulesOutcome(state,
+            [new EmittedEvent(new GameStarted(setup.StartingSeat)), new EmittedEvent(new TurnStarted(setup.StartingSeat, 1))]);
+    }
+
+    public IReadOnlyList<LegalAction> GetLegalActions(GameState state) => GetLegalActions(new Play(state, _abilities));
+
+    public Result<RulesOutcome> Apply(GameState state, int seat, GameAction action, int? dice)
+    {
+        if (state.Phase != TurnPhase.Finished && seat != state.ActiveSeat) return Result<RulesOutcome>.Fail(ErrorCode.NotYourTurn);
+
+        var play = new Play(state, _abilities);
+        if (GetLegalActions(play).All(legal => legal.Action != action))
+            return Result<RulesOutcome>.Fail(ErrorCode.IllegalAction, $"{action} in phase {state.Phase}");
+
+        // The dice come from the server, not from the player, so a wrong value is a programming error.
+        if (action is RollDice or RerollDice ? dice is not (>= 1 and <= 6) : dice is not null)
+            throw new ArgumentOutOfRangeException(nameof(dice), dice, $"Wrong dice for {action}.");
+
+        switch (action)
+        {
+            case RollDice:
+                Roll(play, dice!.Value, isReroll: false);
+                break;
+            case RerollDice:
+                Reroll(play, dice!.Value);
+                break;
+            case MovePawn move:
+                Move(play, play.Pawn(move.Pawn));
+                break;
+            case CurePawn cure:
+                play.RemoveEffect(cure.Pawn, StatusEffects.Poison, EffectRemovalReason.Cured);
+                FinishTurn(play);
+                break;
+            case UseAbility use:
+                ActivateAbility(play, play.Pawn(use.Pawn), use.Target);
+                break;
+            case EndTurn:
+                FinishTurn(play);
+                break;
+            default:
+                throw new ArgumentException($"Unsupported action: {action}", nameof(action));
+        }
+
+        PassWhenNothingLeft(play);
+        return Result<RulesOutcome>.Ok(new RulesOutcome(play.State, play.Events));
+    }
+
+    public GameView GetView(GameState state, int viewerSeat) => new(
+        viewerSeat,
+        state.ActiveSeat,
+        state.TurnNumber,
+        state.Phase,
+        state.Phase == TurnPhase.ChooseMove ? state.Roll : null,
+        [.. state.Seats.Select(seat => seat.Seat == viewerSeat ? seat : HideAbilityUses(seat))],
+        [.. state.Traps.Where(trap => trap.Owner.Seat == viewerSeat)],
+        state.WinnerSeat);
+
+    private SeatState CreateSeat(int seat, MatchLoadout loadout)
+    {
+        if (loadout.Pawns.Count != Board.PawnsPerPlayer || loadout.Pawns.DistinctBy(pawn => pawn.Id).Count() != Board.PawnsPerPlayer)
+            throw new ArgumentException($"Seat {seat} needs {Board.PawnsPerPlayer} different pawns.");
+        if (loadout.Commander.Id != Commanders.Oracle)
+            throw new ArgumentException($"Unknown commander: {loadout.Commander.Id}");
+
+        return new SeatState(seat, loadout.Commander.Id, loadout.Commander.Uses,
+            [.. loadout.Pawns.Select((pawn, slot) => CreatePawn(new PawnRef(seat, slot), pawn))]);
+    }
+
+    private PawnState CreatePawn(PawnRef pawn, PawnDefinition definition)
+    {
+        var ability = _abilities.For(definition.Id);
+        // The client shows the definition, so a mismatch would mislead the player.
+        if (definition.Ability.Id != ability.Id || definition.Ability.Kind != ability.Kind)
+            throw new ArgumentException($"The definition of {definition.Id} does not match the ability {ability.Id} ({ability.Kind}).");
+
+        return new PawnState(pawn, definition.Id, Track.StartBase, null, definition.Ability.Uses, false, []);
+    }
+
+    private static List<LegalAction> GetLegalActions(Play play)
+    {
+        var state = play.State;
+        var seat = state.Seats[state.ActiveSeat];
+        var actions = new List<LegalAction>();
+
+        switch (state.Phase)
+        {
+            case TurnPhase.BeforeRoll:
+                actions.Add(new LegalAction(new RollDice(), null, []));
+                AddAbilities(actions, play, seat, beforeRoll: true);
+                break;
+
+            case TurnPhase.ChooseMove:
+                foreach (var pawn in seat.Pawns)
+                    if (play.PlanMove(pawn, state.Roll!.Value) is { } plan)
+                        actions.Add(new LegalAction(new MovePawn(pawn.Pawn), plan.Destination, plan.Capture is { } victim ? [victim] : []));
+                var canMove = actions.Count > 0;
+
+                if (state.Roll == 6)
+                    foreach (var pawn in seat.Pawns.Where(pawn => pawn.Effects.Any(effect => effect.Id == StatusEffects.Poison)))
+                        actions.Add(new LegalAction(new CurePawn(pawn.Pawn), null, []));
+
+                if (!state.RollIsFinal && seat.CommanderUsesLeft is null or > 0)
+                    actions.Add(new LegalAction(new RerollDice(), null, []));
+                if (!canMove)
+                {
+                    AddAbilities(actions, play, seat, beforeRoll: false);
+                    actions.Add(new LegalAction(new EndTurn(), null, []));
+                }
+                break;
+
+            case TurnPhase.AfterMove:
+                AddAbilities(actions, play, seat, beforeRoll: false);
+                actions.Add(new LegalAction(new EndTurn(), null, []));
+                break;
+        }
+        return actions;
+    }
+
+    private static void AddAbilities(List<LegalAction> actions, Play play, SeatState seat, bool beforeRoll)
+    {
+        foreach (var pawn in seat.Pawns)
+        {
+            var ability = play.AbilityOf(pawn);
+            if (ability.Kind == AbilityKind.Passive || (ability.Kind == AbilityKind.ActiveTurn && !beforeRoll)) continue;
+            if (pawn.Location.Zone is PawnZone.StartBase or PawnZone.Home) continue;
+            if (pawn.LeftBaseThisTurn || pawn.AbilityUsesLeft is <= 0) continue;
+
+            foreach (var option in ability.GetOptions(play, pawn))
+                actions.Add(new LegalAction(new UseAbility(pawn.Pawn, option.Target), option.Destination, []));
+        }
+    }
+
+    private static void Roll(Play play, int value, bool isReroll)
+    {
+        play.State = play.State with { Phase = TurnPhase.ChooseMove, Roll = value, RollIsFinal = isReroll };
+        play.Emit(new DiceRolled(play.State.ActiveSeat, value, isReroll));
+    }
+
+    private static void Reroll(Play play, int value)
+    {
+        var seat = play.State.Seats[play.State.ActiveSeat];
+        play.Update(seat with { CommanderUsesLeft = seat.CommanderUsesLeft - 1 });
+        play.Emit(new CommanderUsed(seat.Seat, seat.Commander));
+        Roll(play, value, isReroll: true);
+    }
+
+    private static void Move(Play play, PawnState pawn)
+    {
+        var plan = play.PlanMove(pawn, play.State.Roll!.Value)!;
+        play.Place(pawn.Pawn, plan.Steps);
+
+        if (pawn.Location.Zone == PawnZone.StartBase)
+        {
+            play.Update(play.Pawn(pawn.Pawn) with { LeftBaseThisTurn = true });
+            play.Emit(new PawnLeftBase(pawn.Pawn, plan.Destination));
+            CaptureOccupant(play, pawn.Pawn, plan);
+            play.State = play.State with { Phase = TurnPhase.BeforeRoll, Roll = null, RollIsFinal = false };
+            play.Emit(new ExtraRollGranted(pawn.Pawn.Seat));
+            return;
+        }
+
+        CloseRoll(play);
+        play.Emit(new PawnMoved(pawn.Pawn, pawn.Location, plan.Destination, plan.Steps - pawn.Steps!.Value, plan.BonusSteps));
+
+        if (plan.Destination.Zone == PawnZone.Track)
+        {
+            // The trap works first, so it also protects the pawn standing on it.
+            if (!play.TriggerTrap(pawn.Pawn)) CaptureOccupant(play, pawn.Pawn, plan);
+            return;
+        }
+
+        play.RemoveEffect(pawn.Pawn, StatusEffects.Poison, EffectRemovalReason.EnteredHomeLane);
+        if (plan.Destination.Zone == PawnZone.Home) ReachHome(play, pawn.Pawn);
+    }
+
+    private static void CaptureOccupant(Play play, PawnRef pawn, MovePlan plan)
+    {
+        if (plan.Capture is { } victim) play.Capture(victim, pawn, CaptureCause.Move);
+    }
+
+    private static void ReachHome(Play play, PawnRef pawn)
+    {
+        play.Emit(new PawnReachedHome(pawn));
+        play.RemoveTraps(pawn);
+        if (play.State.Seats[pawn.Seat].Pawns.Any(p => p.Location.Zone != PawnZone.Home)) return;
+
+        play.State = play.State with { Phase = TurnPhase.Finished, WinnerSeat = pawn.Seat };
+        play.Emit(new GameWon(pawn.Seat));
+    }
+
+    private static void ActivateAbility(Play play, PawnState pawn, PawnRef? target)
+    {
+        var ability = play.AbilityOf(pawn);
+        play.Update(pawn with { AbilityUsesLeft = pawn.AbilityUsesLeft - 1 });
+        play.Emit(new AbilityUsed(pawn.Pawn, ability.Id, target), ability.IsHidden ? pawn.Pawn.Seat : null);
+        ability.Use(play, play.Pawn(pawn.Pawn), target);
+
+        if (ability.Kind == AbilityKind.ActiveTurn) FinishTurn(play);
+        // An ability used after a roll without a move closes the roll, even if it has just made a move possible.
+        else if (play.State.Phase == TurnPhase.ChooseMove) CloseRoll(play);
+    }
+
+    private static void FinishTurn(Play play)
+    {
+        var seat = play.State.ActiveSeat;
+        foreach (var pawn in play.State.Seats[seat].Pawns) TickEffects(play, pawn.Pawn);
+        foreach (var pawn in play.State.Seats[seat].Pawns.Where(pawn => pawn.LeftBaseThisTurn))
+            play.Update(pawn with { LeftBaseThisTurn = false });
+        play.Emit(new TurnEnded(seat));
+
+        play.State = play.State with
+        {
+            ActiveSeat = (seat + 1) % play.State.Seats.Count,
+            TurnNumber = play.State.TurnNumber + 1,
+            Phase = TurnPhase.BeforeRoll,
+            Roll = null,
+            RollIsFinal = false,
+        };
+        play.Emit(new TurnStarted(play.State.ActiveSeat, play.State.TurnNumber));
+    }
+
+    private static void TickEffects(Play play, PawnRef pawn)
+    {
+        foreach (var effect in play.Pawn(pawn).Effects)
+        {
+            var ticked = effect with { TurnsLeft = effect.TurnsLeft - 1 };
+            var current = play.Pawn(pawn);
+            play.Update(current with { Effects = [.. current.Effects.Select(e => e.Id == effect.Id ? ticked : e)] });
+            play.Emit(new EffectTicked(pawn, effect.Id, ticked.TurnsLeft));
+            if (ticked.TurnsLeft > 0) continue;
+
+            play.RemoveEffect(pawn, effect.Id, EffectRemovalReason.Expired);
+            if (effect.Id == StatusEffects.Poison)
+            {
+                play.Capture(pawn, effect.Source, CaptureCause.Poison);
+                return;
+            }
+        }
+    }
+
+    /// <summary>Ends the turn when the player could only end it anyway.</summary>
+    private static void PassWhenNothingLeft(Play play)
+    {
+        if (play.State.Phase is not (TurnPhase.ChooseMove or TurnPhase.AfterMove)) return;
+
+        var actions = GetLegalActions(play);
+        if (actions.All(legal => legal.Action is EndTurn)) FinishTurn(play);
+        // The roll is of no use anymore, only ACTIVE abilities are left.
+        else if (actions.All(legal => legal.Action is EndTurn or UseAbility))
+            CloseRoll(play);
+    }
+
+    private static void CloseRoll(Play play) =>
+        play.State = play.State with { Phase = TurnPhase.AfterMove, Roll = null, RollIsFinal = false };
+
+    private SeatState HideAbilityUses(SeatState seat) => seat with
+    {
+        Pawns = [.. seat.Pawns.Select(pawn => _abilities.For(pawn.Type).IsHidden ? pawn with { AbilityUsesLeft = null } : pawn)],
+    };
+}
