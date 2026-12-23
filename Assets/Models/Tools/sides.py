@@ -24,7 +24,7 @@ TONES = {
     "blue": ("#3d86f4", "#93bffb", "#1c479c", "#35b3d6"),
     "red": ("#e2475a", "#ffa49c", "#8c1c34", "#6d4054"),
     "green": ("#35ab5e", "#9fdfa6", "#17653a", "#6fb648"),
-    "yellow": ("#f5b62f", "#ffe195", "#85500f", "#b07a47"),
+    "yellow": ("#f5b62f", "#ffe195", "#85500f", "#cc9862"),
 }
 WHITE = screen("#ffffff")
 GRASS, GRASS_DARK, WOOD = screen("#6fb648"), screen("#3f8a43"), screen("#8a5a3a")
@@ -181,7 +181,7 @@ def meadow(b, rng):
 def mountain(b, at, s):
     """Three layers of rock on top of each other."""
     m = Matrix.Translation(at) @ Matrix.Scale(s, 4)
-    for r, low, high, x, tone in ((.52, 0, .26, 0, "#8a5a34"), (.38, .24, .54, .05, "#b57c43"), (.23, .52, .84, -.02, "#dba65c")):
+    for r, low, high, x, tone in ((.52, 0, .26, 0, "#97653c"), (.38, .24, .54, .05, "#bd8549"), (.23, .52, .84, -.02, "#e6b26a")):
         b.add(*lathe([(r, low), (r * .93, high - .05), (r * .80, high), (.02, high)], 7, lambda a, i, x=x: (1 + .10 * math.sin(2 * a + 9 * x), 0)),
               PAINTED, screen(tone), matrix=m @ Matrix.Translation((x, 0, 0)), sharp=25)
 
@@ -194,7 +194,7 @@ def amber(b, at, s):
 
 
 def earth(b, rng):
-    soil, rock_dark, rock_light = screen("#8d5d36"), screen("#a87342"), screen("#cf9a5b")
+    soil, rock_dark, rock_light = screen("#ac7848"), screen("#a06c40"), screen("#c08a55")
     for x, y, rx, ry, p in ((2.34, -2.44, .50, .30, 0), (-2.40, 2.42, .46, .32, 1), (2.42, 2.38, .38, .42, 2), (-1.50, -2.66, .34, .10, 1),
                             (-2.67, -1.30, .10, .32, 2), (2.69, -1.25, .09, .30, 0), (-1.30, 2.68, .30, .09, .5)):
         blob(b, spot(x, y), (rx, ry), soil, .010, wave=.08, phase=p)
