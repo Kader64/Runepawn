@@ -33,7 +33,11 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
                 if (message is not MatchUpdate update) continue;
 
                 foreach (var pawn in update.View.Seats.SelectMany(s => s.Pawns))
-                    Equal(pawn.Location, _screen.Stage.Piece(pawn.Pawn).Location);
+                {
+                    var piece = _screen.Stage.Piece(pawn.Pawn);
+                    Equal(pawn.Location, piece.Location);
+                    Check(Mathf.IsEqualApprox(piece.Scale.X, pawn.Location.Zone == PawnZone.Home ? 0.5f : 1), $"{pawn.Pawn} has size {piece.Scale.X}.");
+                }
                 if (update.View.Roll is { } roll) Equal(roll, _screen.Stage.DiceValue);
             }
 

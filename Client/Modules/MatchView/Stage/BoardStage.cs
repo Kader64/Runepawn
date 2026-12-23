@@ -74,7 +74,9 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     public PawnRef? PawnAt(Vector2 screen) => _pawns.Values
         .Select(piece => (piece, distance: ScreenDistance(screen, piece.TouchPoint)))
         .Where(x => x.distance < TouchRadius)
-        .OrderBy(x => x.distance)
+        // Pawns in home are done, so they must not catch a tap meant for a pawn next to them.
+        .OrderBy(x => x.piece.Location.Zone == PawnZone.Home)
+        .ThenBy(x => x.distance)
         .Select(x => (PawnRef?)x.piece.Pawn)
         .FirstOrDefault();
 
@@ -161,7 +163,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         {
             var (from, to) = (piece.Position, PositionOf(pawn, location));
             piece.Face(to - from);
-            await HopAsync(piece, from, to, HopHeight, MatchTuning.StepSeconds, cancellation);
+            await HopAsync(piece, from, to, HopHeight, MatchTuning.StepSeconds, cancellation, BoardLayout.PawnScale(location));
             _effects.Play(EffectNames.PawnMove, to, Palette.Cream with { A = 0.6f });
         }
         Put(piece, path[^1]);
@@ -207,7 +209,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         var piece = _pawns[pawn];
         Put(piece, new PawnLocation(PawnZone.Home, 0));
         _effects.Play(EffectNames.PawnEnterHome, piece.Position, Palette.Gold);
-        return HopAsync(piece, piece.Position, piece.Position, 1.2f, MatchTuning.EffectSeconds, cancellation);
+        return HopAsync(piece, piece.Position, piece.Position, 1.2f, MatchTuning.EffectSeconds, cancellation, BoardLayout.HomeScale);
     }
 
     public Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation)
@@ -287,17 +289,23 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 
     private Vector3 TrackPosition(int index) => _layout.Position(default, new PawnLocation(PawnZone.Track, index));
 
-    private void Put(PawnPiece piece, PawnLocation location, float scale = 1)
+    private void Put(PawnPiece piece, PawnLocation location, float? scale = null)
     {
         piece.Location = location;
         piece.Position = PositionOf(piece.Pawn, location);
-        piece.Scale = Vector3.One * scale;
+        piece.Scale = Vector3.One * (scale ?? BoardLayout.PawnScale(location));
         piece.FacePlayer();
     }
 
-    private Task HopAsync(PawnPiece piece, Vector3 from, Vector3 to, float height, double seconds, CancellationToken cancellation) =>
-        _timeline.PlayAsync(seconds, t =>
-            piece.Position = from.Lerp(to, t) + Vector3.Up * (4 * height * t * (1 - t)), cancellation);
+    private Task HopAsync(PawnPiece piece, Vector3 from, Vector3 to, float height, double seconds, CancellationToken cancellation, float scale = 1)
+    {
+        var startScale = piece.Scale.X;
+        return _timeline.PlayAsync(seconds, t =>
+        {
+            piece.Position = from.Lerp(to, t) + Vector3.Up * (4 * height * t * (1 - t));
+            piece.Scale = Vector3.One * Mathf.Lerp(startScale, scale, t);
+        }, cancellation);
+    }
 
     private void PlaceDice(int seat, int value)
     {
