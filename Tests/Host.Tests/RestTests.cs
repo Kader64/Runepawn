@@ -123,7 +123,7 @@ public sealed class RestTests : IAsyncLifetime
     [Theory]
     [InlineData("{")]
     [InlineData("""{"refreshToken":"r"}""")]
-    [InlineData("""{"version":2}""")]
+    [InlineData("""{"version":3}""")]
     public async Task Malformed_body_is_an_invalid_request(string json)
     {
         var response = await _server.SendAsync(HttpMethod.Post, ApiRoutes.Refresh,

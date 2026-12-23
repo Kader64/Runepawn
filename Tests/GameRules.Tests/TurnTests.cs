@@ -216,9 +216,9 @@ public sealed class TurnTests
         var own = Rules.GetView(game.State, 0);
         var enemy = Rules.GetView(game.State, 1);
 
-        Assert.Single(own.OwnTraps);
+        Assert.Single(own.Traps);
         Assert.Equal(2, own.Seats[0].Pawns[trapper.Slot].AbilityUsesLeft);
-        Assert.Empty(enemy.OwnTraps);
+        Assert.Empty(enemy.Traps);
         Assert.Null(enemy.Seats[0].Pawns[trapper.Slot].AbilityUsesLeft);
         Assert.Equal(2, enemy.Seats[0].Pawns[game.Mine(Wizard).Slot].AbilityUsesLeft);
         Assert.Equal(3, enemy.Seats[1].Pawns[trapper.Slot].AbilityUsesLeft);

@@ -21,7 +21,7 @@ internal sealed class Situation
     public Situation(GameView view, BotWeights weights, Playbook playbook)
     {
         (_weights, _playbook, _seat) = (weights, playbook, view.ViewerSeat);
-        _traps = [.. view.OwnTraps];
+        _traps = [.. view.Traps];
         _pawns = view.Seats.SelectMany(seat => seat.Pawns).ToDictionary(
             pawn => pawn.Pawn,
             pawn => new BotPawn(pawn.Pawn, playbook.Of(pawn.Type), pawn.Steps, pawn.Stacks,

@@ -159,7 +159,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
             piece.SetStacks(state.Stacks);
         }
 
-        var traps = view.OwnTraps.Select(t => t.TrackIndex).ToHashSet();
+        var traps = view.Traps.Select(t => t.TrackIndex).ToHashSet();
         foreach (var index in _marks.Traps.Except(traps)) SetTrap(index, visible: false);
         foreach (var index in traps.Except(_marks.Traps)) SetTrap(index, visible: true);
 

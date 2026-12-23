@@ -46,7 +46,7 @@ public readonly record struct PawnRef(int Seat, int Slot);
 public sealed record StatusEffect(StatusEffectId Id, int TurnsLeft, PawnRef Source);
 
 /// <param name="Steps">Tiles travelled from the start tile: 0 is the start tile, <see cref="Board.HomeSteps"/> is Home, <c>null</c> is StartBase.</param>
-/// <param name="AbilityUsesLeft"><c>null</c> means unlimited, and in <see cref="GameView"/> also a value hidden from the viewer.</param>
+/// <param name="AbilityUsesLeft"><c>null</c> means unlimited, and in <see cref="GameView"/> it can also be a value hidden from the viewer.</param>
 /// <param name="LeftBaseThisTurn">The pawn left StartBase this turn, so it cannot use its ability.</param>
 /// <param name="AbilityUses">Uses the pawn gets back when it is captured. <c>null</c> means unlimited.</param>
 /// <param name="AbilityCooldownTurns">Length of the cooldown that starts with each use, <c>null</c> when there is none.</param>
@@ -95,7 +95,7 @@ public enum TurnPhase
 }
 
 /// <summary>
-/// Full match state including hidden traps. Only the server knows it.
+/// Full match state. Only the server knows it.
 /// Players and the bot only ever get <see cref="GameView"/>.
 /// </summary>
 /// <param name="RollIsFinal">The result comes from a reroll, so it cannot be rerolled again.</param>
@@ -113,7 +113,7 @@ public sealed record GameState(
 
 /// <summary>State as seen by one player.</summary>
 /// <param name="Roll">Dice result in the <see cref="TurnPhase.ChooseMove"/> phase, otherwise <c>null</c>.</param>
-/// <param name="OwnTraps">Only the viewer's traps.</param>
+/// <param name="Traps">Traps of all players.</param>
 /// <param name="RollOnlyFor">As in <see cref="GameState"/>.</param>
 public sealed record GameView(
     int ViewerSeat,
@@ -122,7 +122,7 @@ public sealed record GameView(
     TurnPhase Phase,
     int? Roll,
     IReadOnlyList<SeatState> Seats,
-    IReadOnlyList<TrapState> OwnTraps,
+    IReadOnlyList<TrapState> Traps,
     int? WinnerSeat,
     PawnRef? RollOnlyFor = null);
 
