@@ -13,6 +13,8 @@
   <Folder Name="/Server/Identity/">
   </Folder>
   <Folder Name="/Server/Loadout/">
+    <Project Path="Server/Modules/Loadout/Runepawn.Server.Loadout.csproj" />
+    <Project Path="Tests/Loadout.Tests/Runepawn.Server.Loadout.Tests.csproj" />
   </Folder>
   <Folder Name="/Server/Matchmaking/">
   </Folder>

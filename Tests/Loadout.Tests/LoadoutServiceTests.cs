@@ -1,0 +1,176 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Loadout;
+using Runepawn.Contracts.Server;
+using Xunit;
+
+namespace Runepawn.Server.Loadout.Tests;
+
+/// <summary>The module as the Host sees it: registered by <c>AddLoadout</c>, on a real database.</summary>
+public sealed class LoadoutServiceTests(Database database) : IClassFixture<Database>, IAsyncLifetime
+{
+    private static readonly PlayerLoadout Other = new(
+        [PawnTypes.Assassin, PawnTypes.Jester, PawnTypes.Poisoner, PawnTypes.Wolf], Commanders.Oracle);
+
+    private readonly PlayerId _player = PlayerId.New();
+    private ServiceProvider _services = null!;
+
+    private ILoadoutService Loadouts => _services.GetRequiredService<ILoadoutService>();
+
+    public async Task InitializeAsync() => _services = await StartModuleAsync();
+    public async Task DisposeAsync() => await _services.DisposeAsync();
+
+    [Fact]
+    public async Task New_player_owns_everything_and_can_play_at_once()
+    {
+        await RegisterAsync();
+
+        var collection = (await Loadouts.GetCollectionAsync(_player)).Value!;
+        var match = (await Loadouts.GetMatchLoadoutAsync(_player)).Value!;
+
+        Assert.Equal(PawnTypes.Mvp, collection.Pawns);
+        Assert.Equal(Commanders.Mvp, collection.Commanders);
+        Assert.Equal(4, match.Pawns.Distinct().Count());
+        Assert.Equal(Commanders.Oracle, match.Commander.Id);
+    }
+
+    [Fact]
+    public async Task Player_whose_registration_was_lost_gets_the_starter_content()
+    {
+        Assert.True((await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other))).IsSuccess);
+
+        Assert.Equal(Other.Pawns, await SavedPawnsAsync());
+        Assert.Equal(PawnTypes.Mvp, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
+    }
+
+    [Fact]
+    public async Task Repeated_registration_keeps_the_saved_loadout()
+    {
+        await RegisterAsync();
+        await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other));
+
+        await RegisterAsync();
+
+        Assert.Equal(Other.Pawns, await SavedPawnsAsync());
+    }
+
+    [Fact]
+    public async Task Registration_may_arrive_many_times_at_once()
+    {
+        await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => RegisterAsync()));
+
+        Assert.Equal(PawnTypes.Mvp, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
+    }
+
+    [Fact]
+    public async Task Saved_loadout_survives_a_restart_in_the_same_order()
+    {
+        await RegisterAsync();
+        var saved = await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other));
+        Assert.Equal(Other.Pawns, saved.Value!.Loadout.Pawns);
+
+        await _services.DisposeAsync();
+        _services = await StartModuleAsync();
+
+        Assert.Equal(Other.Pawns, await SavedPawnsAsync());
+        var match = (await Loadouts.GetMatchLoadoutAsync(_player)).Value!;
+        Assert.Equal(Other.Pawns, match.Pawns.Select(p => p.Id));
+        Assert.Equal(Abilities.Backstab, match.Pawns[0].Ability.Id);
+    }
+
+    [Fact]
+    public async Task Players_do_not_share_loadouts()
+    {
+        await RegisterAsync();
+        var before = await SavedPawnsAsync();
+
+        await Loadouts.SaveLoadoutAsync(PlayerId.New(), new SaveLoadoutRequest(Other));
+
+        Assert.Equal(before, await SavedPawnsAsync());
+    }
+
+    public static TheoryData<string[], string?, ErrorCode> InvalidLoadouts => new()
+    {
+        { [], "oracle", ErrorCode.LoadoutIncomplete },
+        { ["wolf", "jester", "wizard"], "oracle", ErrorCode.LoadoutIncomplete },
+        { ["wolf", "jester", "wizard", "trapper"], null, ErrorCode.LoadoutIncomplete },
+        { ["wolf", "jester", "wizard", "trapper", "assassin"], "oracle", ErrorCode.InvalidRequest },
+        { ["wolf", "jester", "wizard", "wolf"], "oracle", ErrorCode.LoadoutDuplicatePawn },
+        { ["wolf", "jester", "wizard", "dragon"], "oracle", ErrorCode.PawnNotOwned },
+        { ["wolf", "jester", "wizard", "trapper"], "king", ErrorCode.CommanderNotOwned },
+    };
+
+    [Theory]
+    [MemberData(nameof(InvalidLoadouts))]
+    public async Task Invalid_loadout_is_rejected_and_not_saved(string[] pawns, string? commander, ErrorCode expected)
+    {
+        await RegisterAsync();
+        var before = await SavedPawnsAsync();
+
+        var result = await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(
+            new PlayerLoadout([.. pawns.Select(p => new PawnTypeId(p))], commander is null ? default : new CommanderId(commander))));
+
+        Assert.Equal(expected, result.Error?.Code);
+        Assert.Equal(before, await SavedPawnsAsync());
+    }
+
+    [Fact]
+    public async Task Pawn_the_player_does_not_own_is_rejected()
+    {
+        await RegisterAsync();
+        await database.ExecuteAsync($"DELETE FROM loadout.owned_pawns WHERE player_id = '{_player}' AND pawn = 'jester'");
+
+        var result = await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other));
+
+        Assert.Equal(ErrorCode.PawnNotOwned, result.Error?.Code);
+        Assert.DoesNotContain(PawnTypes.Jester, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
+    }
+
+    [Fact]
+    public async Task Saved_loadout_that_is_no_longer_valid_cannot_enter_a_match()
+    {
+        await RegisterAsync();
+        await database.ExecuteAsync($"UPDATE loadout.loadouts SET pawns[1] = 'removed' WHERE player_id = '{_player}'");
+
+        Assert.Equal(ErrorCode.LoadoutIncomplete, (await Loadouts.GetMatchLoadoutAsync(_player)).Error?.Code);
+    }
+
+    [Fact]
+    public async Task Servers_may_start_together()
+    {
+        await database.ExecuteAsync("CREATE DATABASE start_together_" + _player.Value.ToString("N"));
+        var connection = new Npgsql.NpgsqlConnectionStringBuilder(database.ConnectionString)
+        {
+            Database = "start_together_" + _player.Value.ToString("N"),
+        }.ConnectionString;
+        try
+        {
+            var servers = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => StartModuleAsync(connection)));
+            foreach (var server in servers) await server.DisposeAsync();
+        }
+        finally
+        {
+            await database.ExecuteAsync($"DROP DATABASE start_together_{_player.Value:N} WITH (FORCE)");
+        }
+    }
+
+    private Task RegisterAsync() =>
+        _services.GetRequiredService<IServerEventHandler<PlayerRegistered>>()
+            .HandleAsync(new PlayerRegistered(_player), CancellationToken.None);
+
+    private async Task<IReadOnlyList<PawnTypeId>> SavedPawnsAsync() =>
+        (await Loadouts.GetLoadoutAsync(_player)).Value!.Loadout.Pawns;
+
+    private async Task<ServiceProvider> StartModuleAsync(string? connectionString = null)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:Runepawn"] = connectionString ?? database.ConnectionString,
+        }).Build();
+        var services = new ServiceCollection().AddSingleton<IConfiguration>(configuration).AddLoadout().BuildServiceProvider(validateScopes: true);
+        foreach (var hosted in services.GetServices<IHostedService>()) await hosted.StartAsync(CancellationToken.None);
+        return services;
+    }
+}

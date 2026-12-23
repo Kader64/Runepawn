@@ -1,0 +1,104 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using Npgsql;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Loadout;
+
+namespace Runepawn.Server.Loadout;
+
+/// <summary>What the database holds for one player. It may name items that are no longer in the catalog.</summary>
+internal sealed record PlayerRecord(
+    IReadOnlyList<PawnTypeId> Pawns, IReadOnlyList<CommanderId> Commanders, PlayerLoadout Loadout);
+
+/// <summary>The <c>loadout</c> schema. Nothing outside this module reads it.</summary>
+internal sealed class LoadoutDatabase(IConfiguration configuration) : IHostedService, IAsyncDisposable
+{
+    private readonly NpgsqlDataSource _source = NpgsqlDataSource.Create(
+        configuration.GetConnectionString("Runepawn") ?? throw new InvalidOperationException("The connection string Runepawn is missing."));
+
+    public async Task StartAsync(CancellationToken cancellationToken)
+    {
+        // The lock covers servers starting together: IF NOT EXISTS alone can still fail in a race.
+        await using var command = _source.CreateCommand("""
+            BEGIN;
+            SELECT pg_advisory_xact_lock(hashtext('runepawn.loadout'));
+            CREATE SCHEMA IF NOT EXISTS loadout;
+            CREATE TABLE IF NOT EXISTS loadout.owned_pawns (
+                player_id uuid NOT NULL,
+                pawn text NOT NULL,
+                PRIMARY KEY (player_id, pawn));
+            CREATE TABLE IF NOT EXISTS loadout.owned_commanders (
+                player_id uuid NOT NULL,
+                commander text NOT NULL,
+                PRIMARY KEY (player_id, commander));
+            CREATE TABLE IF NOT EXISTS loadout.loadouts (
+                player_id uuid PRIMARY KEY,
+                pawns text[] NOT NULL,
+                commander text NOT NULL);
+            COMMIT;
+            """);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public async Task<PlayerRecord?> FindAsync(PlayerId player, CancellationToken cancellationToken)
+    {
+        await using var command = _source.CreateCommand("""
+            SELECT
+                ARRAY(SELECT pawn FROM loadout.owned_pawns WHERE player_id = $1),
+                ARRAY(SELECT commander FROM loadout.owned_commanders WHERE player_id = $1),
+                pawns,
+                commander
+            FROM loadout.loadouts WHERE player_id = $1
+            """);
+        command.Parameters.Add(new() { Value = player.Value });
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+
+        return new PlayerRecord(
+            Pawns(reader.GetFieldValue<string[]>(0)),
+            [.. reader.GetFieldValue<string[]>(1).Select(c => new CommanderId(c))],
+            new PlayerLoadout(Pawns(reader.GetFieldValue<string[]>(2)), new CommanderId(reader.GetString(3))));
+
+        static PawnTypeId[] Pawns(string[] ids) => [.. ids.Select(p => new PawnTypeId(p))];
+    }
+
+    /// <summary>Adds the starter content. Repeating it changes nothing, also when the player has saved another loadout since.</summary>
+    public async Task GrantAsync(PlayerId player, StarterContent starter, CancellationToken cancellationToken)
+    {
+        // A batch runs in one transaction, so a player never has only a part of the content.
+        await using var batch = _source.CreateBatch();
+        batch.BatchCommands.Add(Command(
+            "INSERT INTO loadout.owned_pawns SELECT $1, unnest($2) ON CONFLICT DO NOTHING",
+            player.Value, Ids(starter.Pawns)));
+        batch.BatchCommands.Add(Command(
+            "INSERT INTO loadout.owned_commanders SELECT $1, unnest($2) ON CONFLICT DO NOTHING",
+            player.Value, starter.Commanders.Select(c => c.Value).ToArray()));
+        batch.BatchCommands.Add(Command(
+            "INSERT INTO loadout.loadouts VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+            player.Value, Ids(starter.Loadout.Pawns), starter.Loadout.Commander.Value));
+        await batch.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public async Task SaveAsync(PlayerId player, PlayerLoadout loadout, CancellationToken cancellationToken)
+    {
+        await using var command = _source.CreateCommand(
+            "UPDATE loadout.loadouts SET pawns = $2, commander = $3 WHERE player_id = $1");
+        command.Parameters.Add(new() { Value = player.Value });
+        command.Parameters.Add(new() { Value = Ids(loadout.Pawns) });
+        command.Parameters.Add(new() { Value = loadout.Commander.Value });
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public ValueTask DisposeAsync() => _source.DisposeAsync();
+
+    private static string[] Ids(IEnumerable<PawnTypeId> pawns) => [.. pawns.Select(p => p.Value)];
+
+    private static NpgsqlBatchCommand Command(string sql, params object[] values)
+    {
+        var command = new NpgsqlBatchCommand(sql);
+        foreach (var value in values) command.Parameters.Add(new() { Value = value });
+        return command;
+    }
+}
