@@ -73,13 +73,15 @@ internal sealed class LiveMatches(
         await match.Departures;
 
         var ending = match.Ending!;
-        var winner = ending.WinnerSeat is { } seat ? match.Players[seat] : (PlayerId?)null;
+        // The bots sit after the players.
+        PlayerId?[] places = [.. ending.Places.Select(seat => seat < match.Players.Count ? match.Players[seat] : (PlayerId?)null)];
+        var winner = places.FirstOrDefault();
         var endedAt = clock.GetUtcNow();
         try
         {
             using var limit = new CancellationTokenSource(timing.Save);
             await results.SaveAsync(
-                new MatchResult(match.Id, match.Players, winner, ending.Reason, match.StartedAt, endedAt), limit.Token);
+                new MatchResult(match.Id, match.Players, places, ending.Reason, match.StartedAt, endedAt), limit.Token);
         }
         catch (Exception exception)
         {

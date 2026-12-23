@@ -122,31 +122,32 @@ internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IPlayerDire
     }
 }
 
-/// <summary>One match between two players, A on seat 0 and B on seat 1, and in some tests C on seat 2.</summary>
+/// <summary>One match with A on seat 0, B on seat 1 and in some tests C on seat 2. The bots of a test sit after the players.</summary>
 internal sealed class TestMatch(TestModule module)
 {
     public MatchId Id { get; } = MatchId.New();
     public PlayerId A { get; } = PlayerId.New();
     public PlayerId B { get; } = PlayerId.New();
     public PlayerId C { get; } = PlayerId.New();
-    private bool HasThreePlayers { get; init; }
+    private int PlayerCount { get; init; } = 2;
+    private int Bots { get; init; }
 
-    public static async Task<TestMatch> CreateAsync(TestModule module, bool threePlayers = false)
+    public static async Task<TestMatch> CreateAsync(TestModule module, int players = 2, int bots = 0)
     {
-        var match = new TestMatch(module) { HasThreePlayers = threePlayers };
+        var match = new TestMatch(module) { PlayerCount = players, Bots = bots };
         await module.FindMatchAsync(match.Found);
         return match;
     }
 
     /// <summary>All players have joined and A is asked for the first decision.</summary>
-    public static async Task<TestMatch> StartAsync(TestModule module, bool threePlayers = false)
+    public static async Task<TestMatch> StartAsync(TestModule module, int players = 2, int bots = 0)
     {
-        var match = await CreateAsync(module, threePlayers);
+        var match = await CreateAsync(module, players, bots);
         foreach (var player in match.Found.Players) Assert.Null(await match.JoinAsync(player));
         return match;
     }
 
-    public MatchFound Found => new(Id, HasThreePlayers ? [A, B, C] : [A, B]);
+    public MatchFound Found => new(Id, [.. new[] { A, B, C }.Take(PlayerCount)], Bots: Bots);
 
     public IReadOnlyList<ServerMessage> SentTo(PlayerId player) =>
         [.. module.Sent.Where(sent => sent.Player == player).Select(sent => sent.Message)];

@@ -5,10 +5,12 @@ using Runepawn.Contracts.Game;
 namespace Runepawn.Server.Bot;
 
 /// <summary>A pawn in the bot's working copy of the board.</summary>
+/// <param name="StartTile">Tile where the path of the pawn begins.</param>
 /// <param name="Steps">As <see cref="PawnState.Steps"/>.</param>
 /// <param name="Effects">Turns left of each status.</param>
 internal sealed record BotPawn(
     PawnRef Ref,
+    int StartTile,
     PawnTraits Traits,
     int? Steps,
     int Stacks,
@@ -18,7 +20,7 @@ internal sealed record BotPawn(
     public bool IsOnTrack => Steps < Board.TrackTilesPerPawn;
 
     /// <summary>Only for a pawn on the track.</summary>
-    public int Tile => TileAt(Ref.Seat, Steps!.Value);
+    public int Tile => TileAt(Steps!.Value);
 
     public int? TurnsOf(StatusEffectId effect) => Effects.TryGetValue(effect, out var turns) ? turns : null;
 
@@ -27,7 +29,7 @@ internal sealed record BotPawn(
     {
         if (this is not { IsOnTrack: true, Steps: { } steps }) return null;
 
-        var distance = StepsAt(Ref.Seat, new PawnLocation(PawnZone.Track, tile))!.Value - steps;
+        var distance = StepsAt(new PawnLocation(PawnZone.Track, tile))!.Value - steps;
         return distance >= 0 && steps + distance < Board.TrackTilesPerPawn ? distance : null;
     }
 
@@ -38,11 +40,11 @@ internal sealed record BotPawn(
         return Math.Min(distance, Board.TrackLength - distance);
     }
 
-    public static int TileAt(int seat, int steps) => (Board.DuelStartTiles[seat] + steps) % Board.TrackLength;
+    public int TileAt(int steps) => (StartTile + steps) % Board.TrackLength;
 
-    public static int? StepsAt(int seat, PawnLocation location) => location.Zone switch
+    public int? StepsAt(PawnLocation location) => location.Zone switch
     {
-        PawnZone.Track => (location.Index - Board.DuelStartTiles[seat] + Board.TrackLength) % Board.TrackLength,
+        PawnZone.Track => (location.Index - StartTile + Board.TrackLength) % Board.TrackLength,
         PawnZone.HomeLane => Board.TrackTilesPerPawn + location.Index,
         PawnZone.Home => Board.HomeSteps,
         _ => null,

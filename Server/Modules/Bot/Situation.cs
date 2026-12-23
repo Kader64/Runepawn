@@ -15,16 +15,18 @@ internal sealed class Situation
     private readonly BotWeights _weights;
     private readonly Playbook _playbook;
     private readonly int _seat;
+    private readonly int _players;
     private readonly Dictionary<PawnRef, BotPawn> _pawns;
     private readonly List<TrapState> _traps;
 
     public Situation(GameView view, BotWeights weights, Playbook playbook)
     {
-        (_weights, _playbook, _seat) = (weights, playbook, view.ViewerSeat);
+        (_weights, _playbook, _seat, _players) = (weights, playbook, view.ViewerSeat, view.Seats.Count);
+        var startTiles = Board.StartTiles[_players];
         _traps = [.. view.Traps];
         _pawns = view.Seats.SelectMany(seat => seat.Pawns).ToDictionary(
             pawn => pawn.Pawn,
-            pawn => new BotPawn(pawn.Pawn, playbook.Of(pawn.Type), pawn.Steps, pawn.Stacks,
+            pawn => new BotPawn(pawn.Pawn, startTiles[pawn.Pawn.Seat], playbook.Of(pawn.Type), pawn.Steps, pawn.Stacks,
                 pawn is { AbilityUsesLeft: null or > 0, AbilityCooldownLeft: 0 },
                 pawn.Effects.ToImmutableDictionary(effect => effect.Id, effect => effect.TurnsLeft)));
     }
@@ -50,7 +52,7 @@ internal sealed class Situation
     public void Move(PawnRef pawn, PawnLocation? destination)
     {
         if (destination is not { } location) return;
-        SetSteps(pawn, BotPawn.StepsAt(pawn.Seat, location));
+        SetSteps(pawn, _pawns[pawn].StepsAt(location));
         EnterTile(pawn);
     }
 
@@ -67,7 +69,7 @@ internal sealed class Situation
     {
         _pawns[pawn] = _pawns[pawn] with { Steps = null, Stacks = 0, Effects = ImmutableDictionary<StatusEffectId, int>.Empty };
         _traps.RemoveAll(trap => trap.Owner == pawn);
-        foreach (var other in _pawns.Values.Where(other => other.IsOnTrack && other.Stacks < other.Traits.CollectsStacks).ToList())
+        foreach (var other in _pawns.Values.Where(other => other.IsOnTrack && other.Stacks < other.Traits.CollectsStacks?[_players]).ToList())
             _pawns[other.Ref] = other with { Stacks = other.Stacks + 1 };
     }
 

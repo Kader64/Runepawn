@@ -23,8 +23,8 @@ internal sealed record PawnTraits
     /// <summary>What one stack is worth, in tiles of progress.</summary>
     public double StackWorth { get; init; }
 
-    /// <summary>Gains a stack for each captured pawn up to this number.</summary>
-    public int CollectsStacks { get; init; }
+    /// <summary>Gains a stack for each captured pawn up to this number, which depends on the number of players. <c>null</c> when it gains none.</summary>
+    public IReadOnlyDictionary<int, int>? CollectsStacks { get; init; }
 }
 
 /// <summary>

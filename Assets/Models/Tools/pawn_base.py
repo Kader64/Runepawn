@@ -1,11 +1,10 @@
-"""Shared pawn base of the Runestone set."""
+"""Shared pawn base: a foot that never changes and the clothes of the Runestone set."""
 import math
-import random
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix
 
-from meshkit import GLYPHS, METAL, PAINTED, PLAYER, RUNE, WHITE, Builder, frame, glyph, lathe, mix, polar, srgb, tube
+from meshkit import METAL, PAINTED, PLAYER, RUNE, WHITE, Builder, lathe, mix, polar, srgb, tube
 
 SOCKET_Z = 0.64  # height of the head mounting point above the tile
 
@@ -15,36 +14,15 @@ STONE_DARK = srgb("#3a3f57")
 LEATHER = srgb("#94623c")
 
 
-def build_base(mats):
-    b = Builder("PawnBase", mats)
-    rng = random.Random(3)
-    # Plinth: eight stones, each with a glowing sign on a slope visible from above.
-    b.add(*lathe([(.40, 0), (.40, .05), (.33, .115), (.05, .115)], 24), PAINTED, STONE_DARK)
-    count = len(GLYPHS)
-    for i in range(count):
-        mid, half = 2 * math.pi * i / count, math.pi / count - .035
-        lift = rng.uniform(-.004, .006)
-        section = [(.22, .0), (.445, .0), (.45, .05), (.345, .145 + lift), (.22, .145 + lift)]
-        verts, faces, n = [], [], len(section)
-        for s in range(4):
-            a = mid - half + 2 * half * s / 3
-            verts += [polar(r, a, z) for r, z in section]
-        for s in range(3):
-            for k in range(n):
-                t = (k + 1) % n
-                faces.append((s * n + k, s * n + t, s * n + n + t, s * n + n + k))
-        faces += [tuple(range(n)), tuple(3 * n + k for k in range(n))]
-        tint = mix(STONE, srgb("#a9a4b4"), rng.random())
-        b.add(verts, faces, PAINTED,
-              lambda c, tint=tint: mix(mix(tint, STONE_DARK, .55), tint, c.z / .10),
-              bevel=.012, sharp=50)
-        slope = (polar(.095, mid, 0) + Vector((0, 0, .105))).normalized()
-        at = polar(.3975, mid, .0975 + lift / 2)
-        up = polar(-1, mid, 1)
-        b.add(*glyph(i, .044, .0145, .0035), PAINTED, srgb("#23263a"), matrix=frame(at, slope, up))
-        b.add(*glyph(i, .042, .0078, .0075), RUNE, WHITE, matrix=frame(at, slope, up))
-    b.add(*lathe([(.30, .13), (.335, .14), (.335, .165), (.31, .178), (.1, .178)], 32), METAL, GOLD)
+def foot(b):
+    """Smooth stone and a plain gold ring. The same for every pawn in every set."""
+    b.add(*lathe([(.425, 0), (.445, .02), (.445, .075), (.415, .115), (.36, .13), (.02, .13)], 40), PAINTED,
+          lambda c: mix(mix(STONE, STONE_DARK, .45), STONE, c.z / .09))
+    b.add(*lathe([(.30, .12), (.345, .13), (.35, .145), (.345, .160), (.31, .172), (.1, .172)], 40), METAL, GOLD)
 
+
+def runestone_robe(b):
+    """Clothes of the Runestone set, from the ring up to the collar. A new set brings its own."""
     # Tunic under the cloak and a belt with a gem.
     b.add(*lathe([(.262, .17), (.205, .28), (.168, .40), (.150, .50), (.125, .61)], 24), PAINTED,
           lambda c: mix(srgb("#6b4429"), LEATHER, (c.z - .17) / .25))
@@ -92,6 +70,12 @@ def build_base(mats):
     # Collar with the head socket.
     b.add(*lathe([(.140, .590), (.172, .602), (.178, .628), (.160, .650), (.128, .650), (.124, .625), (.02, .622)], 28),
           METAL, GOLD)
+
+
+def build_base(mats):
+    b = Builder("PawnBase", mats)
+    foot(b)
+    runestone_robe(b)
     obj = b.finish()
     socket = bpy.data.objects.new("HeadSocket", None)
     bpy.context.collection.objects.link(socket)

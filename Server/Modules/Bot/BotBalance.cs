@@ -1,21 +1,23 @@
 using System.Text.Json;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
 
 namespace Runepawn.Server.Bot;
 
 /// <summary>
-/// The numbers of <c>Shared/Balance/characters.json</c> that the bot needs to judge a danger. <see cref="Contracts.Game.GameView"/> does not
+/// The numbers of <c>Shared/Balance/characters.json</c> that the bot needs to judge a danger. <see cref="GameView"/> does not
 /// contain them.
 /// </summary>
 /// <param name="PoisonTurns">Turns until poison captures a pawn.</param>
 /// <param name="FireRadius">Fire of an Inferno without stacks, in tiles on each side.</param>
 /// <param name="BurningTurns">Turns in which a pawn can still leave the fire.</param>
 /// <param name="PullRange">How far a Siren reaches, in tiles.</param>
-/// <param name="Souls">Souls of a full collection in 1v1.</param>
+/// <param name="Souls">Souls of a full collection by the number of players in the match.</param>
 /// <param name="StunTurns">Turns that a pawn loses after a charge that captures nobody.</param>
 /// <param name="StarvationCaptures">How many of the given number of pawns a Famine captures.</param>
 internal sealed record BotBalance(
-    int PoisonTurns, int FireRadius, int BurningTurns, int PullRange, int Souls, int StunTurns, Func<int, int> StarvationCaptures)
+    int PoisonTurns, int FireRadius, int BurningTurns, int PullRange, IReadOnlyDictionary<int, int> Souls, int StunTurns,
+    Func<int, int> StarvationCaptures)
 {
     private const string FileName = "characters.json";
 
@@ -38,7 +40,8 @@ internal sealed record BotBalance(
             Number(Abilities.EternalFlame, "radius"),
             Number(Abilities.EternalFlame, "burningTurns"),
             Number(Abilities.CallOfTheSea, "range"),
-            Number(Abilities.SoulHarvest, "soulsFor2Players"),
+            Enumerable.Range(Board.MinPlayers, Board.MaxPlayers - Board.MinPlayers + 1)
+                .ToDictionary(players => players, players => Number(Abilities.SoulHarvest, $"soulsFor{players}Players")),
             Number(Abilities.Charge, "stunTurns"),
             Amount(Value(Abilities.Starvation, "captures")));
 

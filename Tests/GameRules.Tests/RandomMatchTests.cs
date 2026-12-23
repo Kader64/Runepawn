@@ -14,6 +14,7 @@ public sealed class RandomMatchTests
 {
     private const int Matches = 10_000;
     private const int RealBalanceMatches = 2_000;
+    private const int LargeMatches = 1_000;
     private const int MaxActions = 50_000;
 
     [Fact]
@@ -34,6 +35,12 @@ public sealed class RandomMatchTests
     public void Random_matches_finish_with_the_real_balance() =>
         Parallel.For(0, RealBalanceMatches, seed => PlayMatch(Characters.Real, seed));
 
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void Random_matches_of_more_players_finish_without_an_invalid_state(int players) =>
+        Parallel.For(0, LargeMatches, seed => PlayMatch(seed % 2 == 0 ? Characters.Pinned : Characters.Real, seed, players: players));
+
     [Fact]
     public void Same_actions_and_rolls_give_the_same_match()
     {
@@ -41,17 +48,19 @@ public sealed class RandomMatchTests
             Assert.Equal(JsonSerializer.Serialize(PlayMatch(Characters.Pinned, seed)), JsonSerializer.Serialize(PlayMatch(Characters.Pinned, seed)));
     }
 
-    private static GameState PlayMatch(Characters characters, int seed, ConcurrentDictionary<Type, bool>? seen = null)
+    private static GameState PlayMatch(Characters characters, int seed, ConcurrentDictionary<Type, bool>? seen = null, int players = 2)
     {
         var random = new Random(seed);
         IGameRules rules = new GameRulesEngine(characters.Rulebook);
-        var game = rules.CreateGame(new MatchSetup([RandomLoadout(characters, random), RandomLoadout(characters, random)], random.Next(2)));
+        var game = rules.CreateGame(new MatchSetup(
+            [.. Enumerable.Range(0, players).Select(_ => RandomLoadout(characters, random))], random.Next(players)));
         var state = game.State;
         var replay = new Replay(state);
 
         for (var i = 0; state.Phase != TurnPhase.Finished; i++)
         {
             Assert.True(i < MaxActions, $"Match {seed} does not end.");
+            Assert.DoesNotContain(state.ActiveSeat, state.FinishedSeats);
             var legal = rules.GetLegalActions(state);
             Assert.NotEmpty(legal);
             var choice = legal[random.Next(legal.Count)];
@@ -73,7 +82,10 @@ public sealed class RandomMatchTests
         }
 
         Assert.Empty(rules.GetLegalActions(state));
-        Assert.All(state.Seats[state.FinishedSeats[0]].Pawns, pawn => Assert.Equal(PawnZone.Home, pawn.Location.Zone));
+        // Everyone has a place except the last player.
+        Assert.Equal(players - 1, state.FinishedSeats.Distinct().Count());
+        Assert.All(state.Seats, seat => Assert.Equal(
+            state.FinishedSeats.Contains(seat.Seat), seat.Pawns.All(pawn => pawn.Location.Zone == PawnZone.Home)));
         return state;
     }
 
@@ -86,7 +98,7 @@ public sealed class RandomMatchTests
 
     private static void CheckState(GameBalance balance, GameState state)
     {
-        var souls = balance.Of(Abilities.SoulHarvest).Value("soulsFor2Players");
+        var souls = balance.Of(Abilities.SoulHarvest).Value($"soulsFor{state.Seats.Count}Players");
         var longestEffect = new[]
         {
             balance.Of(Abilities.ToxicShot).Value("poisonTurns"),
@@ -96,7 +108,7 @@ public sealed class RandomMatchTests
         var pawns = state.Seats.SelectMany(seat => seat.Pawns).ToArray();
         foreach (var pawn in pawns)
         {
-            Assert.Equal(pawn.Steps is { } steps ? Track.Locate(pawn.Pawn.Seat, steps) : new PawnLocation(PawnZone.StartBase, 0), pawn.Location);
+            Assert.Equal(pawn.Steps is { } steps ? Track.Locate(state.Seats.Count, pawn.Pawn.Seat, steps) : new PawnLocation(PawnZone.StartBase, 0), pawn.Location);
             Assert.True(pawn.AbilityUsesLeft is null or >= 0);
             Assert.True(!pawn.LeftBaseThisTurn || pawn.Pawn.Seat == state.ActiveSeat);
             Assert.True(pawn.Effects.Count == 0 || (pawn.Location.Zone == PawnZone.Track && pawn.Type != Jester));
@@ -111,7 +123,7 @@ public sealed class RandomMatchTests
             Assert.Equal(Trapper, owner.Type);
             Assert.True(owner.Location.Zone is PawnZone.Track or PawnZone.HomeLane);
             Assert.True(owner.AbilityUses is not { } uses || traps.Count() + owner.AbilityUsesLeft <= uses);
-            Assert.DoesNotContain(traps, trap => Board.DuelStartTiles.Contains(trap.TrackIndex));
+            Assert.DoesNotContain(traps, trap => Board.StartTiles[state.Seats.Count].Contains(trap.TrackIndex));
         }
         Assert.Equal(state.Traps.Count, state.Traps.DistinctBy(trap => trap.TrackIndex).Count());
 

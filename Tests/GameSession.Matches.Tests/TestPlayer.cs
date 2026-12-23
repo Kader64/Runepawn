@@ -38,7 +38,10 @@ internal sealed class TestPlayer : IAsyncDisposable
     /// <summary>Number of actions after which the player loses the connection and comes back.</summary>
     public int? DisconnectEvery { get; init; }
 
-    public static async Task<TestPlayer> LogInAsync(Uri server, int seed, int? disconnectEvery = null)
+    /// <summary>What the player searches for, a duel unless set.</summary>
+    public JoinQueueRequest Search { get; init; } = new(GameMode.Duel1v1);
+
+    public static async Task<TestPlayer> LogInAsync(Uri server, int seed, int? disconnectEvery = null, GameMode mode = GameMode.Duel1v1, int bots = 0)
     {
         var http = new HttpClient { BaseAddress = server };
         var login = new GuestLoginRequest(Guid.NewGuid(), Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
@@ -46,13 +49,16 @@ internal sealed class TestPlayer : IAsyncDisposable
         response.EnsureSuccessStatusCode();
         var account = (await response.Content.ReadFromJsonAsync<AuthResponse>(ContractsJson.Options))!;
         http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", account.AccessToken);
-        return new TestPlayer(http, account, seed) { DisconnectEvery = disconnectEvery };
+        return new TestPlayer(http, account, seed) { DisconnectEvery = disconnectEvery, Search = new JoinQueueRequest(mode, bots) };
     }
 
     public async Task FindMatchAsync()
     {
         await FindOpponentAsync();
-        _match = Assert.IsType<MatchReady>(await ReceiveAsync()).Match;
+        ServerMessage message;
+        while ((message = await ReceiveAsync()) is SearchProgress progress)
+            Assert.Contains(progress.Players, waiting => waiting.Player == Id);
+        _match = Assert.IsType<MatchReady>(message).Match;
     }
 
     /// <summary>Only starts the search.</summary>
@@ -60,7 +66,7 @@ internal sealed class TestPlayer : IAsyncDisposable
     {
         await ConnectAsync();
         // The players of a finished match are released a moment after they learn the result.
-        while (await CallAsync(GameHub.JoinQueue, new JoinQueueRequest(GameMode.Duel1v1), ErrorCode.AlreadyInMatch) is not null)
+        while (await CallAsync(GameHub.JoinQueue, Search, ErrorCode.AlreadyInMatch) is not null)
             await Task.Delay(20);
         Assert.IsType<SearchStarted>(await ReceiveAsync());
     }
@@ -73,7 +79,10 @@ internal sealed class TestPlayer : IAsyncDisposable
         return refused?.RetryAfterMs;
     }
 
+    public async Task LeaveAsync() => await CallAsync(GameHub.LeaveMatch, new LeaveMatchRequest(_match));
+
     /// <summary>Joins the match and plays random moves to the end.</summary>
+    /// <remarks>On a fast clock the time may run out just before an action arrives. The server then decides and the player goes on.</remarks>
     /// <returns><c>null</c> when the match ended while the player was disconnected.</returns>
     public async Task<MatchEnded?> PlayAsync()
     {
@@ -86,7 +95,7 @@ internal sealed class TestPlayer : IAsyncDisposable
                 prompt = Read(message);
             }
 
-            await CallAsync(GameHub.SubmitAction, new SubmitActionRequest(_match, prompt.ActionNumber, Choose(prompt)));
+            await CallAsync(GameHub.SubmitAction, new SubmitActionRequest(_match, prompt.ActionNumber, Choose(prompt)), ErrorCode.StaleAction);
             prompt = null;
 
             if (actions % DisconnectEvery != 0) continue;

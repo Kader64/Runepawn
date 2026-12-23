@@ -16,7 +16,7 @@ internal sealed class ChargeForward(int stunTurns) : ActiveEffect
     public override bool CanApply(Play play, PawnState user, PawnState? target) => Plan(play, user) is not null;
 
     public override PawnLocation? Destination(Play play, PawnState user, PawnState? target) =>
-        Track.Locate(user.Pawn.Seat, Plan(play, user)!.Steps);
+        play.Locate(user.Pawn.Seat, Plan(play, user)!.Steps);
 
     public override IReadOnlyList<PawnRef> Captures(Play play, PawnState user, PawnState? target) =>
         Plan(play, user)!.Victim is { } victim ? [victim] : [];
@@ -39,7 +39,7 @@ internal sealed class ChargeForward(int stunTurns) : ActiveEffect
 
         for (var steps = user.Steps!.Value + 1; steps < Board.TrackTilesPerPawn; steps++)
         {
-            var tile = Track.Locate(user.Pawn.Seat, steps).Index;
+            var tile = play.Locate(user.Pawn.Seat, steps).Index;
             if (play.PawnOnTrack(tile) is { } occupant)
             {
                 if (occupant.Pawn.Seat != user.Pawn.Seat && !play.IsImmune(occupant)) return new Route(steps, occupant.Pawn, false);

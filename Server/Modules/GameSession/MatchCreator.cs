@@ -38,7 +38,12 @@ internal sealed class MatchCreator(
             seats.Add(loadout.Value ?? throw new InvalidOperationException($"The loadout of {player} cannot be used: {loadout.Error}"));
         }
 
+        // The name is the same in every language.
+        PlayerSummary[] bots = [.. Enumerable.Range(1, found.Bots)
+            .Select(number => new PlayerSummary(PlayerId.New(), found.Bots == 1 ? "Bot" : $"Bot {number}"))];
+        seats.AddRange(bots.Select(_ => loadouts.CreateBotLoadout()));
+
         var opening = rules.CreateGame(new MatchSetup(seats, random.Next(0, seats.Count - 1)));
-        matches.Start(new MatchFlow(found.Match, players, opening, rules, bot, random, timing, logger));
+        matches.Start(new MatchFlow(found.Match, players, bots, opening, rules, bot, random, timing, logger));
     }
 }

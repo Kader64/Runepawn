@@ -8,7 +8,7 @@ internal sealed class LayTrap : ActiveEffect
 {
     public override bool CanApply(Play play, PawnState user, PawnState? target) =>
         user.Location.Zone == PawnZone.Track
-        && !Track.IsStartTile(user.Location.Index)
+        && !play.IsStartTile(user.Location.Index)
         && !Trap.Exists(play, user.Location.Index);
 
     public override void Apply(Play play, PawnState user, PawnState? target) => Trap.Place(play, user.Pawn, user.Location.Index);

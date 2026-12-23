@@ -7,9 +7,9 @@ using Runepawn.Contracts.Match;
 namespace Runepawn.Server.GameSession;
 
 /// <param name="Players">In seat order.</param>
-/// <param name="Winner"><c>null</c> when the match was aborted.</param>
+/// <param name="Places">From the first to the last, <c>null</c> for a bot. Empty when the match was aborted.</param>
 internal sealed record MatchResult(
-    MatchId Match, IReadOnlyList<PlayerId> Players, PlayerId? Winner, MatchEndReason Reason,
+    MatchId Match, IReadOnlyList<PlayerId> Players, IReadOnlyList<PlayerId?> Places, MatchEndReason Reason,
     DateTimeOffset StartedAt, DateTimeOffset EndedAt);
 
 /// <summary>The <c>game_session</c> schema. Nothing outside this module reads it.</summary>
@@ -32,6 +32,7 @@ internal sealed class MatchResults(IConfiguration configuration) : IHostedServic
                 reason text NOT NULL,
                 started_at timestamptz NOT NULL,
                 ended_at timestamptz NOT NULL);
+            ALTER TABLE game_session.matches ADD COLUMN IF NOT EXISTS places uuid[];
             COMMIT;
             """);
         await command.ExecuteNonQueryAsync(cancellationToken);
@@ -41,13 +42,17 @@ internal sealed class MatchResults(IConfiguration configuration) : IHostedServic
 
     public async Task SaveAsync(MatchResult result, CancellationToken cancellationToken)
     {
-        await using var command = _source.CreateCommand("INSERT INTO game_session.matches VALUES ($1, $2, $3, $4, $5, $6)");
+        await using var command = _source.CreateCommand("""
+            INSERT INTO game_session.matches (match_id, players, winner, reason, started_at, ended_at, places)
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            """);
         command.Parameters.Add(new() { Value = result.Match.Value });
         command.Parameters.Add(new() { Value = result.Players.Select(player => player.Value).ToArray() });
-        command.Parameters.Add(new() { Value = result.Winner is { } winner ? winner.Value : DBNull.Value });
+        command.Parameters.Add(new() { Value = result.Places.FirstOrDefault() is { } winner ? winner.Value : DBNull.Value });
         command.Parameters.Add(new() { Value = result.Reason.ToString() });
         command.Parameters.Add(new() { Value = result.StartedAt });
         command.Parameters.Add(new() { Value = result.EndedAt });
+        command.Parameters.Add(new() { Value = result.Places.Select(player => player?.Value).ToArray() });
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 

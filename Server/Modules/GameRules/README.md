@@ -1,6 +1,6 @@
 # GameRules
 
-The rules engine of a 1v1 match: a state and an action go in, a new state and events come out. It has no network, database, clock or randomness, so the same actions and rolls always give the same match.
+The rules engine of a match of 2 to 4 players: a state and an action go in, a new state and events come out. It has no network, database, clock or randomness, so the same actions and rolls always give the same match.
 
 ## Contracts
 
