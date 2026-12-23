@@ -6,6 +6,8 @@ namespace Runepawn.Server.Bot;
 /// <summary>Scores every legal action by the situation it leads to and picks one of the best.</summary>
 internal sealed class WeightedBotPlayer(BotWeights weights, Random random) : IBotPlayer
 {
+    private readonly Playbook _playbook = new(weights);
+
     public GameAction ChooseAction(GameView view, IReadOnlyList<LegalAction> legalActions)
     {
         if (legalActions.Count == 0)
@@ -13,7 +15,7 @@ internal sealed class WeightedBotPlayer(BotWeights weights, Random random) : IBo
         if (legalActions.Count == 1)
             return legalActions[0].Action;
 
-        var before = new Situation(view, weights).Score();
+        var before = new Situation(view, weights, _playbook).Score();
         var scores = legalActions.Select(action => Score(view, action, before)).ToList();
         var best = scores.Max();
         var similar = legalActions.Where((_, index) => scores[index] >= best - weights.SimilarScore).ToList();
@@ -23,8 +25,9 @@ internal sealed class WeightedBotPlayer(BotWeights weights, Random random) : IBo
     /// <summary>Gain from the action. Rolling and ending the turn are the zero that abilities must beat.</summary>
     private double Score(GameView view, LegalAction legal, double before)
     {
-        var after = new Situation(view, weights);
+        var after = new Situation(view, weights, _playbook);
         var cost = 0.0;
+        IReadOnlyList<PawnRef> captures = legal.Captures;
 
         switch (legal.Action)
         {
@@ -33,70 +36,27 @@ internal sealed class WeightedBotPlayer(BotWeights weights, Random random) : IBo
             case RerollDice:
                 return weights.Reroll;
             case MovePawn move:
-                MoveTo(after, move.Pawn, legal);
+                after.Move(move.Pawn, legal.Destination);
+                if (legal.Destination?.Zone == PawnZone.Home) captures = [.. captures, .. CapturesOnReachingHome(after, move.Pawn)];
                 break;
             case CurePawn cure:
                 after.Cure(cure.Pawn);
                 break;
-            case UseAbility ability:
-                if (!TryUseAbility(after, view.Phase, ability, legal, out cost)) return double.MinValue;
+            case UseAbility use:
+                if (after[use.Pawn].Traits.Ability is not { } ability || !ability.IsGoodMoment(view.Phase)
+                    || !ability.TryPreview(after, use, legal)) return double.MinValue;
+                cost = weights.AbilityUse + ability.TurnsLost(legal) * weights.LostTurn;
                 break;
             default:
                 return double.MinValue;
         }
 
-        foreach (var captured in legal.Captures)
+        foreach (var captured in captures)
             after.Capture(captured);
 
-        return after.Score() - before + legal.Captures.Count * weights.Capture - cost;
+        return after.Score() - before + captures.Count * weights.Capture - cost;
     }
 
-    /// <summary>Returns <c>false</c> when the bot should not use the ability now or does not know it.</summary>
-    private bool TryUseAbility(Situation after, TurnPhase phase, UseAbility ability, LegalAction legal, out double cost)
-    {
-        cost = weights.AbilityUse;
-        var type = after.TypeOf(ability.Pawn);
-
-        if (type == PawnTypes.Wizard && ability.Target is { } ally)
-        {
-            after.Swap(ability.Pawn, ally);
-            cost += weights.LostTurn;
-            return true;
-        }
-
-        if (type == PawnTypes.Poisoner && ability.Target is { } enemy)
-        {
-            after.Poison(enemy);
-            // The move may capture the target, so the shot waits until after the roll.
-            return phase != TurnPhase.BeforeRoll;
-        }
-
-        if (type == PawnTypes.Trapper)
-        {
-            after.PlaceTrap(ability.Pawn);
-            return true;
-        }
-
-        if (type == PawnTypes.Assassin)
-        {
-            MoveTo(after, ability.Pawn, legal);
-            return true;
-        }
-
-        if (type == PawnTypes.Chivalry)
-        {
-            MoveTo(after, ability.Pawn, legal);
-            // The stun after a charge that hits nobody costs another turn of the pawn.
-            cost += legal.Captures.Count > 0 ? weights.LostTurn : 2 * weights.LostTurn;
-            return true;
-        }
-
-        return false;
-    }
-
-    private static void MoveTo(Situation after, PawnRef pawn, LegalAction legal)
-    {
-        if (legal.Destination is { } destination)
-            after.Move(pawn, destination);
-    }
+    private static IEnumerable<PawnRef> CapturesOnReachingHome(Situation after, PawnRef pawn) =>
+        after[pawn].Traits.Threats.SelectMany(threat => threat.CapturesOnReachingHome(after, after[pawn]));
 }

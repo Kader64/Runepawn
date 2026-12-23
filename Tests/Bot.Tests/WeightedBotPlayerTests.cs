@@ -203,6 +203,78 @@ public sealed class WeightedBotPlayerTests
     }
 
     [Fact]
+    public void Pawn_leaves_the_fire_before_it_is_captured()
+    {
+        // Inferno stands 2 tiles ahead of the burning pawn. The other pawn moves as far.
+        var board = new BoardBuilder().With(0, 0, EnemyStart + 10).With(0, 1, 5).With(1, 0, 12, PawnTypes.Inferno);
+        var moves = new[] { Move(0, EnemyStart + 15), Move(1, 10) };
+
+        AlwaysChooses(moves[0], board.WithEffect(0, 0, StatusEffects.Burning, 1).View(TurnPhase.ChooseMove, 5), moves[1]);
+    }
+
+    [Fact]
+    public void Fire_grows_with_the_stacks()
+    {
+        // Both moves end the same distance behind an Inferno, but only one fire reaches that far.
+        var view = new BoardBuilder().With(0, 0, 5).With(0, 1, 13)
+            .With(1, 0, Board.TrackLength - EnemyStart + 12, PawnTypes.Inferno).WithStacks(1, 0, 4)
+            .View(TurnPhase.ChooseMove, 1);
+
+        AlwaysChooses(Move(1, 19), view, Move(0, 11));
+    }
+
+    [Fact]
+    public void Pawn_does_not_stop_next_to_a_Siren()
+    {
+        // The Siren stands on tile EnemyStart + 10, too far behind the second pawn to reach it.
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 6).With(0, 1, EnemyStart + 16).With(1, 0, 10, PawnTypes.Siren)
+            .View(TurnPhase.ChooseMove, 3);
+
+        AlwaysChooses(Move(1, EnemyStart + 19), view, Move(0, EnemyStart + 9));
+    }
+
+    [Fact]
+    public void Jester_does_not_mind_a_Siren()
+    {
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 8, PawnTypes.Jester).With(0, 1, 5).With(1, 0, 12, PawnTypes.Siren)
+            .View(TurnPhase.ChooseMove, 3);
+
+        Assert.Equal(2, Choices(view, Move(0, EnemyStart + 11), Move(1, 8)).Count);
+    }
+
+    [Fact]
+    public void Pawn_keeps_out_of_the_way_of_a_charge()
+    {
+        // Both moves end 2 tiles ahead of an enemy. The Cavalry on tile 33 does not need a 2, because the next corner is tile 39.
+        var view = new BoardBuilder().With(0, 0, 32).With(0, 1, 44)
+            .With(1, 0, 33 - EnemyStart, PawnTypes.Chivalry).With(1, 1, 45 - EnemyStart).View(TurnPhase.ChooseMove, 3);
+
+        AlwaysChooses(Move(1, 47), view, Move(0, 35));
+    }
+
+    [Fact]
+    public void Famine_enters_home_when_it_captures_more_than_a_move_does()
+    {
+        var board = new BoardBuilder().With(0, 0, Home - 4, PawnTypes.Famine).With(0, 1, EnemyStart + 6)
+            .With(1, 0, 10).With(1, 1, 20).With(1, 2, 25);
+
+        AlwaysChooses(Move(0, Home), board.View(TurnPhase.ChooseMove, 4), Move(1, EnemyStart + 10, Enemy(0)));
+    }
+
+    [Fact]
+    public void Enemy_with_souls_is_captured_first()
+    {
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 6).With(0, 1, EnemyStart + 16)
+            .With(1, 0, 10, PawnTypes.SoulCollector).With(1, 1, 20).WithStacks(1, 0, 3).With(1, 2, 1)
+            .View(TurnPhase.ChooseMove, 4);
+        var plain = Move(1, EnemyStart + 20, Enemy(1));
+
+        AlwaysChooses(plain, new BoardBuilder().With(0, 0, EnemyStart + 6).With(0, 1, EnemyStart + 16).With(1, 0, 10).With(1, 1, 20)
+            .View(TurnPhase.ChooseMove, 4), Move(0, EnemyStart + 10, Enemy(0)));
+        AlwaysChooses(Move(0, EnemyStart + 10, Enemy(0)), view, plain);
+    }
+
+    [Fact]
     public void Unknown_ability_is_used_only_when_nothing_else_is_allowed()
     {
         var view = new BoardBuilder().With(0, 0, 10).View(TurnPhase.AfterMove);
@@ -215,7 +287,7 @@ public sealed class WeightedBotPlayerTests
     public void Chosen_action_is_always_one_of_the_given()
     {
         var random = new Random(1);
-        PawnTypeId[] types = [.. PawnTypes.Mvp, Plain];
+        PawnTypeId[] types = [.. PawnTypes.All, Plain];
 
         for (var i = 0; i < 20_000; i++)
         {

@@ -10,7 +10,9 @@ Plays for a player who stopped responding. It implements `IBotPlayer`: it gets t
    - **capture:** the progress the enemy loses, with a bonus,
    - **escape:** the chance that an enemy captures the pawn with its next roll,
    - **leaving the base:** a pawn in StartBase has a negative value,
-   - **poison and own traps:** the chance that they capture a pawn.
+   - **poison and own traps:** the chance that they capture a pawn,
+   - **enemy abilities:** fire, the pull of a Siren, a charge, and a Famine about to enter home,
+   - **stacks:** souls and tiles of fire are worth something to their owner.
 3. The action with the highest gain wins. Actions within `SimilarScore` of it are drawn at random.
 
 Rolling and ending the turn score zero. An ability must gain more than its cost, so limited uses are not wasted:
@@ -24,7 +26,20 @@ Rolling and ending the turn score zero. An ability must gain more than its cost,
 | Charge | when it captures an enemy with something to lose |
 | Oracle reroll | when no move is worth more than `Reroll` |
 
-All numbers are in `BotWeights.cs`. The chances are estimates and not rules: they ignore, for example, the Scent bonus, fire and the pull of a Siren. What is allowed always comes from the list of legal actions. The bot never uses an ability it does not know unless nothing else is allowed, so a new pawn needs an entry in `WeightedBotPlayer.TryUseAbility`.
+All numbers are in `BotWeights.cs`. The chances are estimates and not rules: they ignore, for example, the Scent bonus. What is allowed always comes from the list of legal actions.
+
+## How it knows the pawns
+
+`Playbook.cs` lists what the bot knows about each pawn type, put together from reusable parts:
+
+| Part | Where | Answers |
+| --- | --- | --- |
+| `AbilityUse` | `AbilityUses/` | What the board looks like after the ability, when to use it, and how many turns it costs |
+| `Threat` | `Risks/Threat.cs` | How dangerous the pawn's ability is to an enemy pawn |
+| `Risk` | `Risks/Risk.cs` | How likely a pawn is lost in a way that does not depend on the enemy's type: a roll, poison, a known trap |
+| `CannotCapture`, `IsImmune`, `StackWorth`, `CollectsStacks` | `PawnTraits` | Simple facts about the pawn |
+
+A new pawn whose parts exist needs only an entry in `Playbook`. Without an entry the bot treats it as a pawn without an ability: it uses the ability only when nothing else is allowed. The view does not contain the balance numbers, so the `Assumed...` weights repeat them. A different balance makes the bot's estimates worse, never its actions illegal.
 
 ## Contracts used
 

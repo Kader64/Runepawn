@@ -1,0 +1,77 @@
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+
+namespace Runepawn.Server.Bot.AbilityUses;
+
+/// <summary>What the bot expects from using an ability. The gain comes from the score of the situation after it.</summary>
+internal abstract class AbilityUse
+{
+    /// <summary>Returns <c>false</c> when waiting for a later phase of the turn is better.</summary>
+    public virtual bool IsGoodMoment(TurnPhase phase) => true;
+
+    /// <summary>Turns that the ability costs, counted next to the used up use.</summary>
+    public virtual int TurnsLost(LegalAction legal) => 0;
+
+    /// <summary>Changes the situation the way the ability would, without the captures listed in <paramref name="legal"/>.</summary>
+    /// <returns><c>false</c> when the action does not look like this ability.</returns>
+    public abstract bool TryPreview(Situation after, UseAbility use, LegalAction legal);
+}
+
+/// <summary>Trades places with an ally instead of the roll.</summary>
+internal sealed class SwapWithAlly : AbilityUse
+{
+    public override int TurnsLost(LegalAction legal) => 1;
+
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        if (use.Target is not { } ally) return false;
+        after.Swap(use.Pawn, ally);
+        return true;
+    }
+}
+
+/// <summary>Puts a status on an enemy.</summary>
+/// <param name="assumedTurns">The view does not say how long the status will last.</param>
+internal sealed class HarmEnemy(StatusEffectId status, int assumedTurns) : AbilityUse
+{
+    /// <summary>The move may capture the target, so the shot waits until after the roll.</summary>
+    public override bool IsGoodMoment(TurnPhase phase) => phase != TurnPhase.BeforeRoll;
+
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        if (use.Target is not { } enemy) return false;
+        after.SetEffect(enemy, status, assumedTurns);
+        return true;
+    }
+}
+
+internal sealed class SetTrap : AbilityUse
+{
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        after.PlaceTrap(use.Pawn);
+        return true;
+    }
+}
+
+/// <summary>Takes the pawn to another tile without using the turn.</summary>
+internal sealed class Reposition : AbilityUse
+{
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        after.Move(use.Pawn, legal.Destination);
+        return true;
+    }
+}
+
+/// <summary>Runs forward instead of the roll. When it captures nobody, the pawn also loses the next turn.</summary>
+internal sealed class Rush : AbilityUse
+{
+    public override int TurnsLost(LegalAction legal) => legal.Captures.Count > 0 ? 1 : 2;
+
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        after.Move(use.Pawn, legal.Destination);
+        return true;
+    }
+}
