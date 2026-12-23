@@ -84,6 +84,7 @@ ICONS = {
     "icon_use": _gem("#ffc85c"),
     "icon_use_spent": _gem("#2a1b47"),
     "icon_home": _pawn("#ffc85c", OUTLINE),
+    "icon_home_light": _pawn("#fff3d6", OUTLINE),
     "icon_home_empty": _pawn("#1f1338", "#8a76b8"),
     "slider_knob": f'<path d="M50 6L88 50L50 94L12 50Z" fill="#faeed6" {O}/><path d="M50 26L70 50L50 74L30 50Z" fill="{CYAN}" {O}/>',
 }

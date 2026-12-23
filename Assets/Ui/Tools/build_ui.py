@@ -157,6 +157,8 @@ def panels():
     panel("YellowPanel", slab_texture("yellow", 150, "yellow", 34, 8, pad=16, pad_y=10))
     panel("AvatarPanel", slab_texture("avatar", 114, "ember", 26, 6, rim=7, pad=6, pad_y=4))
     panel("EnemyAvatarPanel", slab_texture("avatar_enemy", 114, "violet", 26, 6, rim=7, pad=6, pad_y=4))
+    for color in ("Blue", "Red", "Green"):
+        panel(f"{color}AvatarPanel", slab_texture(f"avatar_{color.lower()}", 114, color.lower(), 26, 6, rim=7, pad=6, pad_y=4))
     panel("PlayerPanel", slab_texture("player", 132, "violet", 30, 8, pad=16, pad_y=10))
 
     # The strip at the bottom of a match. Its shoulders are cut like the corners of every slab.
