@@ -217,6 +217,7 @@ public sealed class GameConnectionTests
         Assert.True((await network.Matchmaking.LeaveQueueAsync()).IsSuccess);
         Assert.True((await join).IsSuccess);
         Assert.Equal(["joinQueue", "leaveQueue"], network.Server.Calls.Where(c => c.EndsWith("Queue")));
+        await network.Bus.WaitForAsync<SearchCancelled>();
 
         network.Server.DropConnections();
         await Eventually.TrueAsync(() => network.Server.CountCalls("connect") == 2, "reconnection");
