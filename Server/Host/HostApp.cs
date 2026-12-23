@@ -33,6 +33,7 @@ internal static class HostApp
 
         builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = MaxRequestBytes);
         services.AddPlayerAuthentication();
+        services.AddLoginLimit();
         // Everything needs a token unless the endpoint explicitly allows anonymous access.
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
@@ -67,6 +68,7 @@ internal static class HostApp
         ModuleContracts.WarnAboutMissing(app.Services, app.Logger);
 
         app.UseErrorResponses();
+        app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapHealth();

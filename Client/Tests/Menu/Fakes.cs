@@ -31,6 +31,9 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
     /// <summary>When set, replies to JoinQueue wait for this task.</summary>
     public Task? HoldJoin { get; set; }
 
+    /// <summary>When set, no reply to GetLoadout, GetLeavePenalty and Logout comes until the caller gives up, like with a lost network.</summary>
+    public bool IsSilent { get; set; }
+
     public int Joins { get; private set; }
     public (GameMode Mode, int Bots)? Joined { get; private set; }
     public int Leaves { get; private set; }
@@ -43,10 +46,11 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
         return Result<PlayerSummary>.Ok(Player);
     }
 
-    public Task<Result> LogoutAsync(CancellationToken cancellationToken = default)
+    public async Task<Result> LogoutAsync(CancellationToken cancellationToken = default)
     {
+        await SilenceAsync(cancellationToken);
         if (LogoutError is null) CurrentPlayer = null;
-        return Task.FromResult(Reply(LogoutError));
+        return Reply(LogoutError);
     }
 
     public async Task<Result<ActiveMatchResponse>> GetActiveMatchAsync(CancellationToken cancellationToken = default)
@@ -74,9 +78,12 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
         return Task.FromResult(Reply(LeaveError));
     }
 
-    public Task<Result<LoadoutResponse>> GetLoadoutAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult(Result<LoadoutResponse>.Ok(new LoadoutResponse(
-            new PlayerLoadout([PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Jester, PawnTypes.Assassin], Commanders.Oracle))));
+    public async Task<Result<LoadoutResponse>> GetLoadoutAsync(CancellationToken cancellationToken = default)
+    {
+        await SilenceAsync(cancellationToken);
+        return Result<LoadoutResponse>.Ok(new LoadoutResponse(
+            new PlayerLoadout([PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Jester, PawnTypes.Assassin], Commanders.Oracle)));
+    }
 
     public Task<Result<CatalogResponse>> GetCatalogAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<Result<CollectionResponse>> GetCollectionAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
@@ -86,8 +93,14 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
     public Task<Result> ConfirmPresenceAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
     public Task<Result> LeaveMatchAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-    public Task<Result<LeavePenaltyResponse>> GetLeavePenaltyAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult(Result<LeavePenaltyResponse>.Ok(new LeavePenaltyResponse(BlockedForMs, 120_000)));
+    public async Task<Result<LeavePenaltyResponse>> GetLeavePenaltyAsync(CancellationToken cancellationToken = default)
+    {
+        await SilenceAsync(cancellationToken);
+        return Result<LeavePenaltyResponse>.Ok(new LeavePenaltyResponse(BlockedForMs, 120_000));
+    }
+
+    private Task SilenceAsync(CancellationToken cancellationToken) =>
+        IsSilent ? Task.Delay(Timeout.Infinite, cancellationToken) : Task.CompletedTask;
 
     private static Result Reply(ErrorCode? error) => error is { } code ? Result.Fail(code) : Result.Ok;
 }

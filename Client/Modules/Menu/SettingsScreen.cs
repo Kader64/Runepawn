@@ -60,7 +60,7 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
         }
         _changeLanguage.Pressed += () => _languages.Open(_language);
         _languages.Chosen += ChooseLanguage;
-        _logout.Pressed += Logout;
+        _logout.Pressed += () => ScreenTask.Run(LogoutAsync());
         _audio.Attach(this);
         Resized += FitHeight;
         FitHeight();
@@ -114,7 +114,7 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
         (float)_effects.Value,
         _language));
 
-    private async void Logout()
+    private async Task LogoutAsync()
     {
         _logout.Disabled = true;
         _error.Visible = false;

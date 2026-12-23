@@ -531,6 +531,38 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         Equal(ModeChoice.Default with { Bots = 3 }, new MenuStorage(SettingsPath).Mode);
     }
 
+    [EngineTest]
+    public async Task Screen_closed_during_a_request_logs_no_error()
+    {
+        var log = new ErrorLog();
+        OS.AddLogger(log);
+        try
+        {
+            _menu.Server.IsSilent = true;
+            await ShowHomeAsync();
+            _menu.Navigator.Show(ScreenId.Settings);
+            await ScreenAsync<SettingsScreen>();
+            Press("Logout");
+            _menu.Navigator.Show(ScreenId.Login);
+            await ScreenAsync<LoginScreen>();
+            await NextFrameAsync();
+        }
+        finally
+        {
+            OS.RemoveLogger(log);
+        }
+        Equal("", string.Join("\n", log.Errors));
+    }
+
+    private sealed partial class ErrorLog : Logger
+    {
+        /// <summary>Errors can come from any thread.</summary>
+        public System.Collections.Concurrent.ConcurrentQueue<string> Errors { get; } = new();
+
+        public override void _LogError(string function, string file, int line, string code, string rationale, bool editorNotify,
+            int errorType, Godot.Collections.Array<ScriptBacktrace> scriptBacktraces) => Errors.Enqueue($"{code} {rationale}");
+    }
+
     /// <summary>Stands in for a loadout page with an open window.</summary>
     private sealed partial class PageWithWindow : Control, IBackButtonHandler
     {

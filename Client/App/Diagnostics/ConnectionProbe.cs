@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Json;
+using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Client.App.Diagnostics;
 
@@ -70,11 +71,11 @@ internal static class ConnectionProbe
         yield return await StepAsync(ProbeStep.HubMessage, async cancellation =>
         {
             var reply = await hub.InvokeAsync<HubReply>(
-                GameHub.JoinQueue, new Contracts.Matchmaking.JoinQueueRequest(Contracts.Matchmaking.GameMode.Duel1v1), cancellation);
+                GameHub.JoinQueue, new JoinQueueRequest(GameMode.Duel1v1), cancellation);
             if (reply.Error is { } error) return $"HubReply: {error.Code}";
             var message = await received.Task.WaitAsync(cancellation);
             await hub.InvokeAsync<HubReply>(
-                GameHub.LeaveQueue, new Contracts.Matchmaking.LeaveQueueRequest(), cancellation);
+                GameHub.LeaveQueue, new LeaveQueueRequest(), cancellation);
             return message.GetType().Name;
         });
     }

@@ -19,7 +19,8 @@ internal static class Errors
         _ => StatusCodes.Status409Conflict,
     };
 
-    public static IResult ToResponse(Error error) => Results.Json(new ErrorResponse(error), statusCode: StatusOf(error.Code));
+    public static IResult ToResponse(Error error, int? status = null) =>
+        Results.Json(new ErrorResponse(error), statusCode: status ?? StatusOf(error.Code));
 
     public static Error FromException(Exception? exception) =>
         new(exception is ModuleMissingException ? ErrorCode.ServerUnavailable : ErrorCode.Unknown);

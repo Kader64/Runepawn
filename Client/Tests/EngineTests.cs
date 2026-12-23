@@ -32,6 +32,8 @@ internal abstract partial class EngineTestCase : Node
 /// <summary>Runs every <see cref="EngineTestAttribute"/> method and exits with code 1 when any fails or none exist.</summary>
 internal sealed partial class EngineTests : Node
 {
+    private const string OnlyArgument = "--only=";
+
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
     public override void _Ready() => _ = RunAsync();
@@ -52,17 +54,21 @@ internal sealed partial class EngineTests : Node
         GetTree().Quit(exitCode);
     }
 
+    private static string NameOf(MethodInfo test) => $"{test.DeclaringType!.Name}.{test.Name}";
+
     private async Task<bool> RunAllAsync()
     {
         var (passed, failed) = (0, 0);
+        var only = OS.GetCmdlineUserArgs().FirstOrDefault(argument => argument.StartsWith(OnlyArgument))?[OnlyArgument.Length..] ?? "";
         var tests = Assembly.GetExecutingAssembly().GetTypes()
             .Where(type => type.IsSubclassOf(typeof(EngineTestCase)))
             .SelectMany(type => type.GetMethods())
-            .Where(method => method.GetCustomAttribute<EngineTestAttribute>() is not null);
+            .Where(method => method.GetCustomAttribute<EngineTestAttribute>() is not null)
+            .Where(method => NameOf(method).Contains(only, StringComparison.OrdinalIgnoreCase));
 
         foreach (var test in tests)
         {
-            var name = $"{test.DeclaringType!.Name}.{test.Name}";
+            var name = NameOf(test);
             var instance = (EngineTestCase)Activator.CreateInstance(test.DeclaringType!)!;
             AddChild(instance);
             try

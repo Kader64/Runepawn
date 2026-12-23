@@ -9,6 +9,7 @@ using Runepawn.Contracts.Json;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
+using Runepawn.Server.Host.Rest;
 using Xunit;
 
 namespace Runepawn.Server.Host.Tests;
@@ -144,6 +145,21 @@ public sealed class RestTests : IAsyncLifetime
 
         await response.AssertErrorAsync(HttpStatusCode.RequestEntityTooLarge, ErrorCode.InvalidRequest);
         Assert.Empty(_modules.Calls);
+    }
+
+    [Fact]
+    public async Task Too_many_logins_from_one_address_are_rejected()
+    {
+        for (var i = 0; i < LoginLimit.RequestsPerMinute; i++)
+            (await PostAsync(ApiRoutes.GuestLogin, new GuestLoginRequest(Guid.NewGuid(), "secret"))).EnsureSuccessStatusCode();
+
+        var login = await PostAsync(ApiRoutes.GuestLogin, new GuestLoginRequest(Guid.NewGuid(), "secret"));
+        var refresh = await PostAsync(ApiRoutes.Refresh, new RefreshTokenRequest("r"));
+        var game = await _server.SendAsync(HttpMethod.Get, ApiRoutes.Loadout, TestServer.Token(_player));
+
+        await login.AssertErrorAsync(HttpStatusCode.TooManyRequests, ErrorCode.ServerUnavailable);
+        await refresh.AssertErrorAsync(HttpStatusCode.TooManyRequests, ErrorCode.ServerUnavailable);
+        Assert.Equal(HttpStatusCode.OK, game.StatusCode);
     }
 
     [Fact]

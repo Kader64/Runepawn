@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.App.Diagnostics;
 
@@ -9,7 +10,7 @@ internal sealed record GameLoginResult(bool Passed, string Detail);
 internal sealed partial class ConnectionProbeView : PanelContainer
 {
     private readonly LineEdit _address = new() { VirtualKeyboardType = LineEdit.VirtualKeyboardTypeEnum.Url };
-    private readonly Button _run = new() { Text = "app.probe.run", ThemeTypeVariation = "PrimaryButton" };
+    private readonly Button _run = new() { Text = "app.probe.run", ThemeTypeVariation = ThemeVariations.PrimaryButton };
     private readonly VBoxContainer _results = new();
 
     /// <summary>The address the running game uses. The game's own login can be tested only there.</summary>
@@ -26,7 +27,7 @@ internal sealed partial class ConnectionProbeView : PanelContainer
         column.AddThemeConstantOverride("separation", 28);
         AddChild(column);
 
-        column.AddChild(new Label { Text = "app.probe.title", ThemeTypeVariation = "TitleLabel" });
+        column.AddChild(new Label { Text = "app.probe.title", ThemeTypeVariation = ThemeVariations.TitleLabel });
         column.AddChild(new Label { Text = "app.probe.address" });
         _address.Text = ServerAddress.Read().ToString();
         column.AddChild(_address);
@@ -51,7 +52,7 @@ internal sealed partial class ConnectionProbeView : PanelContainer
         foreach (var child in _results.GetChildren()) child.QueueFree();
         if (!ServerAddress.TryParse(_address.Text, out var server))
         {
-            AddResult(Tr("app.probe.bad_address"), "ErrorLabel");
+            AddResult(Tr("app.probe.bad_address"), ThemeVariations.ErrorLabel);
             return;
         }
 
@@ -83,7 +84,7 @@ internal sealed partial class ConnectionProbeView : PanelContainer
     }
 
     private void AddStep(string name, bool passed, string detail) => AddResult(
-        $"{Tr(passed ? "app.probe.ok" : "app.probe.failed")} · {name}: {detail}", passed ? "SuccessLabel" : "ErrorLabel");
+        $"{Tr(passed ? "app.probe.ok" : "app.probe.failed")} · {name}: {detail}", passed ? ThemeVariations.SuccessLabel : ThemeVariations.ErrorLabel);
 
     private void AddResult(string text, string variation) => _results.AddChild(new Label
     {
