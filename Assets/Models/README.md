@@ -9,8 +9,9 @@
 | --- | --- | --- |
 | `pawn_base` | Shared base of the Runestone set, with the `HeadSocket` node | 5.6k |
 | `head_wolf`, `head_jester`, `head_wizard`, `head_poisoner`, `head_trapper`, `head_assassin`, `head_inferno`, `head_soul_collector`, `head_chivalry`, `head_famine`, `head_siren` | Interchangeable heads | 2.9k–8.9k |
-| `board` | Cross board with position nodes | 37k |
-| `board_four` | The same board with four start bases, for 3 and 4 players | 37k |
+| `board` | Track, rim and the crystal in the middle, without the four sides | 4.7k |
+| `side_blue`, `side_red`, `side_green`, `side_yellow` | Side of a player: start base with its surroundings, start tile, home lane and podium | 7k–8.2k |
+| `side_grove` | Side where nobody plays, with a stone circle for the die | 6.8k |
 | `dice` | Die | 4.7k |
 | `trap` | Trapper's open bear trap | 1.3k |
 | `commander_oracle` | Oracle | 11.9k |
@@ -25,20 +26,25 @@ One unit is one board tile. The front of a figure is +Z in Godot (-Y in Blender)
 - **Commander:** the origin is under the feet.
 - **Trap:** the origin is the centre on the tile surface. A pawn can stand in it.
 - **Die:** the origin is the centre, the side is 1. At zero rotation: +Y = 1, +Z = 2, +X = 3, -X = 4, -Z = 5, -Y = 6.
-- **Board:** the origin is the centre, the top of the tiles is y = 0, tile centres are at whole coordinates from -7 to 7. Seat 0 is at the bottom of the screen (+Z).
+- **Board and sides:** the origin is the centre of the board, the top of the tiles is y = 0, tile centres are at whole coordinates from -7 to 7. A side is made for the bottom of the screen (+Z). Turn it by quarter turns to put it elsewhere.
 
-## Board nodes
+## Board
 
-| Node | Position |
-| --- | --- |
-| `Track_00`–`Track_55` | Track tiles, clockwise. Start tiles are 0 and 28, on `board_four` 0, 14, 28 and 42 |
-| `HomeLane_<seat>_0`–`4` | Home lane, in the direction of movement |
-| `StartBase_<seat>_0`–`3` | Pedestals in the start base |
-| `Home_<seat>_0`–`3` | Places on the podium at the end of the home lane, y = 0.1. The node scale is 0.5: finished pawns stand there at half size |
+A match uses one `board` and four sides. Every colour has an element: blue is water, red is fire, green is nature and yellow is earth.
 
-The green corners have a stone circle for the die roll: a flat floor at y = 0, radius 1.4, centred at (3.6, 0, 3.6) and (-3.6, 0, -3.6) in Godot.
+| Node | Model | Position |
+| --- | --- | --- |
+| `Track_00`–`Track_55` | `board` | Track tiles, clockwise. The start tiles 0, 14, 28 and 42 belong to the sides |
+| `HomeLane_0`–`4` | sides of players | Home lane, in the direction of movement |
+| `StartBase_0`–`3` | sides of players | Places in the start base |
+| `Home_0`–`3` | sides of players | Places on the podium at the end of the home lane, y = 0.1. The node scale is 0.5: finished pawns stand there at half size |
+| `SignBase`, `SignStart` | sides of players | Signs in the start base and on the start tile. Turn them back by the turn of the side, so that they stay upright |
 
-On `board_four` every corner has a start base, so the flat floor for the die is in the middle of it: radius 1, centred 4.5 from both axes. The seats go clockwise. With three players the game paints seat 3 gray.
+The die rolls on a flat place: in the middle of a start base (radius 0.97, centred at (-4.5, 0, 4.5) in Godot) or on the stone circle of a grove (radius 1.4, centred at (-3.6, 0, 3.6)).
+
+**Colours of a side** are in `TONES` in `Tools/sides.py`: one for the tiles, a light one for the circle, and one dark tone for the sign and every ring. Keep to these, so that the board stays calm on a small screen. The start base is flat, as if painted on the ground. `screen()` turns a colour as seen in the match into a vertex colour, for the light set in `BoardStage`.
+
+The import of the board and the sides has `generate_lods` off. Simplified meshes lose the round shape of the flat circles.
 
 ## Materials
 
@@ -49,8 +55,6 @@ There are no textures. Surface colors and soft shadows are stored in vertex colo
 | `Painted` | Stone, leather, fur, cloth |
 | `Metal` | Gold and steel |
 | `PlayerColor` | Set the albedo color to the player's color (pawn base, commander, Chivalry's plume, the plate of the trap) |
-| `PlayerColor_0`, `PlayerColor_1`, on `board_four` up to `_3` | The same for each seat on the board |
-| `PlayerRune_0`, `PlayerRune_1`, on `board_four` up to `_3` | Signs in the start bases and on the start tiles: set the albedo and emission color to the seat's color |
 | `Rune` | Turquoise glow, the same for both players |
 
 The signs are original. Do not replace them with historical runes, because some of those are used as hate symbols.
@@ -65,4 +69,4 @@ blender --background --python Assets/Models/Tools/render_preview.py -- <output d
 
 The build overwrites the `.blend` and `.glb` files, including manual edits made in Blender.
 
-`check_models.py` checks names, materials, the fit of every head, the die size, the die trays and the continuity of the track.
+`check_models.py` checks names, materials, the fit of every head, the die size, the places for the die, the signs, and that the track and the home lanes have no gaps.

@@ -48,12 +48,13 @@ internal sealed partial class EffectPreview : Node3D
                 BackgroundMode = Godot.Environment.BGMode.Color,
                 BackgroundColor = new("#4b66a8"),
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
-                AmbientLightColor = new("#c9d4ff"),
-                AmbientLightEnergy = 0.8f,
+                AmbientLightColor = new("#d9d6f5"),
+                AmbientLightEnergy = 0.55f,
             },
         });
-        AddChild(new DirectionalLight3D { RotationDegrees = new(-52, -32, 0), LightEnergy = 1.7f, ShadowEnabled = true });
-        AddChild(GD.Load<PackedScene>($"{AssetFolders.Models}{ModelNames.Board}.glb").Instantiate());
+        AddChild(new DirectionalLight3D { RotationDegrees = new(-52, -32, 0), LightEnergy = 0.85f, ShadowEnabled = true });
+        foreach (var model in new[] { ModelNames.Board, ModelNames.Side("blue") })
+            AddChild(GD.Load<PackedScene>($"{AssetFolders.Models}{model}.glb").Instantiate());
         var camera = new Camera3D { Position = new(-1, 5.4f, 8.6f), Fov = 34 };
         AddChild(camera);
         camera.LookAt(new Vector3(-1, 0.75f, 3));

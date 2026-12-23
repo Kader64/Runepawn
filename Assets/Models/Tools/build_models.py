@@ -13,7 +13,7 @@ from board import build_board  # noqa: E402
 from commander import build_oracle  # noqa: E402
 from dice import build_dice  # noqa: E402
 from heads import HEADS  # noqa: E402
-from meshkit import MATERIALS, make_materials  # noqa: E402
+from meshkit import make_materials  # noqa: E402
 from pawn_base import build_base  # noqa: E402
 from sides import SIDES  # noqa: E402
 from trap import build_trap  # noqa: E402
@@ -43,7 +43,7 @@ def main():
     EXPORTS.mkdir(parents=True, exist_ok=True)
     for name in names or MODELS:
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        mats = make_materials(names=MATERIALS)
+        mats = make_materials()
         save(MODELS[name](mats), name)
 
 

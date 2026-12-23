@@ -5,6 +5,7 @@ using Runepawn.Client.MatchView;
 using Runepawn.Client.MatchView.Hud;
 using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.MatchView.Stage;
+using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
@@ -55,46 +56,57 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
-    public async Task Board_runes_and_traps_show_the_colour_of_their_owner()
+    public async Task Traps_show_the_colour_of_their_owner()
     {
         await OpenAsync(1, m => m.View.Traps.Count == 0);
         // Seat 1 is watching, so seat 0 is the enemy.
-        Equal(Palette.Player(false), ColorOf("PlayerRune_0"));
-        Equal(Palette.Player(true), ColorOf("PlayerRune_1"));
-
         _screen.Stage.SetTrap(3, 0);
-        Equal(Palette.Player(false), TrapPlate());
+        Equal(Palette.Player(false), PlateColor());
         _screen.Stage.SetTrap(3, 1);
         await NextFrameAsync();
-        Equal(Palette.Player(true), TrapPlate());
+        Equal(Palette.Player(true), PlateColor());
 
-        Color TrapPlate() => ColorOf("PlayerColor", _screen.Stage.FindChildren("Trap", nameof(MeshInstance3D), owned: false).Cast<Node3D>().Last());
-
-        Color ColorOf(string material, Node3D? model = null) => model is null ? BoardColor(material) : MaterialColor([model], material);
+        Color PlateColor()
+        {
+            var trap = _screen.Stage.FindChildren("Trap", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>().Last();
+            return Enumerable.Range(0, trap.Mesh.GetSurfaceCount()).Select(trap.GetActiveMaterial)
+                .OfType<BaseMaterial3D>().First(m => m.ResourceName == ModelNames.PlayerColorMaterial).AlbedoColor;
+        }
     }
 
-    private Color BoardColor(string material) =>
-        MaterialColor(_screen.Stage.FindChildren("Board", nameof(MeshInstance3D), owned: false).Cast<Node3D>(), material);
+    [EngineTest]
+    public async Task Every_player_has_a_side_of_the_board_in_their_colour()
+    {
+        foreach (var players in new[] { 2, 3, 4 })
+        {
+            await OpenAsync(1, 0, players);
+            var layout = new BoardLayout(1, players);
+            var sides = _screen.Stage.GetChildren().OfType<Node3D>()
+                .Where(node => node.SceneFilePath.StartsWith(AssetFolders.Models + ModelNames.Side(""))).ToList();
+            Equal(Board.MaxPlayers, sides.Count);
 
-    private static Color MaterialColor(IEnumerable<Node3D> models, string material) => models.OfType<MeshInstance3D>()
-        .SelectMany(mesh => Enumerable.Range(0, mesh.Mesh.GetSurfaceCount()).Select(mesh.GetActiveMaterial))
-        .OfType<BaseMaterial3D>().First(m => m.ResourceName == material).AlbedoColor;
+            string[] inTurnOrder = ["blue", "red", "green", "yellow"];
+            for (var seat = 0; seat < players; seat++)
+            {
+                // The viewer has seat 1.
+                var name = ModelNames.Side(inTurnOrder[(seat - 1 + players) % players]);
+                var side = sides.Single(node => node.SceneFilePath.GetFile().GetBaseName() == name);
+                var middle = (Node3D)side.FindChild("SignBase", owned: false);
+                var pawn = layout.Position(new PawnRef(seat, 0), new PawnLocation(PawnZone.StartBase, 0));
+                Check(middle.GlobalPosition.DistanceTo(pawn) < 2, $"{name} is not where seat {seat} of {players} sits.");
+            }
+            Equal(Board.MaxPlayers - players, sides.Count(node => node.SceneFilePath.GetFile().GetBaseName() == ModelNames.Side(ModelNames.Grove)));
+            await CloseAsync();
+        }
+    }
 
     [EngineTest]
-    public async Task Every_player_has_their_own_colour_and_tile()
+    public async Task Every_opponent_has_a_tile_in_turn_order()
     {
         foreach (var players in new[] { 3, 4 })
         {
             await OpenAsync(1, 0, players);
             var hud = _screen.Hud;
-
-            Color[] inTurnOrder = [Palette.Own, Palette.Enemy, Palette.Green, Palette.Yellow];
-            for (var side = 0; side < Board.MaxPlayers; side++)
-            {
-                // The viewer has seat 1. With three players the last side is empty.
-                var expected = side < players ? inTurnOrder[(side - 1 + players) % players] : Palette.Nobody;
-                Equal(expected, BoardColor($"PlayerColor_{side}"));
-            }
 
             var tiles = Enumerable.Range(1, players - 1).Select(turns => hud.Opponents.Panels[(1 + turns) % players]).ToList();
             Check(tiles.Zip(tiles.Skip(1)).All(pair => pair.First.GetGlobalRect().End.X < pair.Second.GetGlobalRect().Position.X), "The tiles must stand in turn order.");

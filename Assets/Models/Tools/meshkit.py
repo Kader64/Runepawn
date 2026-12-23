@@ -11,7 +11,6 @@ from mathutils.bvhtree import BVHTree
 MATERIALS = ("Painted", "Metal", "PlayerColor", "Rune")
 PAINTED, METAL, PLAYER, RUNE = range(4)
 PLAYER_BLUE, PLAYER_RED = (0.035, 0.20, 0.85), (0.80, 0.035, 0.045)
-SEAT_COLORS = {"_1": PLAYER_RED, "_2": (0.05, 0.42, 0.10), "_3": (0.90, 0.50, 0.03)}  # the game sets its own colours
 RUNE_GLOW = (0.10, 0.85, 0.72)  # neutral: the client recolours only PlayerColor
 WHITE = (1.0, 1.0, 1.0)
 
@@ -37,30 +36,28 @@ def polar(r, a, z):
     return Vector((r * math.sin(a), -r * math.cos(a), z))
 
 
-def make_materials(player=PLAYER_BLUE, suffix="", names=MATERIALS):
+def make_materials(player=PLAYER_BLUE, suffix=""):
     """Creates the materials; suffix allows a second player colour in previews."""
     result = []
-    for name in names:
+    for name in MATERIALS:
         mat = bpy.data.materials.new(name + suffix)
         mat.use_nodes = True
         nodes, links = mat.node_tree.nodes, mat.node_tree.links
         bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-        if name == "Rune" or name.startswith("PlayerRune"):
-            owner = SEAT_COLORS.get(name[-2:], player)
-            glow = RUNE_GLOW if name == "Rune" else mix(owner, WHITE, .04)
-            bsdf.inputs["Base Color"].default_value = (*glow, 1)
-            bsdf.inputs["Emission Color"].default_value = (*glow, 1)
-            bsdf.inputs["Emission Strength"].default_value = 0.8 if name == "Rune" else 0.3
+        if name == "Rune":
+            bsdf.inputs["Base Color"].default_value = (*RUNE_GLOW, 1)
+            bsdf.inputs["Emission Color"].default_value = (*RUNE_GLOW, 1)
+            bsdf.inputs["Emission Strength"].default_value = 0.8
             bsdf.inputs["Roughness"].default_value = 0.4
         else:
             col = nodes.new("ShaderNodeVertexColor")
             col.layer_name = "Col"
             source = col.outputs["Color"]
-            if name.startswith("PlayerColor"):
+            if name == "PlayerColor":
                 mul = nodes.new("ShaderNodeMix")
                 mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
                 mul.inputs["Factor"].default_value = 1
-                mul.inputs[7].default_value = (*(SEAT_COLORS.get(name[-2:], player)), 1)
+                mul.inputs[7].default_value = (*player, 1)
                 links.new(source, mul.inputs[6])
                 source = mul.outputs[2]
             links.new(source, bsdf.inputs["Base Color"])

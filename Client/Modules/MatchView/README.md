@@ -36,7 +36,7 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 - **Gaps:** a missing event number makes the client join the match again. A snapshot stops all animations.
 - **Starting draw:** `GameStarted` is normally already included in the first snapshot, so the draw is also shown for a snapshot of turn 1 with all pawns in the start base.
 - **Opponent found:** `IntroOverlay` covers the match with all players until the starting draw is shown.
-- **Colors:** the viewer is always blue and at the bottom, whichever seat they have. The others are red, green and yellow in turn order. `SeatStyle` gives every seat its panel and color. A match of 3 players leaves one side of the board gray.
+- **Colors:** the viewer is always blue and at the bottom, whichever seat they have. The others are red, green and yellow in turn order. `SeatStyle` gives every seat its panel and color. Each color has its own side of the board (`Palette.Side`), and a grove fills the sides where nobody plays.
 - **Opponents:** `OpponentRow` shows one wide banner in a duel and a tile for each opponent otherwise. Those who wait are darker, and the active one shows the time left. The places are not shown before the end, because a player can still leave and lose theirs.
 - **Die:** in a duel it rolls in the empty corner of the player. With more players every corner has a start base, so it rolls in the middle of the base.
 - **Early finish:** `FinishedWindow` opens once, when the player gets a place and at least two others still play. From then on leaving has no penalty, so the menu does not ask.

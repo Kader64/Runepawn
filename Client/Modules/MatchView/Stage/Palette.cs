@@ -13,8 +13,6 @@ internal static class Palette
     /// <summary>The second and the third opponent in a match of more than two.</summary>
     public static readonly Color Green = new("2fa564");
     public static readonly Color Yellow = new("f0ac2e");
-    /// <summary>Side of the board where nobody plays.</summary>
-    public static readonly Color Nobody = new("454b60");
     public static readonly Color Gold = new("ffd166");
     /// <summary>Marks of possible moves. No tile of the board has this color.</summary>
     public static readonly Color Move = new("4dff7c");
