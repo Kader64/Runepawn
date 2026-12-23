@@ -13,8 +13,6 @@ internal static class Palette
     /// <summary>The second and the third opponent in a match of more than two.</summary>
     public static readonly Color Green = new("2fa564");
     public static readonly Color Yellow = new("f0ac2e");
-    /// <summary>Side of the board where nobody plays.</summary>
-    public static readonly Color Nobody = new("454b60");
     public static readonly Color Gold = new("ffd166");
     /// <summary>Marks of possible moves. No tile of the board has this color.</summary>
     public static readonly Color Move = new("4dff7c");
@@ -49,6 +47,15 @@ internal static class Palette
         1 => Enemy,
         2 => Green,
         _ => Yellow,
+    };
+
+    /// <summary>Name of the side of the board with the color of this player.</summary>
+    public static string Side(int seat, int viewerSeat, int players) => TurnsAfter(seat, viewerSeat, players) switch
+    {
+        0 => "blue",
+        1 => "red",
+        2 => "green",
+        _ => "yellow",
     };
 
     /// <summary>How many turns after the viewer this player has theirs, when all are playing.</summary>

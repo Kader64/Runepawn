@@ -10,7 +10,6 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
-from board import BOARD_MATERIALS  # noqa: E402
 from meshkit import PLAYER_BLUE as BLUE, PLAYER_RED as RED, make_materials, srgb  # noqa: E402
 
 MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
@@ -48,6 +47,27 @@ def pawn(head, mats, at=(0, 0, 0), turn=0, lift=0):
                 o.location.z += lift
     root.location, root.rotation_euler = at, (0, 0, math.radians(turn))
     return root
+
+
+def load_board(sides=("blue", "grove", "red", "grove")):
+    """The board with its sides, clockwise from the bottom. Returns the places of the pawns, e.g. Track_05 or Home_<side>_0."""
+    mats, spots = make_materials(), {}
+    objects = load("board", mats)
+    bpy.context.view_layer.update()
+    spots.update({o.name: o.matrix_world.translation.copy() for o in objects if o.type == "EMPTY"})
+    for quarter, name in enumerate(sides):
+        objects = load(f"side_{name}", mats)
+        root = next(o for o in objects if o.parent is None)
+        root.rotation_mode, root.rotation_euler = "XYZ", (0, 0, -quarter * math.pi / 2)
+        for o in objects:
+            if o.name.startswith("Sign"):
+                o.rotation_mode, o.rotation_euler = "XYZ", (0, 0, quarter * math.pi / 2)
+        bpy.context.view_layer.update()
+        for o in objects:
+            if o.type == "EMPTY":
+                group, place = o.name.split(".")[0].split("_")
+                spots[f"{group}_{quarter}_{place}"] = o.matrix_world.translation.copy()
+    return spots
 
 
 def plain(name, color, rough=.8):
@@ -117,32 +137,26 @@ def main():
                 o.location, o.rotation_euler = (x, 0, 0), (0, 0, math.radians(turn))
         stage((1400, 800), (0, -4.6, 3.6), (0, 0, .05), 84, samples)
     elif shot == "game":
-        board = load("board", make_materials(names=BOARD_MATERIALS))
-        bpy.context.view_layer.update()
-        spots = {o.name: o.matrix_world.translation.copy() for o in board if o.type == "EMPTY"}
+        spots = load_board()
         for spot, name, mats, turn in (
                 ("StartBase_0_0", "jester", blue, 0), ("StartBase_0_3", "trapper", blue, 0), ("Track_05", "wolf", blue, 0),
-                ("Track_44", "wizard", blue, 0), ("StartBase_1_1", "poisoner", red, 0), ("StartBase_1_2", "wizard", red, 0),
-                ("Track_09", "assassin", red, 0), ("HomeLane_1_2", "trapper", red, 0)):
+                ("Track_44", "wizard", blue, 0), ("StartBase_2_1", "poisoner", red, 0), ("StartBase_2_2", "wizard", red, 0),
+                ("Track_09", "assassin", red, 0), ("HomeLane_2_2", "trapper", red, 0)):
             pawn(name, mats, at=spots[spot], turn=turn)
-        for spot, name, mats in (("Home_0_0", "poisoner", blue), ("Home_0_1", "assassin", blue), ("Home_1_0", "wolf", red)):
+        for spot, name, mats in (("Home_0_0", "poisoner", blue), ("Home_0_1", "assassin", blue), ("Home_2_0", "wolf", red)):
             pawn(name, mats, at=spots[spot]).scale = (.5,) * 3
         for o in load("dice", blue):
             o.location, o.rotation_euler = (3.6, -3.6, .7), (0, 0, .5)
             o.scale = (1.4,) * 3
         stage((1080, 1500), (0, -21.5, 25), (0, -.6, 0), 62, samples, floor=-.8, power=9)
     elif shot == "new_game":
-        board = load("board", make_materials(names=BOARD_MATERIALS))
-        bpy.context.view_layer.update()
-        spots = {o.name: o.matrix_world.translation.copy() for o in board if o.type == "EMPTY"}
+        spots = load_board()
         for spot, name, mats in (("Track_02", "inferno", blue), ("Track_06", "soul_collector", blue), ("HomeLane_0_2", "chivalry", blue),
                                  ("Track_50", "famine", red), ("Track_52", "siren", red), ("Track_47", "chivalry", red)):
             pawn(name, mats, at=spots[spot])
         stage((1200, 1300), (0, -15.5, 15), (0, -2.6, .3), 66, samples, floor=-.8, power=6)
     elif shot in ("traps", "corner", "enemy"):
-        board = load("board", make_materials(names=BOARD_MATERIALS))
-        bpy.context.view_layer.update()
-        spots = {o.name: o.matrix_world.translation.copy() for o in board if o.type == "EMPTY"}
+        spots = load_board()
         for spot, mats in (("Track_02", blue), ("Track_54", red), ("Track_52", blue), ("Track_50", red)):
             for o in load("trap", mats):
                 o.location = spots[spot]
@@ -151,18 +165,16 @@ def main():
         if shot == "traps":
             stage((1200, 1000), (0, -12.5, 7.5), (0, -4.4, .1), 78, samples, floor=-.8, power=5)
         elif shot == "enemy":
-            pawn("poisoner", red, at=spots["StartBase_1_1"])
+            pawn("poisoner", red, at=spots["StartBase_2_1"])
             stage((1300, 1000), (3.9, -3.0, 9.5), (3.9, 4.4, 0), 56, samples, floor=-.8, power=6)
         else:
             stage((1300, 1200), (-3.6, -14.5, 11), (-3.6, -4.3, 0), 62, samples, floor=-.8, power=6)
     elif shot == "home":
-        board = load("board", make_materials(names=BOARD_MATERIALS))
-        bpy.context.view_layer.update()
-        spots = {o.name: o.matrix_world.translation.copy() for o in board if o.type == "EMPTY"}
+        spots = load_board()
         for i, name in enumerate(("wolf", "jester", "wizard", "trapper")):
             pawn(name, blue, at=spots[f"Home_0_{i}"]).scale = (.5,) * 3
         for i, name in enumerate(("poisoner", "assassin", "wolf")):
-            pawn(name, red, at=spots[f"Home_1_{i}"]).scale = (.5,) * 3
+            pawn(name, red, at=spots[f"Home_2_{i}"]).scale = (.5,) * 3
         pawn("trapper", red, at=spots["Track_05"])
         pawn("jester", red, at=spots["Track_19"])
         stage((1200, 1100), (0, -8.5, 9), (0, -.1, .1), 62, samples, floor=-.8, power=3)

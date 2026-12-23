@@ -11,7 +11,6 @@ from mathutils.bvhtree import BVHTree
 MATERIALS = ("Painted", "Metal", "PlayerColor", "Rune")
 PAINTED, METAL, PLAYER, RUNE = range(4)
 PLAYER_BLUE, PLAYER_RED = (0.035, 0.20, 0.85), (0.80, 0.035, 0.045)
-SEAT_COLORS = {"_1": PLAYER_RED, "_2": (0.05, 0.42, 0.10), "_3": (0.90, 0.50, 0.03)}  # the game sets its own colours
 RUNE_GLOW = (0.10, 0.85, 0.72)  # neutral: the client recolours only PlayerColor
 WHITE = (1.0, 1.0, 1.0)
 
@@ -20,6 +19,11 @@ def srgb(hex_color):
     """'#rrggbb' -> linear RGB."""
     raw = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     return tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in raw)
+
+
+def screen(hex_color):
+    """Vertex colour that looks like hex_color in the light of the match, measured on screenshots of the game."""
+    return tuple((c / 2.2) ** (1 / 2.2) for c in srgb(hex_color))
 
 
 def mix(a, b, t):
@@ -32,30 +36,28 @@ def polar(r, a, z):
     return Vector((r * math.sin(a), -r * math.cos(a), z))
 
 
-def make_materials(player=PLAYER_BLUE, suffix="", names=MATERIALS):
+def make_materials(player=PLAYER_BLUE, suffix=""):
     """Creates the materials; suffix allows a second player colour in previews."""
     result = []
-    for name in names:
+    for name in MATERIALS:
         mat = bpy.data.materials.new(name + suffix)
         mat.use_nodes = True
         nodes, links = mat.node_tree.nodes, mat.node_tree.links
         bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-        if name == "Rune" or name.startswith("PlayerRune"):
-            owner = SEAT_COLORS.get(name[-2:], player)
-            glow = RUNE_GLOW if name == "Rune" else mix(owner, WHITE, .04)
-            bsdf.inputs["Base Color"].default_value = (*glow, 1)
-            bsdf.inputs["Emission Color"].default_value = (*glow, 1)
-            bsdf.inputs["Emission Strength"].default_value = 0.8 if name == "Rune" else 0.3
+        if name == "Rune":
+            bsdf.inputs["Base Color"].default_value = (*RUNE_GLOW, 1)
+            bsdf.inputs["Emission Color"].default_value = (*RUNE_GLOW, 1)
+            bsdf.inputs["Emission Strength"].default_value = 0.8
             bsdf.inputs["Roughness"].default_value = 0.4
         else:
             col = nodes.new("ShaderNodeVertexColor")
             col.layer_name = "Col"
             source = col.outputs["Color"]
-            if name.startswith("PlayerColor"):
+            if name == "PlayerColor":
                 mul = nodes.new("ShaderNodeMix")
                 mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
                 mul.inputs["Factor"].default_value = 1
-                mul.inputs[7].default_value = (*(SEAT_COLORS.get(name[-2:], player)), 1)
+                mul.inputs[7].default_value = (*player, 1)
                 links.new(source, mul.inputs[6])
                 source = mul.outputs[2]
             links.new(source, bsdf.inputs["Base Color"])
@@ -280,10 +282,32 @@ GLYPHS = (
 )
 
 
+def _line(*points):
+    return tuple(zip(points, points[1:]))
+
+
+# One sign for each player colour, drawn in the same way.
+SIGNS = {
+    # Drop with a wave.
+    "blue": _line((0, 1), (.52, .25), (.78, -.30), (.50, -.82), (0, -1), (-.50, -.82), (-.78, -.30), (-.52, .25), (0, 1))
+    + _line((-.36, -.22), (0, -.46), (.36, -.22)),
+    # Flame with three tips.
+    "red": _line((-.72, .45), (-.62, -.50), (0, -1), (.62, -.50), (.72, .45), (.30, .05), (0, 1), (-.30, .05), (-.72, .45)),
+    # Leaf with a stem and veins.
+    "green": _line((0, 1), (.62, .55), (.72, .02), (0, -.55), (-.72, .02), (-.62, .55), (0, 1)) + _line((0, .45), (0, -1)),
+    # Two mountains with a snow line.
+    "yellow": _line((-1.1, -.80), (-.28, .95), (.24, -.05), (.52, .38), (1.1, -.80), (-1.1, -.80)) + _line((-.72, .02), (-.45, -.22), (-.18, .02), (.24, -.05)),
+}
+
+
 def glyph(index, size, stroke, height):
+    return strokes(GLYPHS[index % len(GLYPHS)], size, stroke, height)
+
+
+def strokes(segments, size, stroke, height):
     """Sign lying on the XY plane, raised by height towards +Z."""
     verts, faces = [], []
-    for i, ((x0, y0), (x1, y1)) in enumerate(GLYPHS[index % len(GLYPHS)]):
+    for i, ((x0, y0), (x1, y1)) in enumerate(segments):
         top = height + i * .0008  # strokes at the same height would flicker where they cross
         a, b = Vector((x0 * .8, y0)) * size, Vector((x1 * .8, y1)) * size
         t = (b - a).normalized()

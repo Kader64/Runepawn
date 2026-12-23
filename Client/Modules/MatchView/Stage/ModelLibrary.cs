@@ -27,18 +27,17 @@ internal static class ModelLibrary
         return pawn;
     }
 
-    /// <param name="seatColors">The index is the seat. A board for four with only three players has one gray side.</param>
-    public static Node3D CreateBoard(IReadOnlyList<Color> seatColors)
+    /// <summary>The board without its sides. It looks the same from everywhere.</summary>
+    public static Node3D CreateBoard() => Load(ModelNames.Board) ?? Shape(new BoxMesh { Size = new Vector3(15, 0.4f, 15) }, -0.2f, new Color("c9b48a"));
+
+    /// <param name="quarters">Clockwise quarter turns from the bottom of the screen.</param>
+    public static Node3D CreateSide(string name, int quarters)
     {
-        var board = Load(seatColors.Count == Runepawn.Contracts.Game.Board.MinPlayers ? ModelNames.Board : ModelNames.BoardFour) ?? Shape(new BoxMesh { Size = new Vector3(15, 0.4f, 15) }, -0.2f, new Color("c9b48a"));
-        // The board shows all players, so it has its own color materials for each seat.
-        for (var seat = 0; seat < Runepawn.Contracts.Game.Board.MaxPlayers; seat++)
-        {
-            var color = seat < seatColors.Count ? seatColors[seat] : Palette.Nobody;
-            SetColor(board, $"{ModelNames.PlayerColorMaterial}_{seat}", color);
-            SetColor(board, $"{ModelNames.PlayerRuneMaterial}_{seat}", color);
-        }
-        return board;
+        var side = Load(ModelNames.Side(name)) ?? new Node3D();
+        side.Rotation = new Vector3(0, -quarters * Mathf.Pi / 2, 0);
+        // The signs stay upright for the viewer.
+        foreach (var sign in side.FindChildren("Sign*", nameof(Node3D), owned: false).Cast<Node3D>()) sign.Rotation = -side.Rotation;
+        return side;
     }
 
     public static Node3D CreateTrap(Color owner)

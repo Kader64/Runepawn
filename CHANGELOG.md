@@ -13,6 +13,11 @@ The app and the server have to be updated together.
 - When the opponent leaves a 1v1 match, you win at once.
 - Players who leave a match, or stay away until its end, have to wait before the next search: 2 minutes, then 10, 30 and 120 for the next leaves within 24 hours.
 
+**Board**
+
+- New look of the board in every match. Each color has its own element, sign and surroundings: blue is water, red is fire, green is nature and yellow is earth.
+- Start bases are brighter, with borders in the color of their sign, and every home lane has one color.
+
 **Interface**
 
 - New main screen, with a list of game modes: 1v1, 1v1v1v1 and matches against one to three bots.
