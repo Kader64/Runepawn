@@ -141,7 +141,10 @@ def lawn(b, rng, m):
         a = rng.uniform(0, 2 * math.pi)
         # The lawn is square, so it is narrow at the sides and deep in the corners.
         edge = BASE_LAWN / max(abs(math.sin(a)), abs(math.cos(a)))
-        r = rng.uniform(BASE_RADIUS + .06, edge - .05)
+        low, high = BASE_RADIUS + .11, edge - .28  # the blades lean, so they need room to stay inside the lawn
+        if high < low:
+            continue
+        r = rng.uniform(low, high)
         at = Vector((r * math.sin(a), r * math.cos(a), -.06))
         if all((at - o).length > d for o, d in taken):
             taken.append((at, .20))

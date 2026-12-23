@@ -14,6 +14,13 @@ The app and the server have to be updated together.
 - **Start tiles** protect nobody. Pawns that stand there can be captured by moves and by every ability, and an opponent may stop on your start tile until you roll a 6 and capture them.
 - The bot plays by the new rules and goes around enemy traps.
 
+**Board**
+
+- The start bases stand on grass, with stones in the corners instead of lamps.
+- The start tile has a round rune with a star.
+- Runes in the bases and on the start tiles have the colour of their owner.
+- Traps look like simple bear traps, with a plate in the colour of their owner.
+
 ## 0.2.0 (2026-12-23)
 
 **Pawns**
