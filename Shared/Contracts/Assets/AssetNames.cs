@@ -74,17 +74,35 @@ public static class UiNames
     public const string Ornament = "ornament.svg";
     /// <summary>Empty stone circle on which the chosen pawns stand on the main screen.</summary>
     public const string Podium = "podium.png";
+    /// <summary>Square with rays of light from its middle, placed behind the winner's pawns.</summary>
+    public const string Rays = "rays.svg";
+    /// <summary>Stone ring for eight runes, 600x616, shown during a search. The runes stand 216 from its middle at (300, 300).</summary>
+    public const string RuneRing = "rune_ring.svg";
+    /// <summary>Diamond between two opponents, without the letters.</summary>
+    public const string Versus = "versus.svg";
 
     /// <summary>Hollow in the pawn case in the shape of a pawn.</summary>
     public const string PawnDent = "pawn_dent.png";
     public const string CommanderNiche = "commander_niche.svg";
     public const string CaseHinge = "case_hinge.svg";
 
+    /// <summary>The die.</summary>
     public const string IconBattle = "icon_battle.png";
+    /// <summary>Tabs of the menu. Each has a golden look for the chosen tab.</summary>
     public const string IconLoadout = "icon_loadout.svg";
+    public const string IconLoadoutChosen = "icon_loadout_chosen.svg";
+    public const string IconSwords = "icon_swords.svg";
+    public const string IconSwordsChosen = "icon_swords_chosen.svg";
     public const string IconSettings = "icon_settings.svg";
+    public const string IconSettingsChosen = "icon_settings_chosen.svg";
     public const string IconClose = "icon_close.svg";
     public const string IconCheck = "icon_check.svg";
+    /// <summary>The button opens a list of choices.</summary>
+    public const string IconExpand = "icon_expand.svg";
+    /// <summary>Game modes.</summary>
+    public const string IconDuel = "icon_duel.svg";
+    public const string IconFourPlayers = "icon_four_players.svg";
+    public const string IconBot = "icon_bot.svg";
     /// <summary>Button which shows the whole board again after zooming.</summary>
     public const string IconWholeBoard = "icon_whole_board.svg";
 
@@ -109,6 +127,8 @@ public static class UiNames
 public static class ThemeVariations
 {
     // Button
+    /// <summary>Wide toggle button in a list with one choice. It holds a symbol and texts of its own.</summary>
+    public const string ChoiceButton = "ChoiceButton";
     /// <summary>Square button with an icon.</summary>
     public const string CloseButton = "CloseButton";
     /// <summary>The commander's ability can be used.</summary>
@@ -143,6 +163,10 @@ public static class ThemeVariations
     public const string InfoPanel = "InfoPanel";
     public const string NamePlateEmptyPanel = "NamePlateEmptyPanel";
     public const string NamePlatePanel = "NamePlatePanel";
+    /// <summary>The player, next to <c>EnemyPanel</c> of the opponent.</summary>
+    public const string OwnPanel = "OwnPanel";
+    /// <summary>The player's own sign on the main screen.</summary>
+    public const string PlayerPanel = "PlayerPanel";
     /// <summary>Wide sign with gems. Give it a height close to 180, so that the gems keep their shape.</summary>
     public const string PlaquePanel = "PlaquePanel";
     /// <summary>Panel which slides in from the bottom.</summary>
