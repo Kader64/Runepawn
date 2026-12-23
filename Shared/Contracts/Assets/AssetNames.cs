@@ -34,6 +34,10 @@ public static class ModelNames
     /// <summary>Material of the runes that glow in the player's color.</summary>
     public const string PlayerRuneMaterial = "PlayerRune";
 
+    /// <summary>Side of the board where nobody plays.</summary>
+    public const string Grove = "grove";
+    /// <param name="name">"blue", "red", "green", "yellow" or <see cref="Grove"/>.</param>
+    public static string Side(string name) => "side_" + name;
     public static string PawnHead(PawnTypeId pawn) => "head_" + pawn.Value;
     public static string Commander(CommanderId commander) => "commander_" + commander.Value;
 }
