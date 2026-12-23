@@ -21,10 +21,11 @@ internal sealed partial class ChoiceCard : Button
         Place(_mark, new Rect2(-112, 44, 68, 68));
     }
 
-    public void ShowMode(ModeOption option)
+    /// <param name="infoKey">Shown instead of the description of the mode.</param>
+    public void ShowMode(ModeOption option, string? infoKey = null)
     {
         _symbol.Texture = GD.Load<Texture2D>(AssetFolders.Ui + option.Icon);
-        (_name.Text, _info.Text) = (option.NameKey, option.InfoKey);
+        (_name.Text, _info.Text) = (option.NameKey, infoKey ?? option.InfoKey);
     }
 
     /// <param name="icon">One of <see cref="UiNames"/>, or nothing.</param>

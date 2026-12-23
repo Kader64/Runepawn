@@ -1,5 +1,6 @@
 using Godot;
-using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Identity;
+using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Client.Menu;
 
@@ -11,6 +12,8 @@ internal sealed partial class SearchOverlay : Control
     private Label _slow = null!;
     private Label _error = null!;
     private Button _cancel = null!;
+    private SearchPlayers _players = null!;
+    private bool _four;
 
     public event Action? CancelPressed;
 
@@ -20,27 +23,38 @@ internal sealed partial class SearchOverlay : Control
         _time = GetNode<Label>("%SearchTime");
         _slow = GetNode<Label>("%SearchSlow");
         _error = GetNode<Label>("%SearchError");
+        _players = GetNode<SearchPlayers>("%SearchPlayers");
         _cancel = GetNode<Button>("%Cancel");
         _cancel.Pressed += () => CancelPressed?.Invoke();
     }
 
-    public void ShowState(SearchState state, Contracts.Common.Error? error)
+    /// <param name="own">Stands first among those who wait.</param>
+    public void ShowState(MatchSearch search, PlayerSummary? own)
     {
+        var (state, error) = (search.State, search.Error);
+        _four = search.Mode == GameMode.FourPlayers;
         _title.Text = state switch
         {
             SearchState.Joining => "menu.search.joining",
             SearchState.Cancelling => "menu.search.cancelling",
-            SearchState.Found => "menu.search.found",
-            _ => "menu.search.searching",
+            SearchState.Found => search.Mode == GameMode.Duel1v1 ? "menu.search.found" : "menu.search.found_four",
+            _ => _four ? "menu.search.searching_four" : "menu.search.searching",
         };
         _cancel.Disabled = state is not (SearchState.Joining or SearchState.Searching);
         _error.Text = error is null ? "" : $"error.{error.Code}";
+        // An error takes the same place.
+        _players.Visible = _four && error is null && state == SearchState.Searching;
+        if (!_players.Visible) return;
+
+        // Until the first message the player is the only one known.
+        var waiting = search.Progress?.Players ?? (own is null ? [] : [own]);
+        _players.ShowPlayers([.. waiting.OrderByDescending(p => p.Player == own?.Player).Select(p => p.DisplayName)], search.Progress?.PlayersNeeded ?? 4);
     }
 
     public void ShowTime(TimeSpan elapsed, bool slow)
     {
         _time.Text = $"{(int)elapsed.TotalMinutes}:{elapsed.Seconds:00}";
         // Keeps its place, so the button below does not jump under the finger. An error takes the same place.
-        _slow.Modulate = slow && _error.Text == "" ? Colors.White : Colors.Transparent;
+        _slow.Modulate = slow && !_four && _error.Text == "" ? Colors.White : Colors.Transparent;
     }
 }

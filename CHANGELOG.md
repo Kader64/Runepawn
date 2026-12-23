@@ -15,10 +15,11 @@ The app and the server have to be updated together.
 
 **Interface**
 
-- New main screen, with a list of game modes. For now only the duel can be played; 1v1v1v1 and bot matches are marked as coming soon.
+- New main screen, with a list of game modes: 1v1, 1v1v1v1 and matches against one to three bots.
 - New login, loading and search screens. A ring of runes lights up while the game looks for an opponent.
 - Settings are split into sound, language and account, and the language is chosen in its own window.
 - New "Opponent found!" screen before a match, and a larger opponent's bar during it.
+- In 1v1v1v1 all four players are shown before the match, and the result lists their places. A player with all pawns home can keep watching or leave without a penalty.
 - During a match the panels of opponents who wait for their turn are darker.
 - A menu during a match, with the volume and a way to leave. The Android back button opens it too.
 - After leaving a match early, the main screen counts down to the next one.
