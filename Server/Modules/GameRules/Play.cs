@@ -41,6 +41,11 @@ internal sealed class Play(GameState state, Rulebook rules)
     public PawnState? PawnOnTrack(int trackIndex) =>
         Pawns.FirstOrDefault(pawn => pawn.Location == new PawnLocation(PawnZone.Track, trackIndex));
 
+    /// <inheritdoc cref="Track.Locate"/>
+    public PawnLocation Locate(int seat, int steps) => Track.Locate(State.Seats.Count, seat, steps);
+
+    public bool IsStartTile(int trackIndex) => Board.StartTiles[State.Seats.Count].Contains(trackIndex);
+
     public void Emit(GameEvent gameEvent) => _events.Add(new EmittedEvent(gameEvent));
 
     public void Update(PawnState pawn) => Update(State.Seats[pawn.Pawn.Seat] with
@@ -55,7 +60,7 @@ internal sealed class Play(GameState state, Rulebook rules)
     /// </summary>
     public PawnLocation Place(PawnRef pawn, int steps)
     {
-        var location = Track.Locate(pawn.Seat, steps);
+        var location = Locate(pawn.Seat, steps);
         Update(Pawn(pawn) with { Steps = steps, Location = location });
         foreach (var effect in Pawn(pawn).Effects.Where(effect => StatusOf(effect).EndsOnMove))
             RemoveEffect(pawn, effect.Id, EffectRemovalReason.Escaped);
@@ -102,7 +107,7 @@ internal sealed class Play(GameState state, Rulebook rules)
         var target = pawn.Steps is { } steps ? steps + roll + bonus : 0;
         if (target > Board.HomeSteps) return null;
 
-        var destination = Track.Locate(pawn.Pawn.Seat, target);
+        var destination = Locate(pawn.Pawn.Seat, target);
         if (OccupantFor(pawn.Pawn.Seat, destination) is not { } occupant) return new MovePlan(target, bonus, destination, null);
         return CanCapture(pawn, occupant) ? new MovePlan(target, bonus, destination, occupant.Pawn) : null;
     }

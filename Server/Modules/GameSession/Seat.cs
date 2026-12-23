@@ -3,12 +3,14 @@ using Runepawn.Contracts.Match;
 
 namespace Runepawn.Server.GameSession;
 
-/// <summary>What GameSession remembers about one player of a match.</summary>
-internal sealed class Seat(int index, PlayerSummary player)
+/// <summary>What GameSession remembers about one seat of a match.</summary>
+/// <param name="isBot">The seat belongs to a bot from the start. It gets no messages and nobody can take it over.</param>
+internal sealed class Seat(int index, PlayerSummary player, bool isBot)
 {
     public int Index { get; } = index;
     public PlayerSummary Player { get; } = player;
-    public SeatController Controller { get; set; } = SeatController.Player;
+    public bool IsBot { get; } = isBot;
+    public SeatController Controller { get; set; } = isBot ? SeatController.Bot : SeatController.Player;
     public bool HasJoined { get; set; }
 
     /// <summary>The player left for good. The bot plays for them and they are told nothing more.</summary>

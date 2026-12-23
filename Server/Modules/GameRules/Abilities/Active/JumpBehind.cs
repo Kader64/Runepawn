@@ -9,7 +9,7 @@ internal sealed class JumpBehind(int sightRange) : ActiveEffect
     public override bool CanApply(Play play, PawnState user, PawnState? target) => StepsBehind(play, user, target!) is not null;
 
     public override PawnLocation? Destination(Play play, PawnState user, PawnState? target) =>
-        Track.Locate(user.Pawn.Seat, StepsBehind(play, user, target!)!.Value);
+        play.Locate(user.Pawn.Seat, StepsBehind(play, user, target!)!.Value);
 
     public override void Apply(Play play, PawnState user, PawnState? target)
     {

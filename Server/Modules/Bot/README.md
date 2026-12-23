@@ -1,6 +1,6 @@
 # Bot
 
-Plays for a player who stopped responding. It implements `IBotPlayer`: it gets the state its player would see and the legal actions, and returns one of those actions. It keeps no state, so GameSession can call it for any number of matches at once.
+Plays for a player who stopped responding or left, and for the bots of a match against bots. It implements `IBotPlayer`: it gets the state its player would see and the legal actions, and returns one of those actions. It keeps no state, so GameSession can call it for any number of matches at once.
 
 ## How it decides
 
@@ -8,7 +8,7 @@ Plays for a player who stopped responding. It implements `IBotPlayer`: it gets t
 2. It scores the state before and after the action. The unit is one tile of progress. The score covers:
    - **home and progress:** tiles travelled, with a bonus for reaching Home,
    - **capture:** the progress the enemy loses, with a bonus,
-   - **escape:** the chance that an enemy captures the pawn with its next roll,
+   - **escape:** the chance that an enemy captures the pawn with its next roll, where every enemy player has a roll of their own,
    - **leaving the base:** a pawn in StartBase has a negative value,
    - **poison and traps:** the chance that they capture a pawn,
    - **enemy abilities:** fire, the pull of a Siren, a charge, and a Famine about to enter home,
@@ -56,4 +56,4 @@ dotnet test Tests/Bot.Tests
 dotnet test Tests/Bot.Matches.Tests
 ```
 
-`Bot.Tests` builds states and legal actions by hand, so it needs no other module. `Bot.Matches.Tests` plays 1,000 matches against a random player on the real GameRules, in a separate project so that the module can still be built and tested alone. The bot wins more than 80% of them.
+`Bot.Tests` builds states and legal actions by hand, so it needs no other module. `Bot.Matches.Tests` plays 1,000 matches of 2, 3 and 4 players against random players on the real GameRules, in a separate project so that the module can still be built and tested alone. The bot wins about 85% of the duels and 60% of the matches of four.

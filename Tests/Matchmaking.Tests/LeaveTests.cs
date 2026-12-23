@@ -60,6 +60,16 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
     }
 
     [Fact]
+    public async Task Player_with_a_penalty_can_still_play_against_bots()
+    {
+        await using var module = await TestModule.StartAsync(database.ConnectionString);
+        await PlayAndLeaveAsync(module);
+
+        Assert.Equal(ErrorCode.SearchBlocked, await module.JoinAsync(_anna, GameMode.FourPlayers));
+        Assert.Null(await module.JoinAsync(_anna, GameMode.BotMatch, bots: 1));
+    }
+
+    [Fact]
     public async Task Only_the_player_who_left_is_released()
     {
         await using var module = await TestModule.StartAsync(database.ConnectionString);

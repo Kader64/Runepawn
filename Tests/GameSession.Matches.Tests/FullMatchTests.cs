@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Time.Testing;
 using Npgsql;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -44,13 +45,7 @@ public sealed class FullMatchTests(GameServer server, ITestOutputHelper output) 
         await gone.DisconnectAsync();
 
         var watching = idle.WatchAsync();
-        while (!watching.IsCompleted)
-        {
-            clock.Advance(TimeSpan.FromSeconds(1.5));
-            await Task.Delay(1);
-        }
-
-        var (ended, messages) = await watching;
+        var (ended, messages) = await HurryAsync(clock, watching, realMilliseconds: 1);
         Assert.Equal(MatchEndReason.AllPawnsHome, ended.Reason);
         Assert.Single(messages.OfType<InactivityWarning>());
         Assert.Equal(2, messages.OfType<SeatControlChanged>().Count(change => change.Controller == SeatController.Bot));
@@ -74,6 +69,58 @@ public sealed class FullMatchTests(GameServer server, ITestOutputHelper output) 
         Assert.Equal(staying.Id.Value, await FindSavedWinnerAsync(ended));
         await staying.DisconnectAsync();
         await staying.FindOpponentAsync();
+    }
+
+    [Fact]
+    public async Task Four_players_play_until_three_places_are_taken_and_the_one_who_leaves_is_last()
+    {
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        await using var running = server.Start(clock);
+        var players = await Task.WhenAll(Enumerable.Range(1, 4)
+            .Select(seed => TestPlayer.LogInAsync(running.Address, seed, mode: GameMode.FourPlayers)));
+        await Task.WhenAll(players.Select(player => player.FindMatchAsync()));
+        var leaving = players[0];
+        var playing = players.Skip(1).Select(player => player.PlayAsync()).ToArray();
+
+        await leaving.LeaveAsync();
+
+        var endings = await HurryAsync(clock, Task.WhenAll(playing));
+        var places = endings[0]!.Places;
+        output.WriteLine($"Places: {string.Join(", ", places)}");
+        Assert.Equal(MatchEndReason.AllPawnsHome, endings[0]!.Reason);
+        Assert.Equal([0, 1, 2, 3], places.Order());
+        Assert.DoesNotContain(places[^1], players.Skip(1).Select(player => player.Seat));
+        Assert.All(endings, ended => Assert.Equal(places, ended!.Places));
+        Assert.Equal(players.Single(player => player != leaving && player.Seat == places[0]).Id.Value, await FindSavedWinnerAsync(endings[0]!));
+        foreach (var player in players) await player.DisposeAsync();
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public async Task Player_finishes_a_match_against_bots(int bots)
+    {
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        await using var running = server.Start(clock);
+        await using var player = await TestPlayer.LogInAsync(running.Address, seed: 1, mode: GameMode.BotMatch, bots: bots);
+        await player.FindMatchAsync();
+
+        var ended = await HurryAsync(clock, player.PlayAsync());
+
+        Assert.Equal(MatchEndReason.AllPawnsHome, ended!.Reason);
+        Assert.Equal(Enumerable.Range(0, bots + 1), ended.Places.Order());
+    }
+
+    /// <summary>Bots take 1.5 s for every decision, so the clock runs much faster than the real one until the match ends.</summary>
+    /// <param name="realMilliseconds">How long each 1.5 s lasts. The default leaves the players time to act.</param>
+    private static async Task<T> HurryAsync<T>(FakeTimeProvider clock, Task<T> match, int realMilliseconds = 10)
+    {
+        while (!match.IsCompleted)
+        {
+            clock.Advance(TimeSpan.FromSeconds(1.5));
+            await Task.Delay(realMilliseconds);
+        }
+        return await match;
     }
 
     /// <summary>The result is saved just after the players learn about it.</summary>

@@ -4,8 +4,8 @@ using Runepawn.Contracts.Game;
 namespace Runepawn.Server.GameSession.Tests;
 
 /// <summary>
-/// A tiny game in place of GameRules: roll, move one of two pawns, end the turn. A 6 gives an extra roll. The first
-/// pawn to travel <see cref="WinSteps"/> wins. Pawn 3 has an ability that only its owner sees, usable at any time
+/// A tiny game in place of GameRules: roll, move one of two pawns, end the turn. A 6 gives an extra roll. A player
+/// whose pawn has travelled <see cref="WinSteps"/> finishes. Pawn 3 has an ability that only its owner sees, usable at any time
 /// except between the roll and the move.
 /// </summary>
 internal sealed class FakeRules : IGameRules
@@ -28,7 +28,7 @@ internal sealed class FakeRules : IGameRules
                 Location = new PawnLocation(seat == FinishedSeat ? PawnZone.Home : PawnZone.StartBase, 0),
             })])).ToArray();
         return new RulesOutcome(
-            new GameState(setup.StartingSeat, 1, TurnPhase.BeforeRoll, null, false, seats, [], []),
+            new GameState(setup.StartingSeat, 1, TurnPhase.BeforeRoll, null, false, seats, [], FinishedSeat is { } finished ? [finished] : []),
             [new(new GameStarted(setup.StartingSeat)), new(new TurnStarted(setup.StartingSeat, 1))]);
     }
 
@@ -64,7 +64,9 @@ internal sealed class FakeRules : IGameRules
 
     private static RulesOutcome EndTurn(GameState state)
     {
-        var (seat, next) = (state.ActiveSeat, (state.ActiveSeat + 1) % state.Seats.Count);
+        var seat = state.ActiveSeat;
+        var next = Enumerable.Range(1, state.Seats.Count).Select(step => (seat + step) % state.Seats.Count)
+            .First(other => !state.FinishedSeats.Contains(other));
         return new(
             state with { ActiveSeat = next, TurnNumber = state.TurnNumber + 1, Phase = TurnPhase.BeforeRoll },
             [new(new TurnEnded(seat)), new(new TurnStarted(next, state.TurnNumber + 1))]);
@@ -85,7 +87,13 @@ internal sealed class FakeRules : IGameRules
         state = state with { Seats = seats, Roll = null, Phase = TurnPhase.AfterMove };
 
         if (steps >= WinSteps)
-            return new(state with { Phase = TurnPhase.Finished, FinishedSeats = [pawn.Seat] }, [moved, new(new PlayerFinished(pawn.Seat, 1))]);
+        {
+            state = state with { FinishedSeats = [.. state.FinishedSeats, pawn.Seat] };
+            var finished = new EmittedEvent(new PlayerFinished(pawn.Seat, state.FinishedSeats.Count));
+            if (state.FinishedSeats.Count >= state.Seats.Count - 1) return new(state with { Phase = TurnPhase.Finished }, [moved, finished]);
+            var (after, events) = (EndTurn(state).State, EndTurn(state).Events);
+            return new(after, [moved, finished, .. events]);
+        }
         return roll == 6
             ? new(state with { Phase = TurnPhase.BeforeRoll }, [moved, new(new ExtraRollGranted(pawn.Seat))])
             : new(state, [moved]);

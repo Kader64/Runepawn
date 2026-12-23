@@ -16,35 +16,34 @@ public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
     private const int Matches = 1_000;
     private const int MaxActions = 20_000;
 
-    /// <summary>
-    /// Random play wins about 500 matches, and more than 600 only once in billions of runs,
-    /// so the threshold tells the bot apart from luck.
-    /// </summary>
-    private const int RequiredWins = 600;
-
     private static readonly PawnDefinition[] Pawns = ReadPawns();
 
     private readonly ServiceProvider _services =
         new ServiceCollection().AddBot().AddGameRules().BuildServiceProvider();
 
-    [Fact]
-    public void Bot_always_plays_legally_and_wins_more_often_than_a_random_player()
+    /// <summary>One bot against random players. The required wins are so far above an equal share that luck does not reach them.</summary>
+    [Theory]
+    [InlineData(2, 600)]
+    [InlineData(3, 450)]
+    [InlineData(4, 360)]
+    public void Bot_always_plays_legally_and_wins_more_often_than_random_players(int players, int requiredWins)
     {
-        var wins = Enumerable.Range(0, Matches).AsParallel().Count(BotWins);
+        var wins = Enumerable.Range(0, Matches).AsParallel().Count(match => BotWins(match, players));
 
-        output.WriteLine($"The bot won {wins} of {Matches} matches.");
-        Assert.True(wins >= RequiredWins, $"The bot won only {wins} of {Matches} matches.");
+        output.WriteLine($"The bot won {wins} of {Matches} matches of {players} players.");
+        Assert.True(wins >= requiredWins, $"The bot won only {wins} of {Matches} matches of {players} players.");
     }
 
-    /// <summary>The bot changes seats every match and the starting seat every two, so neither has an advantage.</summary>
-    private bool BotWins(int match)
+    /// <summary>The bot changes seats every match, and the starting seat changes after each round, so neither has an advantage.</summary>
+    private bool BotWins(int match, int players)
     {
         var rules = _services.GetRequiredService<IGameRules>();
         var bot = _services.GetRequiredService<IBotPlayer>();
         var random = new Random(match);
-        var botSeat = match % 2;
+        var botSeat = match % players;
 
-        var state = rules.CreateGame(new MatchSetup([RandomLoadout(random), RandomLoadout(random)], match / 2 % 2)).State;
+        var state = rules.CreateGame(new MatchSetup(
+            [.. Enumerable.Range(0, players).Select(_ => RandomLoadout(random))], match / players % players)).State;
         for (var i = 0; i < MaxActions && state.Phase != TurnPhase.Finished; i++)
         {
             var legal = rules.GetLegalActions(state);

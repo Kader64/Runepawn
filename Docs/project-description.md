@@ -12,7 +12,7 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 - home screen with a Play button and Clash Royale style navigation: a bottom bar and tabs swiped with a finger,
 - loadout: browsing and choosing pawns and the commander,
 - matchmaking that can be cancelled,
-- online 1v1 match with reconnection,
+- online matches with reconnection: 1v1, 1v1v1v1, and one player against 1 to 3 bots,
 - a simple bot that replaces an inactive player,
 - settings: volume, language (English by default, Polish), log out.
 
@@ -37,20 +37,20 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 | Loadout | `Loadout` | 4 pawns and a commander |
 | Commander | `Commander` | An effect for the whole player |
 
-## 1v1 game rules
+## Game rules
 
-The first player to bring all 4 pawns home wins.
+The first player to bring all 4 pawns home wins. With 3 or 4 players the match goes on for the other places and ends when only one player still has pawns on the way. A player who has finished has no more turns and may leave without waiting for the end.
 
 ### Board
 
 - Cross-shaped board: 56 track tiles indexed 0–55, movement is clockwise. The four corner cells of the middle 3x3 square belong to the track, so pawns turn through them instead of moving diagonally.
-- In 1v1 the start tiles are 0 and 28, so the players sit opposite each other.
+- In 1v1 the start tiles are 0 and 28, so the players sit opposite each other. Four players start on 0, 14, 28 and 42. Three players, which is one against two bots, start on 0, 14 and 28, and one side stays empty.
 - A pawn travels 55 track tiles, counting its start tile, then 5 home lane tiles, then enters home.
 - Entering home requires an exact roll. A move that overshoots home is not allowed.
 
 ### Turn flow
 
-1. The server draws who starts. Players then alternate.
+1. The server draws who starts. The turn then goes around the board clockwise and skips players who have finished.
 2. Before rolling, the player may use abilities. `ACTIVE_TURN` ends the turn, `ACTIVE` does not consume it.
 3. The player rolls the die (1–6) and chooses a pawn to move.
 4. Leaving the start base requires a 6. After leaving, the player gets an extra roll. A 6 used for a normal move does not give one. Instead of the extra roll, the player may use an `ACTIVE_TURN` ability, which ends the turn.
@@ -77,7 +77,8 @@ The first player to bring all 4 pawns home wins.
 ### Leaving a match
 
 - A player can leave a running match at any time and cannot return to it.
-- In 1v1 the opponent wins at once. In a match of four, the bot plays on with the pawns of the player who left, and that player takes the last place.
+- In 1v1 the opponent wins at once. In a match of four, the bot plays on with the pawns of the player who left, and that player takes the last place, wherever the bot brings the pawns. The match ends at once when only one of the players who stayed still has pawns on the way.
+- A match against bots ends when the player leaves.
 - Leaving blocks the search for the next match: 2 minutes for the first time, 10 for the second, 30 for the third and 2 hours for every further one, counting the leaves of the last 24 hours.
 - There is no penalty for leaving after bringing all pawns home, or for leaving a match against bots. A disconnected player gets none if they return before the end of the match.
 
@@ -196,7 +197,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 **6. Matchmaking** (`features/matchmaking`)
 
-- 1v1 queue ordered by request time. The search lasts until an opponent is found, the player cancels, or an error occurs, which the player is told about.
+- Separate queues for 1v1 and 1v1v1v1, ordered by request time. Those who wait for four players see who is already there. A match against bots starts at once. The search lasts until an opponent is found, the player cancels, or an error occurs, which the player is told about.
 - Publishes the `MatchFound` event after pairing.
 - Blocks the search for a while after the player leaves a match. The times are in `Shared/Balance/leave-penalty.json`.
 - Done when a player cannot be in two matches at once and disconnecting removes them from the queue.
@@ -215,9 +216,10 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 **9. Bot** (`features/bot`)
 
+- Plays for an absent player and for every bot of a match against bots.
 - Chooses one of the allowed actions by weights: home, capture, escape, leaving the base, progress. Similar scores are settled at random.
 - Sees only what the player would see.
-- Done when it always returns an allowed action and wins more often than a random player over 1,000 matches.
+- Done when it always returns an allowed action and wins more often than random players over 1,000 matches of 2, 3 and 4 players.
 
 ### Client
 

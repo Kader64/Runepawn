@@ -9,7 +9,7 @@ namespace Runepawn.Server.GameRules.Tests;
 /// <summary>Places named after the board size, so that the tests hold for a board of any length.</summary>
 internal static class Places
 {
-    /// <summary>Start tile of seat 1, opposite tile 0. Checked against <see cref="Board.DuelStartTiles"/>.</summary>
+    /// <summary>Start tile of seat 1, opposite tile 0. Checked against <see cref="Board.StartTiles"/>.</summary>
     public const int EnemyStart = Board.TrackLength / 2;
 
     /// <summary>Steps of a pawn on its last track tile and on its first home lane tile.</summary>
@@ -38,10 +38,12 @@ internal sealed class Scenario
 
     /// <param name="mine">Pawns of seat 0. Missing ones are filled with other types that stay in the start base.</param>
     /// <param name="rules">Other rules than those of the game, to test parts that no character uses yet.</param>
-    public Scenario(PawnTypeId[]? mine = null, PawnTypeId[]? theirs = null, Rulebook? rules = null)
+    /// <param name="players">Seats from 2 up get the default pawns.</param>
+    public Scenario(PawnTypeId[]? mine = null, PawnTypeId[]? theirs = null, Rulebook? rules = null, int players = 2)
     {
         _rules = rules is null ? DefaultRules : new GameRulesEngine(rules);
-        State = _rules.CreateGame(new MatchSetup([Characters.Pinned.Loadout(Fill(mine)), Characters.Pinned.Loadout(Fill(theirs))], 0)).State;
+        State = _rules.CreateGame(new MatchSetup(
+            [.. Enumerable.Range(0, players).Select(seat => Characters.Pinned.Loadout(Fill(seat switch { 0 => mine, 1 => theirs, _ => null })))], 0)).State;
         // Most tests are not about the commander, and a possible reroll would keep the turn open.
         WithRerolls(0);
     }
@@ -54,13 +56,13 @@ internal sealed class Scenario
 
     public Scenario OnTrack(PawnRef pawn, int tile)
     {
-        var steps = (tile - Board.DuelStartTiles[pawn.Seat] + Board.TrackLength) % Board.TrackLength;
+        var steps = (tile - Board.StartTiles[State.Seats.Count][pawn.Seat] + Board.TrackLength) % Board.TrackLength;
         Assert.True(steps < Board.TrackTilesPerPawn, "This tile is not on the pawn's path.");
         return At(pawn, steps);
     }
 
     public Scenario At(PawnRef pawn, int steps) =>
-        Set(this[pawn] with { Steps = steps, Location = Track.Locate(pawn.Seat, steps) });
+        Set(this[pawn] with { Steps = steps, Location = Track.Locate(State.Seats.Count, pawn.Seat, steps) });
 
     public Scenario Set(PawnState pawn)
     {
@@ -126,7 +128,7 @@ internal sealed class Scenario
 
     public void AssertOnTrack(PawnRef pawn, int tile) => Assert.Equal(new PawnLocation(PawnZone.Track, tile), this[pawn].Location);
 
-    private PawnRef Find(int seat, PawnTypeId type) => State.Seats[seat].Pawns.Single(pawn => pawn.Type == type).Pawn;
+    public PawnRef Find(int seat, PawnTypeId type) => State.Seats[seat].Pawns.Single(pawn => pawn.Type == type).Pawn;
 
     private static PawnTypeId[] Fill(PawnTypeId[]? pawns) =>
         [.. (pawns ?? []).Concat(DefaultPawns).Distinct().Take(Board.PawnsPerPlayer)];
