@@ -21,6 +21,7 @@ STONE, STONE_DARK, GRASS, GRASS2 = srgb("#8d93a8"), srgb("#343a56"), srgb("#6fae
 
 
 TRAY, TRAY_RADIUS = Vector((-3.6, -3.6, 0)), 1.4  # flat spot for the die roll, in quarter 0 coordinates
+BASE_RADIUS, BASE_LAWN = 2.46, 2.90  # start base circle and half the side of the lawn around it
 TREES = ((-6.4, -6.3, 1.25), (-5.1, -6.7, .95), (-6.8, -4.8, 1.0), (-2.5, -6.6, .85), (-6.6, -2.5, .9), (-5.6, -5.4, .7))
 
 
@@ -140,6 +141,30 @@ def crystal(b, x, y, z, h, r, lean=(0, 0)):
     b.add(*lathe([(r * .7, 0), (r, h * .55), (.01, h)], 6), RUNE, WHITE, matrix=m, sharp=10)
 
 
+def garden(b, rng, m):
+    """Flowers, stones and grass spread evenly on the lawn all around a start base."""
+    slots = 32
+    for k in range(slots):
+        a = 2 * math.pi * (k + rng.uniform(-.15, .15)) / slots
+        # The lawn is square, so it is narrow at the sides and deep in the corners.
+        edge = BASE_LAWN / max(abs(math.sin(a)), abs(math.cos(a)))
+        kinds = ("flower", "grass", "stone", "grass")[k % 4],
+        if edge - BASE_RADIUS > .85:
+            kinds += ("grass" if kinds[0] != "grass" else "flower"),
+        for i, kind in enumerate(kinds):
+            size = {"flower": .15, "grass": .10, "stone": rng.uniform(.10, .17)}[kind]
+            low, high = BASE_RADIUS + size + .02, edge - size
+            depth = (i + rng.uniform(.3, .7)) / len(kinds)
+            r = low + (high - low) * depth
+            at = m @ Vector((r * math.sin(a), r * math.cos(a), -.05))
+            if kind == "flower":
+                flower(b, rng, at, rng.choice(FLOWERS))
+            elif kind == "stone":
+                stone(b, rng, at, size)
+            else:
+                grass(b, rng, at)
+
+
 def build_board(mats):
     b = Builder("Board", mats)
     rng = random.Random(11)
@@ -212,12 +237,12 @@ def build_board(mats):
         if q % 2 == 0:
             seat, mid = q // 2, Vector((-4.5, -4.5, 0))
             m = turn @ Matrix.Translation(mid)
-            b.add(*lathe([(2.72, -.08), (2.72, .0), (2.60, .03), (2.40, .03), (2.36, -.03), (.02, -.03)], 40),
+            b.add(*lathe([(BASE_RADIUS, -.08), (BASE_RADIUS, .0), (2.37, .03), (2.25, .03), (2.21, -.03), (.02, -.03)], 40),
                   METAL, GOLD, matrix=m, sharp=40)
-            b.add(*lathe([(2.36, -.06), (2.36, -.012), (.02, -.012)], 40), PLAYERS[seat], (.30,) * 3, matrix=m)
+            b.add(*lathe([(2.21, -.06), (2.21, -.012), (.02, -.012)], 40), PLAYERS[seat], (.30,) * 3, matrix=m)
             for k in range(8):
                 a = 2 * math.pi * (k + .5) / 8
-                sign(b, m @ Vector((1.98 * math.sin(a), 1.98 * math.cos(a), -.010)), k, .19, PLAYER_RUNES[seat], -a)
+                sign(b, m @ Vector((1.97 * math.sin(a), 1.97 * math.cos(a), -.010)), k, .19, PLAYER_RUNES[seat], -a)
             for k, (x, y) in enumerate(((-.85, -.85), (.85, -.85), (-.85, .85), (.85, .85))):
                 at = m @ Vector((x, y, 0))
                 nodes[f"StartBase_{seat}_{k}"] = Vector((at.x, at.y, .06))
@@ -225,24 +250,7 @@ def build_board(mats):
                 b.add(*lathe([(.62, -.05), (.62, .02), (.56, .06), (.01, .06)], 24), PAINTED, STONE, matrix=p, sharp=40)
                 b.add(*tube([(.575 * math.cos(t), .575 * math.sin(t), .045) for t in (2 * math.pi * j / 24 for j in range(24))],
                             .028, 5, closed=True), METAL, GOLD, matrix=p, sharp=80)
-            # A few stones, flowers and tufts of grass in the corners around the circle.
-            for sx, sy, stones, flowers in ((-1, -1, 2, 2), (-1, 1, 1, 3), (1, -1, 1, 3), (1, 1, 1, 2)):
-                taken = []
-
-                def corner_spot(margin):
-                    while True:
-                        p = Vector((rng.uniform(1.75, 2.75) * sx, rng.uniform(1.75, 2.75) * sy, 0))
-                        if p.length > 2.78 + margin and all((p - o).length > margin + r for o, r in taken):
-                            taken.append((p, margin))
-                            return turn @ (mid + p) + Vector((0, 0, -.05))
-
-                for k in range(stones):
-                    s = rng.uniform(.17, .24) if k == 0 else .12
-                    stone(b, rng, corner_spot(s), s)
-                for _ in range(flowers):
-                    flower(b, rng, corner_spot(.13), rng.choice(FLOWERS))
-                for _ in range(4):
-                    grass(b, rng, corner_spot(.07))
+            garden(b, rng, m)
         else:
             die_tray(b, turn @ Matrix.Translation(TRAY))
             for x, y, s in TREES:
