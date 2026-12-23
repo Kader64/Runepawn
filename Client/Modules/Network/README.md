@@ -1,0 +1,45 @@
+# Network
+
+Connects the client to the server: REST, SignalR, tokens and reconnection. It knows only `Shared/Contracts`.
+
+## Contracts
+
+| Contract | How Network uses it |
+| --- | --- |
+| `ISessionClient`, `ILoadoutClient`, `IMatchmakingClient`, `IMatchClient` | Implements |
+| `IClientEventBus` | Publishes only |
+| `ServerMessage` | Publishes every message from the server unchanged, under its own type |
+| `ConnectionStateChanged`, `SessionExpired` | Publishes |
+| `SearchFailed`, `MatchReady` | Also publishes them itself after a break during a search, see below |
+| `ApiRoutes`, `GameHub`, `ContractsJson` | Addresses and JSON settings |
+
+## Session
+
+- The device id and secret are in `user://account.json`, readable only by the app. Losing the file means losing the guest account, so a damaged file is renamed to `account.json.damaged`. Tokens stay in memory.
+- `CurrentPlayer` is remembered between launches until a logout. The first request then logs in by itself.
+- A token is refreshed when the server rejects it, not by its expiry time, because a phone's clock can be wrong. If the refresh is refused too, Network logs in with the device secret. `SessionExpired` means that the server refused both.
+- `LogoutAsync` also works offline. The account stays on the device, so the next guest login returns to it.
+
+## Connection
+
+The hub connection opens on the first search or match and stays open until the logout.
+
+| When the connection breaks | What happens |
+| --- | --- |
+| Always | `Reconnecting`, then attempts after 0.5, 1, 2 and every 5 seconds, then `Connected` |
+| During a match | Network calls `JoinMatch` before `Connected`, so a new `MatchSnapshot` arrives |
+| The match ended in the meantime | No snapshot. After `Connected`, `GetActiveMatchAsync` returns no match |
+| During a search | `SearchFailed` with `NoConnection`. After reconnecting, Network leaves the queue. If the server had already paired the player, it publishes `MatchReady` |
+
+- A call without a reply for 10 s counts as a broken connection. With no calls, SignalR notices a silent break after 30 s.
+- An action is never sent again. The new snapshot has the current prompt.
+- Network does not check `FirstEventNumber`. The module that plays the events does.
+- Cancelling a call works until it is sent. `LeaveQueueAsync` waits for a `JoinQueueAsync` in progress.
+
+## Tests
+
+```
+dotnet test Tests/Client.Tests -p:OnlyModule=Network
+```
+
+They run the whole module against `FakeServer`, a real HTTP and SignalR server with scripted answers that can disappear and come back.
