@@ -147,6 +147,8 @@ _data = {
 }
 
 [node name="AbilityFoolsImmunity" type="Node3D"]
+metadata/moment = 0.15
+metadata/place = "pawn"
 
 [node name="Shield" type="CPUParticles3D" parent="."]
 cast_shadow = 0
