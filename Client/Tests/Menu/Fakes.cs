@@ -24,6 +24,10 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
     public MatchId? ActiveMatch { get; set; }
     public PlayerSummary? CurrentPlayer { get; set; }
 
+    public int? JoinRetryAfterMs { get; set; }
+    /// <summary>Penalty for leaving a match.</summary>
+    public int BlockedForMs { get; set; }
+
     /// <summary>When set, replies to JoinQueue wait for this task.</summary>
     public Task? HoldJoin { get; set; }
 
@@ -58,7 +62,7 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
         await Task.Delay(Delay, CancellationToken.None);
         if (HoldJoin is not null) await HoldJoin;
         if (JoinError is null) events.Publish(new SearchStarted(mode));
-        return Reply(JoinError);
+        return JoinError is { } error ? new Result(new Runepawn.Contracts.Common.Error(error, RetryAfterMs: JoinRetryAfterMs)) : Result.Ok;
     }
 
     public Task<Result> LeaveQueueAsync(CancellationToken cancellationToken = default)
@@ -80,7 +84,8 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
     public Task<Result> ConfirmPresenceAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
     public Task<Result> LeaveMatchAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-    public Task<Result<LeavePenaltyResponse>> GetLeavePenaltyAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result<LeavePenaltyResponse>> GetLeavePenaltyAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(Result<LeavePenaltyResponse>.Ok(new LeavePenaltyResponse(BlockedForMs, 120_000)));
 
     private static Result Reply(ErrorCode? error) => error is { } code ? Result.Fail(code) : Result.Ok;
 }

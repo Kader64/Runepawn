@@ -60,6 +60,34 @@ public sealed class MatchSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Player_who_leaves_goes_to_the_menu_without_a_result()
+    {
+        await _session.StartAsync();
+        _server.OnLeave = () => _bus.Publish(new MatchEnded(Match, [1, 0], MatchEndReason.PlayersLeft));
+
+        await _session.LeaveAsync();
+
+        Assert.True(_left);
+        Assert.Null(_hud.Result);
+    }
+
+    [Fact]
+    public async Task Failed_leaving_keeps_the_player_in_the_match()
+    {
+        _server.LeaveResult = Result.Fail(ErrorCode.NoConnection);
+        await _session.StartAsync();
+
+        await _session.LeaveAsync();
+
+        Assert.False(_left);
+        Assert.Equal([ErrorCode.NoConnection], _hud.Errors);
+
+        _server.LeaveResult = Result.Ok;
+        await _session.LeaveAsync();
+        Assert.True(_left);
+    }
+
+    [Fact]
     public async Task Without_a_match_the_player_returns_to_the_menu()
     {
         _server.Active = Result<ActiveMatchResponse>.Ok(new((MatchId?)null));

@@ -9,6 +9,10 @@ internal static class HudStyle
 {
     /// <summary>Panels are at most this wide, also on a wide screen.</summary>
     public const int ContentWidth = 1032;
+    /// <summary>The square button which opens the menu, next to the opponent.</summary>
+    public const int MenuButtonSize = 160;
+    /// <summary>What the menu button leaves for the opponent.</summary>
+    public const int OpponentWidth = ContentWidth - MenuButtonSize - 16;
 
     /// <param name="name">One of <see cref="UiNames"/>.</param>
     public static Texture2D Ui(string name) => GD.Load<Texture2D>(AssetFolders.Ui + name);

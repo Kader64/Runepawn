@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Client.Menu;
 
@@ -17,6 +18,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private IScreenNavigator _navigator = null!;
     private ISessionClient _session = null!;
     private ILoadoutClient _loadout = null!;
+    private IMatchmakingClient _matchmaking = null!;
     private IClientEventBus _events = null!;
     private MatchSearch _search = null!;
     private MenuAudio _audio = null!;
@@ -35,12 +37,16 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private Label _error = null!;
     private Label _status = null!;
     private Button _fixLoadout = null!;
+    private Button _play = null!;
+    private SearchBlock _block = null!;
+    private Label _blockNote = null!;
 
     public void Initialize(IServiceProvider services)
     {
         _navigator = services.GetRequiredService<IScreenNavigator>();
         _session = services.GetRequiredService<ISessionClient>();
         _loadout = services.GetRequiredService<ILoadoutClient>();
+        _matchmaking = services.GetRequiredService<IMatchmakingClient>();
         _events = services.GetRequiredService<IClientEventBus>();
         _audio = services.GetRequiredService<MenuAudio>();
         _search = ActivatorUtilities.CreateInstance<MatchSearch>(services);
@@ -59,6 +65,9 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _error = GetNode<Label>("%Error");
         _status = GetNode<Label>("%Status");
         _fixLoadout = GetNode<Button>("%FixLoadout");
+        _play = GetNode<Button>("%Play");
+        _block = GetNode<SearchBlock>("%Block");
+        _blockNote = GetNode<Label>("%BlockNote");
         _tabs = [GetNode<MenuTab>("%LoadoutTab"), GetNode<MenuTab>("%BattleTab"), GetNode<MenuTab>("%SettingsTab")];
 
         var name = _session.CurrentPlayer?.DisplayName ?? "";
@@ -78,14 +87,21 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _pager.PageChanged += OnPageChanged;
         _pager.GoTo(BattleTab, animate: false);
 
-        GetNode<Button>("%Play").Pressed += async () =>
+        _play.Pressed += async () =>
         {
             if (_mode.Mode is { } mode) await _search.StartAsync(mode);
         };
         _modeCard.ShowMark(UiNames.IconExpand);
         _modeCard.ShowMode(_mode);
         _modeCard.Pressed += () => _modes.Open(_mode);
-        _modes.Chosen += mode => _modeCard.ShowMode(_mode = mode);
+        _modes.Chosen += mode =>
+        {
+            _modeCard.ShowMode(_mode = mode);
+            RefreshBlock();
+        };
+        _blockNote.Text = ModeOption.All.Any(o => o.Mode is GameMode.BotMatch) ? "menu.home.blocked_bots" : "menu.home.blocked";
+        _block.Ended += RefreshBlock;
+        LoadBlock();
         _overlay.CancelPressed += async () => await _search.CancelAsync();
         _fixLoadout.Pressed += () => _pager.GoTo(LoadoutTab);
         _search.Changed += OnSearchChanged;
@@ -144,6 +160,27 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         if (!_closed.IsCancellationRequested && result.IsSuccess) _showcase.ShowPawns(result.Value.Loadout.Pawns);
     }
 
+    /// <summary>The player may have left the last match. Without an answer the server still refuses the search with the time left.</summary>
+    private async void LoadBlock()
+    {
+        var result = await _matchmaking.GetLeavePenaltyAsync(_closed.Token);
+        if (!_closed.IsCancellationRequested && result.IsSuccess) StartBlock(result.Value.BlockedForMs);
+    }
+
+    private void StartBlock(int leftMs)
+    {
+        _block.Start(leftMs);
+        RefreshBlock();
+    }
+
+    /// <summary>Matches against bots are open also during the block.</summary>
+    private void RefreshBlock()
+    {
+        var blocked = _block.IsActive && _mode.Mode is not GameMode.BotMatch;
+        _block.Visible = _blockNote.Visible = blocked;
+        _play.Visible = !blocked;
+    }
+
     private void OnSearchChanged()
     {
         var active = _search.State != SearchState.Idle;
@@ -152,6 +189,13 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _overlay.ShowState(_search.State, _search.Error);
 
         // During a search the overlay shows the error.
+        if (_search.Error is { Code: ErrorCode.SearchBlocked, RetryAfterMs: { } left })
+        {
+            StartBlock(left);
+            // The countdown says it all.
+            _search.ClearError();
+            return;
+        }
         _notice.Visible = !active && _search.Error is not null;
         _error.Text = _search.Error is { } error ? $"error.{error.Code}" : "";
         _fixLoadout.Visible = _search.Error?.Code is ErrorCode.LoadoutIncomplete

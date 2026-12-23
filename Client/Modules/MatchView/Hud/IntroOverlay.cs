@@ -7,7 +7,7 @@ using Runepawn.Contracts.Client;
 namespace Runepawn.Client.MatchView.Hud;
 
 /// <summary>
-/// The whole screen before a match: both players, then the draw of who starts. A tap skips it.
+/// The whole screen before a match: all players, then the draw of who starts. A tap skips it.
 /// The design exists for a tall and for a short screen, and heights between them are interpolated.
 /// </summary>
 internal sealed partial class IntroOverlay : Control
@@ -24,8 +24,8 @@ internal sealed partial class IntroOverlay : Control
     private readonly Control _content = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _title = HudStyle.Outlined(HudStyle.Text(108, HorizontalAlignment.Center), 30);
     private readonly TextureRect _ornament = HudStyle.Picture(HudStyle.Ui(UiNames.Ornament));
-    private readonly PlayerPlate _enemy = new(own: false);
-    private readonly PlayerPlate _own = new(own: true);
+    /// <summary>From the top to the bottom.</summary>
+    private readonly List<PlayerPlate> _plates = [];
     private readonly TextureRect _versus = HudStyle.Picture(HudStyle.Ui(UiNames.Versus));
     private readonly Label _versusText = HudStyle.Outlined(HudStyle.Text(70, HorizontalAlignment.Center), 24);
     private readonly Label _starts = HudStyle.Outlined(HudStyle.Text(64, HorizontalAlignment.Center), 20);
@@ -38,7 +38,6 @@ internal sealed partial class IntroOverlay : Control
         Visible = false;
         _background.StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered;
         _title.AutoTranslateMode = AutoTranslateModeEnum.Always;
-        _title.Text = "matchview.intro.title";
         _title.AddThemeColorOverride("font_color", Palette.Amber);
         _versusText.AutoTranslateMode = AutoTranslateModeEnum.Always;
         _versusText.Text = "matchview.intro.versus";
@@ -47,7 +46,7 @@ internal sealed partial class IntroOverlay : Control
         AddChild(_background);
         _background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(_content);
-        foreach (var part in new Control[] { _title, _ornament, _enemy, _own, _versus, _starts }) _content.AddChild(part);
+        foreach (var part in new Control[] { _title, _ornament, _versus, _starts }) _content.AddChild(part);
         _versus.AddChild(_versusText);
         _versusText.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Resized += Arrange;
@@ -59,10 +58,11 @@ internal sealed partial class IntroOverlay : Control
         if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) _skip?.Cancel();
     }
 
-    public async Task PlayAsync(string ownName, string enemyName, bool ownStarts, CancellationToken cancellation)
+    /// <param name="players">In the order of turns, the viewer first.</param>
+    /// <param name="starting">Who starts, as an index of <paramref name="players"/>.</param>
+    public async Task PlayAsync(IReadOnlyList<SeatInfo> players, int starting, CancellationToken cancellation)
     {
-        _own.ShowName(ownName);
-        _enemy.ShowName(enemyName);
+        ShowPlayers(players);
         _starts.Text = "";
         Arrange();
         Light(null);
@@ -80,12 +80,12 @@ internal sealed partial class IntroOverlay : Control
             {
                 // Slows down and stops on the player drawn by the server.
                 var jump = Mathf.Min(Jumps, Mathf.FloorToInt((1 - (1 - t) * (1 - t)) * (Jumps + 1)));
-                Light(jump % 2 == 0 == ownStarts);
+                Light(((starting + jump - Jumps) % players.Count + players.Count) % players.Count);
             }, skip.Token);
 
-            _starts.Text = ownStarts
+            _starts.Text = starting == 0
                 ? _localizer.Translate("matchview.intro.you_start")
-                : _localizer.Translate("matchview.intro.opponent_starts", enemyName);
+                : _localizer.Translate("matchview.intro.opponent_starts", players[starting].Name);
             await _timeline.WaitAsync(MatchTuning.IntroResultSeconds, skip.Token);
         }
         catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
@@ -99,11 +99,27 @@ internal sealed partial class IntroOverlay : Control
         }
     }
 
-    /// <summary>Darkens the player without the light. Without a draw both are lit.</summary>
-    private void Light(bool? own)
+    private void ShowPlayers(IReadOnlyList<SeatInfo> players)
     {
-        _own.Modulate = own == false ? Unlit : Colors.White;
-        _enemy.Modulate = own == true ? Unlit : Colors.White;
+        foreach (var old in _plates) old.QueueFree();
+        _plates.Clear();
+        var duel = players.Count == 2;
+        _title.Text = duel ? "matchview.intro.title" : "matchview.intro.title_many";
+        _versus.Visible = duel;
+        foreach (var player in players)
+        {
+            var plate = new PlayerPlate(player, large: duel, mirrored: duel && !player.Style.IsOwn);
+            _content.AddChild(plate);
+            _plates.Add(plate);
+        }
+        // The sign lies over both plates.
+        _content.MoveChild(_versus, -1);
+    }
+
+    /// <summary>Darkens everyone but the player with the light. Without a draw all are lit.</summary>
+    private void Light(int? index)
+    {
+        for (var i = 0; i < _plates.Count; i++) _plates[i].Modulate = index is null || index == i ? Colors.White : Unlit;
     }
 
     /// <summary>The overlay covers the whole screen, and its parent is the area safe for texts.</summary>
@@ -120,13 +136,25 @@ internal sealed partial class IntroOverlay : Control
         var title = At(250, 130);
         Place(_title, title - 16, 1040, 150);
         Place(_ornament, title + 168, 680, 34);
-        var (plate, gap, sign) = (At(244, 224), At(120, 110), At(210, 190));
-        var enemy = At(780, 480);
-        var own = enemy + plate + gap;
-        Place(_enemy, enemy, PlayerPlate.Width, plate);
-        Place(_own, own, PlayerPlate.Width, plate);
-        Place(_versus, enemy + plate + (gap - sign) / 2, sign, sign);
-        Place(_starts, own + plate + At(110, 80), 1000, 90);
+        float end;
+        if (_plates.Count == 2)
+        {
+            // The opponent is on top, as on the board.
+            var (plate, gap, sign) = (At(244, 224), At(120, 110), At(210, 190));
+            var enemy = At(780, 480);
+            Place(_plates[1], enemy, PlayerPlate.Width, plate);
+            Place(_plates[0], enemy + plate + gap, PlayerPlate.Width, plate);
+            Place(_versus, enemy + plate + (gap - sign) / 2, sign, sign);
+            end = enemy + 2 * plate + gap + At(110, 80);
+        }
+        else
+        {
+            const float plate = 156, gap = 28;
+            var top = At(700, 450);
+            for (var i = 0; i < _plates.Count; i++) Place(_plates[i], top + i * (plate + gap), PlayerPlate.Width, plate);
+            end = top + _plates.Count * (plate + gap) + At(90, 60);
+        }
+        Place(_starts, end, 1000, 90);
     }
 
     private static void Place(Control part, float top, float width, float height)

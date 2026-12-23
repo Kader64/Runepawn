@@ -8,7 +8,7 @@ using Runepawn.Contracts.Client;
 namespace Runepawn.Client.MatchView;
 
 /// <summary>Root of the match screen. Joins the session, the board and the panels, and passes taps on the board to them.</summary>
-internal sealed partial class MatchScreen : Control, IScreen
+internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
 {
     /// <summary>A finger that moved less than this has only tapped.</summary>
     private const float DragDistance = 24;
@@ -43,7 +43,7 @@ internal sealed partial class MatchScreen : Control, IScreen
         AddChild(portraits);
         Stage = new BoardStage(_timeline);
         AddChild(Stage);
-        Hud = new MatchHud(_services.GetRequiredService<ILocalizer>(), _timeline, portraits, _input, Now);
+        Hud = new MatchHud(_services.GetRequiredService<ILocalizer>(), _timeline, portraits, _input, _services.GetService<ISettingsStore>(), Now);
         AddChild(Hud);
         Hud.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
@@ -59,8 +59,16 @@ internal sealed partial class MatchScreen : Control, IScreen
         Hud.PresenceConfirmed += () => Run(_session.ConfirmPresenceAsync());
         Hud.RetryPressed += () => Run(_session.EnterAsync());
         Hud.WholeBoardPressed += () => { _zoom.Reset(); ShowZoom(); };
+        Hud.LeaveConfirmed += () => Run(_session.LeaveAsync());
         Hud.Left += () => navigator.Show(ScreenId.Home);
         Run(_session.StartAsync());
+    }
+
+    /// <summary>Never leaves the match by itself, so the player cannot do it by accident.</summary>
+    public bool HandleBackButton()
+    {
+        Hud.PressBack();
+        return true;
     }
 
     public override void _Process(double delta)

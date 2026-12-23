@@ -10,6 +10,9 @@ internal sealed partial class HomeRow : HBoxContainer
     private readonly TextureRect[] _pawns =
         [.. Enumerable.Range(0, Board.PawnsPerPlayer).Select(_ => HudStyle.Picture(null, new Vector2(58, 70)))];
 
+    /// <summary>One of <see cref="UiNames"/>.</summary>
+    public string HomeIcon { get; init; } = UiNames.IconPawnHome;
+
     public HomeRow()
     {
         HudStyle.Spaced(this, 8);
@@ -20,6 +23,6 @@ internal sealed partial class HomeRow : HBoxContainer
     public void Show(int count)
     {
         for (var i = 0; i < _pawns.Length; i++)
-            _pawns[i].Texture = HudStyle.Ui(i < count ? UiNames.IconPawnHome : UiNames.IconPawnNotHome);
+            _pawns[i].Texture = HudStyle.Ui(i < count ? HomeIcon : UiNames.IconPawnNotHome);
     }
 }

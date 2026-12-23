@@ -27,6 +27,7 @@ internal sealed partial class MenuDemo : Control
 
         var server = _harness.Server;
         if (CommandLine.Value("new-player") is null) server.CurrentPlayer = FakeServer.Player;
+        if (int.TryParse(CommandLine.Value("blocked-for"), out var blocked)) server.BlockedForMs = blocked * 1000;
         if (Enum.TryParse<ErrorCode>(CommandLine.Value("login-error"), out var login)) server.LoginError = login;
         if (Enum.TryParse<ErrorCode>(CommandLine.Value("join-error"), out var join)) server.JoinError = join;
 
