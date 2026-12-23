@@ -1,8 +1,30 @@
 <Solution>
+  <Folder Name="/Server/">
+    <Project Path="Server/Host/Runepawn.Server.Host.csproj" />
+    <Project Path="Tests/Host.Tests/Runepawn.Server.Host.Tests.csproj" />
+  </Folder>
+  <!-- Each server module adds its project and its tests inside its own folder, so parallel branches do not conflict. -->
+  <Folder Name="/Server/Bot/">
+  </Folder>
+  <Folder Name="/Server/GameRules/">
+  </Folder>
+  <Folder Name="/Server/GameSession/">
+  </Folder>
+  <Folder Name="/Server/Identity/">
+  </Folder>
+  <Folder Name="/Server/Loadout/">
+  </Folder>
+  <Folder Name="/Server/Matchmaking/">
+  </Folder>
   <Folder Name="/Shared/">
     <Project Path="Shared/Contracts/Runepawn.Contracts.csproj" />
   </Folder>
+  <Folder Name="/Client/">
+    <Project Path="Client/Runepawn.Client.csproj" />
+  </Folder>
   <Folder Name="/Tests/">
+    <Project Path="Tests/Client.ProbeServer/Runepawn.Client.ProbeServer.csproj" />
+    <Project Path="Tests/Client.Tests/Runepawn.Client.Tests.csproj" />
     <Project Path="Tests/Architecture.Tests/Runepawn.Architecture.Tests.csproj" />
     <Project Path="Tests/Contracts.Tests/Runepawn.Contracts.Tests.csproj" />
   </Folder>

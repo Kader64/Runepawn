@@ -1,0 +1,27 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Runepawn.Client", "Runepawn.Client.csproj", "{7C1B6C0E-3F57-4C53-9C0B-6F3B5C5B0A11}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Runepawn.Contracts", "..\Shared\Contracts\Runepawn.Contracts.csproj", "{D2B4B0B2-51A2-4C58-8B7C-2E0E3B7A9F22}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		ExportDebug|Any CPU = ExportDebug|Any CPU
+		ExportRelease|Any CPU = ExportRelease|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7C1B6C0E-3F57-4C53-9C0B-6F3B5C5B0A11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C1B6C0E-3F57-4C53-9C0B-6F3B5C5B0A11}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C1B6C0E-3F57-4C53-9C0B-6F3B5C5B0A11}.ExportDebug|Any CPU.ActiveCfg = ExportDebug|Any CPU
+		{7C1B6C0E-3F57-4C53-9C0B-6F3B5C5B0A11}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
+		{7C1B6C0E-3F57-4C53-9C0B-6F3B5C5B0A11}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
+		{7C1B6C0E-3F57-4C53-9C0B-6F3B5C5B0A11}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
+		{D2B4B0B2-51A2-4C58-8B7C-2E0E3B7A9F22}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D2B4B0B2-51A2-4C58-8B7C-2E0E3B7A9F22}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D2B4B0B2-51A2-4C58-8B7C-2E0E3B7A9F22}.ExportDebug|Any CPU.ActiveCfg = Release|Any CPU
+		{D2B4B0B2-51A2-4C58-8B7C-2E0E3B7A9F22}.ExportDebug|Any CPU.Build.0 = Release|Any CPU
+		{D2B4B0B2-51A2-4C58-8B7C-2E0E3B7A9F22}.ExportRelease|Any CPU.ActiveCfg = Release|Any CPU
+		{D2B4B0B2-51A2-4C58-8B7C-2E0E3B7A9F22}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
