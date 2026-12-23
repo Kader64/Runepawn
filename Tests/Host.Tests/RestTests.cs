@@ -1,0 +1,167 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.IdentityModel.Tokens;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Identity;
+using Runepawn.Contracts.Json;
+using Runepawn.Contracts.Loadout;
+using Runepawn.Contracts.Match;
+using Xunit;
+
+namespace Runepawn.Server.Host.Tests;
+
+public sealed class RestTests : IAsyncLifetime
+{
+    private readonly FakeModules _modules = new();
+    private readonly PlayerId _player = PlayerId.New();
+    private TestServer _server = null!;
+
+    public async Task InitializeAsync() => _server = await TestServer.StartAsync(_modules.Register);
+    public async Task DisposeAsync() => await _server.DisposeAsync();
+
+    public static TheoryData<string, string> ProtectedRoutes => new()
+    {
+        { "POST", ApiRoutes.Logout },
+        { "GET", ApiRoutes.Catalog },
+        { "GET", ApiRoutes.Collection },
+        { "GET", ApiRoutes.Loadout },
+        { "PUT", ApiRoutes.Loadout },
+        { "GET", ApiRoutes.ActiveMatch },
+        { "POST", GameHub.Route + "/negotiate" },
+    };
+
+    [Theory]
+    [MemberData(nameof(ProtectedRoutes))]
+    public async Task Request_without_a_token_is_rejected(string method, string route)
+    {
+        var response = await _server.SendAsync(new HttpMethod(method), route);
+
+        await response.AssertErrorAsync(HttpStatusCode.Unauthorized, ErrorCode.Unauthorized);
+        Assert.Empty(_modules.Calls);
+    }
+
+    public static TheoryData<string, string> InvalidTokens => new()
+    {
+        { "expired", TestServer.Token(PlayerId.New(), expiresIn: TimeSpan.FromSeconds(-1)) },
+        { "another key", TestServer.Token(PlayerId.New(), key: Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))) },
+        { "another issuer", TestServer.Token(PlayerId.New(), issuer: "x") },
+        { "another audience", TestServer.Token(PlayerId.New(), audience: "x") },
+        { "another algorithm", TestServer.Token(PlayerId.New(), algorithm: SecurityAlgorithms.HmacSha384) },
+        { "no player ID", TestServer.Token(PlayerId.New(), subject: "admin") },
+        { "garbage", "abc" },
+    };
+
+    [Theory]
+    [MemberData(nameof(InvalidTokens))]
+    public async Task Invalid_token_is_rejected(string reason, string token)
+    {
+        var response = await _server.SendAsync(HttpMethod.Get, ApiRoutes.Loadout, token);
+
+        Assert.True(response.StatusCode == HttpStatusCode.Unauthorized, reason);
+        Assert.Empty(_modules.Calls);
+    }
+
+    [Fact]
+    public async Task Token_in_the_query_works_only_for_the_hub()
+    {
+        var query = "?access_token=" + TestServer.Token(_player);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await _server.SendAsync(HttpMethod.Get, ApiRoutes.Loadout + query)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,
+            (await _server.SendAsync(HttpMethod.Post, GameHub.Route + "/negotiate" + query + "&negotiateVersion=1")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_and_refresh_need_no_token()
+    {
+        var device = Guid.NewGuid();
+
+        await (await PostAsync(ApiRoutes.GuestLogin, new GuestLoginRequest(device, "secret"))).ReadAsync<AuthResponse>();
+        await (await PostAsync(ApiRoutes.Refresh, new RefreshTokenRequest("r1"))).ReadAsync<AuthResponse>();
+
+        Assert.Equal([$"login {device}", "refresh r1"], _modules.Calls);
+    }
+
+    [Fact]
+    public async Task Player_comes_from_the_token()
+    {
+        var token = TestServer.Token(_player);
+
+        var logout = await _server.SendAsync(HttpMethod.Post, ApiRoutes.Logout, token, Json(new LogoutRequest("r1")));
+        var saved = await _server.SendAsync(HttpMethod.Put, ApiRoutes.Loadout, token, Json(new SaveLoadoutRequest(FakeModules.SavedLoadout)));
+        var loadout = await _server.SendAsync(HttpMethod.Get, ApiRoutes.Loadout, token);
+        var collection = await _server.SendAsync(HttpMethod.Get, ApiRoutes.Collection, token);
+        var catalog = await _server.SendAsync(HttpMethod.Get, ApiRoutes.Catalog, token);
+        var active = await _server.SendAsync(HttpMethod.Get, ApiRoutes.ActiveMatch, token);
+
+        Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
+        Assert.Equal(FakeModules.SavedLoadout.Pawns, (await saved.ReadAsync<LoadoutResponse>()).Loadout.Pawns);
+        Assert.Equal(FakeModules.SavedLoadout.Pawns, (await loadout.ReadAsync<LoadoutResponse>()).Loadout.Pawns);
+        Assert.Equal(PawnTypes.Mvp, (await collection.ReadAsync<CollectionResponse>()).Pawns);
+        await catalog.ReadAsync<CatalogResponse>();
+        Assert.Equal(FakeModules.ActiveMatch, (await active.ReadAsync<ActiveMatchResponse>()).Match);
+        Assert.Equal(
+            [$"logout {_player} r1", $"save {_player}", $"loadout {_player}", $"collection {_player}", $"activeMatch {_player}"],
+            _modules.Calls);
+    }
+
+    [Theory]
+    [InlineData(ErrorCode.InvalidDeviceCredentials, HttpStatusCode.Unauthorized)]
+    [InlineData(ErrorCode.LoadoutIncomplete, HttpStatusCode.Conflict)]
+    [InlineData(ErrorCode.InvalidRequest, HttpStatusCode.BadRequest)]
+    public async Task Module_error_becomes_an_error_response(ErrorCode code, HttpStatusCode status)
+    {
+        _modules.Error = new Error(code);
+
+        var response = await PostAsync(ApiRoutes.GuestLogin, new GuestLoginRequest(Guid.NewGuid(), "secret"));
+
+        await response.AssertErrorAsync(status, code);
+    }
+
+    [Theory]
+    [InlineData("{")]
+    [InlineData("""{"refreshToken":"r"}""")]
+    [InlineData("""{"version":1}""")]
+    public async Task Malformed_body_is_an_invalid_request(string json)
+    {
+        var response = await _server.SendAsync(HttpMethod.Post, ApiRoutes.Refresh,
+            body: new StringContent(json, Encoding.UTF8, "application/json"));
+
+        await response.AssertErrorAsync(HttpStatusCode.BadRequest, ErrorCode.InvalidRequest);
+    }
+
+    [Fact]
+    public async Task Unsupported_version_is_rejected()
+    {
+        var response = await PostAsync(ApiRoutes.Refresh, new RefreshTokenRequest("r") { Version = ProtocolVersion.Current + 1 });
+
+        await response.AssertErrorAsync(HttpStatusCode.BadRequest, ErrorCode.UnsupportedVersion);
+        Assert.Empty(_modules.Calls);
+    }
+
+    [Fact]
+    public async Task Exception_does_not_leak_its_details()
+    {
+        _modules.Exception = new InvalidOperationException("secret detail");
+
+        var response = await PostAsync(ApiRoutes.Refresh, new RefreshTokenRequest("r"));
+
+        await response.AssertErrorAsync(HttpStatusCode.InternalServerError, ErrorCode.Unknown);
+        Assert.DoesNotContain("secret detail", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Unknown_address_returns_an_error_response()
+    {
+        var response = await _server.SendAsync(HttpMethod.Get, "/nothing", TestServer.Token(_player));
+
+        await response.AssertErrorAsync(HttpStatusCode.NotFound, ErrorCode.InvalidRequest);
+    }
+
+    private Task<HttpResponseMessage> PostAsync<T>(string route, T body) =>
+        _server.SendAsync(HttpMethod.Post, route, body: Json(body));
+
+    private static JsonContent Json<T>(T body) => JsonContent.Create(body, options: ContractsJson.Options);
+}

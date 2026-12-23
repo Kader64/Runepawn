@@ -1,0 +1,88 @@
+using System.Collections.Concurrent;
+using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Identity;
+using Runepawn.Contracts.Loadout;
+using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
+
+namespace Runepawn.Server.Host.Tests;
+
+/// <summary>Stands in for all modules. Records the calls as text and answers with <see cref="Error"/> when it is set.</summary>
+internal sealed class FakeModules : IIdentityService, ILoadoutService, IMatchmakingService, IGameSessionService
+{
+    public static readonly PlayerLoadout SavedLoadout = new([.. PawnTypes.Mvp.Take(4)], Commanders.Oracle);
+    public static readonly MatchId ActiveMatch = MatchId.New();
+
+    public ConcurrentQueue<string> Calls { get; } = new();
+    public Error? Error { get; set; }
+    public Exception? Exception { get; set; }
+    /// <summary>When set, <c>JoinQueue</c> waits for it.</summary>
+    public Task JoinQueueGate { get; set; } = Task.CompletedTask;
+
+    public void Register(IServiceCollection services) => services
+        .AddSingleton<IIdentityService>(this)
+        .AddSingleton<ILoadoutService>(this)
+        .AddSingleton<IMatchmakingService>(this)
+        .AddSingleton<IGameSessionService>(this);
+
+    public Task<Result<AuthResponse>> LoginAsGuestAsync(GuestLoginRequest request, CancellationToken cancellationToken) =>
+        Answer($"login {request.DeviceId}", new AuthResponse(PlayerId.New(), "Guest", "access", DateTimeOffset.UtcNow, "refresh"));
+
+    public Task<Result<AuthResponse>> RefreshAsync(RefreshTokenRequest request, CancellationToken cancellationToken) =>
+        Answer($"refresh {request.RefreshToken}", new AuthResponse(PlayerId.New(), "Guest", "access", DateTimeOffset.UtcNow, "refresh"));
+
+    public Task<Result> LogoutAsync(PlayerId player, LogoutRequest request, CancellationToken cancellationToken) =>
+        Answer($"logout {player} {request.RefreshToken}");
+
+    public Task<CatalogResponse> GetCatalogAsync(CancellationToken cancellationToken) => Task.FromResult(new CatalogResponse([], []));
+
+    public Task<Result<CollectionResponse>> GetCollectionAsync(PlayerId player, CancellationToken cancellationToken) =>
+        Answer($"collection {player}", new CollectionResponse(PawnTypes.Mvp, Commanders.Mvp));
+
+    public Task<Result<LoadoutResponse>> GetLoadoutAsync(PlayerId player, CancellationToken cancellationToken) =>
+        Answer($"loadout {player}", new LoadoutResponse(SavedLoadout));
+
+    public Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerId player, SaveLoadoutRequest request, CancellationToken cancellationToken) =>
+        Answer($"save {player}", new LoadoutResponse(request.Loadout));
+
+    public Task<Result<MatchLoadout>> GetMatchLoadoutAsync(PlayerId player, CancellationToken cancellationToken) =>
+        throw new NotSupportedException("The Host does not use this.");
+
+    public async Task<Result> JoinQueueAsync(PlayerId player, JoinQueueRequest request, CancellationToken cancellationToken)
+    {
+        await JoinQueueGate;
+        return await Answer($"joinQueue {player} {request.Mode}");
+    }
+
+    public Task<Result> LeaveQueueAsync(PlayerId player, CancellationToken cancellationToken) => Answer($"leaveQueue {player}");
+
+    public Task<Result> JoinMatchAsync(PlayerId player, JoinMatchRequest request, CancellationToken cancellationToken) =>
+        Answer($"joinMatch {player} {request.Match}");
+
+    public Task<Result> SubmitActionAsync(PlayerId player, SubmitActionRequest request, CancellationToken cancellationToken) =>
+        Answer($"submitAction {player} {request.ActionNumber} {request.Action.GetType().Name}");
+
+    public Task<Result> ConfirmPresenceAsync(PlayerId player, ConfirmPresenceRequest request, CancellationToken cancellationToken) =>
+        Answer($"confirmPresence {player} {request.Match}");
+
+    public Task<ActiveMatchResponse> GetActiveMatchAsync(PlayerId player, CancellationToken cancellationToken)
+    {
+        Calls.Enqueue($"activeMatch {player}");
+        return Task.FromResult(new ActiveMatchResponse(ActiveMatch));
+    }
+
+    private Task<Result> Answer(string call)
+    {
+        Calls.Enqueue(call);
+        if (Exception is not null) throw Exception;
+        return Task.FromResult(new Result(Error));
+    }
+
+    private Task<Result<T>> Answer<T>(string call, T value) where T : class
+    {
+        Calls.Enqueue(call);
+        if (Exception is not null) throw Exception;
+        return Task.FromResult(Error is null ? Result<T>.Ok(value) : Result<T>.Fail(Error.Code, Error.Detail));
+    }
+}

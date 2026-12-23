@@ -1,0 +1,59 @@
+# Starts the server and its database: docker compose up --build
+name: runepawn
+
+services:
+  # Generates the database password and the JWT key on the first start and keeps them in a volume, outside the repository.
+  secrets:
+    image: postgres:18
+    network_mode: none
+    volumes:
+      - secrets:/secrets
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ -f /secrets/server.env ]; then exit 0; fi
+        password=$$(head -c 32 /dev/urandom | sha256sum | cut -d ' ' -f 1)
+        printf '%s' "$$password" > /secrets/postgres-password
+        {
+          echo "ConnectionStrings__Runepawn='Host=postgres;Database=runepawn;Username=runepawn;Password=$$password;GSS Encryption Mode=Disable'"
+          echo "Jwt__SigningKey='$$(head -c 32 /dev/urandom | base64)'"
+        } > /secrets/server.env.new
+        mv /secrets/server.env.new /secrets/server.env
+
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: runepawn
+      POSTGRES_DB: runepawn
+      POSTGRES_PASSWORD_FILE: /secrets/postgres-password
+    volumes:
+      - secrets:/secrets:ro
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "runepawn"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+
+  server:
+    build:
+      context: .
+      dockerfile: Server/Host/Dockerfile
+    # Settings come from environment variables, as JwtSettings requires.
+    entrypoint: ["/bin/sh", "-ec", "set -a; . /secrets/server.env; exec dotnet Runepawn.Server.Host.dll"]
+    volumes:
+      - secrets:/secrets:ro
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  secrets:
+  database:
