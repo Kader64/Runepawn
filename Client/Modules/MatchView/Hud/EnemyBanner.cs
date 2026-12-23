@@ -39,7 +39,6 @@ internal sealed partial class EnemyBanner : PanelContainer
         var middle = HudStyle.Spaced(new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }, 0);
         middle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        _name.ClipText = true;
         middle.AddChild(_name);
         middle.AddChild(_timer);
         row.AddChild(middle);

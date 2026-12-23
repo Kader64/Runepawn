@@ -35,7 +35,6 @@ internal sealed partial class IntroOverlay : ColorRect
         _middle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         foreach (var label in new[] { _enemyName, _ownName })
         {
-            label.ClipText = true;
             label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         }
         foreach (var control in new Control[] { _enemy, _middle, _own }) column.AddChild(control);

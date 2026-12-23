@@ -55,14 +55,15 @@ internal sealed partial class PawnCard : PanelContainer
         top.AddChild(texts);
         HudStyle.Sized(_title, 64);
         _title.AddThemeColorOverride("font_color", Palette.Amber);
-        _title.ClipText = true;
+        // Not ClipText, which also cuts the outline of the first letter.
+        _title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         texts.AddChild(_title);
 
         var state = HudStyle.Spaced(new HBoxContainer(), 18);
         state.AddChild(_uses);
         _details.AddThemeColorOverride("font_color", Palette.Coral);
         _details.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _details.ClipText = true;
+        _details.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         state.AddChild(_details);
         texts.AddChild(state);
 
