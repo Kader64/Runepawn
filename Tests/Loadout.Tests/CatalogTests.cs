@@ -19,24 +19,23 @@ public sealed class CatalogTests
     }
 
     [Fact]
-    public void Abilities_match_the_project_description()
+    public void Every_pawn_has_its_ability()
     {
         Assert.Equal(
             [
-                (PawnTypes.Wolf, Abilities.Scent, AbilityKind.Passive, (int?)null),
-                (PawnTypes.Jester, Abilities.FoolsImmunity, AbilityKind.Passive, null),
-                (PawnTypes.Wizard, Abilities.Teleport, AbilityKind.ActiveTurn, 2),
-                (PawnTypes.Poisoner, Abilities.ToxicShot, AbilityKind.Active, 1),
-                (PawnTypes.Trapper, Abilities.PlaceTrap, AbilityKind.Active, 3),
-                (PawnTypes.Assassin, Abilities.Backstab, AbilityKind.Active, 1),
-                (PawnTypes.Inferno, Abilities.EternalFlame, AbilityKind.Passive, null),
-                (PawnTypes.SoulCollector, Abilities.SoulHarvest, AbilityKind.Passive, null),
-                (PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1),
-                (PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive, null),
-                (PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive, null),
+                (PawnTypes.Wolf, Abilities.Scent, AbilityKind.Passive),
+                (PawnTypes.Jester, Abilities.FoolsImmunity, AbilityKind.Passive),
+                (PawnTypes.Wizard, Abilities.Teleport, AbilityKind.ActiveTurn),
+                (PawnTypes.Poisoner, Abilities.ToxicShot, AbilityKind.Active),
+                (PawnTypes.Trapper, Abilities.PlaceTrap, AbilityKind.Active),
+                (PawnTypes.Assassin, Abilities.Backstab, AbilityKind.Active),
+                (PawnTypes.Inferno, Abilities.EternalFlame, AbilityKind.Passive),
+                (PawnTypes.SoulCollector, Abilities.SoulHarvest, AbilityKind.Passive),
+                (PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn),
+                (PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive),
+                (PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive),
             ],
-            Catalog.Load().Pawns.Select(p => (p.Id, p.Ability.Id, p.Ability.Kind, p.Ability.Uses)));
-        Assert.Equal(1, Catalog.Load().Commanders.Single().Uses);
+            Catalog.Load().Pawns.Select(p => (p.Id, p.Ability.Id, p.Ability.Kind)));
     }
 
     [Fact]

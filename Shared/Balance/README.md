@@ -1,6 +1,6 @@
 # Balance and descriptions of characters
 
-[`characters.json`](characters.json) is the only place with the balance numbers, names and descriptions of pawns and commanders. The Loadout and GameRules modules on the server and App in the client build it in, so rebuild both after a change. The server does not start when the file contradicts itself.
+[`characters.json`](characters.json) is the only place with the balance numbers, names and descriptions of pawns and commanders. The Loadout, GameRules and Bot modules on the server and App in the client build it in, so rebuild both after a change. The server does not start when the file contradicts itself. No test depends on the numbers, so a change of the balance needs no change in the code.
 
 | Field | Meaning |
 | --- | --- |

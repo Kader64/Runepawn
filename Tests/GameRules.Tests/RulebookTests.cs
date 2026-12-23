@@ -13,12 +13,10 @@ namespace Runepawn.Server.GameRules.Tests;
 
 public sealed class RulebookTests
 {
-    private static readonly string Json = ReadFile();
-
     [Fact]
     public void Rulebook_and_the_balance_file_have_the_same_characters()
     {
-        using var file = JsonDocument.Parse(Json);
+        using var file = JsonDocument.Parse(Characters.Real.Json);
         var pawns = file.RootElement.GetProperty("pawns").EnumerateArray()
             .Select(pawn => (Id(pawn), Id(pawn.GetProperty("ability"))));
         var commanders = file.RootElement.GetProperty("commanders").EnumerateArray().Select(Id);
@@ -32,7 +30,7 @@ public sealed class RulebookTests
     [Fact]
     public void Numbers_come_from_the_file()
     {
-        var game = new Scenario(rules: Changed("\"poisonTurns\": 6", "\"poisonTurns\": 2"));
+        var game = new Scenario(rules: Changed("\"poisonTurns\":6", "\"poisonTurns\":2"));
         var (poisoner, enemy) = (game.Mine(Poisoner), game.Theirs(Wizard));
         game.OnTrack(poisoner, 5).OnTrack(enemy, 40).Use(poisoner, enemy);
 
@@ -41,11 +39,11 @@ public sealed class RulebookTests
 
     [Fact]
     public void Missing_number_stops_the_start() =>
-        Assert.Throws<InvalidDataException>(() => Changed("\"poisonTurns\": 6", "\"poisonTurn\": 6"));
+        Assert.Throws<InvalidDataException>(() => Changed("\"poisonTurns\":6", "\"poisonTurn\":6"));
 
     [Fact]
     public void Ability_without_an_active_part_must_be_passive() =>
-        Assert.Throws<ArgumentException>(() => Changed("\"kind\": \"Passive\"", "\"kind\": \"Active\""));
+        Assert.Throws<ArgumentException>(() => Changed("\"kind\":\"Passive\"", "\"kind\":\"Active\""));
 
     [Fact]
     public void One_ability_can_join_active_and_passive_parts()
@@ -168,15 +166,10 @@ public sealed class RulebookTests
         Commanders = new Dictionary<CommanderId, Commander> { [commander.Id] = commander },
     };
 
+    /// <param name="from">A piece of the balance file without spaces between its tokens.</param>
     internal static Rulebook Changed(string from, string to)
     {
-        Assert.Contains(from, Json);
-        return Rulebook.Create(GameBalance.Parse(Json.Replace(from, to)));
-    }
-
-    private static string ReadFile()
-    {
-        using var reader = new StreamReader(typeof(GameBalance).Assembly.GetManifestResourceStream("characters.json")!);
-        return reader.ReadToEnd();
+        Assert.Contains(from, Characters.Pinned.Json);
+        return Rulebook.Create(GameBalance.Parse(Characters.Pinned.Json.Replace(from, to)));
     }
 }

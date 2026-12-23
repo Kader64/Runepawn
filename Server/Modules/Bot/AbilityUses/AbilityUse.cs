@@ -31,8 +31,8 @@ internal sealed class SwapWithAlly : AbilityUse
 }
 
 /// <summary>Puts a status on an enemy.</summary>
-/// <param name="assumedTurns">The view does not say how long the status will last.</param>
-internal sealed class HarmEnemy(StatusEffectId status, int assumedTurns) : AbilityUse
+/// <param name="turns">How long the status lasts.</param>
+internal sealed class HarmEnemy(StatusEffectId status, int turns) : AbilityUse
 {
     /// <summary>The move may capture the target, so the shot waits until after the roll.</summary>
     public override bool IsGoodMoment(TurnPhase phase) => phase != TurnPhase.BeforeRoll;
@@ -40,7 +40,7 @@ internal sealed class HarmEnemy(StatusEffectId status, int assumedTurns) : Abili
     public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
     {
         if (use.Target is not { } enemy) return false;
-        after.SetEffect(enemy, status, assumedTurns);
+        after.SetEffect(enemy, status, turns);
         return true;
     }
 }
@@ -64,10 +64,11 @@ internal sealed class Reposition : AbilityUse
     }
 }
 
-/// <summary>Runs forward instead of the roll. When it captures nobody, the pawn also loses the next turn.</summary>
-internal sealed class Rush : AbilityUse
+/// <summary>Runs forward instead of the roll. When it captures nobody, the pawn is stunned.</summary>
+/// <param name="stunTurns">Turns that a stunned pawn loses.</param>
+internal sealed class Rush(int stunTurns) : AbilityUse
 {
-    public override int TurnsLost(LegalAction legal) => legal.Captures.Count > 0 ? 1 : 2;
+    public override int TurnsLost(LegalAction legal) => legal.Captures.Count > 0 ? 1 : 1 + stunTurns;
 
     public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
     {

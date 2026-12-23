@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
@@ -21,23 +22,7 @@ public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
     /// </summary>
     private const int RequiredWins = 600;
 
-    private static readonly AbilityDefinition[] AbilityDefinitions =
-    [
-        Definition(Abilities.Scent, AbilityKind.Passive, null),
-        Definition(Abilities.FoolsImmunity, AbilityKind.Passive, null),
-        Definition(Abilities.Teleport, AbilityKind.ActiveTurn, 2),
-        Definition(Abilities.ToxicShot, AbilityKind.Active, 1),
-        Definition(Abilities.PlaceTrap, AbilityKind.Active, 3),
-        Definition(Abilities.Backstab, AbilityKind.Active, 1),
-        Definition(Abilities.EternalFlame, AbilityKind.Passive, null),
-        Definition(Abilities.SoulHarvest, AbilityKind.Passive, null),
-        Definition(Abilities.Charge, AbilityKind.ActiveTurn, 1),
-        Definition(Abilities.Starvation, AbilityKind.Passive, null),
-        Definition(Abilities.CallOfTheSea, AbilityKind.Passive, null),
-    ];
-
-    private static readonly PawnDefinition[] Pawns =
-        [.. PawnTypes.All.Zip(AbilityDefinitions, (type, ability) => new PawnDefinition(type, type.Value, ability))];
+    private static readonly PawnDefinition[] Pawns = ReadPawns();
 
     private readonly ServiceProvider _services =
         new ServiceCollection().AddBot().AddGameRules().BuildServiceProvider();
@@ -83,6 +68,15 @@ public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
         [.. Pawns.OrderBy(_ => random.Next()).Take(Board.PawnsPerPlayer)],
         new CommanderDefinition(Commanders.Oracle, "oracle", "oracle", 1));
 
-    private static AbilityDefinition Definition(AbilityId id, AbilityKind kind, int? uses) =>
-        new(id, id.Value, id.Value, kind, uses);
+    /// <summary>As the Loadout module would define them, so that a new pawn or balance is played without a change here.</summary>
+    private static PawnDefinition[] ReadPawns()
+    {
+        using var stream = typeof(BotAgainstRandomPlayerTests).Assembly.GetManifestResourceStream("characters.json")!;
+        return [.. JsonNode.Parse(stream)!["pawns"]!.AsArray().Select(pawn => new PawnDefinition(
+            new PawnTypeId((string)pawn!["id"]!), "", Define(pawn["ability"]!)))];
+    }
+
+    private static AbilityDefinition Define(JsonNode ability) => new(
+        new AbilityId((string)ability["id"]!), "", "", Enum.Parse<AbilityKind>((string)ability["kind"]!),
+        (int?)ability["usesPerLife"], (int?)ability["cooldownTurns"]);
 }

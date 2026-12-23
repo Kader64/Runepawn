@@ -43,7 +43,7 @@ Host finds the module by itself and registers it with `AddGameRules()`.
 A commander is an entry in `Rulebook` too, made of the same parts as pawns:
 
 - `Passives` work for all pawns of the player.
-- `Order` is an `ActivePart` that the player gives to one of their pawns, with the action `UseCommander`. The pawn acts as if the ability were its own, so it must be on the board, and it must not be stunned or have just left the start base. No commander has an order yet, and the match screen has no button for it.
+- `Order` is an `ActivePart` that the player gives to one of their pawns, with the action `UseCommander`. The pawn acts as if the ability were its own, so it must be on the board, and it must not be stunned or have just left the start base. No commander has an order yet.
 - `CanReroll` repeats a roll.
 
 ## Adding a thing on the board
@@ -102,4 +102,4 @@ Consequences of the rule of one pawn per tile, inferred by Claude:
 dotnet test Tests/GameRules.Tests
 ```
 
-They cover every rule and ability, and play 10,000 random matches. After every action the matches check the state, the preview, the secrecy of traps, and that the events alone rebuild the same board.
+They cover every rule and ability with fixed numbers (`Characters.Pinned`), and play 10,000 random matches, and 2,000 more with the numbers from the balance file. After every action the matches check the state, the preview, the secrecy of traps, and that the events alone rebuild the same board.

@@ -5,9 +5,9 @@ using Runepawn.Server.Bot.AbilityUses;
 namespace Runepawn.Server.Bot;
 
 /// <summary>Scores every legal action by the situation it leads to and picks one of the best.</summary>
-internal sealed class WeightedBotPlayer(BotWeights weights, Random random, Playbook? playbook = null) : IBotPlayer
+internal sealed class WeightedBotPlayer(BotWeights weights, BotBalance balance, Random random, Playbook? playbook = null) : IBotPlayer
 {
-    private readonly Playbook _playbook = playbook ?? new Playbook(weights);
+    private readonly Playbook _playbook = playbook ?? new Playbook(weights, balance);
 
     public GameAction ChooseAction(GameView view, IReadOnlyList<LegalAction> legalActions)
     {

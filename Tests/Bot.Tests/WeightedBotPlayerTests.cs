@@ -15,6 +15,10 @@ public sealed class WeightedBotPlayerTests
     private const int Lane = Board.TrackTilesPerPawn;
     private const int Home = Board.HomeSteps;
 
+    /// <summary>Fixed here, so that a change of the balance file does not break the tests.</summary>
+    private static readonly BotBalance Balance = new(
+        PoisonTurns: 6, FireRadius: 2, BurningTurns: 3, PullRange: 5, Souls: 3, StunTurns: 1, StarvationCaptures: total => (total + 1) / 2);
+
     private static readonly LegalAction Roll = Simple(new RollDice());
     private static readonly LegalAction Reroll = Simple(new RerollDice());
     private static readonly LegalAction End = Simple(new EndTurn());
@@ -280,10 +284,10 @@ public sealed class WeightedBotPlayerTests
     {
         var view = new BoardBuilder().With(0, 0, 3).With(1, 0, 2).With(1, 1, 25).View(TurnPhase.AfterMove);
         LegalAction Order(int enemy) => Simple(new UseCommander(Own(0), Enemy(enemy)));
-        var playbook = new Playbook(BotWeights.Default, new Dictionary<CommanderId, AbilityUse> { [Commanders.Oracle] = new HarmEnemy(StatusEffects.Poison, 6) });
+        var playbook = new Playbook(BotWeights.Default, Balance, new Dictionary<CommanderId, AbilityUse> { [Commanders.Oracle] = new HarmEnemy(StatusEffects.Poison, 6) });
 
         Assert.Equal(new UseCommander(Own(0), Enemy(1)),
-            new WeightedBotPlayer(BotWeights.Default, new Random(1), playbook).ChooseAction(view, [End, Order(0), Order(1)]));
+            new WeightedBotPlayer(BotWeights.Default, Balance, new Random(1), playbook).ChooseAction(view, [End, Order(0), Order(1)]));
         AlwaysChooses(End, view, Order(0), Order(1));
     }
 
@@ -324,7 +328,7 @@ public sealed class WeightedBotPlayerTests
             var legal = pool.Where(_ => random.Next(3) == 0).DefaultIfEmpty(End).ToList();
             var view = board.View((TurnPhase)random.Next(3), random.Next(1, 7));
 
-            Assert.Contains(new WeightedBotPlayer(BotWeights.Default, random).ChooseAction(view, legal),
+            Assert.Contains(new WeightedBotPlayer(BotWeights.Default, Balance, random).ChooseAction(view, legal),
                 legal.Select(action => action.Action));
         }
     }
@@ -335,7 +339,7 @@ public sealed class WeightedBotPlayerTests
     /// <summary>Every action the bot picks over many draws.</summary>
     private static HashSet<GameAction> Choices(GameView view, params LegalAction[] legal)
     {
-        var bot = new WeightedBotPlayer(BotWeights.Default, new Random(1));
+        var bot = new WeightedBotPlayer(BotWeights.Default, Balance, new Random(1));
         return [.. Enumerable.Range(0, 50).Select(_ => bot.ChooseAction(view, legal))];
     }
 }
