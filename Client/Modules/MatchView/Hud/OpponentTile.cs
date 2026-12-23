@@ -6,19 +6,23 @@ using Runepawn.Contracts.Game;
 
 namespace Runepawn.Client.MatchView.Hud;
 
-/// <summary>One of several opponents, in their own color: name, pawns in home and, during their turn, the time left. The others are darker.</summary>
+/// <summary>One of several opponents, in their own color: name, pawns in home and, during their turn, a gold frame and the time left.</summary>
 internal sealed partial class OpponentTile : Control
 {
     private static readonly string[] Panels = [ThemeVariations.EnemyPanel, ThemeVariations.GreenPanel, ThemeVariations.YellowPanel];
 
-    private static readonly Color Waiting = new(0.72f, 0.72f, 0.76f);
+    /// <summary>The bar of the theme is made for wide panels. Here it is drawn at half size, with its whole frame.</summary>
+    private const float TimeScale = 0.5f;
+    private const float TimeHeight = 60;
+    /// <summary>Keeps the bar away from the cut corners.</summary>
+    private const float TimeInset = 40;
 
     private readonly string _name;
     private readonly string _panel;
     private readonly HBoxContainer _title = HudStyle.Spaced(new HBoxContainer(), 6);
     private readonly HBoxContainer _homes = HudStyle.Spaced(new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }, 6);
     private readonly TextureRect[] _pawns =
-        [.. Enumerable.Range(0, Board.PawnsPerPlayer).Select(_ => HudStyle.Picture(null, new Vector2(42, 50)))];
+        [.. Enumerable.Range(0, Board.PawnsPerPlayer).Select(_ => HudStyle.Picture(null, new Vector2(34, 40)))];
     private readonly TextureRect _bot = HudStyle.Picture(HudStyle.Ui(UiNames.IconBot), new Vector2(40, 40));
     private readonly ProgressBar _time = new()
     {
@@ -27,7 +31,10 @@ internal sealed partial class OpponentTile : Control
         Step = 0,
         MouseFilter = MouseFilterEnum.Ignore,
         Visible = false,
+        Scale = Vector2.One * TimeScale,
     };
+    /// <summary>Gold marks what is chosen or active on every screen.</summary>
+    private readonly Panel _frame = new() { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
 
     /// <param name="turnsAfterViewer">1 for the opponent who plays right after the viewer.</param>
     public OpponentTile(string name, int turnsAfterViewer)
@@ -46,7 +53,7 @@ internal sealed partial class OpponentTile : Control
         AddChild(panel);
         panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-        var name = HudStyle.Outlined(HudStyle.Text(42, HorizontalAlignment.Center), 12);
+        var name = HudStyle.Outlined(HudStyle.Text(40, HorizontalAlignment.Center), 12);
         name.Text = _name;
         name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -54,7 +61,13 @@ internal sealed partial class OpponentTile : Control
         _bot.Visible = false;
         _title.AddChild(_bot);
         foreach (var pawn in _pawns) _homes.AddChild(pawn);
-        foreach (var part in new Control[] { _title, _homes, _time }) AddChild(part);
+        foreach (var part in new Control[] { _frame, _title, _homes, _time }) AddChild(part);
+        _frame.AddThemeStyleboxOverride("panel", GetThemeStylebox("panel", ThemeVariations.CaseSlotChosenPanel));
+        // Inside the dark outline and above the thick bottom edge, like the gold rims of the theme.
+        _frame.SetAnchorsPreset(LayoutPreset.FullRect);
+        (_frame.OffsetLeft, _frame.OffsetTop, _frame.OffsetRight, _frame.OffsetBottom) = (4, 4, -4, -12);
+        Resized += PlaceTime;
+        PlaceTime();
         SetActive(false);
         ShowHomes(0);
     }
@@ -71,12 +84,16 @@ internal sealed partial class OpponentTile : Control
 
     public void SetActive(bool active)
     {
-        _time.Visible = active;
-        Modulate = active ? Colors.White : Waiting;
+        (_time.Visible, _frame.Visible) = (active, active);
         // Without the time the rest moves to the middle.
-        Place(_title, active ? 4 : 22, 52);
-        Place(_homes, active ? 50 : 80, 50);
-        Place(_time, 97, 57);
+        Place(_title, active ? 9 : 22, 48);
+        Place(_homes, active ? 61 : 82, 40);
+    }
+
+    private void PlaceTime()
+    {
+        _time.Position = new Vector2(TimeInset, 106);
+        _time.Size = new Vector2((Size.X - 2 * TimeInset) / TimeScale, TimeHeight);
     }
 
     private static void Place(Control part, float top, float height)
