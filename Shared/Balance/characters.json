@@ -8,8 +8,8 @@
         "kind": "Passive",
         "name": { "en": "Scent", "pl": "Trop" },
         "description": {
-          "en": "Moves further while an enemy is in its **Line of Sight**.\n- Every move is {bonusSteps} tile longer while the first pawn ahead is an enemy.\n- The bonus cannot be skipped. If it would carry the Wolf past home, the Wolf cannot move.\n> **Line of Sight** runs forward along the track and ends at the first pawn. The Wolf sees any distance.",
-          "pl": "Porusza się dalej, gdy ma przeciwnika w **polu widzenia**.\n- Każdy ruch jest dłuższy o {bonusSteps} pole, gdy pierwszy pionek z przodu należy do przeciwnika.\n- Bonusu nie można pominąć. Jeśli przeniósłby Wilka za bazę, Wilk nie może się ruszyć.\n> **Pole widzenia** biegnie trasą do przodu i kończy się na pierwszym pionku. Wilk widzi na każdą odległość."
+          "en": "Moves {bonusSteps} tile further while an enemy is in its **Line of Sight**.\n- The bonus cannot be skipped.\n> **Line of Sight:** the first pawn ahead, at any distance.",
+          "pl": "Idzie o {bonusSteps} pole dalej, gdy ma przeciwnika w **polu widzenia**.\n- Bonusu nie można pominąć.\n> **Pole widzenia:** pierwszy pionek z przodu, na dowolną odległość."
         },
         "values": { "bonusSteps": 1 }
       }
@@ -22,8 +22,8 @@
         "kind": "Passive",
         "name": { "en": "Fool's Immunity", "pl": "Błazeńska odporność" },
         "description": {
-          "en": "**Immune** to enemy abilities and traps.\n- Cannot capture pawns or move onto a tile with an enemy.\n- Can still be captured by a normal move.\n> **Immune** pawns ignore the ability completely, also when it affects every enemy.",
-          "pl": "**Odporny** na umiejętności i pułapki przeciwnika.\n- Nie zbija pionków i nie może wejść na pole z przeciwnikiem.\n- Nadal może zostać zbity zwykłym ruchem.\n> **Odporny** pionek całkowicie ignoruje umiejętność, także taką, która działa na wszystkich."
+          "en": "**Immune** to enemy abilities and traps.\n- Cannot capture or stop on an enemy's tile.\n- A normal move can capture it.",
+          "pl": "**Odporny** na umiejętności i pułapki przeciwnika.\n- Nie zbija i nie może stanąć na polu przeciwnika.\n- Można go zbić zwykłym ruchem."
         }
       }
     },
@@ -35,8 +35,8 @@
         "kind": "ActiveTurn",
         "name": { "en": "Teleport", "pl": "Teleportacja" },
         "description": {
-          "en": "Swaps places with another of your pawns on the track.\n- The Wizard must be on the track too.\n- Can be used only before the roll.",
-          "pl": "Zamienia się miejscami z innym twoim pionkiem na trasie.\n- Czarodziej też musi stać na trasie.\n- Można użyć tylko przed rzutem."
+          "en": "Swaps places with another of your pawns on the track.\n- Only before the roll.",
+          "pl": "Zamienia się miejscami z innym twoim pionkiem na trasie.\n- Tylko przed rzutem."
         },
         "usesPerLife": 2
       }
@@ -49,8 +49,8 @@
         "kind": "Active",
         "name": { "en": "Toxic Shot", "pl": "Zatruta strzałka" },
         "description": {
-          "en": "Makes an enemy pawn **Poisoned**, at any distance.\n- The target must be on the track.\n- A Poisoned pawn is captured after {poisonTurns} of its owner's turns.\n- Entering the home lane cures it. After rolling a 6, its owner can also cure it instead of moving.",
-          "pl": "**Zatruwa** pionek przeciwnika z dowolnej odległości.\n- Cel musi stać na trasie.\n- Zatruty pionek zostaje zbity po {poisonTurns} turach swojego gracza.\n- Leczy go wejście na ostatnią prostą. Po wyrzuceniu 6 gracz może też wyleczyć go zamiast ruchu."
+          "en": "**Poisons** any enemy pawn on the track.\n- It is captured after {poisonTurns} of its turns.\n- Cured on the home lane, or by giving up the move after a rolled 6.",
+          "pl": "**Zatruwa** dowolny pionek przeciwnika na trasie.\n- Pionek zostaje zbity po {poisonTurns} swoich turach.\n- Leczy go ostatnia prosta albo rezygnacja z ruchu po wyrzuceniu 6."
         },
         "usesPerLife": 1,
         "values": { "poisonTurns": 6 }
@@ -64,8 +64,8 @@
         "kind": "Active",
         "name": { "en": "Place Trap", "pl": "Pułapka" },
         "description": {
-          "en": "Leaves a **Trap** on its tile. An enemy that lands there is captured.\n- Each capture by a Trap gives back 1 charge.\n- Jumping over a Trap is safe. Both players see it all the time.\n- Cannot be placed on a start tile.\n- All Traps disappear when the Trapper is captured or enters home.",
-          "pl": "Zostawia na swoim polu **pułapkę**. Przeciwnik, który na niej stanie, zostaje zbity.\n- Każde zbicie pułapką zwraca 1 ładunek.\n- Przeskoczenie pułapki jest bezpieczne. Obaj gracze cały czas ją widzą.\n- Nie można jej postawić na polu startowym.\n- Wszystkie pułapki znikają, gdy Traper zostanie zbity lub wejdzie do bazy."
+          "en": "Leaves a **Trap** that captures an enemy landing on it.\n- Each capture gives back 1 charge.\n- Not on start tiles.\n- Traps vanish when the Trapper is captured or enters home.",
+          "pl": "Zostawia **pułapkę**, która zbija przeciwnika, gdy na niej stanie.\n- Każde zbicie zwraca 1 ładunek.\n- Nie na polach startowych.\n- Pułapki znikają, gdy Traper zostanie zbity lub wejdzie do bazy."
         },
         "usesPerLife": 3
       }
@@ -78,8 +78,8 @@
         "kind": "Active",
         "name": { "en": "Backstab", "pl": "Cios w plecy" },
         "description": {
-          "en": "Moves right behind an enemy that has the Assassin in its **Line of Sight**.\n- The enemy must be at most {sightRange} tiles away.\n- The tile behind it must be free and not before your start tile.\n- This move does not capture.\n> **Line of Sight** runs forward along the track and ends at the first pawn.",
-          "pl": "Staje tuż za przeciwnikiem, który ma Skrytobójcę w **polu widzenia**.\n- Przeciwnik może stać najwyżej {sightRange} pola dalej.\n- Pole za nim musi być wolne i nie może leżeć przed twoim polem startowym.\n- Ten ruch nie zbija.\n> **Pole widzenia** biegnie trasą do przodu i kończy się na pierwszym pionku."
+          "en": "Moves right behind an enemy that has it in **Line of Sight**.\n- Up to {sightRange} tiles away.\n- The tile must be free and not before your start tile.\n- Does not capture.\n> **Line of Sight:** the first pawn ahead.",
+          "pl": "Staje tuż za przeciwnikiem, który ma go w **polu widzenia**.\n- Z odległości do {sightRange} pól.\n- Pole musi być wolne i nie może leżeć przed twoim startem.\n- Nie zbija.\n> **Pole widzenia:** pierwszy pionek z przodu."
         },
         "usesPerLife": 1,
         "values": { "sightRange": 3 }
@@ -93,8 +93,8 @@
         "kind": "Passive",
         "name": { "en": "Eternal Flame", "pl": "Wieczny płomień" },
         "description": {
-          "en": "Sets the track on **Fire**, {radius} tiles ahead and {radius} tiles behind.\n- An enemy that stays on the same tile in the Fire for {burningTurns} of its turns is captured.\n- Each such capture extends the Fire by 1 tile in both directions.\n- The Fire returns to its first size when Inferno is captured.",
-          "pl": "Podpala trasę: **ogień** sięga {radius} pola do przodu i {radius} pola do tyłu.\n- Przeciwnik, który przez {burningTurns} swoje tury zostanie w ogniu na tym samym polu, zostaje zbity.\n- Każde takie zbicie wydłuża ogień o 1 pole w obie strony.\n- Gdy Inferno zostanie zbite, ogień wraca do początkowego rozmiaru."
+          "en": "Sets **Fire** to {radius} tiles ahead and behind.\n- An enemy that stays on one burning tile for {burningTurns} turns is captured.\n- Each such capture extends the Fire by 1 tile each way.\n- Resets when Inferno is captured.",
+          "pl": "Podpala **ogniem** {radius} pola przed sobą i za sobą.\n- Przeciwnik, który stoi na tym samym płonącym polu {burningTurns} tury, zostaje zbity.\n- Każde takie zbicie wydłuża ogień o 1 pole w obie strony.\n- Zbicie Inferna cofa ogień do początku."
         },
         "values": { "radius": 2, "burningTurns": 3 }
       }
@@ -107,8 +107,8 @@
         "kind": "Passive",
         "name": { "en": "Soul Harvest", "pl": "Żniwa dusz" },
         "description": {
-          "en": "Collects a **Soul** for every pawn captured while it is on the track.\n- With {soulsFor2Players} Souls, its move gives an **Extra Roll**, once per turn.\n- Only the Soul Collector can use that roll, and the move must end on the track.\n- Loses all Souls when captured.",
-          "pl": "Zbiera **duszę** za każdy pionek zbity, gdy sam stoi na trasie.\n- Gdy ma {soulsFor2Players} dusze, jego ruch daje **dodatkowy rzut**, raz na turę.\n- Tego rzutu może użyć tylko Zbieracz dusz, a ruch musi skończyć się na trasie.\n- Po zbiciu traci wszystkie dusze."
+          "en": "Collects a **Soul** for every pawn captured while it is on the track.\n- With {soulsFor2Players} Souls, its move gives an **Extra Roll**, once per turn.\n- Only it can use that roll, and must stay on the track.\n- Loses all Souls when captured.",
+          "pl": "Zbiera **duszę** za każdy pionek zbity, gdy sam stoi na trasie.\n- Gdy ma {soulsFor2Players} dusze, jego ruch daje **dodatkowy rzut**, raz na turę.\n- Tylko on może go użyć i musi zostać na trasie.\n- Po zbiciu traci wszystkie dusze."
         },
         "values": { "soulsFor2Players": 3, "soulsFor3Players": 5, "soulsFor4Players": 7 }
       }
@@ -121,8 +121,8 @@
         "kind": "ActiveTurn",
         "name": { "en": "Charge!", "pl": "Szarża!" },
         "description": {
-          "en": "Runs ahead to the nearest pawn or the next corner and captures an enemy it meets.\n- After a capture it stops on that tile.\n- It stops one tile before a pawn that it cannot capture: your own or a Jester.\n- If it meets nobody, it stops at the corner **Stunned** for {stunTurns} turn.\n> A **Stunned** pawn cannot move or use its ability.",
-          "pl": "Biegnie do najbliższego pionka lub rogu trasy i zbija napotkanego przeciwnika.\n- Po zbiciu zatrzymuje się na jego polu.\n- Staje o pole przed pionkiem, którego nie może zbić: twoim lub Błaznem.\n- Jeśli nikogo nie spotka, staje na rogu **ogłuszona** na {stunTurns} turę.\n> **Ogłuszony** pionek nie może się ruszyć ani użyć umiejętności."
+          "en": "Runs to the nearest pawn or corner and captures an enemy.\n- Stops before your own pawn or a Jester.\n- At a corner it is **Stunned** for {stunTurns} turn.\n> **Stunned:** cannot move or use its ability.",
+          "pl": "Biegnie do najbliższego pionka lub rogu i zbija przeciwnika.\n- Staje przed twoim pionkiem i przed Błaznem.\n- Na rogu zostaje **ogłuszona** na {stunTurns} turę.\n> **Ogłuszenie:** bez ruchu i umiejętności."
         },
         "usesPerLife": 1,
         "values": { "stunTurns": 1 }
@@ -136,8 +136,8 @@
         "kind": "Passive",
         "name": { "en": "Starvation", "pl": "Klęska głodu" },
         "description": {
-          "en": "When it enters home, it captures enemy pawns on the track: {captures}.\n- The pawns closest to their home are captured first.\n- The Jester is **Immune** and is not counted.",
-          "pl": "Gdy wejdzie do bazy, zbija pionki przeciwnika na trasie: {captures}.\n- Najpierw zbija te, które są najbliżej swojej bazy.\n- Błazen jest **odporny** i się nie liczy."
+          "en": "Entering home, captures enemy pawns on the track: {captures}.\n- Those closest to their home go first.\n- The Jester is not counted.",
+          "pl": "Wchodząc do bazy, zbija pionki przeciwnika na trasie: {captures}.\n- Najpierw te, które są najbliżej swojej bazy.\n- Błazen się nie liczy."
         },
         "values": { "captures": "half" }
       }
@@ -150,8 +150,8 @@
         "kind": "Passive",
         "name": { "en": "Call of the Sea", "pl": "Zew morza" },
         "description": {
-          "en": "At the start of your turn, **Pulls** enemies within {range} tiles by {pullSteps} tile towards itself.\n- Works forward and backward. An enemy that reaches the Siren is captured.\n- An enemy stays if the next tile is taken or if it would leave its path.\n> **Pulled** pawns can fall into traps.",
-          "pl": "Na początku twojej tury **przyciąga** do siebie przeciwników z odległości do {range} pól o {pullSteps} pole.\n- Działa do przodu i do tyłu. Przeciwnik, który dotrze do Syreny, zostaje zbity.\n- Przeciwnik zostaje, jeśli następne pole jest zajęte albo zszedłby ze swojej drogi.\n> **Przyciągnięty** pionek może wpaść w pułapkę."
+          "en": "At the start of your turn, **pulls** enemies within {range} tiles {pullSteps} tile closer.\n- Works in both directions.\n- An enemy that reaches the Siren is captured.\n- A taken tile or the end of its path stops an enemy.",
+          "pl": "Na początku twojej tury **przyciąga** przeciwników z {range} pól o {pullSteps} pole.\n- Działa w obie strony.\n- Przeciwnik, który dotrze do Syreny, zostaje zbity.\n- Zatrzymuje go zajęte pole lub koniec jego trasy."
         },
         "values": { "range": 5, "pullSteps": 1 }
       }
@@ -162,8 +162,8 @@
       "id": "oracle",
       "name": { "en": "Oracle", "pl": "Wyrocznia" },
       "description": {
-        "en": "Repeats your roll once per match.\n- Can be used after a roll, before you choose a move.\n- The second result is final.",
-        "pl": "Raz w meczu powtarza twój rzut.\n- Można użyć po rzucie, zanim wybierzesz ruch.\n- Drugi wynik jest ostateczny."
+        "en": "Repeats your dice roll.\n- Before you choose a move.\n- The second result is final.",
+        "pl": "Powtarza twój rzut kostką.\n- Zanim wybierzesz ruch.\n- Drugi wynik jest ostateczny."
       },
       "usesPerMatch": 1
     }

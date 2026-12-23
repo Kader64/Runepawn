@@ -25,7 +25,7 @@ internal sealed record BotWeights
     /// <summary>How much the chance that poison captures a pawn counts. Below 1, because the owner may cure it.</summary>
     public double Poison { get; init; } = 0.6;
 
-    /// <summary>Chance that an enemy approaching a hidden trap ends up on it.</summary>
+    /// <summary>Chance that an enemy approaching a trap ends up on it.</summary>
     public double TrapHitChance { get; init; } = 0.2;
 
     /// <summary>How far behind a trap an enemy counts as approaching it.</summary>

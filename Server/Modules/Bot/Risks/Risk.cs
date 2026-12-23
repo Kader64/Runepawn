@@ -18,17 +18,16 @@ internal sealed class EnemyRoll(BotWeights weights) : Risk
     private static double Chance(Situation situation, BotPawn victim)
     {
         var tile = victim.Tile;
-        // Whoever attacks a Trapper standing on its own trap is captured instead.
-        if (situation.Traps.Any(trap => trap.Owner == victim.Ref && trap.TrackIndex == tile)) return 0;
-
-        var attackers = situation.EnemiesOf(victim).Where(enemy => !enemy.Traits.CannotCapture && situation.CanActNextTurn(enemy)).ToList();
-        // On a start tile only a pawn leaving its StartBase captures.
-        if (Board.DuelStartTiles.Contains(tile))
-            return attackers.Any(enemy => enemy.Steps is null && Board.DuelStartTiles[enemy.Ref.Seat] == tile) ? 1.0 / Situation.DiceSides : 0;
-
-        return attackers.Select(enemy => enemy.DistanceTo(tile)).Where(distance => distance is >= 1 and <= Situation.DiceSides).Distinct().Count()
+        var attackers = situation.EnemiesOf(victim)
+            // Whoever attacks a pawn standing on a trap of its player is captured instead.
+            .Where(enemy => !enemy.Traits.CannotCapture && situation.CanActNextTurn(enemy) && !situation.IsTrapped(enemy, tile));
+        return attackers.Select(enemy => RollTo(enemy, tile)).Where(distance => distance is >= 1 and <= Situation.DiceSides).Distinct().Count()
             / (double)Situation.DiceSides;
     }
+
+    /// <summary>A pawn leaves its StartBase with a 6.</summary>
+    private static int? RollTo(BotPawn enemy, int tile) =>
+        enemy.Steps is null && BotPawn.TileAt(enemy.Ref.Seat, 0) == tile ? Situation.DiceSides : enemy.DistanceTo(tile);
 }
 
 /// <summary>Poison works before the pawn reaches its home lane, which would cure it.</summary>
@@ -43,12 +42,12 @@ internal sealed class PoisonRunsOut(BotWeights weights) : Risk
     }
 }
 
-/// <summary>The pawn walks into a trap. The bot knows only its own traps.</summary>
-internal sealed class KnownTraps(BotWeights weights) : Risk
+/// <summary>An enemy has to walk into a trap. The bot itself sees every trap and goes around it.</summary>
+internal sealed class TrapsAhead(BotWeights weights) : Risk
 {
     public override double For(Situation situation, BotPawn victim)
     {
-        if (victim.Traits.IsImmune) return 0;
+        if (victim.Traits.IsImmune || situation.IsOwn(victim)) return 0;
 
         var approached = situation.Traps.Count(trap => trap.Owner.Seat != victim.Ref.Seat
             && situation[trap.Owner].Steps is not (null or Board.HomeSteps)

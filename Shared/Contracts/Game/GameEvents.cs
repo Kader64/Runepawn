@@ -74,7 +74,7 @@ public sealed record PawnCaptured(PawnRef Pawn, PawnLocation From, PawnRef Captu
 
 public sealed record PawnReachedHome(PawnRef Pawn) : GameEvent;
 
-/// <summary>Use of an ability, or a passive one that has just worked. When placing a trap, visible only to its owner.</summary>
+/// <summary>Use of an ability, or a passive one that has just worked.</summary>
 public sealed record AbilityUsed(PawnRef Pawn, AbilityId Ability, PawnRef? Target) : GameEvent;
 
 /// <summary>The ability had no effect on the pawn, e.g. because of Fool's Immunity.</summary>
@@ -106,13 +106,13 @@ public sealed record EffectRemoved(PawnRef Pawn, StatusEffectId Effect, EffectRe
 /// <summary>The pawn's ability collected something, e.g. a soul. A capture sets the stacks to 0 without this event.</summary>
 public sealed record StacksChanged(PawnRef Pawn, int Stacks) : GameEvent;
 
-/// <summary>Visible only to the trap's owner.</summary>
+/// <summary>A new trap, visible to everyone.</summary>
 public sealed record TrapPlaced(PawnRef Owner, int TrackIndex) : GameEvent;
 
-/// <summary>An enemy stepped on the trap. Visible to everyone, followed by <see cref="PawnCaptured"/>.</summary>
+/// <summary>An enemy stepped on the trap. Followed by <see cref="PawnCaptured"/>.</summary>
 public sealed record TrapTriggered(PawnRef Owner, int TrackIndex, PawnRef Victim) : GameEvent;
 
-/// <summary>The trap disappeared without triggering. Visible only to its owner.</summary>
+/// <summary>The trap disappeared without triggering.</summary>
 public sealed record TrapRemoved(PawnRef Owner, int TrackIndex) : GameEvent;
 
 /// <summary>The player brought all pawns to Home.</summary>

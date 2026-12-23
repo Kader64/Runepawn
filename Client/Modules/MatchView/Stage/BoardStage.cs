@@ -159,9 +159,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
             piece.SetStacks(state.Stacks);
         }
 
-        var traps = view.OwnTraps.Select(t => t.TrackIndex).ToHashSet();
-        foreach (var index in _marks.Traps.Except(traps)) SetTrap(index, visible: false);
-        foreach (var index in traps.Except(_marks.Traps)) SetTrap(index, visible: true);
+        foreach (var index in _marks.Traps.Except(view.Traps.Select(trap => trap.TrackIndex))) SetTrap(index, null);
+        foreach (var trap in view.Traps) SetTrap(trap.TrackIndex, trap.Owner.Seat);
 
         if (view.Roll is { } roll) PlaceDice(view.ActiveSeat, roll);
         else if (!_dice.Visible) PlaceDice(view.ActiveSeat, 6);
@@ -270,14 +269,13 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft) =>
         _pawns[pawn].SetEffect(effect, turnsLeft);
 
-    public void SetTrap(int trackIndex, bool visible) => _marks.SetTrap(trackIndex, TrackPosition(trackIndex), visible);
+    public void SetTrap(int trackIndex, int? ownerSeat) =>
+        _marks.SetTrap(trackIndex, TrackPosition(trackIndex), ownerSeat is { } seat ? Palette.Player(seat == _viewerSeat) : null);
 
     public async Task TriggerTrapAsync(int trackIndex, CancellationToken cancellation)
     {
-        // The opponent's trap was hidden until now.
-        SetTrap(trackIndex, visible: true);
         await _timeline.WaitAsync(MatchTuning.TrapSeconds, cancellation);
-        SetTrap(trackIndex, visible: false);
+        SetTrap(trackIndex, null);
     }
 
     public Task WaitAsync(double seconds, CancellationToken cancellation) => _timeline.WaitAsync(seconds, cancellation);

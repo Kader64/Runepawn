@@ -21,7 +21,7 @@ internal sealed class Situation
     public Situation(GameView view, BotWeights weights, Playbook playbook)
     {
         (_weights, _playbook, _seat) = (weights, playbook, view.ViewerSeat);
-        _traps = [.. view.OwnTraps];
+        _traps = [.. view.Traps];
         _pawns = view.Seats.SelectMany(seat => seat.Pawns).ToDictionary(
             pawn => pawn.Pawn,
             pawn => new BotPawn(pawn.Pawn, playbook.Of(pawn.Type), pawn.Steps, pawn.Stacks,
@@ -31,12 +31,17 @@ internal sealed class Situation
 
     public BotPawn this[PawnRef pawn] => _pawns[pawn];
 
-    /// <summary>Only the traps that the bot knows.</summary>
     public IReadOnlyList<TrapState> Traps => _traps;
 
     public bool IsOwn(BotPawn pawn) => pawn.Ref.Seat == _seat;
 
     public IEnumerable<BotPawn> EnemiesOf(BotPawn pawn) => _pawns.Values.Where(other => other.Ref.Seat != pawn.Ref.Seat);
+
+    public BotPawn? PawnOn(int tile) => _pawns.Values.FirstOrDefault(pawn => pawn.IsOnTrack && pawn.Tile == tile);
+
+    /// <summary>A trap would capture the pawn on this tile.</summary>
+    public bool IsTrapped(BotPawn pawn, int tile) =>
+        !pawn.Traits.IsImmune && _traps.Any(trap => trap.TrackIndex == tile && trap.Owner.Seat != pawn.Ref.Seat);
 
     /// <summary>The bot is finishing its turn, whose end already counts for the stun of its own pawns.</summary>
     public bool CanActNextTurn(BotPawn pawn) => (pawn.TurnsOf(StatusEffects.Stunned) ?? 0) <= (IsOwn(pawn) ? 1 : 0);
@@ -44,7 +49,9 @@ internal sealed class Situation
     /// <param name="destination"><c>null</c> when the pawn stays where it is.</param>
     public void Move(PawnRef pawn, PawnLocation? destination)
     {
-        if (destination is { } location) SetSteps(pawn, BotPawn.StepsAt(pawn.Seat, location));
+        if (destination is not { } location) return;
+        SetSteps(pawn, BotPawn.StepsAt(pawn.Seat, location));
+        EnterTile(pawn);
     }
 
     public void Swap(PawnRef first, PawnRef second)
@@ -52,11 +59,14 @@ internal sealed class Situation
         var (a, b) = (_pawns[first].Steps, _pawns[second].Steps);
         SetSteps(first, b);
         SetSteps(second, a);
+        EnterTile(first);
+        EnterTile(second);
     }
 
     public void Capture(PawnRef pawn)
     {
         _pawns[pawn] = _pawns[pawn] with { Steps = null, Stacks = 0, Effects = ImmutableDictionary<StatusEffectId, int>.Empty };
+        _traps.RemoveAll(trap => trap.Owner == pawn);
         foreach (var other in _pawns.Values.Where(other => other.IsOnTrack && other.Stacks < other.Traits.CollectsStacks).ToList())
             _pawns[other.Ref] = other with { Stacks = other.Stacks + 1 };
     }
@@ -102,6 +112,13 @@ internal sealed class Situation
     {
         _pawns[pawn] = _pawns[pawn] with { Steps = steps };
         RemoveEffect(pawn, StatusEffects.Burning);
+    }
+
+    private void EnterTile(PawnRef pawn)
+    {
+        if (_pawns[pawn] is not { IsOnTrack: true } entered || !IsTrapped(entered, entered.Tile)) return;
+        _traps.RemoveAll(trap => trap.TrackIndex == entered.Tile);
+        Capture(pawn);
     }
 
     private void RemoveEffect(PawnRef pawn, StatusEffectId effect) =>

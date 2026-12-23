@@ -8,7 +8,7 @@ namespace Runepawn.Server.GameRules;
 
 /// <param name="Steps">Value of <see cref="PawnState.Steps"/> after the move.</param>
 /// <param name="BonusSteps">Part of the move that comes from a passive ability.</param>
-/// <param name="Capture">Enemy on the destination. A hidden trap can still prevent the capture.</param>
+/// <param name="Capture">Enemy on the destination. A trap there still prevents the capture.</param>
 internal sealed record MovePlan(int Steps, int BonusSteps, PawnLocation Destination, PawnRef? Capture);
 
 /// <summary>What a pawn sees: the nearest pawn ahead of it.</summary>
@@ -41,8 +41,7 @@ internal sealed class Play(GameState state, Rulebook rules)
     public PawnState? PawnOnTrack(int trackIndex) =>
         Pawns.FirstOrDefault(pawn => pawn.Location == new PawnLocation(PawnZone.Track, trackIndex));
 
-    /// <param name="onlyVisibleToSeat">Set for events that would reveal a hidden trap.</param>
-    public void Emit(GameEvent gameEvent, int? onlyVisibleToSeat = null) => _events.Add(new EmittedEvent(gameEvent, onlyVisibleToSeat));
+    public void Emit(GameEvent gameEvent) => _events.Add(new EmittedEvent(gameEvent));
 
     public void Update(PawnState pawn) => Update(State.Seats[pawn.Pawn.Seat] with
     {
@@ -105,7 +104,7 @@ internal sealed class Play(GameState state, Rulebook rules)
 
         var destination = Track.Locate(pawn.Pawn.Seat, target);
         if (OccupantFor(pawn.Pawn.Seat, destination) is not { } occupant) return new MovePlan(target, bonus, destination, null);
-        return CanCapture(pawn, occupant, leavesBase) ? new MovePlan(target, bonus, destination, occupant.Pawn) : null;
+        return CanCapture(pawn, occupant) ? new MovePlan(target, bonus, destination, occupant.Pawn) : null;
     }
 
     /// <summary>The pawn that takes the only place on the tile. Home has room for everyone.</summary>
@@ -116,10 +115,9 @@ internal sealed class Play(GameState state, Rulebook rules)
         _ => null,
     };
 
-    private bool CanCapture(PawnState pawn, PawnState occupant, bool leavesBase) =>
+    private bool CanCapture(PawnState pawn, PawnState occupant) =>
         occupant.Pawn.Seat != pawn.Pawn.Seat
-        && PassivesOf(pawn).All(passive => passive.AllowsCapturing)
-        && (leavesBase || !Track.IsStartTile(occupant.Location.Index));
+        && PassivesOf(pawn).All(passive => passive.AllowsCapturing);
 
     /// <summary>Sends the pawn back to its start base. It loses its effects, stacks and what it left on the board and gets its ability uses back.</summary>
     public void Capture(PawnRef victim, PawnRef capturedBy, CaptureCause cause)
@@ -143,6 +141,9 @@ internal sealed class Play(GameState state, Rulebook rules)
     /// <returns><c>true</c> when the pawn was captured, which ends its move.</returns>
     public bool EnterTile(PawnRef pawn) =>
         rules.Objects.Any(kind => Pawn(pawn) is { Location.Zone: PawnZone.Track } entered && kind.OnPawnEntered(this, entered));
+
+    /// <summary>Something on the tile would capture the pawn if it stopped there.</summary>
+    public bool IsTrapped(PawnState pawn, int trackIndex) => rules.Objects.Any(kind => kind.WouldCapture(this, pawn, trackIndex));
 
     /// <summary>Tells the things on the board that the pawn has left the track for the start base or home.</summary>
     public void LeaveObjects(PawnRef owner)

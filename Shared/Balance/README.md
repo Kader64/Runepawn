@@ -24,7 +24,7 @@ A description can show a value of its character: write its field in braces, e.g.
 | `eternal_flame` | `radius` | Tiles that burn on each side of Inferno, without its stacks |
 | `eternal_flame` | `burningTurns` | Turns that an enemy may stay in the fire without a move |
 | `soul_harvest` | `soulsFor2Players`, `soulsFor3Players`, `soulsFor4Players` | Souls of a full collection |
-| `charge` | `stunTurns` | Turns that Cavalry loses after a charge that hits nobody |
+| `charge` | `stunTurns` | Turns that Cavalry loses after a charge that ends at a corner |
 | `starvation` | `captures` | How many enemy pawns are captured: `"half"` (rounded up), `"all"`, or a number, e.g. `2` |
 | `call_of_the_sea` | `range` | How far the Siren reaches in each direction, in tiles |
 | `call_of_the_sea` | `pullSteps` | Tiles that a pawn is pulled each turn |

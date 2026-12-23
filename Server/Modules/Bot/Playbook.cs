@@ -41,7 +41,7 @@ internal sealed class Playbook
     public Playbook(BotWeights weights, BotBalance balance, IReadOnlyDictionary<CommanderId, AbilityUse>? orders = null)
     {
         _orders = orders ?? new Dictionary<CommanderId, AbilityUse>();
-        Risks = [new EnemyRoll(weights), new PoisonRunsOut(weights), new KnownTraps(weights)];
+        Risks = [new EnemyRoll(weights), new PoisonRunsOut(weights), new TrapsAhead(weights)];
         _pawns = new Dictionary<PawnTypeId, PawnTraits>
         {
             [PawnTypes.Jester] = new() { CannotCapture = true, IsImmune = true },
@@ -53,7 +53,7 @@ internal sealed class Playbook
             [PawnTypes.SoulCollector] = new() { StackWorth = weights.Stack, CollectsStacks = balance.Souls },
             [PawnTypes.Chivalry] = new() { Ability = new Rush(balance.StunTurns), Threats = [new ChargeAhead(weights)] },
             [PawnTypes.Famine] = new() { Threats = [new CaptureOnReachingHome(weights, balance)] },
-            [PawnTypes.Siren] = new() { Threats = [new PullTowards(balance)] },
+            [PawnTypes.Siren] = new() { Threats = [new PullTowards(weights, balance)] },
         };
     }
 
