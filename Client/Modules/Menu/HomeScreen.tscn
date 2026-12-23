@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://Modules/Menu/Controls/ModeWindow.cs" id="17"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/ChoiceCard.cs" id="18"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/SearchBlock.cs" id="22"]
+[ext_resource type="Script" path="res://Modules/Menu/Controls/SearchPlayers.cs" id="23"]
 
 [node name="HomeScreen" type="Control"]
 layout_mode = 3
@@ -170,6 +171,7 @@ layout_mode = 2
 visible = false
 theme_type_variation = &"NoteLabel"
 theme_override_font_sizes/font_size = 42
+text = "menu.home.blocked"
 horizontal_alignment = 1
 
 [node name="Notice" type="PanelContainer" parent="Pager/BattlePage"]
@@ -369,6 +371,13 @@ modulate = Color(1, 1, 1, 0)
 autowrap_mode = 2
 text = "menu.search.slow"
 horizontal_alignment = 1
+
+[node name="SearchPlayers" type="Control" parent="SearchOverlay/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+visible = false
+script = ExtResource("23")
 
 [node name="SearchError" type="Label" parent="SearchOverlay/Page"]
 unique_name_in_owner = true

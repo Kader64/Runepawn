@@ -36,6 +36,7 @@ internal sealed class MatchSearch : IDisposable
         _subscriptions =
         [
             events.Subscribe<SearchStarted>(_ => OnStarted()),
+            events.Subscribe<SearchProgress>(OnProgress),
             events.Subscribe<SearchCancelled>(_ => OnCancelled()),
             events.Subscribe<SearchFailed>(e => OnFailed(e.Error)),
             events.Subscribe<MatchReady>(_ => OnFound()),
@@ -52,15 +53,22 @@ internal sealed class MatchSearch : IDisposable
     /// <summary>Zero until the server confirms that the search has started.</summary>
     public TimeSpan Elapsed => _startedAt is { } start ? _time.GetElapsedTime(start) : TimeSpan.Zero;
 
+    /// <summary>What the player is looking for.</summary>
+    public GameMode Mode { get; private set; }
+
+    /// <summary>Who waits for the same match, in a search for more than one opponent.</summary>
+    public SearchProgress? Progress { get; private set; }
+
     public bool IsSlow => Elapsed >= SlowAfter;
 
-    public async Task StartAsync(GameMode mode)
+    /// <param name="bots">Number of opponents in <see cref="GameMode.BotMatch"/>.</param>
+    public async Task StartAsync(GameMode mode, int bots = 0)
     {
         if (State != SearchState.Idle) return;
-        _startedAt = null;
+        (_startedAt, Mode, Progress) = (null, mode, null);
         Set(SearchState.Joining);
 
-        var result = await _matchmaking.JoinQueueAsync(mode);
+        var result = await _matchmaking.JoinQueueAsync(mode, mode == GameMode.BotMatch ? bots : 0);
         if (_disposed || State != SearchState.Joining) return;
 
         switch (result.Error?.Code)
@@ -114,6 +122,13 @@ internal sealed class MatchSearch : IDisposable
         if (State is not (SearchState.Joining or SearchState.Searching)) return;
         _startedAt ??= _time.GetTimestamp();
         Set(SearchState.Searching);
+    }
+
+    private void OnProgress(SearchProgress progress)
+    {
+        if (State is not (SearchState.Joining or SearchState.Searching)) return;
+        Progress = progress;
+        Set(State, Error);
     }
 
     // A late message about an earlier search must not stop a new one.
