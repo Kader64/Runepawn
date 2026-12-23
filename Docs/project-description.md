@@ -248,6 +248,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 **14. Models** (`features/assets-models`)
 
+- The foot of a pawn, a smooth stone with a plain gold ring, is the same for every pawn in every set. A new set changes only the clothes above it.
 - One pawn base per set and 6 interchangeable heads with the same attachment point. Also the board, die and commander.
 - `.blend` sources in `Assets/` and `.glb` exports in `Client/Assets/`, player color changed through the material.
 - Done when every head fits the base without adjustments and is recognizable in the game view.
