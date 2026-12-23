@@ -6,6 +6,7 @@
   "app.probe.address": "Adres serwera",
   "app.probe.run": "Sprawdź",
   "app.probe.close": "Zamknij",
+  "app.probe.restart": "Po teście uruchom grę ponownie, żeby używała tego adresu.",
   "app.probe.ok": "Działa",
   "app.probe.failed": "Błąd",
   "app.probe.bad_address": "Adres jest nieprawidłowy.",

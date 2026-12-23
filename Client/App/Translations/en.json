@@ -6,6 +6,7 @@
   "app.probe.address": "Server address",
   "app.probe.run": "Run test",
   "app.probe.close": "Close",
+  "app.probe.restart": "After the test, restart the game to use this address.",
   "app.probe.ok": "OK",
   "app.probe.failed": "Failed",
   "app.probe.bad_address": "The address is not valid.",

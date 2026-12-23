@@ -20,6 +20,7 @@ internal sealed partial class ConnectionProbeView : PanelContainer
         column.AddChild(new Label { Text = "app.probe.address" });
         _address.Text = ServerAddress.Read().ToString();
         column.AddChild(_address);
+        column.AddChild(new Label { Text = "app.probe.restart", AutowrapMode = TextServer.AutowrapMode.WordSmart });
         column.AddChild(_run);
         _results.SizeFlagsVertical = SizeFlags.ExpandFill;
         column.AddChild(_results);

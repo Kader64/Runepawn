@@ -1,6 +1,7 @@
 using Godot;
 using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Client.App;
+using Runepawn.Client.App.Diagnostics;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 
@@ -138,6 +139,22 @@ internal sealed partial class AppEngineTests : EngineTestCase
         await NextFrameAsync();
 
         Equal(1, main.GetNode("SafeArea/Screen").GetChildCount());
+    }
+
+    [EngineTest]
+    public async Task Three_finger_tap_opens_one_connection_test()
+    {
+        var main = GD.Load<PackedScene>("res://App/Main.tscn").Instantiate<Control>();
+        AddChild(main);
+        await NextFrameAsync();
+
+        for (var finger = 0; finger < 3; finger++) Touch(finger);
+        Touch(2);
+        await NextFrameAsync();
+
+        Equal(1, main.GetNode("SafeArea").GetChildren().OfType<ConnectionProbeView>().Count());
+
+        void Touch(int finger) => main._Input(new InputEventScreenTouch { Index = finger, Pressed = true });
     }
 
     [EngineTest]
