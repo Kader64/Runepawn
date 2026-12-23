@@ -18,10 +18,8 @@ public static class AssetFolders
 /// <summary>Names of <c>.glb</c> files without the extension.</summary>
 public static class ModelNames
 {
-    /// <summary>Board of a 1v1 match.</summary>
+    /// <summary>The board without its four sides, see <see cref="Side"/>.</summary>
     public const string Board = "board";
-    /// <summary>Board with four start bases, for 3 and 4 players.</summary>
-    public const string BoardFour = "board_four";
     public const string Dice = "dice";
     public const string PawnBase = "pawn_base";
     /// <summary>A trap on a tile. Its plate has the color of the owner.</summary>
@@ -31,8 +29,6 @@ public static class ModelNames
     public const string HeadSocket = "HeadSocket";
     /// <summary>Material whose color the client changes to the player's color.</summary>
     public const string PlayerColorMaterial = "PlayerColor";
-    /// <summary>Material of the runes that glow in the player's color.</summary>
-    public const string PlayerRuneMaterial = "PlayerRune";
 
     /// <summary>Side of the board where nobody plays.</summary>
     public const string Grove = "grove";
