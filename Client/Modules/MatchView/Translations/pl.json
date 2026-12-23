@@ -44,7 +44,7 @@
   "matchview.event.stacks": "Ładunki: {0}",
   "matchview.event.home": "Pionek w bazie!",
   "matchview.event.finished": "{0} ma wszystkie pionki w bazie",
-  "matchview.event.finished_own": "Wszystkie Twoje pionki są w bazie!",
+  "matchview.event.finished_own": "Twoje pionki w bazie!",
   "matchview.event.blocked": "Odporność!",
   "matchview.event.cured": "Pionek wyleczony",
   "matchview.enemy.bot": "{0} (bot)",

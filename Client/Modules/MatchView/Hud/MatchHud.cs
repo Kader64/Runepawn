@@ -300,9 +300,10 @@ internal sealed partial class MatchHud : Control, IMatchHud
         var place = PlaceOf(places, _viewerSeat);
         var look = place == 1 ? ResultLook.Victory : place == places.Count ? ResultLook.Defeat : ResultLook.Place;
         var winner = Info(places[0]).Name;
-        var text = look != ResultLook.Defeat
-            ? _localizer.Translate(reason == MatchEndReason.PlayersLeft && Homes(_viewerSeat) < Board.PawnsPerPlayer ? "matchview.result.won_left_text" : "matchview.result.won_text")
-            : duel ? _localizer.Translate("matchview.result.lost_text", winner)
+        // A player who left is last, so the match can end while the player before them still has pawns on the way.
+        var text = look != ResultLook.Defeat && Homes(_viewerSeat) == Board.PawnsPerPlayer ? _localizer.Translate("matchview.result.won_text")
+            : look != ResultLook.Defeat && reason == MatchEndReason.PlayersLeft ? _localizer.Translate("matchview.result.won_left_text")
+            : duel || look != ResultLook.Defeat ? _localizer.Translate("matchview.result.lost_text", winner)
             : _localizer.Translate("matchview.result.lost_place_text", _localizer.Translate($"matchview.place.{place}"), winner);
         // The player's own pawns stand on the podium, unless somebody else took it from them.
         var shown = look == ResultLook.Defeat ? places[0] : _viewerSeat;

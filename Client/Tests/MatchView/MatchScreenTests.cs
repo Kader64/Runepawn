@@ -431,6 +431,23 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         }
     }
 
+    /// <summary>Seat 3 left, so it is last, and the match ended before the viewer brought all pawns home.</summary>
+    [EngineTest]
+    public async Task Place_before_a_player_who_left_does_not_say_that_all_pawns_are_home()
+    {
+        await OpenAsync(0, m => m.Prompt is not null);
+        var hud = _screen.Hud;
+
+        FourPlayers.Show(hud, viewer: 1, finished: [0, 2]);
+        hud.ShowResult([0, 2, 1, 3], MatchEndReason.AllPawnsHome);
+        Equal("matchview.place.3", hud.Result.TitleKey);
+        Equal("Bartek wins this match", hud.Result.Text);
+
+        FourPlayers.Show(hud, viewer: 1, finished: [0, 1]);
+        hud.ShowResult([0, 1, 2, 3], MatchEndReason.AllPawnsHome);
+        Equal("All your pawns are home", hud.Result.Text);
+    }
+
     [EngineTest]
     public async Task Without_a_match_the_menu_opens()
     {

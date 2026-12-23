@@ -45,6 +45,7 @@ internal sealed partial class ResultOverlay : Control
 
     public bool? IsWon { get; private set; }
     public string TitleKey => _title.Text;
+    public string Text => _text.Text;
 
     public override void _Ready()
     {
