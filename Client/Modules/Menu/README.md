@@ -6,7 +6,7 @@ Everything between launching the game and entering a match: loading, guest entry
 | --- | --- |
 | `Loading` | Logs a returning player in, checks for an ongoing match and moves on. A failure shows the reason and a retry button. |
 | `Login` | Guest entry, for a new player, after logging out and when the session expires. |
-| `Home` | Three tabs: Loadout, Battle and Settings, changed with the bottom bar or a swipe. |
+| `Home` | Three tabs: Loadout, Battle and Settings, changed with the bottom bar or a swipe. The Battle tab has the game mode, and the search covers the whole screen. |
 | `Settings` | Volume, language and log out. Also a tab of `Home`. |
 
 ## Contracts used
@@ -27,11 +27,17 @@ Everything between launching the game and entering a match: loading, guest entry
 
 On `MatchReady` Menu only shows the `Match` screen. MatchView finds the match with `GetActiveMatchAsync` and joins it.
 
-## Layout of the Battle tab
+## Layout by a table
 
-`BattlePage` holds the positions of all parts for a 1080x2400 and a 1080x1920 screen and interpolates between them, so a change of the design is a change of its table. The podium always keeps the ratio of its picture.
+`DesignedPage` places its children by a table with their areas on a 1080x2400 and a 1080x1920 screen and interpolates between them, so a change of the design is a change of the table. `BattlePage`, `WelcomePage` (login and loading) and `SearchPage` are such pages. The podium always keeps the ratio of its picture.
 
 Check the colors of the pawns with the Vulkan renderer, which phones use (`--rendering-method mobile`). The OpenGL one shows them darker.
+
+## Windows and game modes
+
+`MenuWindow` is a window over a darkened screen. A tap beside it, its cross and the back button close it. `LanguageWindow` and `ModeWindow` are such windows.
+
+`ModeOption.All` is the list of game modes. A mode without a `GameMode` is shown as coming soon and cannot be chosen, so a new mode needs only its value there.
 
 ## Phone sizes
 
@@ -44,7 +50,7 @@ The view is at least 1080x1920, and App takes the safe area off it. Screens keep
 ## A screen mounted as a tab
 
 - It gets the area from the top of the safe area to the tab bar, and the background is already behind it.
-- The chosen tab sticks out about 40 above the bar, over the bottom edge of the page.
+- The chosen tab is marked inside the bar, so nothing covers the page.
 - `TabPager` reads horizontal swipes before the controls do, and cancels the press, so a swipe never clicks. A swipe that starts on a `Slider` moves the slider.
 
 ## Trying it without a server
@@ -62,6 +68,7 @@ godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8
 | `--opponent-after=8` | Seconds until an opponent is found |
 | `--top-inset=100` | Leaves a strip free at the top, as on a phone with a camera hole |
 | `--bottom-inset=60` | Leaves a strip free at the bottom, as on a phone with a navigation bar |
+| `--press=Mode` | Presses the button with this name after a second, for example to open a window |
 | `--search-for=65` | Starts a search at once, as if it had already lasted this long |
 
 ## Sounds

@@ -47,8 +47,8 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             }
 
             var winner = ((MatchEnded)messages[^1]).WinnerSeat;
-            Check(_screen.Hud.Message.Visible, "The result must be visible.");
-            Equal(winner == seat ? "matchview.result.won" : "matchview.result.lost", _screen.Hud.Message.TitleKey);
+            Check(_screen.Hud.Result.Visible, "The result must be visible.");
+            Equal(winner == seat, _screen.Hud.Result.IsWon);
             await CloseAsync();
         }
     }
@@ -281,6 +281,13 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             CheckButtons("message");
             Check(hud.Message.GetGlobalRect().Encloses(_screen.GetViewportRect()), $"{size}: the message does not cover the screen.");
             hud.ShowProblem(null);
+
+            hud.ShowResult(0, MatchEndReason.AllPawnsHome);
+            await NextFrameAsync();
+            await NextFrameAsync();
+            CheckButtons("result");
+            Check(hud.Result.GetGlobalRect().Encloses(_screen.GetViewportRect()), $"{size}: the result does not cover the screen.");
+            hud.Result.Visible = false;
 
             void CheckButtons(string state)
             {
