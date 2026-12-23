@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Client.App;
 using Runepawn.Client.MatchView;
 using Runepawn.Client.MatchView.Hud;
+using Runepawn.Client.MatchView.Logic;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
@@ -219,6 +220,55 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         Check(bottom > height * 0.55f, $"The controls start at {bottom} of {height}.");
         foreach (var pawn in Enumerable.Range(0, 2).SelectMany(s => Enumerable.Range(0, Board.PawnsPerPlayer).Select(i => new PawnRef(s, i))))
             Check(_screen.Stage.ScreenPosition(pawn).Y > top && _screen.Stage.ScreenPosition(pawn).Y < bottom, $"A panel covers {pawn}.");
+    }
+
+    /// <summary>The areas that phones leave for a screen, from a short 16:9 one to an unfolded one.</summary>
+    [EngineTest]
+    public async Task Buttons_are_safe_and_large_on_every_phone()
+    {
+        const int cutout = 110, bar = 90, smallestButton = 144;
+        await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is UseAbility));
+        (_screen.OffsetTop, _screen.OffsetBottom) = (cutout, -bar);
+        var hud = _screen.Hud;
+
+        foreach (var size in new Vector2I[] { new(1080, 1720), new(1080, 1920), new(1080, 2340), new(1080, 2640), new(1720, 1920) })
+        {
+            GetWindow().ContentScaleSize = size + new Vector2I(0, cutout + bar);
+            hud.ShowZoomed(true);
+            hud.Choose(null);
+            await NextFrameAsync();
+            await NextFrameAsync();
+            var board = hud.FreeArea;
+            CheckButtons("turn");
+            Check(board.Bottom - board.Top > 750, $"{size}: the board has only {board}.");
+
+            foreach (var pawn in Enumerable.Range(0, Board.PawnsPerPlayer).Select(slot => new PawnRef(0, slot)))
+            {
+                _screen.TapBoard(_screen.Stage.ScreenPosition(pawn));
+                await NextFrameAsync();
+                await NextFrameAsync();
+                CheckButtons($"card of {pawn}");
+                Equal(board, hud.FreeArea);
+            }
+
+            hud.ShowProblem(MatchProblem.LoadFailed, ErrorCode.Unknown);
+            await NextFrameAsync();
+            await NextFrameAsync();
+            CheckButtons("message");
+            Check(hud.Message.GetGlobalRect().Encloses(_screen.GetViewportRect()), $"{size}: the message does not cover the screen.");
+            hud.ShowProblem(null);
+
+            void CheckButtons(string state)
+            {
+                var safe = _screen.GetGlobalRect().Grow(0.5f);
+                foreach (var button in hud.FindChildren("*", nameof(Button), owned: false).Cast<Button>().Where(b => b.IsVisibleInTree()))
+                {
+                    var rect = button.GetGlobalRect();
+                    Check(safe.Encloses(rect) && rect.Size.X >= smallestButton && rect.Size.Y >= smallestButton,
+                        $"{size}, {state}: the button '{button.Text}' is at {rect}, the safe area is {safe}.");
+                }
+            }
+        }
     }
 
     [EngineTest]

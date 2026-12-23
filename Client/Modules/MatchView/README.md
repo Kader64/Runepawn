@@ -38,6 +38,10 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 - **Camera:** `CameraFraming` fits the board between the panels, `BoardZoom` enlarges the picture with two fingers or the mouse wheel.
 - **Taps:** a pawn or its card at the bottom do the same. A pawn whose only action is a move goes at once. Otherwise its description opens. An ability always needs the Use button, and then a target if it has one.
 
+## Phone sizes
+
+The screen fits areas from 1080x1720 to 1080x2640 and an unfolded phone (1720x1920). Buttons stay out of the camera hole and the gesture bar and are at least 144 high and wide, which is 48 dp on a 360 dp wide phone. Panels are at most 1032 wide and stay in the middle. `Buttons_are_safe_and_large_on_every_phone` checks this. To look at it, run the demo with `--cutout=110 --bar=90`.
+
 ## Adding a pawn
 
 No code here changes for a new pawn, ability or commander. The screen takes:

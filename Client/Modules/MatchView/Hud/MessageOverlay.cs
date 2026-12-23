@@ -37,6 +37,7 @@ internal sealed partial class MessageOverlay : ColorRect
         panel.AddChild(column);
         _text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         foreach (var control in new Control[] { _title, _text, _primary, _secondary }) column.AddChild(control);
+        foreach (var button in new[] { _primary, _secondary }) button.CustomMinimumSize = new Vector2(0, 144);
 
         _primary.Pressed += () => _onPrimary?.Invoke();
         _secondary.Pressed += () => Left?.Invoke();

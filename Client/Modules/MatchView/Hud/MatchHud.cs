@@ -13,7 +13,7 @@ namespace Runepawn.Client.MatchView.Hud;
 /// <summary>All panels over the board. Reports what the player pressed and shows what the session tells it.</summary>
 internal sealed partial class MatchHud : Control, IMatchHud
 {
-    private const int ControlsHeight = 766;
+    private const int ControlsHeight = 780;
 
     private readonly ILocalizer _localizer;
     private readonly PortraitStudio _portraits;
@@ -23,6 +23,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly EnemyBanner _enemy;
     private readonly PanelContainer _controls = new() { ThemeTypeVariation = ThemeVariations.ControlsPanel };
     private readonly VBoxContainer _content = HudStyle.Spaced(new VBoxContainer(), 22);
+    /// <summary>Keeps the buttons above the part of the screen that is not safe for them.</summary>
+    private readonly Control _unsafe = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly HomeRow _homes = new();
     private readonly TurnTimer _timer = new(76);
     private readonly VBoxContainer _turn = HudStyle.Spaced(new VBoxContainer(), 26);
@@ -85,7 +87,10 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
         AddChild(_enemy);
         AddChild(_controls);
-        _controls.AddChild(_content);
+        var column = HudStyle.Spaced(new VBoxContainer(), 0);
+        _controls.AddChild(column);
+        column.AddChild(_content);
+        column.AddChild(_unsafe);
         _content.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         _content.CustomMinimumSize = new Vector2(HudStyle.ContentWidth, 0);
 
@@ -111,11 +116,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
         BuildWarning();
         BuildOffline();
-        foreach (var overlay in new Control[] { _intro, _message })
-        {
-            AddChild(overlay);
-            overlay.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        }
+        foreach (var overlay in new Control[] { _intro, _message }) AddChild(overlay);
 
         Resized += Arrange;
         Arrange();
@@ -304,7 +305,17 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private void Arrange()
     {
         var viewport = GetViewportRect().Size;
+        var safe = GetGlobalRect();
         var air = Mathf.Clamp((Size.Y - 1920) / 480, 0, 1);
+        var extra = Mathf.Floor(110 * air);
+
+        // The dark cover hides the whole screen, also behind the camera hole and the gesture bar.
+        foreach (var overlay in new Control[] { _intro, _message })
+        {
+            overlay.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            (overlay.OffsetLeft, overlay.OffsetTop) = (-safe.Position.X, -safe.Position.Y);
+            (overlay.OffsetRight, overlay.OffsetBottom) = (viewport.X - safe.End.X, viewport.Y - safe.End.Y);
+        }
 
         _enemy.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         _enemy.GrowHorizontal = GrowDirection.Both;
@@ -312,11 +323,13 @@ internal sealed partial class MatchHud : Control, IMatchHud
         (_enemy.OffsetTop, _enemy.OffsetBottom) = (top, top + 150);
 
         // The panel goes to the edge of the screen, also under the part that is not safe for buttons.
-        var below = Mathf.Max(0, viewport.Y - GetGlobalRect().End.Y);
+        var below = Mathf.Max(0, viewport.Y - safe.End.Y);
+        _unsafe.CustomMinimumSize = new Vector2(0, below);
         _controls.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
         _controls.GrowVertical = GrowDirection.Begin;
         _controls.OffsetBottom = below;
-        _controls.OffsetTop = below - (ControlsHeight + 110 * air + below);
+        _controls.OffsetTop = below - (ControlsHeight + extra + below);
+        _card.SetExtraHeight(extra);
 
         var free = top + 150;
         _warning.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
