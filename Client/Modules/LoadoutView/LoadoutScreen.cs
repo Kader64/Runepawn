@@ -121,20 +121,18 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         if (_incoming is { } incoming)
         {
             var name = _texts.Translate(_editor.Pawn(incoming)!.NameKey);
-            _case.ShowStatus(_texts.Translate("loadout.status.swap", name), ThemeVariations.AccentLabel, canPress: true, canCancel: true);
+            _case.ShowStatus(_texts.Translate("loadout.status.swap", name), ThemeVariations.AccentLabel, takesStrip: true, canCancel: true);
             return;
         }
 
         switch (_editor.SaveState)
         {
             case SaveState.Saved:
-                _case.ShowStatus("loadout.status.saved", ThemeVariations.SuccessLabel, canPress: false);
-                break;
             case SaveState.Saving:
-                _case.ShowStatus("loadout.status.saving", ThemeVariations.SuccessLabel, canPress: false);
+                _case.HideStatus();
                 break;
             case SaveState.Failed:
-                _case.ShowStatus("loadout.status.failed", ThemeVariations.ErrorLabel, canPress: true);
+                _case.ShowStatus("loadout.status.failed", ThemeVariations.ErrorLabel, takesStrip: true);
                 break;
             default:
                 var missing = _editor.MissingPawns;
@@ -142,7 +140,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
                     missing == 0 ? "loadout.status.missing_commander"
                     : missing == 1 ? "loadout.status.missing_pawn"
                     : _texts.Translate("loadout.status.missing_pawns", missing),
-                    ThemeVariations.ErrorLabel, canPress: false);
+                    ThemeVariations.ErrorLabel, takesStrip: false);
                 break;
         }
     }
@@ -161,7 +159,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         GetNode<Control>("%NoPawns").Visible = grid.GetChildCount() == 0;
     }
 
-    /// <summary>With a single commander, already in the lid, there is nothing to choose.</summary>
+    /// <summary>With a single commander, already in the case, there is nothing to choose.</summary>
     private void RenderCommanders()
     {
         GetNode<Control>("%Commanders").Visible = _editor.Commanders.Count > 1 || Commander is null;
