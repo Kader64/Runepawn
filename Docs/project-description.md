@@ -77,20 +77,26 @@ The first player to bring all 4 pawns home wins.
 
 An effect is counted in turns of the owner of the affected pawn. The counter decreases at the end of that player's turn.
 
-## Pawns and commander in the MVP
+## Pawns and commander
 
-The MVP has 6 pawns and one commander. The “Clarification” column completes the original ability descriptions.
+The game has 11 pawns and one commander. The “Clarification” column completes the original ability descriptions.
 
 | Pawn | Ability | Type | Uses per life | Effect | Clarification |
 | --- | --- | --- | --- | --- | --- |
 | Wolf | Scent | PASSIVE | unlimited | +1 movement when the nearest pawn ahead of it is an enemy | Line of sight has no distance limit and covers the whole lap, also past the turn to its own home lane. The bonus always applies: if it would make the pawn overshoot home, the pawn cannot move |
-| Jester | Fool's Immunity | PASSIVE | unlimited | Immune to negative effects, cannot capture | Can be captured normally. Cannot move onto a tile with an enemy, also when leaving the start base. Traps do not trigger on it and stay hidden. Toxic Shot cannot target it |
+| Jester | Fool's Immunity | PASSIVE | unlimited | Immune to all enemy abilities, cannot capture | Can be captured by a normal move, but not by a charge. Cannot move onto a tile with an enemy, also when leaving the start base. Traps do not trigger on it and stay hidden. Toxic Shot cannot target it |
 | Wizard | Teleport | ACTIVE_TURN | 2 | Swaps places with an allied pawn | Both pawns must be on the track. The swap is allowed even though the target tile is taken by the ally (not confirmed by Kader) |
 | Poisoner | Toxic Shot | ACTIVE | 1 | Poisons an enemy pawn; after 6 turns it is captured | The target must be on the track and cannot be a Jester. After rolling a 6, its owner may cure the pawn instead of moving, which ends the turn. Entering the home lane removes the poison |
 | Trapper | Place trap | ACTIVE | 3 | Places a hidden trap on its tile; an enemy that enters it is captured and the Trapper regains a use | Triggers when an enemy ends up on the tile, by a dice move, Teleport or Backstab. If the Trapper still stands there, the enemy is captured and the Trapper is safe. Cannot be placed on a start tile. Disappears when the Trapper is captured or enters home |
 | Assassin | Backstab | ACTIVE | 1 | When the Assassin is in an enemy's line of sight within 3 tiles, it can teleport to the tile directly behind that enemy | The enemy's line of sight counts, not the Assassin's. The tile 1 behind the enemy must be free, otherwise the ability cannot be used. It also cannot be used if the Assassin would land before its own start tile. Does not consume the turn. The teleport itself does not capture |
 
-**Common rules:** passive abilities work only on the track. Abilities of pawns in the start base or home are inactive. Line of sight runs forward along the track from the pawn that is looking and ends at the first pawn in range. A pawn standing in between hides those behind it.
+| Inferno | Eternal Flame | PASSIVE | unlimited | Burns the track 2 tiles ahead of it and behind it. An enemy that does not move for 3 turns in the fire is captured, and the fire grows by 1 tile | Counted in turns of the threatened pawn's owner, from the first turn that it starts in the fire. Any change of its tile starts the count again. The growth has no limit and is lost when Inferno is captured |
+| Soul Collector | Soul Harvest | PASSIVE | unlimited | Every captured pawn gives a soul. With 3, 5 or 7 souls in a match of 2, 3 or 4 players, its move gives an extra roll | Counts pawns of all players, while the Soul Collector is on the track. The extra roll can be used only by the Soul Collector, once per turn, and not traded for an `ACTIVE_TURN` ability. The move must end on the track. Souls stay until it is captured |
+| Cavalry (`chivalry` in code) | Charge! | ACTIVE_TURN | 1 | Runs to the next corner of the track and captures the first enemy on the way. At the corner it is stunned: it cannot move or use its ability in its owner's next turn | Jumps over allies, the Jester and enemies on a start tile. Cannot be used when such a pawn stands on the corner. The last track tile before the home lane works like a corner. Only a trap on the final tile works |
+| Famine | Starvation | PASSIVE | unlimited | When it enters its own home, it captures half of the enemy pawns on the track, rounded up, starting with the most advanced | The Jester is not counted. The balance file can change half to a number or to all |
+| Siren | Call of the Sea | PASSIVE | unlimited | At the start of the enemy's turn pulls their pawns within 5 tiles by 1 tile towards itself, also backwards. A pawn that reaches the Siren is captured | A pawn stays when the next tile is taken, when it stands on a start tile, or when it would leave its path. Traps work on pulled pawns |
+
+**Common rules:** abilities do not capture on a start tile when they are a charge or a Siren's pull; fire, starvation and poison do. Passive abilities work only on the track. Abilities of pawns in the start base or home are inactive. Line of sight runs forward along the track from the pawn that is looking and ends at the first pawn in range. A pawn standing in between hides those behind it.
 
 **Limits of use:** an ability is always on (passive), has a number of uses per life that come back when the pawn is captured, or has a cooldown in the owner's turns. Uses and a cooldown can be combined. A commander has uses per match, a cooldown or both.
 
@@ -98,7 +104,7 @@ The MVP has 6 pawns and one commander. The “Clarification” column completes 
 
 **Commander (working name: Oracle):** once per match, lets the player repeat a dice roll before choosing a move. The second result is final. After a roll with no possible move, using an `ACTIVE` ability closes that roll, so it can no longer be repeated (not confirmed by Kader).
 
-**After the MVP:** Inferno, Soul Collector, Chivalry, Famine, Siren, and the Special and Reaction types.
+**Later:** more pawns and commanders.
 
 ## Architecture and module rules
 

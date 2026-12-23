@@ -14,27 +14,28 @@ public sealed class CharacterTextsTests
         Assert.Equal(polish.Keys, english.Keys);
         // A brace that is left means that the description names a number that its character does not have.
         Assert.All(polish.Values.Concat(english.Values), text => Assert.Matches("^[^{}]+$", text));
-        Assert.All(PawnTypes.Mvp, pawn => Assert.Contains($"pawn.{pawn}.name", polish.Keys));
-        Assert.All(Abilities.Mvp, ability => Assert.Contains($"ability.{ability}.description", polish.Keys));
+        Assert.All(PawnTypes.All, pawn => Assert.Contains($"pawn.{pawn}.name", polish.Keys));
+        Assert.All(Abilities.All, ability => Assert.Contains($"ability.{ability}.description", polish.Keys));
         Assert.All(Commanders.Mvp, commander => Assert.Contains($"commander.{commander}.description", polish.Keys));
     }
 
     [Fact]
-    public void Description_shows_the_numbers_of_its_character()
+    public void Description_shows_the_values_of_its_character()
     {
         var texts = CharacterTexts.Parse("""
             {
               "pawns": [{
                 "id": "wolf", "name": { "en": "Wolf", "pl": "Wilk" },
                 "ability": {
-                  "id": "scent", "name": { "en": "Scent", "pl": "Trop" }, "usesPerLife": 2, "values": { "bonusSteps": 3 },
-                  "description": { "en": "+{bonusSteps}, {usesPerLife} times", "pl": "x" }
+                  "id": "scent", "name": { "en": "Scent", "pl": "Trop" }, "usesPerLife": 2, "values": { "bonusSteps": 3, "captures": "all" },
+                  "description": { "en": "+{bonusSteps}, {usesPerLife} times, {captures}", "pl": "x" }
                 }
               }],
-              "commanders": []
+              "commanders": [],
+              "words": { "all": { "en": "everyone", "pl": "x" } }
             }
             """, "en");
 
-        Assert.Equal("+3, 2 times", texts["ability.scent.description"]);
+        Assert.Equal("+3, 2 times, everyone", texts["ability.scent.description"]);
     }
 }

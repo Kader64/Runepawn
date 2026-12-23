@@ -29,10 +29,12 @@ internal sealed class Play(GameState state, Rulebook rules)
     public Ability AbilityOf(PawnState pawn) => rules.Abilities[pawn.Type];
     public Status StatusOf(StatusEffect effect) => rules.Statuses[effect.Id];
 
+    public bool CanAct(PawnState pawn) => !pawn.Effects.Any(effect => StatusOf(effect).PreventsActing);
+
     public bool IsImmune(PawnState pawn) => PassivesOf(pawn).Any(passive => passive.GivesImmunity);
 
     /// <summary>Of the pawn itself and of its player's commander.</summary>
-    private IEnumerable<PassivePart> PassivesOf(PawnState pawn) =>
+    public IEnumerable<PassivePart> PassivesOf(PawnState pawn) =>
         AbilityOf(pawn).Passives.Concat(rules.Commanders[State.Seats[pawn.Pawn.Seat].Commander].Passives);
 
     /// <summary>Only one pawn may stand on a tile.</summary>
@@ -49,12 +51,33 @@ internal sealed class Play(GameState state, Rulebook rules)
 
     public void Update(SeatState seat) => State = State with { Seats = Replace(State.Seats, seat.Seat, seat) };
 
-    /// <summary>Puts the pawn on the given step of its own path, without any consequences.</summary>
+    /// <summary>
+    /// Puts the pawn on the given step of its own path. Ends the statuses that a move ends, without other consequences.
+    /// </summary>
     public PawnLocation Place(PawnRef pawn, int steps)
     {
         var location = Track.Locate(pawn.Seat, steps);
         Update(Pawn(pawn) with { Steps = steps, Location = location });
+        foreach (var effect in Pawn(pawn).Effects.Where(effect => StatusOf(effect).EndsOnMove))
+            RemoveEffect(pawn, effect.Id, EffectRemovalReason.Escaped);
         return location;
+    }
+
+    /// <summary>As <see cref="Place"/>, and shows the players how the pawn walks there.</summary>
+    public void Walk(PawnRef pawn, int steps, int bonusSteps = 0)
+    {
+        var before = Pawn(pawn);
+        var to = Place(pawn, steps);
+        Emit(new PawnMoved(pawn, before.Location, to, steps - before.Steps!.Value, bonusSteps));
+    }
+
+    /// <summary>Calls the passive parts of every pawn that is on the track when its turn comes.</summary>
+    public void ForPassivesOnTrack(Action<PassivePart, PawnState> call)
+    {
+        foreach (var pawn in Pawns.Select(pawn => pawn.Pawn).ToList())
+            foreach (var passive in PassivesOf(Pawn(pawn)))
+                if (Pawn(pawn).Location.Zone == PawnZone.Track)
+                    call(passive, Pawn(pawn));
     }
 
     /// <summary>Looks forward along the track, up to the first pawn.</summary>
@@ -70,7 +93,7 @@ internal sealed class Play(GameState state, Rulebook rules)
     /// <summary>Checks a dice move. Returns <c>null</c> when the pawn cannot make it.</summary>
     public MovePlan? PlanMove(PawnState pawn, int roll)
     {
-        if (pawn.Location.Zone == PawnZone.Home) return null;
+        if (pawn.Location.Zone == PawnZone.Home || !CanAct(pawn)) return null;
 
         var leavesBase = pawn.Steps is null;
         if (leavesBase && roll != 6) return null;
@@ -98,14 +121,22 @@ internal sealed class Play(GameState state, Rulebook rules)
         && PassivesOf(pawn).All(passive => passive.AllowsCapturing)
         && (leavesBase || !Track.IsStartTile(occupant.Location.Index));
 
-    /// <summary>Sends the pawn back to its start base. It loses its effects and traps and gets its ability uses back.</summary>
+    /// <summary>Sends the pawn back to its start base. It loses its effects, traps and stacks and gets its ability uses back.</summary>
     public void Capture(PawnRef victim, PawnRef capturedBy, CaptureCause cause)
     {
         var pawn = Pawn(victim);
-        Update(pawn with { Location = Track.StartBase, Steps = null, LeftBaseThisTurn = false, Effects = [], AbilityUsesLeft = pawn.AbilityUses });
+        Update(pawn with { Location = Track.StartBase, Steps = null, LeftBaseThisTurn = false, Effects = [], AbilityUsesLeft = pawn.AbilityUses, Stacks = 0 });
         Emit(new PawnCaptured(victim, pawn.Location, capturedBy, cause));
         foreach (var effect in pawn.Effects) Emit(new EffectRemoved(victim, effect.Id, EffectRemovalReason.Captured));
         RemoveTraps(victim);
+        ForPassivesOnTrack((passive, other) => passive.OnPawnCaptured(this, other, victim));
+    }
+
+    public void AddStack(PawnRef pawn)
+    {
+        var stacks = Pawn(pawn).Stacks + 1;
+        Update(Pawn(pawn) with { Stacks = stacks });
+        Emit(new StacksChanged(pawn, stacks));
     }
 
     /// <summary>Triggers an enemy trap on the tile the pawn has just entered. Returns <c>true</c> when the pawn was captured.</summary>

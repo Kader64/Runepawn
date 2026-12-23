@@ -10,13 +10,21 @@
 | `usesPerLife` | Uses of a pawn's ability until it is captured, which gives them all back. Leave out when there is no limit |
 | `usesPerMatch` | The same for a commander, but the uses never come back |
 | `cooldownTurns` | The ability is ready again this many of the owner's turns later. Leave out when there is no cooldown |
-| `values` | Numbers that belong only to this ability, listed below |
+| `values` | Settings that belong only to this ability, listed below |
+| `words` | Texts for the values that are words, used in descriptions |
 | `starter` | What a new player owns, and their first loadout |
 
-A description can show a number of its character: write its field in braces, e.g. `{poisonTurns}` or `{usesPerLife}`. The text then always agrees with the balance.
+A description can show a value of its character: write its field in braces, e.g. `{poisonTurns}` or `{usesPerLife}`. The text then always agrees with the balance.
 
 | Ability | Value | Meaning |
 | --- | --- | --- |
 | `scent` | `bonusSteps` | Tiles added to a move |
 | `toxic_shot` | `poisonTurns` | Turns of the poisoned pawn's owner until it is captured |
 | `backstab` | `sightRange` | How far an enemy sees the Assassin, in tiles |
+| `eternal_flame` | `radius` | Tiles that burn on each side of Inferno, without its stacks |
+| `eternal_flame` | `burningTurns` | Turns that an enemy may stay in the fire without a move |
+| `soul_harvest` | `soulsFor2Players`, `soulsFor3Players`, `soulsFor4Players` | Souls of a full collection |
+| `charge` | `stunTurns` | Turns that Cavalry loses after a charge that hits nobody |
+| `starvation` | `captures` | How many enemy pawns are captured: `"half"` (rounded up), `"all"`, or a number, e.g. `2` |
+| `call_of_the_sea` | `range` | How far the Siren reaches in each direction, in tiles |
+| `call_of_the_sea` | `pullSteps` | Tiles that a pawn is pulled each turn |

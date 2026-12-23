@@ -96,8 +96,8 @@ internal sealed partial class PawnCard : PanelContainer
         }
         if (pawn.AbilityUsesLeft is { } uses) details.Add(_localizer.Translate("matchview.card.uses", uses));
         if (pawn.AbilityCooldownLeft > 0) details.Add(_localizer.Translate("matchview.card.cooldown", pawn.AbilityCooldownLeft));
-        if (pawn.Effects.FirstOrDefault(e => e.Id == StatusEffects.Poison) is { } poison)
-            details.Add(_localizer.Translate("matchview.card.poison", poison.TurnsLeft));
+        if (pawn.Stacks > 0) details.Add(_localizer.Translate("matchview.card.stacks", pawn.Stacks));
+        foreach (var effect in pawn.Effects) details.Add(_localizer.Translate($"matchview.card.{effect.Id}", effect.TurnsLeft));
         _subtitle.Text = string.Join(" · ", details);
 
         _description.Text = input.IsTargeting

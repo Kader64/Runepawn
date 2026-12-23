@@ -29,10 +29,15 @@ public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
         Definition(Abilities.ToxicShot, AbilityKind.Active, 1),
         Definition(Abilities.PlaceTrap, AbilityKind.Active, 3),
         Definition(Abilities.Backstab, AbilityKind.Active, 1),
+        Definition(Abilities.EternalFlame, AbilityKind.Passive, null),
+        Definition(Abilities.SoulHarvest, AbilityKind.Passive, null),
+        Definition(Abilities.Charge, AbilityKind.ActiveTurn, 1),
+        Definition(Abilities.Starvation, AbilityKind.Passive, null),
+        Definition(Abilities.CallOfTheSea, AbilityKind.Passive, null),
     ];
 
     private static readonly PawnDefinition[] Pawns =
-        [.. PawnTypes.Mvp.Zip(AbilityDefinitions, (type, ability) => new PawnDefinition(type, type.Value, ability))];
+        [.. PawnTypes.All.Zip(AbilityDefinitions, (type, ability) => new PawnDefinition(type, type.Value, ability))];
 
     private readonly ServiceProvider _services =
         new ServiceCollection().AddBot().AddGameRules().BuildServiceProvider();

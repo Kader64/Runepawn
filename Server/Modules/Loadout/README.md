@@ -12,7 +12,7 @@ The catalog of pawns and commanders, the items each player owns, and the loadout
 
 [`Shared/Balance/characters.json`](../../../Shared/Balance/README.md) holds every pawn, ability and commander with its limits of use, and the starter content of a new player. Change balance numbers there, not in code. The server does not start when the file contradicts itself, e.g. when the starter loadout names an unknown pawn.
 
-In the MVP the starter content is the whole catalog, and the ready loadout is Wolf, Wizard, Trapper, Assassin with Oracle. Adding an item to the starter content does not give it to existing players.
+In the MVP the starter content is the whole catalog, and the ready loadout is Wolf, Wizard, Trapper, Assassin with Oracle. An item added to the starter content also goes to existing players when the server starts.
 
 The text keys are `pawn.<id>.name`, `ability.<id>.name`, `ability.<id>.description`, `commander.<id>.name` and `commander.<id>.description`. The client translates them.
 

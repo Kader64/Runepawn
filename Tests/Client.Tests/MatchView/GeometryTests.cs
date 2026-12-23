@@ -110,4 +110,15 @@ public sealed class GeometryTests
             return new Vector2(width / 2 + local.X * scale, height / 2 - local.Y * scale);
         }
     }
+
+    [Fact]
+    public void Corners_in_the_contracts_are_where_the_track_turns()
+    {
+        var layout = new BoardLayout(0);
+        Vector3 At(int tile) => layout.Position(default, new(PawnZone.Track, (tile + Board.TrackLength) % Board.TrackLength));
+
+        var turns = Enumerable.Range(0, Board.TrackLength).Where(tile => At(tile) - At(tile - 1) != At(tile + 1) - At(tile));
+
+        Assert.Equal(Board.TrackCorners, turns);
+    }
 }
