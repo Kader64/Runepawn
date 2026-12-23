@@ -13,8 +13,8 @@ public sealed class EffectFilesTests
 {
     private static readonly string[] Effects =
     [
-        EffectNames.PawnMove, EffectNames.PawnCapture, EffectNames.PawnLeaveBase, EffectNames.PawnEnterHome,
-        .. Abilities.Mvp.Select(EffectNames.Ability),
+        EffectNames.PawnMove, EffectNames.PawnCapture, EffectNames.PawnLeaveBase, EffectNames.PawnEnterHome, EffectNames.DiceRoll,
+        .. Abilities.Mvp.Select(EffectNames.Ability), .. Commanders.Mvp.Select(EffectNames.Commander),
     ];
 
     private static readonly string[] Icons =
@@ -26,7 +26,7 @@ public sealed class EffectFilesTests
     public void Effect_scenes_match_the_contracts() => AssertNames(Effects, AssetFolders.Effects, ".tscn");
 
     [Fact]
-    public void Sounds_match_the_contracts() => AssertNames(Effects, AssetFolders.Sounds, ".wav");
+    public void Sounds_match_the_contracts() => AssertNames(Effects.Append(SoundNames.ButtonPress), AssetFolders.Sounds, ".wav");
 
     [Fact]
     public void Icons_match_the_contracts() => AssertNames(Icons, AssetFolders.Icons, ".png");

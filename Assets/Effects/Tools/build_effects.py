@@ -191,6 +191,32 @@ def ability_backstab():
     e.save()
 
 
+def dice_roll():
+    e = Effect("dice_roll", 1.5)
+    # The die needs 0.9 s to land here, so everything waits for it.
+    ground_ring(e, "Ring", CREAM, 2.6, .4, start=.9)
+    smoke(e, "Dust", ("#fff3d6", "#d9c39a"), 12, (.18, .34), .55, (.7, 1.2), start=.88, area=("ring", .75, .65, .05), at=(0.0, .08, 0.0))
+    e.save()
+
+
+def commander_oracle():
+    e = Effect("commander_oracle", 1.6)
+    e.particles("Circle", e.picture("magic_circle", FLAT, False, False), [(0, WHITE, 0), (.12, GOLD, 1), (.7, GOLD, 1), (1, ORANGE, 0)], 1.4,
+                size=(3.0, 3.0), grow=((0, .4), (.3, 1), (1, 1)), at=(0.0, .04, 0.0), spin=-220, flat=True)
+    e.particles("Beam", e.picture("beam", BEAM, True, False), [(0, RUNE, 0), (.35, RUNE, .7), (.6, RUNE, .5), (1, RUNE, 0)], 1.3,
+                size=(3.2, 3.2), grow=((0, .5), (.35, 1), (1, 1)), at=(0.0, .02, 0.0))
+    e.particles("Eye", e.picture("eye", SPRITE, False, True), [(0, WHITE, 1), (.8, WHITE, 1), (1, WHITE, 0)], 1.15, size=(1.5, 1.5),
+                grow=((0, 0), (.14, 1.0), (.24, .88), (.8, .9), (1, 1.0)), at=(0.0, 1.75, 0.0), start=.35)
+    flash(e, RUNE, 3.0, .4, start=.42, height=1.75)
+    ground_ring(e, "Ring", RUNE, 4.0, .6, start=.45)
+    e.particles("Sparkles", e.picture("sparkle", SPRITE, True, True), FADE(WHITE, GOLD), .8, 20, (.3, .55), POP, (0.0, .1, 0.0), .1,
+                spread_out=.4, spread=5, speed=(1.4, 2.6), area=("ring", 1.1, .9, .2), uneven=.3)
+    e.particles("Stars", e.picture("star", SPRITE, False, True), [(0, CREAM, 1), (1, GOLD, 1)], .8, 8, (.2, .34), POP, (0.0, 1.75, 0.0), .45,
+                spread=180, speed=(1.8, 2.8), damping=1.8, spin=220, turn=(0, 360))
+    e.save()
+
+
 for build in (pawn_move, pawn_capture, pawn_leave_base, pawn_enter_home, ability_scent, ability_fools_immunity,
-              ability_teleport, ability_toxic_shot, ability_place_trap, ability_backstab):
+              ability_teleport, ability_toxic_shot, ability_place_trap, ability_backstab,
+              dice_roll, commander_oracle):
     build()
