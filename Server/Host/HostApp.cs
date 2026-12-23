@@ -37,7 +37,13 @@ internal static class HostApp
         // Bad requests return 400 in every environment instead of throwing in Development.
         services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 
-        services.AddSignalR(options => options.AddFilter<HubReplyFilter>())
+        services.AddSignalR(options =>
+            {
+                options.AddFilter<HubReplyFilter>();
+                // Lets the client notice a silent network loss well within a 20 s turn. The client's ServerTimeout
+                // must stay at least twice as long.
+                options.KeepAliveInterval = TimeSpan.FromSeconds(5);
+            })
             .AddJsonProtocol(options => ContractsJson.Configure(options.PayloadSerializerOptions));
         services.AddSingleton<IUserIdProvider, PlayerUserIdProvider>();
         services.AddSingleton<PlayerConnections>();
