@@ -1,0 +1,65 @@
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Loadout;
+using Runepawn.Contracts.Server;
+
+namespace Runepawn.Server.Loadout;
+
+internal sealed class LoadoutService(Catalog catalog, LoadoutDatabase database)
+    : ILoadoutService, IServerEventHandler<PlayerRegistered>
+{
+    public Task HandleAsync(PlayerRegistered serverEvent, CancellationToken cancellationToken) =>
+        database.GrantAsync(serverEvent.Player, catalog.Starter, cancellationToken);
+
+    public Task<CatalogResponse> GetCatalogAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(new CatalogResponse(catalog.Pawns, catalog.Commanders));
+
+    public async Task<Result<CollectionResponse>> GetCollectionAsync(PlayerId player, CancellationToken cancellationToken = default)
+    {
+        var owned = Owned(await GetRecordAsync(player, cancellationToken));
+        return Result<CollectionResponse>.Ok(new CollectionResponse(owned.Pawns, owned.Commanders));
+    }
+
+    public async Task<Result<LoadoutResponse>> GetLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default)
+    {
+        var record = await GetRecordAsync(player, cancellationToken);
+        return Result<LoadoutResponse>.Ok(new LoadoutResponse(record.Loadout));
+    }
+
+    public async Task<Result<LoadoutResponse>> SaveLoadoutAsync(
+        PlayerId player, SaveLoadoutRequest request, CancellationToken cancellationToken = default)
+    {
+        var record = await GetRecordAsync(player, cancellationToken);
+        if (LoadoutRules.Validate(request.Loadout, Owned(record)) is { } error)
+            return Result<LoadoutResponse>.Fail(error.Code, error.Detail);
+
+        await database.SaveAsync(player, request.Loadout, cancellationToken);
+        return Result<LoadoutResponse>.Ok(new LoadoutResponse(request.Loadout));
+    }
+
+    public async Task<Result<MatchLoadout>> GetMatchLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default)
+    {
+        var record = await GetRecordAsync(player, cancellationToken);
+        // A saved loadout can stop being valid when an item leaves the catalog.
+        if (LoadoutRules.Validate(record.Loadout, Owned(record)) is { } error)
+            return Result<MatchLoadout>.Fail(ErrorCode.LoadoutIncomplete, $"The saved loadout is not valid: {error.Code}.");
+
+        return Result<MatchLoadout>.Ok(new MatchLoadout(
+            [.. record.Loadout.Pawns.Select(id => catalog.Pawns.Single(p => p.Id == id))],
+            catalog.Commanders.Single(c => c.Id == record.Loadout.Commander)));
+    }
+
+    /// <summary>
+    /// The event bus does not repeat a failed handler, so a player whose <see cref="PlayerRegistered"/> was lost
+    /// receives the starter content here.
+    /// </summary>
+    private async Task<PlayerRecord> GetRecordAsync(PlayerId player, CancellationToken cancellationToken)
+    {
+        if (await database.FindAsync(player, cancellationToken) is { } record) return record;
+
+        await database.GrantAsync(player, catalog.Starter, cancellationToken);
+        return await database.FindAsync(player, cancellationToken)
+            ?? throw new InvalidOperationException($"Player {player} has no loadout after the grant.");
+    }
+
+    private OwnedItems Owned(PlayerRecord record) => catalog.OwnedItems(record.Pawns, record.Commanders);
+}

@@ -9,12 +9,18 @@
     <Project Path="Tests/Bot.Tests/Runepawn.Server.Bot.Tests.csproj" />
   </Folder>
   <Folder Name="/Server/GameRules/">
+    <Project Path="Server/Modules/GameRules/Runepawn.Server.GameRules.csproj" />
+    <Project Path="Tests/GameRules.Tests/Runepawn.Server.GameRules.Tests.csproj" />
   </Folder>
   <Folder Name="/Server/GameSession/">
   </Folder>
   <Folder Name="/Server/Identity/">
+    <Project Path="Server/Modules/Identity/Runepawn.Server.Identity.csproj" />
+    <Project Path="Tests/Identity.Tests/Runepawn.Server.Identity.Tests.csproj" />
   </Folder>
   <Folder Name="/Server/Loadout/">
+    <Project Path="Server/Modules/Loadout/Runepawn.Server.Loadout.csproj" />
+    <Project Path="Tests/Loadout.Tests/Runepawn.Server.Loadout.Tests.csproj" />
   </Folder>
   <Folder Name="/Server/Matchmaking/">
   </Folder>
