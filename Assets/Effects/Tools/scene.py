@@ -25,9 +25,11 @@ def color(code, alpha=1.0):
 
 
 class Effect:
-    def __init__(self, name, length):
-        """length: seconds after which the scene frees itself."""
+    def __init__(self, name, length, moment=None, place="pawn"):
+        """length: seconds after which the scene frees itself.
+        moment, place: metadata of ability and commander effects, explained in the README."""
         self.name, self.length = name, length
+        self.metadata = "" if moment is None else f'\nmetadata/moment = {text(float(moment))}\nmetadata/place = "{place}"'
         self.textures, self.resources, self.nodes, self.tracks = {}, {}, [], []
 
     # Resources
@@ -160,7 +162,7 @@ tracks/#/keys = {{
         parts.append(f'[sub_resource type="Animation" id="play"]\nlength = {self.length + .05:.4g}\n' +
                      "\n".join(track.replace("#", str(i)) for i, track in enumerate(self.tracks)))
         parts.append('[sub_resource type="AnimationLibrary" id="library"]\n_data = {\n&"play": SubResource("play")\n}')
-        parts.append(f'[node name="{self.name.title().replace("_", "")}" type="Node3D"]')
+        parts.append(f'[node name="{self.name.title().replace("_", "")}" type="Node3D"]{self.metadata}')
         parts += [node.rstrip() for node in self.nodes]
         parts.append('[node name="Player" type="AnimationPlayer" parent="."]\nlibraries = {\n&"": SubResource("library")\n}\nautoplay = &"play"')
         EFFECTS.mkdir(parents=True, exist_ok=True)
