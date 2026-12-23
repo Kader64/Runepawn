@@ -11,6 +11,7 @@ The screen where the player browses pawns and commanders and builds a loadout. I
 | `IScreenNavigator` | Returns to `Home`. `Current` tells whether the screen is a tab |
 | `ILocalizer` | Texts with numbers |
 | `AssetFolders`, `IconNames`, `ModelNames` | Pictures of pawns, abilities and commanders |
+| `SoundNames`, `AudioBuses` | Click of every button and card, also in a tab |
 
 ## Behaviour
 
