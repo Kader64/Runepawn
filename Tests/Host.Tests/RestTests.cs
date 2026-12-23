@@ -8,6 +8,7 @@ using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Json;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
 using Xunit;
 
 namespace Runepawn.Server.Host.Tests;
@@ -29,6 +30,7 @@ public sealed class RestTests : IAsyncLifetime
         { "GET", ApiRoutes.Loadout },
         { "PUT", ApiRoutes.Loadout },
         { "GET", ApiRoutes.ActiveMatch },
+        { "GET", ApiRoutes.LeavePenalty },
         { "POST", GameHub.Route + "/negotiate" },
     };
 
@@ -95,6 +97,7 @@ public sealed class RestTests : IAsyncLifetime
         var collection = await _server.SendAsync(HttpMethod.Get, ApiRoutes.Collection, token);
         var catalog = await _server.SendAsync(HttpMethod.Get, ApiRoutes.Catalog, token);
         var active = await _server.SendAsync(HttpMethod.Get, ApiRoutes.ActiveMatch, token);
+        var penalty = await _server.SendAsync(HttpMethod.Get, ApiRoutes.LeavePenalty, token);
 
         Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
         Assert.Equal(FakeModules.SavedLoadout.Pawns, (await saved.ReadAsync<LoadoutResponse>()).Loadout.Pawns);
@@ -102,8 +105,10 @@ public sealed class RestTests : IAsyncLifetime
         Assert.Equal(PawnTypes.Mvp, (await collection.ReadAsync<CollectionResponse>()).Pawns);
         await catalog.ReadAsync<CatalogResponse>();
         Assert.Equal(FakeModules.ActiveMatch, (await active.ReadAsync<ActiveMatchResponse>()).Match);
+        Assert.Equal(90_000, (await penalty.ReadAsync<LeavePenaltyResponse>()).BlockedForMs);
         Assert.Equal(
-            [$"logout {_player} r1", $"save {_player}", $"loadout {_player}", $"collection {_player}", $"activeMatch {_player}"],
+            [$"logout {_player} r1", $"save {_player}", $"loadout {_player}", $"collection {_player}", $"activeMatch {_player}",
+                $"leavePenalty {_player}"],
             _modules.Calls);
     }
 
@@ -123,7 +128,7 @@ public sealed class RestTests : IAsyncLifetime
     [Theory]
     [InlineData("{")]
     [InlineData("""{"refreshToken":"r"}""")]
-    [InlineData("""{"version":3}""")]
+    [InlineData("""{"version":4}""")]
     public async Task Malformed_body_is_an_invalid_request(string json)
     {
         var response = await _server.SendAsync(HttpMethod.Post, ApiRoutes.Refresh,

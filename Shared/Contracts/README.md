@@ -40,6 +40,8 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 6. All players receive `MatchUpdate`: the events to play and the state after them.
 7. A player with all pawns home gets a place (`PlayerFinished`) and has no more turns. When only one player is left, GameSession sends `MatchEnded` and publishes `MatchCompleted`.
 
+A player who calls `LeaveMatch` is out at once. GameSession publishes `PlayerLeftMatch`, and Matchmaking lets the player search again or blocks the search for a while: `JoinQueue` then returns `SearchBlocked` with `RetryAfterMs`.
+
 ## Rules for modules
 
 - **JSON:** Host and Network configure SignalR and REST with `ContractsJson.Configure`. Do not create other options.

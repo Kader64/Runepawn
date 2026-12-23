@@ -79,6 +79,9 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
     public Task<Result> SubmitActionAsync(MatchId match, long actionNumber, GameAction action, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<Result> ConfirmPresenceAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
+    public Task<Result> LeaveMatchAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result<LeavePenaltyResponse>> GetLeavePenaltyAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
     private static Result Reply(ErrorCode? error) => error is { } code ? Result.Fail(code) : Result.Ok;
 }
 

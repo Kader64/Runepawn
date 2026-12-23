@@ -100,6 +100,7 @@ internal sealed class FakeServer : IAsyncDisposable
             ? Results.Ok(new LoadoutResponse(request.Loadout))
             : Fail(ErrorCode.LoadoutIncomplete, 409));
         app.MapGet(ApiRoutes.ActiveMatch, () => new ActiveMatchResponse(ActiveMatch));
+        app.MapGet(ApiRoutes.LeavePenalty, () => new LeavePenaltyResponse(90_000, 600_000));
         app.MapHub<FakeHub>(GameHub.Route);
 
         await app.StartAsync();
@@ -184,6 +185,7 @@ internal sealed class FakeServer : IAsyncDisposable
             ReplyAsync($"submitAction {request.ActionNumber} {request.Action.GetType().Name}");
 
         public Task<HubReply> ConfirmPresence(ConfirmPresenceRequest _) => ReplyAsync("confirmPresence");
+        public Task<HubReply> LeaveMatch(LeaveMatchRequest request) => ReplyAsync($"leaveMatch {request.Match}");
 
         private async Task<HubReply> ReplyAsync(string call)
         {

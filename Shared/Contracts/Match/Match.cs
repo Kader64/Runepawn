@@ -19,6 +19,12 @@ public sealed record SubmitActionRequest(MatchId Match, long ActionNumber, GameA
 /// <summary>The return button on the inactivity warning. Also works after the bot has taken over.</summary>
 public sealed record ConfirmPresenceRequest(MatchId Match) : Message;
 
+/// <summary>
+/// Leaves the match for good: the player gets no more messages about it, cannot return and can search again, unless
+/// <c>SearchBlocked</c> stops them. A player with all pawns home keeps their result.
+/// </summary>
+public sealed record LeaveMatchRequest(MatchId Match) : Message;
+
 /// <param name="Match">The player's ongoing match or <c>null</c>.</param>
 public sealed record ActiveMatchResponse(MatchId? Match) : Message;
 
@@ -80,6 +86,8 @@ public enum MatchEndReason
 {
     /// <summary>All players but one have brought their pawns home.</summary>
     AllPawnsHome,
+    /// <summary>So many players left that nothing remained to be decided.</summary>
+    PlayersLeft,
     /// <summary>Server error, no winner.</summary>
     Aborted,
 }
@@ -99,5 +107,7 @@ public interface IGameSessionService
     Task<Result> JoinMatchAsync(PlayerId player, JoinMatchRequest request, CancellationToken cancellationToken = default);
     Task<Result> SubmitActionAsync(PlayerId player, SubmitActionRequest request, CancellationToken cancellationToken = default);
     Task<Result> ConfirmPresenceAsync(PlayerId player, ConfirmPresenceRequest request, CancellationToken cancellationToken = default);
+    /// <summary>Succeeds again when repeated, or gives <see cref="ErrorCode.MatchAlreadyEnded"/> when the match is over.</summary>
+    Task<Result> LeaveMatchAsync(PlayerId player, LeaveMatchRequest request, CancellationToken cancellationToken = default);
     Task<ActiveMatchResponse> GetActiveMatchAsync(PlayerId player, CancellationToken cancellationToken = default);
 }

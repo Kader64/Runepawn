@@ -25,6 +25,7 @@
   "error.NotInQueue": "Nie szukasz teraz przeciwnika.",
   "error.AlreadyInMatch": "Masz już trwający mecz.",
   "error.MatchCreationFailed": "Nie udało się utworzyć meczu. Spróbuj ponownie.",
+  "error.SearchBlocked": "Mecz został opuszczony, więc na następny trzeba chwilę poczekać.",
   "error.MatchNotFound": "Nie znaleziono tego meczu.",
   "error.NotMatchParticipant": "Nie bierzesz udziału w tym meczu.",
   "error.MatchAlreadyEnded": "Ten mecz już się skończył.",

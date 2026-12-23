@@ -3,6 +3,7 @@ using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
 using Runepawn.Server.Host.Auth;
 
 namespace Runepawn.Server.Host.Rest;
@@ -44,6 +45,9 @@ internal static class RestApi
         api.MapGet(ApiRoutes.ActiveMatch,
             (ClaimsPrincipal user, Module<IGameSessionService> matches, CancellationToken cancellationToken) =>
                 matches.Service.GetActiveMatchAsync(user.GetPlayerId(), cancellationToken));
+        api.MapGet(ApiRoutes.LeavePenalty,
+            (ClaimsPrincipal user, Module<IMatchmakingService> matchmaking, CancellationToken cancellationToken) =>
+                matchmaking.Service.GetLeavePenaltyAsync(user.GetPlayerId(), cancellationToken));
     }
 
     private static IResult Respond<T>(Result<T> result) where T : class =>

@@ -89,6 +89,10 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
             return result;
         }, cancellationToken), cancellationToken);
 
+    public Task<Result<LeavePenaltyResponse>> GetLeavePenaltyAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(() => _session.SendAsync<LeavePenaltyResponse>(HttpMethod.Get, ApiRoutes.LeavePenalty, null, cancellationToken),
+            cancellationToken);
+
     public Task<Result<ActiveMatchResponse>> GetActiveMatchAsync(CancellationToken cancellationToken = default) =>
         Task.Run(() => _session.SendAsync<ActiveMatchResponse>(HttpMethod.Get, ApiRoutes.ActiveMatch, null, cancellationToken),
             cancellationToken);
@@ -121,6 +125,15 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
 
     public Task<Result> ConfirmPresenceAsync(MatchId match, CancellationToken cancellationToken = default) =>
         Task.Run(() => InvokeAsync(GameHub.ConfirmPresence, new ConfirmPresenceRequest(match)), cancellationToken);
+
+    public Task<Result> LeaveMatchAsync(MatchId match, CancellationToken cancellationToken = default) =>
+        Task.Run(async () =>
+        {
+            var result = await InvokeAsync(GameHub.LeaveMatch, new LeaveMatchRequest(match));
+            // Otherwise the next reconnection would try to return to the match.
+            if (result.Error?.Code is null or ErrorCode.MatchAlreadyEnded or ErrorCode.MatchNotFound) Forget(match);
+            return result;
+        }, cancellationToken);
 
     public async ValueTask DisposeAsync()
     {

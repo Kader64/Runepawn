@@ -53,6 +53,32 @@ public sealed class GameConnectionTests
         await network.Bus.WaitForAsync<MatchSnapshot>();
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData(ErrorCode.MatchAlreadyEnded)]
+    public async Task Does_not_return_to_a_match_the_player_left(ErrorCode? answer)
+    {
+        await using var network = await NetworkFixture.CreateLoggedInAsync();
+        await network.Match.JoinMatchAsync(Match);
+        network.Server.HubError = answer;
+
+        Assert.Equal(answer, (await network.Match.LeaveMatchAsync(Match)).Error?.Code);
+        network.Server.DropConnections();
+        await network.Bus.WaitForStateAsync(ConnectionState.Reconnecting);
+        await network.Bus.WaitForStateAsync(ConnectionState.Connected);
+
+        Assert.Contains($"leaveMatch {Match}", network.Server.Calls);
+        Assert.Equal(1, network.Server.CountCalls($"joinMatch {Match}"));
+    }
+
+    [Fact]
+    public async Task Leave_penalty_comes_from_the_server()
+    {
+        await using var network = await NetworkFixture.CreateLoggedInAsync();
+
+        Assert.Equal(new LeavePenaltyResponse(90_000, 600_000), (await network.Matchmaking.GetLeavePenaltyAsync()).Value);
+    }
+
     [Fact]
     public async Task Returns_to_the_match_and_fetches_the_state_after_losing_the_network()
     {
