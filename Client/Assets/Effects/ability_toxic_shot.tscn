@@ -260,6 +260,8 @@ _data = {
 }
 
 [node name="AbilityToxicShot" type="Node3D"]
+metadata/moment = 0.3
+metadata/place = "target"
 
 [node name="Dart" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

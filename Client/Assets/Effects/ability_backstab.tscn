@@ -144,6 +144,8 @@ _data = {
 }
 
 [node name="AbilityBackstab" type="Node3D"]
+metadata/moment = 0.1
+metadata/place = "pawn"
 
 [node name="Smoke" type="CPUParticles3D" parent="."]
 cast_shadow = 0

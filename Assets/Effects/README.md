@@ -16,6 +16,13 @@ Effect scenes, sounds and icons for Runepawn. The game files contain no code. Th
 
 Scenes look the same from both sides of the board and do not use the player's color. The key moment is the best time to show, hide or move the pawn.
 
+The root node of every `ability_*` and `commander_*` scene describes itself in its metadata, so that playing a new effect needs no new code:
+
+| Metadata | Type | Meaning |
+| --- | --- | --- |
+| `moment` | float | Seconds from the start to the key moment |
+| `place` | string | `pawn`: the pawn that uses the ability. `target`: its target. `both`: both pawns |
+
 | Effect | Position | Length | Key moment |
 | --- | --- | --- | --- |
 | `pawn_move` | Tile the pawn lands on | 0.7 s | 0 s |

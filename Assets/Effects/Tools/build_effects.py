@@ -86,7 +86,7 @@ def pawn_enter_home():
 
 
 def ability_scent():
-    e = Effect("ability_scent", 1.2)
+    e = Effect("ability_scent", 1.2, 0)
     ground_ring(e, "Ring", ORANGE, 2.2, .5)
     e.particles("Paw", e.picture("paw", SPRITE, False, True), [(0, CREAM, 1), (.3, GOLD, 1), (.75, ORANGE, 1), (1, ORANGE, 0)], 1.0,
                 size=(.95, .95), grow=((0, .2), (.15, 1.0), (.25, .85), (1, .85)), at=(0.0, 1.55, 0.0), speed=(.45, .45))
@@ -98,7 +98,7 @@ def ability_scent():
 
 
 def ability_fools_immunity():
-    e = Effect("ability_fools_immunity", 1.3)
+    e = Effect("ability_fools_immunity", 1.3, .15)
     e.particles("Shield", e.picture("jester_shield", SPRITE, False, True), [(0, WHITE, 0), (.1, WHITE, 1), (.75, WHITE, .95), (1, WHITE, 0)], 1.0,
                 size=(2.1, 2.1), grow=((0, .3), (.14, 1), (.24, .88), (.34, .97), (.44, .92), (.85, .92), (1, 1)), at=(0.0, .78, 0.0))
     ground_ring(e, "Ring", "#ff4f9a", 2.6, .5)
@@ -111,7 +111,7 @@ def ability_fools_immunity():
 
 
 def ability_teleport():
-    e = Effect("ability_teleport", 1.5)
+    e = Effect("ability_teleport", 1.5, .52, "both")
     e.particles("Circle", e.picture("magic_circle", FLAT, False, False), [(0, WHITE, 0), (.12, VIOLET, 1), (.7, VIOLET, 1), (1, VIOLET_DARK, 0)], 1.3,
                 size=(2.2, 2.2), grow=((0, .3), (.3, 1), (1, 1)), at=(0.0, .04, 0.0), spin=-160, flat=True)
     e.particles("Beam", e.picture("beam", BEAM, False, False), [(0, VIOLET, 0), (.5, VIOLET, .7), (.65, "#d9b3ff", .9), (1, VIOLET, 0)], .95,
@@ -127,7 +127,7 @@ def ability_teleport():
 
 
 def ability_toxic_shot():
-    e = Effect("ability_toxic_shot", 1.7)
+    e = Effect("ability_toxic_shot", 1.7, .3, "target")
     # The dart flies in for 0.3 s from above and hits the pawn's body.
     e.add("Dart", "Node3D", transform="Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)")
     parts = (("Needle", e.solid("CylinderMesh", "#dfe6f5", .3, top_radius=.03, bottom_radius=0.0, height=.24, radial_segments=8), .12),
@@ -156,7 +156,7 @@ def ability_toxic_shot():
 
 
 def ability_place_trap():
-    e = Effect("ability_place_trap", 1.5)
+    e = Effect("ability_place_trap", 1.5, .36)
     steel = dict(metal=.35)
     e.add("Trap", "Node3D")
     hoop = e.solid("TorusMesh", "#a9b4d6", inner_radius=.50, outer_radius=.60, rings=24, ring_segments=8, **steel)
@@ -180,7 +180,7 @@ def ability_place_trap():
 
 
 def ability_backstab():
-    e = Effect("ability_backstab", 1.2)
+    e = Effect("ability_backstab", 1.2, .1)
     smoke(e, "Smoke", ("#7b74c9", "#3b3570", "#1f1b3d"), 14, (.3, .56), .85, (.8, 1.5), area=("ball", .35), at=(0.0, .5, 0.0))
     ground_ring(e, "Ring", "#5a4fc0", 2.6, .5)
     for name, start, turn in (("CutLeft", .1, -48.0), ("CutRight", .3, 48.0)):
@@ -304,7 +304,7 @@ def dice_roll():
 
 
 def commander_oracle():
-    e = Effect("commander_oracle", 1.6)
+    e = Effect("commander_oracle", 1.6, .45)
     e.particles("Circle", e.picture("magic_circle", FLAT, False, False), [(0, WHITE, 0), (.12, GOLD, 1), (.7, GOLD, 1), (1, ORANGE, 0)], 1.4,
                 size=(3.0, 3.0), grow=((0, .4), (.3, 1), (1, 1)), at=(0.0, .04, 0.0), spin=-220, flat=True)
     e.particles("Beam", e.picture("beam", BEAM, True, False), [(0, RUNE, 0), (.35, RUNE, .7), (.6, RUNE, .5), (1, RUNE, 0)], 1.3,
