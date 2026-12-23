@@ -191,6 +191,110 @@ def ability_backstab():
     e.save()
 
 
+def ability_eternal_flame():
+    e = Effect("ability_eternal_flame", 1.7)
+    fire = [(0, WHITE, 1), (.6, WHITE, 1), (1, "#d86a5a", 1)]  # the texture has its own colours
+    ground_ring(e, "Ring", ORANGE, 3.4, .55, start=.12)
+    flash(e, ORANGE, 3.0, .35, start=.1, height=.5)
+    flame = e.picture("flame", SPRITE, False, False)
+    e.particles("FlamesOutside", flame, fire, .75, 16, (.7, 1.0), POP, (0.0, .36, 0.0), .1, spread_out=.45, spread=6, speed=(.5, 1.0),
+                area=("ring", 1.0, .85, .05), uneven=.2, turn=(-8, 8))
+    e.particles("FlamesInside", flame, fire, .7, 9, (.95, 1.3), POP, (0.0, .5, 0.0), spread_out=.6, spread=5, speed=(.9, 1.5),
+                area=("ring", .55, .4, .05), uneven=.2, turn=(-8, 8))
+    e.particles("Embers", e.picture("sparkle", SPRITE, True, True), FADE(CREAM, ORANGE), .8, 20, (.2, .4), POP, (0.0, .4, 0.0), .15,
+                spread_out=.5, spread=25, speed=(1.8, 3.2), area=("ring", .8, .4, .2), uneven=.3)
+    smoke(e, "Smoke", ("#7a3b52", "#4a2540", "#2c1730"), 8, (.18, .32), .8, (.7, 1.2), start=.5, area=("ring", .7, .5, .1), rise=1.2,
+          at=(0.0, .7, 0.0))
+    e.save()
+
+
+def ability_soul_harvest():
+    e = Effect("ability_soul_harvest", 1.7)
+    e.particles("Circle", e.picture("magic_circle", FLAT, False, False), [(0, WHITE, 0), (.15, RUNE, 1), (.7, RUNE, 1), (1, RUNE_DARK, 0)], 1.5,
+                size=(2.3, 2.3), grow=((0, .4), (.25, 1), (1, 1)), at=(0.0, .04, 0.0), spin=-90, flat=True)
+    # Three souls circle the pawn, close in and are swallowed at 0.85 s.
+    e.add("Souls", "Node3D")
+    skin, dark = e.solid("SphereMesh", RUNE, radius=.15, height=.30, radial_segments=14, rings=8), e.solid("SphereMesh", "#1b1133", radius=.036, height=.095)
+    tail = e.solid("CylinderMesh", RUNE, top_radius=.115, bottom_radius=0.0, height=.46, radial_segments=12)
+    for i in range(3):
+        angle = 2 * math.pi * i / 3
+        c, s = math.cos(angle), math.sin(angle)
+        soul = f"Soul{i}"
+        e.add(soul, "Node3D", "Souls", transform=f"Transform3D({c:.4g}, 0, {s:.4g}, 0, 1, 0, {-s:.4g}, 0, {c:.4g}, {s:.4g}, 0, {c:.4g})")
+        e.add("Head", "MeshInstance3D", f"Souls/{soul}", cast_shadow=0, mesh=skin)
+        # The tail lies behind the head: its wide end turns towards the flight direction (+X).
+        e.add("Tail", "MeshInstance3D", f"Souls/{soul}", cast_shadow=0, mesh=tail, transform="Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.27, 0, 0)")
+        for side in (0, 1):
+            e.add(f"Eye{side}", "MeshInstance3D", f"Souls/{soul}", cast_shadow=0, mesh=dark,
+                  transform=f"Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {(-.005, .085)[side]:.4g}, 0.055, {(.135, .105)[side]:.4g})")
+    e.track("Souls", "rotation", [(0, (0.0, 0.0, 0.0)), (.85, (0.0, 7.5, 0.0))])
+    e.track("Souls", "position", [(0, (0.0, .35, 0.0)), (.55, (0.0, 1.0, 0.0)), (.85, (0.0, 1.1, 0.0))])
+    e.track("Souls", "scale", [(0, (.3, .3, .3)), (.15, (1.0, 1.0, 1.0)), (.55, (.95, .95, .95)), (.85, (.05, .05, .05))])
+    e.track("Souls", "visible", [(0, "true"), (.85, "false")], steps=True)
+    flash(e, RUNE, 3.0, .4, start=.82, height=1.1)
+    ground_ring(e, "Ring", RUNE, 3.0, .5, start=.85)
+    e.particles("Sparkles", e.picture("sparkle", SPRITE, True, True), FADE(WHITE, RUNE), .7, 14, (.3, .5), POP, (0.0, 1.1, 0.0), .85,
+                spread=180, speed=(1.4, 2.4), damping=2, uneven=.2)
+    e.particles("Stars", e.picture("star", SPRITE, False, True), [(0, CREAM, 1), (1, GOLD, 1)], .75, 6, (.22, .34), POP, (0.0, 1.1, 0.0), .87,
+                spread=80, speed=(1.8, 2.6), gravity=-3, spin=220, turn=(0, 360))
+    e.save()
+
+
+def ability_charge():
+    e = Effect("ability_charge", 1.2)
+    e.particles("Impact", e.picture("impact", FLAT, False, False), [(0, WHITE, 1), (.4, GOLD, 1), (1, ORANGE, 1)], .4, size=(2.8, 2.8),
+                grow=((0, .3), (.3, 1), (.6, .95), (1, 0)), at=(0.0, .06, 0.0), start=.1)
+    e.particles("Horseshoe", e.picture("horseshoe", SPRITE, False, True), [(0, CREAM, 1), (.3, GOLD, 1), (.75, GOLD, 1), (1, ORANGE, 0)], .95,
+                size=(1.0, 1.0), grow=((0, .2), (.15, 1.0), (.25, .85), (1, .85)), at=(0.0, 1.75, 0.0), speed=(.4, .4))
+    ground_ring(e, "Ring", GOLD, 3.2, .45, start=.12)
+    smoke(e, "Dust", ("#fff3d6", "#d9c39a", "#a98d6a"), 16, (.24, .46), .75, (1.1, 2.0), start=.1, area=("ring", .5, .4, .05), at=(0.0, .1, 0.0))
+    turf = e.solid("BoxMesh", size=(1.0, .7, .8))
+    e.particles("Turf", turf, [(0, "#8a5a34", 1), (1, "#5d3a24", 1)], .7, 10, (.07, .14), ((0, 1), (.75, 1), (1, 0)), (0.0, .1, 0.0), .1,
+                spread=50, speed=(2.2, 3.4), gravity=-9.8, along=True, area=("ring", .4, .2, .05), uneven=.2)
+    e.particles("Sparks", e.picture("sparkle", SPRITE, True, True), FADE(WHITE, GOLD), .45, 9, (.35, .6), POP, (0.0, .3, 0.0), .12,
+                spread=75, speed=(2.0, 3.2), area=("ring", .5, .3, .1))
+    e.save()
+
+
+def ability_starvation():
+    e = Effect("ability_starvation", 2.1)
+    husk, dead = "#e0a83a", "#4b3a4f"
+    # The ears stand up golden, wither at 0.55 s and fall to dust.
+    ears = e.picture("ear", SPRITE, False, True)
+    for i, x in enumerate((-.62, 0.0, .62)):
+        e.particles(f"Ear{i}", ears, [(0, "#ffe07a", 1), (.36, husk, 1), (.55, "#8a6a4a", 1), (.85, dead, 1), (1, dead, 0)], 1.35,
+                    size=(1.0, 1.0) if i == 1 else (.8, .8), grow=((0, 0), (.16, 1.1), (.26, 1), (.42, 1), (1, .55)),
+                    at=(x, 2.0 if i == 1 else 1.7, 0.0), turn=(-x * 32, -x * 32), spin=x * 45)
+    e.particles("Circle", e.picture("magic_circle", FLAT, False, False), [(0, GOLD, 0), (.15, GOLD, 1), (.4, husk, 1), (.6, dead, 1), (1, dead, 0)], 1.8,
+                size=(2.6, 2.6), grow=((0, .4), (.2, 1), (1, 1)), at=(0.0, .04, 0.0), spin=60, flat=True)
+    ground_ring(e, "RingSmall", "#6b4a6e", 2.6, .55, start=.55)
+    ground_ring(e, "RingBig", "#6b4a6e", 4.6, .75, start=.62)
+    smoke(e, "Dust", ("#d9b46a", "#8a6a5a", dead), 18, (.24, .46), 1.1, (1.2, 2.2), start=.55, area=("ring", .5, .35, .1), rise=.3)
+    grain = e.solid("SphereMesh", radius=.35, height=1.3, radial_segments=8, rings=5)
+    e.particles("Grains", grain, [(0, "#ffd65a", 1), (.5, husk, 1), (1, "#6b5030", 1)], .9, 16, (.10, .16), ((0, 1), (.8, 1), (1, 0)), (0.0, 1.8, 0.0), .5,
+                spread_out=.7, spread=80, speed=(.8, 1.9), gravity=-5.5, along=True, area=("ball", .4), uneven=.2)
+    e.save()
+
+
+def ability_call_of_the_sea():
+    e = Effect("ability_call_of_the_sea", 1.9)
+    sea, coral = "#35d6d0", "#ff7f73"
+    # The rings run inwards, because the song pulls the enemies closer.
+    for i in range(3):
+        e.particles(f"Pull{i}", e.picture("ring", FLAT, False, False), [(0, sea, 0), (.25, sea, 1), (.8, "#d8fffb", 1), (1, "#d8fffb", 0)], .75,
+                    size=(4.4, 4.4), grow=((0, 1), (1, .16)), at=(0.0, .04 + i * .01, 0.0), start=i * .28)
+    notes = e.picture("note", SPRITE, False, True)
+    for name, code, start in (("NotesCoral", coral, 0.0), ("NotesSea", sea, .18)):
+        e.particles(name, notes, [(0, WHITE, 1), (.25, code, 1), (.8, code, 1), (1, code, 0)], 1.05, 3, (.42, .6), ((0, 0), (.2, 1.1), (.3, 1), (1, .9)),
+                    (0.0, 1.1, 0.0), start, spread_out=.4, spread=35, speed=(.9, 1.4), area=("ring", .75, .6, .3), turn=(-14, 14))
+    e.particles("Drops", e.ball(), [(0, "#c9fffb", 1), (1, "#1f9fc4", 1)], .85, 14, (.10, .2), ((0, 1), (.7, 1), (1, 0)), (0.0, .15, 0.0), .85,
+                spread=35, speed=(2.6, 3.9), gravity=-8.5, area=("ring", .5, .35, .05), uneven=.2)
+    ground_ring(e, "Ring", "#d8fffb", 2.6, .5, start=.87)
+    e.particles("Bubbles", e.picture("bubble", SPRITE, False, True), [(0, "#e3fffd", 1), (.85, sea, 1), (1, WHITE, 0)], .85, 12, (.18, .36),
+                ((0, .2), (.4, .9), (.9, 1), (1, 1)), (0.0, .3, 0.0), .2, spread_out=.3, spread=10, speed=(.9, 1.5), area=("ring", .8, .55, .3), uneven=.25)
+    e.save()
+
+
 def dice_roll():
     e = Effect("dice_roll", 1.5)
     # The die needs 0.9 s to land here, so everything waits for it.
@@ -218,5 +322,6 @@ def commander_oracle():
 
 for build in (pawn_move, pawn_capture, pawn_leave_base, pawn_enter_home, ability_scent, ability_fools_immunity,
               ability_teleport, ability_toxic_shot, ability_place_trap, ability_backstab,
+              ability_eternal_flame, ability_soul_harvest, ability_charge, ability_starvation, ability_call_of_the_sea,
               dice_roll, commander_oracle):
     build()

@@ -52,6 +52,7 @@ def medallion(light, dark, symbol):
 {gradient("gold", "#ffe089", "#c97a1c")}{gradient("goldDark", "#a85d14", "#f3bb4a")}{gradient("steel", "#f4f8ff", "#8f9cc0")}
 {gradient("bone", "#fffaf0", "#e3cfa6")}{gradient("wood", "#b8703a", "#7a4221")}{gradient("poison", "#e2ff7a", "#58c21e")}
 {gradient("glow", "#d9fff8", "#2ed8c0")}{gradient("pink", "#ff77b6", "#d3246f")}{gradient("teal", "#4fe0c0", "#13907f")}
+{gradient("fire", "#ff9a2e", "#e2331f")}{gradient("ash", "#b3a4b8", "#6b5a78")}{gradient("coral", "#ffd0c4", "#ff6f61")}
 </defs>
 <circle cx="128" cy="128" r="122" fill="{INK}"/>
 <circle cx="128" cy="128" r="114" fill="url(#gold)"/>
@@ -126,6 +127,59 @@ def backstab():
     return slash + move(blade + guard + grip, 12, 10, 45, .92)
 
 
+def eternal_flame():
+    flame = "M4 -84C10 -56 50 -36 52 12C53 48 28 70 0 70C-28 70 -53 48 -52 12C-51 -8 -40 -22 -32 -40C-28 -28 -24 -22 -16 -20C-18 -44 -10 -66 4 -84Z"
+    middle = "M2 -38C8 -18 34 -6 34 24C34 48 18 62 0 62C-18 62 -34 48 -34 24C-34 10 -26 2 -20 -8C-16 0 -12 4 -6 4C-8 -12 -4 -26 2 -38Z"
+    heart = "M0 8C4 20 17 26 17 40C17 53 9 60 0 60C-9 60 -17 53 -17 40C-17 26 -4 20 0 8Z"
+    small = "M0 -34C4 -18 19 -8 19 10C19 25 10 32 0 32C-10 32 -19 25 -19 10C-19 -8 -4 -18 0 -34Z"
+    sides = "".join(move(path(small, "url(#fire)", 8) + move(flat(small, "#ffe45e"), 0, 12, 0, .5), x, 36, turn) for x, turn in ((-58, -14), (58, 14)))
+    return move(sides + path(flame, "url(#fire)") + flat(middle, "#ffb02e") + flat(heart, "#fff3b0"), 0, 4, 0, .94)
+
+
+def soul_harvest():
+    blade = path("M-22 -66C24 -88 72 -58 74 6C54 -26 22 -42 -18 -38Z", "url(#steel)", 9) + flat("M-14 -60C20 -72 50 -56 62 -28C38 -52 14 -58 -15 -52Z", "#ffffff", .75)
+    pole = path("M-26 -76L-12 -76L-12 82L-26 82Z", "url(#wood)", 9) + path("M-31 -68L-7 -68L-7 -36L-31 -36Z", "url(#gold)", 8)
+    soul = path("M-30 4A30 30 0 0 1 30 4C30 34 14 48 -20 66C-10 50 -14 42 -20 34C-27 26 -30 16 -30 4Z", "url(#glow)", 9)
+    eyes = "".join(f'<ellipse cx="{x}" cy="4" rx="6" ry="9" fill="{INK}"/>' for x in (-11, 11))
+    little = path("M-13 0A13 13 0 0 1 13 0C13 14 4 22 -12 28C-7 18 -13 12 -13 0Z", "url(#glow)", 7)
+    return move(move(pole + blade, -14, 0, -14) + move(soul + eyes, 28, 12, -8, 1.05) + move(little, -50, 30), 0, 0, 0, .92)
+
+
+def charge():
+    shoe = "M-34 62C-62 28 -66 -14 -44 -42C-20 -70 20 -70 44 -42C66 -14 62 28 34 62L10 54C34 24 38 -4 24 -22C12 -36 -12 -36 -24 -22C-38 -4 -34 24 -10 54Z"
+    holes = "".join(f'<circle cx="{x}" cy="{y}" r="5" fill="{INK}"/>' for x, y in ((-42, 22), (-43, -8), (-27, -36), (27, -36), (43, -8), (42, 22)))
+    lance = path("M-8 72L8 72L8 34L-8 34Z", "url(#wood)", 8) + path("M-15 26L15 26L0 -84Z", "url(#bone)", 9)
+    lance += path("M-28 44C-20 36 -17 28 -16 16L16 16C17 28 20 36 28 44Z", "url(#coral)", 8)
+    stripes = flat("M-11 6L10 -12L7 -27L-8 -13Z", "#e23b4e") + flat("M-6 -29L5 -39L2 -54L-3 -49Z", "#e23b4e")
+    return move(path(shoe, "url(#gold)") + holes, 0, 2, 0, 1.02) + move(lance + stripes, 2, -2, 45, .94)
+
+
+def starvation():
+    grain = "M0 -19C12 -8 12 8 0 19C-12 8 -12 -8 0 -19Z"
+
+    def ear(fill, count):
+        grains = "".join(move(path(grain, fill, 7), side * 14, -8 - i * 21, side * 28) for i in range(count) for side in (-1, 1))
+        return grains + move(path(grain, fill, 7), 0, -14 - count * 21)
+
+    def stalk(d):
+        return "".join(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
+                       for c, w in ((INK, 20), ("#d49a35", 8)))
+
+    # One half still stands, the other one is broken and grey.
+    whole = stalk("M-26 74C-26 50 -28 30 -30 6") + move(ear("url(#gold)", 3), -30, 6, -6)
+    broken = stalk("M6 74C8 40 12 6 20 -22L44 -6") + move(ear("url(#ash)", 2), 42, -8, 160, .95)
+    fallen = move(path(grain, "url(#ash)", 7), 24, 68, 70, .8)
+    return move(whole + broken + fallen, 2, 4, 0, .9)
+
+
+def call_of_the_sea():
+    wave = "M-78 40C-72 -20 -40 -62 6 -62C40 -62 62 -40 60 -14C58 6 38 16 24 6C16 0 16 -12 26 -16C14 -28 -10 -20 -16 4C-22 30 0 46 34 42C52 40 66 34 78 26C70 56 40 76 0 76C-36 76 -66 64 -78 40Z"
+    foam = "M-62 26C-56 -14 -32 -48 6 -50C28 -51 46 -40 48 -22C36 -38 14 -40 -6 -30C-32 -16 -36 14 -28 40C-42 38 -54 34 -62 26Z"
+    line = '<path d="M-44 56C-20 66 20 66 46 54" fill="none" stroke="#d9fff8" stroke-width="7" stroke-linecap="round"/>'
+    note = path("M-6 -34L30 -42L30 14A13 11 0 1 1 18 4L18 -20L6 -17L6 22A13 11 0 1 1 -6 12Z", "url(#coral)", 8)
+    return move(path(wave, "url(#teal)") + flat(foam, "url(#glow)") + line, -4, 10, 0, .86) + move(note, 32, -34, 8, .88)
+
+
 ABILITIES = {
     "scent": ("#ff9d3c", "#b8391a", scent),
     "fools_immunity": ("#8f6be0", "#43258c", fools_immunity),
@@ -133,6 +187,11 @@ ABILITIES = {
     "toxic_shot": ("#3fae6a", "#12543f", toxic_shot),
     "place_trap": ("#e2694a", "#7d2433", place_trap),
     "backstab": ("#5b62b8", "#262357", backstab),
+    "eternal_flame": ("#8a3a5c", "#32122f", eternal_flame),
+    "soul_harvest": ("#3a7f96", "#142c4c", soul_harvest),
+    "charge": ("#6a9cf0", "#26469c", charge),
+    "starvation": ("#8f9a4a", "#3c4420", starvation),
+    "call_of_the_sea": ("#3f7fe0", "#152f7c", call_of_the_sea),
 }
 
 

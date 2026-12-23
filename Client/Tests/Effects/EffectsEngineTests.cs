@@ -12,7 +12,7 @@ internal sealed partial class EffectsEngineTests : EngineTestCase
     internal static readonly IReadOnlyList<string> EffectSceneNames =
     [
         EffectNames.PawnMove, EffectNames.PawnCapture, EffectNames.PawnLeaveBase, EffectNames.PawnEnterHome, EffectNames.DiceRoll,
-        .. Abilities.Mvp.Select(EffectNames.Ability), .. Commanders.Mvp.Select(EffectNames.Commander),
+        .. Abilities.All.Select(EffectNames.Ability), .. Commanders.Mvp.Select(EffectNames.Commander),
     ];
 
     [EngineTest]
@@ -72,8 +72,8 @@ internal sealed partial class EffectsEngineTests : EngineTestCase
     [EngineTest]
     public void Every_pawn_ability_and_commander_has_an_icon()
     {
-        CheckIcons(PawnTypes.Mvp.Select(IconNames.Pawn).Concat(Commanders.Mvp.Select(IconNames.Commander)), 512);
-        CheckIcons(Abilities.Mvp.Select(IconNames.Ability), 256);
+        CheckIcons(PawnTypes.All.Select(IconNames.Pawn).Concat(Commanders.Mvp.Select(IconNames.Commander)), 512);
+        CheckIcons(Abilities.All.Select(IconNames.Ability), 256);
     }
 
     private static void CheckIcons(IEnumerable<string> names, int size)

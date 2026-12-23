@@ -4,7 +4,7 @@ Effect scenes, sounds and icons for Runepawn. The game files contain no code. Th
 
 | Folder in `Client/Assets/` | Contents |
 | --- | --- |
-| `Effects/<name>.tscn` | 12 effect scenes, with their textures in `Textures/` |
+| `Effects/<name>.tscn` | 17 effect scenes, with their textures in `Textures/` |
 | `Sounds/<name>.wav` | One sound for every effect, under the same name, and `button_press`, which has no scene |
 | `Icons/<name>.png` | `pawn_*` and `commander_*`: portraits, 512x512. `ability_*`: round medallions, 256x256. Transparent background |
 
@@ -28,6 +28,11 @@ Scenes look the same from both sides of the board and do not use the player's co
 | `ability_toxic_shot` | The target; the dart flies in inside the scene | 1.7 s | 0.3 s, the dart hits |
 | `ability_place_trap` | Tile with the trap, only for its owner | 1.5 s | 0.36 s, the trap snaps |
 | `ability_backstab` | Where the Assassin vanishes and where it lands | 1.2 s | 0.1 s |
+| `ability_eternal_flame` | The Inferno, when its fire captures a pawn and grows | 1.7 s | 0.1 s, the fire bursts out |
+| `ability_soul_harvest` | The Soul Collector, when it gets its extra roll | 1.7 s | 0.85 s, it swallows the souls |
+| `ability_charge` | Tile the Cavalry charges from | 1.2 s | 0.1 s, the pawn may start moving |
+| `ability_starvation` | The Famine, when it enters home | 2.1 s | 0.55 s, the wheat withers and the pawns disappear |
+| `ability_call_of_the_sea` | The Siren, when it pulls | 1.9 s | 0 to 0.85 s, the pawns are pulled |
 | `dice_roll` | Where the die lands, from the start of the roll | 1.5 s | Bounces at 0.18, 0.54 and 0.9 s |
 | `commander_oracle` | The die, before the second roll | 1.6 s | 0.45 s, the die may start rolling |
 
