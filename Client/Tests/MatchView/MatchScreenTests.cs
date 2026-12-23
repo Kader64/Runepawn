@@ -2,6 +2,7 @@ using Godot;
 using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Client.App;
 using Runepawn.Client.MatchView;
+using Runepawn.Client.MatchView.Hud;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
@@ -58,6 +59,19 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
 
         Equal(new RollDice(), _server.Submitted.Single().Action);
         Check(_screen.Hud.Primary.Disabled, "Only one action may be sent for one decision.");
+    }
+
+    [EngineTest]
+    public async Task Buttons_added_later_make_the_press_sound()
+    {
+        await OpenAsync(0, m => m.Prompt is not null);
+        var sound = _screen.Hud.GetChildren().OfType<ButtonSound>().Single();
+        Check(!sound.Playing, "Nothing was pressed yet.");
+
+        // The pawn buttons exist only after the first snapshot.
+        _screen.Hud.Abilities.FindChildren("*", nameof(Button), owned: false)[0].EmitSignal(BaseButton.SignalName.ButtonDown);
+
+        Check(sound.Playing, "The press must be heard.");
     }
 
     [EngineTest]
