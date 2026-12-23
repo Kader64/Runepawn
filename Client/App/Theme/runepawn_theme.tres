@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/enemy.svg" id="enemy"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/filter.svg" id="filter"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/filter_chosen.svg" id="filter_chosen"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/green.svg" id="green"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/info.svg" id="info"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/match_card.svg" id="match_card"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/match_card_off.svg" id="match_card_off"]
@@ -45,6 +46,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/tab_bar.svg" id="tab_bar"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/tab_chosen.svg" id="tab_chosen"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/window.svg" id="window"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/yellow.svg" id="yellow"]
 
 [sub_resource type="StyleBoxTexture" id="button_bright"]
 content_margin_left = 36.0
@@ -448,6 +450,28 @@ texture_margin_top = 48.0
 texture_margin_right = 48.0
 texture_margin_bottom = 56.0
 
+[sub_resource type="StyleBoxTexture" id="green"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 18.0
+texture = ExtResource("green")
+texture_margin_left = 48.0
+texture_margin_top = 48.0
+texture_margin_right = 48.0
+texture_margin_bottom = 56.0
+
+[sub_resource type="StyleBoxTexture" id="yellow"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 18.0
+texture = ExtResource("yellow")
+texture_margin_left = 48.0
+texture_margin_top = 48.0
+texture_margin_right = 48.0
+texture_margin_bottom = 56.0
+
 [sub_resource type="StyleBoxTexture" id="avatar"]
 content_margin_left = 13.0
 content_margin_top = 11.0
@@ -702,6 +726,8 @@ FilterButton/styles/hover = SubResource("filter_bright")
 FilterButton/styles/hover_pressed = SubResource("filter_chosen")
 FilterButton/styles/normal = SubResource("filter")
 FilterButton/styles/pressed = SubResource("filter_chosen")
+GreenPanel/base_type = &"PanelContainer"
+GreenPanel/styles/panel = SubResource("green")
 HSlider/icons/grabber = ExtResource("slider_knob")
 HSlider/icons/grabber_disabled = ExtResource("slider_knob")
 HSlider/icons/grabber_highlight = ExtResource("slider_knob")
@@ -833,3 +859,5 @@ TitleLabel/font_sizes/font_size = 112
 TitleLabel/fonts/font = ExtResource("bold")
 WindowPanel/base_type = &"PanelContainer"
 WindowPanel/styles/panel = SubResource("window")
+YellowPanel/base_type = &"PanelContainer"
+YellowPanel/styles/panel = SubResource("yellow")

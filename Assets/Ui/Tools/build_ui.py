@@ -153,6 +153,8 @@ def panels():
     panel("InfoPanel", slab_texture("info", 250, "night", 50, 9, sheen=False, pad=40, pad_y=16))
     panel("EnemyPanel", slab_texture("enemy", 150, "red", 34, 8, pad=16, pad_y=10))
     panel("OwnPanel", slab_texture("own", 150, "blue", 34, 8, pad=16, pad_y=10))
+    panel("GreenPanel", slab_texture("green", 150, "green", 34, 8, pad=16, pad_y=10))
+    panel("YellowPanel", slab_texture("yellow", 150, "yellow", 34, 8, pad=16, pad_y=10))
     panel("AvatarPanel", slab_texture("avatar", 114, "ember", 26, 6, rim=7, pad=6, pad_y=4))
     panel("EnemyAvatarPanel", slab_texture("avatar_enemy", 114, "violet", 26, 6, rim=7, pad=6, pad_y=4))
     panel("PlayerPanel", slab_texture("player", 132, "violet", 30, 8, pad=16, pad_y=10))

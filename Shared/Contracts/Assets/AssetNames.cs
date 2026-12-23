@@ -96,6 +96,8 @@ public static class UiNames
     public const string IconCheck = "icon_check.svg";
     /// <summary>The button opens a list of choices.</summary>
     public const string IconExpand = "icon_expand.svg";
+    /// <summary>Button which opens the menu of a match.</summary>
+    public const string IconMenu = "icon_menu.svg";
     /// <summary>Game modes.</summary>
     public const string IconDuel = "icon_duel.svg";
     public const string IconFourPlayers = "icon_four_players.svg";
@@ -156,7 +158,10 @@ public static class ThemeVariations
     /// <summary>Bottom of the match screen, from edge to edge.</summary>
     public const string ControlsPanel = "ControlsPanel";
     public const string EnemyAvatarPanel = "EnemyAvatarPanel";
+    /// <summary>The opponent in 1v1, and the red player of four.</summary>
     public const string EnemyPanel = "EnemyPanel";
+    /// <summary>The green player of four.</summary>
+    public const string GreenPanel = "GreenPanel";
     public const string InfoPanel = "InfoPanel";
     public const string NamePlateEmptyPanel = "NamePlateEmptyPanel";
     public const string NamePlatePanel = "NamePlatePanel";
@@ -171,6 +176,8 @@ public static class ThemeVariations
     public const string TabBarPanel = "TabBarPanel";
     /// <summary>Window over the whole screen.</summary>
     public const string WindowPanel = "WindowPanel";
+    /// <summary>The yellow player of four.</summary>
+    public const string YellowPanel = "YellowPanel";
 
     // Label
     public const string AccentLabel = "AccentLabel";
