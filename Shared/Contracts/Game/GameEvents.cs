@@ -22,6 +22,7 @@ namespace Runepawn.Contracts.Game;
 [JsonDerivedType(typeof(EffectApplied), "effectApplied")]
 [JsonDerivedType(typeof(EffectTicked), "effectTicked")]
 [JsonDerivedType(typeof(EffectRemoved), "effectRemoved")]
+[JsonDerivedType(typeof(StacksChanged), "stacksChanged")]
 [JsonDerivedType(typeof(TrapPlaced), "trapPlaced")]
 [JsonDerivedType(typeof(TrapTriggered), "trapTriggered")]
 [JsonDerivedType(typeof(TrapRemoved), "trapRemoved")]
@@ -37,12 +38,14 @@ public sealed record TurnEnded(int Seat) : GameEvent;
 
 public sealed record DiceRolled(int Seat, int Value, bool IsReroll) : GameEvent;
 
-/// <summary>Extra roll after leaving StartBase.</summary>
-public sealed record ExtraRollGranted(int Seat) : GameEvent;
+/// <summary>Extra roll, after leaving StartBase or from an ability.</summary>
+/// <param name="OnlyFor">The only pawn that may use the roll, <c>null</c> when every pawn may.</param>
+public sealed record ExtraRollGranted(int Seat, PawnRef? OnlyFor = null) : GameEvent;
 
 public sealed record PawnLeftBase(PawnRef Pawn, PawnLocation To) : GameEvent;
 
-/// <param name="Steps">All tiles travelled, including the bonus.</param>
+/// <summary>A pawn walked along the track: by a roll, a charge, or pulled by a Siren.</summary>
+/// <param name="Steps">All tiles travelled, including the bonus. Negative when the pawn was pulled back.</param>
 /// <param name="BonusSteps">The part that comes from the Scent ability.</param>
 public sealed record PawnMoved(PawnRef Pawn, PawnLocation From, PawnLocation To, int Steps, int BonusSteps) : GameEvent;
 
@@ -58,15 +61,20 @@ public enum CaptureCause
     Move,
     Trap,
     Poison,
+    Charge,
+    Fire,
+    Starvation,
+    /// <summary>Pulled to a Siren.</summary>
+    Siren,
 }
 
 /// <param name="From">Tile from which the pawn returns to StartBase.</param>
-/// <param name="CapturedBy">Pawn that captured, set the trap or poisoned.</param>
+/// <param name="CapturedBy">Pawn that captured, or whose ability did.</param>
 public sealed record PawnCaptured(PawnRef Pawn, PawnLocation From, PawnRef CapturedBy, CaptureCause Cause) : GameEvent;
 
 public sealed record PawnReachedHome(PawnRef Pawn) : GameEvent;
 
-/// <summary>Use of an ability. When placing a trap, visible only to its owner.</summary>
+/// <summary>Use of an ability, or a passive one that has just worked. When placing a trap, visible only to its owner.</summary>
 public sealed record AbilityUsed(PawnRef Pawn, AbilityId Ability, PawnRef? Target) : GameEvent;
 
 /// <summary>The ability had no effect on the pawn, e.g. because of Fool's Immunity.</summary>
@@ -86,10 +94,15 @@ public enum EffectRemovalReason
     /// <summary>The player cured the pawn after rolling a 6.</summary>
     Cured,
     EnteredHomeLane,
+    /// <summary>The pawn moved, or what caused the effect is gone.</summary>
+    Escaped,
     Captured,
 }
 
 public sealed record EffectRemoved(PawnRef Pawn, StatusEffectId Effect, EffectRemovalReason Reason) : GameEvent;
+
+/// <summary>The pawn's ability collected something, e.g. a soul. A capture sets the stacks to 0 without this event.</summary>
+public sealed record StacksChanged(PawnRef Pawn, int Stacks) : GameEvent;
 
 /// <summary>Visible only to the trap's owner.</summary>
 public sealed record TrapPlaced(PawnRef Owner, int TrackIndex) : GameEvent;
