@@ -137,7 +137,7 @@ def lawn(b, rng, m):
             taken.append((at, s + .10))
             stone(b, rng, m @ at, s)
     tufts = 0
-    while tufts < 34:
+    while tufts < 20:
         a = rng.uniform(0, 2 * math.pi)
         # The lawn is square, so it is narrow at the sides and deep in the corners.
         edge = BASE_LAWN / max(abs(math.sin(a)), abs(math.cos(a)))
