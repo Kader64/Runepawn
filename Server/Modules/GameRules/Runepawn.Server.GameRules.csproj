@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Runepawn.Server.GameRules</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Only for the registration method called by Host. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+    <ProjectReference Include="../../../Shared/Contracts/Runepawn.Contracts.csproj" />
+    <InternalsVisibleTo Include="Runepawn.Server.GameRules.Tests" />
+  </ItemGroup>
+</Project>

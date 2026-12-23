@@ -7,6 +7,8 @@
   <Folder Name="/Server/Bot/">
   </Folder>
   <Folder Name="/Server/GameRules/">
+    <Project Path="Server/Modules/GameRules/Runepawn.Server.GameRules.csproj" />
+    <Project Path="Tests/GameRules.Tests/Runepawn.Server.GameRules.Tests.csproj" />
   </Folder>
   <Folder Name="/Server/GameSession/">
   </Folder>
