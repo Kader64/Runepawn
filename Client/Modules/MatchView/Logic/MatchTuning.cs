@@ -21,6 +21,8 @@ internal static class MatchTuning
     public const double CaptureMoment = 0.1;
     public const double LeaveBaseMoment = 0.42;
     public const double EnterHomeMoment = 0.42;
+    /// <summary>The second roll starts here.</summary>
+    public const double CommanderMoment = 0.45;
     private const double TeleportMoment = 0.52;
     private const double BackstabMoment = 0.1;
     private const double ToxicShotMoment = 0.3;

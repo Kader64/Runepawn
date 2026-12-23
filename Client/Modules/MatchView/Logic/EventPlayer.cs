@@ -75,7 +75,7 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud)
 
             case CommanderUsed commander:
                 hud.Announce(CatalogTexts.CommanderName(commander.Commander), Tone(commander.Seat == viewerSeat));
-                await stage.WaitAsync(MatchTuning.EffectSeconds, cancellation);
+                await stage.UseCommanderAsync(commander.Commander, cancellation);
                 break;
 
             case EffectApplied applied:

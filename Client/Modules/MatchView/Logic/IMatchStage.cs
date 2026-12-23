@@ -19,6 +19,7 @@ internal interface IMatchStage
     Task CaptureAsync(PawnRef pawn, CancellationToken cancellation);
     Task ReachHomeAsync(PawnRef pawn, CancellationToken cancellation);
     Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation);
+    Task UseCommanderAsync(CommanderId commander, CancellationToken cancellation);
 
     /// <param name="turnsLeft"><c>null</c> removes the effect.</param>
     void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft);
