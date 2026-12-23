@@ -24,7 +24,7 @@ TONES = {
     "blue": ("#3d86f4", "#93bffb", "#1c479c", "#35b3d6"),
     "red": ("#e2475a", "#ffa49c", "#8c1c34", "#6d4054"),
     "green": ("#35ab5e", "#9fdfa6", "#17653a", "#6fb648"),
-    "yellow": ("#f5b62f", "#ffe195", "#955a10", "#dfa662"),
+    "yellow": ("#f5b62f", "#ffe195", "#85500f", "#b07a47"),
 }
 WHITE = screen("#ffffff")
 GRASS, GRASS_DARK, WOOD = screen("#6fb648"), screen("#3f8a43"), screen("#8a5a3a")
@@ -178,29 +178,36 @@ def meadow(b, rng):
         grass(b, rng, spot(x, y))
 
 
-def cactus(b, at, s):
-    m, tone = Matrix.Translation(at) @ Matrix.Scale(s, 4), screen("#4fa565")
-    shade = lambda c: mix(mix(tone, GRASS_DARK, .5), tone, c.z / .5)
-    b.add(*lathe([(.12, 0), (.135, .30), (.125, .62), (.08, .72), (.02, .75)], 8), PAINTED, shade, matrix=m, sharp=60)
-    for side, low, high in ((-1, .24, .50), (1, .34, .64)):
-        arm = [(side * .08, 0, low), (side * .24, 0, low + .02), (side * .28, 0, low + .10), (side * .28, 0, high)]
-        b.add(*tube(arm, .072, 7), PAINTED, shade, matrix=m, sharp=60)
-        b.add(*ball((side * .28, 0, high), (.072,) * 3, 7, 4), PAINTED, tone, matrix=m, sharp=80)
-    b.add(*ball((0, -.02, .76), (.07, .07, .05), 7, 4), PAINTED, screen("#ff8fb0"), matrix=m, sharp=80)
+def mountain(b, at, s):
+    """Three layers of rock on top of each other."""
+    m = Matrix.Translation(at) @ Matrix.Scale(s, 4)
+    for r, low, high, x, tone in ((.52, 0, .26, 0, "#8a5a34"), (.38, .24, .54, .05, "#b57c43"), (.23, .52, .84, -.02, "#dba65c")):
+        b.add(*lathe([(r, low), (r * .93, high - .05), (r * .80, high), (.02, high)], 7, lambda a, i, x=x: (1 + .10 * math.sin(2 * a + 9 * x), 0)),
+              PAINTED, screen(tone), matrix=m @ Matrix.Translation((x, 0, 0)), sharp=25)
 
 
-def desert(b, rng):
-    light, warm, warm2 = screen("#efc384"), screen("#b97f52"), screen("#cf9767")
-    for x, y, rx, ry, p in ((2.30, -2.46, .52, .28, 0), (-2.40, 2.44, .46, .28, 1), (2.44, 2.36, .34, .40, 2), (-1.55, -2.64, .36, .12, 1),
-                            (-2.66, -1.40, .11, .34, 2), (2.68, -1.30, .10, .30, 0)):
-        blob(b, spot(x, y), (rx, ry), light, .05 if rx > .3 else .02, wave=.06, phase=p)
-    cactus(b, spot(-2.38, -2.38), .95)
-    cactus(b, spot(2.46, 2.44), .62)
-    for x, y, s in ((2.44, -2.40, .24), (2.08, -2.66, .12), (-2.42, 2.44, .20), (-2.68, 2.04, .11), (-1.86, -2.64, .12), (1.90, 2.66, .11)):
-        stone(b, rng, spot(x, y), s, warm, warm2)
+def amber(b, at, s):
+    for x, y, h, r, lean in ((0, .04, .46, .10, 0), (-.13, -.02, .30, .075, -.35), (.13, -.03, .26, .07, .4)):
+        m = Matrix.Translation(at + Vector((x, y, 0)) * s) @ Matrix.Rotation(lean, 4, "Y") @ Matrix.Scale(s, 4)
+        b.add(*lathe([(r * .75, 0), (r, h * .6), (.01, h)], 6), PAINTED,
+              lambda c, h=h: mix(screen("#ffb02a"), screen("#ffe79a"), c.z / h), matrix=m, sharp=10)
 
 
-LANDSCAPES = {"blue": water, "red": lava, "green": meadow, "yellow": desert}
+def earth(b, rng):
+    soil, rock_dark, rock_light = screen("#8d5d36"), screen("#a87342"), screen("#cf9a5b")
+    for x, y, rx, ry, p in ((2.34, -2.44, .50, .30, 0), (-2.40, 2.42, .46, .32, 1), (2.42, 2.38, .38, .42, 2), (-1.50, -2.66, .34, .10, 1),
+                            (-2.67, -1.30, .10, .32, 2), (2.69, -1.25, .09, .30, 0), (-1.30, 2.68, .30, .09, .5)):
+        blob(b, spot(x, y), (rx, ry), soil, .010, wave=.08, phase=p)
+    mountain(b, spot(-2.36, -2.36), .88)
+    amber(b, spot(2.44, -2.40), 1.4)
+    amber(b, spot(-2.50, 2.44), 1.2)
+    for x, y, s in ((2.44, 2.44, .27), (2.08, 2.66, .13), (1.96, -2.66, .13), (-2.02, 2.66, .13), (-2.68, 2.02, .11), (-1.80, -2.64, .13), (2.70, -1.92, .11)):
+        stone(b, rng, spot(x, y), s, rock_dark, rock_light)
+    for x, y in ((2.68, 1.92), (1.68, -2.66), (-2.66, -1.72), (-1.80, 2.62)):
+        grass(b, rng, spot(x, y))
+
+
+LANDSCAPES = {"blue": water, "red": lava, "green": meadow, "yellow": earth}
 
 
 def sign(mats, name, parent, at, color, size, ring):
