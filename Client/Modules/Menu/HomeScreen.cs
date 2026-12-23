@@ -7,7 +7,7 @@ using Runepawn.Contracts.Matchmaking;
 namespace Runepawn.Client.Menu;
 
 /// <summary>The main menu: three tabs over a shared backdrop, and the search for an opponent on top of them.</summary>
-internal sealed partial class HomeScreen : Control, IScreen
+internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
 {
     private const int LoadoutTab = 0;
     private const int BattleTab = 1;
@@ -74,6 +74,20 @@ internal sealed partial class HomeScreen : Control, IScreen
         _search.Changed += OnSearchChanged;
         _connection = _events.Subscribe<ConnectionStateChanged>(e =>
             _status.Text = e.State == ConnectionState.Reconnecting ? "menu.home.reconnecting" : "menu.home.guest");
+    }
+
+    public bool HandleBackButton()
+    {
+        if (_search.State != SearchState.Idle)
+        {
+            // Does nothing when the search is already being cancelled or a match was found.
+            _ = _search.CancelAsync();
+            return true;
+        }
+
+        if (_pager.Page == BattleTab) return false;
+        _pager.GoTo(BattleTab);
+        return true;
     }
 
     public override void _Process(double delta)

@@ -21,6 +21,7 @@ Everything between launching the game and entering a match: loading, guest entry
 | `SearchStarted`, `SearchCancelled`, `SearchFailed`, `MatchReady` | Follow the search. Network also reports a connection lost during a search as `SearchFailed`. |
 | `ILoadoutClient` | Only `GetLoadoutAsync`, to show the player's pawns on the Battle tab. |
 | `IScreenNavigator` | Changes screens and mounts `Loadout` and `Settings` as tabs. |
+| `IBackButtonHandler` | On `Home`, back cancels a search or returns to the Battle tab. On the Battle tab App closes the game. |
 | `ConnectionStateChanged` | Shows that the connection is being restored. |
 | `AssetFolders`, `ModelNames` | 3D pawns on the Battle tab. Plain shapes are drawn while any of the models is missing. |
 
