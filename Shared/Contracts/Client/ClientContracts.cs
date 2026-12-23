@@ -42,6 +42,19 @@ public interface IScreen
     void Initialize(IServiceProvider services);
 }
 
+/// <summary>
+/// Optional, implemented next to <see cref="IScreen"/> by a screen that reacts to the Android back button.
+/// App asks only the current screen, on Godot's main thread. A screen with mounted tabs decides for them.
+/// </summary>
+public interface IBackButtonHandler
+{
+    /// <summary>
+    /// Returns <c>true</c> when the screen handled the press, e.g. closed a tab or cancelled a search.
+    /// On <c>false</c>, or when the screen does not implement this interface, App does its default action.
+    /// </summary>
+    bool HandleBackButton();
+}
+
 /// <summary>Implemented by App. Only App knows the scene paths.</summary>
 public interface IScreenNavigator
 {
