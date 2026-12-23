@@ -16,13 +16,20 @@ public enum AbilityKind
 }
 
 /// <param name="NameKey">PL/EN text key, translated by the client.</param>
-/// <param name="Uses">Uses per match, <c>null</c> means unlimited.</param>
-public sealed record AbilityDefinition(AbilityId Id, string NameKey, string DescriptionKey, AbilityKind Kind, int? Uses);
+/// <param name="Uses">Uses per life: they come back when the pawn is captured. <c>null</c> means unlimited.</param>
+/// <param name="CooldownTurns">
+/// The ability can be used again this many of the owner's turns later. It keeps counting when the pawn is captured.
+/// <c>null</c> means no cooldown.
+/// </param>
+public sealed record AbilityDefinition(
+    AbilityId Id, string NameKey, string DescriptionKey, AbilityKind Kind, int? Uses, int? CooldownTurns = null);
 
 public sealed record PawnDefinition(PawnTypeId Id, string NameKey, AbilityDefinition Ability);
 
 /// <param name="Uses">Uses per match, <c>null</c> means unlimited.</param>
-public sealed record CommanderDefinition(CommanderId Id, string NameKey, string DescriptionKey, int? Uses);
+/// <param name="CooldownTurns">As in <see cref="AbilityDefinition"/>.</param>
+public sealed record CommanderDefinition(
+    CommanderId Id, string NameKey, string DescriptionKey, int? Uses, int? CooldownTurns = null);
 
 /// <summary>Loadout saved by the player: 4 different pawns and a commander.</summary>
 /// <param name="Pawns">The order determines <c>PawnRef.Slot</c> in the match.</param>
