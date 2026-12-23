@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | `pawn_base` | Shared base of the Runestone set, with the `HeadSocket` node | 6.8k |
 | `head_wolf`, `head_jester`, `head_wizard`, `head_poisoner`, `head_trapper`, `head_assassin` | Interchangeable heads | 2.9k–5.9k |
-| `board` | Cross board with position nodes | 26.9k |
+| `board` | Cross board with position nodes | 30k |
 | `dice` | Die | 4.7k |
 | `commander_oracle` | Oracle | 11.9k |
 
@@ -27,10 +27,12 @@ One unit is one board tile. The front of a figure is +Z in Godot (-Y in Blender)
 
 | Node | Position |
 | --- | --- |
-| `Track_00`–`Track_51` | Track tiles, clockwise. Start tiles are 0 and 26 |
+| `Track_00`–`Track_55` | Track tiles, clockwise. Start tiles are 0 and 28 |
 | `HomeLane_<seat>_0`–`4` | Home lane, in the direction of movement |
 | `StartBase_<seat>_0`–`3` | Pedestals in the start base |
-| `Home_<seat>_0`–`3` | Places around the central crystal |
+| `Home_<seat>_0`–`3` | Places on the podium at the end of the home lane, y = 0.1. The node scale is 0.5: finished pawns stand there at half size |
+
+The green corners have a stone circle for the die roll: a flat floor at y = 0, radius 1.4, centred at (3.6, 0, 3.6) and (-3.6, 0, -3.6) in Godot.
 
 The two side arms have plain home lanes for future four-player modes.
 
@@ -58,4 +60,4 @@ blender --background --python Assets/Models/Tools/render_preview.py -- <output d
 
 The build overwrites the `.blend` and `.glb` files, including manual edits made in Blender.
 
-`check_models.py` checks names, materials, the fit of every head, the die size and the continuity of the track.
+`check_models.py` checks names, materials, the fit of every head, the die size, the die trays and the continuity of the track.
