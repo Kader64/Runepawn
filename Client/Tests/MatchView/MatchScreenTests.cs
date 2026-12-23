@@ -128,6 +128,31 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task Touching_the_screen_takes_the_match_back_from_the_bot()
+    {
+        var update = await OpenAsync(0, m => m.Prompt is not null);
+        Touch();
+        Equal(0, _server.Confirmations);
+
+        _events.Publish(new InactivityWarning(update.Match, 30_000));
+        Touch();
+        Equal(1, _server.Confirmations);
+
+        _events.Publish(new SeatControlChanged(update.Match, 0, SeatController.Bot));
+        Touch();
+        Equal(2, _server.Confirmations);
+
+        void Touch()
+        {
+            foreach (var pressed in new[] { true, false })
+                _screen.GetViewport().PushInput(new InputEventMouseButton
+                {
+                    ButtonIndex = MouseButton.Left, Pressed = pressed, Position = new Vector2(5, 500), GlobalPosition = new Vector2(5, 500),
+                }, inLocalCoords: true);
+        }
+    }
+
+    [EngineTest]
     public async Task Panels_fit_on_the_screen()
     {
         await OpenAsync(0, m => m.Prompt is not null);
