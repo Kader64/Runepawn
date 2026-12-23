@@ -26,7 +26,7 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 | --- | --- | --- |
 | Start base | `StartBase` | Where pawns wait off the board |
 | Start tile | `StartTile` | The tile a pawn enters when it leaves the start base |
-| Track | `Track` | The 52 shared board tiles |
+| Track | `Track` | The 56 shared board tiles |
 | Home lane | `HomeLane` | Tiles for one player only, before the finish |
 | Home | `Home` | The pawn's finish |
 | Capture | `Capture` | The pawn returns to its start base |
@@ -39,9 +39,9 @@ The first player to bring all 4 pawns home wins.
 
 ### Board
 
-- Classic cross: 52 track tiles indexed 0–51, movement is clockwise.
-- In 1v1 the start tiles are 0 and 26, so the players sit opposite each other.
-- A pawn travels 51 track tiles, counting its start tile, then 5 home lane tiles, then enters home.
+- Cross-shaped board: 56 track tiles indexed 0–55, movement is clockwise. The four corner cells of the middle 3x3 square belong to the track, so pawns turn through them instead of moving diagonally.
+- In 1v1 the start tiles are 0 and 28, so the players sit opposite each other.
+- A pawn travels 55 track tiles, counting its start tile, then 5 home lane tiles, then enters home.
 - Entering home requires an exact roll. A move that overshoots home is not allowed.
 
 ### Turn flow
@@ -58,7 +58,7 @@ The first player to bring all 4 pawns home wins.
 
 - Only one pawn may stand on a tile. Home is the exception and holds all 4 of a player's pawns. A pawn that ends its move on an opponent's tile captures the pawn there.
 - On a start tile, only a pawn that is just leaving its start base captures. No other pawn can move onto a start tile where an opponent stands.
-- In 1v1 this protection applies to tiles 0 and 26.
+- In 1v1 this protection applies to tiles 0 and 28.
 - There is no capturing on the home lane or in home.
 - A pawn cannot end its move on a tile taken by an allied pawn. This also applies to the home lane, and a pawn cannot leave the start base while an ally stands on the start tile. Pawns do not block the way and can be jumped over.
 - A captured pawn loses its active effects. Spent ability uses do not come back.
@@ -83,14 +83,14 @@ The MVP has 6 pawns and one commander. The “Clarification” column completes 
 | --- | --- | --- | --- | --- | --- |
 | Wolf | Scent | PASSIVE | unlimited | +1 movement when the nearest pawn ahead of it is an enemy | Line of sight has no distance limit and covers the whole lap, also past the turn to its own home lane. The bonus always applies: if it would make the pawn overshoot home, the pawn cannot move |
 | Jester | Fool's Immunity | PASSIVE | unlimited | Immune to negative effects, cannot capture | Can be captured normally. Cannot move onto a tile with an enemy, also when leaving the start base. Traps do not trigger on it and stay hidden. Toxic Shot cannot target it |
-| Wizard | Teleport | ACTIVE_TURN | 2 | Swaps places with an allied pawn | Both pawns must be on the track |
+| Wizard | Teleport | ACTIVE_TURN | 2 | Swaps places with an allied pawn | Both pawns must be on the track. The swap is allowed even though the target tile is taken by the ally (not confirmed by Kader) |
 | Poisoner | Toxic Shot | ACTIVE | 1 | Poisons an enemy pawn; after 6 turns it is captured | The target must be on the track and cannot be a Jester. After rolling a 6, its owner may cure the pawn instead of moving, which ends the turn. Entering the home lane removes the poison |
 | Trapper | Place trap | ACTIVE | 3 | Places a hidden trap on its tile; an enemy that enters it is captured and the Trapper regains a use | Triggers when an enemy ends up on the tile, by a dice move, Teleport or Backstab. If the Trapper still stands there, the enemy is captured and the Trapper is safe. Cannot be placed on a start tile. Disappears when the Trapper is captured or enters home |
 | Assassin | Backstab | ACTIVE | 1 | When the Assassin is in an enemy's line of sight within 3 tiles, it can teleport to the tile directly behind that enemy | The enemy's line of sight counts, not the Assassin's. The tile 1 behind the enemy must be free, otherwise the ability cannot be used. It also cannot be used if the Assassin would land before its own start tile. Does not consume the turn. The teleport itself does not capture |
 
 **Common rules:** passive abilities work only on the track. Abilities of pawns in the start base or home are inactive. Line of sight runs forward along the track from the pawn that is looking and ends at the first pawn in range. A pawn standing in between hides those behind it.
 
-**Commander (working name: Oracle):** once per match, lets the player repeat a dice roll before choosing a move. The second result is final.
+**Commander (working name: Oracle):** once per match, lets the player repeat a dice roll before choosing a move. The second result is final. After a roll with no possible move, using an `ACTIVE` ability closes that roll, so it can no longer be repeated (not confirmed by Kader).
 
 **After the MVP:** Inferno, Soul Collector, Chivalry, Famine, Siren, and the Special and Reaction types.
 
