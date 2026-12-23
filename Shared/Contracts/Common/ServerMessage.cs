@@ -10,6 +10,7 @@ namespace Runepawn.Contracts.Common;
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(SearchStarted), "searchStarted")]
+[JsonDerivedType(typeof(SearchProgress), "searchProgress")]
 [JsonDerivedType(typeof(SearchCancelled), "searchCancelled")]
 [JsonDerivedType(typeof(SearchFailed), "searchFailed")]
 [JsonDerivedType(typeof(MatchReady), "matchReady")]

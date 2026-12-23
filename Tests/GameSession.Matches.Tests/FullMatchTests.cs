@@ -24,7 +24,7 @@ public sealed class FullMatchTests(GameServer server, ITestOutputHelper output) 
         var ended = Assert.IsType<MatchEnded>(endings[0]);
         Assert.Equal(MatchEndReason.AllPawnsHome, ended.Reason);
         // The second player may have been away when the match ended.
-        if (endings[1] is { } other) Assert.Equal(ended, other);
+        if (endings[1] is { } other) Assert.Equal(ended.Places, Assert.IsType<MatchEnded>(other).Places);
         var winner = ended.WinnerSeat == first.Seat ? first : second;
         Assert.Equal(winner.Id.Value, await FindSavedWinnerAsync(ended));
 

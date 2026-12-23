@@ -18,7 +18,10 @@ public static class AssetFolders
 /// <summary>Names of <c>.glb</c> files without the extension.</summary>
 public static class ModelNames
 {
+    /// <summary>Board of a 1v1 match.</summary>
     public const string Board = "board";
+    /// <summary>Board with four start bases, for 3 and 4 players.</summary>
+    public const string BoardFour = "board_four";
     public const string Dice = "dice";
     public const string PawnBase = "pawn_base";
     /// <summary>A trap on a tile. Its plate has the color of the owner.</summary>

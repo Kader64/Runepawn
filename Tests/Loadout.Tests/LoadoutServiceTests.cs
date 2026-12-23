@@ -23,6 +23,15 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
     public async Task DisposeAsync() => await _services.DisposeAsync();
 
     [Fact]
+    public void Bots_get_different_loadouts_that_can_be_played()
+    {
+        var loadouts = Enumerable.Range(0, 50).Select(_ => Loadouts.CreateBotLoadout()).ToList();
+
+        Assert.All(loadouts, loadout => Assert.Equal(4, loadout.Pawns.DistinctBy(pawn => pawn.Id).Count()));
+        Assert.Equal(PawnTypes.All.ToHashSet(), loadouts.SelectMany(loadout => loadout.Pawns).Select(pawn => pawn.Id).ToHashSet());
+    }
+
+    [Fact]
     public async Task New_player_owns_everything_and_can_play_at_once()
     {
         await RegisterAsync();

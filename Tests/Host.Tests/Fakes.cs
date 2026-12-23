@@ -49,6 +49,8 @@ internal sealed class FakeModules : IIdentityService, ILoadoutService, IMatchmak
     public Task<Result<MatchLoadout>> GetMatchLoadoutAsync(PlayerId player, CancellationToken cancellationToken) =>
         throw new NotSupportedException("The Host does not use this.");
 
+    public MatchLoadout CreateBotLoadout() => throw new NotSupportedException("The Host does not use this.");
+
     public async Task<Result> JoinQueueAsync(PlayerId player, JoinQueueRequest request, CancellationToken cancellationToken)
     {
         await JoinQueueGate;

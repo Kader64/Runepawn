@@ -18,7 +18,7 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 | --- | --- | --- |
 | `IServerEventBus`, `IPlayerNotifier` | Host | server modules |
 | `IIdentityService` | Identity | Host |
-| `IPlayerDirectory` | Identity | GameSession |
+| `IPlayerDirectory` | Identity | GameSession, Matchmaking |
 | `ILoadoutService` | Loadout | Host, Matchmaking, GameSession |
 | `IMatchmakingService` | Matchmaking | Host |
 | `IGameSessionService` | GameSession | Host |
@@ -33,12 +33,12 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 ## From the Play button to the end of a match
 
 1. The client calls `JoinQueue`. Matchmaking checks the loadout and sends `SearchStarted`.
-2. Matchmaking pairs two players and publishes `MatchFound`.
+2. Matchmaking gathers the players of the mode and publishes `MatchFound`. In a four-player search everyone waiting gets `SearchProgress`. A bot match is found at once.
 3. GameSession fetches the loadouts, creates the game through `IGameRules` and sends `MatchReady`. On an error it publishes `MatchCreationFailed`, and Matchmaking sends `SearchFailed`.
 4. The client calls `JoinMatch` and receives `MatchSnapshot`. It returns after a disconnection the same way.
 5. The active player receives an `ActionPrompt` with a number and the list of legal actions, and answers with `SubmitAction` carrying that number.
-6. Both players receive `MatchUpdate`: the events to play and the state after them.
-7. GameSession sends `MatchEnded` and publishes `MatchCompleted`.
+6. All players receive `MatchUpdate`: the events to play and the state after them.
+7. A player with all pawns home gets a place (`PlayerFinished`) and has no more turns. When only one player is left, GameSession sends `MatchEnded` and publishes `MatchCompleted`.
 
 ## Rules for modules
 

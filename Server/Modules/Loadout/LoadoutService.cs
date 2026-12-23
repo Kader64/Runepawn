@@ -48,6 +48,10 @@ internal sealed class LoadoutService(Catalog catalog, LoadoutDatabase database)
             catalog.Commanders.Single(c => c.Id == record.Loadout.Commander)));
     }
 
+    public MatchLoadout CreateBotLoadout() => new(
+        [.. catalog.Pawns.OrderBy(_ => Random.Shared.Next()).Take(LoadoutRules.PawnCount)],
+        catalog.Commanders[Random.Shared.Next(catalog.Commanders.Count)]);
+
     /// <summary>
     /// The event bus does not repeat a failed handler, so a player whose <see cref="PlayerRegistered"/> was lost
     /// receives the starter content here.

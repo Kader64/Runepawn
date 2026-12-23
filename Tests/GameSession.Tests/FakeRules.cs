@@ -22,7 +22,7 @@ internal sealed class FakeRules : IGameRules
         var seats = setup.Seats.Select((loadout, seat) => new SeatState(seat, loadout.Commander.Id, null,
             [.. Enumerable.Range(0, 4).Select(slot => Pawn(new PawnRef(seat, slot), null))])).ToArray();
         return new RulesOutcome(
-            new GameState(setup.StartingSeat, 1, TurnPhase.BeforeRoll, null, false, seats, [], null),
+            new GameState(setup.StartingSeat, 1, TurnPhase.BeforeRoll, null, false, seats, [], []),
             [new(new GameStarted(setup.StartingSeat)), new(new TurnStarted(setup.StartingSeat, 1))]);
     }
 
@@ -59,7 +59,7 @@ internal sealed class FakeRules : IGameRules
     }
 
     public GameView GetView(GameState state, int viewerSeat) =>
-        new(viewerSeat, state.ActiveSeat, state.TurnNumber, state.Phase, state.Roll, state.Seats, [], state.WinnerSeat);
+        new(viewerSeat, state.ActiveSeat, state.TurnNumber, state.Phase, state.Roll, state.Seats, [], state.FinishedSeats);
 
     private static RulesOutcome Move(GameState state, PawnRef pawn)
     {
@@ -73,7 +73,7 @@ internal sealed class FakeRules : IGameRules
         state = state with { Seats = seats, Roll = null, Phase = TurnPhase.AfterMove };
 
         if (steps >= WinSteps)
-            return new(state with { Phase = TurnPhase.Finished, WinnerSeat = pawn.Seat }, [moved, new(new GameWon(pawn.Seat))]);
+            return new(state with { Phase = TurnPhase.Finished, FinishedSeats = [pawn.Seat] }, [moved, new(new PlayerFinished(pawn.Seat, 1))]);
         return roll == 6
             ? new(state with { Phase = TurnPhase.BeforeRoll }, [moved, new(new ExtraRollGranted(pawn.Seat))])
             : new(state, [moved]);

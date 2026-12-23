@@ -40,7 +40,7 @@ internal sealed class BoardBuilder
     public GameView View(TurnPhase phase, int? roll = null) => new(
         0, 0, 1, phase, roll,
         [.. _pawns.Select((pawns, seat) => new SeatState(seat, Commanders.Oracle, 1, pawns))],
-        _traps, null);
+        _traps, []);
 
     public static PawnRef Own(int slot) => new(0, slot);
 

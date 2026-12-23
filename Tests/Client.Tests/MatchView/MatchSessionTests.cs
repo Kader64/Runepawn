@@ -267,8 +267,8 @@ public sealed class MatchSessionTests : IDisposable
     public async Task Result_waits_for_the_last_move()
     {
         await EnterAsync();
-        _bus.Publish(Update(11, View(3), null, new DiceRolled(1, 4, false), new GameWon(1)));
-        _bus.Publish(new MatchEnded(Match, 1, MatchEndReason.AllPawnsHome));
+        _bus.Publish(Update(11, View(3), null, new DiceRolled(1, 4, false), new PlayerFinished(1, 1)));
+        _bus.Publish(new MatchEnded(Match, [1, 0], MatchEndReason.AllPawnsHome));
         Assert.Null(_hud.Result);
 
         Finish();
@@ -281,7 +281,7 @@ public sealed class MatchSessionTests : IDisposable
     {
         await EnterAsync();
 
-        _bus.Publish(new MatchEnded(MatchId.New(), 1, MatchEndReason.AllPawnsHome));
+        _bus.Publish(new MatchEnded(MatchId.New(), [1, 0], MatchEndReason.AllPawnsHome));
         Finish();
 
         Assert.Null(_hud.Result);
@@ -327,7 +327,7 @@ public sealed class MatchSessionTests : IDisposable
         new(Match, first, events, view, 15_000, prompt);
 
     private static GameView View(int turn) => new(0, 0, turn, TurnPhase.BeforeRoll, null,
-        [new SeatState(0, Commanders.Oracle, 1, [new PawnState(Own, PawnTypes.Wolf, new(PawnZone.StartBase, 0), null, null, false, [])])], [], null);
+        [new SeatState(0, Commanders.Oracle, 1, [new PawnState(Own, PawnTypes.Wolf, new(PawnZone.StartBase, 0), null, null, false, [])])], [], []);
 
     private static string FindRoot()
     {

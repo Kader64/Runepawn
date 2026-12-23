@@ -78,6 +78,8 @@ internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IAsyncDispo
         public Task<Result<MatchLoadout>> GetMatchLoadoutAsync(PlayerId player, CancellationToken cancellationToken) =>
             module.OnLoadoutCheck(player);
 
+        public MatchLoadout CreateBotLoadout() => new([], new CommanderDefinition(Commanders.Oracle, "", "", null));
+
         public Task<CatalogResponse> GetCatalogAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<CollectionResponse>> GetCollectionAsync(PlayerId player, CancellationToken cancellationToken) =>
             throw new NotSupportedException();

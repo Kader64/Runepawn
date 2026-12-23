@@ -134,7 +134,8 @@ public interface ILoadoutClient
 /// <summary>Implemented by Network. Search progress arrives on the bus as <see cref="ServerMessage"/>.</summary>
 public interface IMatchmakingClient
 {
-    Task<Result> JoinQueueAsync(GameMode mode, CancellationToken cancellationToken = default);
+    /// <param name="bots">As in <see cref="JoinQueueRequest"/>.</param>
+    Task<Result> JoinQueueAsync(GameMode mode, int bots = 0, CancellationToken cancellationToken = default);
     Task<Result> LeaveQueueAsync(CancellationToken cancellationToken = default);
 }
 
