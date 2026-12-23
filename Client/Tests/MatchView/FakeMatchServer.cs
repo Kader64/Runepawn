@@ -1,0 +1,64 @@
+using Runepawn.Contracts.Client;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Loadout;
+using Runepawn.Contracts.Match;
+
+namespace Runepawn.Client.Tests.MatchView;
+
+/// <summary>Stands in for Network. Remembers calls and answers with what the test has set.</summary>
+internal sealed class FakeMatchServer : IMatchClient, ILoadoutClient
+{
+    public Result<ActiveMatchResponse> Active { get; set; } = Result<ActiveMatchResponse>.Ok(new ActiveMatchResponse(null));
+    public Result JoinResult { get; set; } = Result.Ok;
+    public Func<Task<Result>> SubmitResult { get; set; } = () => Task.FromResult(Result.Ok);
+
+    public int Joins { get; private set; }
+    public int Confirmations { get; private set; }
+    public List<(long Number, GameAction Action)> Submitted { get; } = [];
+
+    /// <summary>Called when the client joins, e.g. to publish a snapshot.</summary>
+    public Action? OnJoin { get; set; }
+
+    public Task<Result<ActiveMatchResponse>> GetActiveMatchAsync(CancellationToken cancellationToken = default) => Task.FromResult(Active);
+
+    public Task<Result> JoinMatchAsync(MatchId match, CancellationToken cancellationToken = default)
+    {
+        Joins++;
+        OnJoin?.Invoke();
+        return Task.FromResult(JoinResult);
+    }
+
+    public Task<Result> SubmitActionAsync(MatchId match, long actionNumber, GameAction action, CancellationToken cancellationToken = default)
+    {
+        Submitted.Add((actionNumber, action));
+        return SubmitResult();
+    }
+
+    public Task<Result> ConfirmPresenceAsync(MatchId match, CancellationToken cancellationToken = default)
+    {
+        Confirmations++;
+        return Task.FromResult(Result.Ok);
+    }
+
+    public Task<Result<CatalogResponse>> GetCatalogAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(Result<CatalogResponse>.Ok(Catalog));
+
+    public Task<Result<CollectionResponse>> GetCollectionAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result<LoadoutResponse>> GetLoadoutAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+    public static CatalogResponse Catalog { get; } = new(
+        [
+            Pawn(PawnTypes.Wolf, Abilities.Scent, AbilityKind.Passive, null),
+            Pawn(PawnTypes.Jester, Abilities.FoolsImmunity, AbilityKind.Passive, null),
+            Pawn(PawnTypes.Wizard, Abilities.Teleport, AbilityKind.ActiveTurn, 2),
+            Pawn(PawnTypes.Poisoner, Abilities.ToxicShot, AbilityKind.Active, 1),
+            Pawn(PawnTypes.Trapper, Abilities.PlaceTrap, AbilityKind.Active, 3),
+            Pawn(PawnTypes.Assassin, Abilities.Backstab, AbilityKind.Active, 1),
+        ],
+        [new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", 1)]);
+
+    private static PawnDefinition Pawn(PawnTypeId pawn, AbilityId ability, AbilityKind kind, int? uses) => new(pawn, $"pawn.{pawn}.name",
+        new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses));
+}
