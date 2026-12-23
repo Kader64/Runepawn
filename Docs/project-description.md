@@ -28,7 +28,7 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 | Start tile | `StartTile` | The tile a pawn enters when it leaves the start base |
 | Track | `Track` | The 52 shared board tiles |
 | Home lane | `HomeLane` | Tiles for one player only, before the finish |
-| Home | `Home` | The pawn’s finish |
+| Home | `Home` | The pawn's finish |
 | Capture | `Capture` | The pawn returns to its start base |
 | Loadout | `Loadout` | 4 pawns and a commander |
 | Commander | `Commander` | An effect for the whole player |
@@ -49,18 +49,18 @@ The first player to bring all 4 pawns home wins.
 1. The server draws who starts. Players then alternate.
 2. Before rolling, the player may use abilities. `ACTIVE_TURN` ends the turn, `ACTIVE` does not consume it.
 3. The player rolls the die (1–6) and chooses a pawn to move.
-4. Leaving the start base requires a 6. After leaving, the player gets an extra roll. A 6 used for a normal move does not give one.
-5. A pawn that has just left the base cannot use its ability until the end of the turn.
-6. After moving, or after a roll that allows no move, the player may still use `ACTIVE` abilities, then ends the turn. `ACTIVE_TURN` abilities can only be used before the roll.
+4. Leaving the start base requires a 6. After leaving, the player gets an extra roll. A 6 used for a normal move does not give one. Instead of the extra roll, the player may use an `ACTIVE_TURN` ability, which ends the turn.
+5. A pawn that has just left the base cannot use an active ability until the end of the turn. Its passive ability works at once.
+6. After moving, or after a roll that allows no move, the player may still use `ACTIVE` abilities, then ends the turn. `ACTIVE_TURN` abilities can only be used before a roll.
 7. The turn passes automatically only when the player can neither move a pawn nor use an ability.
 
 ### Capturing
 
-- A pawn that ends its move on an opponent’s tile captures all of the opponent’s pawns there.
-- On a start tile, only a pawn that is just leaving its start base captures. Any other pawn stands next to the opponent without capturing.
+- Only one pawn may stand on a tile. Home is the exception and holds all 4 of a player's pawns. A pawn that ends its move on an opponent's tile captures the pawn there.
+- On a start tile, only a pawn that is just leaving its start base captures. No other pawn can move onto a start tile where an opponent stands (inferred from the one-pawn rule, to be confirmed by Kader).
 - In 1v1 this protection applies to tiles 0 and 26.
 - There is no capturing on the home lane or in home.
-- A player’s own pawns may share a tile. They do not form a block and can be jumped over.
+- A pawn cannot end its move on a tile taken by an allied pawn. This also applies to leaving the start base and to the home lane. Pawns do not block the way and can be jumped over.
 - A captured pawn loses its active effects. Spent ability uses do not come back.
 
 ### Time and inactivity
@@ -73,7 +73,7 @@ The first player to bring all 4 pawns home wins.
 
 ### Effect duration
 
-An effect is counted in turns of the owner of the affected pawn. The counter decreases at the end of that player’s turn.
+An effect is counted in turns of the owner of the affected pawn. The counter decreases at the end of that player's turn.
 
 ## Pawns and commander in the MVP
 
@@ -81,12 +81,12 @@ The MVP has 6 pawns and one commander. The “Clarification” column completes 
 
 | Pawn | Ability | Type | Uses | Effect | Clarification |
 | --- | --- | --- | --- | --- | --- |
-| Wolf | Scent | PASSIVE | unlimited | +1 movement when the nearest pawn ahead of it is an enemy | Line of sight has no distance limit and covers the whole track ahead |
-| Jester | Fool’s Immunity | PASSIVE | unlimited | Immune to negative effects, cannot capture | Can be captured normally; stands next to an enemy on the same tile. Traps do not trigger on it and stay hidden. Toxic Shot cannot target it |
+| Wolf | Scent | PASSIVE | unlimited | +1 movement when the nearest pawn ahead of it is an enemy | Line of sight has no distance limit and covers the whole lap, also past the turn to its own home lane. The bonus always applies: if it would make the pawn overshoot home, the pawn cannot move |
+| Jester | Fool's Immunity | PASSIVE | unlimited | Immune to negative effects, cannot capture | Can be captured normally. Cannot move onto a tile with an enemy, also when leaving the start base (inferred from the one-pawn rule, to be confirmed by Kader). Traps do not trigger on it and stay hidden. Toxic Shot cannot target it |
 | Wizard | Teleport | ACTIVE_TURN | 2 | Swaps places with an allied pawn | Both pawns must be on the track |
 | Poisoner | Toxic Shot | ACTIVE | 1 | Poisons an enemy pawn; after 6 turns it is captured | The target must be on the track and cannot be a Jester. After rolling a 6, its owner may cure the pawn instead of moving, which ends the turn. Entering the home lane removes the poison |
-| Trapper | Place trap | ACTIVE | 3 | Places a hidden trap on its tile; an enemy that enters it is captured and the Trapper regains a use | Triggers when an enemy ends up on the tile, by a dice move, Teleport or Backstab. Cannot be placed on a start tile. Disappears when the Trapper is captured or enters home |
-| Assassin | Backstab | ACTIVE | 1 | When the Assassin is in an enemy’s line of sight within 3 tiles, it can teleport to the tile directly behind that enemy | The enemy’s line of sight counts, not the Assassin’s. The tile 1 behind the enemy must be free, otherwise the ability cannot be used. Does not consume the turn. The teleport itself does not capture |
+| Trapper | Place trap | ACTIVE | 3 | Places a hidden trap on its tile; an enemy that enters it is captured and the Trapper regains a use | Triggers when an enemy ends up on the tile, by a dice move, Teleport or Backstab. If the Trapper still stands there, the enemy is captured and the Trapper is safe. Cannot be placed on a start tile. Disappears when the Trapper is captured or enters home |
+| Assassin | Backstab | ACTIVE | 1 | When the Assassin is in an enemy's line of sight within 3 tiles, it can teleport to the tile directly behind that enemy | The enemy's line of sight counts, not the Assassin's. The tile 1 behind the enemy must be free, otherwise the ability cannot be used. It also cannot be used if the Assassin would land before its own start tile. Does not consume the turn. The teleport itself does not capture |
 
 **Common rules:** passive abilities work only on the track. Abilities of pawns in the start base or home are inactive. Line of sight runs forward along the track from the pawn that is looking and ends at the first pawn in range. A pawn standing in between hides those behind it.
 
@@ -115,14 +115,14 @@ Docs/       project description and requirements
 2. A request for a result goes through a contract interface; information about a fact goes through an event.
 3. Only `Server/Host` and `Client/App` know the implementations and connect them.
 4. `Contracts` contains no logic. It is changed in a separate pull request, before the modules change.
-5. Each module has its own database schema. It does not read another module’s tables and has no foreign keys to them.
+5. Each module has its own database schema. It does not read another module's tables and has no foreign keys to them.
 6. A module can be built and tested alone, with fakes in place of other modules.
 7. An architecture test fails the build when a module references another module.
 
 ### Game security
 
 - The server validates every action and rejects those that are not allowed.
-- The state sent to a player does not contain the opponent’s hidden traps.
+- The state sent to a player does not contain the opponent's hidden traps.
 - The rules engine is deterministic: it receives rolls from outside, so a match can be replayed in a test.
 - Actions carry a sequence number so that a repeated message is not executed twice.
 
@@ -238,5 +238,5 @@ Every module is done when it builds without other modules, its tests pass, the a
 - Runepawn is a working name until it is checked before release. The repository and folder are still called Ludo.
 - A loadout has 4 different pawns, no duplicates.
 - In the MVP a new player has all pawns and the commander unlocked.
-- The server initially runs in Docker on Kader’s computer. The final hosting will be chosen later.
+- The server initially runs in Docker on Kader's computer. The final hosting will be chosen later.
 - Documentation is written in English.
