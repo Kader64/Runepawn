@@ -21,6 +21,9 @@ internal interface IMatchStage
     Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation);
     Task UseCommanderAsync(CommanderId commander, CancellationToken cancellation);
 
+    /// <summary>What the pawn's ability has collected.</summary>
+    void SetStacks(PawnRef pawn, int stacks);
+
     /// <param name="turnsLeft"><c>null</c> removes the effect.</param>
     void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft);
 

@@ -12,7 +12,8 @@ The match screen: 3D board, players, die, legal moves, abilities, turn time, ina
 | `IScreenNavigator` | Shows `Home` after the match, or when there is none |
 | `ILocalizer` | Own texts under `matchview.`. Texts of the catalog come from LoadoutView |
 | `Board` | Size of the track, home lane and start tiles |
-| `ModelNames`, `EffectNames`, `SoundNames`, `IconNames`, `AudioBuses.Effects` | Assets. A missing one has a simple replacement |
+| `ModelNames`, `EffectNames`, `SoundNames`, `AudioBuses.Effects` | Assets. A missing one has a simple replacement |
+| `UiNames`, `ThemeVariations` | Common look of the panels, buttons and symbols |
 
 Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active match by itself.
 
@@ -34,7 +35,18 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 - **Gaps:** a missing event number makes the client join the match again. A snapshot stops all animations.
 - **Starting draw:** `GameStarted` is normally already included in the first snapshot, so the draw is also shown for a snapshot of turn 1 with all pawns in the start base.
 - **Colors:** the viewer is always blue and at the bottom, whichever seat they have.
-- **Taps:** a pawn whose only action is a move goes at once. Otherwise its card opens. An ability always needs the Use button, and then a target if it has one.
+- **Camera:** `CameraFraming` fits the board between the panels, `BoardZoom` enlarges the picture with two fingers or the mouse wheel.
+- **Taps:** a pawn or its card at the bottom do the same. A pawn whose only action is a move goes at once. Otherwise its description opens. An ability always needs the Use button, and then a target if it has one.
+
+## Adding a pawn
+
+No code here changes for a new pawn, ability or commander. The screen takes:
+
+- the model by its name, also for the portrait,
+- the effect scene and sound by the ability's name. The scene says in its metadata when its result is seen and on which pawn it is played, see `Assets/Effects/README.md`,
+- names and descriptions from the catalog.
+
+A new status (`StatusEffects`) needs the text `matchview.card.<id>` and a color in `Palette.Effect`. A new `CaptureCause` needs the text `matchview.event.captured_<cause>`. A test checks both texts.
 
 ## Looking at it without a server
 

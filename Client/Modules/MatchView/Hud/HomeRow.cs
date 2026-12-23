@@ -1,0 +1,25 @@
+using Godot;
+using Runepawn.Contracts.Assets;
+using Runepawn.Contracts.Game;
+
+namespace Runepawn.Client.MatchView.Hud;
+
+/// <summary>Four small pawns: gold for each one that has reached home.</summary>
+internal sealed partial class HomeRow : HBoxContainer
+{
+    private readonly TextureRect[] _pawns =
+        [.. Enumerable.Range(0, Board.PawnsPerPlayer).Select(_ => HudStyle.Picture(null, new Vector2(58, 70)))];
+
+    public HomeRow()
+    {
+        HudStyle.Spaced(this, 8);
+        foreach (var pawn in _pawns) AddChild(pawn);
+        Show(0);
+    }
+
+    public void Show(int count)
+    {
+        for (var i = 0; i < _pawns.Length; i++)
+            _pawns[i].Texture = HudStyle.Ui(i < count ? UiNames.IconPawnHome : UiNames.IconPawnNotHome);
+    }
+}

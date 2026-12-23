@@ -91,9 +91,6 @@ internal sealed class TurnInput
         return null;
     }
 
-    /// <summary>Opens the card of a pawn without choosing a move, e.g. from the ability bar.</summary>
-    public void Select(PawnRef pawn) => (Selected, IsTargeting) = (pawn, false);
-
     public void ClearSelection() => (Selected, IsTargeting) = (null, false);
 
     private GameAction? Capturing(PawnRef enemy)

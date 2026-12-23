@@ -1,6 +1,7 @@
 using Godot;
 using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.MatchView.Stage;
+using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
@@ -12,37 +13,36 @@ namespace Runepawn.Client.MatchView.Hud;
 /// <summary>All panels over the board. Reports what the player pressed and shows what the session tells it.</summary>
 internal sealed partial class MatchHud : Control, IMatchHud
 {
-    private const int SideMargin = 24;
-    private const int ControlsHeight = 470;
+    private const int ControlsHeight = 766;
 
     private readonly ILocalizer _localizer;
     private readonly PortraitStudio _portraits;
     private readonly Func<long> _now;
     private readonly TurnInput _input;
 
-    private readonly PlayerBanner _enemyBanner;
-    private readonly PlayerBanner _ownBanner;
-    private readonly AbilityBar _abilities;
+    private readonly EnemyBanner _enemy;
+    private readonly PanelContainer _controls = new() { ThemeTypeVariation = ThemeVariations.ControlsPanel };
+    private readonly VBoxContainer _content = HudStyle.Spaced(new VBoxContainer(), 22);
+    private readonly HomeRow _homes = new();
+    private readonly TurnTimer _timer = new(76);
+    private readonly VBoxContainer _turn = HudStyle.Spaced(new VBoxContainer(), 26);
+    private readonly CardRow _cards;
+    private readonly TurnPanel _turnPanel = new();
     private readonly PawnCard _card;
+    private readonly Button _wholeBoard = new() { FocusMode = FocusModeEnum.None, Visible = false };
     private readonly IntroOverlay _intro;
     private readonly MessageOverlay _message = new();
 
-    private readonly VBoxContainer _bottom = HudStyle.Spaced(new VBoxContainer(), 12);
-    private readonly VBoxContainer _controls = HudStyle.Spaced(new VBoxContainer(), 12);
-    private readonly Label _hint = HudStyle.Text(42, HorizontalAlignment.Center);
-    private readonly Button _primary = new() { ThemeTypeVariation = "PrimaryButton", SizeFlagsHorizontal = SizeFlags.ExpandFill, FocusMode = FocusModeEnum.None };
-    private readonly HBoxContainer _pawnRow = HudStyle.Spaced(new HBoxContainer(), 14);
-    private PortraitButton? _reroll;
-
-    private readonly PanelContainer _warning = new() { Visible = false };
-    private readonly Label _warningText = HudStyle.Text(42);
-    private readonly PanelContainer _offline = new() { Visible = false, MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Label _announcement = HudStyle.Text(64, HorizontalAlignment.Center);
+    private readonly PanelContainer _warning = new() { ThemeTypeVariation = ThemeVariations.PlaquePanel, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Label _warningText = HudStyle.Text(42, HorizontalAlignment.Center);
+    private readonly PanelContainer _offline = new() { ThemeTypeVariation = ThemeVariations.InfoPanel, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Label _announcement = HudStyle.Outlined(HudStyle.Text(72, HorizontalAlignment.Center), 22);
     private Tween? _announcementFade;
 
     private GameView? _view;
     private CatalogResponse? _catalog;
     private int _viewerSeat;
+    private string _ownName = "";
     private long _turnEndsAt;
     private long? _warningEndsAt;
     private bool _botPlaysForViewer;
@@ -50,9 +50,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public MatchHud(ILocalizer localizer, Timeline timeline, PortraitStudio portraits, TurnInput input, Func<long> now)
     {
         (_localizer, _portraits, _input, _now) = (localizer, portraits, input, now);
-        _enemyBanner = new PlayerBanner(own: false, localizer);
-        _ownBanner = new PlayerBanner(own: true, localizer);
-        _abilities = new AbilityBar(portraits, Translate);
+        _enemy = new EnemyBanner(localizer);
+        _cards = new CardRow(portraits, localizer);
         _card = new PawnCard(portraits, localizer, Translate);
         _intro = new IntroOverlay(timeline, localizer);
     }
@@ -64,14 +63,16 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public event Action? RetryPressed;
     public event Action? Left;
 
-    /// <summary>The part of the screen that is free for the board, in viewport pixels.</summary>
-    public (float Top, float Bottom) FreeArea => (_enemyBanner.GetGlobalRect().End.Y + 10, _bottom.GetGlobalRect().Position.Y - 4);
+    public event Action? WholeBoardPressed;
 
-    public AbilityBar Abilities => _abilities;
+    /// <summary>The part of the screen that is free for the board, in viewport pixels.</summary>
+    public (float Top, float Bottom) FreeArea => (_enemy.GetGlobalRect().End.Y + 8, _controls.GetGlobalRect().Position.Y - 2);
+
+    public CardRow Cards => _cards;
     public PawnCard Card => _card;
     public MessageOverlay Message => _message;
-    public Button Primary => _primary;
-    public Button? RerollButton => _reroll;
+    public Button Primary => _turnPanel.Button;
+    public Button WholeBoard => _wholeBoard;
     public string AnnouncementText => _announcement.Text;
     public bool IsWarningVisible => _warning.Visible;
 
@@ -82,44 +83,31 @@ internal sealed partial class MatchHud : Control, IMatchHud
     {
         MouseFilter = MouseFilterEnum.Ignore;
 
-        AddChild(_enemyBanner);
-        _enemyBanner.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        (_enemyBanner.OffsetLeft, _enemyBanner.OffsetTop, _enemyBanner.OffsetRight) = (SideMargin, 16, -SideMargin);
+        AddChild(_enemy);
+        AddChild(_controls);
+        _controls.AddChild(_content);
+        _content.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _content.CustomMinimumSize = new Vector2(HudStyle.ContentWidth, 0);
 
-        AddChild(_bottom);
-        _bottom.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
-        (_bottom.OffsetLeft, _bottom.OffsetRight, _bottom.OffsetBottom) = (SideMargin, -SideMargin, -16);
-        _bottom.GrowVertical = GrowDirection.Begin;
+        var status = HudStyle.Spaced(new HBoxContainer(), 24);
+        status.CustomMinimumSize = new Vector2(0, 80);
+        _timer.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        status.AddChild(_homes);
+        status.AddChild(_timer);
+        _content.AddChild(status);
 
-        // The card takes the place of the controls, so the board never moves.
-        var switcher = new Control { CustomMinimumSize = new Vector2(0, ControlsHeight), MouseFilter = MouseFilterEnum.Ignore };
-        _bottom.AddChild(switcher);
-        foreach (var panel in new Control[] { _controls, _card })
-        {
-            switcher.AddChild(panel);
-            panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        }
-        _bottom.AddChild(_ownBanner);
-
-        _controls.Alignment = BoxContainer.AlignmentMode.End;
-        _hint.CustomMinimumSize = new Vector2(0, 60);
-        _hint.AddThemeConstantOverride("outline_size", 14);
-        _hint.AddThemeColorOverride("font_outline_color", Palette.Night);
-        _controls.AddChild(_hint);
-        var buttons = HudStyle.Spaced(new HBoxContainer(), 14);
-        buttons.CustomMinimumSize = new Vector2(0, 140);
-        buttons.AddChild(_primary);
-        _controls.AddChild(buttons);
-        _abilities.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _abilities.SizeFlagsStretchRatio = Board.PawnsPerPlayer;
-        _pawnRow.AddChild(_abilities);
-        _controls.AddChild(_pawnRow);
+        // The pawn's card takes the place of the rest, so the board never moves.
+        _turn.AddChild(_cards);
+        _turn.AddChild(_turnPanel);
+        _content.AddChild(_turn);
+        _content.AddChild(_card);
 
         AddChild(_announcement);
-        _announcement.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        (_announcement.OffsetTop, _announcement.OffsetBottom) = (170, 270);
-        _announcement.AddThemeConstantOverride("outline_size", 22);
-        _announcement.AddThemeColorOverride("font_outline_color", Palette.Night);
+        AddChild(_wholeBoard);
+        var icon = HudStyle.Picture(HudStyle.Ui(UiNames.IconWholeBoard));
+        _wholeBoard.AddChild(icon);
+        icon.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        (icon.OffsetLeft, icon.OffsetTop, icon.OffsetRight, icon.OffsetBottom) = (40, 34, -40, -48);
 
         BuildWarning();
         BuildOffline();
@@ -129,8 +117,13 @@ internal sealed partial class MatchHud : Control, IMatchHud
             overlay.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         }
 
-        _primary.Pressed += () => Choose(_input.Roll ?? _input.EndTurn);
-        _abilities.Pressed += pawn => { _input.Select(pawn); Refresh(); };
+        Resized += Arrange;
+        Arrange();
+
+        Primary.Pressed += () => Choose(_input.Roll ?? _input.EndTurn);
+        _cards.PawnPressed += pawn => Choose(_input.TapPawn(pawn));
+        _cards.CommanderPressed += () => Choose(_input.Reroll);
+        _wholeBoard.Pressed += () => WholeBoardPressed?.Invoke();
         _card.UsePressed += UseSelected;
         _card.MovePressed += () => Choose(_input.SelectedMove);
         _card.CurePressed += () => Choose(_input.SelectedCure);
@@ -141,7 +134,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     public override void _Process(double delta)
     {
-        foreach (var banner in new[] { _ownBanner, _enemyBanner }) banner.ShowTime(_turnEndsAt - _now(), MatchTuning.FullTurnMs);
+        var left = _turnEndsAt - _now();
+        _timer.ShowTime(left);
+        _enemy.ShowTime(left);
         if (_warningEndsAt is { } endsAt)
             _warningText.Text = _localizer.Translate("matchview.warning.countdown", Math.Max(0, (endsAt - _now() + 999) / 1000));
     }
@@ -174,7 +169,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _viewerSeat = viewerSeat;
         foreach (var seat in seats)
         {
-            Banner(seat.Seat).ShowName(seat.Player.DisplayName);
+            if (seat.Seat == viewerSeat) _ownName = seat.Player.DisplayName;
+            else _enemy.ShowName(seat.Player.DisplayName);
             ShowController(seat.Seat, seat.Controller);
         }
     }
@@ -186,12 +182,13 @@ internal sealed partial class MatchHud : Control, IMatchHud
     }
 
     public Task ShowIntroAsync(int startingSeat, CancellationToken cancellation) =>
-        _intro.PlayAsync(_ownBanner.PlayerName, _enemyBanner.PlayerName, startingSeat == _viewerSeat, cancellation);
+        _intro.PlayAsync(_ownName, _enemy.PlayerName, startingSeat == _viewerSeat, cancellation);
 
     public void ShowActiveSeat(int seat)
     {
-        _ownBanner.SetActive(seat == _viewerSeat);
-        _enemyBanner.SetActive(seat != _viewerSeat);
+        // Hidden without changing the size of the row.
+        _timer.Modulate = seat == _viewerSeat ? Colors.White : Colors.Transparent;
+        _enemy.SetActive(seat != _viewerSeat);
     }
 
     public void ShowState(GameView view, IReadOnlyList<LegalAction> legalActions, long turnEndsAt)
@@ -199,7 +196,11 @@ internal sealed partial class MatchHud : Control, IMatchHud
         (_view, _turnEndsAt) = (view, turnEndsAt);
         _input.Update(view, legalActions);
         foreach (var seat in view.Seats)
-            Banner(seat.Seat).ShowHomes(seat.Pawns.Count(p => p.Location.Zone == PawnZone.Home));
+        {
+            var homes = seat.Pawns.Count(p => p.Location.Zone == PawnZone.Home);
+            if (seat.Seat == view.ViewerSeat) _homes.Show(homes);
+            else _enemy.ShowHomes(homes);
+        }
         Refresh();
     }
 
@@ -216,13 +217,19 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     public void ShowController(int seat, SeatController controller)
     {
-        Banner(seat).ShowBot(controller == SeatController.Bot);
-        if (seat != _viewerSeat) return;
+        if (seat != _viewerSeat)
+        {
+            _enemy.ShowBot(controller == SeatController.Bot);
+            return;
+        }
         _botPlaysForViewer = controller == SeatController.Bot;
         RefreshWarning();
     }
 
     public void ShowOnline(bool online) => _offline.Visible = !online;
+
+    /// <summary>The way back is there only while the board is enlarged.</summary>
+    public void ShowZoomed(bool zoomed) => _wholeBoard.Visible = zoomed;
 
     public void ShowProblem(MatchProblem? problem, ErrorCode? error = null)
     {
@@ -248,57 +255,76 @@ internal sealed partial class MatchHud : Control, IMatchHud
         else if (winnerSeat == _viewerSeat)
             _message.Open("matchview.result.won", _localizer.Translate("matchview.result.won_text"), Palette.Gold);
         else
-            _message.Open("matchview.result.lost", _localizer.Translate("matchview.result.lost_text", _enemyBanner.PlayerName), Palette.Cream);
+            _message.Open("matchview.result.lost", _localizer.Translate("matchview.result.lost_text", _enemy.PlayerName), Palette.Cream);
     }
-
-    private PlayerBanner Banner(int seat) => seat == _viewerSeat ? _ownBanner : _enemyBanner;
 
     private string Translate(string key) => CatalogTexts.Readable(key, _localizer.Translate(key));
 
     private void Refresh()
     {
         SelectionChanged?.Invoke();
-        _primary.Text = _input.Roll is null && _input.EndTurn is not null ? "matchview.action.end_turn" : "matchview.action.roll";
-        _primary.Disabled = _input.Roll is null && _input.EndTurn is null;
         _card.Visible = false;
-        _controls.Visible = true;
+        _turn.Visible = true;
         if (_view is null) return;
 
-        _hint.Text = Hint(_view);
-        _abilities.Update(_view, _input);
-        RefreshReroll(_view.Seats.First(s => s.Seat == _viewerSeat));
+        var seat = _view.Seats.First(s => s.Seat == _viewerSeat);
+        _cards.Update(_view, _input, _catalog?.Commanders.FirstOrDefault(c => c.Id == seat.Commander)?.Uses);
+        ShowTurn(_view);
         if (_input.Selected is not { } selected) return;
 
         var pawn = _view.Seats.SelectMany(s => s.Pawns).First(p => p.Pawn == selected);
         _card.Update(pawn, selected.Seat == _viewerSeat, _catalog?.Pawns.FirstOrDefault(p => p.Id == pawn.Type), _input);
         _card.Visible = true;
-        _controls.Visible = false;
+        _turn.Visible = false;
     }
 
-    /// <summary>The commander stands next to the pawns. Its ability repeats a roll.</summary>
-    private void RefreshReroll(SeatState seat)
+    private void ShowTurn(GameView view)
     {
-        if (_reroll is null)
-        {
-            _reroll = new PortraitButton(_portraits.Commander(seat.Commander, own: true), _localizer.Translate("matchview.action.reroll"));
-            _reroll.Pressed += () => Choose(_input.Reroll);
-            _pawnRow.AddChild(_reroll);
-        }
+        var rolled = view.Roll is { } roll ? _localizer.Translate("matchview.turn.rolled", roll) : "";
+        var die = view.Roll is { } value ? _portraits.Die(value) : null;
 
-        var usable = _input.Reroll is not null;
-        _reroll.Disabled = !usable;
-        _reroll.Show(usable, isDim: !usable, seat.CommanderUsesLeft);
+        if (view.ActiveSeat != _viewerSeat)
+            _turnPanel.ShowInfo(null, _localizer.Translate("matchview.turn.opponent"));
+        else if (_input.Roll is not null)
+            _turnPanel.ShowAction(HudStyle.Ui(UiNames.IconBattle), _localizer.Translate("matchview.action.roll"));
+        else if (_input.EndTurn is not null)
+            _turnPanel.ShowAction(null, _localizer.Translate("matchview.action.end_turn"), view.Phase == TurnPhase.ChooseMove
+                ? _localizer.Translate("matchview.turn.no_move", view.Roll ?? 0)
+                : _localizer.Translate("matchview.turn.after_move"));
+        else if (rolled != "")
+            _turnPanel.ShowInfo(die, rolled, _input.LegalActions.Count > 0 ? _localizer.Translate("matchview.turn.choose") : "");
+        else
+            _turnPanel.ShowInfo(null, _localizer.Translate("matchview.turn.own"));
     }
 
-    private string Hint(GameView view)
+    /// <summary>Tall screens get some air around the panels. Short ones give it to the board.</summary>
+    private void Arrange()
     {
-        if (view.ActiveSeat != _viewerSeat) return _localizer.Translate("matchview.hint.opponent");
-        if (_input.LegalActions.Count == 0) return "";
-        if (_input.Roll is not null) return _localizer.Translate("matchview.hint.roll");
-        if (_input.MovablePawns.Count > 0) return _localizer.Translate("matchview.hint.choose_pawn", view.Roll ?? 0);
-        return view.Phase == TurnPhase.ChooseMove
-            ? _localizer.Translate("matchview.hint.no_move", view.Roll ?? 0)
-            : _localizer.Translate("matchview.hint.after_move");
+        var viewport = GetViewportRect().Size;
+        var air = Mathf.Clamp((Size.Y - 1920) / 480, 0, 1);
+
+        _enemy.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
+        _enemy.GrowHorizontal = GrowDirection.Both;
+        var top = Mathf.Lerp(16, 60, air);
+        (_enemy.OffsetTop, _enemy.OffsetBottom) = (top, top + 150);
+
+        // The panel goes to the edge of the screen, also under the part that is not safe for buttons.
+        var below = Mathf.Max(0, viewport.Y - GetGlobalRect().End.Y);
+        _controls.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
+        _controls.GrowVertical = GrowDirection.Begin;
+        _controls.OffsetBottom = below;
+        _controls.OffsetTop = below - (ControlsHeight + 110 * air + below);
+
+        var free = top + 150;
+        _warning.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
+        _warning.GrowHorizontal = GrowDirection.Both;
+        (_warning.OffsetTop, _warning.OffsetBottom) = (free + 12, free + 192);
+        _announcement.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+        (_announcement.OffsetTop, _announcement.OffsetBottom) = (free + 10, free + 110);
+
+        _wholeBoard.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight);
+        var edge = _controls.OffsetTop - 20;
+        (_wholeBoard.OffsetLeft, _wholeBoard.OffsetRight, _wholeBoard.OffsetTop, _wholeBoard.OffsetBottom) = (-184, -34, edge - 150, edge);
     }
 
     private void ShowAnnouncement(string text, AnnouncementTone tone)
@@ -307,7 +333,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _announcement.AddThemeColorOverride("font_color", tone switch
         {
             AnnouncementTone.Good => Palette.Gold,
-            AnnouncementTone.Bad => new Color("ff9a85"),
+            AnnouncementTone.Bad => Palette.Coral,
             _ => Palette.Cream,
         });
         _announcement.Modulate = Colors.White;
@@ -320,12 +346,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private void BuildWarning()
     {
         AddChild(_warning);
-        _warning.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        (_warning.OffsetLeft, _warning.OffsetTop, _warning.OffsetRight) = (SideMargin, 150, -SideMargin);
-        _warning.AddThemeStyleboxOverride("panel", HudStyle.Box(new Color("7a2b1a"), margin: 24, border: Palette.Gold, borderWidth: 5));
-        _warning.MouseFilter = MouseFilterEnum.Ignore;
+        _warning.CustomMinimumSize = new Vector2(HudStyle.ContentWidth, 180);
         _warningText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _warningText.HorizontalAlignment = HorizontalAlignment.Center;
         _warning.AddChild(_warningText);
     }
 
@@ -340,7 +362,6 @@ internal sealed partial class MatchHud : Control, IMatchHud
         AddChild(_offline);
         _offline.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
         (_offline.GrowHorizontal, _offline.GrowVertical) = (GrowDirection.Both, GrowDirection.Both);
-        _offline.AddThemeStyleboxOverride("panel", HudStyle.Box(Palette.Night with { A = 0.92f }, margin: 40));
-        _offline.AddChild(new Label { Text = "matchview.offline" });
+        _offline.AddChild(new Label { Text = "matchview.offline", ThemeTypeVariation = ThemeVariations.SubheadingLabel });
     }
 }

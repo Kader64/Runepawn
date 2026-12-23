@@ -210,7 +210,7 @@ internal sealed partial class AutoPlayer : Control
                 break;
             case RerollDice:
                 await ShotAsync("reroll-offer");
-                await ClickAsync(hud.RerollButton!);
+                await ClickAsync(hud.Cards.Commander!);
                 break;
             case MovePawn move:
                 await ShotAsync("choose-move");
@@ -223,7 +223,7 @@ internal sealed partial class AutoPlayer : Control
                 if (_chosen is null) await ClickAsync(CardButton("_cure"));
                 break;
             case UseAbility use:
-                await ClickAsync(Field<Dictionary<PawnRef, PortraitButton>>(hud.Abilities, "_buttons")[use.Pawn]);
+                await ClickAsync(hud.Cards.Of(use.Pawn));
                 await ShotAsync($"card-{TypeOf(match, use.Pawn)}");
                 await ClickAsync(CardButton("_use"));
                 if (use.Target is { } target)

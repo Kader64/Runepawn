@@ -81,6 +81,8 @@ internal sealed class FakeStage : IMatchStage
         else Effects.Remove((pawn, effect));
     }
 
+    public void SetStacks(PawnRef pawn, int stacks) => Played.Add($"stacks {stacks}");
+
     public void SetTrap(int trackIndex, bool visible)
     {
         if (visible) Traps.Add(trackIndex);
