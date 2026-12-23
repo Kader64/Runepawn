@@ -3,7 +3,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from meshkit import (METAL, PAINTED, RUNE, WHITE, Builder, ball, band, curve, frame, lathe, loft, mix, on_ball, polar,
+from meshkit import (METAL, PAINTED, PLAYER, RUNE, WHITE, Builder, ball, band, curve, frame, lathe, loft, mix, on_ball, polar,
                      shell, srgb, tube, tuft)
 
 NECK_RADIUS = 0.115  # the neck of every head must fit inside the collar
@@ -359,5 +359,298 @@ def head_assassin(mats):
     return b.finish()
 
 
+def head_inferno(mats):
+    b = Builder("Head_Inferno", mats)
+    rock, rock_dark = srgb("#4b3540"), srgb("#241a24")
+    red, orange, yellow, hot = srgb("#e0361a"), srgb("#ff7a14"), srgb("#ffc02a"), srgb("#fff0a0")
+    neck(b, rock_dark)
+    upright, tilted = pose()
+    b.transform = upright
+    # Broken lava stones around the neck.
+    fur_ring(b, 9, .10, .270, .16, .035, .098, .045, lambda i, a: orange if i % 3 == 0 else rock_dark if i % 3 == 1 else rock, bend=.03)
+
+    b.transform = tilted
+    c, r = (0, 0, .29), (.250, .232, .245)
+    b.add(*ball(c, r, 14, 8), PAINTED, lambda p: mix(rock_dark, rock, (p.z - .10) / .30), sharp=20)
+    # Glowing cracks.
+    for path in (((-.02, .455), (.035, .425), (.015, .395), (.050, .372)), ((.200, .330), (.170, .275), (.192, .235), (.158, .190)),
+                 ((-.215, .285), (-.180, .250), (-.196, .205)), ((-.120, .430), (-.150, .400), (-.135, .378))):
+        b.add(*tube([on_ball(c, r, x, z, .002)[0] for x, z in path], lambda t: .013 * (1 - .6 * t), 5), PAINTED, orange, sharp=80)
+    # Burning eyes under heavy brows and a jagged glowing mouth.
+    at, n = on_ball(c, r, .100, .315, .004)
+    m = frame(at, n, (0, 0, 1)) @ Matrix.Rotation(math.radians(20), 4, "Z")
+    b.add(*ball((0, 0, 0), (.066, .042, .018), 12, 6), PAINTED, orange, matrix=m, sharp=80, mirror=False)
+    flip = Matrix.Scale(-1, 4, (1, 0, 0))
+    b.add(*ball((0, 0, 0), (.066, .042, .018), 12, 6), PAINTED, orange, matrix=flip @ m, sharp=80)
+    for side in (Matrix.Identity(4), flip):
+        b.add(*ball((-.004, 0, .010), (.044, .026, .018), 12, 6), PAINTED, hot, matrix=side @ m, sharp=80)
+    b.add(*tuft((.022, -.250, .335), (.230, -.150, .435), .040, .038, (.3, -1, .5), .022), PAINTED, rock_dark, sharp=30, mirror=True)
+
+    def jag(u):
+        return .022 * abs(((u * 3.5) % 1) - .5) * 2
+
+    b.add(*band(c, r, .150, lambda u: .135 + .055 * u * u + jag(u), lambda u: .205 + .035 * u * u - jag(u + .14), .006, 28), PAINTED,
+          lambda p: mix(hot, orange, abs(p.x) / .13), sharp=80)
+    # Obsidian horns.
+    b.add(*tube(curve((.175, -.03, .43), (.370, -.06, .47), (.345, -.12, .70), 8), lambda t: .062 * (1 - t) + .006, 7), PAINTED,
+          lambda p: mix(rock, rock_dark, (p.z - .42) / .15), sharp=35, mirror=True)
+    # Flame crown: dark red outside, hot yellow inside.
+    for count, r0, r1, z0, z1, wd, tone, off in ((9, .175, .270, .40, .640, .100, red, 0), (8, .130, .170, .44, .760, .105, orange, .5),
+                                                 (5, .070, .060, .47, .860, .085, yellow, .2)):
+        for i in range(count):
+            a = 2 * math.pi * (i + off) / count
+            lift = .07 * math.sin(i * 2.4) - .05 * max(0, math.cos(a))
+            back = Vector((0, .05, 0))
+            b.add(*tuft(polar(r0, a, z0) + back * .3, polar(r1, a + .30, z1 + lift) + back, wd, .058, polar(1, a, 0), .045), PAINTED,
+                  lambda p, tone=tone, z0=z0: mix(yellow if tone != yellow else hot, tone, (p.z - z0) / .16), sharp=75)
+    for z, tz in ((.36, .47), (.25, .34)):
+        for a in (150, 180, 210):
+            a = math.radians(a)
+            b.add(*tuft(polar(.20, a, z), polar(.355, a, tz), .085, .05, polar(1, a, .3), -.03), PAINTED,
+                  lambda p: mix(orange, red, (p.y - .18) / .14), sharp=75)
+    return b.finish()
+
+
+def head_soul_collector(mats):
+    b = Builder("Head_SoulCollector", mats)
+    bone, bone_dark = srgb("#efe9da"), srgb("#b8ae9c")
+    hood, hood_dark, socket = srgb("#2f5560"), srgb("#142a35"), srgb("#101722")
+    neck(b, hood_dark)
+    upright, tilted = pose()
+    b.transform = upright
+    # Torn cape edge and a chain of small bones.
+    fur_ring(b, 11, .10, .295, .15, .000, .095, .026, lambda i, a: hood_dark if i % 2 else hood, bend=.03)
+    for k in range(9):
+        a = math.radians(-64 + 16 * k)
+        b.add(*ball(polar(.232, a, .088 - .030 * math.cos(a)), (.026, .026, .030), 8, 5), PAINTED, bone if k % 2 else bone_dark, sharp=80)
+
+    b.transform = tilted
+    # Skull with cheekbones and a jaw with teeth.
+    c, r = (0, 0, .325), (.215, .212, .200)
+    b.add(*ball(c, r, 20, 11), PAINTED, bone, sharp=80)
+    b.add(*loft([(-.02, .175, .135, .070, .060), (-.12, .172, .128, .070, .058), (-.185, .172, .098, .062, .050),
+                 (-.212, .172, .060, .045, .036)], 14, 2.8), PAINTED, bone, subdiv=1, sharp=75)
+    b.add(*ball((.130, -.130, .232), (.060, .055, .036), 10, 6), PAINTED, bone, sharp=80, mirror=True)
+    b.add(*tube([(.092 * math.sin(t), -.080 - .140 * math.cos(t), .168 + .012 * (1 - math.cos(t))) for t in
+                 (math.radians(-62 + 124 * k / 10) for k in range(11))], .008, 5), PAINTED, socket, sharp=80)
+    for k in range(-3, 4):
+        t = math.radians(k * 16)
+        x, y = .094 * math.sin(t), -.083 - .140 * math.cos(t)
+        b.add(*tube([(x, y, .136), (x, y, .204)], .0055, 4), PAINTED, socket, sharp=80)
+    # Deep sockets with small soul lights.
+    for side in (1, -1):
+        flip = Matrix.Scale(side, 4, (1, 0, 0))
+        at, n = on_ball(c, r, .088, .322, .000)
+        m = flip @ frame(at, n, (0, 0, 1)) @ Matrix.Rotation(math.radians(14), 4, "Z")
+        b.add(*ball((0, 0, 0), (.066, .060, .014), 14, 6), PAINTED, socket, matrix=m, sharp=80)
+        b.add(*ball((-.004, -.004, .012), (.026, .026, .012), 10, 5), RUNE, WHITE, matrix=m, sharp=80)
+        b.add(*tuft((side * .012, -.222, .268), (side * .020, -.232, .222), .013, .010, (0, -1, 0)), PAINTED, socket, sharp=80)
+    # Wide hood, open enough to show the whole skull.
+
+    def slump(p):
+        k = max(0, (p.z - .46) / .18) * max(0, (p.y + .15) / .4)
+        return p + Vector((0, .20 * k, .02 * k))
+
+    v, f, rim = shell((0, .035, .315), (.300, .280, .300), 60, warp=slump)
+    b.add(v, f, PAINTED, lambda p: mix(hood, hood_dark, (p.y - .02) / .35), sharp=75)
+    b.add(*tube(rim, .025, 6, closed=True), PAINTED, srgb("#5f8e92"), sharp=80)
+    # Three souls circling above the hood, one for each soul needed in 1v1.
+    for k in range(3):
+        a = math.radians(-60 + 120 * k)
+        at = polar(.315, a, .665 + .025 * k) + Vector((0, .04, 0))
+        b.add(*ball(at, (.052, .052, .055), 12, 7), RUNE, WHITE, sharp=80)
+        b.add(*tube(curve(at, polar(.350, a - .40, .690 + .025 * k) + Vector((0, .04, 0)), polar(.300, a - .85, .640 + .025 * k) + Vector((0, .04, 0)), 6),
+                    lambda t: .044 * (1 - t) + .003, 7), RUNE, WHITE, sharp=80)
+        for s in (1, -1):
+            b.add(*ball(at + Vector((s * .021, -.044, .010)), (.011, .011, .015), 7, 4), PAINTED, socket, sharp=80)
+    return b.finish()
+
+
+def head_chivalry(mats):
+    b = Builder("Head_Chivalry", mats)
+    steel, steel_dark, dark = srgb("#c3cddd"), srgb("#77839c"), srgb("#141826")
+    neck(b, steel_dark)
+    upright, tilted = pose()
+    b.transform = upright
+    # Layered neck guard.
+    for r0, r1, z0, z1, tone in ((.205, .275, .110, .020, steel_dark), (.190, .245, .165, .085, steel)):
+        v, f = lathe([(r0, z0), (r1, z1), (r1 - .012, z1 - .012), (r0 - .02, z0 - .02)], 28)
+        b.add(v, f[:-2], METAL, tone, sharp=50)
+    b.add(*tube([polar(.272, 2 * math.pi * k / 28, .016) for k in range(28)], .012, 5, closed=True), METAL, GOLD, sharp=80)
+
+    b.transform = tilted
+    # Helmet, eye slit and the pointed visor.
+    c, r = (0, .005, .320), (.250, .250, .265)
+    b.add(*ball(c, r, 24, 13), METAL, lambda p: mix(steel_dark, steel, (p.z - .10) / .25), sharp=80)
+    b.add(*band(c, r, .205, lambda u: .300 + .012 * u * u, lambda u: .372 - .010 * u * u, .006, 18, 2), PAINTED, dark, sharp=80)
+    b.add(*loft([(-.10, .205, .218, .098, .095), (-.19, .205, .180, .092, .092), (-.27, .200, .100, .080, .080),
+                 (-.325, .195, .030, .060, .062)], 18, 2.4), METAL, steel, subdiv=1, sharp=50)
+    # Ridge and breathing holes.
+    b.add(*tube([(0, -.255, .290), (0, -.318, .262), (0, -.338, .195), (0, -.312, .130)], .013, 6), METAL, GOLD, sharp=80)
+    for x, y, z in ((.070, -.297, .222), (.120, -.262, .222), (.070, -.297, .176), (.120, -.262, .176)):
+        b.add(*ball((x, y, z), (.013, .016, .016), 7, 4), PAINTED, dark, sharp=80, mirror=True)
+    # Golden brow with small eyes shining in the slit.
+    b.add(*tube([on_ball(c, r, .238 * u, .385 - .012 * u * u + (.030 * max(0, 1 - abs(u) * 4)), .008)[0]
+                 for u in (k / 8 - 1 for k in range(17))], .019, 6), METAL, GOLD, sharp=80)
+    at, n = on_ball(c, r, .082, .338, .012)
+    m = frame(at, n, (0, 0, 1))
+    v, f = ball((0, 0, 0), (.030, .019, .006), 10, 5)
+    b.add([m @ Vector(p) for p in v], f, PAINTED, WHITE, sharp=80, mirror=True)
+    # Hinges with short golden wings.
+    b.add(*ball((.250, -.030, .330), (.030, .050, .050), 12, 6), METAL, GOLD, sharp=80, mirror=True)
+    for ty, tz, w in ((.10, .56, .052), (.17, .48, .048), (.20, .39, .042)):
+        b.add(*tuft((.262, -.010, .335), (.345, ty, tz), w, .016, (1, -.2, 0), .02), METAL, GOLD, sharp=75, mirror=True)
+    # Crest and plume in the player colour.
+    ridge = [(0, -.20, .505), (0, -.10, .570), (0, .02, .592), (0, .13, .560), (0, .22, .475)]
+    b.add(*tube(ridge, .024, 6), METAL, GOLD, sharp=80)
+    for y, z, ty, tz, w, tone in ((-.16, .53, -.215, .690, .080, 1), (-.09, .57, -.120, .790, .095, .8), (-.01, .59, .030, .840, .105, 1),
+                                  (.07, .58, .190, .820, .105, .8), (.14, .55, .330, .720, .105, 1), (.19, .50, .410, .570, .100, .8),
+                                  (.22, .44, .410, .400, .090, 1), (.22, .38, .350, .250, .080, .8)):
+        b.add(*tuft((0, y, z), (0, ty, tz), .062, w, (1, 0, 0)), PLAYER, (tone,) * 3, sharp=75)
+    return b.finish()
+
+
+def head_famine(mats):
+    b = Builder("Head_Famine", mats)
+    sack, sack_dark, hole = srgb("#c49a5e"), srgb("#7d5a34"), srgb("#1d1410")
+    straw, straw2, twig = srgb("#e8c765"), srgb("#b98d35"), srgb("#4d3524")
+    neck(b, twig)
+    upright, tilted = pose()
+    b.transform = upright
+    # Straw sticking out below a rope.
+    fur_ring(b, 15, .10, .285, .130, -.005, .046, .022, lambda i, a: straw if i % 2 else straw2, bend=.02)
+    fur_ring(b, 13, .10, .245, .150, .055, .044, .022, lambda i, a: straw2 if i % 3 else straw, .5, .02)
+    b.add(*tube([polar(.178, 2 * math.pi * k / 20, .128) for k in range(20)], .030, 6, closed=True), PAINTED, twig, sharp=80)
+    b.add(*tube(curve((.02, -.205, .125), (.09, -.25, .10), (.075, -.262, .015), 5), .015, 5), PAINTED, twig, sharp=80, mirror=True)
+
+    b.transform = tilted
+    # Sunken burlap face: narrow jaw, hollow cheeks.
+    c, r = (0, 0, .320), (.232, .220, .245)
+
+    def starve(p):
+        low = max(0, (.33 - p[2]) / .25)
+        cheek = max(0, 1 - abs(p[2] - .235) / .08) * max(0, -p[1] / .22)
+        return p[0] * (1 - .26 * low - .10 * cheek), p[1] * (1 - .06 * low), p[2] - .035 * low
+
+    v, f = ball(c, r, 20, 12)
+    b.add([starve(p) for p in v], f, PAINTED, lambda p: mix(sack_dark, sack, (p.z - .06) / .22), sharp=80)
+
+    def skin(x, z, lift=0.0):
+        """Point on the sunken face above the given x, z of the round one."""
+        p, _ = on_ball(c, r, x, z, lift)
+        return Vector(starve(p))
+
+    # Hollow eyes with pale pupils, a patch and a stitched mouth.
+    for side, size in ((1, 1.0), (-1, .84)):
+        at = skin(side * .098, .335)
+        n = on_ball(c, r, side * .098, .335)[1]
+        m = frame(at, n, (0, 0, 1)) @ Matrix.Rotation(math.radians(side * -14), 4, "Z") @ Matrix.Scale(size, 4)
+        b.add(*ball((0, 0, .002), (.068, .076, .014), 14, 6), PAINTED, hole, matrix=m, sharp=80)
+        b.add(*ball((0, -.008, .014), (.018, .018, .008), 8, 4), PAINTED, srgb("#ffe9a0"), matrix=m, sharp=80)
+    mouth = [skin(.150 * u, .170 + .012 * math.cos(u * 6) - .030 * u * u, .006) for u in (k / 8 - 1 for k in range(17))]
+    b.add(*tube(mouth, .013, 5), PAINTED, hole, sharp=80)
+    for k in range(1, 8):
+        u = k / 4 - 1
+        z = .170 + .012 * math.cos(u * 6) - .030 * u * u
+        b.add(*tube([skin(.150 * u, z + .036, .008), skin(.150 * u, z, .016), skin(.150 * u, z - .036, .008)], .0085, 5), PAINTED, hole, sharp=80)
+    seam = [skin(.012 * math.sin(k * 1.7), .405 + .022 * k, .004) for k in range(7)]
+    b.add(*tube(seam, .009, 5), PAINTED, sack_dark, sharp=80)
+    for k in (1, 3, 5):
+        z = .405 + .022 * k
+        b.add(*tube([skin(-.032, z, .004), skin(0, z, .012), skin(.032, z, .004)], .0075, 5), PAINTED, sack_dark, sharp=80)
+    # Thin straw hair at the back and a crown of dead twigs with withered ears of wheat.
+    for i in range(9):
+        a = math.radians(80 + i * 25)
+        b.add(*tuft(polar(.175, a, .47), polar(.275, a, .19 + .04 * (i % 2)), .055, .028, polar(1, a, .3), .03), PAINTED,
+              straw if i % 2 else straw2, sharp=75)
+    for z, phase in ((.468, 0), (.492, 1.3)):
+        b.add(*tube([polar(.202 + .010 * math.sin(5 * t + phase), t, z + .013 * math.sin(3 * t + phase)) for t in
+                     (2 * math.pi * k / 26 for k in range(26))], .018, 5, closed=True), PAINTED, twig, sharp=80)
+    for i in range(7):
+        a = 2 * math.pi * (i + .5) / 7
+        tall = .755 + .055 * math.sin(i * 2.1)
+        root, tip = polar(.195, a, .48), polar(.275, a + .10, tall)
+        b.add(*tube([root, root.lerp(tip, .5) + Vector((0, 0, .02)), tip], lambda t: .015 * (1 - .5 * t), 5), PAINTED, twig, sharp=80)
+        if i % 2 == 0:
+            axis = (tip - root).normalized()
+            for k in range(4):
+                for s in (1, -1):
+                    at = tip - axis * (.024 * k)
+                    out = polar(0, a, 0) + Vector((math.cos(a), math.sin(a), 0)) * s
+                    b.add(*tuft(at, at + axis * .062 + out * .030, .019, .015, polar(1, a, 0)), PAINTED, straw if k % 2 else straw2, sharp=75)
+            b.add(*tuft(tip, tip + axis * .075, .019, .015, polar(1, a, 0)), PAINTED, straw, sharp=75)
+    return b.finish()
+
+
+def head_siren(mats):
+    b = Builder("Head_Siren", mats)
+    skin, skin_dark, lips = srgb("#a5e3cf"), srgb("#5fb8ab"), srgb("#d64f7c")
+    hair, hair_dark, coral, pearl = srgb("#167d8c"), srgb("#0d4a63"), srgb("#ff7f6b"), srgb("#fdf3ea")
+    neck(b, skin_dark)
+    upright, tilted = pose()
+    b.transform = upright
+    # Collar of scales.
+    fur_ring(b, 12, .10, .265, .135, .020, .078, .026, lambda i, a: skin_dark, bend=.03)
+    fur_ring(b, 12, .09, .225, .165, .075, .072, .026, lambda i, a: srgb("#7ed3c0"), .5, .03)
+
+    b.transform = tilted
+    c, r = (0, 0, .300), (.228, .218, .248)
+    b.add(*ball(c, r, 22, 12), PAINTED, skin, sharp=80)
+    eye(b, c, r, .096, .318, .055, srgb("#f0a020"), roll=8)
+    b.add(*tuft((.135, -.190, .350), (.215, -.180, .400), .020, .014, (.3, -1, .3)), PAINTED, hair_dark, sharp=75, mirror=True)
+    b.add(*tuft((.045, -.226, .408), (.170, -.180, .425), .014, .014, (.3, -1, .4), .012), PAINTED, hair_dark, sharp=75, mirror=True)
+    b.add(*tuft((0, -.212, .290), (0, -.250, .238), .020, .020, (0, -1, 0)), PAINTED, srgb("#8fd6c2"), sharp=80)
+    b.add(*band(c, r, .062, lambda u: .150 + .030 * u * u, lambda u: .190 + .004 * u * u - .012 * max(0, 1 - abs(u) * 3), .007, 12, 2),
+          PAINTED, lips, sharp=80)
+    for x, z in ((.150, .222), (.172, .238), (.140, .204)):
+        at, n = on_ball(c, r, x, z, .001)
+        m = frame(at, n, (0, 0, 1))
+        v, f = ball((0, 0, 0), (.011, .011, .005), 7, 4)
+        b.add([m @ Vector(p) for p in v], f, PAINTED, skin_dark, sharp=80, mirror=True)
+    # Fin ears.
+    for tx, tz, w in ((.400, .470, .060), (.430, .360, .056), (.375, .265, .050)):
+        b.add(*tuft((.200, .005, .320), (tx, .060, tz), w, .016, (.2, -1, 0), .015), PAINTED,
+              lambda p: mix(skin_dark, coral, (p.x - .22) / .17), sharp=75, mirror=True)
+    # Long hair in waves.
+    v, f, _ = shell((0, .035, .330), (.262, .245, .262), 64, floor=.16)
+    b.add(v, f, PAINTED, hair_dark, sharp=75)
+    for i in range(9):
+        a = math.radians(62 + i * 29.5)
+        wave = [polar(.205, a, .44), polar(.285, a + .10, .31), polar(.245, a - .06, .18), polar(.300, a + .08, .065), polar(.345, a + .02, .035)]
+        path = [p for k in range(4) for p in [wave[k], wave[k].lerp(wave[k + 1], .5)]] + [wave[4]]
+        b.add(*tube(path, lambda t: .066 * (1 - t) ** .55 + .004, 6), PAINTED,
+              lambda p, i=i: mix(hair, srgb("#35b3ae") if i % 2 else hair_dark, (.42 - p.z) / .40), sharp=75)
+    b.add(*tuft((.010, -.120, .520), (.225, -.170, .335), .070, .045, (.3, -1, .5), .045), PAINTED, hair, sharp=75, mirror=True)
+    b.add(*tuft((.050, -.050, .545), (.262, -.080, .330), .080, .050, (.6, -1, .5), .045), PAINTED, srgb("#1f97a0"), sharp=75, mirror=True)
+    for i in range(7):
+        a = math.radians(60 + i * 40)
+        b.add(*tuft((0, .03, .575), polar(.262, a, .36), .105, .045, polar(1, a, .8), .055), PAINTED, hair if i % 2 else hair_dark, sharp=75)
+    # Coral crown with pearls and a shell.
+    b.add(*ball((0, .03, .592), (.120, .120, .040), 12, 6), PAINTED, hair_dark, sharp=80)
+    for i in range(6):
+        a = math.radians(40 + i * 56)
+        root = polar(.185, a, .515) + Vector((0, .015, 0))
+        tall = .200 + .045 * math.sin(i * 2.3 + 1)
+        tip = root + polar(.060, a, tall)
+        side = Vector((math.cos(a), math.sin(a), 0))
+        b.add(*tube(curve(root, root + polar(.0, a, tall * .6), tip, 5), lambda t: .026 - .010 * t, 5), PAINTED, coral, sharp=80)
+        for s, k in ((1, .45), (-1, .62)):
+            mid = root.lerp(tip, k)
+            end = mid + side * s * .070 + Vector((0, 0, .070))
+            b.add(*tube([mid, mid + side * s * .045 + Vector((0, 0, .018)), end], lambda t: .020 - .006 * t, 5), PAINTED, coral, sharp=80)
+            b.add(*ball(end, (.017, .017, .017), 6, 4), PAINTED, srgb("#ffc2b0"), sharp=80)
+        b.add(*ball(tip, (.021, .021, .021), 6, 4), PAINTED, srgb("#ffc2b0"), sharp=80)
+    for a in (-34, 34):
+        b.add(*ball(polar(.200, math.radians(a), .525) + Vector((0, .015, 0)), (.030, .030, .030), 10, 7), PAINTED, pearl, sharp=80)
+    scallop = Matrix.Translation((0, -.185, .505)) @ Matrix.Rotation(math.radians(-18), 4, "X")
+    for k in range(-3, 4):
+        t = math.radians(k * 24)
+        b.add(*tuft((0, 0, 0), (.115 * math.sin(t), -.012, .125 * math.cos(t)), .026, .020, (0, -1, 0), .010), PAINTED,
+              pearl if k % 2 else srgb("#ffc9b8"), matrix=scallop, sharp=75)
+    b.add(*ball((0, -.022, .008), (.030, .026, .030), 10, 7), RUNE, WHITE, matrix=scallop, sharp=80)
+    return b.finish()
+
+
 HEADS = {"wolf": head_wolf, "jester": head_jester, "wizard": head_wizard, "poisoner": head_poisoner,
-         "trapper": head_trapper, "assassin": head_assassin}
+         "trapper": head_trapper, "assassin": head_assassin, "inferno": head_inferno, "soul_collector": head_soul_collector,
+         "chivalry": head_chivalry, "famine": head_famine, "siren": head_siren}

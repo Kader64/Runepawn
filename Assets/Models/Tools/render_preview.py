@@ -1,6 +1,6 @@
 """Renders previews from the exported .glb files, i.e. what the game will load.
 
-blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|sides|game|home|dice|commander|hero|turn|parts|board> [samples]
+blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|new|new_game|new_sides|sides|game|home|dice|commander|hero|turn|parts|board> [samples]
 """
 import math
 import sys
@@ -15,6 +15,7 @@ from meshkit import PLAYER_BLUE as BLUE, PLAYER_RED as RED, make_materials, srgb
 MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
 
 HEAD_NAMES = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin")
+NEW_HEADS = ("inferno", "soul_collector", "chivalry", "famine", "siren")
 
 
 def load(name, mats):
@@ -98,6 +99,12 @@ def main():
         for i, name in enumerate(HEAD_NAMES):
             pawn(name, blue if i < 3 else red, at=((i % 3 - 1) * 1.32, 2.4 - 2.4 * (i // 3), 0), turn=(1 - i % 3) * -10)
         stage((1600, 1500), (0, -7.4, 7.4), (0, 1.15, .55), 78, samples)
+    elif shot in ("new", "new_sides"):
+        for i, name in enumerate(NEW_HEADS):
+            row, col = (0, i - 1) if i < 3 else (1, i - 3.5)
+            turn = col * -10 if shot == "new" else (90, 150, 180, 90, 150)[i]
+            pawn(name, blue if i % 2 else red, at=(col * 1.42, 2.4 - 2.4 * row, 0), turn=turn)
+        stage((1600, 1500), (0, -7.4, 7.4), (0, 1.15, .55), 76, samples)
     elif shot == "sides":
         for i, name in enumerate(HEAD_NAMES):
             pawn(name, blue, at=((i % 3 - 1) * 1.5, 1.7 - 1.7 * (i // 3), 0), turn=90 if i % 2 else 150)
@@ -117,6 +124,14 @@ def main():
             o.location, o.rotation_euler = (3.6, -3.6, .7), (0, 0, .5)
             o.scale = (1.4,) * 3
         stage((1080, 1500), (0, -21.5, 25), (0, -.6, 0), 62, samples, floor=-.8, power=9)
+    elif shot == "new_game":
+        board = load("board", make_materials(names=("Painted", "Metal", "PlayerColor_0", "Rune", "PlayerColor_1")))
+        bpy.context.view_layer.update()
+        spots = {o.name: o.matrix_world.translation.copy() for o in board if o.type == "EMPTY"}
+        for spot, name, mats in (("Track_02", "inferno", blue), ("Track_06", "soul_collector", blue), ("HomeLane_0_2", "chivalry", blue),
+                                 ("Track_50", "famine", red), ("Track_52", "siren", red), ("Track_47", "chivalry", red)):
+            pawn(name, mats, at=spots[spot])
+        stage((1200, 1300), (0, -15.5, 15), (0, -2.6, .3), 66, samples, floor=-.8, power=6)
     elif shot == "home":
         board = load("board", make_materials(names=("Painted", "Metal", "PlayerColor_0", "Rune", "PlayerColor_1")))
         bpy.context.view_layer.update()

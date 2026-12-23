@@ -9,7 +9,8 @@ import bpy
 from mathutils import Vector
 
 MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
-HEADS = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin")
+HEADS = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin", "inferno", "soul_collector", "chivalry", "famine",
+         "siren")
 COLLAR_RADIUS, NECK_DEPTH = 0.124, 0.021
 errors = []
 
