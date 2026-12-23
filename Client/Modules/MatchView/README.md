@@ -12,7 +12,7 @@ The match screen: 3D board, players, die, legal moves, abilities, turn time, ina
 | `IScreenNavigator` | Shows `Home` after the match, or when there is none |
 | `ILocalizer` | Own texts under `matchview.`. Texts of the catalog come from LoadoutView |
 | `Board` | Size of the track, home lane and start tiles |
-| `ModelNames`, `EffectNames`, `IconNames`, `AudioBuses.Effects` | Assets. A missing one has a simple replacement |
+| `ModelNames`, `EffectNames`, `SoundNames`, `IconNames`, `AudioBuses.Effects` | Assets. A missing one has a simple replacement |
 
 Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active match by itself.
 

@@ -145,6 +145,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         var end = DiceFaces.Rotation(value);
         var axis = new Vector3(_random.RandfRange(-1, 1), _random.RandfRange(-0.3f, 0.3f), 1).Normalized();
         _dice.Visible = true;
+        _effects.Play(EffectNames.DiceRoll, target, Palette.Cream);
 
         await _timeline.PlayAsync(MatchTuning.DiceSeconds, t =>
         {
@@ -223,6 +224,12 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
                 _effects.Play(name, _pawns[ally].Position, Palette.Magic, withSound: false);
         }
         return _timeline.WaitAsync(MatchTuning.AbilityWait(ability), cancellation);
+    }
+
+    public Task UseCommanderAsync(CommanderId commander, CancellationToken cancellation)
+    {
+        _effects.Play(EffectNames.Commander(commander), _dice.Position with { Y = 0 }, Palette.Magic);
+        return _timeline.WaitAsync(MatchTuning.CommanderMoment, cancellation);
     }
 
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft)

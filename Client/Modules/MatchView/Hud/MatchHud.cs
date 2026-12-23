@@ -74,6 +74,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public Button? RerollButton => _reroll;
     public bool IsWarningVisible => _warning.Visible;
 
+    // Before any button is inside the tree, so the ones added later are heard too.
+    public override void _EnterTree() => AddChild(new ButtonSound(this));
+
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
