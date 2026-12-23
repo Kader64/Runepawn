@@ -99,6 +99,8 @@ public static class UiNames
     public const string IconCheck = "icon_check.svg";
     /// <summary>The button opens a list of choices.</summary>
     public const string IconExpand = "icon_expand.svg";
+    /// <summary>Button which opens the menu of a match.</summary>
+    public const string IconMenu = "icon_menu.svg";
     /// <summary>Game modes.</summary>
     public const string IconDuel = "icon_duel.svg";
     public const string IconFourPlayers = "icon_four_players.svg";
@@ -117,6 +119,8 @@ public static class UiNames
     public const string IconUseLeft = "icon_use.svg";
     public const string IconUseSpent = "icon_use_spent.svg";
     public const string IconPawnHome = "icon_home.svg";
+    /// <summary><c>IconPawnHome</c> on a yellow panel.</summary>
+    public const string IconPawnHomeLight = "icon_home_light.svg";
     public const string IconPawnNotHome = "icon_home_empty.svg";
 }
 
@@ -149,6 +153,8 @@ public static class ThemeVariations
 
     // PanelContainer
     public const string AvatarPanel = "AvatarPanel";
+    /// <summary>Avatars in the colors of the players who wait for a match of four.</summary>
+    public const string BlueAvatarPanel = "BlueAvatarPanel";
     public const string CardPanel = "CardPanel";
     /// <summary>Lining in the tray, under the pawns.</summary>
     public const string CaseFeltPanel = "CaseFeltPanel";
@@ -159,7 +165,12 @@ public static class ThemeVariations
     /// <summary>Bottom of the match screen, from edge to edge.</summary>
     public const string ControlsPanel = "ControlsPanel";
     public const string EnemyAvatarPanel = "EnemyAvatarPanel";
+    /// <summary>The opponent in 1v1, and the red player of four.</summary>
     public const string EnemyPanel = "EnemyPanel";
+    /// <summary>As <c>BlueAvatarPanel</c>.</summary>
+    public const string GreenAvatarPanel = "GreenAvatarPanel";
+    /// <summary>The green player of four.</summary>
+    public const string GreenPanel = "GreenPanel";
     public const string InfoPanel = "InfoPanel";
     public const string NamePlateEmptyPanel = "NamePlateEmptyPanel";
     public const string NamePlatePanel = "NamePlatePanel";
@@ -169,11 +180,15 @@ public static class ThemeVariations
     public const string PlayerPanel = "PlayerPanel";
     /// <summary>Wide sign with gems. Give it a height close to 180, so that the gems keep their shape.</summary>
     public const string PlaquePanel = "PlaquePanel";
+    /// <summary>As <c>BlueAvatarPanel</c>.</summary>
+    public const string RedAvatarPanel = "RedAvatarPanel";
     /// <summary>Panel which slides in from the bottom.</summary>
     public const string SheetPanel = "SheetPanel";
     public const string TabBarPanel = "TabBarPanel";
     /// <summary>Window over the whole screen.</summary>
     public const string WindowPanel = "WindowPanel";
+    /// <summary>The yellow player of four.</summary>
+    public const string YellowPanel = "YellowPanel";
 
     // Label
     public const string AccentLabel = "AccentLabel";

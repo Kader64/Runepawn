@@ -77,12 +77,14 @@ ICONS = {
                         for x, y, c in [(50, 26, "#ffc85c"), (26, 50, "#4fd6a0"), (74, 50, "#8fd4ff"), (50, 74, "#f0744a")]),
     "icon_check": _line("M20 54L42 76L82 28", "#7dffb0", 30, 15),
     "icon_close": _line("M22 22L78 78M78 22L22 78", "#faeed6", 32, 16),
+    "icon_menu": _line("M17 17H83M17 50H83M17 83H83", "#faeed6", 24, 12),
     "icon_whole_board": _line("M14 38V14H38M62 14H86V38M86 62V86H62M38 86H14V62", "#faeed6", 26, 12),
     **{name + ending: shape(*tones) for name, shape in [("icon_loadout", _chest), ("icon_swords", _swords), ("icon_settings", _gear)]
        for ending, tones in [("", _IDLE), ("_chosen", _CHOSEN)]},
     "icon_use": _gem("#ffc85c"),
     "icon_use_spent": _gem("#2a1b47"),
     "icon_home": _pawn("#ffc85c", OUTLINE),
+    "icon_home_light": _pawn("#fff3d6", OUTLINE),
     "icon_home_empty": _pawn("#1f1338", "#8a76b8"),
     "slider_knob": f'<path d="M50 6L88 50L50 94L12 50Z" fill="#faeed6" {O}/><path d="M50 26L70 50L50 74L30 50Z" fill="{CYAN}" {O}/>',
 }

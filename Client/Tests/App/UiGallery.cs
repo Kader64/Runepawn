@@ -20,7 +20,7 @@ internal sealed partial class UiGallery : Control
     private static readonly (string Variation, Vector2 Size)[] Panels =
     [
         ("CardPanel", new(400, 200)), ("PlaquePanel", new(500, 196)), ("SheetPanel", new(400, 300)), ("WindowPanel", new(400, 300)),
-        ("InfoPanel", new(400, 220)), ("EnemyPanel", new(500, 140)), ("OwnPanel", new(500, 140)), ("AvatarPanel", new(114, 114)), ("EnemyAvatarPanel", new(114, 114)), ("PlayerPanel", new(400, 132)),
+        ("InfoPanel", new(400, 220)), ("EnemyPanel", new(500, 140)), ("OwnPanel", new(500, 140)), ("GreenPanel", new(500, 140)), ("YellowPanel", new(500, 140)), ("AvatarPanel", new(114, 114)), ("EnemyAvatarPanel", new(114, 114)), ("BlueAvatarPanel", new(114, 114)), ("RedAvatarPanel", new(114, 114)), ("GreenAvatarPanel", new(114, 114)), ("PlayerPanel", new(400, 132)),
         ("ControlsPanel", new(600, 300)), ("TabBarPanel", new(300, 260)), ("CaseTrayPanel", new(400, 300)),
         ("CaseFeltPanel", new(400, 260)), ("CaseSlotChosenPanel", new(220, 260)), ("NamePlatePanel", new(214, 72)), ("NamePlateEmptyPanel", new(214, 72)),
     ];
