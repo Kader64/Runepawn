@@ -30,6 +30,9 @@ internal sealed class BoardLayout(int viewerSeat)
         (new(-1, 7), new(0, -1), 1),
     ];
 
+    /// <summary>Size of a pawn in home, where four of them share one tile.</summary>
+    public const float HomeScale = 0.5f;
+
     private static readonly Vector3[] Track =
         [.. TrackRuns.SelectMany(run => Enumerable.Range(0, run.Count).Select(i => run.From + run.Step * i))
             .Select(tile => new Vector3(tile.X, 0, tile.Y))];
@@ -45,9 +48,11 @@ internal sealed class BoardLayout(int viewerSeat)
         PawnZone.Track => FromSeat(0, Track[location.Index]),
         PawnZone.HomeLane => FromSeat(pawn.Seat, new Vector3(0, 0, 6 - location.Index)),
         PawnZone.StartBase => FromSeat(pawn.Seat, new Vector3(-4.5f, 0, 4.5f) + Corner(pawn.Slot) * 1.1f),
-        PawnZone.Home => FromSeat(pawn.Seat, new Vector3((pawn.Slot - 1.5f) * 0.6f, 0, 1.05f)),
+        PawnZone.Home => FromSeat(pawn.Seat, new Vector3(0, 0.1f, 1) + Corner(pawn.Slot) * 0.225f),
         _ => throw new ArgumentOutOfRangeException(nameof(location)),
     };
+
+    public static float PawnScale(PawnLocation location) => location.Zone == PawnZone.Home ? HomeScale : 1;
 
     /// <summary>Tiles a pawn passes on its way, without the first and with the last one.</summary>
     public static IReadOnlyList<PawnLocation> Path(int seat, PawnLocation from, PawnLocation to)

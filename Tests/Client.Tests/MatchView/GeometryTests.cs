@@ -52,6 +52,19 @@ public sealed class GeometryTests
         for (var i = 1; i < tiles.Count; i++) Assert.Equal(1, tiles[i].DistanceTo(tiles[i - 1]), 3);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Home_places_are_off_the_track(int viewer)
+    {
+        var layout = new BoardLayout(viewer);
+        var homes = Enumerable.Range(0, 2).SelectMany(seat => Enumerable.Range(0, Board.PawnsPerPlayer)
+            .Select(slot => layout.Position(new PawnRef(seat, slot), new(PawnZone.Home, 0)))).ToList();
+
+        Assert.Equal(homes.Count, homes.Distinct().Count());
+        Assert.All(homes, home => Assert.All(Track, tile => Assert.True(home.DistanceTo(layout.Position(default, tile)) > 0.7f)));
+    }
+
     [Fact]
     public void Path_goes_over_the_end_of_the_track_and_backwards()
     {
