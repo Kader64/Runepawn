@@ -1,0 +1,96 @@
+"""Full-screen backgrounds, 1080x2400. On other screens they are scaled to cover, so nothing important is near the edges."""
+import math
+import random
+
+from shapes import polygon, rune, svg
+
+W, H = 1080, 2400
+# Hills reach below the picture, because the whole landscape is moved up.
+BOTTOM = H + 400
+
+
+def _mountains(rnd, y, height, count, dark, lit):
+    xs = [-60 + i * (W + 120) / count for i in range(count + 1)]
+    ridge = [(x, y + (height * (.5 + .5 * rnd.random()) if i % 2 else -height * (.4 + .6 * rnd.random()))) for i, x in enumerate(xs)]
+    body = polygon(ridge + [(W + 120, BOTTOM), (-60, BOTTOM)], dark)
+    for i in range(2, count, 2):
+        (x, top), (nx, ny) = ridge[i], ridge[i + 1 if ridge[i][0] < W / 2 else i - 1]
+        # The side turned to the sun.
+        body += polygon([(x, top), (nx, ny), ((x * 1.35 + nx * .65) / 2, ny + height * .9)], lit)
+    return body
+
+
+def _hill(y, bump, phase, waves, color):
+    points = [(i * W / 40, y + bump * (math.sin(phase + i / 40 * math.tau * waves) + .4 * math.sin(phase * 3 + i / 40 * math.tau * waves * 2.7)))
+              for i in range(41)]
+    return polygon(points + [(W, BOTTOM), (0, BOTTOM)], color)
+
+
+def _stone(x, y, w, h, tilt, index, lit_side):
+    c, k = w * .24, lit_side
+    shape = [(-w * .5, 30), (-w * .47, -h + c), (-w * .47 + c, -h), (w * .4 - c, -h * 1.03), (w * .46, -h + c * 1.2), (w * .5, 30)]
+    side = [(k * w / 2, 30), (k * w * .46, -h + c * 1.2), (k * (w * .46 - c), -h), (k * (w / 2 - c * 1.05), -h + c * 1.5), (k * (w / 2 - c * .9), 30)]
+    return (f'<g transform="translate({x} {y}) rotate({tilt})">'
+            + polygon(shape, "#35204f", 'stroke="#1f1236" stroke-width="10" stroke-linejoin="round"') + polygon(side, "#8a4a6e")
+            + f'<circle cx="0" cy="{-h * .55:.1f}" r="{w * .62:.1f}" fill="url(#rune)"/>' + rune(index, 0, -h * .55, w * .21, "#ffc27a", w * .075) + "</g>")
+
+
+def _cloud(x, y, w, color, opacity):
+    return (f'<g fill="{color}" opacity="{opacity}"><rect x="{x}" y="{y}" width="{w}" height="34" rx="17"/>'
+            f'<rect x="{x + w * .18:.0f}" y="{y - 26}" width="{w * .5:.0f}" height="40" rx="20"/>'
+            f'<rect x="{x + w * .3:.0f}" y="{y + 24}" width="{w * .55:.0f}" height="26" rx="13"/></g>')
+
+
+def menu():
+    rnd = random.Random(5)
+    sky = [(0, "#1b1133"), (.22, "#432563"), (.36, "#8a3f73"), (.45, "#d9694a"), (.53, "#ffb36b")]
+    defs = ('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in sky)
+            + '</linearGradient><radialGradient id="rune"><stop offset="0" stop-color="#ffb36b" stop-opacity=".45"/>'
+              '<stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></radialGradient>'
+              '<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1133" stop-opacity="0"/>'
+              '<stop offset="1" stop-color="#1b1133"/></linearGradient>')
+    body = f'<rect width="{W}" height="{H}" fill="url(#sky)"/>'
+    for _ in range(46):
+        x, y = rnd.random() * W, rnd.random() ** 1.4 * 900
+        s = rnd.choice([3, 4, 5, 8]) * (1 - y / 1500)
+        body += (f'<path d="M{x:.0f} {y - s * 1.6:.1f}L{x + s * .5:.1f} {y:.1f}L{x:.0f} {y + s * 1.6:.1f}L{x - s * .5:.1f} {y:.1f}Z" '
+                 f'fill="#ffeed2" opacity="{.9 - y / 1300:.2f}"/>')
+
+    land = "".join(f'<circle cx="540" cy="1330" r="{r}" fill="#ffc98a" opacity="{o}"/>' for r, o in [(560, .12), (440, .16), (330, .25)])
+    land += '<circle cx="540" cy="1330" r="235" fill="#ffe2b0"/>'
+    land += _cloud(-90, 960, 420, "#9c4a7c", .7) + _cloud(760, 860, 420, "#7d3f7e", .7) + _cloud(690, 1010, 470, "#e98a62", .6) + _cloud(-140, 1080, 430, "#f09a66", .6)
+    land += _mountains(rnd, 1400, 150, 10, "#8c3f68", "#b9566a") + _mountains(rnd, 1540, 110, 8, "#64305f", "#864065")
+    land += _hill(1640, 34, .4, 1.1, "#4a2756")
+    land += _stone(118, 1720, 150, 430, -5, 3, 1) + _stone(300, 1660, 96, 250, 4, 4, 1)
+    land += _stone(800, 1660, 100, 270, -4, 0, -1) + _stone(968, 1720, 160, 460, 6, 6, -1)
+    land += _hill(1760, 26, 2.6, .9, "#331d4a") + _hill(1930, 30, 4.4, 1.2, "#25163c")
+    return svg(W, H, body + f'<g transform="translate(0 -350)">{land}</g><rect y="1500" width="{W}" height="900" fill="url(#fade)"/>', defs)
+
+
+def loadout():
+    defs = ('<linearGradient id="base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a48"/><stop offset="1" stop-color="#1b1133"/></linearGradient>'
+            '<radialGradient id="light" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#5a3a8c"/><stop offset="1" stop-color="#5a3a8c" stop-opacity="0"/></radialGradient>')
+    body, step, line = f'<rect width="{W}" height="{H}" fill="url(#base)"/>', 180, "#3a2660"
+    for row in range(15):
+        for column in range(8):
+            x, y = column * step + (row % 2) * step / 2, row * step
+            body += (f'<path d="M{x} {y - step * .86:.0f}L{x + step * .43:.0f} {y}L{x} {y + step * .86:.0f}L{x - step * .43:.0f} {y}Z" fill="{line}" opacity=".32"/>'
+                     + rune(column * 5 + row * 3, x, y, 26, line, 9))
+    return svg(W, H, body + f'<rect width="{W}" height="1100" fill="url(#light)" opacity=".75"/>', defs)
+
+
+def match():
+    rnd = random.Random(3)
+    defs = ('<radialGradient id="base" cx=".5" cy=".37" r=".62"><stop offset="0" stop-color="#7a4a8c"/><stop offset=".55" stop-color="#432a66"/>'
+            '<stop offset="1" stop-color="#1d1236"/></radialGradient>')
+    body, height = f'<rect width="{W}" height="{H}" fill="url(#base)"/>', 150
+    for row in range(H // height):
+        x, y = -rnd.random() * 160, row * height
+        while x < W:
+            w = 190 + rnd.random() * 130
+            block = [(16, 5), (w - 16, 5), (w - 5, 16), (w - 5, height - 16), (w - 16, height - 5), (16, height - 5), (5, height - 16), (5, 16)]
+            body += polygon([(x + px, y + py) for px, py in block], "#cdb4ff", f'opacity="{.05 + rnd.random() * .09:.2f}"')
+            if rnd.random() < .3:
+                body += rune(int(x) + row, x + w / 2, y + height / 2, 34, "#d7bcff", 10, 'opacity=".28"')
+            x += w
+    return svg(W, H, body, defs)

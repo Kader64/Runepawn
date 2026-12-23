@@ -53,7 +53,7 @@ A screen must dispose its event subscriptions in `_ExitTree`. Commit the `.uid` 
 
 ## Theme and texts
 
-`App/Theme/runepawn_theme.tres` applies to every control. Set `theme_type_variation` to use a variant: `PrimaryButton`, `TitleLabel`, `SuccessLabel`, `ErrorLabel`, `CardPanel`. The font is Grenze (OFL license in `App/Theme/Fonts/OFL.txt`).
+`App/Theme/runepawn_theme.tres` applies to every control. Set `theme_type_variation` to one of the names in `ThemeVariations` in the contracts to use a variant, such as `PrimaryButton` or `CardPanel`. The theme and the common graphics are generated, see `Assets/Ui/README.md`. The font is Grenze (OFL license in `App/Theme/Fonts/OFL.txt`).
 
 A key typed as the text of a `Label` or `Button` is translated by Godot and follows a language change. In code use `ILocalizer.Translate(key, args)` with `{0}` placeholders. App has a text for every `ErrorCode`, under the key `error.<Code>`.
 
