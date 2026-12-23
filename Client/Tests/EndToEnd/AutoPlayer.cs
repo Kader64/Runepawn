@@ -158,13 +158,12 @@ internal sealed partial class AutoPlayer : Control
             await ShotAsync("intro");
         }
 
-        if (match.Hud.Message.Visible)
+        if (match.Hud.Result.Visible)
         {
             await Seconds(1);
             await ShotAsync("result");
-            Log($"result {match.Hud.Message.TitleKey}");
-            Check(match.Hud.Message.TitleKey is "matchview.result.won" or "matchview.result.lost", "The match has no winner.");
-            await ClickAsync(Field<Button>(match.Hud.Message, "_primary"));
+            Log($"result: won {match.Hud.Result.IsWon}");
+            await ClickAsync(Field<Button>(match.Hud.Result, "_menu"));
             for (var i = 0; i < 20 && Shown<Button>("Play") is null; i++) await Seconds(0.5);
             Check(Shown<Button>("Play") is not null, "The menu did not open after the match.");
             await ShotAsync("home-after");

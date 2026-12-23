@@ -6,6 +6,10 @@ What players notice in each version, newest first. Every such change adds its li
 
 **Interface**
 
+- New main screen, with a list of game modes. For now only the duel can be played; 1v1v1v1 and bot matches are marked as coming soon.
+- New login, loading and search screens. A ring of runes lights up while the game looks for an opponent.
+- Settings are split into sound, language and account, and the language is chosen in its own window.
+- New "Opponent found!" screen before a match, and a larger opponent's bar during it.
 - New victory and defeat screens, with the winner's pawns on the podium and the number of pawns both players brought home.
 
 ## 0.3.0 (2026-12-23)

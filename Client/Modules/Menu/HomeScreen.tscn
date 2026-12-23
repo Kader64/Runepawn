@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://Modules/Menu/HomeScreen.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/background_menu.svg" id="2"]
@@ -11,10 +11,16 @@
 [ext_resource type="Script" path="res://Modules/Menu/Controls/PawnShowcase.cs" id="9"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/MenuTab.cs" id="10"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_loadout.svg" id="11"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/icon_battle.png" id="12"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/icon_swords.svg" id="12"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_settings.svg" id="13"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/SearchOverlay.cs" id="14"]
-[ext_resource type="Script" path="res://Modules/Menu/Controls/RuneRing.cs" id="15"]
+[ext_resource type="Script" path="res://Modules/Menu/Controls/SearchPage.cs" id="15"]
+[ext_resource type="Script" path="res://Modules/Menu/Controls/RuneRing.cs" id="16"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/icon_loadout_chosen.svg" id="19"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/icon_swords_chosen.svg" id="20"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/icon_settings_chosen.svg" id="21"]
+[ext_resource type="Script" path="res://Modules/Menu/Controls/ModeWindow.cs" id="17"]
+[ext_resource type="Script" path="res://Modules/Menu/Controls/ChoiceCard.cs" id="18"]
 
 [node name="HomeScreen" type="Control"]
 layout_mode = 3
@@ -77,14 +83,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"CardPanel"
+theme_type_variation = &"PlayerPanel"
 
 [node name="Avatar" type="PanelContainer" parent="Pager/BattlePage/Player"]
 layout_mode = 0
-offset_left = 14.0
-offset_top = 8.0
-offset_right = 130.0
-offset_bottom = 120.0
+offset_right = 132.0
+offset_bottom = 132.0
 theme_type_variation = &"AvatarPanel"
 
 [node name="Initial" type="Label" parent="Pager/BattlePage/Player/Avatar"]
@@ -100,9 +104,9 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 156.0
-offset_top = 8.0
-offset_right = 612.0
-offset_bottom = 70.0
+offset_top = 6.0
+offset_right = 572.0
+offset_bottom = 68.0
 auto_translate_mode = 2
 theme_type_variation = &"SubheadingLabel"
 theme_override_font_sizes/font_size = 50
@@ -113,9 +117,9 @@ text_overrun_behavior = 3
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 156.0
-offset_top = 66.0
-offset_right = 612.0
-offset_bottom = 112.0
+offset_top = 64.0
+offset_right = 572.0
+offset_bottom = 110.0
 theme_type_variation = &"NoteLabel"
 theme_override_font_sizes/font_size = 38
 text = "menu.home.guest"
@@ -141,61 +145,16 @@ layout_mode = 2
 mouse_filter = 2
 script = ExtResource("9")
 
-[node name="Mode" type="Control" parent="Pager/BattlePage"]
+[node name="Mode" type="Button" parent="Pager/BattlePage"]
+unique_name_in_owner = true
 layout_mode = 2
-
-[node name="Sign" type="PanelContainer" parent="Pager/BattlePage/Mode"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"PlaquePanel"
-
-[node name="Name" type="Label" parent="Pager/BattlePage/Mode"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 0.0
-offset_left = 50.0
-offset_top = 16.0
-offset_right = -50.0
-offset_bottom = 106.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 74
-text = "menu.home.mode"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Info" type="Label" parent="Pager/BattlePage/Mode"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 0.0
-offset_left = 50.0
-offset_top = 102.0
-offset_right = -50.0
-offset_bottom = 160.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"NoteLabel"
-theme_override_font_sizes/font_size = 44
-text = "menu.home.mode_info"
-horizontal_alignment = 1
-vertical_alignment = 1
+script = ExtResource("18")
 
 [node name="Play" type="Button" parent="Pager/BattlePage"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PrimaryLargeButton"
-theme_override_font_sizes/font_size = 114
+theme_override_font_sizes/font_size = 116
 text = "menu.home.play"
 
 [node name="Notice" type="PanelContainer" parent="Pager/BattlePage"]
@@ -275,17 +234,17 @@ anchor_left = 0.5
 anchor_top = 0.0
 anchor_right = 0.5
 anchor_bottom = 0.0
-offset_left = -520.0
+offset_left = -540.0
 offset_top = 0.0
 offset_right = -180.0
-offset_bottom = 262.0
+offset_bottom = 290.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"TabButton"
 script = ExtResource("10")
 Symbol = ExtResource("11")
+ChosenSymbol = ExtResource("19")
 NameKey = "menu.tab.loadout"
-SymbolScale = 1.0
 
 [node name="BattleTab" type="Button" parent="TabBar"]
 unique_name_in_owner = true
@@ -295,17 +254,17 @@ anchor_left = 0.5
 anchor_top = 0.0
 anchor_right = 0.5
 anchor_bottom = 0.0
-offset_left = -170.0
+offset_left = -180.0
 offset_top = 0.0
-offset_right = 170.0
-offset_bottom = 262.0
+offset_right = 180.0
+offset_bottom = 290.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"TabButton"
 script = ExtResource("10")
 Symbol = ExtResource("12")
+ChosenSymbol = ExtResource("20")
 NameKey = "menu.tab.battle"
-SymbolScale = 1.24
 
 [node name="SettingsTab" type="Button" parent="TabBar"]
 unique_name_in_owner = true
@@ -317,15 +276,15 @@ anchor_right = 0.5
 anchor_bottom = 0.0
 offset_left = 180.0
 offset_top = 0.0
-offset_right = 520.0
-offset_bottom = 262.0
+offset_right = 540.0
+offset_bottom = 290.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"TabButton"
 script = ExtResource("10")
 Symbol = ExtResource("13")
+ChosenSymbol = ExtResource("21")
 NameKey = "menu.tab.settings"
-SymbolScale = 1.0
 
 [node name="SearchOverlay" type="Control" parent="."]
 unique_name_in_owner = true
@@ -338,79 +297,77 @@ grow_vertical = 2
 visible = false
 script = ExtResource("14")
 
-[node name="Shade" type="ColorRect" parent="SearchOverlay"]
+[node name="Shade" type="TextureRect" parent="SearchOverlay"]
 layout_mode = 0
-mouse_filter = 2
-color = Color(0.075, 0.047, 0.14, 0.94)
+texture = ExtResource("2")
+script = ExtResource("3")
 
-[node name="Margin" type="MarginContainer" parent="SearchOverlay"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -540.0
-offset_right = 540.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 100
-theme_override_constants/margin_top = 160
-theme_override_constants/margin_right = 100
-theme_override_constants/margin_bottom = 160
-
-[node name="Column" type="VBoxContainer" parent="SearchOverlay/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 36
-alignment = 1
-
-[node name="SearchTitle" type="Label" parent="SearchOverlay/Margin/Column"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 72
-text = "menu.search.searching"
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="Ring" type="Control" parent="SearchOverlay/Margin/Column"]
-layout_mode = 2
-custom_minimum_size = Vector2(620, 620)
-size_flags_horizontal = 4
-script = ExtResource("15")
-
-[node name="SearchTime" type="Label" parent="SearchOverlay/Margin/Column/Ring"]
-unique_name_in_owner = true
+[node name="Page" type="Container" parent="SearchOverlay"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-auto_translate_mode = 2
+script = ExtResource("15")
+
+[node name="SearchTitle" type="Label" parent="SearchOverlay/Page"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 120
+theme_override_constants/line_spacing = -56
+vertical_alignment = 1
+autowrap_mode = 2
+text = "menu.search.searching"
+horizontal_alignment = 1
+
+[node name="Ornament" type="TextureRect" parent="SearchOverlay/Page"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Ring" type="Control" parent="SearchOverlay/Page"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("16")
+
+[node name="SearchTime" type="Label" parent="SearchOverlay/Page/Ring"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(1, 0.784, 0.361, 1)
+theme_override_font_sizes/font_size = 102
 text = "0:00"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SearchSlow" type="Label" parent="SearchOverlay/Margin/Column"]
+[node name="SearchSlow" type="Label" parent="SearchOverlay/Page"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"NoteLabel"
+theme_override_font_sizes/font_size = 44
 modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(0, 170)
+autowrap_mode = 2
 text = "menu.search.slow"
 horizontal_alignment = 1
-autowrap_mode = 2
 
-[node name="SearchError" type="Label" parent="SearchOverlay/Margin/Column"]
+[node name="SearchError" type="Label" parent="SearchOverlay/Page"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ErrorLabel"
-horizontal_alignment = 1
 autowrap_mode = 2
+horizontal_alignment = 1
 
-[node name="Cancel" type="Button" parent="SearchOverlay/Margin/Column"]
+[node name="Cancel" type="Button" parent="SearchOverlay/Page"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(460, 144)
-size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 60
 text = "menu.search.cancel"
+
+[node name="Modes" type="CanvasLayer" parent="."]
+unique_name_in_owner = true
+script = ExtResource("17")

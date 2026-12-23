@@ -209,11 +209,9 @@ internal sealed partial class MenuEngineTests : EngineTestCase
 
             foreach (var (part, area) in areas)
                 Check(area.Position.X >= 0 && area.Position.Y >= 0 && area.End.X <= size.X + 1, $"{part} leaves the {size} screen: {area}.");
-            // The chosen tab stands 40 above the bar.
-            Check(areas["Play"].End.Y <= page.Size.Y - 40, $"Play is under the tab bar on {size}: {areas["Play"]} on a page of {page.Size}.");
+            Check(areas["Play"].End.Y <= page.Size.Y, $"Play is under the tab bar on {size}: {areas["Play"]} on a page of {page.Size}.");
             Check(areas["Mode"].End.Y <= areas["Play"].Position.Y, $"Mode covers Play on {size}.");
             Check(areas["Player"].End.Y <= areas["Logo"].Position.Y + 1, $"The logo covers the player on {size}.");
-            Equal(250f, page.GetNode<Control>("Play").Size.Y);
             Check(Mathf.Abs(areas["Showcase"].Size.Aspect() - 1.2f) < 0.01f, $"The podium lost its ratio on {size}.");
         }
     }
@@ -260,7 +258,15 @@ internal sealed partial class MenuEngineTests : EngineTestCase
             ShowSettingsError(_menu.Find<Control>("SettingsPage"));
             pager.GoTo(2, animate: false);
             await CheckPhonesAsync("Settings tab");
+            var languages = (LanguageWindow)_menu.Find<Control>("SettingsPage").FindChild("Languages", owned: false);
+            languages.Open(language);
+            await CheckPhonesAsync("Languages");
+            languages.Close();
             pager.GoTo(1, animate: false);
+
+            Press("Mode");
+            await CheckPhonesAsync("Modes");
+            _menu.Find<ModeWindow>("Modes").Close();
 
             Press("Play");
             _menu.Find<Label>("SearchError").Text = $"error.{ErrorCode.NoConnection}";
@@ -307,16 +313,19 @@ internal sealed partial class MenuEngineTests : EngineTestCase
     {
         // 48 dp, the smallest comfortable size for a finger, on a phone 360 dp wide.
         const float touch = 144;
-        var screen = new Rect2(_menu.GlobalPosition, area).Grow(1);
         var search = _menu.Screen.GetNodeOrNull<Control>("%SearchOverlay");
-        Node root = search is { Visible: true } ? search : _menu.Screen;
+        // A window lies over the whole viewport, which here is not a phone, so only its size matters.
+        var window = _menu.Screen.FindChildren("*", nameof(CanvasLayer), owned: false).OfType<MenuWindow>().FirstOrDefault(window => window.Visible);
+        var screen = window is null ? new Rect2(_menu.GlobalPosition, area).Grow(1) : _menu.GetViewportRect();
+        Node root = window ?? (search is { Visible: true } ? search : (Node)_menu.Screen);
         var parts = root.FindChildren("*", "Control", owned: false).Cast<Control>()
             .Where(part => part.IsVisibleInTree() && part is Label or BaseButton or Slider or ProgressBar)
-            .Select(part => (Part: part, Area: part.GetGlobalRect()))
+            .Select(part => (Part: part, Area: part is TouchButton button ? button.GetGlobalTransform() * button.TouchArea : part.GetGlobalRect()))
             // The other tabs are beside the screen.
             .Where(part => part.Area.End.X > screen.Position.X + 1 && part.Area.Position.X < screen.End.X - 1)
             .ToList();
         if (parts.Count == 0) yield return "nothing is visible";
+        if (window is not null && (window.Frame.X > area.X || window.Frame.Y > area.Y)) yield return $"the window is too large: {window.Frame}";
 
         foreach (var (part, place) in parts)
         {
@@ -377,13 +386,48 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         await ScreenAsync<SettingsScreen>();
         Check(_menu.Find<Button>("Back").Visible, "Settings opened as a screen need a back button.");
 
-        Press("Polish");
+        await ChooseLanguageAsync("Polish");
         Equal(Language.Polish, new MenuStorage(SettingsPath).Settings.Language);
         Equal("pl", TranslationServer.GetLocale());
 
-        Press("English");
+        await ChooseLanguageAsync("English");
         Equal(Language.English, new MenuStorage(SettingsPath).Settings.Language);
         Equal("en", TranslationServer.GetLocale());
+
+        async Task ChooseLanguageAsync(string name)
+        {
+            Press("ChangeLanguage");
+            await NextFrameAsync();
+            var window = _menu.Find<LanguageWindow>("Languages");
+            Check(window.Visible, "The list of languages must be open.");
+            ((Button)window.FindChild(name, owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
+            Check(!window.Visible, "The choice must close the list.");
+        }
+    }
+
+    [EngineTest]
+    public async Task Mode_window_offers_only_modes_that_can_be_played()
+    {
+        await ShowHomeAsync();
+        var modes = _menu.Find<ModeWindow>("Modes");
+        Press("Mode");
+        await NextFrameAsync();
+        Check(modes.Visible, "The window must be open.");
+        Check(!Card("duel").Disabled && Card("four").Disabled && Card("bots").Disabled, "Only the duel can be chosen.");
+
+        Swipe(new Vector2(800, 900), new Vector2(-600, 10));
+        Equal(1, _menu.Find<TabPager>("Pager").Page);
+
+        Check(((IBackButtonHandler)_menu.Screen).HandleBackButton() && !modes.Visible, "Back must close the window first.");
+        Press("Mode");
+        Card("duel").EmitSignal(BaseButton.SignalName.Pressed);
+        ((Button)modes.FindChild("ChooseMode", owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
+        Check(!modes.Visible, "The choice must close the window.");
+        Press("Play");
+        await NextFrameAsync();
+        Equal(1, _menu.Server.Joins);
+
+        Button Card(string name) => (Button)modes.FindChild(name, owned: false);
     }
 
     [EngineTest]

@@ -17,6 +17,9 @@ internal sealed partial class PawnShowcase : Control
     private static readonly (Vector2 Position, float Turn)[] Spots =
         [(new(-0.72f, 0.75f), 0.18f), (new(0.72f, 0.75f), -0.18f), (new(-1.45f, -0.55f), 0.25f), (new(1.45f, -0.55f), -0.25f)];
 
+    /// <summary>Pawns shown before the player has a loadout.</summary>
+    public static readonly IReadOnlyList<PawnTypeId> Welcome = [PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Jester, PawnTypes.Assassin];
+
     private readonly AspectRatioContainer _frame = new() { Ratio = Ratio, MouseFilter = MouseFilterEnum.Ignore };
     private readonly SubViewport _view = new()
     {

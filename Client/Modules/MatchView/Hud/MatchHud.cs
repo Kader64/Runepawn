@@ -330,7 +330,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _enemy.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         _enemy.GrowHorizontal = GrowDirection.Both;
         var top = Mathf.Lerp(16, 60, air);
-        (_enemy.OffsetTop, _enemy.OffsetBottom) = (top, top + 150);
+        (_enemy.OffsetTop, _enemy.OffsetBottom) = (top, top + EnemyBanner.Height);
 
         // The panel goes to the edge of the screen, also under the part that is not safe for buttons.
         var below = Mathf.Max(0, viewport.Y - safe.End.Y);
@@ -341,7 +341,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _controls.OffsetTop = below - (ControlsHeight + extra + below);
         _card.SetExtraHeight(extra);
 
-        var free = top + 150;
+        var free = top + EnemyBanner.Height;
         _warning.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         _warning.GrowHorizontal = GrowDirection.Both;
         (_warning.OffsetTop, _warning.OffsetBottom) = (free + 12, free + 192);

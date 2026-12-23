@@ -1,8 +1,8 @@
 using Godot;
 using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
-using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Client.Menu;
 
@@ -11,6 +11,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
 {
     private const int LoadoutTab = 0;
     private const int BattleTab = 1;
+    private const int SettingsTab = 2;
 
     private readonly CancellationTokenSource _closed = new();
     private IScreenNavigator _navigator = null!;
@@ -23,8 +24,12 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
 
     private TabPager _pager = null!;
     private Control _loadoutMount = null!;
+    private Control _settingsMount = null!;
     private MenuTab[] _tabs = null!;
     private SearchOverlay _overlay = null!;
+    private ChoiceCard _modeCard = null!;
+    private ModeWindow _modes = null!;
+    private ModeOption _mode = ModeOption.All[0];
     private PawnShowcase _showcase = null!;
     private Control _notice = null!;
     private Label _error = null!;
@@ -45,8 +50,11 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     {
         _pager = GetNode<TabPager>("%Pager");
         _loadoutMount = GetNode<Control>("%LoadoutMount");
+        _settingsMount = GetNode<Control>("%SettingsPage");
         _overlay = GetNode<SearchOverlay>("%SearchOverlay");
         _showcase = GetNode<PawnShowcase>("%Showcase");
+        _modeCard = GetNode<ChoiceCard>("%Mode");
+        _modes = GetNode<ModeWindow>("%Modes");
         _notice = GetNode<Control>("%Notice");
         _error = GetNode<Label>("%Error");
         _status = GetNode<Label>("%Status");
@@ -60,7 +68,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         // Before mounting: buttons of other modules make their own sounds.
         _audio.Attach(this);
         _navigator.MountTab(ScreenId.Loadout, _loadoutMount.GetPath());
-        _navigator.MountTab(ScreenId.Settings, GetNode("%SettingsPage").GetPath());
+        _navigator.MountTab(ScreenId.Settings, _settingsMount.GetPath());
 
         for (var i = 0; i < _tabs.Length; i++)
         {
@@ -70,7 +78,14 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _pager.PageChanged += OnPageChanged;
         _pager.GoTo(BattleTab, animate: false);
 
-        GetNode<Button>("%Play").Pressed += async () => await _search.StartAsync(GameMode.Duel1v1);
+        GetNode<Button>("%Play").Pressed += async () =>
+        {
+            if (_mode.Mode is { } mode) await _search.StartAsync(mode);
+        };
+        _modeCard.ShowMark(UiNames.IconExpand);
+        _modeCard.ShowMode(_mode);
+        _modeCard.Pressed += () => _modes.Open(_mode);
+        _modes.Chosen += mode => _modeCard.ShowMode(_mode = mode);
         _overlay.CancelPressed += async () => await _search.CancelAsync();
         _fixLoadout.Pressed += () => _pager.GoTo(LoadoutTab);
         _search.Changed += OnSearchChanged;
@@ -87,8 +102,15 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
             return true;
         }
 
+        if (_modes.Visible)
+        {
+            _modes.Close();
+            return true;
+        }
+
         // The page may have something open that has to be closed first.
-        if (_pager.Page == LoadoutTab && _loadoutMount.GetChildren().OfType<IBackButtonHandler>().Any(page => page.HandleBackButton()))
+        var mount = _pager.Page switch { LoadoutTab => _loadoutMount, SettingsTab => _settingsMount, _ => null };
+        if (mount?.GetChildren().OfType<IBackButtonHandler>().Any(page => page.HandleBackButton()) == true)
             return true;
 
         if (_pager.Page == BattleTab) return false;
