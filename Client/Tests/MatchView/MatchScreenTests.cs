@@ -75,6 +75,19 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task Error_of_an_action_is_shown_as_text()
+    {
+        _server.SubmitResult = () => Task.FromResult(Result.Fail(ErrorCode.NoConnection));
+        await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is RollDice));
+
+        _screen.Hud.Primary.EmitSignal(BaseButton.SignalName.Pressed);
+        await NextFrameAsync();
+
+        var text = _screen.Hud.AnnouncementText;
+        Check(text != "" && !text.StartsWith("error."), $"The player sees '{text}'.");
+    }
+
+    [EngineTest]
     public async Task Tapping_a_marked_pawn_moves_it()
     {
         var update = await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is MovePawn));
@@ -168,7 +181,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     private void AddScreen()
     {
         var localizer = new Localizer();
-        localizer.Load(["res://Modules/MatchView/Translations"]);
+        localizer.Load(["res://App/Translations", "res://Modules/MatchView/Translations"]);
         _screen = GD.Load<PackedScene>("res://Modules/MatchView/MatchScreen.tscn").Instantiate<MatchScreen>();
         _screen.Initialize(new ServiceCollection()
             .AddSingleton<IClientEventBus>(_events)
