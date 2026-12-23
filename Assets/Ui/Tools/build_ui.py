@@ -97,7 +97,7 @@ def label(variation, size, color=CREAM, bold=True, outline=0):
 def buttons():
     button("Button", "button", 150, "violet", 26, 14)
     button("PrimaryButton", "primary", 160, "ember", 26, 14, rim=8)
-    button("PrimaryLargeButton", "primary_large", 230, "ember", 46, 22, rim=13, stud=True)
+    button("PrimaryLargeButton", "primary_large", 250, "ember", 46, 22, rim=13, stud=True)
     button("CloseButton", "close", 130, "ember", 30, 12, pad=20)
 
     chosen = slab_texture("filter_chosen", 112, "cream", 24, 10, pad=20, pad_y=10)
