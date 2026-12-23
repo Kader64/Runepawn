@@ -170,7 +170,7 @@ internal sealed class TestPlayer : IAsyncDisposable
     private void Check(GameView view, ActionPrompt? prompt)
     {
         Assert.Equal(_seat, view.ViewerSeat);
-        Assert.All(view.OwnTraps, trap => Assert.Equal(_seat, trap.Owner.Seat));
+        Assert.All(view.Traps, trap => Assert.Equal(_seat, trap.Owner.Seat));
         if (prompt is not null) Assert.Equal(_seat, view.ActiveSeat);
     }
 
