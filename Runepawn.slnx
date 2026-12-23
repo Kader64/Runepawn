@@ -14,6 +14,9 @@
     <Project Path="Tests/GameRules.Tests/Runepawn.Server.GameRules.Tests.csproj" />
   </Folder>
   <Folder Name="/Server/GameSession/">
+    <Project Path="Server/Modules/GameSession/Runepawn.Server.GameSession.csproj" />
+    <Project Path="Tests/GameSession.Tests/Runepawn.Server.GameSession.Tests.csproj" />
+    <Project Path="Tests/GameSession.Matches.Tests/Runepawn.Server.GameSession.Matches.Tests.csproj" />
   </Folder>
   <Folder Name="/Server/Identity/">
     <Project Path="Server/Modules/Identity/Runepawn.Server.Identity.csproj" />
