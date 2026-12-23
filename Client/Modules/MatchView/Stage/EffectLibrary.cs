@@ -1,20 +1,53 @@
 using Godot;
+using Runepawn.Client.MatchView.Logic;
 using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.MatchView.Stage;
+
+/// <summary>Where the scene of an ability is played.</summary>
+internal enum EffectPlace
+{
+    /// <summary>On the pawn that uses the ability.</summary>
+    Pawn,
+    Target,
+    Both,
+}
 
 /// <summary>Plays an effect scene and its sound by the name from the contracts. Without a scene it shows a simple burst.</summary>
 internal sealed partial class EffectLibrary : Node3D
 {
     private const double LifetimeSeconds = 3;
 
+    private readonly Dictionary<string, (double Moment, EffectPlace Place)> _descriptions = [];
+
+    /// <summary>
+    /// A scene describes itself in the metadata of its root: <c>moment</c>, the seconds until its result should be seen,
+    /// and <c>place</c>. So a new ability needs no code here.
+    /// </summary>
+    public (double Moment, EffectPlace Place) Describe(string name)
+    {
+        if (_descriptions.TryGetValue(name, out var known)) return known;
+
+        var (moment, place) = (MatchTuning.DefaultMoment, EffectPlace.Pawn);
+        if (Scene(name)?.GetState() is { } state)
+        {
+            for (var i = 0; i < state.GetNodePropertyCount(0); i++)
+            {
+                var value = state.GetNodePropertyValue(0, i);
+                switch (state.GetNodePropertyName(0, i).ToString())
+                {
+                    case "metadata/moment": moment = value.AsDouble(); break;
+                    case "metadata/place": Enum.TryParse(value.AsString(), ignoreCase: true, out place); break;
+                }
+            }
+        }
+        return _descriptions[name] = (moment, place);
+    }
+
     /// <param name="position">Center of the tile, on its surface.</param>
     public void Play(string name, Vector3 position, Color color, bool withSound = true)
     {
-        var scenePath = $"{AssetFolders.Effects}{name}.tscn";
-        var effect = ResourceLoader.Exists(scenePath)
-            ? GD.Load<PackedScene>(scenePath)?.Instantiate<Node3D>()
-            : Burst(color);
+        var effect = Scene(name) is { } scene ? scene.Instantiate<Node3D>() : Burst(color);
         if (effect is not null)
         {
             effect.Position = position;
@@ -32,6 +65,12 @@ internal sealed partial class EffectLibrary : Node3D
             FreeLater(player);
             break;
         }
+    }
+
+    private static PackedScene? Scene(string name)
+    {
+        var path = $"{AssetFolders.Effects}{name}.tscn";
+        return ResourceLoader.Exists(path) ? GD.Load<PackedScene>(path) : null;
     }
 
     private static CpuParticles3D Burst(Color color) => new()

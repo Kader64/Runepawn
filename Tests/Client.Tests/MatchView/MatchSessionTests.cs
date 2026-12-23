@@ -50,6 +50,9 @@ public sealed class MatchSessionTests : IDisposable
         }
 
         Assert.Empty(_stage.Corrections);
+        // No event names these: the bonus and the grown fire show the ability of the pawn they belong to.
+        Assert.Contains("ability scent", _stage.Played);
+        Assert.Contains("ability eternal_flame", _stage.Played);
         Assert.Equal(1, _server.Joins);
         Assert.Equal([first.View.ActiveSeat], _hud.Intros);
         Assert.Equal((((MatchEnded)messages[^1]).WinnerSeat, MatchEndReason.AllPawnsHome), _hud.Result);

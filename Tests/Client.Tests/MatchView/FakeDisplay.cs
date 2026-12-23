@@ -73,13 +73,15 @@ internal sealed class FakeStage : IMatchStage
     public Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation) =>
         Play($"ability {ability}", cancellation);
 
-    public Task UseCommanderAsync(CommanderId commander, CancellationToken cancellation) => Play($"commander {commander}", cancellation);
+    public Task UseCommanderAsync(CommanderId commander, PawnRef? pawn, PawnRef? target, CancellationToken cancellation) => Play($"commander {commander}", cancellation);
 
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft)
     {
         if (turnsLeft is { } turns) Effects[(pawn, effect)] = turns;
         else Effects.Remove((pawn, effect));
     }
+
+    public void SetStacks(PawnRef pawn, int stacks) => Played.Add($"stacks {stacks}");
 
     public void SetTrap(int trackIndex, bool visible)
     {

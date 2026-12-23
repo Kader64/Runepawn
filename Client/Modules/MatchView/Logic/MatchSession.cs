@@ -1,6 +1,7 @@
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
 
 namespace Runepawn.Client.MatchView.Logic;
@@ -24,9 +25,10 @@ internal sealed class MatchSession(
 
     private readonly List<IDisposable> _subscriptions = [];
     private readonly Queue<Received> _queue = new();
-    private readonly EventPlayer _player = new(stage, hud);
     private readonly CancellationTokenSource _closing = new();
 
+    private EventPlayer? _player;
+    private CatalogResponse? _catalog;
     private CancellationTokenSource _playback = new();
     private bool _isPlaying;
 
@@ -153,7 +155,9 @@ internal sealed class MatchSession(
     {
         if (loadouts is null) return;
         var catalog = await loadouts.GetCatalogAsync(_closing.Token);
-        if (!_closing.IsCancellationRequested && catalog.Value is { } value) hud.ShowCatalog(value);
+        if (_closing.IsCancellationRequested || catalog.Value is not { } value) return;
+        _catalog = value;
+        hud.ShowCatalog(value);
     }
 
     private async Task JoinAsync()
@@ -291,6 +295,7 @@ internal sealed class MatchSession(
     {
         try
         {
+            _player ??= new EventPlayer(stage, hud, AbilityOf);
             await _player.PlayAsync(gameEvent, _viewerSeat, cancellation);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
@@ -305,6 +310,13 @@ internal sealed class MatchSession(
     /// </summary>
     private bool IsNewMatch(GameView view) => !_introShown && view is { TurnNumber: <= 1, Phase: TurnPhase.BeforeRoll }
         && view.Seats.SelectMany(s => s.Pawns).All(p => p.Location.Zone == PawnZone.StartBase);
+
+    /// <summary><c>null</c> while the catalog is not loaded.</summary>
+    private AbilityId? AbilityOf(PawnRef pawn)
+    {
+        var type = _view?.Seats.SelectMany(s => s.Pawns).First(p => p.Pawn == pawn).Type;
+        return _catalog?.Pawns.FirstOrDefault(p => p.Id == type)?.Ability.Id;
+    }
 
     private void Apply(GameView view, ActionPrompt? prompt, long turnEndsAt)
     {

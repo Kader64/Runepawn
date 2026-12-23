@@ -1,10 +1,38 @@
 using Godot;
+using Runepawn.Client.MatchView.Stage;
+using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.MatchView.Hud;
 
 /// <summary>Small helpers for panels that the shared theme does not have.</summary>
 internal static class HudStyle
 {
+    /// <summary>Panels are at most this wide, also on a wide screen.</summary>
+    public const int ContentWidth = 1032;
+
+    /// <param name="name">One of <see cref="UiNames"/>.</param>
+    public static Texture2D Ui(string name) => GD.Load<Texture2D>(AssetFolders.Ui + name);
+
+    public static TextureRect Picture(Texture2D? texture, Vector2 size = default) => new()
+    {
+        Texture = texture,
+        CustomMinimumSize = size,
+        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        MouseFilter = Control.MouseFilterEnum.Ignore,
+    };
+
+    /// <summary>Bold letters with a dark edge, readable on any background.</summary>
+    public static Label Outlined(Label label, int width)
+    {
+        // The theme's bold look, but in the label's own size.
+        label.ThemeTypeVariation = ThemeVariations.SubheadingLabel;
+        label.AddThemeConstantOverride("outline_size", width);
+        label.AddThemeConstantOverride("shadow_outline_size", width);
+        label.AddThemeColorOverride("font_outline_color", Palette.Night);
+        return label;
+    }
+
     public static StyleBoxFlat Box(Color color, int radius = 24, int margin = 16, Color? border = null, int borderWidth = 0)
     {
         var box = new StyleBoxFlat { BgColor = color, BorderColor = border ?? color };
