@@ -25,6 +25,7 @@
   "error.NotInQueue": "You are not searching for an opponent.",
   "error.AlreadyInMatch": "You already have a match in progress.",
   "error.MatchCreationFailed": "The match could not be created. Please try again.",
+  "error.SearchBlocked": "You left a match, so you have to wait before the next one.",
   "error.MatchNotFound": "This match was not found.",
   "error.NotMatchParticipant": "You are not part of this match.",
   "error.MatchAlreadyEnded": "This match has already ended.",

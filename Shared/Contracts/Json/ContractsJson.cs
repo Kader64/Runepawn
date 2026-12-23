@@ -54,7 +54,9 @@ public static class ContractsJson
 [JsonSerializable(typeof(JoinMatchRequest))]
 [JsonSerializable(typeof(SubmitActionRequest))]
 [JsonSerializable(typeof(ConfirmPresenceRequest))]
+[JsonSerializable(typeof(LeaveMatchRequest))]
 [JsonSerializable(typeof(ActiveMatchResponse))]
+[JsonSerializable(typeof(LeavePenaltyResponse))]
 [JsonSerializable(typeof(GameState))]
 [JsonSerializable(typeof(MatchSetup))]
 internal sealed partial class ContractsJsonContext : JsonSerializerContext;

@@ -45,13 +45,14 @@ public sealed class HubTests : IAsyncLifetime
             (GameHub.JoinMatch, new JoinMatchRequest(match)),
             (GameHub.SubmitAction, new SubmitActionRequest(match, 7, new RollDice())),
             (GameHub.ConfirmPresence, new ConfirmPresenceRequest(match)),
+            (GameHub.LeaveMatch, new LeaveMatchRequest(match)),
         })
             Assert.Null((await connection.InvokeAsync<HubReply>(method, request)).Error);
 
         Assert.Equal(
         [
             $"joinQueue {_player} Duel1v1", $"leaveQueue {_player}", $"joinMatch {_player} {match}",
-            $"submitAction {_player} 7 RollDice", $"confirmPresence {_player} {match}",
+            $"submitAction {_player} 7 RollDice", $"confirmPresence {_player} {match}", $"leaveMatch {_player} {match}",
         ], _modules.Calls);
     }
 

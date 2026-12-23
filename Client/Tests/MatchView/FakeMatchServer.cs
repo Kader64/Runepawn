@@ -41,6 +41,8 @@ internal sealed class FakeMatchServer : IMatchClient, ILoadoutClient
         return Task.FromResult(Result.Ok);
     }
 
+    public Task<Result> LeaveMatchAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
     public Task<Result<CatalogResponse>> GetCatalogAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(Result<CatalogResponse>.Ok(Catalog));
 

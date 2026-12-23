@@ -55,4 +55,8 @@ internal sealed class PlayerHub(
     [HubMethodName(GameHub.ConfirmPresence)]
     public Task<HubReply> ConfirmPresence(ConfirmPresenceRequest request) =>
         Calls.RunAsync(() => matches.Service.ConfirmPresenceAsync(Player, request));
+
+    [HubMethodName(GameHub.LeaveMatch)]
+    public Task<HubReply> LeaveMatch(LeaveMatchRequest request) =>
+        Calls.RunAsync(() => matches.Service.LeaveMatchAsync(Player, request));
 }

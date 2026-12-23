@@ -21,6 +21,8 @@ public static class ApiRoutes
 
     /// <summary>GET → <c>ActiveMatchResponse</c></summary>
     public const string ActiveMatch = Prefix + "/matches/active";
+    /// <summary>GET → <c>LeavePenaltyResponse</c></summary>
+    public const string LeavePenalty = Prefix + "/matches/leave-penalty";
 
     public const string Health = "/health";
 }
@@ -44,6 +46,8 @@ public static class GameHub
     public const string SubmitAction = "SubmitAction";
     /// <summary>Argument: <c>ConfirmPresenceRequest</c></summary>
     public const string ConfirmPresence = "ConfirmPresence";
+    /// <summary>Argument: <c>LeaveMatchRequest</c></summary>
+    public const string LeaveMatch = "LeaveMatch";
 
     // Server → client
     /// <summary>The only method called on the client. Argument: <c>ServerEnvelope</c></summary>

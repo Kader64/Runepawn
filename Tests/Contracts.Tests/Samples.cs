@@ -74,18 +74,20 @@ internal static class Samples
         new MatchUpdate(Match, 42, Events, View, 18_500, null),
         new InactivityWarning(Match, 30_000), new SeatControlChanged(Match, 1, SeatController.Bot),
         new MatchEnded(Match, 1, MatchEndReason.AllPawnsHome), new MatchEnded(Match, null, MatchEndReason.Aborted),
+        new MatchEnded(Match, 0, MatchEndReason.PlayersLeft),
     ];
 
     public static IReadOnlyList<Message> Messages { get; } =
     [
-        new ErrorResponse(SomeError), new HubReply(SomeError), new HubReply((Error?)null),
+        new ErrorResponse(SomeError), new HubReply(SomeError), new HubReply(new Error(ErrorCode.SearchBlocked, null, 90_000)), new HubReply((Error?)null),
         new GuestLoginRequest(Guid.Parse("0198a000-0000-7000-8000-000000000004"), "sekret"),
         new RefreshTokenRequest("odswiezanie"), new LogoutRequest("odswiezanie"),
         new AuthResponse(Player, "Gość 1", "dostep", Time, "odswiezanie"),
         new CatalogResponse([Wizard, Wolf], [Oracle]), new CollectionResponse(PawnTypes.Mvp, Commanders.Mvp),
         new LoadoutResponse(Loadout), new SaveLoadoutRequest(Loadout),
         new JoinQueueRequest(GameMode.Duel1v1), new LeaveQueueRequest(),
-        new JoinMatchRequest(Match), new ConfirmPresenceRequest(Match),
+        new JoinMatchRequest(Match), new ConfirmPresenceRequest(Match), new LeaveMatchRequest(Match),
+        new LeavePenaltyResponse(90_000, 600_000),
         new ActiveMatchResponse(Match), new ActiveMatchResponse((MatchId?)null),
         .. Actions.Select((a, i) => new SubmitActionRequest(Match, i + 1, a)),
         .. ServerMessages.Select(m => new ServerEnvelope(m)),
