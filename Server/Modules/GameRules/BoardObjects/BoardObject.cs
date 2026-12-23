@@ -12,6 +12,9 @@ internal abstract class BoardObject
     /// <returns><c>true</c> when the pawn was captured, which ends its move.</returns>
     public virtual bool OnPawnEntered(Play play, PawnState pawn) => false;
 
+    /// <summary>Tells the preview of a move whether <see cref="OnPawnEntered"/> would capture the pawn on this track tile.</summary>
+    public virtual bool WouldCapture(Play play, PawnState pawn, int trackIndex) => false;
+
     /// <summary>Called when a pawn was captured or entered home, so that its objects can disappear.</summary>
     public virtual void OnOwnerLeft(Play play, PawnRef owner) { }
 }

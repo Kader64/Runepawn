@@ -83,9 +83,9 @@ internal sealed class FakeStage : IMatchStage
 
     public void SetStacks(PawnRef pawn, int stacks) => Played.Add($"stacks {stacks}");
 
-    public void SetTrap(int trackIndex, bool visible)
+    public void SetTrap(int trackIndex, int? ownerSeat)
     {
-        if (visible) Traps.Add(trackIndex);
+        if (ownerSeat is not null) Traps.Add(trackIndex);
         else Traps.Remove(trackIndex);
     }
 

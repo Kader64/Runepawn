@@ -115,7 +115,7 @@ public sealed class RulebookTests
     }
 
     [Fact]
-    public void Hidden_order_stays_secret_and_its_trap_works()
+    public void Order_can_leave_a_trap()
     {
         var game = Order(AbilityKind.Active, new ActivePart(Targets.None, new LayTrap()));
         var (wizard, enemy) = (game.Mine(Wizard), game.Theirs(Wizard));
@@ -123,12 +123,7 @@ public sealed class RulebookTests
 
         game.Do(new UseCommander(wizard, null));
 
-        Assert.All(game.Emitted.Where(e => e.Event is CommanderUsed or TrapPlaced), e => Assert.Equal(0, e.OnlyVisibleToSeat));
-        var rules = new GameRulesEngine(With(new Commander(Contracts.Common.Commanders.Oracle)
-            { Order = new(AbilityKind.Active, new ActivePart(Targets.None, new LayTrap())) }));
-        Assert.Null(rules.GetView(game.State, 1).Seats[0].CommanderUsesLeft);
-        Assert.Equal(0, rules.GetView(game.State, 0).Seats[0].CommanderUsesLeft);
-
+        Assert.Equal(new TrapPlaced(wizard, 32), game.Single<TrapPlaced>());
         game.TurnOf(1).Roll(2).Move(enemy).AssertInBase(enemy);
         // The Wizard spent the commander's use, so the trap does not give it one of its own.
         Assert.Equal(2, game[wizard].AbilityUsesLeft);

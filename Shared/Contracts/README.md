@@ -44,7 +44,7 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 
 - **JSON:** Host and Network configure SignalR and REST with `ContractsJson.Configure`. Do not create other options.
 - **SignalR:** the server only sends `ServerEnvelope`. Without the envelope SignalR loses the `type` field.
-- **Secrecy:** `GameState` never leaves the server. Players and the bot get `GameView`, and events with `OnlyVisibleToSeat` go only to that seat. Events and decisions are numbered separately for each player.
+- **Secrecy:** `GameState` never leaves the server. Players and the bot get `GameView`, and events with `OnlyVisibleToSeat` go only to that seat. No rule uses it now. Events and decisions are numbered separately for each player.
 - **Names:** a server module is the project and namespace `Runepawn.Server.<Module>`, a client module is the namespace `Runepawn.Client.<Module>`. Its folder in `Modules/` has the same name as the module. The architecture test relies on this.
 - **Registration:** a server module exposes `Add<Module>(this IServiceCollection)`, which Host calls.
 

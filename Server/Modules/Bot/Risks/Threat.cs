@@ -28,36 +28,37 @@ internal sealed class FireAround(BotBalance balance) : Threat
     }
 }
 
-/// <summary>Pulls pawns towards the source every turn. Needs no roll, so the nearest pawn is lost unless something changes.</summary>
-internal sealed class PullTowards(BotBalance balance) : Threat
+/// <summary>
+/// Pulls pawns towards the source at the start of its owner's turn. The bot's pawns are pulled right after its turn, so the nearest
+/// one is lost. An enemy still has a turn to get away.
+/// </summary>
+internal sealed class PullTowards(BotWeights weights, BotBalance balance) : Threat
 {
     public override double For(Situation situation, BotPawn source, BotPawn victim)
     {
-        if (!source.IsOnTrack || Board.DuelStartTiles.Contains(victim.Tile)) return 0;
+        if (!source.IsOnTrack) return 0;
 
         // A preview may put both on one tile.
         var distance = Math.Max(1, BotPawn.TilesBetween(source, victim));
-        return distance <= balance.PullRange ? 1.0 / (distance * distance) : 0;
+        return distance <= balance.PullRange ? weights.Attack(situation.IsOwn(victim)) / (distance * distance) : 0;
     }
 }
 
-/// <summary>Runs to the next corner and captures the first enemy on the way.</summary>
+/// <summary>Runs to the nearest pawn or the next corner, and captures an enemy.</summary>
 internal sealed class ChargeAhead(BotWeights weights) : Threat
 {
     public override double For(Situation situation, BotPawn source, BotPawn victim)
     {
-        if (!source.IsOnTrack || !source.AbilityReady || !situation.CanActNextTurn(source) || !IsFirstOnTheWay(situation, source, victim)) return 0;
+        if (!source.IsOnTrack || !source.AbilityReady || !situation.CanActNextTurn(source) || !IsNearestAhead(situation, source, victim)) return 0;
         return weights.Attack(situation.IsOwn(victim)) * weights.ChargeChance;
     }
 
-    private static bool IsFirstOnTheWay(Situation situation, BotPawn source, BotPawn victim)
+    private static bool IsNearestAhead(Situation situation, BotPawn source, BotPawn victim)
     {
         for (var steps = source.Steps!.Value + 1; steps < Board.TrackTilesPerPawn; steps++)
         {
             var tile = BotPawn.TileAt(source.Ref.Seat, steps);
-            if (!Board.DuelStartTiles.Contains(tile)
-                && situation.EnemiesOf(source).FirstOrDefault(enemy => enemy.IsOnTrack && enemy.Tile == tile && !enemy.Traits.IsImmune) is { } first)
-                return first.Ref == victim.Ref;
+            if (situation.PawnOn(tile) is { } nearest) return nearest.Ref == victim.Ref && !situation.IsTrapped(source, tile);
             if (Board.TrackCorners.Contains(tile)) return false;
         }
         return false;

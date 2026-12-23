@@ -188,6 +188,23 @@ public sealed class WeightedBotPlayerTests
     }
 
     [Fact]
+    public void Pawn_does_not_step_into_an_enemy_trap()
+    {
+        var board = new BoardBuilder().With(0, 0, 40).With(0, 1, 5).With(1, 0, 40, PawnTypes.Trapper).WithTrap(0, 42, seat: 1);
+
+        AlwaysChooses(Move(1, 7), board.View(TurnPhase.ChooseMove, 2), Move(0, 42));
+    }
+
+    [Fact]
+    public void Start_tile_is_as_dangerous_as_any_other()
+    {
+        // Both moves end 2 tiles before an enemy, but on its start tile a 6 of the pawns in its base is dangerous too.
+        var view = new BoardBuilder().With(0, 0, EnemyStart - 2).With(0, 1, EnemyStart - 4).View(TurnPhase.ChooseMove, 2);
+
+        AlwaysChooses(Move(1, EnemyStart - 2), view, Move(0, EnemyStart));
+    }
+
+    [Fact]
     public void Assassin_slips_behind_an_enemy_that_threatens_it()
     {
         // The enemy is 2 tiles behind the Assassin.

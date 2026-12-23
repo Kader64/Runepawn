@@ -4,19 +4,19 @@ using Runepawn.Contracts.Game;
 namespace Runepawn.Server.GameRules.Abilities.Passive;
 
 /// <summary>
-/// At the start of the enemy's turn pulls their pawns near it, forward or back, and captures those that reach it. A pawn stays when
-/// the next tile is taken or not on its path, and on a start tile, which protects it.
+/// At the start of its owner's turn pulls enemy pawns near it, forward or back, and captures those that reach it. So after the pawn
+/// moves, the enemies have a whole turn to get away. An enemy stays when the next tile is taken or not on its path.
 /// </summary>
 /// <param name="ability">Announced to the players when it pulls someone.</param>
 internal sealed class PullEnemies(AbilityId ability, int range, int steps) : PassivePart
 {
     public override void MovePawnsAtTurnStart(Play play, PawnState pawn)
     {
-        if (play.State.ActiveSeat == pawn.Pawn.Seat) return;
+        if (play.State.ActiveSeat != pawn.Pawn.Seat) return;
 
         // The nearest go first and make room for those behind them.
-        var enemies = play.State.Seats[play.State.ActiveSeat].Pawns
-            .Where(enemy => enemy.Location.Zone == PawnZone.Track && !play.IsImmune(enemy))
+        var enemies = play.Pawns
+            .Where(enemy => enemy.Pawn.Seat != pawn.Pawn.Seat && enemy.Location.Zone == PawnZone.Track && !play.IsImmune(enemy))
             .Where(enemy => Math.Abs(Distance(enemy, pawn)) <= range)
             .OrderBy(enemy => Math.Abs(Distance(enemy, pawn)));
         var announced = false;
@@ -26,8 +26,6 @@ internal sealed class PullEnemies(AbilityId ability, int range, int steps) : Pas
     private void Pull(Play play, PawnState siren, PawnRef enemy, ref bool announced)
     {
         var start = play.Pawn(enemy);
-        if (Track.IsStartTile(start.Location.Index)) return;
-
         var direction = Math.Sign(Distance(start, siren));
         var position = start.Steps!.Value;
         var reached = false;
