@@ -36,8 +36,8 @@ public sealed record UseCommander(PawnRef Pawn, PawnRef? Target) : GameAction;
 public sealed record EndTurn : GameAction;
 
 /// <summary>
-/// Legal action with a preview of its outcome, so the client and the bot do not compute rules. The preview must not reveal a hidden trap.
+/// Legal action with a preview of its outcome, so the client and the bot do not compute rules.
 /// </summary>
-/// <param name="Destination">Where the acting pawn will stand, <c>null</c> when it does not move.</param>
-/// <param name="Captures">Enemy pawns that will be captured immediately.</param>
+/// <param name="Destination">Where the acting pawn will stand, <c>null</c> when it does not move. A trap there captures it.</param>
+/// <param name="Captures">Enemy pawns that will be captured immediately. Empty when a trap on the destination works first.</param>
 public sealed record LegalAction(GameAction Action, PawnLocation? Destination, IReadOnlyList<PawnRef> Captures);

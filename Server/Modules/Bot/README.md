@@ -10,7 +10,7 @@ Plays for a player who stopped responding. It implements `IBotPlayer`: it gets t
    - **capture:** the progress the enemy loses, with a bonus,
    - **escape:** the chance that an enemy captures the pawn with its next roll,
    - **leaving the base:** a pawn in StartBase has a negative value,
-   - **poison and own traps:** the chance that they capture a pawn,
+   - **poison and traps:** the chance that they capture a pawn,
    - **enemy abilities:** fire, the pull of a Siren, a charge, and a Famine about to enter home,
    - **stacks:** souls and tiles of fire are worth something to their owner.
 3. The action with the highest gain wins. Actions within `SimilarScore` of it are drawn at random.
@@ -36,7 +36,7 @@ The numbers that shape its play are in `BotWeights.cs`. The chances are estimate
 | --- | --- | --- |
 | `AbilityUse` | `AbilityUses/` | What the board looks like after the ability, when to use it, and how many turns it costs |
 | `Threat` | `Risks/Threat.cs` | How dangerous the pawn's ability is to an enemy pawn |
-| `Risk` | `Risks/Risk.cs` | How likely a pawn is lost in a way that does not depend on the enemy's type: a roll, poison, a known trap |
+| `Risk` | `Risks/Risk.cs` | How likely a pawn is lost in a way that does not depend on the enemy's type: a roll, poison, a trap |
 | `CannotCapture`, `IsImmune`, `StackWorth`, `CollectsStacks` | `PawnTraits` | Simple facts about the pawn |
 
 A new pawn whose parts exist needs only an entry in `Playbook`. Without an entry the bot treats it as a pawn without an ability: it uses the ability only when nothing else is allowed. The view does not contain the balance numbers, so `BotBalance` reads them from `Shared/Balance/characters.json`. An order of a commander needs an `AbilityUse` in the `Playbook` too; no commander gives orders yet.

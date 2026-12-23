@@ -33,7 +33,7 @@ The root node of every `ability_*` and `commander_*` scene describes itself in i
 | `ability_fools_immunity` | The Jester, when an ability is blocked | 1.3 s | 0.15 s |
 | `ability_teleport` | Both swapped pawns | 1.5 s | 0.52 s, pawns change places |
 | `ability_toxic_shot` | The target; the dart flies in inside the scene | 1.7 s | 0.3 s, the dart hits |
-| `ability_place_trap` | Tile with the trap, only for its owner | 1.5 s | 0.36 s, the trap snaps |
+| `ability_place_trap` | Tile with the trap, for both players | 1.5 s | 0.36 s, the trap snaps |
 | `ability_backstab` | Where the Assassin vanishes and where it lands | 1.2 s | 0.1 s |
 | `ability_eternal_flame` | The Inferno, when its fire captures a pawn and grows | 1.7 s | 0.1 s, the fire bursts out |
 | `ability_soul_harvest` | The Soul Collector, when it gets its extra roll | 1.7 s | 0.85 s, it swallows the souls |

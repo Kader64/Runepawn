@@ -161,7 +161,6 @@ internal sealed class TestPlayer : IAsyncDisposable
         if (message is not MatchUpdate update) return null;
         Assert.Equal(_lastEvent + 1, update.FirstEventNumber);
         Assert.NotEmpty(update.Events);
-        Assert.DoesNotContain(update.Events, e => e is TrapPlaced placed && placed.Owner.Seat != _seat);
         _lastEvent += update.Events.Count;
         Check(update.View, update.Prompt);
         return update.Prompt;
@@ -170,7 +169,6 @@ internal sealed class TestPlayer : IAsyncDisposable
     private void Check(GameView view, ActionPrompt? prompt)
     {
         Assert.Equal(_seat, view.ViewerSeat);
-        Assert.All(view.OwnTraps, trap => Assert.Equal(_seat, trap.Owner.Seat));
         if (prompt is not null) Assert.Equal(_seat, view.ActiveSeat);
     }
 

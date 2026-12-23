@@ -31,9 +31,9 @@ internal sealed class BoardBuilder
         return this;
     }
 
-    public BoardBuilder WithTrap(int slot, int track)
+    public BoardBuilder WithTrap(int slot, int track, int seat = 0)
     {
-        _traps.Add(new TrapState(new PawnRef(0, slot), track));
+        _traps.Add(new TrapState(new PawnRef(seat, slot), track));
         return this;
     }
 

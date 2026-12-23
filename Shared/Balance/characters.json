@@ -64,8 +64,8 @@
         "kind": "Active",
         "name": { "en": "Place Trap", "pl": "Pułapka" },
         "description": {
-          "en": "Leaves a hidden trap on its tile. An enemy pawn that lands there is captured and the Trapper regains a use. Traps disappear when the Trapper is captured or enters home.",
-          "pl": "Zostawia na swoim polu ukrytą pułapkę. Pionek przeciwnika, który tam stanie, zostaje zbity, a Traper odzyskuje użycie. Pułapki znikają, gdy Traper zostanie zbity lub wejdzie do bazy."
+          "en": "Leaves a trap on its tile, visible to everyone. An enemy pawn that lands there is captured and the Trapper regains a use. Traps disappear when the Trapper is captured or enters home.",
+          "pl": "Zostawia na swoim polu pułapkę widoczną dla wszystkich. Pionek przeciwnika, który tam stanie, zostaje zbity, a Traper odzyskuje użycie. Pułapki znikają, gdy Traper zostanie zbity lub wejdzie do bazy."
         },
         "usesPerLife": 3
       }
@@ -121,8 +121,8 @@
         "kind": "ActiveTurn",
         "name": { "en": "Charge!", "pl": "Szarża!" },
         "description": {
-          "en": "Charges along the track to the next corner and captures the first enemy on the way. If it hits nobody, it is stunned at the corner and cannot act in its next turns: {stunTurns}. Jumps over your own pawns.",
-          "pl": "Szarżuje po trasie do najbliższego rogu i zbija pierwszego przeciwnika po drodze. Jeśli nikogo nie trafi, zostaje na rogu ogłuszona i nie działa w kolejnych turach: {stunTurns}. Przeskakuje twoje pionki."
+          "en": "Charges along the track to the nearest pawn or corner. Captures an enemy, or stops right before a pawn that it cannot capture. At a corner it is stunned and cannot act in its next turns: {stunTurns}.",
+          "pl": "Szarżuje po trasie do najbliższego pionka lub rogu. Zbija przeciwnika albo staje tuż przed pionkiem, którego nie może zbić. Na rogu zostaje ogłuszona i nie działa w kolejnych turach: {stunTurns}."
         },
         "usesPerLife": 1,
         "values": { "stunTurns": 1 }
@@ -150,8 +150,8 @@
         "kind": "Passive",
         "name": { "en": "Call of the Sea", "pl": "Zew morza" },
         "description": {
-          "en": "At the start of the enemy's turn, pulls their pawns within {range} tiles towards itself, also backwards. Distance in tiles: {pullSteps}. A pawn that reaches the Siren is captured.",
-          "pl": "Na początku tury przeciwnika przyciąga jego pionki z odległości do {range} pól, także do tyłu. Liczba pól: {pullSteps}. Pionek, który dotrze do Syreny, zostaje zbity."
+          "en": "At the start of your turn, pulls enemy pawns within {range} tiles towards itself, also backwards. Distance in tiles: {pullSteps}. A pawn that reaches the Siren is captured.",
+          "pl": "Na początku twojej tury przyciąga pionki przeciwnika z odległości do {range} pól, także do tyłu. Liczba pól: {pullSteps}. Pionek, który dotrze do Syreny, zostaje zbity."
         },
         "values": { "range": 5, "pullSteps": 1 }
       }

@@ -86,18 +86,6 @@ public sealed class CooldownTests
     }
 
     [Fact]
-    public void Cooldown_of_a_hidden_ability_is_hidden_from_the_opponent()
-    {
-        var trapper = _game.Mine(Trapper);
-        _game.OnTrack(trapper, 20).Set(_game[trapper] with { AbilityCooldownTurns = 3 }).Use(trapper);
-        var rules = new GameRulesEngine(Scenario.Rulebook);
-
-        Assert.Equal(3, rules.GetView(_game.State, 0).Seats[0].Pawns[trapper.Slot].AbilityCooldownLeft);
-        var seen = rules.GetView(_game.State, 1).Seats[0].Pawns[trapper.Slot];
-        Assert.Equal((null, 0), (seen.AbilityUsesLeft, seen.AbilityCooldownLeft));
-    }
-
-    [Fact]
     public void Commander_can_have_a_cooldown_too()
     {
         _game.State = _game.State with

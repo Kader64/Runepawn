@@ -238,13 +238,12 @@ public sealed class ToxicShotTests
     [Fact]
     public void Blocked_pawn_can_still_be_cured()
     {
-        // Each pawn is six tiles behind the next one, and the first one is six tiles before the protected tile 0.
+        // Each pawn is six tiles behind the next one, and the first one would overshoot home.
         var (ally, last) = (_game.Theirs(Trapper), _game.Theirs(Poisoner));
-        _game.TurnOf(1).OnTrack(_game.Mine(Wizard), 0).At(_game.Theirs(Assassin), Board.HomeSteps);
-        _game.OnTrack(ally, Board.TrackLength - 6).OnTrack(Victim, Board.TrackLength - 12).OnTrack(last, Board.TrackLength - 18).WithPoison(Victim, Shooter).Roll(6);
+        _game.TurnOf(1).At(_game.Theirs(Assassin), Board.HomeSteps);
+        _game.At(ally, Board.HomeSteps - 3).At(Victim, Board.HomeSteps - 9).At(last, Board.HomeSteps - 15).WithPoison(Victim, Shooter).Roll(6);
 
-        Assert.Equal([new CurePawn(Victim), new UseAbility(last, _game.Mine(Wizard)), new UseAbility(ally, null), new EndTurn()],
-            _game.Legal.Select(l => l.Action));
+        Assert.Equal([new CurePawn(Victim), new EndTurn()], _game.Legal.Select(l => l.Action));
     }
 
     [Fact]
@@ -274,14 +273,14 @@ public sealed class PlaceTrapTests
     private PawnRef Enemy => _game.Theirs(Wizard);
 
     [Fact]
-    public void Trap_is_visible_only_to_its_owner()
+    public void Trap_is_visible_to_everyone()
     {
         _game.OnTrack(MyTrapper, 5).Use(MyTrapper);
 
         Assert.Equal([new TrapState(MyTrapper, 5)], _game.State.Traps);
         Assert.Equal(2, _game[MyTrapper].AbilityUsesLeft);
         Assert.Equal([typeof(AbilityUsed), typeof(TrapPlaced)], _game.Events.Select(e => e.GetType()));
-        Assert.All(_game.Emitted, e => Assert.Equal(0, e.OnlyVisibleToSeat));
+        Assert.All(_game.Emitted, e => Assert.Null(e.OnlyVisibleToSeat));
     }
 
     [Fact]
@@ -303,8 +302,7 @@ public sealed class PlaceTrapTests
     public void Trap_works_before_the_capture_and_protects_the_trapper()
     {
         _game.OnTrack(MyTrapper, 32).WithTrap(MyTrapper, 32).OnTrack(Enemy, 30).TurnOf(1).Roll(2);
-        // The player sees a normal capture, so the preview does not reveal the trap.
-        Assert.Equal([MyTrapper], _game.Preview(new MovePawn(Enemy)).Captures);
+        Assert.Empty(_game.Preview(new MovePawn(Enemy)).Captures);
         _game.Move(Enemy);
 
         _game.AssertInBase(Enemy);
@@ -333,17 +331,10 @@ public sealed class PlaceTrapTests
         Assert.False(_game.At(MyTrapper, steps).Can(new UseAbility(MyTrapper, null)));
 
     [Fact]
-    public void Only_one_own_trap_per_tile()
+    public void Only_one_trap_per_tile()
     {
         _game.OnTrack(MyTrapper, 5).WithTrap(MyTrapper, 5);
         Assert.False(_game.Can(new UseAbility(MyTrapper, null)));
-    }
-
-    [Fact]
-    public void Placing_is_not_refused_because_of_a_hidden_enemy_trap()
-    {
-        _game.OnTrack(MyTrapper, 5).OnTrack(_game.Theirs(Trapper), 40).WithTrap(_game.Theirs(Trapper), 5);
-        Assert.True(_game.Can(new UseAbility(MyTrapper, null)));
     }
 
     [Fact]
@@ -353,7 +344,7 @@ public sealed class PlaceTrapTests
 
         Assert.Empty(_game.State.Traps);
         Assert.Equal(3, _game[MyTrapper].AbilityUsesLeft);
-        Assert.Equal([0, 0], _game.Emitted.Where(e => e.Event is TrapRemoved).Select(e => e.OnlyVisibleToSeat ?? -1));
+        Assert.Equal(2, _game.Events.OfType<TrapRemoved>().Count());
     }
 
     [Theory]
@@ -437,7 +428,7 @@ public sealed class BackstabTests
     }
 
     [Fact]
-    public void Hidden_trap_behind_the_enemy_captures_the_assassin()
+    public void Trap_behind_the_enemy_captures_the_assassin()
     {
         var trapper = _game.Theirs(Trapper);
         _game.OnTrack(trapper, 45).WithTrap(trapper, 29).OnTrack(Enemy, 30).OnTrack(MyAssassin, 33);

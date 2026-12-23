@@ -124,21 +124,24 @@ public sealed class MovementTests
     [Fact]
     public void Turn_passes_when_every_pawn_is_blocked()
     {
-        _game.OnTrack(Mover, Places.EnemyStart - 2).OnTrack(_game.Theirs(Wizard), Places.EnemyStart).Roll(2);
-        Assert.Equal(1, _game.State.ActiveSeat);
+        // The Jester captures nobody.
+        var game = new Scenario([Jester]);
+        game.OnTrack(game.Mine(Jester), 10).OnTrack(game.Theirs(Wizard), 12).Roll(2);
+        Assert.Equal(1, game.State.ActiveSeat);
     }
 
     [Theory]
     [InlineData(0)]
     [InlineData(Places.EnemyStart)]
-    public void Enemy_on_a_start_tile_blocks_a_normal_move(int tile)
+    public void Start_tile_protects_nobody(int tile)
     {
         // Seat 1 reaches tile 0 on its way, seat 0 reaches the start tile of seat 1.
         var mover = tile == 0 ? _game.Theirs(Wizard) : Mover;
         var other = tile == 0 ? _game.Mine(Trapper) : _game.Theirs(Trapper);
         _game.TurnOf(mover.Seat).OnTrack(other, tile).OnTrack(mover, tile == 0 ? Board.TrackLength - 2 : Places.EnemyStart - 2).Roll(2);
 
-        Assert.False(_game.Can(new MovePawn(mover)));
+        _game.Move(mover).AssertInBase(other);
+        _game.AssertOnTrack(mover, tile);
     }
 
     [Fact]

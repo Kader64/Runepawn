@@ -19,7 +19,4 @@ internal sealed record Ability
     public AbilityKind Kind { get; }
     public ActivePart? Active { get; }
     public IReadOnlyList<PassivePart> Passives { get; }
-
-    /// <summary>Hides from the opponent that the ability was used and how many uses are left.</summary>
-    public bool IsHidden => Active?.Effect.IsHidden == true;
 }

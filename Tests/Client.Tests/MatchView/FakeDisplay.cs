@@ -36,7 +36,7 @@ internal sealed class FakeStage : IMatchStage
             foreach (var (effect, turns) in effects) SetEffect(pawn.Pawn, effect, turns);
         }
 
-        var traps = view.OwnTraps.Select(t => t.TrackIndex).ToHashSet();
+        var traps = view.Traps.Select(t => t.TrackIndex).ToHashSet();
         if (Played.Count > 0 && !traps.SetEquals(Traps)) Corrections.Add($"turn {view.TurnNumber}: wrong traps");
         Traps.Clear();
         Traps.UnionWith(traps);
@@ -83,9 +83,9 @@ internal sealed class FakeStage : IMatchStage
 
     public void SetStacks(PawnRef pawn, int stacks) => Played.Add($"stacks {stacks}");
 
-    public void SetTrap(int trackIndex, bool visible)
+    public void SetTrap(int trackIndex, int? ownerSeat)
     {
-        if (visible) Traps.Add(trackIndex);
+        if (ownerSeat is not null) Traps.Add(trackIndex);
         else Traps.Remove(trackIndex);
     }
 

@@ -18,7 +18,6 @@ public sealed class EternalFlameTests
     private void Round(PawnRef mover)
     {
         _game.Roll(1).Move(_game.Mine(Trapper));
-        if (_game.State.ActiveSeat == 0) _game.Do(new EndTurn());
         _game.Roll(1).Move(mover);
         if (_game.State.ActiveSeat == 1) _game.Do(new EndTurn());
     }
@@ -241,30 +240,36 @@ public sealed class ChargeTests
     public void Runs_to_the_next_corner_or_to_the_turn_into_the_home_lane(int from, int to) =>
         Assert.Equal(new PawnLocation(PawnZone.Track, to), _game.OnTrack(Rider, from).Preview(Charge).Destination);
 
-    [Fact]
-    public void Jumps_over_allies_and_the_jester()
+    [Theory]
+    [InlineData(true, 9)]
+    [InlineData(false, 9)]
+    [InlineData(true, 11)]
+    [InlineData(false, 11)]
+    public void Stops_before_a_pawn_that_it_cannot_capture_without_a_stun(bool own, int tile)
     {
-        _game.OnTrack(Rider, 6).OnTrack(_game.Mine(Wizard), 7).OnTrack(_game.Theirs(Jester), 8).OnTrack(Enemy, 9);
-        Assert.Equal([Enemy], _game.Preview(Charge).Captures);
-        _game.Do(Charge);
-        _game.AssertOnTrack(_game.Theirs(Jester), 8);
-    }
-
-    [Fact]
-    public void Start_tile_protects_the_enemy()
-    {
-        _game.OnTrack(Rider, 27).OnTrack(Enemy, Places.EnemyStart);
-        Assert.Equal(new LegalAction(Charge, new PawnLocation(PawnZone.Track, 33), []).Destination, _game.Preview(Charge).Destination);
+        var obstacle = own ? _game.Mine(Wizard) : _game.Theirs(Jester);
+        _game.OnTrack(Rider, 6).OnTrack(obstacle, tile).OnTrack(Enemy, 12);
         Assert.Empty(_game.Preview(Charge).Captures);
+
+        _game.Do(Charge);
+        _game.AssertOnTrack(Rider, tile - 1);
+        _game.AssertOnTrack(obstacle, tile);
+        Assert.Empty(_game[Rider].Effects);
+        Assert.Equal((1, 0), (_game.State.ActiveSeat, _game[Rider].AbilityUsesLeft));
     }
 
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Pawn_that_cannot_be_captured_on_the_corner_prevents_the_charge(bool own)
+    public void Needs_room_before_a_pawn_that_it_cannot_capture(bool own) =>
+        Assert.False(_game.OnTrack(Rider, 6).OnTrack(own ? _game.Mine(Wizard) : _game.Theirs(Jester), 7).Can(Charge));
+
+    [Fact]
+    public void Captures_on_a_start_tile()
     {
-        _game.OnTrack(Rider, 6).OnTrack(own ? _game.Mine(Wizard) : _game.Theirs(Jester), 11);
-        Assert.False(_game.Can(Charge));
+        _game.OnTrack(Rider, 27).OnTrack(Enemy, Places.EnemyStart).Do(Charge);
+        _game.AssertOnTrack(Rider, Places.EnemyStart);
+        _game.AssertInBase(Enemy);
     }
 
     [Theory]
@@ -276,7 +281,10 @@ public sealed class ChargeTests
     public void Trap_at_the_end_captures_the_rider_and_protects_the_enemy()
     {
         var trapper = _game.Theirs(Trapper);
-        _game.OnTrack(Rider, 6).OnTrack(trapper, 9).WithTrap(trapper, 9).Do(Charge);
+        _game.OnTrack(Rider, 6).OnTrack(trapper, 9).WithTrap(trapper, 9);
+        Assert.Empty(_game.Preview(Charge).Captures);
+
+        _game.Do(Charge);
         _game.AssertInBase(Rider);
         _game.AssertOnTrack(trapper, 9);
         Assert.Empty(_game[Rider].Effects);
@@ -325,7 +333,7 @@ public sealed class StarvationTests
     }
 
     [Fact]
-    public void Start_tile_does_not_protect()
+    public void Captures_on_a_start_tile_too()
     {
         var game = Game();
         EnterHome(game.At(game.Theirs(Wizard), 0));
@@ -345,8 +353,34 @@ public sealed class CallOfTheSeaTests
     private PawnRef MySiren => _game.Mine(Siren);
     private PawnRef Enemy => _game.Theirs(Wizard);
 
-    /// <summary>Seat 0 moves its Wizard far away, which starts the turn of seat 1.</summary>
-    private Scenario StartEnemyTurn() => _game.OnTrack(_game.Mine(Wizard), 6).Roll(1).Move(_game.Mine(Wizard));
+    /// <summary>Seat 1 ends its turn without moving anything.</summary>
+    private void StartMyTurn()
+    {
+        _game.State = _game.State with { ActiveSeat = 1, Phase = TurnPhase.AfterMove };
+        _game.Do(new EndTurn());
+    }
+
+    [Fact]
+    public void Enemy_has_a_whole_turn_to_get_away()
+    {
+        _game.OnTrack(MySiren, 38).OnTrack(Enemy, 41).Roll(2).Move(MySiren);
+        _game.AssertOnTrack(Enemy, 41);
+        Assert.Equal(1, _game.State.ActiveSeat);
+
+        _game.Roll(6).Move(Enemy);
+        Assert.Equal(0, _game.State.ActiveSeat);
+        _game.AssertOnTrack(Enemy, 47);
+    }
+
+    [Fact]
+    public void Enemy_that_stays_is_captured_at_the_start_of_her_turn()
+    {
+        var other = _game.Theirs(Poisoner);
+        _game.OnTrack(MySiren, 38).OnTrack(Enemy, 41).OnTrack(other, 5).Set(_game[other] with { AbilityUsesLeft = 0 }).Roll(2).Move(MySiren);
+        _game.Roll(1).Move(other);
+        if (_game.State.ActiveSeat == 1) _game.Do(new EndTurn());
+        _game.AssertInBase(Enemy);
+    }
 
     [Theory]
     [InlineData(35, 36)]
@@ -356,9 +390,9 @@ public sealed class CallOfTheSeaTests
     public void Pulls_enemies_within_five_tiles_by_one_tile(int from, int to)
     {
         _game.OnTrack(MySiren, 40).OnTrack(Enemy, from);
-        StartEnemyTurn();
+        StartMyTurn();
         _game.AssertOnTrack(Enemy, to);
-        Assert.Equal((1, TurnPhase.BeforeRoll), (_game.State.ActiveSeat, _game.State.Phase));
+        Assert.Equal((0, TurnPhase.BeforeRoll), (_game.State.ActiveSeat, _game.State.Phase));
         Assert.Equal(from == to ? 0 : 1, _game.Events.OfType<AbilityUsed>().Count());
     }
 
@@ -368,7 +402,7 @@ public sealed class CallOfTheSeaTests
     public void Captures_a_pawn_that_reaches_her(int tile)
     {
         _game.OnTrack(MySiren, 40).OnTrack(Enemy, tile);
-        StartEnemyTurn();
+        StartMyTurn();
         _game.AssertInBase(Enemy);
         Assert.Equal(new PawnCaptured(Enemy, new(PawnZone.Track, tile), MySiren, CaptureCause.Siren), _game.Single<PawnCaptured>());
     }
@@ -377,9 +411,8 @@ public sealed class CallOfTheSeaTests
     public void Nearer_pawns_make_room_and_an_obstacle_stops()
     {
         var (near, blocked) = (_game.Theirs(Poisoner), _game.Theirs(Trapper));
-        _game.OnTrack(MySiren, 40).OnTrack(near, 38).OnTrack(Enemy, 37).OnTrack(_game.Mine(Poisoner), 42).OnTrack(blocked, 43)
-            .Set(_game[_game.Mine(Poisoner)] with { AbilityUsesLeft = 0 });
-        StartEnemyTurn();
+        _game.OnTrack(MySiren, 40).OnTrack(near, 38).OnTrack(Enemy, 37).OnTrack(_game.Mine(Poisoner), 42).OnTrack(blocked, 43);
+        StartMyTurn();
 
         _game.AssertOnTrack(near, 39);
         _game.AssertOnTrack(Enemy, 38);
@@ -387,13 +420,13 @@ public sealed class CallOfTheSeaTests
     }
 
     [Fact]
-    public void Does_not_pull_the_jester_or_a_pawn_on_a_start_tile()
+    public void Pulls_from_a_start_tile_but_not_the_jester()
     {
         var jester = _game.Theirs(Jester);
         _game.OnTrack(MySiren, 31).OnTrack(jester, 33).OnTrack(Enemy, Places.EnemyStart);
-        StartEnemyTurn();
+        StartMyTurn();
         _game.AssertOnTrack(jester, 33);
-        _game.AssertOnTrack(Enemy, Places.EnemyStart);
+        _game.AssertOnTrack(Enemy, Places.EnemyStart + 1);
     }
 
     [Fact]
@@ -401,7 +434,7 @@ public sealed class CallOfTheSeaTests
     {
         // The last track tile of seat 1 is 26. The Siren stands behind it on the way around the board.
         _game.OnTrack(MySiren, 29).At(Enemy, Places.LastTrackStep);
-        StartEnemyTurn();
+        StartMyTurn();
         Assert.Equal(Places.LastTrackStep, _game[Enemy].Steps);
     }
 
@@ -410,8 +443,7 @@ public sealed class CallOfTheSeaTests
     {
         var trapper = _game.Mine(Trapper);
         _game.OnTrack(MySiren, 40).OnTrack(trapper, 20).WithTrap(trapper, 37).OnTrack(Enemy, 36);
-        StartEnemyTurn();
-        if (_game.State.ActiveSeat == 0) _game.Do(new EndTurn());
+        StartMyTurn();
         _game.AssertInBase(Enemy);
         Assert.Equal(CaptureCause.Trap, _game.Single<PawnCaptured>().Cause);
     }

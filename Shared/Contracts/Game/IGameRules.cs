@@ -27,8 +27,7 @@ public interface IGameRules
     Result<RulesOutcome> Apply(GameState state, int seat, GameAction action, int? dice);
 
     /// <summary>
-    /// State without the information hidden from the player. Removes other players' traps and the uses left of an enemy pawn
-    /// with the Place trap ability, because a drop would reveal that a trap was placed.
+    /// State as the player sees it. Nothing on the board is hidden at the moment.
     /// </summary>
     GameView GetView(GameState state, int viewerSeat);
 }

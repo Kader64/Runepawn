@@ -96,11 +96,11 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
                 break;
 
             case TrapPlaced placed:
-                stage.SetTrap(placed.TrackIndex, visible: true);
+                stage.SetTrap(placed.TrackIndex, placed.Owner.Seat);
                 break;
 
             case TrapRemoved removed:
-                stage.SetTrap(removed.TrackIndex, visible: false);
+                stage.SetTrap(removed.TrackIndex, null);
                 break;
 
             case TrapTriggered triggered:

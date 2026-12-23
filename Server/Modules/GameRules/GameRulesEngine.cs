@@ -75,8 +75,8 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         state.TurnNumber,
         state.Phase,
         state.Phase == TurnPhase.ChooseMove ? state.Roll : null,
-        [.. state.Seats.Select(seat => seat.Seat == viewerSeat ? seat : HideAbilityUses(seat))],
-        [.. state.Traps.Where(trap => trap.Owner.Seat == viewerSeat)],
+        state.Seats,
+        state.Traps,
         state.WinnerSeat,
         state.RollOnlyFor);
 
@@ -122,7 +122,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
                 var pawns = seat.Pawns.Where(pawn => state.RollOnlyFor is null || pawn.Pawn == state.RollOnlyFor).ToList();
                 foreach (var pawn in pawns)
                     if (play.PlanMove(pawn, state.Roll!.Value) is { } plan)
-                        actions.Add(new LegalAction(new MovePawn(pawn.Pawn), plan.Destination, plan.Capture is { } victim ? [victim] : []));
+                        actions.Add(new LegalAction(new MovePawn(pawn.Pawn), plan.Destination, Captures(play, pawn, plan.Destination, plan.Capture is { } victim ? [victim] : [])));
                 var canMove = actions.Count > 0;
 
                 if (state.Roll == 6)
@@ -162,9 +162,13 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             if (pawn.Location.Zone is PawnZone.StartBase or PawnZone.Home || pawn.LeftBaseThisTurn || !play.CanAct(pawn)) return;
 
             foreach (var option in part.GetOptions(play, pawn))
-                actions.Add(new LegalAction(action(option.Target), option.Destination, option.Captures));
+                actions.Add(new LegalAction(action(option.Target), option.Destination, Captures(play, pawn, option.Destination, option.Captures)));
         }
     }
+
+    /// <summary>A pawn that falls into a trap captures nobody.</summary>
+    private static IReadOnlyList<PawnRef> Captures(Play play, PawnState pawn, PawnLocation? destination, IReadOnlyList<PawnRef> captures) =>
+        destination is { Zone: PawnZone.Track } tile && play.IsTrapped(pawn, tile.Index) ? [] : captures;
 
     private static bool IsReady(int? usesLeft, int cooldownLeft) => usesLeft is null or > 0 && cooldownLeft == 0;
 
@@ -251,7 +255,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     {
         var ability = play.AbilityOf(pawn);
         play.Update(pawn with { AbilityUsesLeft = pawn.AbilityUsesLeft - 1, AbilityCooldownLeft = pawn.AbilityCooldownTurns ?? 0 });
-        play.Emit(new AbilityUsed(pawn.Pawn, ability.Id, target), ability.IsHidden ? pawn.Pawn.Seat : null);
+        play.Emit(new AbilityUsed(pawn.Pawn, ability.Id, target));
         Activate(play, ability.Kind, ability.Active!, pawn.Pawn, target);
     }
 
@@ -259,7 +263,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     {
         var seat = SpendCommander(play);
         var order = rules.Commanders[seat.Commander].Order!;
-        play.Emit(new CommanderUsed(seat.Seat, seat.Commander, pawn.Pawn, target), order.Part.Effect.IsHidden ? seat.Seat : null);
+        play.Emit(new CommanderUsed(seat.Seat, seat.Commander, pawn.Pawn, target));
         Activate(play, order.Kind, order.Part, pawn.Pawn, target);
     }
 
@@ -345,11 +349,4 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 
     private static void CloseRoll(Play play) =>
         play.State = play.State with { Phase = TurnPhase.AfterMove, Roll = null, RollIsFinal = false, RollOnlyFor = null };
-
-    private SeatState HideAbilityUses(SeatState seat) => (rules.Commanders[seat.Commander].Order?.Part.Effect.IsHidden == true
-        ? seat with { CommanderUsesLeft = null, CommanderCooldownLeft = 0 }
-        : seat) with
-    {
-        Pawns = [.. seat.Pawns.Select(pawn => rules.Abilities[pawn.Type].IsHidden ? pawn with { AbilityUsesLeft = null, AbilityCooldownLeft = 0 } : pawn)],
-    };
 }

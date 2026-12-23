@@ -21,14 +21,11 @@ internal sealed record ActivePart(Targeting Targets, ActiveEffect Effect)
 }
 
 /// <summary>
-/// What an activated ability does. Answers other than <see cref="Apply"/> must not depend on the opponent's hidden traps,
-/// because the player sees them. The target is <c>null</c> with <see cref="Abilities.Active.Targets.None"/>.
+/// What an activated ability does. The preview adds the traps by itself, so only <see cref="Apply"/> deals with them.
+/// The target is <c>null</c> with <see cref="Abilities.Active.Targets.None"/>.
 /// </summary>
 internal abstract class ActiveEffect
 {
-    /// <inheritdoc cref="Ability.IsHidden"/>
-    public virtual bool IsHidden => false;
-
     /// <summary>A negative effect cannot be aimed at an immune pawn.</summary>
     public virtual bool IsNegative => false;
 

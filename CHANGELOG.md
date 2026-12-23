@@ -1,0 +1,55 @@
+# Patch notes
+
+What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
+
+## Next version
+
+The app and the server have to be updated together.
+
+**Balance**
+
+- **Siren** pulls at the start of her owner's turn instead of the enemy's. After she moves, the opponent has a whole turn to get away.
+- **Trapper:** traps are visible to both players all the time, in the colour of their owner. A tile has room for one trap.
+- **Cavalry** stops at the nearest pawn. It captures an enemy, or stops right before your own pawn or a Jester. It is stunned only when it reaches a corner, and no longer jumps over pawns.
+- **Start tiles** protect nobody. Pawns that stand there can be captured by moves and by every ability, and an opponent may stop on your start tile until you roll a 6 and capture them.
+- The bot plays by the new rules and goes around enemy traps.
+
+## 0.2.0 (2026-12-23)
+
+**Pawns**
+
+- Five new pawns: Inferno, Soul Collector, Cavalry, Famine and Siren, each with its own model, icon, effects and sounds.
+- A captured pawn gets all its ability uses back.
+
+**Screens**
+
+- New look of the main screen, the loadout and the match.
+- The loadout shows pawns in a case, with cards and filters.
+- The match has zoom and cards with the abilities of the pawns.
+- Screens fit phones of every size.
+- English is the default language.
+
+**Match**
+
+- Touching the screen anywhere takes the match back from the bot.
+- The bot plays better and knows the abilities of all pawns.
+
+**Server**
+
+- Limits on the size of requests and other security fixes.
+
+## 0.1.1 (2026-12-23)
+
+- A new server address works without restarting the app.
+- In test builds the server address can be changed from the loading and login screens.
+- The connection test also tries to log in to the game.
+
+## 0.1.0 (2026-12-23)
+
+First playable version.
+
+- Guest account, main screen, loadout, search for an opponent and settings, in Polish and English.
+- 1v1 matches on a track of 56 tiles, with 4 pawns for each player.
+- Six pawns: Wolf, Jester, Wizard, Poisoner, Trapper and Assassin. One commander: Oracle.
+- A bot takes over for a player who stops playing.
+- Effects and sounds.

@@ -28,8 +28,8 @@ internal interface IMatchStage
     /// <param name="turnsLeft"><c>null</c> removes the effect.</param>
     void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft);
 
-    /// <summary>A trap the viewer may see.</summary>
-    void SetTrap(int trackIndex, bool visible);
+    /// <param name="ownerSeat"><c>null</c> removes the trap.</param>
+    void SetTrap(int trackIndex, int? ownerSeat);
     Task TriggerTrapAsync(int trackIndex, CancellationToken cancellation);
 
     Task WaitAsync(double seconds, CancellationToken cancellation);
