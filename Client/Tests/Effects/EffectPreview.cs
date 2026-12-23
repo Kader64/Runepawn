@@ -10,6 +10,9 @@ namespace Runepawn.Client.Tests.Effects;
 /// </summary>
 internal sealed partial class EffectPreview : Node3D
 {
+    private const float DieSize = 1.4f;
+    private static readonly Vector3 Tile = new(-1, 0, 3);
+
     /// <summary>How the pawn behaves: the second at which it appears or disappears. No entry means it just stands there.</summary>
     private static readonly Dictionary<string, (double Second, bool Appears)> PawnChanges = new()
     {
@@ -72,7 +75,8 @@ internal sealed partial class EffectPreview : Node3D
         var only = OS.GetCmdlineUserArgs().FirstOrDefault(argument => argument.StartsWith("--effect="))?["--effect=".Length..];
         foreach (var name in EffectsEngineTests.EffectSceneNames.Where(name => only is null || name == only))
         {
-            var pawn = CreatePawn(Pawns.GetValueOrDefault(name, PawnTypes.Wolf));
+            var withDie = name == EffectNames.DiceRoll || name.StartsWith("commander_");
+            var pawn = withDie ? CreateDie() : CreatePawn(Pawns.GetValueOrDefault(name, PawnTypes.Wolf));
             _name.Text = name;
             if (PawnChanges.TryGetValue(name, out var change))
             {
@@ -82,7 +86,8 @@ internal sealed partial class EffectPreview : Node3D
             await WaitAsync(0.3);
 
             var effect = GD.Load<PackedScene>($"{AssetFolders.Effects}{name}.tscn").Instantiate<Node3D>();
-            effect.Position = pawn.Position;
+            effect.Position = Tile;
+            if (name == EffectNames.DiceRoll) CreateTween().TweenMethod(Callable.From<float>(t => Roll(pawn, t)), 0f, 1f, 0.9);
             _sound.Stream = GD.Load<AudioStream>($"{AssetFolders.Sounds}{name}.wav");
             _sound.Play();
             AddChild(effect);
@@ -91,12 +96,31 @@ internal sealed partial class EffectPreview : Node3D
         }
     }
 
+    private Node3D CreateDie()
+    {
+        var die = GD.Load<PackedScene>($"{AssetFolders.Models}{ModelNames.Dice}.glb").Instantiate<Node3D>();
+        die.Scale = Vector3.One * DieSize;
+        die.Position = Tile + new Vector3(0, DieSize / 2, 0);
+        AddChild(die);
+        return die;
+    }
+
+    /// <summary>The same bounces as in a match, so that the sound can be judged.</summary>
+    private static void Roll(Node3D die, float t)
+    {
+        var left = (1 - t) * (1 - t);
+        var bounce = Mathf.Abs(Mathf.Cos(t * Mathf.Pi * 2.5f)) * left * 4;
+        die.Position = Tile + new Vector3(left * 1.5f, DieSize / 2 + bounce, -left * 2);
+        die.Quaternion = new Quaternion(new Vector3(0.6f, 0.2f, 1).Normalized(), left * Mathf.Tau * 2.5f);
+        die.Scale = Vector3.One * DieSize;
+    }
+
     private Node3D CreatePawn(PawnTypeId type)
     {
         var pawn = GD.Load<PackedScene>($"{AssetFolders.Models}{ModelNames.PawnBase}.glb").Instantiate<Node3D>();
         var head = GD.Load<PackedScene>($"{AssetFolders.Models}{ModelNames.PawnHead(type)}.glb").Instantiate();
         pawn.FindChild(ModelNames.HeadSocket, owned: false).AddChild(head);
-        pawn.Position = new(-1, 0, 3);
+        pawn.Position = Tile;
         AddChild(pawn);
         return pawn;
     }

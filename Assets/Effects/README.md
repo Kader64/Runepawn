@@ -4,8 +4,8 @@ Effect scenes, sounds and icons for Runepawn. The game files contain no code. Th
 
 | Folder in `Client/Assets/` | Contents |
 | --- | --- |
-| `Effects/<name>.tscn` | 10 effect scenes, with their textures in `Textures/` |
-| `Sounds/<name>.wav` | One sound for every effect, under the same name |
+| `Effects/<name>.tscn` | 12 effect scenes, with their textures in `Textures/` |
+| `Sounds/<name>.wav` | One sound for every effect, under the same name, and `button_press`, which has no scene |
 | `Icons/<name>.png` | `pawn_*` and `commander_*`: portraits, 512x512. `ability_*`: round medallions, 256x256. Transparent background |
 
 ## Playing an effect
@@ -28,6 +28,10 @@ Scenes look the same from both sides of the board and do not use the player's co
 | `ability_toxic_shot` | The target; the dart flies in inside the scene | 1.7 s | 0.3 s, the dart hits |
 | `ability_place_trap` | Tile with the trap, only for its owner | 1.5 s | 0.36 s, the trap snaps |
 | `ability_backstab` | Where the Assassin vanishes and where it lands | 1.2 s | 0.1 s |
+| `dice_roll` | Where the die lands, from the start of the roll | 1.5 s | Bounces at 0.18, 0.54 and 0.9 s |
+| `commander_oracle` | The die, before the second roll | 1.6 s | 0.45 s, the die may start rolling |
+
+The Menu module has its own click. `button_press` sounds alike and is for buttons on the other screens.
 
 ## Preview
 
