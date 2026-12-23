@@ -3,8 +3,8 @@ using Runepawn.Contracts.Common;
 namespace Runepawn.Contracts.Assets;
 
 /// <summary>
-/// Foldery zasobów w projekcie Godot. Źródła <c>.blend</c> leżą w <c>Assets/</c> w katalogu głównym repozytorium,
-/// a eksporty w <c>Client/Assets/</c>, bo Godot widzi tylko pliki wewnątrz swojego projektu.
+/// Asset folders in the Godot project. The <c>.blend</c> sources live in <c>Assets/</c> in the repository root,
+/// and the exports in <c>Client/Assets/</c>, because Godot only sees files inside its own project.
 /// </summary>
 public static class AssetFolders
 {
@@ -14,23 +14,23 @@ public static class AssetFolders
     public const string Sounds = "res://Assets/Sounds/";
 }
 
-/// <summary>Nazwy plików <c>.glb</c> bez rozszerzenia.</summary>
+/// <summary>Names of <c>.glb</c> files without the extension.</summary>
 public static class ModelNames
 {
     public const string Board = "board";
     public const string Dice = "dice";
     public const string PawnBase = "pawn_base";
 
-    /// <summary>Węzeł w modelu podstawy, do którego przyczepiamy głowę.</summary>
+    /// <summary>Node in the base model to which the head is attached.</summary>
     public const string HeadSocket = "HeadSocket";
-    /// <summary>Materiał, którego kolor klient zmienia na kolor gracza.</summary>
+    /// <summary>Material whose color the client changes to the player's color.</summary>
     public const string PlayerColorMaterial = "PlayerColor";
 
     public static string PawnHead(PawnTypeId pawn) => "head_" + pawn.Value;
     public static string Commander(CommanderId commander) => "commander_" + commander.Value;
 }
 
-/// <summary>Nazwy scen <c>.tscn</c> z efektami. Dźwięk efektu ma tę samą nazwę w folderze dźwięków.</summary>
+/// <summary>Names of the <c>.tscn</c> effect scenes. The effect's sound has the same name in the sounds folder.</summary>
 public static class EffectNames
 {
     public const string PawnMove = "pawn_move";
@@ -48,7 +48,7 @@ public static class IconNames
     public static string Commander(CommanderId commander) => "commander_" + commander.Value;
 }
 
-/// <summary>Szyny dźwięku w Godocie. Menu ustawia ich głośność, pozostałe moduły na nich grają.</summary>
+/// <summary>Audio buses in Godot. Menu sets their volume, the other modules play on them.</summary>
 public static class AudioBuses
 {
     public const string Music = "Music";

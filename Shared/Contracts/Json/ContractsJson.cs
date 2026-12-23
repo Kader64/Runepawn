@@ -10,13 +10,13 @@ using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Contracts.Json;
 
-/// <summary>Jedyne ustawienia JSON w projekcie. Serwer i klient muszą używać tych samych.</summary>
+/// <summary>The only JSON settings in the project. The server and the client must use the same ones.</summary>
 public static class ContractsJson
 {
-    /// <summary>Gotowe opcje dla klienta REST, zapisu stanu i testów. Tylko do odczytu.</summary>
+    /// <summary>Ready-made options for the REST client, state persistence and tests. Read-only.</summary>
     public static JsonSerializerOptions Options { get; } = CreateOptions();
 
-    /// <summary>Ustawia istniejące opcje, np. SignalR albo ASP.NET Core, zachowując ich własne typy.</summary>
+    /// <summary>Configures existing options, e.g. those of SignalR or ASP.NET Core, keeping their own types.</summary>
     public static void Configure(JsonSerializerOptions options)
     {
         options.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
@@ -37,7 +37,7 @@ public static class ContractsJson
     }
 }
 
-/// <summary>Każdy nowy komunikat REST lub SignalR trzeba tu dopisać. Pilnuje tego test.</summary>
+/// <summary>Every new REST or SignalR message must be added here. A test enforces it.</summary>
 [JsonSerializable(typeof(ErrorResponse))]
 [JsonSerializable(typeof(HubReply))]
 [JsonSerializable(typeof(ServerEnvelope))]

@@ -6,7 +6,7 @@ using Runepawn.Contracts.Matchmaking;
 namespace Runepawn.Contracts.Common;
 
 /// <summary>
-/// Wiadomość serwera do jednego gracza. Network publikuje ją na szynie klienta bez zmian, pod jej konkretnym typem.
+/// Message from the server to one player. Network publishes it unchanged on the client bus, under its concrete type.
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(SearchStarted), "searchStarted")]
@@ -21,7 +21,7 @@ namespace Runepawn.Contracts.Common;
 public abstract record ServerMessage : IClientEvent;
 
 /// <summary>
-/// Koperta na <see cref="ServerMessage"/>. Jest konieczna: SignalR zapisuje argument według jego
-/// rzeczywistego typu, więc wiadomość wysłana bez koperty straciłaby pole <c>type</c>.
+/// Envelope for <see cref="ServerMessage"/>. It is required: SignalR serializes an argument by its
+/// runtime type, so a message sent without the envelope would lose its <c>type</c> field.
 /// </summary>
 public sealed record ServerEnvelope(ServerMessage Message) : Message;

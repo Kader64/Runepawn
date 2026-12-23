@@ -1,5 +1,5 @@
 # Runepawn
 
-Mobilna gra 1v1 łącząca Ludo ze strategią (Godot C#, ASP.NET Core, PostgreSQL).
+Mobile 1v1 game that combines Ludo with strategy (Godot C#, ASP.NET Core, PostgreSQL).
 
-Zasady gry, architektura i wymagania modułów: [Docs/opis-projektu.md](Docs/opis-projektu.md).
+Game rules, architecture and module requirements: [Docs/project-description.md](Docs/project-description.md).

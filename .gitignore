@@ -18,6 +18,6 @@ Client/android/
 # Blender
 *.blend[0-9]
 
-# Sekrety
+# Secrets
 .env
 *.keystore

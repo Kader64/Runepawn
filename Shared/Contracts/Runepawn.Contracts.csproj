@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>Runepawn.Contracts</RootNamespace>
-    <!-- Klient iOS będzie kompilowany przez NativeAOT, więc kontrakty nie mogą polegać na refleksji. -->
+    <!-- The iOS client will be compiled with NativeAOT, so contracts must not rely on reflection. -->
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 </Project>

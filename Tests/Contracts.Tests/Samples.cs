@@ -7,7 +7,7 @@ using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Contracts.Tests;
 
-/// <summary>Przykład każdego komunikatu. Test kompletności wykrywa brakujące typy.</summary>
+/// <summary>A sample of every message. The completeness test detects missing types.</summary>
 internal static class Samples
 {
     private static readonly PlayerId Player = new(Guid.Parse("0198a000-0000-7000-8000-000000000001"));
@@ -91,7 +91,7 @@ internal static class Samples
         .. ServerMessages.Select(m => new ServerEnvelope(m)),
     ];
 
-    /// <summary>Nie są komunikatami, ale GameSession zapisuje je, żeby móc odtworzyć mecz.</summary>
+    /// <summary>Not messages, but GameSession may persist them to be able to replay a match.</summary>
     public static IReadOnlyList<object> Persisted { get; } =
     [
         new GameState(0, 9, TurnPhase.ChooseMove, 6, true, Seats, Traps, null),
