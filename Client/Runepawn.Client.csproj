@@ -1,0 +1,31 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <RootNamespace>Runepawn.Client</RootNamespace>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <!--
+    Godot attaches scripts only from the main assembly, so client modules share this project.
+    -p:OnlyModule=Menu leaves the other modules out, which proves that Menu builds without them.
+    -p:OnlyModule=None builds App alone.
+  -->
+  <ItemGroup Condition="'$(OnlyModule)' != ''">
+    <Compile Remove="Modules/**/*.cs;App/Modules/*.cs;Tests/**/*.cs" />
+    <Compile Include="Modules/$(OnlyModule)/**/*.cs;App/Modules/**/$(OnlyModule).cs;Tests/$(OnlyModule)/**/*.cs;Tests/*.cs" />
+  </ItemGroup>
+
+  <!-- Engine tests stay out of exported builds. -->
+  <ItemGroup Condition="$(Configuration.StartsWith('Export'))">
+    <Compile Remove="Tests/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- FileAccess and DirAccess must mean the Godot types: only they can read res:// on Android. -->
+    <Using Remove="System.IO" />
+    <InternalsVisibleTo Include="Runepawn.Client.Tests" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <ProjectReference Include="../Shared/Contracts/Runepawn.Contracts.csproj" />
+  </ItemGroup>
+</Project>

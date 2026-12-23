@@ -1,0 +1,113 @@
+using Godot;
+using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Client.App;
+using Runepawn.Contracts.Assets;
+using Runepawn.Contracts.Client;
+
+namespace Runepawn.Client.Tests.App;
+
+internal sealed partial class AppEngineTests : EngineTestCase
+{
+    private const string TestScene = "res://Tests/App/test_screen.tscn";
+
+    private readonly Control _host = new() { Name = "Host" };
+
+    public override void _Ready() => AddChild(_host);
+
+    [EngineTest]
+    public async Task Navigator_keeps_one_screen()
+    {
+        var navigator = Navigator(new() { [ScreenId.Home] = TestScene, [ScreenId.Settings] = TestScene });
+
+        navigator.Show(ScreenId.Home);
+        await NextFrameAsync();
+        var home = (TestScreen)_host.GetChild(0);
+        Check(home.InitializedBeforeTree, "Initialize must run before the screen enters the tree.");
+
+        navigator.Show(ScreenId.Settings);
+        await NextFrameAsync();
+
+        Equal(ScreenId.Settings, navigator.Current);
+        Equal(1, _host.GetChildCount());
+        Check(!IsInstanceValid(home), "The previous screen must be freed.");
+    }
+
+    [EngineTest]
+    public async Task Screen_may_navigate_from_ready()
+    {
+        var navigator = Navigator(new() { [ScreenId.Loading] = TestScene, [ScreenId.Match] = TestScene });
+
+        navigator.Show(ScreenId.Loading);
+        await NextFrameAsync();
+        await NextFrameAsync();
+
+        Equal(ScreenId.Match, navigator.Current);
+        Equal(1, _host.GetChildCount());
+    }
+
+    [EngineTest]
+    public async Task Missing_screen_shows_a_placeholder()
+    {
+        var navigator = Navigator([]);
+
+        navigator.Show(ScreenId.Loadout);
+        await NextFrameAsync();
+
+        Check(_host.GetChild(0) is PlaceholderScreen, "Expected a placeholder.");
+    }
+
+    [EngineTest]
+    public void Tab_is_mounted_once()
+    {
+        var navigator = Navigator(new() { [ScreenId.Loadout] = TestScene });
+        var container = new Control();
+        AddChild(container);
+
+        navigator.MountTab(ScreenId.Loadout, container.GetPath());
+        navigator.MountTab(ScreenId.Loadout, container.GetPath());
+
+        Equal(1, container.GetChildCount());
+        Check(container.GetChild(0) is TestScreen, "Expected the registered scene.");
+    }
+
+    [EngineTest]
+    public void Language_changes_texts_of_code_and_nodes()
+    {
+        var localizer = new Localizer();
+        localizer.Load(["res://App/Translations"]);
+        var label = new Label { Text = "app.probe.close" };
+        AddChild(label);
+
+        Localizer.Use(Language.Polish);
+        Equal("Zamknij", localizer.Translate("app.probe.close"));
+        Equal("Zamknij", label.Tr(label.Text).ToString());
+
+        Localizer.Use(Language.English);
+        Equal("Close", localizer.Translate("app.probe.close"));
+    }
+
+    [EngineTest]
+    public async Task Whole_app_starts_with_the_registered_modules()
+    {
+        var main = GD.Load<PackedScene>("res://App/Main.tscn").Instantiate();
+        AddChild(main);
+        await NextFrameAsync();
+
+        Equal(1, main.GetNode("SafeArea/Screen").GetChildCount());
+    }
+
+    [EngineTest]
+    public void Audio_buses_from_contracts_exist()
+    {
+        Check(AudioServer.GetBusIndex(AudioBuses.Music) > 0, "No Music bus.");
+        Check(AudioServer.GetBusIndex(AudioBuses.Effects) > 0, "No Effects bus.");
+    }
+
+    private ScreenNavigator Navigator(Dictionary<ScreenId, string> scenes)
+    {
+        IServiceProvider? services = null;
+        var navigator = new ScreenNavigator(_host, scenes, () => services!);
+        services = new ServiceCollection().AddSingleton<IScreenNavigator>(navigator).BuildServiceProvider();
+        return navigator;
+    }
+}
