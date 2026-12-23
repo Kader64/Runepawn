@@ -2,11 +2,11 @@ using System.Text.Json.Serialization;
 
 namespace Runepawn.Contracts.Common;
 
-/// <summary>Kody błędów wspólne dla REST, SignalR i interfejsów. Klient tłumaczy je na tekst PL/EN.</summary>
+/// <summary>Error codes shared by REST, SignalR and the interfaces. The client translates them into PL/EN text.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ErrorCode>))]
 public enum ErrorCode
 {
-    // Ogólne
+    // General
     Unknown,
     InvalidRequest,
     UnsupportedVersion,
@@ -29,24 +29,24 @@ public enum ErrorCode
     AlreadyInMatch,
     MatchCreationFailed,
 
-    // Mecz
+    // Match
     MatchNotFound,
     NotMatchParticipant,
     MatchAlreadyEnded,
     NotYourTurn,
     IllegalAction,
-    /// <summary>Numer akcji dotyczy decyzji, którą serwer już rozstrzygnął (np. po upływie czasu).</summary>
+    /// <summary>The action number refers to a decision the server has already made (e.g. after a timeout).</summary>
     StaleAction,
 
-    // Tylko po stronie klienta
+    // Client side only
     NoConnection,
 }
 
-/// <param name="Code">Kod do obsługi w programie.</param>
-/// <param name="Detail">Opis dla programisty. Nie pokazujemy go graczowi.</param>
+/// <param name="Code">Code for programmatic handling.</param>
+/// <param name="Detail">Description for developers. Never shown to the player.</param>
 public sealed record Error(ErrorCode Code, string? Detail = null);
 
-/// <summary>Wynik operacji bez danych. <see cref="Error"/> równe <c>null</c> oznacza sukces.</summary>
+/// <summary>Result of an operation without data. A <c>null</c> <see cref="Error"/> means success.</summary>
 public sealed record Result(Error? Error)
 {
     public static readonly Result Ok = new((Error?)null);
@@ -55,7 +55,7 @@ public sealed record Result(Error? Error)
     public bool IsSuccess => Error is null;
 }
 
-/// <summary>Wynik operacji: <see cref="Value"/> przy sukcesie albo <see cref="Error"/> przy porażce.</summary>
+/// <summary>Result of an operation: <see cref="Value"/> on success or <see cref="Error"/> on failure.</summary>
 public sealed record Result<T> where T : class
 {
     private Result(T? value, Error? error) => (Value, Error) = (value, error);

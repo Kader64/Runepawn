@@ -1,6 +1,6 @@
 namespace Runepawn.Contracts.Common;
 
-/// <summary>Adresy REST. Poza <see cref="GuestLogin"/> i <see cref="Refresh"/> wymagają nagłówka <c>Authorization: Bearer</c>.</summary>
+/// <summary>REST routes. All except <see cref="GuestLogin"/>, <see cref="Refresh"/> and <see cref="Health"/> require the <c>Authorization: Bearer</c> header.</summary>
 public static class ApiRoutes
 {
     public const string Prefix = "/api/v1";
@@ -26,29 +26,29 @@ public static class ApiRoutes
 }
 
 /// <summary>
-/// Jeden hub SignalR dla matchmakingu i meczu. Token idzie w parametrze <c>access_token</c>.
-/// Każda metoda serwera zwraca <see cref="HubReply"/>.
+/// One SignalR hub for matchmaking and the match. The token is sent in the <c>access_token</c> parameter.
+/// Every server method returns <see cref="HubReply"/>.
 /// </summary>
 public static class GameHub
 {
     public const string Route = "/hubs/game";
 
-    // Klient → serwer
+    // Client → server
     /// <summary>Argument: <c>JoinQueueRequest</c></summary>
     public const string JoinQueue = "JoinQueue";
     /// <summary>Argument: <c>LeaveQueueRequest</c></summary>
     public const string LeaveQueue = "LeaveQueue";
-    /// <summary>Argument: <c>JoinMatchRequest</c>. Stan meczu przychodzi potem jako <c>MatchSnapshot</c>.</summary>
+    /// <summary>Argument: <c>JoinMatchRequest</c>. The match state then arrives as <c>MatchSnapshot</c>.</summary>
     public const string JoinMatch = "JoinMatch";
     /// <summary>Argument: <c>SubmitActionRequest</c></summary>
     public const string SubmitAction = "SubmitAction";
     /// <summary>Argument: <c>ConfirmPresenceRequest</c></summary>
     public const string ConfirmPresence = "ConfirmPresence";
 
-    // Serwer → klient
-    /// <summary>Jedyna metoda wołana na kliencie. Argument: <c>ServerEnvelope</c></summary>
+    // Server → client
+    /// <summary>The only method called on the client. Argument: <c>ServerEnvelope</c></summary>
     public const string Receive = "Receive";
 }
 
-/// <summary>Odpowiedź na wywołanie metody huba. <see cref="Error"/> równe <c>null</c> oznacza przyjęcie.</summary>
+/// <summary>Reply to a hub method call. A <c>null</c> <see cref="Error"/> means it was accepted.</summary>
 public sealed record HubReply(Error? Error) : Message;

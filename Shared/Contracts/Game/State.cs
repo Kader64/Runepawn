@@ -4,18 +4,18 @@ using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Contracts.Game;
 
-/// <summary>Wymiary planszy, wspólne dla GameRules, Bot i MatchView.</summary>
+/// <summary>Board dimensions, shared by GameRules, Bot and MatchView.</summary>
 public static class Board
 {
     public const int TrackLength = 52;
-    /// <summary>Pola trasy na drodze jednego pionka, razem z polem startowym.</summary>
+    /// <summary>Track tiles on one pawn's path, including the start tile.</summary>
     public const int TrackTilesPerPawn = 51;
     public const int HomeLaneLength = 5;
-    /// <summary>Wartość <see cref="PawnState.Steps"/> w bazie końcowej.</summary>
+    /// <summary>Value of <see cref="PawnState.Steps"/> in Home.</summary>
     public const int HomeSteps = TrackTilesPerPawn + HomeLaneLength;
     public const int PawnsPerPlayer = 4;
 
-    /// <summary>Pola startowe w 1v1. Indeks na liście to numer miejsca.</summary>
+    /// <summary>Start tiles in 1v1. The list index is the seat number.</summary>
     public static readonly IReadOnlyList<int> DuelStartTiles = [0, 26];
 }
 
@@ -28,21 +28,21 @@ public enum PawnZone
     Home,
 }
 
-/// <param name="Index">Na trasie 0–51, na ścieżce końcowej 0–4, w bazach zawsze 0.</param>
+/// <param name="Index">0–51 on the Track, 0–4 on the HomeLane, always 0 in StartBase and Home.</param>
 public readonly record struct PawnLocation(PawnZone Zone, int Index);
 
-/// <summary>Konkretny pionek w meczu.</summary>
-/// <param name="Seat">Numer miejsca właściciela, od 0.</param>
-/// <param name="Slot">Pozycja w zestawie, 0–3.</param>
+/// <summary>A specific pawn in a match.</summary>
+/// <param name="Seat">The owner's seat number, from 0.</param>
+/// <param name="Slot">Position in the loadout, 0–3.</param>
 public readonly record struct PawnRef(int Seat, int Slot);
 
-/// <param name="TurnsLeft">Tury właściciela pionka, na którym działa efekt. Maleje na końcu jego tury.</param>
-/// <param name="Source">Pionek, który nałożył efekt.</param>
+/// <param name="TurnsLeft">Turns of the owner of the affected pawn. Decreases at the end of their turn.</param>
+/// <param name="Source">Pawn that applied the effect.</param>
 public sealed record StatusEffect(StatusEffectId Id, int TurnsLeft, PawnRef Source);
 
-/// <param name="Steps">Pola przebyte od startowego: 0 to pole startowe, <see cref="Board.HomeSteps"/> to meta, <c>null</c> to baza startowa.</param>
-/// <param name="AbilityUsesLeft"><c>null</c> oznacza brak limitu, a w <see cref="GameView"/> także wartość ukrytą przed oglądającym.</param>
-/// <param name="LeftBaseThisTurn">Pionek wyszedł w tej turze, więc nie może użyć umiejętności.</param>
+/// <param name="Steps">Tiles travelled from the start tile: 0 is the start tile, <see cref="Board.HomeSteps"/> is Home, <c>null</c> is StartBase.</param>
+/// <param name="AbilityUsesLeft"><c>null</c> means unlimited, and in <see cref="GameView"/> also a value hidden from the viewer.</param>
+/// <param name="LeftBaseThisTurn">The pawn left StartBase this turn, so it cannot use its ability.</param>
 public sealed record PawnState(
     PawnRef Pawn,
     PawnTypeId Type,
@@ -52,7 +52,7 @@ public sealed record PawnState(
     bool LeftBaseThisTurn,
     IReadOnlyList<StatusEffect> Effects);
 
-/// <param name="CommanderUsesLeft"><c>null</c> oznacza brak limitu.</param>
+/// <param name="CommanderUsesLeft"><c>null</c> means unlimited.</param>
 public sealed record SeatState(int Seat, CommanderId Commander, int? CommanderUsesLeft, IReadOnlyList<PawnState> Pawns);
 
 public sealed record TrapState(PawnRef Owner, int TrackIndex);
@@ -60,21 +60,21 @@ public sealed record TrapState(PawnRef Owner, int TrackIndex);
 [JsonConverter(typeof(JsonStringEnumConverter<TurnPhase>))]
 public enum TurnPhase
 {
-    /// <summary>Przed rzutem, także przed dodatkowym.</summary>
+    /// <summary>Before a roll, including the extra one.</summary>
     BeforeRoll,
-    /// <summary>Po rzucie: wybór pionka, wyleczenie albo powtórzenie rzutu.</summary>
+    /// <summary>After the roll: choosing a pawn, curing or rerolling.</summary>
     ChooseMove,
-    /// <summary>Po ruchu: umiejętności ACTIVE albo koniec tury.</summary>
+    /// <summary>After the move: ACTIVE abilities or ending the turn.</summary>
     AfterMove,
-    /// <summary>Mecz skończony, brak dozwolonych akcji.</summary>
+    /// <summary>The match is over, there are no legal actions.</summary>
     Finished,
 }
 
 /// <summary>
-/// Pełny stan meczu razem z ukrytymi pułapkami. Zna go tylko serwer.
-/// Do gracza i bota trafia wyłącznie <see cref="GameView"/>.
+/// Full match state including hidden traps. Only the server knows it.
+/// Players and the bot only ever get <see cref="GameView"/>.
 /// </summary>
-/// <param name="RollIsFinal">Wynik pochodzi z powtórzonego rzutu, więc nie można go powtórzyć ponownie.</param>
+/// <param name="RollIsFinal">The result comes from a reroll, so it cannot be rerolled again.</param>
 public sealed record GameState(
     int ActiveSeat,
     int TurnNumber,
@@ -85,9 +85,9 @@ public sealed record GameState(
     IReadOnlyList<TrapState> Traps,
     int? WinnerSeat);
 
-/// <summary>Stan widziany przez jednego gracza.</summary>
-/// <param name="Roll">Wynik kostki w fazie <see cref="TurnPhase.ChooseMove"/>, poza nią <c>null</c>.</param>
-/// <param name="OwnTraps">Tylko pułapki oglądającego.</param>
+/// <summary>State as seen by one player.</summary>
+/// <param name="Roll">Dice result in the <see cref="TurnPhase.ChooseMove"/> phase, otherwise <c>null</c>.</param>
+/// <param name="OwnTraps">Only the viewer's traps.</param>
 public sealed record GameView(
     int ViewerSeat,
     int ActiveSeat,
@@ -98,7 +98,7 @@ public sealed record GameView(
     IReadOnlyList<TrapState> OwnTraps,
     int? WinnerSeat);
 
-/// <summary>Dane do utworzenia meczu.</summary>
-/// <param name="Seats">Indeks na liście to numer miejsca.</param>
-/// <param name="StartingSeat">Wylosowany przez GameSession.</param>
+/// <summary>Data needed to create a match.</summary>
+/// <param name="Seats">The list index is the seat number.</param>
+/// <param name="StartingSeat">Drawn at random by GameSession.</param>
 public sealed record MatchSetup(IReadOnlyList<MatchLoadout> Seats, int StartingSeat);

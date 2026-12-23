@@ -3,13 +3,13 @@ using Runepawn.Contracts.Common;
 namespace Runepawn.Contracts.Identity;
 
 /// <summary>
-/// Klient sam losuje oba pola przy pierwszym uruchomieniu i trzyma je na urządzeniu. Nieznane
-/// <paramref name="DeviceId"/> tworzy konto, a znane wymaga zgodnego sekretu.
+/// The client generates both fields randomly on first launch and keeps them on the device. An unknown
+/// <paramref name="DeviceId"/> creates an account, a known one requires the matching secret.
 /// </summary>
-/// <param name="DeviceSecret">Co najmniej 32 losowe bajty w Base64. W bazie tylko jako skrót.</param>
+/// <param name="DeviceSecret">At least 32 random bytes in Base64. Stored in the database only as a hash.</param>
 public sealed record GuestLoginRequest(Guid DeviceId, string DeviceSecret) : Message
 {
-    // Sekrety nie mogą trafić do logów przez ToString().
+    // Secrets must not reach the logs through ToString().
     public override string ToString() => $"{nameof(GuestLoginRequest)} {{ DeviceId = {DeviceId} }}";
 }
 
@@ -23,7 +23,7 @@ public sealed record LogoutRequest(string RefreshToken) : Message
     public override string ToString() => nameof(LogoutRequest);
 }
 
-/// <param name="RefreshToken">Jednorazowy. Każde odświeżenie zwraca nowy.</param>
+/// <param name="RefreshToken">Single use. Every refresh returns a new one.</param>
 public sealed record AuthResponse(
     PlayerId Player,
     string DisplayName,
@@ -34,28 +34,28 @@ public sealed record AuthResponse(
     public override string ToString() => $"{nameof(AuthResponse)} {{ Player = {Player} }}";
 }
 
-/// <summary>Dane gracza widoczne dla innych.</summary>
+/// <summary>Player data visible to others.</summary>
 public sealed record PlayerSummary(PlayerId Player, string DisplayName);
 
-/// <summary>Implementuje Identity, woła Host.</summary>
+/// <summary>Implemented by Identity, called by Host.</summary>
 public interface IIdentityService
 {
     Task<Result<AuthResponse>> LoginAsGuestAsync(GuestLoginRequest request, CancellationToken cancellationToken = default);
     Task<Result<AuthResponse>> RefreshAsync(RefreshTokenRequest request, CancellationToken cancellationToken = default);
 
-    /// <summary>Unieważnia token odświeżania. Konto i sekret urządzenia zostają.</summary>
+    /// <summary>Revokes the refresh token. The account and the device secret remain.</summary>
     Task<Result> LogoutAsync(PlayerId player, LogoutRequest request, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Implementuje Identity, woła GameSession.</summary>
+/// <summary>Implemented by Identity, called by GameSession.</summary>
 public interface IPlayerDirectory
 {
-    /// <summary>Zwraca <c>null</c>, gdy gracz nie istnieje.</summary>
+    /// <summary>Returns <c>null</c> when the player does not exist.</summary>
     Task<PlayerSummary?> FindAsync(PlayerId player, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
-/// Sekcja konfiguracji <c>Jwt</c>, wspólna dla Identity (podpisuje) i Host (sprawdza). Algorytm: HS256.
+/// The <c>Jwt</c> configuration section, shared by Identity (signs) and Host (validates). Algorithm: HS256.
 /// </summary>
 public sealed class JwtSettings
 {
@@ -63,6 +63,6 @@ public sealed class JwtSettings
 
     public string Issuer { get; set; } = "";
     public string Audience { get; set; } = "";
-    /// <summary>Co najmniej 32 bajty w Base64. Tylko ze zmiennych środowiskowych, nigdy z repozytorium.</summary>
+    /// <summary>At least 32 bytes in Base64. Only from environment variables, never from the repository.</summary>
     public string SigningKey { get; set; } = "";
 }

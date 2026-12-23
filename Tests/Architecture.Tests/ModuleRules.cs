@@ -4,8 +4,8 @@ using System.Xml.Linq;
 namespace Runepawn.Architecture.Tests;
 
 /// <summary>
-/// Zasady niezależności z Docs/opis-projektu.md. Moduły serwera to osobne projekty, a moduły klienta mogą dzielić
-/// jeden projekt Godota, dlatego oprócz referencji sprawdzamy też nazwy przestrzeni użyte w kodzie.
+/// Independence rules from the project description in Docs/. Server modules are separate projects, while client modules may share
+/// one Godot project, so besides references we also check the namespaces used in code.
 /// </summary>
 internal static partial class ModuleRules
 {
@@ -34,7 +34,7 @@ internal static partial class ModuleRules
         CheckReferences(root, contracts, _ => false, violations);
         foreach (var project in Files(contracts, "*.csproj"))
             if (Elements(project, "PackageReference").Any())
-                violations.Add($"{Relative(root, project)}: kontrakty nie używają pakietów zewnętrznych");
+                violations.Add($"{Relative(root, project)}: contracts must not use external packages");
 
         return violations;
     }
@@ -46,7 +46,7 @@ internal static partial class ModuleRules
             {
                 var name = Path.GetFileNameWithoutExtension(reference.Replace('\\', '/'));
                 if (!isAllowed(name))
-                    violations.Add($"{Relative(root, project)}: niedozwolona referencja do {name}");
+                    violations.Add($"{Relative(root, project)}: forbidden reference to {name}");
             }
     }
 
@@ -56,7 +56,7 @@ internal static partial class ModuleRules
         foreach (var file in Files(module, "*.cs"))
             foreach (Match match in ModuleNamespace().Matches(File.ReadAllText(file)))
                 if (match.Groups[1].Value != side || match.Groups[2].Value != name)
-                    violations.Add($"{Relative(root, file)}: moduł {name} używa {match.Value}");
+                    violations.Add($"{Relative(root, file)}: module {name} uses {match.Value}");
     }
 
     private static IEnumerable<string> Elements(string project, string element) =>

@@ -40,7 +40,7 @@ public class JsonTests
         var restored = JsonSerializer.Deserialize(json, original.GetType(), ContractsJson.Options);
 
         Assert.Equivalent(original, restored, strict: true);
-        // Assert.Equivalent nie porównuje typów, więc drugi zapis wykrywa pomyloną klasę pochodną.
+        // Assert.Equivalent does not compare types, so the second write detects a wrong derived class.
         Assert.Equal(json, JsonSerializer.Serialize(restored, original.GetType(), ContractsJson.Options));
     }
 
