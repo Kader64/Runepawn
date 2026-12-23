@@ -27,7 +27,7 @@
   "matchview.card.stacks": "Stacks: {0}",
   "matchview.kind.Passive": "Passive",
   "matchview.kind.Active": "Active",
-  "matchview.kind.ActiveTurn": "Uses the whole turn",
+  "matchview.kind.ActiveTurn": "Ends your turn",
   "matchview.event.extra_roll": "Extra roll!",
   "matchview.event.bonus": "Bonus: +{0}",
   "matchview.event.captured_move": "Captured!",

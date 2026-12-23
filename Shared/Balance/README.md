@@ -16,6 +16,18 @@
 
 A description can show a value of its character: write its field in braces, e.g. `{poisonTurns}` or `{usesPerLife}`. The text then always agrees with the balance.
 
+## Descriptions
+
+Every description has the same scheme, one part per line (`\n`):
+
+1. One short sentence that says what the ability does. It is the only line on the pawn card and in the match, so it has to make sense alone.
+2. Lines with `- `: the exact rules, one per line, as short as possible. Leave out what follows from the general rules of the game. The number of uses and the end of the turn are shown by the card itself.
+3. At most one line with `> `: what a keyword means, only when it is not obvious.
+
+Keywords such as `**Line of Sight**` stand between `**` and are shown in gold. Numbers become bold by themselves. The loadout shows parts 2 and 3 after a touch of "Details".
+
+## Values
+
 | Ability | Value | Meaning |
 | --- | --- | --- |
 | `scent` | `bonusSteps` | Tiles added to a move |

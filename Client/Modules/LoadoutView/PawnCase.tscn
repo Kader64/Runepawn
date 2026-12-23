@@ -1,149 +1,132 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Modules/LoadoutView/PawnCase.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/case_hinge.svg" id="2"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/case_clasp.svg" id="3"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/commander_niche.svg" id="4"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_close.svg" id="5"]
 
 [sub_resource type="StyleBoxEmpty" id="none"]
 
 [node name="PawnCase" type="Control"]
-custom_minimum_size = Vector2(1040, 1000)
+custom_minimum_size = Vector2(1040, 656)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1040.0
-offset_bottom = 1000.0
+offset_bottom = 656.0
 mouse_filter = 2
 script = ExtResource("1")
-
-[node name="LidFrame" type="Panel" parent="."]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 1040.0
-offset_bottom = 430.0
-mouse_filter = 2
-theme_type_variation = &"CaseLidPanel"
 
 [node name="TrayFrame" type="Panel" parent="."]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 392.0
+offset_top = 0.0
 offset_right = 1040.0
-offset_bottom = 1000.0
+offset_bottom = 656.0
 mouse_filter = 2
 theme_type_variation = &"CaseTrayPanel"
 
-[node name="LidFelt" type="Panel" parent="."]
+[node name="Strip" type="Panel" parent="."]
 layout_mode = 0
 offset_left = 34.0
-offset_top = 34.0
+offset_top = 472.0
 offset_right = 1006.0
-offset_bottom = 380.0
+offset_bottom = 616.0
 mouse_filter = 2
 theme_type_variation = &"CaseFeltPanel"
 
 [node name="TrayFelt" type="Panel" parent="."]
 layout_mode = 0
 offset_left = 34.0
-offset_top = 440.0
+offset_top = 34.0
 offset_right = 1006.0
-offset_bottom = 850.0
+offset_bottom = 444.0
 mouse_filter = 2
 theme_type_variation = &"CaseFeltPanel"
 
 [node name="HingeLeft" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = 170.0
-offset_top = 372.0
-offset_right = 270.0
-offset_bottom = 444.0
+offset_left = 190.0
+offset_top = 430.0
+offset_right = 276.0
+offset_bottom = 486.0
 mouse_filter = 2
 texture = ExtResource("2")
 
+expand_mode = 1
 [node name="HingeRight" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = 770.0
-offset_top = 372.0
-offset_right = 870.0
-offset_bottom = 444.0
+offset_left = 764.0
+offset_top = 430.0
+offset_right = 850.0
+offset_bottom = 486.0
 mouse_filter = 2
 texture = ExtResource("2")
 
+expand_mode = 1
 [node name="Niche" type="TextureRect" parent="."]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = 66.0
-offset_top = 62.0
-offset_right = 356.0
-offset_bottom = 354.0
+offset_left = 54.0
+offset_top = 490.0
+offset_right = 162.0
+offset_bottom = 598.0
+expand_mode = 1
 mouse_filter = 2
 texture = ExtResource("4")
 
 [node name="CommanderClip" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = 66.0
-offset_top = 34.0
-offset_right = 356.0
-offset_bottom = 348.0
+offset_left = 54.0
+offset_top = 478.0
+offset_right = 162.0
+offset_bottom = 596.0
 clip_contents = true
 mouse_filter = 2
 
 [node name="Commander" type="TextureRect" parent="CommanderClip"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 1.0
-offset_top = -24.0
-offset_right = 288.0
-offset_bottom = 339.0
+offset_left = -32.0
+offset_top = 6.0
+offset_right = 140.0
+offset_bottom = 223.0
 texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 
 [node name="CommanderCaption" type="Label" parent="."]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = 390.0
-offset_top = 58.0
-offset_right = 990.0
-offset_bottom = 110.0
+offset_left = 560.0
+offset_top = 496.0
+offset_right = 966.0
+offset_bottom = 592.0
 mouse_filter = 2
 theme_type_variation = &"AccentLabel"
 text = "loadout.commander"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="CommanderName" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 390.0
-offset_top = 104.0
-offset_right = 990.0
-offset_bottom = 202.0
+offset_left = 184.0
+offset_top = 496.0
+offset_right = 640.0
+offset_bottom = 592.0
 mouse_filter = 2
 theme_type_variation = &"HeadingLabel"
 vertical_alignment = 1
-
-[node name="CommanderEffect" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 390.0
-offset_top = 208.0
-offset_right = 980.0
-offset_bottom = 370.0
-mouse_filter = 2
-theme_type_variation = &"NoteLabel"
-theme_override_constants/line_spacing = -8
-theme_override_font_sizes/font_size = 36
-autowrap_mode = 2
-text_overrun_behavior = 3
-max_lines_visible = 3
 
 [node name="Lid" type="Button" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 34.0
-offset_top = 34.0
+offset_top = 472.0
 offset_right = 1006.0
-offset_bottom = 380.0
+offset_bottom = 616.0
 mouse_filter = 1
 theme_override_styles/normal = SubResource("none")
 theme_override_styles/hover = SubResource("none")
@@ -156,34 +139,16 @@ layout_mode = 0
 offset_left = 0.0
 offset_top = 0.0
 offset_right = 1040.0
-offset_bottom = 1000.0
+offset_bottom = 656.0
 mouse_filter = 2
-
-[node name="ClaspLeft" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 6.0
-offset_top = 850.0
-offset_right = 86.0
-offset_bottom = 960.0
-mouse_filter = 2
-texture = ExtResource("3")
-
-[node name="ClaspRight" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 954.0
-offset_top = 850.0
-offset_right = 1034.0
-offset_bottom = 960.0
-mouse_filter = 2
-texture = ExtResource("3")
 
 [node name="Status" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 120.0
-offset_top = 868.0
-offset_right = 920.0
-offset_bottom = 952.0
+offset_left = 70.0
+offset_top = 496.0
+offset_right = 970.0
+offset_bottom = 592.0
 mouse_filter = 2
 theme_type_variation = &"SuccessLabel"
 theme_override_colors/font_outline_color = Color(0.106, 0.067, 0.2, 1)
@@ -195,10 +160,10 @@ vertical_alignment = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 884.0
-offset_top = 882.0
-offset_right = 940.0
-offset_bottom = 938.0
+offset_left = 906.0
+offset_top = 516.0
+offset_right = 962.0
+offset_bottom = 572.0
 texture = ExtResource("5")
 expand_mode = 1
 stretch_mode = 5
@@ -208,10 +173,10 @@ mouse_filter = 2
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 100.0
-offset_top = 846.0
-offset_right = 940.0
-offset_bottom = 990.0
+offset_left = 34.0
+offset_top = 472.0
+offset_right = 1006.0
+offset_bottom = 616.0
 mouse_filter = 1
 theme_override_styles/normal = SubResource("none")
 theme_override_styles/hover = SubResource("none")

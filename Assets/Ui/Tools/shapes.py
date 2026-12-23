@@ -69,12 +69,13 @@ def slab(w, h, palette, cut, depth, rim=0, sheen=True, stud=False, outline=6):
     border = f'stroke="{edge}" stroke-width="4"' if r else ""
     body += f'<path d="{octagon(o + r, o + r, W - 2 * r, H - 2 * r, cut - r * .4)}" fill="url(#face)" {border}/>'
     if sheen:
-        x, y, sw, sh, c = o + r + 7, o + r + 7, W - 2 * r - 14, (H - 2 * r) * .44, cut - r * .4 - 3
-        body += (f'<path d="M{x + c} {y}H{x + sw - c}L{x + sw} {y + c}V{y + sh - 14:.0f}L{x + sw - 14} {y + sh:.0f}'
-                 f'H{x + 14}L{x} {y + sh - 14:.0f}V{y + c}Z" fill="#fff" fill-opacity=".15"/>')
+        # Light from above, which fades out before the middle, so that the face has no visible seam.
+        defs += ('<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".26"/>'
+                 '<stop offset=".35" stop-color="#fff" stop-opacity=".1"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/></linearGradient>')
+        body += f'<path d="{octagon(o + r, o + r, W - 2 * r, H - 2 * r, cut - r * .4)}" fill="url(#sheen)"/>'
     left, right, high = o + r, o + W - r, o + r
     body += (f'<path d="M{left + 5} {high + cut + 4}L{left + cut + 2} {high + 5}H{right - cut - 2}L{right - 5} {high + cut + 4}" fill="none" '
-             'stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".45"/>')
+             'stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".35"/>')
     if stud:
         middle = o + H / 2
         for x in (o + r / 2 + 1, o + W - r / 2 - 1):

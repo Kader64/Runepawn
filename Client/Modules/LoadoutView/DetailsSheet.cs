@@ -9,14 +9,23 @@ namespace Runepawn.Client.LoadoutView;
 /// <param name="IsMain">The orange look, for the action the player most likely came for.</param>
 internal sealed record DetailsAction(string TextKey, bool IsMain, Action Run);
 
+/// <summary>A fact about the ability in a few words.</summary>
+/// <param name="Icon">A name from <see cref="UiNames"/>, or <c>null</c>.</param>
+/// <param name="IsCost">In the color that the match uses for abilities that end the turn.</param>
+internal sealed record Tag(string? Icon, string Text, bool IsCost = false);
+
 /// <summary>Window over the whole screen, the menu's bar included, that describes one pawn or commander and offers one action.</summary>
 internal sealed partial class DetailsSheet : CanvasLayer
 {
-    private const float AlcoveHeight = 520;
-    private const float SmallestAlcove = 200;
+    private const float AlcoveHeight = 440;
+    private const float SmallestAlcove = 190;
     /// <summary>Free space above the window, which the close button reaches into.</summary>
     private const float Above = 60;
+    /// <summary>A commander fills the whole picture, a pawn leaves space above its head.</summary>
+    private const float CommanderScale = 0.84f;
     private const float Below = 16;
+    private static readonly Color Fact = new("e4d9f7");
+    private static readonly Color Cost = new("ffab94");
 
     private Button _action = null!;
     private Control _window = null!;
@@ -24,6 +33,9 @@ internal sealed partial class DetailsSheet : CanvasLayer
     private Vector2 _shadow;
     private float _shadowHeight;
     private Action? _onAction;
+    private string _description = "";
+    private bool _detailed;
+    private float _figureScale = 1;
 
     /// <summary>The part of the viewport without the camera cut-out and system bars. The window covers the whole screen, so App does not keep it away from them.</summary>
     public Func<Viewport, Rect2> SafeArea { get; set; } = DeviceSafeArea;
@@ -43,6 +55,7 @@ internal sealed partial class DetailsSheet : CanvasLayer
             Close();
             action?.Invoke();
         };
+        GetNode<Button>("%Rules").Pressed += () => ShowRules(!_detailed);
         GetNode<Button>("%Close").Pressed += Close;
         GetNode<Control>("%Shade").GuiInput += input =>
         {
@@ -60,48 +73,80 @@ internal sealed partial class DetailsSheet : CanvasLayer
     public void Open(PawnDefinition pawn, Texture2D? picture, ILocalizer texts, DetailsAction? action)
     {
         var ability = pawn.Ability;
-        var description = texts.Translate(ability.DescriptionKey);
-        if (ability.Kind == AbilityKind.ActiveTurn) description += " " + texts.Translate("loadout.ends_turn");
-        Fill(picture, pawn.NameKey, AbilityFilter.Of(ability).Icon, ability.NameKey, description, Limits(ability, texts), action);
+        var tags = new List<Tag>();
+        if (ability.Kind == AbilityKind.Passive) tags.Add(new(UiNames.IconPassive, texts.Translate("loadout.tag.passive")));
+        else tags.AddRange(Limits("loadout.tag.charges", ability.Uses, ability.CooldownTurns, texts));
+        if (ability.Kind == AbilityKind.ActiveTurn) tags.Add(new(null, texts.Translate("loadout.tag.ends_turn"), IsCost: true));
+        _figureScale = 1;
+        Fill(picture, pawn.NameKey, ability.NameKey, tags, texts.Translate(ability.DescriptionKey), action);
     }
 
-    public void Open(CommanderDefinition commander, Texture2D? picture, ILocalizer texts, DetailsAction? action) =>
-        Fill(picture, commander.NameKey, null, "loadout.commander", texts.Translate(commander.DescriptionKey),
-            Limits("loadout.uses.match", commander.Uses, commander.CooldownTurns, texts), action);
+    public void Open(CommanderDefinition commander, Texture2D? picture, ILocalizer texts, DetailsAction? action)
+    {
+        _figureScale = CommanderScale;
+        Fill(picture, commander.NameKey, "loadout.commander", Limits("loadout.tag.charges_match", commander.Uses, commander.CooldownTurns, texts),
+            texts.Translate(commander.DescriptionKey), action);
+    }
 
     public void Close() => Visible = false;
 
-    private static string Limits(AbilityDefinition ability, ILocalizer texts) => ability.Kind == AbilityKind.Passive
-        ? "loadout.uses.passive"
-        : Limits("loadout.uses", ability.Uses, ability.CooldownTurns, texts);
-
-    private static string Limits(string usesKey, int? uses, int? cooldownTurns, ILocalizer texts)
+    private static List<Tag> Limits(string usesKey, int? uses, int? cooldownTurns, ILocalizer texts)
     {
-        var limits = new List<string>();
-        if (uses is { } count) limits.Add(texts.Translate(usesKey, count));
-        if (cooldownTurns is { } turns) limits.Add(texts.Translate("loadout.cooldown", turns));
-        return limits.Count > 0 ? string.Join(" ", limits) : "loadout.uses.unlimited";
+        var tags = new List<Tag>();
+        if (uses is { } count) tags.Add(new(UiNames.IconCharges, texts.Translate(usesKey, count)));
+        if (cooldownTurns is { } turns) tags.Add(new(UiNames.IconCooldown, texts.Translate("loadout.tag.cooldown", turns)));
+        if (tags.Count == 0) tags.Add(new(null, texts.Translate("loadout.tag.unlimited")));
+        return tags;
     }
 
-    private void Fill(
-        Texture2D? picture, string name, string? icon, string ability, string description, string limits, DetailsAction? action)
+    private void Fill(Texture2D? picture, string name, string ability, List<Tag> tags, string description, DetailsAction? action)
     {
         GetNode<TextureRect>("%Picture").Texture = picture;
         GetNode<Label>("%Name").Text = name;
-        GetNode<TextureRect>("%Kind").Texture = icon is null ? null : Look.Ui(icon);
-        GetNode<TextureRect>("%Kind").Visible = icon is not null;
         GetNode<Label>("%Ability").Text = ability;
-        GetNode<Label>("%Limits").Text = limits;
-        GetNode<Label>("%Description").Text = description;
+        _description = description;
+        ShowRules(false);
+        var row = GetNode<Container>("%Tags");
+        Look.Clear(row);
+        foreach (var tag in tags) row.AddChild(Sign(tag));
 
         _onAction = action?.Run;
         _action.Visible = action is not null;
         _action.Text = action?.TextKey ?? "";
-        _action.ThemeTypeVariation = action is { IsMain: true } ? ThemeVariations.PrimaryLargeButton : "";
+        _action.ThemeTypeVariation = action is { IsMain: true } ? ThemeVariations.PrimaryButton : "";
         Visible = true;
         FitHeight();
-        Look.Fit(GetNode<Label>("%Name"), 112, 880);
-        Look.Fit(GetNode<Label>("%Ability"), 66, 700);
+        Look.Fit(GetNode<Label>("%Name"), 92, 880);
+        Look.Fit(GetNode<Label>("%Ability"), 60, 800);
+    }
+
+    /// <summary>The card first says only what the ability does. The exact rules unfold on request.</summary>
+    private void ShowRules(bool detailed)
+    {
+        _detailed = detailed;
+        GetNode<RuleText>("%Description").Show(_description, detailed);
+        GetNode<Button>("%Rules").Text = detailed ? "loadout.action.less" : "loadout.action.details";
+        // A container does not get lower by itself.
+        _window.ResetSize();
+    }
+
+    /// <summary>An icon and a text without a frame, so the line does not look like something to press.</summary>
+    private static HBoxContainer Sign(Tag tag)
+    {
+        var sign = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        sign.AddThemeConstantOverride("separation", 14);
+        if (tag.Icon is not null)
+        {
+            var icon = Look.Picture(Look.Ui(tag.Icon), default);
+            icon.CustomMinimumSize = new Vector2(44, 44);
+            sign.AddChild(icon);
+        }
+        // On the light card the small text needs more contrast than in a dark panel.
+        var text = Look.Line(tag.Text, ThemeVariations.NoteLabel, 42, default);
+        text.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
+        text.AddThemeColorOverride("font_color", tag.IsCost ? Cost : Fact);
+        sign.AddChild(text);
+        return sign;
     }
 
     /// <summary>On a short screen the figure gets smaller, so the text and the button keep their size.</summary>
@@ -120,13 +165,13 @@ internal sealed partial class DetailsSheet : CanvasLayer
         var height = Mathf.Clamp(safe.Size.Y - Above - Below - rest, SmallestAlcove, AlcoveHeight);
         var scale = height / AlcoveHeight;
         _alcove.CustomMinimumSize = new Vector2(_alcove.CustomMinimumSize.X, height);
-        _alcove.Shadow = _shadow * scale;
+        _alcove.Shadow = _shadow * scale * _figureScale;
         _alcove.ShadowHeight = _shadowHeight * scale;
 
         // The figure stands a little in front of the alcove.
         var picture = GetNode<Control>("%Picture");
-        picture.Size = new Vector2(568, 719) * scale;
-        picture.Position = new Vector2((_alcove.CustomMinimumSize.X - picture.Size.X) / 2, height + 57 * scale - picture.Size.Y);
+        picture.Size = new Vector2(470, 595) * scale * _figureScale;
+        picture.Position = new Vector2((_alcove.CustomMinimumSize.X - picture.Size.X) / 2, height + 30 * scale - picture.Size.Y);
     }
 
     private static Rect2 DeviceSafeArea(Viewport viewport)

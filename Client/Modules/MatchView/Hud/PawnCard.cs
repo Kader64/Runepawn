@@ -55,14 +55,15 @@ internal sealed partial class PawnCard : PanelContainer
         top.AddChild(texts);
         HudStyle.Sized(_title, 64);
         _title.AddThemeColorOverride("font_color", Palette.Amber);
-        _title.ClipText = true;
+        // Not ClipText, which also cuts the outline of the first letter.
+        _title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         texts.AddChild(_title);
 
         var state = HudStyle.Spaced(new HBoxContainer(), 18);
         state.AddChild(_uses);
         _details.AddThemeColorOverride("font_color", Palette.Coral);
         _details.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _details.ClipText = true;
+        _details.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         state.AddChild(_details);
         texts.AddChild(state);
 
@@ -108,13 +109,16 @@ internal sealed partial class PawnCard : PanelContainer
 
         ShowDescription(input.IsTargeting
             ? _localizer.Translate("matchview.hint.target")
-            : definition is null ? "" : _translate(definition.Ability.DescriptionKey));
+            : definition is null ? "" : Effect(_translate(definition.Ability.DescriptionKey)));
 
         _use.Visible = input.CanUseSelected && !input.IsTargeting;
         _move.Visible = input.SelectedMove is not null && !input.IsTargeting;
         _cure.Visible = input.SelectedCure is not null && !input.IsTargeting;
         _close.Text = input.IsTargeting ? "matchview.card.cancel" : "matchview.card.back";
     }
+
+    /// <summary>The first line of a description says what the ability does. The rules below it are read before the match.</summary>
+    private static string Effect(string description) => description.Split('\n')[0].Replace("**", "");
 
     /// <summary>Long descriptions get smaller letters instead of losing their end.</summary>
     private void ShowDescription(string text)

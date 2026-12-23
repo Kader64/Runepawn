@@ -107,7 +107,6 @@ auto_translate_mode = 2
 theme_type_variation = &"SubheadingLabel"
 theme_override_font_sizes/font_size = 50
 vertical_alignment = 1
-clip_text = true
 text_overrun_behavior = 3
 
 [node name="Status" type="Label" parent="Pager/BattlePage/Player"]

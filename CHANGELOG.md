@@ -14,6 +14,12 @@ The app and the server have to be updated together.
 - **Start tiles** protect nobody. Pawns that stand there can be captured by moves and by every ability, and an opponent may stop on your start tile until you roll a 6 and capture them.
 - The bot plays by the new rules and goes around enemy traps.
 
+**Interface**
+
+- Shorter pawn descriptions with highlighted keywords. The exact rules unfold under "Details".
+- The loadout shows the four pawns first and the commander in a slim strip below them.
+- Calmer buttons with a lower edge, and smoother colours on all blocks.
+
 **Board**
 
 - The start bases stand on grass, with stones in the corners instead of lamps.
