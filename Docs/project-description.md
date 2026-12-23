@@ -28,7 +28,7 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 | --- | --- | --- |
 | Start base | `StartBase` | Where pawns wait off the board |
 | Start tile | `StartTile` | The tile a pawn enters when it leaves the start base |
-| Track | `Track` | The 56 shared board tiles |
+| Track | `Track` | The 48 shared board tiles |
 | Home lane | `HomeLane` | Tiles for one player only, before the finish |
 | Home | `Home` | The pawn's finish |
 | Capture | `Capture` | The pawn returns to its start base |
@@ -41,9 +41,9 @@ The first player to bring all 4 pawns home wins. With 3 or 4 players the match g
 
 ### Board
 
-- Cross-shaped board: 56 track tiles indexed 0–55, movement is clockwise. The four corner cells of the middle 3x3 square belong to the track, so pawns turn through them instead of moving diagonally.
-- In 1v1 the start tiles are 0 and 28, so the players sit opposite each other. Four players start on 0, 14, 28 and 42. Three players, which is one against two bots, start on 0, 14 and 28, and one side stays empty.
-- A pawn travels 55 track tiles, counting its start tile, then 5 home lane tiles, then enters home.
+- Cross-shaped board: 48 track tiles indexed 0–47, movement is clockwise. The four corner cells of the middle 3x3 square belong to the track, so pawns turn through them instead of moving diagonally.
+- In 1v1 the start tiles are 0 and 24, so the players sit opposite each other. Four players start on 0, 12, 24 and 36. Three players, which is one against two bots, start on 0, 12 and 24, and one side stays empty.
+- A pawn travels 47 track tiles, counting its start tile, then 4 home lane tiles, then enters home.
 - Entering home requires an exact roll. A move that overshoots home is not allowed.
 
 ### Turn flow

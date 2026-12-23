@@ -7,16 +7,16 @@ namespace Runepawn.Contracts.Game;
 /// <summary>Board dimensions, shared by GameRules, Bot and MatchView.</summary>
 public static class Board
 {
-    public const int TrackLength = 56;
+    public const int TrackLength = 48;
     /// <summary>Track tiles on one pawn's path, including the start tile.</summary>
-    public const int TrackTilesPerPawn = 55;
-    public const int HomeLaneLength = 5;
+    public const int TrackTilesPerPawn = 47;
+    public const int HomeLaneLength = 4;
     /// <summary>Value of <see cref="PawnState.Steps"/> in Home.</summary>
     public const int HomeSteps = TrackTilesPerPawn + HomeLaneLength;
     public const int PawnsPerPlayer = 4;
 
     /// <summary>Track tiles where the path turns.</summary>
-    public static readonly IReadOnlyList<int> TrackCorners = [5, 11, 13, 19, 25, 27, 33, 39, 41, 47, 53, 55];
+    public static readonly IReadOnlyList<int> TrackCorners = [4, 9, 11, 16, 21, 23, 28, 33, 35, 40, 45, 47];
 
     public const int MinPlayers = 2;
     public const int MaxPlayers = 4;
@@ -27,9 +27,9 @@ public static class Board
     /// </summary>
     public static readonly IReadOnlyDictionary<int, IReadOnlyList<int>> StartTiles = new Dictionary<int, IReadOnlyList<int>>
     {
-        [2] = [0, 28],
-        [3] = [0, 14, 28],
-        [4] = [0, 14, 28, 42],
+        [2] = [0, 24],
+        [3] = [0, 12, 24],
+        [4] = [0, 12, 24, 36],
     };
 
     /// <summary>Start tiles in 1v1. The list index is the seat number.</summary>
@@ -45,7 +45,7 @@ public enum PawnZone
     Home,
 }
 
-/// <param name="Index">0–55 on the Track, 0–4 on the HomeLane, always 0 in StartBase and Home.</param>
+/// <param name="Index">0–47 on the Track, 0–3 on the HomeLane, always 0 in StartBase and Home.</param>
 public readonly record struct PawnLocation(PawnZone Zone, int Index);
 
 /// <summary>A specific pawn in a match.</summary>

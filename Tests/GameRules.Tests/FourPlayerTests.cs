@@ -11,12 +11,12 @@ public sealed class FourPlayerTests
     private readonly Scenario _game = new(players: 4);
 
     [Theory]
-    [InlineData(2, 1, 28)]
-    [InlineData(3, 1, 14)]
-    [InlineData(3, 2, 28)]
-    [InlineData(4, 1, 14)]
-    [InlineData(4, 2, 28)]
-    [InlineData(4, 3, 42)]
+    [InlineData(2, 1, 24)]
+    [InlineData(3, 1, 12)]
+    [InlineData(3, 2, 24)]
+    [InlineData(4, 1, 12)]
+    [InlineData(4, 2, 24)]
+    [InlineData(4, 3, 36)]
     public void Everyone_leaves_the_base_on_their_own_start_tile(int players, int seat, int tile)
     {
         var game = new Scenario(players: players).TurnOf(seat);
@@ -86,9 +86,9 @@ public sealed class FourPlayerTests
     public void Trap_cannot_be_placed_on_any_start_tile()
     {
         var trapper = _game.Mine(Trapper);
-        Assert.False(_game.OnTrack(trapper, 14).Can(new UseAbility(trapper, null)));
-        Assert.False(_game.OnTrack(trapper, 42).Can(new UseAbility(trapper, null)));
-        Assert.True(_game.OnTrack(trapper, 15).Can(new UseAbility(trapper, null)));
+        Assert.False(_game.OnTrack(trapper, 12).Can(new UseAbility(trapper, null)));
+        Assert.False(_game.OnTrack(trapper, 36).Can(new UseAbility(trapper, null)));
+        Assert.True(_game.OnTrack(trapper, 13).Can(new UseAbility(trapper, null)));
     }
 
     [Theory]
