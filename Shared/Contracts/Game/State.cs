@@ -15,6 +15,9 @@ public static class Board
     public const int HomeSteps = TrackTilesPerPawn + HomeLaneLength;
     public const int PawnsPerPlayer = 4;
 
+    /// <summary>Track tiles where the path turns.</summary>
+    public static readonly IReadOnlyList<int> TrackCorners = [5, 11, 13, 19, 25, 27, 33, 39, 41, 47, 53, 55];
+
     /// <summary>Start tiles in 1v1. The list index is the seat number.</summary>
     public static readonly IReadOnlyList<int> DuelStartTiles = [0, 28];
 }
@@ -36,7 +39,9 @@ public readonly record struct PawnLocation(PawnZone Zone, int Index);
 /// <param name="Slot">Position in the loadout, 0–3.</param>
 public readonly record struct PawnRef(int Seat, int Slot);
 
-/// <param name="TurnsLeft">Turns of the owner of the affected pawn. Decreases at the end of their turn.</param>
+/// <param name="TurnsLeft">
+/// Turns of the owner of the affected pawn. Decreases at the end of their turn, so an effect applied in that turn counts it too.
+/// </param>
 /// <param name="Source">Pawn that applied the effect.</param>
 public sealed record StatusEffect(StatusEffectId Id, int TurnsLeft, PawnRef Source);
 
@@ -49,6 +54,7 @@ public sealed record StatusEffect(StatusEffectId Id, int TurnsLeft, PawnRef Sour
 /// The owner's turns until the ability can be used again, 0 when it is ready. Decreases at the start of their turn.
 /// In <see cref="GameView"/> it is always 0 for an enemy ability whose use is hidden.
 /// </param>
+/// <param name="Stacks">Collected by the pawn's ability, e.g. souls. A capture sets it to 0.</param>
 public sealed record PawnState(
     PawnRef Pawn,
     PawnTypeId Type,
@@ -59,7 +65,8 @@ public sealed record PawnState(
     IReadOnlyList<StatusEffect> Effects,
     int? AbilityUses = null,
     int? AbilityCooldownTurns = null,
-    int AbilityCooldownLeft = 0);
+    int AbilityCooldownLeft = 0,
+    int Stacks = 0);
 
 /// <param name="CommanderUsesLeft">For the rest of the match, <c>null</c> means unlimited.</param>
 /// <param name="CommanderCooldownTurns">As <see cref="PawnState.AbilityCooldownTurns"/>.</param>
@@ -92,6 +99,7 @@ public enum TurnPhase
 /// Players and the bot only ever get <see cref="GameView"/>.
 /// </summary>
 /// <param name="RollIsFinal">The result comes from a reroll, so it cannot be rerolled again.</param>
+/// <param name="RollOnlyFor">The only pawn that may use the current extra roll, <c>null</c> when every pawn may.</param>
 public sealed record GameState(
     int ActiveSeat,
     int TurnNumber,
@@ -100,11 +108,13 @@ public sealed record GameState(
     bool RollIsFinal,
     IReadOnlyList<SeatState> Seats,
     IReadOnlyList<TrapState> Traps,
-    int? WinnerSeat);
+    int? WinnerSeat,
+    PawnRef? RollOnlyFor = null);
 
 /// <summary>State as seen by one player.</summary>
 /// <param name="Roll">Dice result in the <see cref="TurnPhase.ChooseMove"/> phase, otherwise <c>null</c>.</param>
 /// <param name="OwnTraps">Only the viewer's traps.</param>
+/// <param name="RollOnlyFor">As in <see cref="GameState"/>.</param>
 public sealed record GameView(
     int ViewerSeat,
     int ActiveSeat,
@@ -113,7 +123,8 @@ public sealed record GameView(
     int? Roll,
     IReadOnlyList<SeatState> Seats,
     IReadOnlyList<TrapState> OwnTraps,
-    int? WinnerSeat);
+    int? WinnerSeat,
+    PawnRef? RollOnlyFor = null);
 
 /// <summary>Data needed to create a match.</summary>
 /// <param name="Seats">The list index is the seat number.</param>
