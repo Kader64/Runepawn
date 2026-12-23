@@ -1,0 +1,54 @@
+using Godot;
+using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Contracts.Client;
+
+namespace Runepawn.Client.Menu;
+
+/// <summary>Shown to a new player, after logging out and when the session expires. The MVP only has guest accounts.</summary>
+internal sealed partial class LoginScreen : Control, IScreen
+{
+    private readonly CancellationTokenSource _closed = new();
+    private GameEntry _entry = null!;
+    private IScreenNavigator _navigator = null!;
+    private MenuAudio _audio = null!;
+    private Button _guest = null!;
+    private Label _error = null!;
+
+    public void Initialize(IServiceProvider services)
+    {
+        _entry = services.GetRequiredService<GameEntry>();
+        _navigator = services.GetRequiredService<IScreenNavigator>();
+        _audio = services.GetRequiredService<MenuAudio>();
+    }
+
+    public override void _Ready()
+    {
+        _guest = GetNode<Button>("%Guest");
+        _error = GetNode<Label>("%Error");
+        _guest.Pressed += Login;
+        _audio.Attach(this);
+    }
+
+    public override void _ExitTree() => _closed.Cancel();
+
+    private async void Login()
+    {
+        _guest.Disabled = true;
+        _guest.Text = "menu.login.busy";
+        _error.Text = "";
+
+        var result = await _entry.LoginAsync((_, _) => { }, _closed.Token);
+        if (_closed.IsCancellationRequested) return;
+
+        if (result.Error is { } error)
+        {
+            _error.Text = $"error.{error.Code}";
+            _guest.Text = "menu.login.guest";
+            _guest.Disabled = false;
+            return;
+        }
+
+        if (result.Next == ScreenId.Match) _audio.StopMusic();
+        _navigator.Show(result.Next);
+    }
+}
