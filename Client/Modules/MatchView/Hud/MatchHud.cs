@@ -72,6 +72,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public MessageOverlay Message => _message;
     public Button Primary => _primary;
     public Button? RerollButton => _reroll;
+    public string AnnouncementText => _announcement.Text;
     public bool IsWarningVisible => _warning.Visible;
 
     // Before any button is inside the tree, so the ones added later are heard too.
@@ -194,7 +195,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     }
 
     public void Announce(string key, AnnouncementTone tone, params object[] args) =>
-        Announce(args.Length == 0 ? Translate(key) : _localizer.Translate(key, args), tone);
+        ShowAnnouncement(args.Length == 0 ? Translate(key) : _localizer.Translate(key, args), tone);
 
     public void ShowError(ErrorCode error) => Announce("error." + error, AnnouncementTone.Bad);
 
@@ -291,7 +292,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
             : _localizer.Translate("matchview.hint.after_move");
     }
 
-    private void Announce(string text, AnnouncementTone tone)
+    private void ShowAnnouncement(string text, AnnouncementTone tone)
     {
         _announcement.Text = text;
         _announcement.AddThemeColorOverride("font_color", tone switch
