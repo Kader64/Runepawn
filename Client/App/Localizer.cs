@@ -18,7 +18,9 @@ internal sealed class Localizer : ILocalizer
         foreach (var locale in Locales)
         {
             var translation = new Translation { Locale = locale };
-            var loaded = new HashSet<string>();
+            var characters = CharacterTexts.Load(locale);
+            foreach (var (key, text) in characters) translation.AddMessage(key, text);
+            var loaded = new HashSet<string>(characters.Keys);
             foreach (var folder in folderList)
             {
                 var path = $"{folder.TrimEnd('/')}/{locale}.json";

@@ -63,7 +63,7 @@ The first player to bring all 4 pawns home wins.
 - In 1v1 this protection applies to tiles 0 and 28.
 - There is no capturing on the home lane or in home.
 - A pawn cannot end its move on a tile taken by an allied pawn. This also applies to the home lane, and a pawn cannot leave the start base while an ally stands on the start tile. Pawns do not block the way and can be jumped over.
-- A captured pawn loses its active effects. Spent ability uses do not come back.
+- A captured pawn loses its active effects and gets all its ability uses back. A cooldown keeps running.
 
 ### Time and inactivity
 
@@ -81,7 +81,7 @@ An effect is counted in turns of the owner of the affected pawn. The counter dec
 
 The MVP has 6 pawns and one commander. The “Clarification” column completes the original ability descriptions.
 
-| Pawn | Ability | Type | Uses | Effect | Clarification |
+| Pawn | Ability | Type | Uses per life | Effect | Clarification |
 | --- | --- | --- | --- | --- | --- |
 | Wolf | Scent | PASSIVE | unlimited | +1 movement when the nearest pawn ahead of it is an enemy | Line of sight has no distance limit and covers the whole lap, also past the turn to its own home lane. The bonus always applies: if it would make the pawn overshoot home, the pawn cannot move |
 | Jester | Fool's Immunity | PASSIVE | unlimited | Immune to negative effects, cannot capture | Can be captured normally. Cannot move onto a tile with an enemy, also when leaving the start base. Traps do not trigger on it and stay hidden. Toxic Shot cannot target it |
@@ -91,6 +91,10 @@ The MVP has 6 pawns and one commander. The “Clarification” column completes 
 | Assassin | Backstab | ACTIVE | 1 | When the Assassin is in an enemy's line of sight within 3 tiles, it can teleport to the tile directly behind that enemy | The enemy's line of sight counts, not the Assassin's. The tile 1 behind the enemy must be free, otherwise the ability cannot be used. It also cannot be used if the Assassin would land before its own start tile. Does not consume the turn. The teleport itself does not capture |
 
 **Common rules:** passive abilities work only on the track. Abilities of pawns in the start base or home are inactive. Line of sight runs forward along the track from the pawn that is looking and ends at the first pawn in range. A pawn standing in between hides those behind it.
+
+**Limits of use:** an ability is always on (passive), has a number of uses per life that come back when the pawn is captured, or has a cooldown in the owner's turns. Uses and a cooldown can be combined. A commander has uses per match, a cooldown or both.
+
+**Balance and texts:** numbers, names and descriptions of all characters are in one file, `Shared/Balance/characters.json`.
 
 **Commander (working name: Oracle):** once per match, lets the player repeat a dice roll before choosing a move. The second result is final. After a roll with no possible move, using an `ACTIVE` ability closes that roll, so it can no longer be repeated (not confirmed by Kader).
 
@@ -184,7 +188,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 **7. GameRules** (`features/game-rules`)
 
 - A pure rules engine: state and action in, new state and events out. No network, database or clock.
-- Returns the list of allowed actions. Each ability is a separate class.
+- Returns the list of allowed actions. Abilities are put together from reusable parts.
 - Done when tests cover every rule and ability, and 10,000 random matches finish without an invalid state.
 
 **8. GameSession** (`features/game-session`)

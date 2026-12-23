@@ -23,7 +23,7 @@ The screen where the player browses pawns and commanders and builds a loadout. I
 
 ## Texts
 
-Besides its own `loadout.*` keys, the module holds the names and descriptions of the whole catalog: `pawn.<id>.name`, `ability.<id>.name`, `ability.<id>.description`, `commander.<id>.name` and `commander.<id>.description`. The server sends these keys and other modules may translate them. A new pawn needs its texts here.
+The module holds only its own `loadout.*` keys. The names and descriptions of pawns, abilities and commanders come from [`Shared/Balance/characters.json`](../../../Shared/Balance/README.md): App loads them under the keys that the server's catalog sends.
 
 ## Files
 

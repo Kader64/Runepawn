@@ -50,7 +50,11 @@ public sealed class CatalogTests
     {
         { "repeated pawn", c => c["pawns"]![1]!["id"] = "wolf" },
         { "repeated commander", c => c["commanders"]!.AsArray().Add(c["commanders"]![0]!.DeepClone()) },
-        { "zero uses", c => c["pawns"]![2]!["ability"]!["uses"] = 0 },
+        { "repeated ability", c => c["pawns"]![1]!["ability"]!["id"] = "scent" },
+        { "zero uses", c => c["pawns"]![2]!["ability"]!["usesPerLife"] = 0 },
+        { "zero cooldown", c => c["pawns"]![2]!["ability"]!["cooldownTurns"] = 0 },
+        { "misspelled field", c => c["pawns"]![2]!["ability"]!["usesPerLive"] = 2 },
+        { "missing Polish name", c => c["pawns"]![0]!["name"]!.AsObject().Remove("pl") },
         { "unknown starter pawn", c => c["starter"]!["pawns"]![0] = "dragon" },
         { "repeated starter commander", c => c["starter"]!["commanders"]!.AsArray().Add("oracle") },
         { "starter loadout with a pawn that is not granted", c => c["starter"]!["pawns"]!.AsArray().RemoveAt(0) },
@@ -61,7 +65,7 @@ public sealed class CatalogTests
     [MemberData(nameof(Mistakes), DisableDiscoveryEnumeration = true)]
     public void Contradictory_catalog_is_rejected(string mistake, Action<JsonNode> breakIt)
     {
-        using var reader = new StreamReader(typeof(Catalog).Assembly.GetManifestResourceStream("catalog.json")!);
+        using var reader = new StreamReader(typeof(Catalog).Assembly.GetManifestResourceStream(Catalog.FileName)!);
         var json = JsonNode.Parse(reader.ReadToEnd())!;
         Catalog.Parse(json.ToJsonString());
 

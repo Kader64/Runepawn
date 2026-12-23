@@ -30,7 +30,8 @@ internal sealed partial class DetailsSheet : Control
     public void Open(PawnDefinition pawn, Texture2D? picture, ILocalizer texts, string? actionKey, Action? onAction)
     {
         var kind = Look.KeyOf(pawn.Ability.Kind);
-        Fill(picture, pawn.NameKey, pawn.Ability.NameKey, pawn.Ability.DescriptionKey, pawn.Ability.Uses, texts);
+        Fill(picture, pawn.NameKey, pawn.Ability.NameKey, pawn.Ability.DescriptionKey,
+            Limits("loadout.uses", pawn.Ability.Uses, pawn.Ability.CooldownTurns, texts));
         SetAbilityIcon(FigurePictures.Ability(pawn.Ability.Id));
         SetKind(kind, Look.Of(pawn.Ability.Kind), kind + ".hint");
         SetAction(actionKey, onAction);
@@ -38,7 +39,8 @@ internal sealed partial class DetailsSheet : Control
 
     public void Open(CommanderDefinition commander, Texture2D? picture, ILocalizer texts, string? actionKey, Action? onAction)
     {
-        Fill(picture, commander.NameKey, null, commander.DescriptionKey, commander.Uses, texts);
+        Fill(picture, commander.NameKey, null, commander.DescriptionKey,
+            Limits("loadout.uses.match", commander.Uses, commander.CooldownTurns, texts));
         SetAbilityIcon(null);
         SetKind("loadout.commander", Look.Gold, "loadout.commander.hint");
         SetAction(actionKey, onAction);
@@ -46,15 +48,23 @@ internal sealed partial class DetailsSheet : Control
 
     public void Close() => Visible = false;
 
-    private void Fill(Texture2D? picture, string name, string? ability, string description, int? uses, ILocalizer texts)
+    private void Fill(Texture2D? picture, string name, string? ability, string description, string limits)
     {
         GetNode<TextureRect>("%Picture").Texture = picture;
         GetNode<Label>("%Name").Text = name;
         GetNode<Label>("%Ability").Text = ability ?? "";
         GetNode<Label>("%Ability").Visible = ability is not null;
         GetNode<Label>("%Description").Text = description;
-        GetNode<Label>("%Uses").Text = uses is { } count ? texts.Translate("loadout.uses", count) : "loadout.uses.unlimited";
+        GetNode<Label>("%Uses").Text = limits;
         Visible = true;
+    }
+
+    private static string Limits(string usesKey, int? uses, int? cooldownTurns, ILocalizer texts)
+    {
+        var limits = new List<string>();
+        if (uses is { } count) limits.Add(texts.Translate(usesKey, count));
+        if (cooldownTurns is { } turns) limits.Add(texts.Translate("loadout.cooldown", turns));
+        return limits.Count > 0 ? string.Join(" · ", limits) : "loadout.uses.unlimited";
     }
 
     private void SetAbilityIcon(Texture2D? icon)

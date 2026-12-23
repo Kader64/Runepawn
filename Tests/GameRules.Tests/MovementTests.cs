@@ -64,7 +64,7 @@ public sealed class MovementTests
         Assert.Equal(new GameWon(0), _game.Events[^1]);
         Assert.Equal((TurnPhase.Finished, 0), (_game.State.Phase, _game.State.WinnerSeat));
         Assert.Empty(_game.Legal);
-        Assert.Equal(ErrorCode.IllegalAction, new GameRulesEngine().Apply(_game.State, 0, new RollDice(), 1).Error?.Code);
+        Assert.Equal(ErrorCode.IllegalAction, new GameRulesEngine(Rulebook.Create(GameBalance.Load())).Apply(_game.State, 0, new RollDice(), 1).Error?.Code);
     }
 
     [Fact]
@@ -152,14 +152,14 @@ public sealed class MovementTests
     }
 
     [Fact]
-    public void Captured_pawn_loses_effects_but_does_not_regain_uses()
+    public void Captured_pawn_loses_effects_and_regains_uses()
     {
         var enemy = _game.Theirs(Wizard);
         _game.OnTrack(Mover, 5).OnTrack(enemy, 8).WithPoison(enemy, _game.Mine(Poisoner));
         _game.Set(_game[enemy] with { AbilityUsesLeft = 1 }).Roll(3).Move(Mover);
 
         Assert.Empty(_game[enemy].Effects);
-        Assert.Equal(1, _game[enemy].AbilityUsesLeft);
+        Assert.Equal(2, _game[enemy].AbilityUsesLeft);
         Assert.Equal(EffectRemovalReason.Captured, _game.Single<EffectRemoved>().Reason);
     }
 }

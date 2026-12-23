@@ -18,6 +18,7 @@
   "matchview.card.close": "Zamknij",
   "matchview.card.cancel": "Anuluj",
   "matchview.card.uses": "Użycia: {0}",
+  "matchview.card.cooldown": "Gotowe za tur: {0}",
   "matchview.card.poison": "Trucizna: {0}",
   "matchview.kind.Passive": "Pasywna",
   "matchview.kind.Active": "Aktywna",

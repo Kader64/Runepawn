@@ -25,7 +25,10 @@ internal static class Places
 /// </summary>
 internal sealed class Scenario
 {
-    private static readonly IGameRules Rules = new GameRulesEngine();
+    public static readonly Rulebook Rulebook = Rulebook.Create(GameBalance.Load());
+    private static readonly IGameRules DefaultRules = new GameRulesEngine(Rulebook);
+
+    private readonly IGameRules _rules;
 
     private static readonly PawnTypeId[] DefaultPawns = [PawnTypes.Wizard, PawnTypes.Poisoner, PawnTypes.Trapper, PawnTypes.Assassin];
 
@@ -36,14 +39,16 @@ internal sealed class Scenario
     public IReadOnlyList<GameEvent> Events => [.. Emitted.Select(e => e.Event)];
 
     /// <param name="mine">Pawns of seat 0. Missing ones are filled with other types that stay in the start base.</param>
-    public Scenario(PawnTypeId[]? mine = null, PawnTypeId[]? theirs = null)
+    /// <param name="rules">Other rules than those of the game, to test parts that no character uses yet.</param>
+    public Scenario(PawnTypeId[]? mine = null, PawnTypeId[]? theirs = null, Rulebook? rules = null)
     {
-        State = Rules.CreateGame(new MatchSetup([Catalog.Loadout(Fill(mine)), Catalog.Loadout(Fill(theirs))], 0)).State;
+        _rules = rules is null ? DefaultRules : new GameRulesEngine(rules);
+        State = _rules.CreateGame(new MatchSetup([Catalog.Loadout(Fill(mine)), Catalog.Loadout(Fill(theirs))], 0)).State;
         // Most tests are not about the commander, and a possible reroll would keep the turn open.
         WithRerolls(0);
     }
 
-    public IReadOnlyList<LegalAction> Legal => Rules.GetLegalActions(State);
+    public IReadOnlyList<LegalAction> Legal => _rules.GetLegalActions(State);
 
     public PawnRef Mine(PawnTypeId type) => Find(0, type);
     public PawnRef Theirs(PawnTypeId type) => Find(1, type);
@@ -92,7 +97,7 @@ internal sealed class Scenario
 
     public Scenario Do(GameAction action, int? dice = null)
     {
-        var result = Rules.Apply(State, State.ActiveSeat, action, dice);
+        var result = _rules.Apply(State, State.ActiveSeat, action, dice);
         Assert.True(result.IsSuccess, $"{result.Error}");
         (State, Emitted) = (result.Value.State, result.Value.Events);
         return this;

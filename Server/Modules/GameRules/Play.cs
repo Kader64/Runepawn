@@ -1,6 +1,8 @@
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 using Runepawn.Server.GameRules.Abilities;
+using Runepawn.Server.GameRules.Abilities.Passive;
+using Runepawn.Server.GameRules.Statuses;
 
 namespace Runepawn.Server.GameRules;
 
@@ -15,7 +17,7 @@ internal sealed record Sight(int Distance, PawnState Pawn);
 /// <summary>
 /// Working copy of one action: replaces the immutable state step by step and records the events in the order they happen.
 /// </summary>
-internal sealed class Play(GameState state, AbilityCatalog abilities)
+internal sealed class Play(GameState state, Rulebook rules)
 {
     private readonly List<EmittedEvent> _events = [];
 
@@ -24,7 +26,14 @@ internal sealed class Play(GameState state, AbilityCatalog abilities)
 
     public IEnumerable<PawnState> Pawns => State.Seats.SelectMany(seat => seat.Pawns);
     public PawnState Pawn(PawnRef pawn) => State.Seats[pawn.Seat].Pawns[pawn.Slot];
-    public Ability AbilityOf(PawnState pawn) => abilities.For(pawn.Type);
+    public Ability AbilityOf(PawnState pawn) => rules.Abilities[pawn.Type];
+    public Status StatusOf(StatusEffect effect) => rules.Statuses[effect.Id];
+
+    public bool IsImmune(PawnState pawn) => PassivesOf(pawn).Any(passive => passive.GivesImmunity);
+
+    /// <summary>Of the pawn itself and of its player's commander.</summary>
+    private IEnumerable<PassivePart> PassivesOf(PawnState pawn) =>
+        AbilityOf(pawn).Passives.Concat(rules.Commanders[State.Seats[pawn.Pawn.Seat].Commander].Passives);
 
     /// <summary>Only one pawn may stand on a tile.</summary>
     public PawnState? PawnOnTrack(int trackIndex) =>
@@ -66,8 +75,8 @@ internal sealed class Play(GameState state, AbilityCatalog abilities)
         var leavesBase = pawn.Steps is null;
         if (leavesBase && roll != 6) return null;
 
-        // Scent is not optional: a pawn that would overshoot home because of it cannot move.
-        var bonus = pawn.Location.Zone == PawnZone.Track ? AbilityOf(pawn).BonusSteps(this, pawn) : 0;
+        // The bonus is not optional: a pawn that would overshoot home because of it cannot move.
+        var bonus = pawn.Location.Zone == PawnZone.Track ? PassivesOf(pawn).Sum(passive => passive.BonusSteps(this, pawn)) : 0;
         var target = pawn.Steps is { } steps ? steps + roll + bonus : 0;
         if (target > Board.HomeSteps) return null;
 
@@ -86,14 +95,14 @@ internal sealed class Play(GameState state, AbilityCatalog abilities)
 
     private bool CanCapture(PawnState pawn, PawnState occupant, bool leavesBase) =>
         occupant.Pawn.Seat != pawn.Pawn.Seat
-        && AbilityOf(pawn).CanCapture
+        && PassivesOf(pawn).All(passive => passive.AllowsCapturing)
         && (leavesBase || !Track.IsStartTile(occupant.Location.Index));
 
-    /// <summary>Sends the pawn back to its start base. It loses its effects and traps.</summary>
+    /// <summary>Sends the pawn back to its start base. It loses its effects and traps and gets its ability uses back.</summary>
     public void Capture(PawnRef victim, PawnRef capturedBy, CaptureCause cause)
     {
         var pawn = Pawn(victim);
-        Update(pawn with { Location = Track.StartBase, Steps = null, LeftBaseThisTurn = false, Effects = [] });
+        Update(pawn with { Location = Track.StartBase, Steps = null, LeftBaseThisTurn = false, Effects = [], AbilityUsesLeft = pawn.AbilityUses });
         Emit(new PawnCaptured(victim, pawn.Location, capturedBy, cause));
         foreach (var effect in pawn.Effects) Emit(new EffectRemoved(victim, effect.Id, EffectRemovalReason.Captured));
         RemoveTraps(victim);
@@ -104,7 +113,7 @@ internal sealed class Play(GameState state, AbilityCatalog abilities)
     {
         var pawn = Pawn(victim);
         // An immune pawn leaves the trap hidden, so nothing may be announced here.
-        if (pawn.Location.Zone != PawnZone.Track || AbilityOf(pawn).IsImmuneToNegativeEffects) return false;
+        if (pawn.Location.Zone != PawnZone.Track || IsImmune(pawn)) return false;
 
         var trap = State.Traps.FirstOrDefault(t => t.TrackIndex == pawn.Location.Index && t.Owner.Seat != victim.Seat);
         if (trap is null) return false;
@@ -121,6 +130,13 @@ internal sealed class Play(GameState state, AbilityCatalog abilities)
     {
         foreach (var trap in State.Traps.Where(t => t.Owner == owner)) Emit(new TrapRemoved(owner, trap.TrackIndex), owner.Seat);
         State = State with { Traps = [.. State.Traps.Where(t => t.Owner != owner)] };
+    }
+
+    public void AddEffect(PawnRef pawn, StatusEffect effect)
+    {
+        var current = Pawn(pawn);
+        Update(current with { Effects = [.. current.Effects, effect] });
+        Emit(new EffectApplied(pawn, effect));
     }
 
     public void RemoveEffect(PawnRef pawn, StatusEffectId effect, EffectRemovalReason reason)
