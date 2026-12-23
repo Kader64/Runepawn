@@ -1,0 +1,56 @@
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+
+namespace Runepawn.Server.Bot.Tests;
+
+/// <summary>Builds the view and the legal actions that GameSession would pass to the bot. The bot always sits on seat 0.</summary>
+internal sealed class BoardBuilder
+{
+    public static readonly PawnTypeId Plain = new("plain");
+
+    private readonly PawnState[][] _pawns =
+        [.. Enumerable.Range(0, 2).Select(seat => Enumerable.Range(0, 4).Select(slot => Pawn(seat, slot, null, Plain)).ToArray())];
+    private readonly List<TrapState> _traps = [];
+
+    /// <param name="steps">Tiles from the pawn's own start tile, <c>null</c> for StartBase.</param>
+    public BoardBuilder With(int seat, int slot, int? steps, PawnTypeId? type = null, int? poison = null)
+    {
+        _pawns[seat][slot] = Pawn(seat, slot, steps, type ?? Plain, poison);
+        return this;
+    }
+
+    public BoardBuilder WithTrap(int slot, int track)
+    {
+        _traps.Add(new TrapState(new PawnRef(0, slot), track));
+        return this;
+    }
+
+    public GameView View(TurnPhase phase, int? roll = null) => new(
+        0, 0, 1, phase, roll,
+        [.. _pawns.Select((pawns, seat) => new SeatState(seat, Commanders.Oracle, 1, pawns))],
+        _traps, null);
+
+    public static PawnRef Own(int slot) => new(0, slot);
+
+    public static PawnRef Enemy(int slot) => new(1, slot);
+
+    public static LegalAction Simple(GameAction action) => new(action, null, []);
+
+    public static LegalAction Move(int slot, int toSteps, params PawnRef[] captures) =>
+        new(new MovePawn(Own(slot)), Location(0, toSteps), captures);
+
+    public static LegalAction Ability(int slot, PawnRef? target = null, int? toSteps = null) =>
+        new(new UseAbility(Own(slot), target), toSteps is { } steps ? Location(0, steps) : null, []);
+
+    private static PawnState Pawn(int seat, int slot, int? steps, PawnTypeId type, int? poison = null) => new(
+        new PawnRef(seat, slot), type, Location(seat, steps), steps, null, false,
+        poison is { } turns ? [new StatusEffect(StatusEffects.Poison, turns, new PawnRef(1 - seat, 0))] : []);
+
+    private static PawnLocation Location(int seat, int? steps) => steps switch
+    {
+        null => new(PawnZone.StartBase, 0),
+        Board.HomeSteps => new(PawnZone.Home, 0),
+        >= Board.TrackTilesPerPawn => new(PawnZone.HomeLane, steps.Value - Board.TrackTilesPerPawn),
+        _ => new(PawnZone.Track, (Board.DuelStartTiles[seat] + steps.Value) % Board.TrackLength),
+    };
+}

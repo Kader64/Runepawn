@@ -5,6 +5,8 @@
   </Folder>
   <!-- Each server module adds its project and its tests inside its own folder, so parallel branches do not conflict. -->
   <Folder Name="/Server/Bot/">
+    <Project Path="Server/Modules/Bot/Runepawn.Server.Bot.csproj" />
+    <Project Path="Tests/Bot.Tests/Runepawn.Server.Bot.Tests.csproj" />
   </Folder>
   <Folder Name="/Server/GameRules/">
   </Folder>
