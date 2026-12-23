@@ -1,0 +1,156 @@
+"""Renders previews from the exported .glb files, i.e. what the game will load.
+
+blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|sides|game|dice|commander|hero|turn|parts|board> [samples]
+"""
+import math
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).parent))
+from meshkit import PLAYER_BLUE as BLUE, PLAYER_RED as RED, make_materials, srgb  # noqa: E402
+
+MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
+
+HEAD_NAMES = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin")
+
+
+def load(name, mats):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(MODELS / f"{name}.glb"))
+    new = [o for o in bpy.data.objects if o not in before]
+    for o in new:
+        if o.type == "MESH":
+            for slot in o.material_slots:
+                base = slot.material.name.split(".")[0]
+                slot.material = next(m for m in mats if m.name.startswith(base))
+            attr = o.data.color_attributes[0]
+            attr.name = "Col"
+    return new
+
+
+def pawn(head, mats, at=(0, 0, 0), turn=0, lift=0):
+    root = bpy.data.objects.new("Pawn", None)
+    bpy.context.collection.objects.link(root)
+    base = load("pawn_base", mats)
+    socket = next(o for o in base if o.name.startswith("HeadSocket"))
+    for o in base:
+        if o.parent is None:
+            o.parent = root
+    if head:
+        for o in load(f"head_{head}", mats):
+            if o.parent is None:
+                o.parent = socket
+                o.location.z += lift
+    root.location, root.rotation_euler = at, (0, 0, math.radians(turn))
+    return root
+
+
+def plain(name, color, rough=.8):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    p = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    p.inputs["Base Color"].default_value = (*color, 1)
+    p.inputs["Roughness"].default_value = rough
+    return m
+
+
+def light(at, power, size, color):
+    d = bpy.data.lights.new("L", "AREA")
+    d.energy, d.size, d.color = power, size, color
+    o = bpy.data.objects.new("L", d)
+    bpy.context.collection.objects.link(o)
+    o.location = at
+    o.rotation_euler = (Vector((0, 0, .5)) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
+
+
+def stage(res, cam, look, lens, samples, floor=0.0, power=1):
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.samples, sc.cycles.use_denoising = samples, True
+    sc.render.resolution_x, sc.render.resolution_y = res
+    sc.view_settings.view_transform = "Khronos PBR Neutral"
+    w = bpy.data.worlds.new("W")
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs[0].default_value = (.42, .52, .75, 1)
+    w.node_tree.nodes["Background"].inputs[1].default_value = .55
+    sc.world = w
+    light(Vector((-2.6, -3.2, 4.2)) * power ** .5, 300 * power, 1.6 * power ** .5, (1, .90, .76))
+    light(Vector((3.4, -1.6, 2.2)) * power ** .5, 60 * power, 2.5 * power ** .5, (.70, .82, 1))
+    light(Vector((1.2, 3.4, 3.0)) * power ** .5, 170 * power, 1.5 * power ** .5, (.80, .88, 1))
+    c = bpy.data.objects.new("C", bpy.data.cameras.new("C"))
+    bpy.context.collection.objects.link(c)
+    c.location, c.data.lens = cam, lens
+    c.rotation_euler = (Vector(look) - Vector(cam)).to_track_quat("-Z", "Y").to_euler()
+    sc.camera = c
+    bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, floor))
+    bpy.context.object.data.materials.append(plain("ground", srgb("#6f7fa6")))
+
+
+def main():
+    args = sys.argv[sys.argv.index("--") + 1:]
+    out, shot, samples = Path(args[0]), args[1], int(args[2]) if len(args) > 2 else 64
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    blue, red = make_materials(BLUE, "_b"), make_materials(RED, "_r")
+    if shot == "set":
+        for i, name in enumerate(HEAD_NAMES):
+            pawn(name, blue if i < 3 else red, at=((i % 3 - 1) * 1.32, 2.4 - 2.4 * (i // 3), 0), turn=(1 - i % 3) * -10)
+        stage((1600, 1500), (0, -7.4, 7.4), (0, 1.15, .55), 78, samples)
+    elif shot == "sides":
+        for i, name in enumerate(HEAD_NAMES):
+            pawn(name, blue, at=((i % 3 - 1) * 1.5, 1.7 - 1.7 * (i // 3), 0), turn=90 if i % 2 else 150)
+        stage((1600, 1500), (0, -7.6, 5.4), (0, .85, .62), 66, samples)
+    elif shot == "game":
+        board = load("board", make_materials(names=("Painted", "Metal", "PlayerColor_0", "Rune", "PlayerColor_1")))
+        bpy.context.view_layer.update()
+        spots = {o.name: o.matrix_world.translation.copy() for o in board if o.type == "EMPTY"}
+        for spot, name, mats, turn in (
+                ("StartBase_0_0", "jester", blue, 0), ("StartBase_0_3", "trapper", blue, 0), ("Track_04", "wolf", blue, 0),
+                ("Track_41", "wizard", blue, 0), ("StartBase_1_1", "poisoner", red, 0), ("StartBase_1_2", "wizard", red, 0),
+                ("Track_08", "assassin", red, 0), ("HomeLane_1_2", "trapper", red, 0)):
+            pawn(name, mats, at=spots[spot], turn=turn)
+        for o in load("dice", blue):
+            o.location, o.rotation_euler = (3.6, -4.6, .5), (0, 0, .5)
+        stage((1080, 1500), (0, -21.5, 25), (0, -.6, 0), 62, samples, floor=-.8, power=9)
+    elif shot == "dice":
+        for i, turn in enumerate(((0, 0, .5), (math.pi / 2, 0, .4), (math.pi, .0, .9))):
+            for o in load("dice", blue):
+                o.rotation_mode = "XYZ"
+                o.location, o.rotation_euler = (i * 1.6 - 1.6, 0, .53), turn
+        stage((1500, 800), (0, -6.0, 4.2), (0, 0, .45), 66, samples)
+    elif shot == "commander":
+        for x, turn, mats in ((-.85, 20, blue), (.95, 150, red)):
+            for o in load("commander_oracle", mats):
+                o.rotation_mode = "XYZ"
+                o.location, o.rotation_euler = (x, 0, 0), (0, 0, math.radians(turn))
+        stage((1500, 1300), (0, -7.6, 3.4), (0, 0, 1.02), 80, samples)
+    elif shot == "hero":
+        pawn("wolf", blue, turn=28)
+        stage((1200, 1400), (0, -4.1, 2.3), (0, 0, .62), 82, samples)
+    elif shot == "turn":
+        for i, (t, m) in enumerate(((0, blue), (90, blue), (180, blue))):
+            pawn("wolf", m, at=(i * 1.15 - 1.15, 0, 0), turn=t)
+        stage((1800, 960), (0, -6.2, 2.9), (0, 0, .58), 68, samples)
+    elif shot == "parts":
+        pawn(None, red, at=(-.62, 0, 0), turn=0)
+        pawn("wolf", red, at=(.62, 0, 0), turn=-20, lift=.28)
+        stage((1500, 1300), (0, -5.6, 2.7), (0, 0, .70), 78, samples)
+    elif shot == "board":
+        a, b = plain("t1", srgb("#d9c69a")), plain("t2", srgb("#c3ab7c"))
+        for x in range(-4, 5):
+            for y in range(-4, 7):
+                bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, -.1), scale=(.96, .96, .2))
+                o = bpy.context.object
+                m = o.modifiers.new("b", "BEVEL")
+                m.width, m.segments = .04, 2
+                o.data.materials.append(a if (x + y) % 2 else b)
+        for x, y, m, t in ((-1, -1, blue, 0), (1, 0, blue, 25), (0, 2, red, 0), (-2, 1, red, -20), (2, 3, red, 180), (-1, 4, blue, 90)):
+            pawn("wolf", m, at=(x, y, 0), turn=t)
+        stage((1080, 1500), (0, -8.2, 10.2), (0, 1.0, .2), 72, samples, floor=-.12)
+    bpy.context.scene.render.filepath = str(out / f"{shot}.png")
+    bpy.ops.render.render(write_still=True)
+
+
+main()
