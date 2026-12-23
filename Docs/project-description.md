@@ -1,6 +1,6 @@
 # Runepawn: project description and module requirements
 
-As of December 23, 2026. Editable document: https://claude.ai/artifact/RySLg6rFnkMzT9gLnQhEKh
+As of December 23, 2026. This file is the only current version of the description.
 
 ## Goal and MVP scope
 
