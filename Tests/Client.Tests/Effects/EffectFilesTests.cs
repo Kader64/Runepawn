@@ -17,11 +17,6 @@ public sealed class EffectFilesTests
         .. Abilities.All.Select(EffectNames.Ability), .. Commanders.Mvp.Select(EffectNames.Commander),
     ];
 
-    private static readonly string[] Icons =
-    [
-        .. PawnTypes.All.Select(IconNames.Pawn), .. Abilities.All.Select(IconNames.Ability), .. Commanders.Mvp.Select(IconNames.Commander),
-    ];
-
     [Fact]
     public void Effect_scenes_match_the_contracts() => AssertNames(Effects, AssetFolders.Effects, ".tscn");
 
@@ -29,12 +24,9 @@ public sealed class EffectFilesTests
     public void Sounds_match_the_contracts() => AssertNames(Effects.Append(SoundNames.ButtonPress), AssetFolders.Sounds, ".wav");
 
     [Fact]
-    public void Icons_match_the_contracts() => AssertNames(Icons, AssetFolders.Icons, ".png");
-
-    [Fact]
     public void Import_settings_are_committed()
     {
-        string[] folders = [AssetFolders.Icons, AssetFolders.Sounds, AssetFolders.Effects + "Textures/"];
+        string[] folders = [AssetFolders.Sounds, AssetFolders.Effects + "Textures/"];
         var sources = folders.SelectMany(folder => Directory.GetFiles(PathOf(folder))).Where(file => !file.EndsWith(".import"));
 
         Assert.All(sources, file => Assert.True(File.Exists(file + ".import"), $"Import the project in Godot and commit {file}.import"));

@@ -10,7 +10,6 @@ public static class AssetFolders
 {
     public const string Models = "res://Assets/Models/";
     public const string Effects = "res://Assets/Effects/";
-    public const string Icons = "res://Assets/Icons/";
     public const string Sounds = "res://Assets/Sounds/";
     /// <summary>Backgrounds, frames, symbols and other graphics of the interface. The names are in <see cref="UiNames"/>.</summary>
     public const string Ui = "res://Assets/Ui/";
@@ -56,13 +55,6 @@ public static class SoundNames
     public const string ButtonPress = "button_press";
 }
 
-public static class IconNames
-{
-    public static string Pawn(PawnTypeId pawn) => "pawn_" + pawn.Value;
-    public static string Ability(AbilityId ability) => "ability_" + ability.Value;
-    public static string Commander(CommanderId commander) => "commander_" + commander.Value;
-}
-
 /// <summary>
 /// File names, with the extension, of the interface graphics in <see cref="AssetFolders.Ui"/> which screens place themselves.
 /// The other files there are the frames used by the theme, see <see cref="ThemeVariations"/>.
@@ -84,7 +76,6 @@ public static class UiNames
     public const string PawnDent = "pawn_dent.png";
     public const string CommanderNiche = "commander_niche.svg";
     public const string CaseHinge = "case_hinge.svg";
-    public const string CaseClasp = "case_clasp.svg";
 
     public const string IconBattle = "icon_battle.png";
     public const string IconLoadout = "icon_loadout.svg";
@@ -138,8 +129,6 @@ public static class ThemeVariations
     public const string CardPanel = "CardPanel";
     /// <summary>Lining in the tray, under the pawns.</summary>
     public const string CaseFeltPanel = "CaseFeltPanel";
-    /// <summary>Lid of the pawn case.</summary>
-    public const string CaseLidPanel = "CaseLidPanel";
     /// <summary>Frame around the slot which is being changed.</summary>
     public const string CaseSlotChosenPanel = "CaseSlotChosenPanel";
     /// <summary>Body of the pawn case.</summary>

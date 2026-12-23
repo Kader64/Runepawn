@@ -2,7 +2,7 @@
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[3] / "Client" / "Assets"
-MODELS, EFFECTS, ICONS, SOUNDS = (ASSETS / name for name in ("Models", "Effects", "Icons", "Sounds"))
+EFFECTS, SOUNDS = (ASSETS / name for name in ("Effects", "Sounds"))
 TEXTURES = EFFECTS / "Textures"
 
 # Godot fills in the rest on the first import. Mipmaps keep the pictures smooth when they are drawn small.

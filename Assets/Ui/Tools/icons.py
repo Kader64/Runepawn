@@ -65,7 +65,3 @@ def ornament():
 
 def hinge():
     return svg(100, 72, f'<path d="M12 4H88V68H12Z" fill="#f2a93b" {O}/><path d="M16 8H84V24H16Z" fill="#ffdc85"/>' + _line("M11 36H89", "#ffc85c", 22, 10))
-
-
-def clasp():
-    return svg(80, 110, f'<path d="M8 8H72V74L40 102L8 74Z" fill="#f2a93b" {O}/><path d="M12 12H68V34H12Z" fill="#ffdc85"/><path d="M40 44L54 60L40 76L26 60Z" fill="{CYAN}" {O}/>')

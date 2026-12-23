@@ -9,7 +9,7 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 | `Game` | game state, actions, events, `IGameRules`, `IBotPlayer` |
 | `Server` | server bus and events, `IPlayerNotifier` |
 | `Client` | client bus, screens, settings, Network interfaces |
-| `Assets` | folders and fixed names of models, effects, icons and sounds |
+| `Assets` | folders and fixed names of models, effects, sounds and interface graphics |
 | `Json` | `ContractsJson`, the only JSON settings |
 
 ## Who implements what

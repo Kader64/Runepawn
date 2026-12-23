@@ -10,7 +10,6 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/button_disabled.svg" id="button_disabled"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/button_pressed.svg" id="button_pressed"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/case_felt.svg" id="case_felt"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/case_lid.svg" id="case_lid"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/case_slot_chosen.svg" id="case_slot_chosen"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/case_tray.svg" id="case_tray"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/close.svg" id="close"]
@@ -444,17 +443,6 @@ texture_margin_top = 64.0
 texture_margin_right = 8.0
 texture_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxTexture" id="case_lid"]
-content_margin_left = 14.0
-content_margin_top = 14.0
-content_margin_right = 14.0
-content_margin_bottom = 14.0
-texture = ExtResource("case_lid")
-texture_margin_left = 74.0
-texture_margin_top = 74.0
-texture_margin_right = 74.0
-texture_margin_bottom = 74.0
-
 [sub_resource type="StyleBoxTexture" id="case_tray"]
 content_margin_left = 14.0
 content_margin_top = 34.0
@@ -605,8 +593,6 @@ CardPanel/base_type = &"PanelContainer"
 CardPanel/styles/panel = SubResource("panel")
 CaseFeltPanel/base_type = &"PanelContainer"
 CaseFeltPanel/styles/panel = SubResource("case_felt")
-CaseLidPanel/base_type = &"PanelContainer"
-CaseLidPanel/styles/panel = SubResource("case_lid")
 CaseSlotChosenPanel/base_type = &"PanelContainer"
 CaseSlotChosenPanel/styles/panel = SubResource("case_slot_chosen")
 CaseTrayPanel/base_type = &"PanelContainer"
