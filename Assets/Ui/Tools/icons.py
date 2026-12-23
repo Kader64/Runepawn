@@ -6,11 +6,32 @@ from shapes import CYAN, OUTLINE, svg, vertical
 O = f'stroke="{OUTLINE}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"'
 
 
-def _gear():
+# Light, middle and dark tone of a symbol in the tab bar.
+_IDLE, _CHOSEN = ("#cdc0e8", "#9684c2", "#6f5da0"), ("#ffe3a6", "#f2a840", "#c77a22")
+
+
+def _small_gem(middle, half):
+    return (f'<path d="M50 {middle - half * 1.2:.1f}L{50 + half} {middle}L50 {middle + half * 1.2:.1f}L{50 - half} {middle}Z" '
+            f'fill="{CYAN}" stroke="{OUTLINE}" stroke-width="5" stroke-linejoin="round"/>')
+
+
+def _gear(light, middle, dark):
     points = [(50 + r * math.sin(i * math.pi / 4 + a), 50 - r * math.cos(i * math.pi / 4 + a))
-              for i in range(8) for a, r in [(-.26, 34), (-.17, 45), (.17, 45), (.26, 34)]]
-    return ('<path d="M' + "L".join(f"{x:.1f} {y:.1f}" for x, y in points) + f'Z" fill="#c3b8dc" {O}/>'
-            f'<circle cx="50" cy="50" r="24" fill="#8f84b3"/><circle cx="50" cy="50" r="14" fill="{OUTLINE}"/>')
+              for i in range(8) for a, r in [(-.3, 34), (-.19, 45), (.19, 45), (.3, 34)]]
+    return ('<path d="M' + "L".join(f"{x:.1f} {y:.1f}" for x, y in points) + f'Z" fill="{light}" {O}/><circle cx="50" cy="50" r="26" fill="{middle}"/>'
+            f'<path d="M24 50A26 26 0 0 0 76 50A30 30 0 0 1 24 50Z" fill="{dark}"/>' + _small_gem(50, 14))
+
+
+def _chest(light, middle, dark):
+    return (f'<path d="M10 44V32L24 12H76L90 32V44Z" fill="{light}" {O}/><path d="M10 44H90V80L82 88H18L10 80Z" fill="{middle}" {O}/>'
+            f'<path d="M13.5 76H86.5V79L81 84.5H19L13.5 79Z" fill="{dark}"/><path d="M10 44H90" {O}/>' + _small_gem(47, 13))
+
+
+def _swords(light, middle, dark):
+    sword = (f'<path d="M50 -8L60 5V64H40V5Z" fill="{light}" {O}/><path d="M50 -3L56.5 6V61H50Z" fill="{middle}"/>'
+             f'<path d="M45 72H55V92H45Z" fill="{dark}" {O}/><path d="M30 63H70V74H30Z" fill="{middle}" {O}/><circle cx="50" cy="98" r="8" fill="{middle}" {O}/>')
+    # A little smaller, so that the tips and the pommels stay inside the field.
+    return '<g transform="translate(5 5) scale(.9)">' + "".join(f'<g transform="rotate({turn} 50 48)">{sword}</g>' for turn in (45, -45)) + "</g>"
 
 
 def _line(path, color, outer, inner):
@@ -57,9 +78,8 @@ ICONS = {
     "icon_check": _line("M20 54L42 76L82 28", "#7dffb0", 30, 15),
     "icon_close": _line("M22 22L78 78M78 22L22 78", "#faeed6", 32, 16),
     "icon_whole_board": _line("M14 38V14H38M62 14H86V38M86 62V86H62M38 86H14V62", "#faeed6", 26, 12),
-    "icon_loadout": f'<path d="M12 40L22 12H78L88 40Z" fill="#8a5bd0" {O}/><path d="M8 40H92V82L84 90H16L8 82Z" fill="#6a42ad" {O}/>'
-                    f'<path d="M8 40H92V52H8Z" fill="#ffc85c" {O}/><path d="M40 40H60V64L50 72L40 64Z" fill="#ffdc85" {O}/><path d="M50 50V60" {O}/>',
-    "icon_settings": _gear(),
+    **{name + ending: shape(*tones) for name, shape in [("icon_loadout", _chest), ("icon_swords", _swords), ("icon_settings", _gear)]
+       for ending, tones in [("", _IDLE), ("_chosen", _CHOSEN)]},
     "icon_use": _gem("#ffc85c"),
     "icon_use_spent": _gem("#2a1b47"),
     "icon_home": _pawn("#ffc85c", OUTLINE),
@@ -77,6 +97,22 @@ def ornament():
     return svg(580, 34, f'<g transform="translate(0 2)"><path d="M4 15H230M350 15H576" stroke="#ffc85c" stroke-width="5" stroke-linecap="round" opacity=".8"/>'
                f'<path d="M290 0L312 15L290 30L268 15Z" fill="{CYAN}" stroke="{OUTLINE}" stroke-width="5"/>'
                '<path d="M246 6L256 15L246 24L236 15ZM334 6L344 15L334 24L324 15Z" fill="#ffc85c"/></g>')
+
+
+def rune_ring():
+    """Stone ring in a golden frame, 600x616, for eight runes and a time in the middle. The runes are drawn on it by the screen."""
+    def disc(radius, fill, y=300):
+        return f'<circle cx="300" cy="{y}" r="{radius}" fill="{fill}"/>'
+
+    seams = "".join('<path d="M{:.1f} {:.1f}L{:.1f} {:.1f}" '.format(*(300 + r * f for r in (168, 259) for f in (math.sin(a), -math.cos(a))))
+                    + f'stroke="{OUTLINE}" stroke-width="7" stroke-opacity=".7"/>' for a in (math.tau * (i + .5) / 8 for i in range(8)))
+    return svg(600, 616, disc(292, OUTLINE, 308) + disc(281, "#8a5210", 306) + disc(292, OUTLINE) + disc(281, "url(#gold)") + disc(265, OUTLINE)
+               + disc(259, "url(#stone)") + seams
+               + '<path d="M52 262A251 251 0 0 1 548 262" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="7" stroke-linecap="round"/>'
+               + disc(174, OUTLINE) + disc(166, "url(#gold)") + disc(156, OUTLINE) + disc(150, "url(#middle)"),
+               '<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe19a"/><stop offset=".5" stop-color="#f0ab3c"/>'
+               '<stop offset="1" stop-color="#8a5210"/></linearGradient>' + vertical("stone", "#8a68c4", "#4a3178")
+               + '<radialGradient id="middle"><stop offset="0" stop-color="#3d2a66"/><stop offset="1" stop-color="#1c1035"/></radialGradient>')
 
 
 def versus():
