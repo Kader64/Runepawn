@@ -71,7 +71,7 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
 
             case CommanderUsed commander:
                 hud.Announce(CatalogTexts.CommanderName(commander.Commander), Tone(commander.Seat == viewerSeat));
-                await stage.UseCommanderAsync(commander.Commander, cancellation);
+                await stage.UseCommanderAsync(commander.Commander, commander.Pawn, commander.Target, cancellation);
                 break;
 
             case EffectApplied applied:

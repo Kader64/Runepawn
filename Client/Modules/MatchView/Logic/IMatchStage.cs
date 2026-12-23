@@ -19,7 +19,8 @@ internal interface IMatchStage
     Task CaptureAsync(PawnRef pawn, CancellationToken cancellation);
     Task ReachHomeAsync(PawnRef pawn, CancellationToken cancellation);
     Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation);
-    Task UseCommanderAsync(CommanderId commander, CancellationToken cancellation);
+    /// <param name="pawn">The pawn that carries out the order, <c>null</c> when the die is rolled again.</param>
+    Task UseCommanderAsync(CommanderId commander, PawnRef? pawn, PawnRef? target, CancellationToken cancellation);
 
     /// <summary>What the pawn's ability has collected.</summary>
     void SetStacks(PawnRef pawn, int stacks);

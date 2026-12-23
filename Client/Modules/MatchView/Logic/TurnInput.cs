@@ -20,16 +20,24 @@ internal sealed class TurnInput
     /// <summary>The player pressed Use and now chooses a target.</summary>
     public bool IsTargeting { get; private set; }
 
+    /// <summary>The player pressed the commander and now chooses a pawn, then a target if the order has one.</summary>
+    public bool IsOrdering { get; private set; }
+
+    /// <summary>The pawn that will carry out the commander's order.</summary>
+    public PawnRef? Ordered { get; private set; }
+
     public GameAction? Roll => Find<RollDice>();
     public GameAction? Reroll => Find<RerollDice>();
     public GameAction? EndTurn => Find<EndTurn>();
     public GameAction? SelectedMove => ForSelected<MovePawn>(a => a.Pawn).FirstOrDefault();
     public GameAction? SelectedCure => ForSelected<CurePawn>(a => a.Pawn).FirstOrDefault();
+    public bool CanUseCommander => Reroll is not null || Orders.Any();
     public bool CanUseSelected => ForSelected<UseAbility>(a => a.Pawn).Any();
 
-    /// <summary>Pawns that can move or be cured now.</summary>
+    /// <summary>Pawns that can move or be cured now, or carry out the order.</summary>
     public IReadOnlyList<PawnRef> MovablePawns =>
-        IsTargeting ? [] : [.. LegalActions.Select(a => a.Action switch
+        IsOrdering ? Ordered is null ? [.. Orders.Select(o => o.Pawn).Distinct()] : []
+        : IsTargeting ? [] : [.. LegalActions.Select(a => a.Action switch
         {
             MovePawn move => move.Pawn,
             CurePawn cure => cure.Pawn,
@@ -38,11 +46,13 @@ internal sealed class TurnInput
 
     /// <summary>Moves shown on the board: of the selected pawn, or of all pawns.</summary>
     public IReadOnlyList<LegalAction> VisibleMoves =>
-        IsTargeting ? [] : [.. LegalActions.Where(a => a.Action is MovePawn move && (SelectedMove is null || move.Pawn == Selected))];
+        IsTargeting || IsOrdering ? [] : [.. LegalActions.Where(a => a.Action is MovePawn move && (SelectedMove is null || move.Pawn == Selected))];
 
     public IReadOnlyList<PawnRef> Targets => IsTargeting
         ? [.. ForSelected<UseAbility>(a => a.Pawn).Select(a => a.Target).OfType<PawnRef>()]
-        : [];
+        : [.. Orders.Where(o => o.Pawn == Ordered).Select(o => o.Target).OfType<PawnRef>()];
+
+    private IEnumerable<UseCommander> Orders => LegalActions.Select(a => a.Action).OfType<UseCommander>();
 
     public void Update(GameView view, IReadOnlyList<LegalAction> legalActions)
     {
@@ -51,12 +61,24 @@ internal sealed class TurnInput
         // A card left open since the opponent's turn must not hide the roll button.
         if (isNewDecision && !LegalActions.Any(a => ActingPawn(a.Action) == Selected)) ClearSelection();
         IsTargeting = IsTargeting && Targets.Count > 0;
+        if (IsOrdering && !Orders.Any()) ClearSelection();
     }
 
     public bool CanUseAbility(PawnRef pawn) => LegalActions.Any(a => a.Action is UseAbility use && use.Pawn == pawn);
 
+    /// <summary>The commander's card. Pressing it again takes the order back.</summary>
+    public GameAction? PressCommander()
+    {
+        if (Reroll is { } reroll) return Choose(reroll);
+        var start = !IsOrdering && Orders.Any();
+        ClearSelection();
+        IsOrdering = start;
+        return null;
+    }
+
     public GameAction? TapPawn(PawnRef pawn)
     {
+        if (IsOrdering) return TapForOrder(pawn);
         if (IsTargeting)
         {
             var use = ForSelected<UseAbility>(a => a.Pawn).FirstOrDefault(a => a.Target == pawn);
@@ -71,6 +93,15 @@ internal sealed class TurnInput
         if (own.Count == 0 && Capturing(pawn) is { } capture) return Choose(capture);
 
         Selected = Selected == pawn ? null : pawn;
+        return null;
+    }
+
+    private GameAction? TapForOrder(PawnRef pawn)
+    {
+        var orders = Orders.Where(o => Ordered is null ? o.Pawn == pawn : o.Pawn == Ordered && o.Target == pawn).ToList();
+        if (orders.FirstOrDefault(o => Ordered is not null || o.Target is null) is { } order) return Choose(order);
+        if (orders.Count > 0) Ordered = pawn;
+        else ClearSelection();
         return null;
     }
 
@@ -91,7 +122,7 @@ internal sealed class TurnInput
         return null;
     }
 
-    public void ClearSelection() => (Selected, IsTargeting) = (null, false);
+    public void ClearSelection() => (Selected, IsTargeting, IsOrdering, Ordered) = (null, false, false, null);
 
     private GameAction? Capturing(PawnRef enemy)
     {

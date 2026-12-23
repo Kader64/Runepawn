@@ -30,8 +30,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 
     private BoardLayout _layout = new(0);
     private Vector2 _viewport = Vector2.One;
-    /// <summary>Its effect is repeated where a pawn lands after a jump.</summary>
-    private AbilityId? _jump;
+    /// <summary>The last effect on a pawn. It is repeated where a pawn lands after a jump.</summary>
+    private string? _jump;
     private int? _viewerSeat;
     private IReadOnlyList<PawnLocation> _destinations = [];
 
@@ -213,8 +213,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         await ScaleAsync(pieces, 1, Hidden, MatchTuning.VanishSeconds, cancellation);
         foreach (var (pawn, to) in pawns) Put(_pawns[pawn], to, Hidden);
         // In a swap both places have already had the effect.
-        if (pieces is [var single] && _jump is { } ability)
-            _effects.Play(EffectNames.Ability(ability), single.Position, Palette.Magic, withSound: false);
+        if (pieces is [var single] && _jump is { } effect)
+            _effects.Play(effect, single.Position, Palette.Magic, withSound: false);
         await ScaleAsync(pieces, Hidden, 1, MatchTuning.AppearSeconds, cancellation);
     }
 
@@ -238,10 +238,20 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         return HopAsync(piece, piece.Position, piece.Position, 1.2f, MatchTuning.EnterHomeMoment, cancellation, BoardLayout.HomeScale);
     }
 
-    public Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation)
+    public Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation) =>
+        ShowOnPawnsAsync(EffectNames.Ability(ability), pawn, target, cancellation);
+
+    public Task UseCommanderAsync(CommanderId commander, PawnRef? pawn, PawnRef? target, CancellationToken cancellation)
     {
-        _jump = ability;
-        var name = EffectNames.Ability(ability);
+        var name = EffectNames.Commander(commander);
+        if (pawn is { } ordered) return ShowOnPawnsAsync(name, ordered, target, cancellation);
+        _effects.Play(name, _dice.Position with { Y = 0 }, Palette.Magic);
+        return _timeline.WaitAsync(_effects.Describe(name).Moment, cancellation);
+    }
+
+    private Task ShowOnPawnsAsync(string name, PawnRef pawn, PawnRef? target, CancellationToken cancellation)
+    {
+        _jump = name;
         var (moment, place) = _effects.Describe(name);
         PawnRef[] pawns = target is not { } other || place == EffectPlace.Pawn ? [pawn]
             : place == EffectPlace.Target ? [other]
@@ -249,13 +259,6 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         foreach (var at in pawns) _effects.Play(name, _pawns[at].Position, Palette.Magic, withSound: at == pawns[0]);
         // The result follows at the key moment, after a jumping pawn has vanished.
         return _timeline.WaitAsync(Math.Max(0, moment - MatchTuning.VanishSeconds), cancellation);
-    }
-
-    public Task UseCommanderAsync(CommanderId commander, CancellationToken cancellation)
-    {
-        var name = EffectNames.Commander(commander);
-        _effects.Play(name, _dice.Position with { Y = 0 }, Palette.Magic);
-        return _timeline.WaitAsync(_effects.Describe(name).Moment, cancellation);
     }
 
     public void SetStacks(PawnRef pawn, int stacks) => _pawns[pawn].SetStacks(stacks);

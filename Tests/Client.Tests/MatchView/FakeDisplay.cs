@@ -73,7 +73,7 @@ internal sealed class FakeStage : IMatchStage
     public Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation) =>
         Play($"ability {ability}", cancellation);
 
-    public Task UseCommanderAsync(CommanderId commander, CancellationToken cancellation) => Play($"commander {commander}", cancellation);
+    public Task UseCommanderAsync(CommanderId commander, PawnRef? pawn, PawnRef? target, CancellationToken cancellation) => Play($"commander {commander}", cancellation);
 
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft)
     {

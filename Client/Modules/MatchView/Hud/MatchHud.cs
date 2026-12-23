@@ -122,7 +122,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
         Primary.Pressed += () => Choose(_input.Roll ?? _input.EndTurn);
         _cards.PawnPressed += pawn => Choose(_input.TapPawn(pawn));
-        _cards.CommanderPressed += () => Choose(_input.Reroll);
+        _cards.CommanderPressed += () => Choose(_input.PressCommander());
         _wholeBoard.Pressed += () => WholeBoardPressed?.Invoke();
         _card.UsePressed += UseSelected;
         _card.MovePressed += () => Choose(_input.SelectedMove);
@@ -285,6 +285,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
         if (view.ActiveSeat != _viewerSeat)
             _turnPanel.ShowInfo(null, _localizer.Translate("matchview.turn.opponent"));
+        else if (_input.IsOrdering)
+            _turnPanel.ShowInfo(null, Translate(CatalogTexts.CommanderName(view.Seats.First(s => s.Seat == _viewerSeat).Commander)),
+                _localizer.Translate(_input.Ordered is null ? "matchview.turn.order_pawn" : "matchview.hint.target"));
         else if (_input.Roll is not null)
             _turnPanel.ShowAction(HudStyle.Ui(UiNames.IconBattle), _localizer.Translate("matchview.action.roll"));
         else if (_input.EndTurn is not null)

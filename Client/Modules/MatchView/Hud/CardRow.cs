@@ -46,10 +46,10 @@ internal sealed partial class CardRow : HBoxContainer
             _commander.Pressed += () => CommanderPressed?.Invoke();
             AddChild(_commander);
         }
-        var usable = input.Reroll is not null;
+        var usable = input.CanUseCommander;
         _commander.Disabled = !usable;
         _commander.Show(usable ? CardLook.Ready : CardLook.Off);
-        if (usable) _commander.ShowText(_localizer.Translate("matchview.action.reroll"));
+        if (usable) _commander.ShowText(_localizer.Translate(input.Reroll is not null ? "matchview.action.reroll" : "matchview.action.order"));
         else _commander.ShowUses(seat.CommanderUsesLeft, commanderUses, seat.CommanderCooldownTurns is not null, seat.CommanderCooldownLeft);
     }
 

@@ -85,6 +85,27 @@ public sealed class TurnInputTests
     }
 
     [Fact]
+    public void Commander_orders_a_pawn_and_then_its_target()
+    {
+        Legal(Roll(), new(new UseCommander(Wolf, Enemy), null, []), new(new UseCommander(Trapper, null), null, []));
+        Assert.True(_input.CanUseCommander);
+
+        Assert.Null(_input.PressCommander());
+        Assert.Equal([Wolf, Trapper], _input.MovablePawns);
+        Assert.Null(_input.TapPawn(Wolf));
+        Assert.Equal([Enemy], _input.Targets);
+        Assert.Equal(new UseCommander(Wolf, Enemy), _input.TapPawn(Enemy));
+        Assert.False(_input.IsOrdering);
+
+        _input.PressCommander();
+        Assert.Equal(new UseCommander(Trapper, null), _input.TapPawn(Trapper));
+
+        _input.PressCommander();
+        Assert.Null(_input.TapPawn(Enemy));
+        Assert.False(_input.IsOrdering);
+    }
+
+    [Fact]
     public void Without_legal_actions_nothing_can_be_sent()
     {
         Legal(Roll(), Use(Wizard, Wolf));
