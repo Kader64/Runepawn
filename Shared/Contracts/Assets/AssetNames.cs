@@ -22,11 +22,15 @@ public static class ModelNames
     public const string Board = "board";
     public const string Dice = "dice";
     public const string PawnBase = "pawn_base";
+    /// <summary>A trap on a tile. Its plate has the color of the owner.</summary>
+    public const string Trap = "trap";
 
     /// <summary>Node in the base model to which the head is attached.</summary>
     public const string HeadSocket = "HeadSocket";
     /// <summary>Material whose color the client changes to the player's color.</summary>
     public const string PlayerColorMaterial = "PlayerColor";
+    /// <summary>Material of the runes that glow in the player's color.</summary>
+    public const string PlayerRuneMaterial = "PlayerRune";
 
     public static string PawnHead(PawnTypeId pawn) => "head_" + pawn.Value;
     public static string Commander(CommanderId commander) => "commander_" + commander.Value;
