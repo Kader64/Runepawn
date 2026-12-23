@@ -1,0 +1,254 @@
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Loadout;
+using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
+using Runepawn.Contracts.Server;
+using Xunit;
+
+namespace Runepawn.Server.Matchmaking.Tests;
+
+public sealed class MatchmakingTests : IAsyncDisposable
+{
+    private readonly TestModule _module = new();
+    private readonly PlayerId _anna = PlayerId.New();
+    private readonly PlayerId _bartek = PlayerId.New();
+    private readonly PlayerId _celina = PlayerId.New();
+    private readonly PlayerId _darek = PlayerId.New();
+
+    public ValueTask DisposeAsync() => _module.DisposeAsync();
+
+    [Fact]
+    public async Task Players_are_paired_in_the_order_they_joined()
+    {
+        foreach (var player in new[] { _anna, _bartek, _celina, _darek }) Assert.Null(await _module.JoinAsync(player));
+
+        var matches = _module.Matches.ToArray();
+        Assert.Equal(2, matches.Length);
+        Assert.Equal([_anna, _bartek], matches[0].Players);
+        Assert.Equal([_celina, _darek], matches[1].Players);
+        Assert.NotEqual(matches[0].Match, matches[1].Match);
+    }
+
+    [Fact]
+    public async Task A_lonely_player_keeps_waiting()
+    {
+        Assert.Null(await _module.JoinAsync(_anna));
+
+        Assert.Empty(_module.Matches);
+        Assert.Equal([new SearchStarted(GameMode.Duel1v1)], _module.SentTo(_anna));
+    }
+
+    [Fact]
+    public async Task Search_starts_for_both_players_before_the_match_is_announced()
+    {
+        ServerMessage[] sentBefore = [];
+        _module.OnMatchFound = _ =>
+        {
+            sentBefore = [.. _module.Sent.Select(s => s.Message)];
+            return Task.CompletedTask;
+        };
+
+        await PairAsync(_anna, _bartek);
+
+        Assert.Equal([new SearchStarted(GameMode.Duel1v1), new SearchStarted(GameMode.Duel1v1)], sentBefore);
+    }
+
+    [Fact]
+    public async Task Player_cannot_join_the_queue_twice()
+    {
+        await _module.JoinAsync(_anna);
+
+        Assert.Equal(ErrorCode.AlreadyInQueue, await _module.JoinAsync(_anna));
+        Assert.Empty(_module.Matches);
+        Assert.Single(_module.SentTo(_anna));
+    }
+
+    [Fact]
+    public async Task Player_cannot_join_from_a_second_device_while_the_loadout_is_checked()
+    {
+        var gate = new TaskCompletionSource();
+        var ready = _module.OnLoadoutCheck;
+        _module.OnLoadoutCheck = async player =>
+        {
+            await gate.Task;
+            return await ready(player);
+        };
+        var first = _module.JoinAsync(_anna);
+
+        Assert.Equal(ErrorCode.AlreadyInQueue, await _module.JoinAsync(_anna));
+
+        gate.SetResult();
+        Assert.Null(await first);
+        Assert.Empty(_module.Matches);
+    }
+
+    [Fact]
+    public async Task Paired_player_cannot_search_until_the_match_ends()
+    {
+        var match = await PairAsync(_anna, _bartek);
+        await _module.JoinAsync(_celina);
+
+        Assert.Equal(ErrorCode.AlreadyInMatch, await _module.JoinAsync(_anna));
+        Assert.Equal(ErrorCode.AlreadyInMatch, await _module.JoinAsync(_bartek));
+        Assert.Single(_module.Matches);
+
+        await _module.PublishAsync(Completed(match));
+
+        Assert.Null(await _module.JoinAsync(_anna));
+        Assert.Equal([_celina, _anna], _module.Matches.Last().Players);
+    }
+
+    [Fact]
+    public async Task Repeated_end_of_an_old_match_does_not_release_the_player_from_the_new_one()
+    {
+        var old = await PairAsync(_anna, _bartek);
+        await _module.PublishAsync(Completed(old));
+        await PairAsync(_anna, _bartek);
+
+        await _module.PublishAsync(Completed(old));
+
+        Assert.Equal(ErrorCode.AlreadyInMatch, await _module.JoinAsync(_anna));
+    }
+
+    [Fact]
+    public async Task Cancelling_removes_the_player_from_the_queue()
+    {
+        await _module.JoinAsync(_anna);
+
+        Assert.Null(await _module.LeaveAsync(_anna));
+        await PairAsync(_bartek, _celina);
+
+        Assert.Equal([_bartek, _celina], Assert.Single(_module.Matches).Players);
+        Assert.IsType<SearchCancelled>(_module.SentTo(_anna).Last());
+        Assert.Null(await _module.JoinAsync(_anna));
+    }
+
+    [Fact]
+    public async Task Only_a_waiting_player_can_cancel()
+    {
+        Assert.Equal(ErrorCode.NotInQueue, await _module.LeaveAsync(_anna));
+
+        await PairAsync(_anna, _bartek);
+
+        Assert.Equal(ErrorCode.NotInQueue, await _module.LeaveAsync(_anna));
+        Assert.Equal(ErrorCode.AlreadyInMatch, await _module.JoinAsync(_anna));
+        Assert.DoesNotContain(_module.Sent, s => s.Message is SearchCancelled);
+    }
+
+    [Fact]
+    public async Task Disconnecting_removes_the_player_from_the_queue()
+    {
+        await _module.JoinAsync(_anna);
+
+        await _module.PublishAsync(new PlayerDisconnected(_anna));
+        await PairAsync(_bartek, _celina);
+
+        Assert.Equal([_bartek, _celina], Assert.Single(_module.Matches).Players);
+        Assert.IsType<SearchFailed>(_module.SentTo(_anna).Last());
+        Assert.Null(await _module.JoinAsync(_anna));
+    }
+
+    [Fact]
+    public async Task Disconnecting_does_not_end_a_match()
+    {
+        await PairAsync(_anna, _bartek);
+
+        await _module.PublishAsync(new PlayerDisconnected(_anna));
+
+        Assert.Equal(ErrorCode.AlreadyInMatch, await _module.JoinAsync(_anna));
+        Assert.DoesNotContain(_module.Sent, s => s.Message is SearchFailed);
+    }
+
+    [Fact]
+    public async Task Late_disconnection_does_not_break_a_new_join_in_progress()
+    {
+        // The player is already back on a new connection when the event about the old one is handled.
+        var ready = _module.OnLoadoutCheck;
+        _module.OnLoadoutCheck = async player =>
+        {
+            await _module.PublishAsync(new PlayerDisconnected(player));
+            return await ready(player);
+        };
+
+        await PairAsync(_anna, _bartek);
+
+        Assert.Single(_module.Matches);
+        Assert.DoesNotContain(_module.Sent, s => s.Message is SearchFailed);
+    }
+
+    [Fact]
+    public async Task Failed_match_is_reported_and_both_players_can_search_again()
+    {
+        var error = new Error(ErrorCode.MatchCreationFailed);
+        // As in GameSession, the failure is published while MatchFound is still being handled.
+        _module.OnMatchFound = found => _module.PublishAsync(new MatchCreationFailed(found.Match, found.Players, error));
+
+        await PairAsync(_anna, _bartek);
+
+        Assert.Equal(new SearchFailed(error), _module.SentTo(_anna).Last());
+        Assert.Equal(new SearchFailed(error), _module.SentTo(_bartek).Last());
+
+        _module.OnMatchFound = _ => Task.CompletedTask;
+        await PairAsync(_anna, _bartek);
+        Assert.Equal(2, _module.Matches.Count);
+    }
+
+    [Fact]
+    public async Task Player_without_a_ready_loadout_is_rejected()
+    {
+        var ready = _module.OnLoadoutCheck;
+        _module.OnLoadoutCheck = _ => Task.FromResult(Result<MatchLoadout>.Fail(ErrorCode.LoadoutIncomplete));
+
+        Assert.Equal(ErrorCode.LoadoutIncomplete, await _module.JoinAsync(_anna));
+        Assert.Empty(_module.Sent);
+
+        _module.OnLoadoutCheck = ready;
+        Assert.Null(await _module.JoinAsync(_anna));
+    }
+
+    [Fact]
+    public async Task Crash_of_the_loadout_check_does_not_block_the_player()
+    {
+        var ready = _module.OnLoadoutCheck;
+        _module.OnLoadoutCheck = _ => throw new TimeoutException();
+        await Assert.ThrowsAsync<TimeoutException>(() => _module.JoinAsync(_anna));
+
+        _module.OnLoadoutCheck = ready;
+        Assert.Null(await _module.JoinAsync(_anna));
+    }
+
+    [Fact]
+    public async Task Unknown_mode_is_rejected()
+    {
+        Assert.Equal(ErrorCode.InvalidRequest, await _module.JoinAsync(_anna, (GameMode)99));
+        Assert.Equal(ErrorCode.NotInQueue, await _module.LeaveAsync(_anna));
+    }
+
+    [Fact]
+    public async Task Many_players_joining_and_cancelling_at_once_never_share_a_match()
+    {
+        var players = Enumerable.Range(0, 1001).Select(_ => PlayerId.New()).ToArray();
+
+        await Parallel.ForEachAsync(players, new ParallelOptions { MaxDegreeOfParallelism = 16 }, async (player, _) =>
+        {
+            // Each player also tries to join from a second device.
+            await Task.WhenAll(Task.Run(() => _module.JoinAsync(player)), Task.Run(() => _module.JoinAsync(player)));
+            if (await _module.LeaveAsync(player) is null) await _module.JoinAsync(player);
+        });
+
+        var paired = _module.Matches.SelectMany(m => m.Players).ToArray();
+        Assert.All(_module.Matches, m => Assert.Equal(2, m.Players.Count));
+        Assert.Equal(1000, paired.Length);
+        Assert.Equal(1000, paired.Distinct().Count());
+    }
+
+    private async Task<MatchFound> PairAsync(PlayerId first, PlayerId second)
+    {
+        Assert.Null(await _module.JoinAsync(first));
+        Assert.Null(await _module.JoinAsync(second));
+        return _module.Matches.Last();
+    }
+
+    private static MatchCompleted Completed(MatchFound match) =>
+        new(match.Match, match.Players, match.Players[0], MatchEndReason.AllPawnsHome, DateTimeOffset.UtcNow);
+}
