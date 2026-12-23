@@ -1,0 +1,100 @@
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+
+namespace Runepawn.Server.GameSession.Tests;
+
+/// <summary>
+/// A tiny game in place of GameRules: roll, move one of two pawns, end the turn. A 6 gives an extra roll. The first
+/// pawn to travel <see cref="WinSteps"/> wins. Pawn 3 has an ability that only its owner sees, usable at any time
+/// except between the roll and the move.
+/// </summary>
+internal sealed class FakeRules : IGameRules
+{
+    public const int WinSteps = 20;
+    public static readonly UseAbility Secret = new(new PawnRef(0, 3), null);
+
+    /// <summary>Makes creating a game and every action throw.</summary>
+    public bool IsBroken { get; set; }
+
+    public RulesOutcome CreateGame(MatchSetup setup)
+    {
+        if (IsBroken) throw new InvalidOperationException("Broken on purpose.");
+        var seats = setup.Seats.Select((loadout, seat) => new SeatState(seat, loadout.Commander.Id, null,
+            [.. Enumerable.Range(0, 4).Select(slot => Pawn(new PawnRef(seat, slot), null))])).ToArray();
+        return new RulesOutcome(
+            new GameState(setup.StartingSeat, 1, TurnPhase.BeforeRoll, null, false, seats, [], null),
+            [new(new GameStarted(setup.StartingSeat)), new(new TurnStarted(setup.StartingSeat, 1))]);
+    }
+
+    public IReadOnlyList<LegalAction> GetLegalActions(GameState state)
+    {
+        var seat = state.ActiveSeat;
+        var ability = new UseAbility(new PawnRef(seat, 3), null);
+        GameAction[] actions = state.Phase switch
+        {
+            TurnPhase.BeforeRoll => [new RollDice(), ability],
+            TurnPhase.ChooseMove => [new MovePawn(new PawnRef(seat, 0)), new MovePawn(new PawnRef(seat, 1))],
+            TurnPhase.AfterMove => [ability, new EndTurn()],
+            _ => [],
+        };
+        return [.. actions.Select(action => new LegalAction(action, null, []))];
+    }
+
+    public Result<RulesOutcome> Apply(GameState state, int seat, GameAction action, int? dice)
+    {
+        if (IsBroken) throw new InvalidOperationException("Broken on purpose.");
+        if (seat != state.ActiveSeat) return Result<RulesOutcome>.Fail(ErrorCode.NotYourTurn);
+        if (GetLegalActions(state).All(legal => legal.Action != action)) return Result<RulesOutcome>.Fail(ErrorCode.IllegalAction);
+        if (action is RollDice != dice is >= 1 and <= 6) throw new ArgumentOutOfRangeException(nameof(dice));
+
+        return Result<RulesOutcome>.Ok(action switch
+        {
+            RollDice => new(state with { Phase = TurnPhase.ChooseMove, Roll = dice }, [new(new DiceRolled(seat, dice!.Value, false))]),
+            MovePawn move => Move(state, move.Pawn),
+            UseAbility use => new(state, [new(new AbilityUsed(use.Pawn, Abilities.PlaceTrap, null), seat)]),
+            _ => new(
+                state with { ActiveSeat = 1 - seat, TurnNumber = state.TurnNumber + 1, Phase = TurnPhase.BeforeRoll },
+                [new(new TurnEnded(seat)), new(new TurnStarted(1 - seat, state.TurnNumber + 1))]),
+        });
+    }
+
+    public GameView GetView(GameState state, int viewerSeat) =>
+        new(viewerSeat, state.ActiveSeat, state.TurnNumber, state.Phase, state.Roll, state.Seats, [], state.WinnerSeat);
+
+    private static RulesOutcome Move(GameState state, PawnRef pawn)
+    {
+        var roll = state.Roll!.Value;
+        var steps = (state.Seats[pawn.Seat].Pawns[pawn.Slot].Steps ?? 0) + roll;
+        var seats = state.Seats.Select(seat => seat with
+        {
+            Pawns = [.. seat.Pawns.Select(p => p.Pawn == pawn ? Pawn(pawn, steps) : p)],
+        }).ToArray();
+        var moved = new EmittedEvent(new PawnMoved(pawn, default, default, roll, 0));
+        state = state with { Seats = seats, Roll = null, Phase = TurnPhase.AfterMove };
+
+        if (steps >= WinSteps)
+            return new(state with { Phase = TurnPhase.Finished, WinnerSeat = pawn.Seat }, [moved, new(new GameWon(pawn.Seat))]);
+        return roll == 6
+            ? new(state with { Phase = TurnPhase.BeforeRoll }, [moved, new(new ExtraRollGranted(pawn.Seat))])
+            : new(state, [moved]);
+    }
+
+    private static PawnState Pawn(PawnRef pawn, int? steps) =>
+        new(pawn, PawnTypes.Wolf, default, steps, null, false, []);
+}
+
+/// <summary>Takes the last legal action, so it differs from what the server does for an absent player.</summary>
+internal sealed class FakeBot : IBotPlayer
+{
+    /// <summary>Replaces the normal choice.</summary>
+    public Func<GameView, IReadOnlyList<LegalAction>, GameAction>? OnChoose { get; set; }
+
+    public int Decisions { get; private set; }
+
+    public GameAction ChooseAction(GameView view, IReadOnlyList<LegalAction> legalActions)
+    {
+        Decisions++;
+        if (OnChoose is not null) return OnChoose(view, legalActions);
+        return legalActions.Select(legal => legal.Action).Last(action => action is not UseAbility);
+    }
+}

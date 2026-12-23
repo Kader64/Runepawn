@@ -1,0 +1,48 @@
+# GameSession
+
+Runs a 1v1 match from `MatchFound` to the saved result: whose decision it is, dice rolls, turn time, inactivity, returning players, and what each player may see. The rules are in GameRules and the choices of an absent player in Bot, both behind contract interfaces.
+
+## Behavior
+
+- **Creating:** fetches the names and loadouts, draws who starts and sends `MatchReady`. Every failure ends with `MatchCreationFailed`, because Matchmaking holds the players until then.
+- **Start:** the first turn begins when both players have joined, or 10 s after the match was created. Until then a snapshot has no prompt and `LastEventNumber` 0. `GameStarted` then arrives in the first `MatchUpdate`. The first turn is 4 s longer, because the client first shows the players and the starting draw.
+- **Decisions:** the active player gets a numbered prompt. Only decisions the player was asked for have a number, so the bot's do not. A repeated number is not run twice.
+- **Turn time:** 20 s for the whole turn, again after an extra roll. When it runs out, the server rolls, moves the most advanced pawn that can move and ends the turn. If the server rolls an extra roll for the player, the player gets it with new time.
+- **Inactivity:** a turn without any action by the player brings an `InactivityWarning`. After 30 s the bot takes the seat. `JoinMatch`, `ConfirmPresence` or an accepted action cancels the warning and takes the seat back at any time. The return button also counts as an action in the turn in progress.
+- **Taking control back:** both players get `SeatControlChanged`. If it is the returning player's turn, they get new turn time and a `MatchSnapshot` with the prompt.
+- **Disconnection:** has no effect of its own. The turn time and the inactivity rules cover it.
+- **Hidden events:** the opponent gets no message at all when nothing in it is visible to them, and event numbers are counted for each player separately.
+- **End:** players get `MatchEnded`, then the result is saved, then `MatchCompleted` is published. If saving fails or takes over 5 s, the result goes to the log and the players are released anyway.
+- **Errors:** an exception in the rules ends the match as `Aborted`, without a winner. When the bot fails, the server plays as for a player whose time ran out.
+
+Matches in progress are kept in memory. A server restart ends them without a result, and `JoinMatch` then returns `MatchNotFound`. A finished match returns `MatchAlreadyEnded` to its players.
+
+## Structure
+
+| File | Contents |
+| --- | --- |
+| `MatchFlow`, `Seat` | the course of one match, without a clock, network or threads |
+| `LiveMatch` | runs a `MatchFlow` in real time: one call at a time, timer, sending |
+| `LiveMatches` | all matches in progress, and saving the finished ones |
+| `MatchCreator` | handles `MatchFound` |
+| `MatchResults` | the `game_session` database schema |
+| `MatchTiming` | all times |
+
+## Contracts used
+
+| Implements | Calls | Publishes | Handles |
+| --- | --- | --- | --- |
+| `IGameSessionService` | `IGameRules`, `IBotPlayer`, `ILoadoutService`, `IPlayerDirectory`, `IPlayerNotifier`, `IServerEventBus` | `MatchCreationFailed`, `MatchCompleted` | `MatchFound` |
+
+It sends `MatchReady`, `MatchSnapshot`, `MatchUpdate`, `InactivityWarning`, `SeatControlChanged` and `MatchEnded`.
+
+## Tests
+
+```
+dotnet test Tests/GameSession.Tests
+dotnet test Tests/GameSession.Matches.Tests
+```
+
+`GameSession.Tests` uses fakes for other modules and a clock moved by the test. `GameSession.Matches.Tests` plays whole matches on the real server with all modules: two clients over SignalR, one of which keeps losing the connection, and a match abandoned to the bots.
+
+Both need PostgreSQL. They start it in Docker, or use the server from `RUNEPAWN_TEST_POSTGRES`.

@@ -1,0 +1,320 @@
+using Microsoft.Extensions.Logging;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Identity;
+using Runepawn.Contracts.Match;
+
+namespace Runepawn.Server.GameSession;
+
+/// <summary>
+/// The course of one match: whose decision it is, how much time is left, and what each player is told.
+/// It has no clock, network or threads. <see cref="LiveMatch"/> calls it with the time since the match was created,
+/// one call at a time, and then sends <see cref="TakeMessages"/>.
+/// </summary>
+internal sealed class MatchFlow
+{
+    private readonly MatchId _match;
+    private readonly IGameRules _rules;
+    private readonly IBotPlayer _bot;
+    private readonly IRandomness _random;
+    private readonly MatchTiming _timing;
+    private readonly ILogger _logger;
+
+    private readonly Seat[] _seats;
+    private readonly List<(PlayerId Player, ServerMessage Message)> _messages = [];
+    private GameState _state;
+
+    /// <summary>Events of creating the game. They are sent when the first turn starts, <c>null</c> after that.</summary>
+    private IReadOnlyList<EmittedEvent>? _openingEvents;
+
+    /// <summary>
+    /// The decision the active player was asked for. It stays open when the bot takes over, until the bot makes it.
+    /// </summary>
+    private ActionPrompt? _prompt;
+
+    private TimeSpan _turnEnds;
+    private TimeSpan _botActsAt;
+
+    /// <summary>The active player acted or came back during this turn, so it does not count as inactivity.</summary>
+    private bool _activePlayerIsPresent;
+
+    public MatchFlow(
+        MatchId match, IReadOnlyList<PlayerSummary> players, RulesOutcome opening,
+        IGameRules rules, IBotPlayer bot, IRandomness random, MatchTiming timing, ILogger logger)
+    {
+        (_match, _rules, _bot, _random, _timing, _logger) = (match, rules, bot, random, timing, logger);
+        _seats = [.. players.Select((player, index) => new Seat(index, player))];
+        (_state, _openingEvents) = (opening.State, opening.Events);
+        SendToAll(new MatchReady(match));
+    }
+
+    public MatchId Id => _match;
+    public IReadOnlyList<PlayerId> Players => [.. _seats.Select(seat => seat.Player.Player)];
+
+    /// <summary><c>null</c> while the match is running.</summary>
+    public MatchEnded? Ending { get; private set; }
+
+    /// <summary>When <see cref="Tick"/> has something to do, <c>null</c> after the end of the match.</summary>
+    public TimeSpan? NextTick
+    {
+        get
+        {
+            if (Ending is not null) return null;
+            if (_openingEvents is not null) return _timing.Join;
+            var decision = Active.Controller == SeatController.Bot ? _botActsAt : _turnEnds;
+            return _seats.Select(seat => seat.WarningEnds ?? decision).Append(decision).Min();
+        }
+    }
+
+    private Seat Active => _seats[_state.ActiveSeat];
+
+    /// <returns>Messages since the last call, in the order to send them.</returns>
+    public IReadOnlyList<(PlayerId Player, ServerMessage Message)> TakeMessages()
+    {
+        var messages = _messages.ToArray();
+        _messages.Clear();
+        return messages;
+    }
+
+    public Result Join(PlayerId player, TimeSpan now)
+    {
+        if (Find(player, out var seat) is { } error) return error;
+
+        seat.HasJoined = true;
+        Return(seat, now);
+        SendSnapshot(seat, now);
+        if (_openingEvents is not null && _seats.All(s => s.HasJoined)) StartFirstTurn(now);
+        return Result.Ok;
+    }
+
+    public Result ConfirmPresence(PlayerId player, TimeSpan now)
+    {
+        if (Find(player, out var seat) is { } error) return error;
+
+        // The player has no prompt when the bot was making the decisions, so they need the whole state.
+        if (Return(seat, now) && seat == Active) SendSnapshot(seat, now);
+        return Result.Ok;
+    }
+
+    public Result Submit(PlayerId player, long actionNumber, GameAction action, TimeSpan now)
+    {
+        if (Find(player, out var seat) is { } error) return error;
+
+        if (seat != Active || _prompt?.ActionNumber != actionNumber)
+        {
+            if (seat.AcceptedActions.Contains(actionNumber)) return Result.Ok;
+            if (actionNumber > 0 && actionNumber <= seat.LastActionNumber)
+                return Result.Fail(ErrorCode.StaleAction);
+            return seat != Active || _openingEvents is not null
+                ? Result.Fail(ErrorCode.NotYourTurn)
+                : Result.Fail(ErrorCode.InvalidRequest, $"Unknown action number {actionNumber}.");
+        }
+
+        var outcome = _rules.Apply(_state, seat.Index, action, RollFor(action));
+        if (!outcome.IsSuccess) return new Result(outcome.Error);
+
+        seat.AcceptedActions.Add(actionNumber);
+        Return(seat, now);
+        Advance(outcome.Value, now, isAutomatic: false);
+        return Result.Ok;
+    }
+
+    /// <summary>Does what is due: starts the first turn, hands a seat to the bot, or decides for a player who did not.</summary>
+    public void Tick(TimeSpan now)
+    {
+        if (NextTick is not { } due || now < due) return;
+
+        if (_openingEvents is not null)
+        {
+            StartFirstTurn(now);
+            return;
+        }
+
+        foreach (var seat in _seats.Where(seat => seat.WarningEnds <= now)) HandToBot(seat, now);
+
+        if (Active.Controller == SeatController.Bot)
+        {
+            if (now >= _botActsAt) Advance(ApplyOwn(ChooseForBot()), now, isAutomatic: false);
+        }
+        else if (now >= _turnEnds)
+        {
+            // Finishes the turn, unless the player gets an extra roll and new time with it.
+            while (Advance(ApplyOwn(ChooseForAbsentPlayer()), now, isAutomatic: true)) { }
+        }
+    }
+
+    /// <summary>Ends the match without a winner after an error of the server.</summary>
+    public void Abort()
+    {
+        if (Ending is null) End(null, MatchEndReason.Aborted);
+    }
+
+    private Result? Find(PlayerId player, out Seat seat)
+    {
+        seat = _seats.FirstOrDefault(s => s.Player.Player == player)!;
+        if (seat is null) return Result.Fail(ErrorCode.NotMatchParticipant);
+        return Ending is null ? null : Result.Fail(ErrorCode.MatchAlreadyEnded);
+    }
+
+    private void StartFirstTurn(TimeSpan now)
+    {
+        var events = _openingEvents!;
+        _openingEvents = null;
+        // Joining does not count as playing.
+        _activePlayerIsPresent = false;
+        _turnEnds = now + _timing.Intro + _timing.Turn;
+        AskForDecision(now);
+        SendUpdates(events, now);
+    }
+
+    /// <summary>The player showed that they are here.</summary>
+    /// <returns><c>true</c> when they took control back from the bot.</returns>
+    private bool Return(Seat seat, TimeSpan now)
+    {
+        seat.WarningEnds = null;
+        if (seat == Active) _activePlayerIsPresent = true;
+        if (seat.Controller == SeatController.Player) return false;
+
+        seat.Controller = SeatController.Player;
+        SendToAll(new SeatControlChanged(_match, seat.Index, seat.Controller));
+        if (seat == Active)
+        {
+            // The bot may have used up most of the turn.
+            _turnEnds = now + _timing.Turn;
+            if (_prompt is null) AskForDecision(now);
+        }
+        return true;
+    }
+
+    private void HandToBot(Seat seat, TimeSpan now)
+    {
+        seat.WarningEnds = null;
+        seat.Controller = SeatController.Bot;
+        _botActsAt = now + _timing.BotDecision;
+        SendToAll(new SeatControlChanged(_match, seat.Index, seat.Controller));
+    }
+
+    private GameAction ChooseForBot()
+    {
+        var legal = _rules.GetLegalActions(_state);
+        try
+        {
+            var action = _bot.ChooseAction(_rules.GetView(_state, _state.ActiveSeat), legal);
+            if (legal.Any(option => option.Action == action)) return action;
+            _logger.LogError("Match {Match}: the bot chose an illegal action {Action}.", _match, action);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Match {Match}: the bot failed.", _match);
+        }
+        return ChooseForAbsentPlayer();
+    }
+
+    /// <summary>Rolls, moves the most advanced pawn that can move, and ends the turn. Pawns in the base are drawn.</summary>
+    private GameAction ChooseForAbsentPlayer()
+    {
+        var legal = _rules.GetLegalActions(_state).Select(option => option.Action).ToArray();
+        if (legal.OfType<RollDice>().FirstOrDefault() is { } roll) return roll;
+
+        var moves = legal.OfType<MovePawn>()
+            .GroupBy(move => _state.Seats[move.Pawn.Seat].Pawns.Single(pawn => pawn.Pawn == move.Pawn).Steps ?? -1)
+            .MaxBy(group => group.Key)?.ToArray();
+        return moves is null ? legal.OfType<EndTurn>().First() : moves[_random.Next(0, moves.Length - 1)];
+    }
+
+    /// <summary>Performs an action chosen by the server, which must be legal.</summary>
+    private RulesOutcome ApplyOwn(GameAction action)
+    {
+        var outcome = _rules.Apply(_state, _state.ActiveSeat, action, RollFor(action));
+        return outcome.Value ?? throw new InvalidOperationException($"The rules rejected {action}: {outcome.Error}");
+    }
+
+    private int? RollFor(GameAction action) => action is RollDice or RerollDice ? _random.Next(1, 6) : null;
+
+    /// <summary>Takes over the new state, asks for the next decision and tells the players.</summary>
+    /// <param name="isAutomatic">The server is playing the turn of a player whose time ran out.</param>
+    /// <returns><c>true</c> when the server must also make the next decision.</returns>
+    private bool Advance(RulesOutcome outcome, TimeSpan now, bool isAutomatic)
+    {
+        var previous = Active;
+        var turnPassed = outcome.State.TurnNumber != _state.TurnNumber;
+        _state = outcome.State;
+        _prompt = null;
+
+        if (_state.Phase == TurnPhase.Finished)
+        {
+            SendUpdates(outcome.Events, now);
+            End(_state.WinnerSeat, MatchEndReason.AllPawnsHome);
+            return false;
+        }
+
+        var hasNewTime = turnPassed || outcome.Events.Any(e => e.Event is ExtraRollGranted);
+        if (hasNewTime) _turnEnds = now + _timing.Turn;
+        var continues = isAutomatic && !hasNewTime;
+        if (!continues) AskForDecision(now);
+        SendUpdates(outcome.Events, now);
+
+        if (turnPassed)
+        {
+            if (!_activePlayerIsPresent) Warn(previous, now);
+            _activePlayerIsPresent = false;
+        }
+        return continues;
+    }
+
+    private void Warn(Seat seat, TimeSpan now)
+    {
+        if (seat.Controller == SeatController.Bot || seat.WarningEnds is not null) return;
+        seat.WarningEnds = now + _timing.Warning;
+        Send(seat, new InactivityWarning(_match, Milliseconds(_timing.Warning)));
+    }
+
+    private void AskForDecision(TimeSpan now)
+    {
+        if (Active.Controller == SeatController.Bot) _botActsAt = now + _timing.BotDecision;
+        else _prompt = new ActionPrompt(++Active.LastActionNumber, _rules.GetLegalActions(_state));
+    }
+
+    private void End(int? winner, MatchEndReason reason)
+    {
+        Ending = new MatchEnded(_match, winner, reason);
+        SendToAll(Ending);
+    }
+
+    private void SendUpdates(IReadOnlyList<EmittedEvent> events, TimeSpan now)
+    {
+        foreach (var seat in _seats)
+        {
+            var visible = events.Where(e => e.OnlyVisibleToSeat is null || e.OnlyVisibleToSeat == seat.Index)
+                .Select(e => e.Event).ToArray();
+            // Even an empty message would reveal that something hidden happened.
+            if (visible.Length == 0) continue;
+
+            Send(seat, new MatchUpdate(
+                _match, seat.LastEvent + 1, visible, _rules.GetView(_state, seat.Index), TurnTimeLeft(now), PromptFor(seat)));
+            seat.LastEvent += visible.Length;
+        }
+    }
+
+    private void SendSnapshot(Seat seat, TimeSpan now) => Send(seat, new MatchSnapshot(
+        _match,
+        [.. _seats.Select(s => new MatchSeat(s.Index, s.Player, s.Controller))],
+        _rules.GetView(_state, seat.Index),
+        seat.LastEvent,
+        TurnTimeLeft(now),
+        PromptFor(seat)));
+
+    private ActionPrompt? PromptFor(Seat seat) => seat == Active ? _prompt : null;
+
+    private int TurnTimeLeft(TimeSpan now) =>
+        Milliseconds(_openingEvents is not null ? _timing.Intro + _timing.Turn : _turnEnds > now ? _turnEnds - now : TimeSpan.Zero);
+
+    private static int Milliseconds(TimeSpan time) => (int)time.TotalMilliseconds;
+
+    private void Send(Seat seat, ServerMessage message) => _messages.Add((seat.Player.Player, message));
+
+    private void SendToAll(ServerMessage message)
+    {
+        foreach (var seat in _seats) Send(seat, message);
+    }
+}
