@@ -152,6 +152,34 @@ internal sealed partial class MenuEngineTests : EngineTestCase
     }
 
     [EngineTest]
+    public async Task Back_button_cancels_the_search_then_leaves_the_app()
+    {
+        await ShowHomeAsync();
+        var home = (IBackButtonHandler)_menu.Screen;
+        Press("Play");
+        await NextFrameAsync();
+
+        Check(home.HandleBackButton(), "Back must cancel the search.");
+        await NextFrameAsync();
+        Equal(1, _menu.Server.Leaves);
+        Check(!_menu.Find<Control>("SearchOverlay").Visible, "The search must be closed.");
+        Check(!home.HandleBackButton(), "On the Battle tab App decides.");
+    }
+
+    [EngineTest]
+    public async Task Back_button_returns_from_the_other_tabs()
+    {
+        await ShowHomeAsync();
+        var pager = _menu.Find<TabPager>("Pager");
+        foreach (var tab in new[] { 0, 2 })
+        {
+            pager.GoTo(tab, animate: false);
+            Check(((IBackButtonHandler)_menu.Screen).HandleBackButton(), "Back must be handled.");
+            Equal(1, pager.Page);
+        }
+    }
+
+    [EngineTest]
     public async Task Vertical_movement_and_a_tap_do_not_change_the_tab()
     {
         await ShowHomeAsync();
