@@ -89,6 +89,17 @@ public sealed class HubTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Missing_message_is_rejected()
+    {
+        await using var connection = await _server.ConnectAsync(_player);
+
+        var reply = await connection.InvokeAsync<HubReply>(GameHub.JoinQueue, null);
+
+        Assert.Equal(ErrorCode.InvalidRequest, reply.Error?.Code);
+        Assert.Empty(_modules.Calls);
+    }
+
+    [Fact]
     public async Task Messages_reach_only_the_addressed_player_in_order()
     {
         await using var connection = await _server.ConnectAsync(_player);

@@ -1,6 +1,8 @@
 namespace Runepawn.Server.Bot;
 
-/// <summary>All numbers that shape the bot's play. The unit is one tile of progress.</summary>
+/// <summary>
+/// All numbers that shape the bot's play. The unit is one tile of progress. The numbers of the characters are in <see cref="BotBalance"/>.
+/// </summary>
 internal sealed record BotWeights
 {
     public static readonly BotWeights Default = new();
@@ -37,20 +39,6 @@ internal sealed record BotWeights
 
     /// <summary>The bot rerolls when every other choice is worth less than this.</summary>
     public double Reroll { get; init; } = 2;
-
-    /// <summary>Poison length assumed when judging a shot. The real one comes from GameRules.</summary>
-    public int AssumedPoisonTurns { get; init; } = 6;
-
-    /// <summary>Fire of an Inferno without stacks, in tiles on each side. The real values of this group come from GameRules too.</summary>
-    public int AssumedFireRadius { get; init; } = 2;
-
-    /// <summary>Turns in which a pawn can still leave the fire.</summary>
-    public int AssumedBurningTurns { get; init; } = 3;
-
-    public int AssumedPullRange { get; init; } = 5;
-
-    /// <summary>Souls of a full collection in 1v1.</summary>
-    public int AssumedSouls { get; init; } = 3;
 
     /// <summary>What one soul or one tile of fire is worth.</summary>
     public double Stack { get; init; } = 3;

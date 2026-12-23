@@ -133,6 +133,15 @@ public sealed class RestTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Too_large_body_is_rejected()
+    {
+        var response = await PostAsync(ApiRoutes.Refresh, new RefreshTokenRequest(new string('r', HostApp.MaxRequestBytes)));
+
+        await response.AssertErrorAsync(HttpStatusCode.RequestEntityTooLarge, ErrorCode.InvalidRequest);
+        Assert.Empty(_modules.Calls);
+    }
+
+    [Fact]
     public async Task Unsupported_version_is_rejected()
     {
         var response = await PostAsync(ApiRoutes.Refresh, new RefreshTokenRequest("r") { Version = ProtocolVersion.Current + 1 });

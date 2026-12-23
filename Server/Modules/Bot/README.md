@@ -26,7 +26,7 @@ Rolling and ending the turn score zero. An ability must gain more than its cost,
 | Charge | when it captures an enemy with something to lose |
 | Oracle reroll | when no move is worth more than `Reroll` |
 
-All numbers are in `BotWeights.cs`. The chances are estimates and not rules: they ignore, for example, the Scent bonus. What is allowed always comes from the list of legal actions.
+The numbers that shape its play are in `BotWeights.cs`. The chances are estimates and not rules: they ignore, for example, the Scent bonus. What is allowed always comes from the list of legal actions.
 
 ## How it knows the pawns
 
@@ -39,7 +39,7 @@ All numbers are in `BotWeights.cs`. The chances are estimates and not rules: the
 | `Risk` | `Risks/Risk.cs` | How likely a pawn is lost in a way that does not depend on the enemy's type: a roll, poison, a known trap |
 | `CannotCapture`, `IsImmune`, `StackWorth`, `CollectsStacks` | `PawnTraits` | Simple facts about the pawn |
 
-A new pawn whose parts exist needs only an entry in `Playbook`. Without an entry the bot treats it as a pawn without an ability: it uses the ability only when nothing else is allowed. The view does not contain the balance numbers, so the `Assumed...` weights repeat them. An order of a commander needs an `AbilityUse` in the `Playbook` too; no commander gives orders yet. A different balance makes the bot's estimates worse, never its actions illegal.
+A new pawn whose parts exist needs only an entry in `Playbook`. Without an entry the bot treats it as a pawn without an ability: it uses the ability only when nothing else is allowed. The view does not contain the balance numbers, so `BotBalance` reads them from `Shared/Balance/characters.json`. An order of a commander needs an `AbilityUse` in the `Playbook` too; no commander gives orders yet.
 
 ## Contracts used
 

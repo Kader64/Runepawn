@@ -6,8 +6,6 @@ using Xunit;
 
 namespace Runepawn.Server.GameRules.Tests;
 
-using Abilities = Runepawn.Contracts.Common.Abilities;
-
 /// <summary>Places named after the board size, so that the tests hold for a board of any length.</summary>
 internal static class Places
 {
@@ -25,7 +23,7 @@ internal static class Places
 /// </summary>
 internal sealed class Scenario
 {
-    public static readonly Rulebook Rulebook = Rulebook.Create(GameBalance.Load());
+    public static readonly Rulebook Rulebook = Characters.Pinned.Rulebook;
     private static readonly IGameRules DefaultRules = new GameRulesEngine(Rulebook);
 
     private readonly IGameRules _rules;
@@ -43,7 +41,7 @@ internal sealed class Scenario
     public Scenario(PawnTypeId[]? mine = null, PawnTypeId[]? theirs = null, Rulebook? rules = null)
     {
         _rules = rules is null ? DefaultRules : new GameRulesEngine(rules);
-        State = _rules.CreateGame(new MatchSetup([Catalog.Loadout(Fill(mine)), Catalog.Loadout(Fill(theirs))], 0)).State;
+        State = _rules.CreateGame(new MatchSetup([Characters.Pinned.Loadout(Fill(mine)), Characters.Pinned.Loadout(Fill(theirs))], 0)).State;
         // Most tests are not about the commander, and a possible reroll would keep the turn open.
         WithRerolls(0);
     }
@@ -132,27 +130,4 @@ internal sealed class Scenario
 
     private static PawnTypeId[] Fill(PawnTypeId[]? pawns) =>
         [.. (pawns ?? []).Concat(DefaultPawns).Distinct().Take(Board.PawnsPerPlayer)];
-}
-
-internal static class Catalog
-{
-    public static PawnDefinition Pawn(PawnTypeId type) =>
-        type == PawnTypes.Wolf ? Create(type, Abilities.Scent, AbilityKind.Passive, null)
-        : type == PawnTypes.Jester ? Create(type, Abilities.FoolsImmunity, AbilityKind.Passive, null)
-        : type == PawnTypes.Wizard ? Create(type, Abilities.Teleport, AbilityKind.ActiveTurn, 2)
-        : type == PawnTypes.Poisoner ? Create(type, Abilities.ToxicShot, AbilityKind.Active, 1)
-        : type == PawnTypes.Trapper ? Create(type, Abilities.PlaceTrap, AbilityKind.Active, 3)
-        : type == PawnTypes.Assassin ? Create(type, Abilities.Backstab, AbilityKind.Active, 1)
-        : type == PawnTypes.Inferno ? Create(type, Abilities.EternalFlame, AbilityKind.Passive, null)
-        : type == PawnTypes.SoulCollector ? Create(type, Abilities.SoulHarvest, AbilityKind.Passive, null)
-        : type == PawnTypes.Chivalry ? Create(type, Abilities.Charge, AbilityKind.ActiveTurn, 1)
-        : type == PawnTypes.Famine ? Create(type, Abilities.Starvation, AbilityKind.Passive, null)
-        : Create(type, Abilities.CallOfTheSea, AbilityKind.Passive, null);
-
-    public static CommanderDefinition Oracle { get; } = new(Commanders.Oracle, "", "", 1);
-
-    public static MatchLoadout Loadout(params IEnumerable<PawnTypeId> pawns) => new([.. pawns.Select(Pawn)], Oracle);
-
-    private static PawnDefinition Create(PawnTypeId type, AbilityId ability, AbilityKind kind, int? uses) =>
-        new(type, "", new AbilityDefinition(ability, "", "", kind, uses));
 }

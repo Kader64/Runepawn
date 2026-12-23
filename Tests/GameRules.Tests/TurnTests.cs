@@ -10,8 +10,8 @@ namespace Runepawn.Server.GameRules.Tests;
 
 public sealed class TurnTests
 {
-    private static readonly IGameRules Rules = new GameRulesEngine(Rulebook.Create(GameBalance.Load()));
-    private static readonly MatchLoadout Loadout = Catalog.Loadout(Wolf, Jester, Wizard, Trapper);
+    private static readonly IGameRules Rules = new GameRulesEngine(Scenario.Rulebook);
+    private static readonly MatchLoadout Loadout = Characters.Pinned.Loadout(Wolf, Jester, Wizard, Trapper);
 
     [Fact]
     public void New_match_starts_with_all_pawns_in_base()
@@ -29,13 +29,13 @@ public sealed class TurnTests
     [Fact]
     public void Wrong_setup_is_rejected()
     {
-        var duplicate = Catalog.Loadout(Wolf, Wolf, Wizard, Trapper);
-        var wrongKind = Loadout with { Pawns = [.. Loadout.Pawns.Skip(1), Catalog.Pawn(Wolf) with { Ability = Catalog.Pawn(Poisoner).Ability }] };
-        var commander = Loadout with { Commander = Catalog.Oracle with { Id = new CommanderId("unknown") } };
+        var duplicate = Characters.Pinned.Loadout(Wolf, Wolf, Wizard, Trapper);
+        var wrongKind = Loadout with { Pawns = [.. Loadout.Pawns.Skip(1), Characters.Pinned.Pawn(Wolf) with { Ability = Characters.Pinned.Pawn(Poisoner).Ability }] };
+        var commander = Loadout with { Commander = Characters.Oracle with { Id = new CommanderId("unknown") } };
 
         Assert.Throws<ArgumentException>(() => Rules.CreateGame(new MatchSetup([Loadout], 0)));
         Assert.Throws<ArgumentException>(() => Rules.CreateGame(new MatchSetup([Loadout, Loadout], 2)));
-        foreach (var bad in new[] { duplicate, wrongKind, commander, Catalog.Loadout(Wolf, Jester, Wizard) })
+        foreach (var bad in new[] { duplicate, wrongKind, commander, Characters.Pinned.Loadout(Wolf, Jester, Wizard) })
             Assert.Throws<ArgumentException>(() => Rules.CreateGame(new MatchSetup([Loadout, bad], 0)));
     }
 

@@ -165,7 +165,12 @@ internal sealed class FakeServer : IAsyncDisposable
             return new HubReply((Error?)null);
         }
 
-        public Task<HubReply> LeaveQueue(LeaveQueueRequest _) => ReplyAsync("leaveQueue");
+        public async Task<HubReply> LeaveQueue(LeaveQueueRequest _)
+        {
+            if (await ReplyAsync("leaveQueue") is { Error: not null } refused) return refused;
+            await Clients.Caller.SendAsync(GameHub.Receive, new ServerEnvelope(new SearchCancelled()));
+            return new HubReply((Error?)null);
+        }
 
         public async Task<HubReply> JoinMatch(JoinMatchRequest request)
         {

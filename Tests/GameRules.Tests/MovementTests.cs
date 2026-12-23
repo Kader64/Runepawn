@@ -64,7 +64,7 @@ public sealed class MovementTests
         Assert.Equal(new GameWon(0), _game.Events[^1]);
         Assert.Equal((TurnPhase.Finished, 0), (_game.State.Phase, _game.State.WinnerSeat));
         Assert.Empty(_game.Legal);
-        Assert.Equal(ErrorCode.IllegalAction, new GameRulesEngine(Rulebook.Create(GameBalance.Load())).Apply(_game.State, 0, new RollDice(), 1).Error?.Code);
+        Assert.Equal(ErrorCode.IllegalAction, new GameRulesEngine(Scenario.Rulebook).Apply(_game.State, 0, new RollDice(), 1).Error?.Code);
     }
 
     [Fact]

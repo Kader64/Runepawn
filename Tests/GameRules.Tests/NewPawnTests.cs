@@ -294,7 +294,7 @@ public sealed class ChargeTests
 public sealed class StarvationTests
 {
     private static Scenario Game(string? captures = null) => new([Famine], [Jester, Wizard, Poisoner, Trapper], captures is null
-        ? null : RulebookTests.Changed("\"captures\": \"half\"", $"\"captures\": {captures}"));
+        ? null : RulebookTests.Changed("\"captures\":\"half\"", $"\"captures\":{captures}"));
 
     private static Scenario EnterHome(Scenario game) =>
         game.At(game.Mine(Famine), Board.HomeSteps - 1).Roll(1).Move(game.Mine(Famine));

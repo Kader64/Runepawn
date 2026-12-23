@@ -33,9 +33,8 @@ Host finds the module by itself and registers it with `AddGameRules()`.
 
 1. Add the pawn to [`Shared/Balance/characters.json`](../../../Shared/Balance/README.md) with its texts, limits and numbers.
 2. Add its ids to `PawnTypes` and `Abilities` in the contracts.
-3. Put its ability together in `Rulebook`, e.g. a pawn that poisons enemies is `Active(id, Targets.EnemiesOnTrack, new ApplyStatus(StatusEffects.Poison, turns))`. One ability may join an active part with any number of passive ones.
+3. Put its ability together in `Rulebook`, e.g. a pawn that poisons enemies is `Active(id, Targets.EnemiesOnTrack, new ApplyStatus(StatusEffects.Poison, turns))`. More passive parts can follow the effect.
 4. Only when no part fits, write a new `ActiveEffect`, `PassivePart`, `Status` or `BoardObject`. The other pawns do not change, and the engine changes only when a part must react to a moment that it does not report yet.
-
 5. Tell the bot about it in its [`Playbook`](../Bot/README.md).
 
 ## Adding a commander
@@ -43,7 +42,7 @@ Host finds the module by itself and registers it with `AddGameRules()`.
 A commander is an entry in `Rulebook` too, made of the same parts as pawns:
 
 - `Passives` work for all pawns of the player.
-- `Order` is an `ActivePart` that the player gives to one of their pawns, with the action `UseCommander`. The pawn acts as if the ability were its own, so it must be on the board, and it must not be stunned or have just left the start base. No commander has an order yet, and the match screen has no button for it.
+- `Order` is an `ActivePart` that the player gives to one of their pawns, with the action `UseCommander`. The pawn acts as if the ability were its own, so it must be on the board, and it must not be stunned or have just left the start base. No commander has an order yet.
 - `CanReroll` repeats a roll.
 
 ## Adding a thing on the board
@@ -102,4 +101,4 @@ Consequences of the rule of one pawn per tile, inferred by Claude:
 dotnet test Tests/GameRules.Tests
 ```
 
-They cover every rule and ability, and play 10,000 random matches. After every action the matches check the state, the preview, the secrecy of traps, and that the events alone rebuild the same board.
+They cover every rule and ability with fixed numbers (`Characters.Pinned`), and play 10,000 random matches, and 2,000 more with the numbers from the balance file. After every action the matches check the state, the preview, the secrecy of traps, and that the events alone rebuild the same board.

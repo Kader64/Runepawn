@@ -38,7 +38,7 @@ internal sealed class Playbook
     /// <summary>How the bot judges the orders of commanders. None gives orders yet.</summary>
     private readonly IReadOnlyDictionary<CommanderId, AbilityUse> _orders;
 
-    public Playbook(BotWeights weights, IReadOnlyDictionary<CommanderId, AbilityUse>? orders = null)
+    public Playbook(BotWeights weights, BotBalance balance, IReadOnlyDictionary<CommanderId, AbilityUse>? orders = null)
     {
         _orders = orders ?? new Dictionary<CommanderId, AbilityUse>();
         Risks = [new EnemyRoll(weights), new PoisonRunsOut(weights), new KnownTraps(weights)];
@@ -46,14 +46,14 @@ internal sealed class Playbook
         {
             [PawnTypes.Jester] = new() { CannotCapture = true, IsImmune = true },
             [PawnTypes.Wizard] = new() { Ability = new SwapWithAlly() },
-            [PawnTypes.Poisoner] = new() { Ability = new HarmEnemy(StatusEffects.Poison, weights.AssumedPoisonTurns) },
+            [PawnTypes.Poisoner] = new() { Ability = new HarmEnemy(StatusEffects.Poison, balance.PoisonTurns) },
             [PawnTypes.Trapper] = new() { Ability = new SetTrap() },
             [PawnTypes.Assassin] = new() { Ability = new Reposition() },
-            [PawnTypes.Inferno] = new() { Threats = [new FireAround(weights)], StackWorth = weights.Stack },
-            [PawnTypes.SoulCollector] = new() { StackWorth = weights.Stack, CollectsStacks = weights.AssumedSouls },
-            [PawnTypes.Chivalry] = new() { Ability = new Rush(), Threats = [new ChargeAhead(weights)] },
-            [PawnTypes.Famine] = new() { Threats = [new CaptureHalfOnReachingHome(weights)] },
-            [PawnTypes.Siren] = new() { Threats = [new PullTowards(weights)] },
+            [PawnTypes.Inferno] = new() { Threats = [new FireAround(balance)], StackWorth = weights.Stack },
+            [PawnTypes.SoulCollector] = new() { StackWorth = weights.Stack, CollectsStacks = balance.Souls },
+            [PawnTypes.Chivalry] = new() { Ability = new Rush(balance.StunTurns), Threats = [new ChargeAhead(weights)] },
+            [PawnTypes.Famine] = new() { Threats = [new CaptureOnReachingHome(weights, balance)] },
+            [PawnTypes.Siren] = new() { Threats = [new PullTowards(balance)] },
         };
     }
 
