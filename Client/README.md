@@ -84,6 +84,15 @@ godot --headless --path Client res://Tests/run.tscn
 
 The import is needed once, and again after adding assets. The engine tests use the last `dotnet build`. They run every `[EngineTest]` method in classes derived from `EngineTestCase`, and exit with code 1 on a failure.
 
+The whole game against the real server is played by two automatic players, which click on the screen from the guest login to the result. Start the server (see `Server/Host/README.md`), then two of these in separate terminals:
+
+```
+XDG_DATA_HOME=/tmp/a godot --path Client res://Tests/EndToEnd/auto_player.tscn -- --label=a --shots=/tmp/a/shots
+XDG_DATA_HOME=/tmp/b godot --headless --path Client res://Tests/EndToEnd/auto_player.tscn -- --label=b --idle-from=20
+```
+
+They need different `XDG_DATA_HOME` folders (Linux), because the guest account is kept there. The log shows every event, effect and sound, and the exit code is 1 when a click did something else than intended. `--idle-from` makes a player stop responding, so the bot takes over. A match takes about 10 minutes.
+
 Before a module is finished, also build it without the others. This catches uses that the architecture test cannot see:
 
 ```
