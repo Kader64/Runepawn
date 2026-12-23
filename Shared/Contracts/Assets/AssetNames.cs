@@ -37,8 +37,17 @@ public static class EffectNames
     public const string PawnCapture = "pawn_capture";
     public const string PawnLeaveBase = "pawn_leave_base";
     public const string PawnEnterHome = "pawn_enter_home";
+    /// <summary>Played where the die lands, from the start of the roll.</summary>
+    public const string DiceRoll = "dice_roll";
 
     public static string Ability(AbilityId ability) => "ability_" + ability.Value;
+    public static string Commander(CommanderId commander) => "commander_" + commander.Value;
+}
+
+/// <summary>Names of sounds that have no effect scene.</summary>
+public static class SoundNames
+{
+    public const string ButtonPress = "button_press";
 }
 
 public static class IconNames
