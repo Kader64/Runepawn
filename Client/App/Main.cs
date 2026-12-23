@@ -15,6 +15,8 @@ internal sealed partial class Main : Control
     private ClientEventBus _events = null!;
     private ScreenNavigator _navigator = null!;
     private MarginContainer _safeArea = null!;
+    private Uri _serverUrl = null!;
+    private Button? _serverButton;
 
     public override void _Ready()
     {
@@ -22,8 +24,9 @@ internal sealed partial class Main : Control
         GetViewport().SizeChanged += ApplySafeArea;
         ApplySafeArea();
 
+        _serverUrl = ServerAddress.Read();
         var services = new ServiceCollection();
-        var registry = new ModuleRegistry(services, ServerAddress.Read());
+        var registry = new ModuleRegistry(services, _serverUrl);
         registry.AddTranslations(AppTranslations);
         ClientModules.AddAll(registry);
 
@@ -42,24 +45,28 @@ internal sealed partial class Main : Control
         _events.Subscribe<SessionExpired>(_ => _navigator.Show(ScreenId.Login));
 
         _navigator.Show(FirstScreen());
+        if (OS.IsDebugBuild()) AddServerButton();
         if (OS.IsDebugBuild() && CommandLine.Value("screenshot") is { } path) SaveScreenshot(path);
     }
 
     /// <summary>
-    /// Debug builds open the connection test with a three-finger tap or F12, because a phone has no other
-    /// way to change the server address.
+    /// Debug builds open the connection test from any screen with a three-finger tap or F12. Some phones keep that
+    /// gesture for screenshots, so the first screens also have a button.
     /// </summary>
     public override void _Input(InputEvent @event)
     {
         if (!OS.IsDebugBuild()) return;
         if (@event is not (InputEventScreenTouch { Pressed: true, Index: 2 }
             or InputEventKey { Pressed: true, Echo: false, Keycode: Key.F12 })) return;
-        if (_safeArea.HasNode(ProbeName)) return;
-        _safeArea.AddChild(new ConnectionProbeView { Name = ProbeName });
+        OpenConnectionTest();
         GetViewport().SetInputAsHandled();
     }
 
-    public override void _Process(double delta) => _events.Pump();
+    public override void _Process(double delta)
+    {
+        _events.Pump();
+        if (_serverButton is not null) _serverButton.Visible = _navigator.Current is ScreenId.Loading or ScreenId.Login;
+    }
 
     public override void _ExitTree()
     {
@@ -81,6 +88,42 @@ internal sealed partial class Main : Control
                 break;
             // During a match the back button does nothing, so the player cannot leave by accident.
         }
+    }
+
+    private void AddServerButton()
+    {
+        _serverButton = new Button
+        {
+            Name = "ServerButton",
+            Text = $"{Tr("app.probe.address")}: {_serverUrl.Authority}",
+            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+            SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+            SizeFlagsVertical = SizeFlags.ShrinkBegin,
+        };
+        _serverButton.Pressed += OpenConnectionTest;
+        _safeArea.AddChild(_serverButton);
+    }
+
+    private void OpenConnectionTest()
+    {
+        if (_safeArea.HasNode(ProbeName)) return;
+        var test = new ConnectionProbeView { Name = ProbeName, GameServer = _serverUrl, GameLogin = LogInAsync };
+        test.Closed += () =>
+        {
+            // The services got the address when they were created, so a new one needs a fresh start of the game.
+            if (ServerAddress.Read() != _serverUrl) GetTree().ReloadCurrentScene();
+        };
+        _safeArea.AddChild(test);
+    }
+
+    /// <summary>The same login that the game uses, with the account of this device.</summary>
+    private async Task<GameLoginResult> LogInAsync()
+    {
+        if (_services.GetService<ISessionClient>() is not { } session) return new GameLoginResult(false, "No Network module");
+        var login = await session.LoginAsGuestAsync();
+        return login.IsSuccess
+            ? new GameLoginResult(true, login.Value.DisplayName)
+            : new GameLoginResult(false, $"{login.Error.Code}: {login.Error.Detail}");
     }
 
     private static ScreenId FirstScreen() =>

@@ -107,5 +107,5 @@ dotnet build Client/Runepawn.Client.csproj -p:OnlyModule=Menu
 To check the connection from a phone:
 
 1. On the computer, run `dotnet run --project Tests/Client.ProbeServer`. It is a tiny test server on port 8080 that speaks the real protocol.
-2. Connect the phone to the same Wi-Fi, open the app and tap the screen with three fingers (F12 on a computer) to open the connection test.
-3. Type the computer's address, e.g. `192.168.0.10:8080`, and run the test. All four steps should be green. The app keeps the address and uses it after a restart, also for the real server. Release builds have no such panel.
+2. Connect the phone to the same Wi-Fi, open the app and tap the server address at the top of the first screen to open the connection test. On other screens tap with three fingers (F12 on a computer).
+3. Type the computer's address, e.g. `192.168.0.10:8080`, and run the test. All steps should be green. The step `GameLogin`, the login of the game itself, appears when the game already uses this address. After closing the panel the game starts again with this address and keeps it, also for the real server. Until then a phone uses `localhost`, which is the phone itself. Release builds have no such panel.

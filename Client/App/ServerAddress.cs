@@ -25,7 +25,7 @@ internal static class ServerAddress
             : throw new InvalidOperationException($"Project setting runepawn/server_url is not a valid address: {setting}");
     }
 
-    /// <summary>Takes effect after a restart, because services get the address when they are created.</summary>
+    /// <summary>Takes effect when <see cref="Main"/> starts again, because services get the address when they are created.</summary>
     public static void Save(Uri url)
     {
         using var file = FileAccess.Open(SavedPath, FileAccess.ModeFlags.Write);
