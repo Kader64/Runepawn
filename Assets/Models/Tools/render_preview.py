@@ -1,6 +1,6 @@
 """Renders previews from the exported .glb files, i.e. what the game will load.
 
-blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <hero|turn|parts|board> [samples]
+blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|sides|game|dice|commander|hero|turn|parts|board> [samples]
 """
 import math
 import sys
@@ -10,15 +10,16 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
-from meshkit import make_materials, srgb  # noqa: E402
+from meshkit import PLAYER_BLUE as BLUE, PLAYER_RED as RED, make_materials, srgb  # noqa: E402
 
-PAWNS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models" / "Pawns" / "Runestone"
-BLUE, RED = (0.035, 0.20, 0.85), (0.80, 0.035, 0.045)
+MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
+
+HEAD_NAMES = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin")
 
 
 def load(name, mats):
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(PAWNS / f"{name}.glb"))
+    bpy.ops.import_scene.gltf(filepath=str(MODELS / f"{name}.glb"))
     new = [o for o in bpy.data.objects if o not in before]
     for o in new:
         if o.type == "MESH":
@@ -33,7 +34,7 @@ def load(name, mats):
 def pawn(head, mats, at=(0, 0, 0), turn=0, lift=0):
     root = bpy.data.objects.new("Pawn", None)
     bpy.context.collection.objects.link(root)
-    base = load("base_runestone", mats)
+    base = load("pawn_base", mats)
     socket = next(o for o in base if o.name.startswith("HeadSocket"))
     for o in base:
         if o.parent is None:
@@ -65,7 +66,7 @@ def light(at, power, size, color):
     o.rotation_euler = (Vector((0, 0, .5)) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
 
 
-def stage(res, cam, look, lens, samples, floor=0.0):
+def stage(res, cam, look, lens, samples, floor=0.0, power=1):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.samples, sc.cycles.use_denoising = samples, True
@@ -76,9 +77,9 @@ def stage(res, cam, look, lens, samples, floor=0.0):
     w.node_tree.nodes["Background"].inputs[0].default_value = (.42, .52, .75, 1)
     w.node_tree.nodes["Background"].inputs[1].default_value = .55
     sc.world = w
-    light((-2.6, -3.2, 4.2), 300, 1.6, (1, .90, .76))
-    light((3.4, -1.6, 2.2), 60, 2.5, (.70, .82, 1))
-    light((1.2, 3.4, 3.0), 170, 1.5, (.80, .88, 1))
+    light(Vector((-2.6, -3.2, 4.2)) * power ** .5, 300 * power, 1.6 * power ** .5, (1, .90, .76))
+    light(Vector((3.4, -1.6, 2.2)) * power ** .5, 60 * power, 2.5 * power ** .5, (.70, .82, 1))
+    light(Vector((1.2, 3.4, 3.0)) * power ** .5, 170 * power, 1.5 * power ** .5, (.80, .88, 1))
     c = bpy.data.objects.new("C", bpy.data.cameras.new("C"))
     bpy.context.collection.objects.link(c)
     c.location, c.data.lens = cam, lens
@@ -93,7 +94,39 @@ def main():
     out, shot, samples = Path(args[0]), args[1], int(args[2]) if len(args) > 2 else 64
     bpy.ops.wm.read_factory_settings(use_empty=True)
     blue, red = make_materials(BLUE, "_b"), make_materials(RED, "_r")
-    if shot == "hero":
+    if shot == "set":
+        for i, name in enumerate(HEAD_NAMES):
+            pawn(name, blue if i < 3 else red, at=((i % 3 - 1) * 1.32, 2.4 - 2.4 * (i // 3), 0), turn=(1 - i % 3) * -10)
+        stage((1600, 1500), (0, -7.4, 7.4), (0, 1.15, .55), 78, samples)
+    elif shot == "sides":
+        for i, name in enumerate(HEAD_NAMES):
+            pawn(name, blue, at=((i % 3 - 1) * 1.5, 1.7 - 1.7 * (i // 3), 0), turn=90 if i % 2 else 150)
+        stage((1600, 1500), (0, -7.6, 5.4), (0, .85, .62), 66, samples)
+    elif shot == "game":
+        board = load("board", make_materials(names=("Painted", "Metal", "PlayerColor_0", "Rune", "PlayerColor_1")))
+        bpy.context.view_layer.update()
+        spots = {o.name: o.matrix_world.translation.copy() for o in board if o.type == "EMPTY"}
+        for spot, name, mats, turn in (
+                ("StartBase_0_0", "jester", blue, 0), ("StartBase_0_3", "trapper", blue, 0), ("Track_04", "wolf", blue, 0),
+                ("Track_41", "wizard", blue, 0), ("StartBase_1_1", "poisoner", red, 0), ("StartBase_1_2", "wizard", red, 0),
+                ("Track_08", "assassin", red, 0), ("HomeLane_1_2", "trapper", red, 0)):
+            pawn(name, mats, at=spots[spot], turn=turn)
+        for o in load("dice", blue):
+            o.location, o.rotation_euler = (3.6, -4.6, .5), (0, 0, .5)
+        stage((1080, 1500), (0, -21.5, 25), (0, -.6, 0), 62, samples, floor=-.8, power=9)
+    elif shot == "dice":
+        for i, turn in enumerate(((0, 0, .5), (math.pi / 2, 0, .4), (math.pi, .0, .9))):
+            for o in load("dice", blue):
+                o.rotation_mode = "XYZ"
+                o.location, o.rotation_euler = (i * 1.6 - 1.6, 0, .53), turn
+        stage((1500, 800), (0, -6.0, 4.2), (0, 0, .45), 66, samples)
+    elif shot == "commander":
+        for x, turn, mats in ((-.85, 20, blue), (.95, 150, red)):
+            for o in load("commander_oracle", mats):
+                o.rotation_mode = "XYZ"
+                o.location, o.rotation_euler = (x, 0, 0), (0, 0, math.radians(turn))
+        stage((1500, 1300), (0, -7.6, 3.4), (0, 0, 1.02), 80, samples)
+    elif shot == "hero":
         pawn("wolf", blue, turn=28)
         stage((1200, 1400), (0, -4.1, 2.3), (0, 0, .62), 82, samples)
     elif shot == "turn":

@@ -8,9 +8,10 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 # Four materials shared by all pawns. Surface colour lives in vertex colours.
-MATERIALS = ("M_Painted", "M_Metal", "M_Player", "M_Rune")
+MATERIALS = ("Painted", "Metal", "PlayerColor", "Rune")
 PAINTED, METAL, PLAYER, RUNE = range(4)
-PLAYER_BLUE = (0.035, 0.20, 0.85)
+PLAYER_BLUE, PLAYER_RED = (0.035, 0.20, 0.85), (0.80, 0.035, 0.045)
+RUNE_GLOW = (0.10, 0.85, 0.72)  # neutral: the client recolours only PlayerColor
 WHITE = (1.0, 1.0, 1.0)
 
 
@@ -25,34 +26,38 @@ def mix(a, b, t):
     return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 
-def make_materials(player=PLAYER_BLUE, suffix=""):
+def polar(r, a, z):
+    """Angle 0 is the front (-Y) and grows towards +X."""
+    return Vector((r * math.sin(a), -r * math.cos(a), z))
+
+
+def make_materials(player=PLAYER_BLUE, suffix="", names=MATERIALS):
     """Creates the materials; suffix allows a second player colour in previews."""
     result = []
-    for name in MATERIALS:
+    for name in names:
         mat = bpy.data.materials.new(name + suffix)
         mat.use_nodes = True
         nodes, links = mat.node_tree.nodes, mat.node_tree.links
         bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-        if name == "M_Rune":
-            glow = mix(player, WHITE, 0.22)
-            bsdf.inputs["Base Color"].default_value = (*glow, 1)
-            bsdf.inputs["Emission Color"].default_value = (*glow, 1)
-            bsdf.inputs["Emission Strength"].default_value = 1.3
+        if name == "Rune":
+            bsdf.inputs["Base Color"].default_value = (*RUNE_GLOW, 1)
+            bsdf.inputs["Emission Color"].default_value = (*RUNE_GLOW, 1)
+            bsdf.inputs["Emission Strength"].default_value = 0.8
             bsdf.inputs["Roughness"].default_value = 0.4
         else:
             col = nodes.new("ShaderNodeVertexColor")
             col.layer_name = "Col"
             source = col.outputs["Color"]
-            if name == "M_Player":
+            if name.startswith("PlayerColor"):
                 mul = nodes.new("ShaderNodeMix")
                 mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
                 mul.inputs["Factor"].default_value = 1
-                mul.inputs[7].default_value = (*player, 1)
+                mul.inputs[7].default_value = (*(PLAYER_RED if name.endswith("_1") else player), 1)
                 links.new(source, mul.inputs[6])
                 source = mul.outputs[2]
             links.new(source, bsdf.inputs["Base Color"])
-            bsdf.inputs["Roughness"].default_value = 0.32 if name == "M_Metal" else 0.62
-            bsdf.inputs["Metallic"].default_value = 0.85 if name == "M_Metal" else 0.0
+            bsdf.inputs["Roughness"].default_value = 0.36 if name == "Metal" else 0.62
+            bsdf.inputs["Metallic"].default_value = 0.35 if name == "Metal" else 0.0
         result.append(mat)
     return result
 
@@ -202,13 +207,14 @@ def tube(path, radius, seg=6, closed=False):
     """Tube along a polyline; radius is a number or a function(0..1)."""
     pts = [Vector(p) for p in path]
     n = len(pts)
-    verts, faces = [], []
+    verts, faces, u = [], [], None
     for i, p in enumerate(pts):
         a = pts[(i - 1) % n] if closed or i else p
         b = pts[(i + 1) % n] if closed or i < n - 1 else p
         t = (b - a).normalized()
-        ref = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((0, 1, 0))
-        u = t.cross(ref).normalized()
+        if u is None:
+            u = t.cross(Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((0, 1, 0)))
+        u = (u - t * u.dot(t)).normalized()  # carry the previous direction over, so the tube never twists
         w = u.cross(t)
         r = radius(i / (n - 1)) if callable(radius) else radius
         for s in range(seg):
@@ -293,3 +299,55 @@ def frame(origin, normal, up):
     x = Vector(up).cross(z).normalized()
     y = z.cross(x)
     return Matrix.Translation(origin) @ Matrix((x, y, z)).transposed().to_4x4()
+
+
+def shell(center, radii, open_deg, seg=28, rows=9, warp=None, floor=.085):
+    """Ellipsoid with a round opening facing the front (-Y). floor keeps it above the collar.
+
+    Returns (vertices, faces, rim path).
+    """
+    c, start = Vector(center), math.radians(open_deg)
+    verts, faces = [], []
+    for r in range(rows + 1):
+        t = start + (math.pi - .06 - start) * r / rows
+        for s in range(seg):
+            a = 2 * math.pi * s / seg
+            p = c + Vector((math.sin(t) * math.cos(a) * radii[0], -math.cos(t) * radii[1],
+                            math.sin(t) * math.sin(a) * radii[2]))
+            p = warp(p) if warp else p
+            verts.append(Vector((p.x, p.y, max(p.z, floor))))
+    for r in range(rows):
+        for s in range(seg):
+            t = (s + 1) % seg
+            faces.append((r * seg + s, r * seg + t, (r + 1) * seg + t, (r + 1) * seg + s))
+    faces.append(tuple(rows * seg + s for s in range(seg)))
+    return verts, faces, verts[:seg]
+
+
+def on_ball(center, radii, x, z, lift=0.0):
+    """Point on the front of an ellipsoid at the given x, z, and the normal there."""
+    dx, dz = (x - center[0]) / radii[0], (z - center[2]) / radii[2]
+    dy = -math.sqrt(max(0.0, 1 - dx * dx - dz * dz))
+    n = Vector((dx / radii[0], dy / radii[1], dz / radii[2])).normalized()
+    return Vector((x, center[1] + dy * radii[1], z)) + n * lift, n
+
+
+def band(center, radii, half_width, low, high, lift, seg=16, rows=3):
+    """Patch lying on the front of an ellipsoid. low and high: function(-1..1) -> z."""
+    verts, faces = [], []
+    for i in range(seg + 1):
+        u = 2 * i / seg - 1
+        for j in range(rows + 1):
+            z = low(u) + (high(u) - low(u)) * j / rows
+            verts.append(on_ball(center, radii, u * half_width, z, lift)[0])
+    w = rows + 1
+    for i in range(seg):
+        for j in range(rows):
+            faces.append((i * w + j, i * w + j + 1, i * w + w + j + 1, i * w + w + j))
+    return verts, faces
+
+
+def curve(a, b, c, steps=8):
+    """Points of a quadratic Bezier curve."""
+    a, b, c = Vector(a), Vector(b), Vector(c)
+    return [a * (1 - t) ** 2 + b * 2 * t * (1 - t) + c * t * t for t in (i / steps for i in range(steps + 1))]

@@ -1,41 +1,61 @@
 # Models
 
-3D models for Runepawn. This module has no code dependencies on other modules.
+3D models for Runepawn: pawns, board, die and commander. This module has no code. It implements the names from `Shared/Contracts/Assets/AssetNames.cs` (`AssetFolders.Models`, `ModelNames`).
 
-## Pawns
+- Sources: `Assets/Models/*.blend` (Blender 5.3).
+- Game exports: `Client/Assets/Models/*.glb`.
 
-A pawn is one shared base per set plus an interchangeable head. Set in progress: `Runestone`.
-
-| File | Root node | Contents |
+| File | Contents | Triangles |
 | --- | --- | --- |
-| `base_runestone` | `Base_Runestone` | Plinth, cloak, collar and the `HeadSocket` node |
-| `head_wolf` | `Head_Wolf` | Wolf head |
+| `pawn_base` | Shared base of the Runestone set, with the `HeadSocket` node | 6.8k |
+| `head_wolf`, `head_jester`, `head_wizard`, `head_poisoner`, `head_trapper`, `head_assassin` | Interchangeable heads | 2.9k–5.9k |
+| `board` | Cross board with position nodes | 26.9k |
+| `dice` | Die | 4.7k |
+| `commander_oracle` | Oracle | 11.9k |
 
-Sources are in `Assets/Models/Pawns/Runestone/*.blend` (Blender 5.3). Exports for the game are in `Client/Assets/Models/Pawns/Runestone/*.glb`, because Godot only sees files inside its own project.
+## Units and orientation
 
-### Rules for every head
+One unit is one board tile. The front of a figure is +Z in Godot (-Y in Blender).
 
-- The origin is the centre of the socket. Attach the head as a child of `HeadSocket` with no offset, rotation or scale.
-- The neck radius is 0.115, so it fits inside the collar.
-- One unit is one board tile. The front is +Z in Godot (-Y in Blender).
-- Heads tilt back slightly so the face is readable from the game camera.
+- **Pawn:** the origin is at the bottom centre. Attach a head as a child of `HeadSocket` with no offset, rotation or scale.
+- **Head:** the origin is the centre of the socket. The neck radius is 0.115 so it fits the collar. The head tilts back so the face is readable from the game camera.
+- **Commander:** the origin is under the feet.
+- **Die:** the origin is the centre, the side is 1. At zero rotation: +Y = 1, +Z = 2, +X = 3, -X = 4, -Z = 5, -Y = 6.
+- **Board:** the origin is the centre, the top of the tiles is y = 0, tile centres are at whole coordinates from -7 to 7. Seat 0 is at the bottom of the screen (+Z).
 
-### Materials
+## Board nodes
 
-There are no textures. Surface colours and soft shadows are stored in vertex colours.
+| Node | Position |
+| --- | --- |
+| `Track_00`–`Track_51` | Track tiles, clockwise. Start tiles are 0 and 26 |
+| `HomeLane_<seat>_0`–`4` | Home lane, in the direction of movement |
+| `StartBase_<seat>_0`–`3` | Pedestals in the start base |
+| `Home_<seat>_0`–`3` | Places around the central crystal |
+
+The two side arms have plain home lanes for future four-player modes.
+
+## Materials
+
+There are no textures. Surface colors and soft shadows are stored in vertex colors.
 
 | Material | Use |
 | --- | --- |
-| `M_Painted` | Painted surfaces: stone, leather, fur |
-| `M_Metal` | Gold trim |
-| `M_Player` | Player colour: set the albedo colour |
-| `M_Rune` | Glowing signs: set the albedo and emission colour |
+| `Painted` | Stone, leather, fur, cloth |
+| `Metal` | Gold and steel |
+| `PlayerColor` | Set the albedo color to the player's color (pawn base, commander) |
+| `PlayerColor_0`, `PlayerColor_1` | The same for each seat on the board |
+| `Rune` | Turquoise glow, the same for both players |
 
-## Rebuilding
+The signs are original. Do not replace them with historical runes, because some of those are used as hate symbols.
+
+## Rebuilding and checking
 
 ```
-blender --background --python Assets/Models/Tools/build_pawns.py
-blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> hero
+blender --background --python Assets/Models/Tools/build_models.py -- [names, default all]
+blender --background --python Assets/Models/Tools/check_models.py
+blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|game|dice|commander>
 ```
 
 The build overwrites the `.blend` and `.glb` files, including manual edits made in Blender.
+
+`check_models.py` checks names, materials, the fit of every head, the die size and the continuity of the track.
