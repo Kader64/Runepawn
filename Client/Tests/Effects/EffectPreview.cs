@@ -29,6 +29,11 @@ internal sealed partial class EffectPreview : Node3D
         [EffectNames.Ability(Abilities.Teleport)] = PawnTypes.Wizard,
         [EffectNames.Ability(Abilities.PlaceTrap)] = PawnTypes.Trapper,
         [EffectNames.Ability(Abilities.Backstab)] = PawnTypes.Assassin,
+        [EffectNames.Ability(Abilities.EternalFlame)] = PawnTypes.Inferno,
+        [EffectNames.Ability(Abilities.SoulHarvest)] = PawnTypes.SoulCollector,
+        [EffectNames.Ability(Abilities.Charge)] = PawnTypes.Chivalry,
+        [EffectNames.Ability(Abilities.Starvation)] = PawnTypes.Famine,
+        [EffectNames.Ability(Abilities.CallOfTheSea)] = PawnTypes.Siren,
     };
 
     private readonly Label _name = new() { Position = new(24, 16), ThemeTypeVariation = "TitleLabel" };
