@@ -16,7 +16,7 @@ public sealed class RandomMatchTests
     private const int Matches = 10_000;
     private const int MaxActions = 50_000;
 
-    private static readonly IGameRules Rules = new GameRulesEngine();
+    private static readonly IGameRules Rules = new GameRulesEngine(Rulebook.Create(GameBalance.Load()));
 
     [Fact]
     public void Random_matches_finish_without_an_invalid_state()

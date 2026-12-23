@@ -19,17 +19,37 @@ Host finds the module by itself and registers it with `AddGameRules()`.
 | File | Contents |
 | --- | --- |
 | `GameRulesEngine` | turn flow, legal actions, view |
+| `Rulebook` | what every pawn, commander and status does, put together from parts |
 | `Play` | working copy of one action: moves, captures, traps, line of sight |
 | `Track` | converts travelled steps into a place on the board |
-| `GameBalance` | balance numbers that are not in the loadout definitions |
-| `Abilities/` | one class per ability, `AbilityCatalog` connects them with pawns |
+| `GameBalance` | kinds and numbers of the abilities from `Shared/Balance/characters.json` |
+| `Abilities/Active/` | parts of abilities that the player activates: `Targets` say whom, an `ActiveEffect` says what happens |
+| `Abilities/Passive/` | parts that work on their own, some under a `Condition` |
+| `Commander`, `Statuses/` | commanders, and statuses that stay on a pawn, e.g. poison |
 
-A new pawn needs a class in `Abilities/`, an entry in `AbilityCatalog` and tests.
+## Adding a pawn
+
+1. Add the pawn to [`Shared/Balance/characters.json`](../../../Shared/Balance/README.md) with its texts, limits and numbers.
+2. Add its ids to `PawnTypes` and `Abilities` in the contracts.
+3. Put its ability together in `Rulebook`, e.g. a pawn that poisons enemies is `Active(id, Targets.EnemiesOnTrack, new ApplyStatus(StatusEffects.Poison, turns))`. One ability may join an active part with any number of passive ones.
+4. Only when no part fits, write a new `ActiveEffect`, `PassivePart` or `Status`. The engine and the other pawns do not change.
+
+A commander is an entry in `Rulebook` too. Its passive parts are the same as those of pawns and work for all pawns of the player.
+
+## Limits of use
+
+| Limit | Works |
+| --- | --- |
+| uses per life | an ability gets them all back when its pawn is captured |
+| uses per match | only commanders |
+| cooldown | ready again the given number of the owner's turns later; a capture does not shorten it |
+
+An ability can have uses, a cooldown, both or neither. No character has a cooldown yet.
 
 ## Notes for callers
 
 - A wrong action from a player returns an error. Wrong dice or a wrong `MatchSetup` throw, because they come from the server.
-- `CreateGame` checks that the ability id and kind in the loadout match the rules. The uses may differ freely.
+- `CreateGame` checks that the ability id and kind in the loadout match the rules. The limits of use may differ freely.
 - `Apply` ends the turn by itself when the player could only end it.
 - The `LegalAction` preview ignores the opponent's hidden traps, also when the tile is trapped.
 - `AbilityBlocked` is never emitted for now, because an immune pawn is not a legal target.

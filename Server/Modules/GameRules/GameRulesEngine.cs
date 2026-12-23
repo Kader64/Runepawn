@@ -1,15 +1,12 @@
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Loadout;
-using Runepawn.Server.GameRules.Abilities;
 
 namespace Runepawn.Server.GameRules;
 
-/// <summary>Turn flow of a 1v1 match. Moves and captures are in <see cref="Play"/>, abilities in their own classes.</summary>
-internal sealed class GameRulesEngine(GameBalance? balance = null) : IGameRules
+/// <summary>Turn flow of a 1v1 match. Moves and captures are in <see cref="Play"/>, abilities, commanders and statuses in <see cref="Rulebook"/>.</summary>
+internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 {
-    private readonly AbilityCatalog _abilities = new(balance ?? GameBalance.Default);
-
     public RulesOutcome CreateGame(MatchSetup setup)
     {
         if (setup.Seats.Count != Board.DuelStartTiles.Count)
@@ -23,13 +20,13 @@ internal sealed class GameRulesEngine(GameBalance? balance = null) : IGameRules
             [new EmittedEvent(new GameStarted(setup.StartingSeat)), new EmittedEvent(new TurnStarted(setup.StartingSeat, 1))]);
     }
 
-    public IReadOnlyList<LegalAction> GetLegalActions(GameState state) => GetLegalActions(new Play(state, _abilities));
+    public IReadOnlyList<LegalAction> GetLegalActions(GameState state) => GetLegalActions(new Play(state, rules));
 
     public Result<RulesOutcome> Apply(GameState state, int seat, GameAction action, int? dice)
     {
         if (state.Phase != TurnPhase.Finished && seat != state.ActiveSeat) return Result<RulesOutcome>.Fail(ErrorCode.NotYourTurn);
 
-        var play = new Play(state, _abilities);
+        var play = new Play(state, rules);
         if (GetLegalActions(play).All(legal => legal.Action != action))
             return Result<RulesOutcome>.Fail(ErrorCode.IllegalAction, $"{action} in phase {state.Phase}");
 
@@ -49,7 +46,8 @@ internal sealed class GameRulesEngine(GameBalance? balance = null) : IGameRules
                 Move(play, play.Pawn(move.Pawn));
                 break;
             case CurePawn cure:
-                play.RemoveEffect(cure.Pawn, StatusEffects.Poison, EffectRemovalReason.Cured);
+                foreach (var effect in play.Pawn(cure.Pawn).Effects.Where(effect => play.StatusOf(effect).IsCuredBySix))
+                    play.RemoveEffect(cure.Pawn, effect.Id, EffectRemovalReason.Cured);
                 FinishTurn(play);
                 break;
             case UseAbility use:
@@ -80,24 +78,27 @@ internal sealed class GameRulesEngine(GameBalance? balance = null) : IGameRules
     {
         if (loadout.Pawns.Count != Board.PawnsPerPlayer || loadout.Pawns.DistinctBy(pawn => pawn.Id).Count() != Board.PawnsPerPlayer)
             throw new ArgumentException($"Seat {seat} needs {Board.PawnsPerPlayer} different pawns.");
-        if (loadout.Commander.Id != Commanders.Oracle)
+        if (!rules.Commanders.ContainsKey(loadout.Commander.Id))
             throw new ArgumentException($"Unknown commander: {loadout.Commander.Id}");
 
         return new SeatState(seat, loadout.Commander.Id, loadout.Commander.Uses,
-            [.. loadout.Pawns.Select((pawn, slot) => CreatePawn(new PawnRef(seat, slot), pawn))]);
+            [.. loadout.Pawns.Select((pawn, slot) => CreatePawn(new PawnRef(seat, slot), pawn))],
+            loadout.Commander.CooldownTurns);
     }
 
     private PawnState CreatePawn(PawnRef pawn, PawnDefinition definition)
     {
-        var ability = _abilities.For(definition.Id);
+        if (!rules.Abilities.TryGetValue(definition.Id, out var ability))
+            throw new ArgumentException($"Unknown pawn type: {definition.Id}");
         // The client shows the definition, so a mismatch would mislead the player.
         if (definition.Ability.Id != ability.Id || definition.Ability.Kind != ability.Kind)
             throw new ArgumentException($"The definition of {definition.Id} does not match the ability {ability.Id} ({ability.Kind}).");
 
-        return new PawnState(pawn, definition.Id, Track.StartBase, null, definition.Ability.Uses, false, []);
+        return new PawnState(pawn, definition.Id, Track.StartBase, null, definition.Ability.Uses, false, [],
+            definition.Ability.Uses, definition.Ability.CooldownTurns);
     }
 
-    private static List<LegalAction> GetLegalActions(Play play)
+    private List<LegalAction> GetLegalActions(Play play)
     {
         var state = play.State;
         var seat = state.Seats[state.ActiveSeat];
@@ -117,10 +118,10 @@ internal sealed class GameRulesEngine(GameBalance? balance = null) : IGameRules
                 var canMove = actions.Count > 0;
 
                 if (state.Roll == 6)
-                    foreach (var pawn in seat.Pawns.Where(pawn => pawn.Effects.Any(effect => effect.Id == StatusEffects.Poison)))
+                    foreach (var pawn in seat.Pawns.Where(pawn => pawn.Effects.Any(effect => play.StatusOf(effect).IsCuredBySix)))
                         actions.Add(new LegalAction(new CurePawn(pawn.Pawn), null, []));
 
-                if (!state.RollIsFinal && seat.CommanderUsesLeft is null or > 0)
+                if (!state.RollIsFinal && rules.Commanders[seat.Commander].CanReroll && IsReady(seat.CommanderUsesLeft, seat.CommanderCooldownLeft))
                     actions.Add(new LegalAction(new RerollDice(), null, []));
                 if (!canMove)
                 {
@@ -142,14 +143,16 @@ internal sealed class GameRulesEngine(GameBalance? balance = null) : IGameRules
         foreach (var pawn in seat.Pawns)
         {
             var ability = play.AbilityOf(pawn);
-            if (ability.Kind == AbilityKind.Passive || (ability.Kind == AbilityKind.ActiveTurn && !beforeRoll)) continue;
+            if (ability.Active is not { } active || (ability.Kind == AbilityKind.ActiveTurn && !beforeRoll)) continue;
             if (pawn.Location.Zone is PawnZone.StartBase or PawnZone.Home) continue;
-            if (pawn.LeftBaseThisTurn || pawn.AbilityUsesLeft is <= 0) continue;
+            if (pawn.LeftBaseThisTurn || !IsReady(pawn.AbilityUsesLeft, pawn.AbilityCooldownLeft)) continue;
 
-            foreach (var option in ability.GetOptions(play, pawn))
+            foreach (var option in active.GetOptions(play, pawn))
                 actions.Add(new LegalAction(new UseAbility(pawn.Pawn, option.Target), option.Destination, []));
         }
     }
+
+    private static bool IsReady(int? usesLeft, int cooldownLeft) => usesLeft is null or > 0 && cooldownLeft == 0;
 
     private static void Roll(Play play, int value, bool isReroll)
     {
@@ -160,7 +163,7 @@ internal sealed class GameRulesEngine(GameBalance? balance = null) : IGameRules
     private static void Reroll(Play play, int value)
     {
         var seat = play.State.Seats[play.State.ActiveSeat];
-        play.Update(seat with { CommanderUsesLeft = seat.CommanderUsesLeft - 1 });
+        play.Update(seat with { CommanderUsesLeft = seat.CommanderUsesLeft - 1, CommanderCooldownLeft = seat.CommanderCooldownTurns ?? 0 });
         play.Emit(new CommanderUsed(seat.Seat, seat.Commander));
         Roll(play, value, isReroll: true);
     }
@@ -190,7 +193,8 @@ internal sealed class GameRulesEngine(GameBalance? balance = null) : IGameRules
             return;
         }
 
-        play.RemoveEffect(pawn.Pawn, StatusEffects.Poison, EffectRemovalReason.EnteredHomeLane);
+        foreach (var effect in play.Pawn(pawn.Pawn).Effects.Where(effect => play.StatusOf(effect).EndsOnHomeLane))
+            play.RemoveEffect(pawn.Pawn, effect.Id, EffectRemovalReason.EnteredHomeLane);
         if (plan.Destination.Zone == PawnZone.Home) ReachHome(play, pawn.Pawn);
     }
 
@@ -212,9 +216,9 @@ internal sealed class GameRulesEngine(GameBalance? balance = null) : IGameRules
     private static void ActivateAbility(Play play, PawnState pawn, PawnRef? target)
     {
         var ability = play.AbilityOf(pawn);
-        play.Update(pawn with { AbilityUsesLeft = pawn.AbilityUsesLeft - 1 });
+        play.Update(pawn with { AbilityUsesLeft = pawn.AbilityUsesLeft - 1, AbilityCooldownLeft = pawn.AbilityCooldownTurns ?? 0 });
         play.Emit(new AbilityUsed(pawn.Pawn, ability.Id, target), ability.IsHidden ? pawn.Pawn.Seat : null);
-        ability.Use(play, play.Pawn(pawn.Pawn), target);
+        ability.Active!.Effect.Apply(play, play.Pawn(pawn.Pawn), target is { } aim ? play.Pawn(aim) : null);
 
         if (ability.Kind == AbilityKind.ActiveTurn) FinishTurn(play);
         // An ability used after a roll without a move closes the roll, even if it has just made a move possible.
@@ -237,13 +241,27 @@ internal sealed class GameRulesEngine(GameBalance? balance = null) : IGameRules
             Roll = null,
             RollIsFinal = false,
         };
+        TickCooldowns(play, play.State.ActiveSeat);
         play.Emit(new TurnStarted(play.State.ActiveSeat, play.State.TurnNumber));
+    }
+
+    private static void TickCooldowns(Play play, int seat)
+    {
+        var state = play.State.Seats[seat];
+        play.Update(state with
+        {
+            CommanderCooldownLeft = Math.Max(0, state.CommanderCooldownLeft - 1),
+            Pawns = [.. state.Pawns.Select(pawn => pawn with { AbilityCooldownLeft = Math.Max(0, pawn.AbilityCooldownLeft - 1) })],
+        });
     }
 
     private static void TickEffects(Play play, PawnRef pawn)
     {
         foreach (var effect in play.Pawn(pawn).Effects)
         {
+            // An earlier effect may have captured the pawn.
+            if (!play.Pawn(pawn).Effects.Contains(effect)) return;
+
             var ticked = effect with { TurnsLeft = effect.TurnsLeft - 1 };
             var current = play.Pawn(pawn);
             play.Update(current with { Effects = [.. current.Effects.Select(e => e.Id == effect.Id ? ticked : e)] });
@@ -251,16 +269,12 @@ internal sealed class GameRulesEngine(GameBalance? balance = null) : IGameRules
             if (ticked.TurnsLeft > 0) continue;
 
             play.RemoveEffect(pawn, effect.Id, EffectRemovalReason.Expired);
-            if (effect.Id == StatusEffects.Poison)
-            {
-                play.Capture(pawn, effect.Source, CaptureCause.Poison);
-                return;
-            }
+            play.StatusOf(effect).OnExpired(play, play.Pawn(pawn), effect);
         }
     }
 
     /// <summary>Ends the turn when the player could only end it anyway.</summary>
-    private static void PassWhenNothingLeft(Play play)
+    private void PassWhenNothingLeft(Play play)
     {
         if (play.State.Phase is not (TurnPhase.ChooseMove or TurnPhase.AfterMove)) return;
 
@@ -276,6 +290,6 @@ internal sealed class GameRulesEngine(GameBalance? balance = null) : IGameRules
 
     private SeatState HideAbilityUses(SeatState seat) => seat with
     {
-        Pawns = [.. seat.Pawns.Select(pawn => _abilities.For(pawn.Type).IsHidden ? pawn with { AbilityUsesLeft = null } : pawn)],
+        Pawns = [.. seat.Pawns.Select(pawn => rules.Abilities[pawn.Type].IsHidden ? pawn with { AbilityUsesLeft = null, AbilityCooldownLeft = 0 } : pawn)],
     };
 }

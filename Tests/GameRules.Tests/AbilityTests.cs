@@ -352,7 +352,7 @@ public sealed class PlaceTrapTests
         _game.OnTrack(MyTrapper, 32).WithTrap(MyTrapper, 10).WithTrap(MyTrapper, 12).OnTrack(Enemy, 30).TurnOf(1).Roll(2).Move(Enemy);
 
         Assert.Empty(_game.State.Traps);
-        Assert.Equal(1, _game[MyTrapper].AbilityUsesLeft);
+        Assert.Equal(3, _game[MyTrapper].AbilityUsesLeft);
         Assert.Equal([0, 0], _game.Emitted.Where(e => e.Event is TrapRemoved).Select(e => e.OnlyVisibleToSeat ?? -1));
     }
 

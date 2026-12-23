@@ -26,7 +26,7 @@ internal sealed partial class AbilityBar : HBoxContainer
         {
             if (!_buttons.TryGetValue(pawn.Pawn, out var button)) button = _buttons[pawn.Pawn] = Create(pawn);
             var usable = input.CanUseAbility(pawn.Pawn);
-            button.Show(usable, isDim: !usable && pawn.AbilityUsesLeft is not null, pawn.AbilityUsesLeft);
+            button.Show(usable, isDim: !usable && (pawn.AbilityUsesLeft is not null || pawn.AbilityCooldownLeft > 0), pawn.AbilityUsesLeft);
         }
     }
 

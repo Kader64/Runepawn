@@ -1,16 +1,47 @@
+using System.Text.Json;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Json;
+using Runepawn.Contracts.Loadout;
+
 namespace Runepawn.Server.GameRules;
 
-/// <summary>Balance numbers of the abilities. The number of uses comes from the loadout definitions instead.</summary>
-internal sealed record GameBalance
+/// <summary>
+/// Kinds and numbers of the abilities from <c>Shared/Balance/characters.json</c>. The limits of use come with the
+/// loadout definitions instead, because they are part of the match state.
+/// </summary>
+internal sealed class GameBalance
 {
-    public static readonly GameBalance Default = new();
+    private const string FileName = "characters.json";
 
-    /// <summary>Tiles added to a move by Scent.</summary>
-    public int ScentBonusSteps { get; init; } = 1;
+    private readonly Dictionary<AbilityId, AbilityEntry> _abilities;
 
-    /// <summary>How far an enemy sees the Assassin for Backstab, in tiles.</summary>
-    public int BackstabSightRange { get; init; } = 3;
+    private GameBalance(BalanceFile file) => _abilities = file.Pawns.ToDictionary(pawn => pawn.Ability.Id, pawn => pawn.Ability);
 
-    /// <summary>Turns of the poisoned pawn's owner until the poison captures it.</summary>
-    public int PoisonTurns { get; init; } = 6;
+    public static GameBalance Load()
+    {
+        using var stream = typeof(GameBalance).Assembly.GetManifestResourceStream(FileName)!;
+        using var reader = new StreamReader(stream);
+        return Parse(reader.ReadToEnd());
+    }
+
+    public static GameBalance Parse(string json)
+    {
+        var options = new JsonSerializerOptions { TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver() };
+        ContractsJson.Configure(options);
+        return new GameBalance(JsonSerializer.Deserialize<BalanceFile>(json, options)!);
+    }
+
+    public AbilityKind KindOf(AbilityId ability) => Entry(ability).Kind;
+
+    public int Value(AbilityId ability, string name) =>
+        Entry(ability).Values?.TryGetValue(name, out var value) == true
+            ? value
+            : throw new InvalidDataException($"{FileName}: ability {ability} needs the value {name}.");
+
+    private AbilityEntry Entry(AbilityId ability) =>
+        _abilities.TryGetValue(ability, out var entry) ? entry : throw new InvalidDataException($"{FileName}: ability {ability} is missing.");
+
+    private sealed record BalanceFile(IReadOnlyList<PawnEntry> Pawns);
+    private sealed record PawnEntry(PawnTypeId Id, AbilityEntry Ability);
+    private sealed record AbilityEntry(AbilityId Id, AbilityKind Kind, IReadOnlyDictionary<string, int>? Values = null);
 }

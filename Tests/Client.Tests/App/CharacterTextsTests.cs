@@ -1,0 +1,40 @@
+using Runepawn.Client.App;
+using Runepawn.Contracts.Common;
+using Xunit;
+
+namespace Runepawn.Client.Tests.App;
+
+public sealed class CharacterTextsTests
+{
+    [Fact]
+    public void Every_character_has_complete_texts_in_both_languages()
+    {
+        var (polish, english) = (CharacterTexts.Load("pl"), CharacterTexts.Load("en"));
+
+        Assert.Equal(polish.Keys, english.Keys);
+        // A brace that is left means that the description names a number that its character does not have.
+        Assert.All(polish.Values.Concat(english.Values), text => Assert.Matches("^[^{}]+$", text));
+        Assert.All(PawnTypes.Mvp, pawn => Assert.Contains($"pawn.{pawn}.name", polish.Keys));
+        Assert.All(Abilities.Mvp, ability => Assert.Contains($"ability.{ability}.description", polish.Keys));
+        Assert.All(Commanders.Mvp, commander => Assert.Contains($"commander.{commander}.description", polish.Keys));
+    }
+
+    [Fact]
+    public void Description_shows_the_numbers_of_its_character()
+    {
+        var texts = CharacterTexts.Parse("""
+            {
+              "pawns": [{
+                "id": "wolf", "name": { "en": "Wolf", "pl": "Wilk" },
+                "ability": {
+                  "id": "scent", "name": { "en": "Scent", "pl": "Trop" }, "usesPerLife": 2, "values": { "bonusSteps": 3 },
+                  "description": { "en": "+{bonusSteps}, {usesPerLife} times", "pl": "x" }
+                }
+              }],
+              "commanders": []
+            }
+            """, "en");
+
+        Assert.Equal("+3, 2 times", texts["ability.scent.description"]);
+    }
+}

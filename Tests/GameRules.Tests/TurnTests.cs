@@ -10,7 +10,7 @@ namespace Runepawn.Server.GameRules.Tests;
 
 public sealed class TurnTests
 {
-    private static readonly IGameRules Rules = new GameRulesEngine();
+    private static readonly IGameRules Rules = new GameRulesEngine(Rulebook.Create(GameBalance.Load()));
     private static readonly MatchLoadout Loadout = Catalog.Loadout(Wolf, Jester, Wizard, Trapper);
 
     [Fact]

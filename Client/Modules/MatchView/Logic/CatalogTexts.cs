@@ -4,7 +4,7 @@ namespace Runepawn.Client.MatchView.Logic;
 
 /// <summary>
 /// Text keys of pawns, abilities and commanders for the moments when the catalog is not loaded.
-/// They follow the catalog's scheme. The texts themselves belong to LoadoutView.
+/// They follow the catalog's scheme. App loads the texts from <c>Shared/Balance/characters.json</c>.
 /// </summary>
 internal static class CatalogTexts
 {

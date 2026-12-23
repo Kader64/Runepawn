@@ -1,0 +1,108 @@
+{
+  "pawns": [
+    {
+      "id": "wolf",
+      "name": { "en": "Wolf", "pl": "Wilk" },
+      "ability": {
+        "id": "scent",
+        "kind": "Passive",
+        "name": { "en": "Scent", "pl": "Trop" },
+        "description": {
+          "en": "Gets +{bonusSteps} movement while the nearest pawn ahead of it is an enemy.",
+          "pl": "Ma +{bonusSteps} do ruchu, gdy najbliższy pionek przed nim należy do przeciwnika."
+        },
+        "values": { "bonusSteps": 1 }
+      }
+    },
+    {
+      "id": "jester",
+      "name": { "en": "Jester", "pl": "Błazen" },
+      "ability": {
+        "id": "fools_immunity",
+        "kind": "Passive",
+        "name": { "en": "Fool's Immunity", "pl": "Błazeńska odporność" },
+        "description": {
+          "en": "Immune to negative effects, including poison and traps. It cannot capture pawns or move onto an enemy's tile, but it can be captured.",
+          "pl": "Jest odporny na negatywne efekty, w tym truciznę i pułapki. Nie zbija pionków i nie może stanąć na polu przeciwnika, ale sam może zostać zbity."
+        }
+      }
+    },
+    {
+      "id": "wizard",
+      "name": { "en": "Wizard", "pl": "Czarodziej" },
+      "ability": {
+        "id": "teleport",
+        "kind": "ActiveTurn",
+        "name": { "en": "Teleport", "pl": "Teleportacja" },
+        "description": {
+          "en": "Swaps places with another of your pawns. Both must be on the track.",
+          "pl": "Zamienia się miejscami z innym twoim pionkiem. Oba muszą stać na trasie."
+        },
+        "usesPerLife": 2
+      }
+    },
+    {
+      "id": "poisoner",
+      "name": { "en": "Poisoner", "pl": "Truciciel" },
+      "ability": {
+        "id": "toxic_shot",
+        "kind": "Active",
+        "name": { "en": "Toxic Shot", "pl": "Zatruta strzałka" },
+        "description": {
+          "en": "Poisons an enemy pawn anywhere on the track. After {poisonTurns} turns the poisoned pawn is captured. Rolling a 6 or entering the home lane cures it.",
+          "pl": "Zatruwa pionek przeciwnika stojący w dowolnym miejscu trasy. Po {poisonTurns} turach zatruty pionek zostaje zbity. Leczy go wyrzucenie 6 lub wejście na ostatnią prostą."
+        },
+        "usesPerLife": 1,
+        "values": { "poisonTurns": 6 }
+      }
+    },
+    {
+      "id": "trapper",
+      "name": { "en": "Trapper", "pl": "Traper" },
+      "ability": {
+        "id": "place_trap",
+        "kind": "Active",
+        "name": { "en": "Place Trap", "pl": "Pułapka" },
+        "description": {
+          "en": "Leaves a hidden trap on its tile. An enemy pawn that lands there is captured and the Trapper regains a use. Traps disappear when the Trapper is captured or enters home.",
+          "pl": "Zostawia na swoim polu ukrytą pułapkę. Pionek przeciwnika, który tam stanie, zostaje zbity, a Traper odzyskuje użycie. Pułapki znikają, gdy Traper zostanie zbity lub wejdzie do bazy."
+        },
+        "usesPerLife": 3
+      }
+    },
+    {
+      "id": "assassin",
+      "name": { "en": "Assassin", "pl": "Skrytobójca" },
+      "ability": {
+        "id": "backstab",
+        "kind": "Active",
+        "name": { "en": "Backstab", "pl": "Cios w plecy" },
+        "description": {
+          "en": "When an enemy sees the Assassin within {sightRange} tiles, the Assassin can move to the tile right behind that enemy. The tile must be free.",
+          "pl": "Gdy wróg widzi Skrytobójcę w odległości do {sightRange} pól, Skrytobójca może przenieść się na pole tuż za nim. To pole musi być wolne."
+        },
+        "usesPerLife": 1,
+        "values": { "sightRange": 3 }
+      }
+    }
+  ],
+  "commanders": [
+    {
+      "id": "oracle",
+      "name": { "en": "Oracle", "pl": "Wyrocznia" },
+      "description": {
+        "en": "Once per match, lets you repeat a dice roll before choosing a move. The second result is final.",
+        "pl": "Raz w meczu pozwala powtórzyć rzut kostką, zanim wybierzesz ruch. Drugi wynik jest ostateczny."
+      },
+      "usesPerMatch": 1
+    }
+  ],
+  "starter": {
+    "pawns": ["wolf", "jester", "wizard", "poisoner", "trapper", "assassin"],
+    "commanders": ["oracle"],
+    "loadout": {
+      "pawns": ["wolf", "wizard", "trapper", "assassin"],
+      "commander": "oracle"
+    }
+  }
+}

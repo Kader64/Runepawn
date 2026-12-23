@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Json;
@@ -10,13 +11,15 @@ namespace Runepawn.Server.Loadout;
 internal sealed record StarterContent(
     IReadOnlyList<PawnTypeId> Pawns, IReadOnlyList<CommanderId> Commanders, PlayerLoadout Loadout);
 
-/// <summary>All pawns and commanders in the game, read from <c>catalog.json</c>.</summary>
+/// <summary>All pawns and commanders in the game, read from <c>Shared/Balance/characters.json</c>.</summary>
 internal sealed record Catalog(
     IReadOnlyList<PawnDefinition> Pawns, IReadOnlyList<CommanderDefinition> Commanders, StarterContent Starter)
 {
+    public const string FileName = "characters.json";
+
     public static Catalog Load()
     {
-        using var stream = typeof(Catalog).Assembly.GetManifestResourceStream("catalog.json")!;
+        using var stream = typeof(Catalog).Assembly.GetManifestResourceStream(FileName)!;
         using var reader = new StreamReader(stream);
         return Parse(reader.ReadToEnd());
     }
@@ -24,15 +27,31 @@ internal sealed record Catalog(
     /// <summary>Throws when the data contradicts itself, so that a mistake stops the server at the start and not a match.</summary>
     public static Catalog Parse(string json)
     {
-        var options = new JsonSerializerOptions { TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
+        // This module reads the whole file, so it is the one that rejects misspelled names of fields.
+        var options = new JsonSerializerOptions
+        {
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        };
         ContractsJson.Configure(options);
-        var catalog = JsonSerializer.Deserialize<Catalog>(json, options) ?? throw Invalid("it is empty");
+        CharactersFile file;
+        try
+        {
+            file = JsonSerializer.Deserialize<CharactersFile>(json, options) ?? throw Invalid("it is empty");
+        }
+        catch (JsonException exception)
+        {
+            throw Invalid(exception.Message);
+        }
+        var catalog = new Catalog([.. file.Pawns.Select(Define)], [.. file.Commanders.Select(Define)], file.Starter);
 
         if (FindDuplicate(catalog.Pawns.Select(p => p.Id)) is { } pawn) throw Invalid($"pawn {pawn} is repeated");
+        if (FindDuplicate(catalog.Pawns.Select(p => p.Ability.Id)) is { } ability) throw Invalid($"ability {ability} is repeated");
         if (FindDuplicate(catalog.Commanders.Select(c => c.Id)) is { } commander) throw Invalid($"commander {commander} is repeated");
 
-        var uses = catalog.Pawns.Select(p => p.Ability.Uses).Concat(catalog.Commanders.Select(c => c.Uses));
-        if (uses.Any(u => u <= 0)) throw Invalid("uses must be positive, or null when unlimited");
+        var limits = catalog.Pawns.SelectMany(p => new[] { p.Ability.Uses, p.Ability.CooldownTurns })
+            .Concat(catalog.Commanders.SelectMany(c => new[] { c.Uses, c.CooldownTurns }));
+        if (limits.Any(limit => limit <= 0)) throw Invalid("uses and cooldowns must be positive, or left out when there is no limit");
 
         // Items missing from the catalog are not counted as owned, so this also finds unknown starter items.
         var owned = catalog.OwnedItems(catalog.Starter.Pawns, catalog.Starter.Commanders);
@@ -49,8 +68,34 @@ internal sealed record Catalog(
         [.. Pawns.Select(p => p.Id).Where(pawns.Contains)],
         [.. Commanders.Select(c => c.Id).Where(commanders.Contains)]);
 
+    private static PawnDefinition Define(PawnEntry pawn)
+    {
+        var ability = pawn.Ability;
+        return new PawnDefinition(pawn.Id, $"pawn.{pawn.Id}.name", new AbilityDefinition(
+            ability.Id, $"ability.{ability.Id}.name", $"ability.{ability.Id}.description", ability.Kind, ability.UsesPerLife, ability.CooldownTurns));
+    }
+
+    private static CommanderDefinition Define(CommanderEntry commander) => new(
+        commander.Id, $"commander.{commander.Id}.name", $"commander.{commander.Id}.description", commander.UsesPerMatch, commander.CooldownTurns);
+
     private static T? FindDuplicate<T>(IEnumerable<T> ids) where T : struct =>
         ids.GroupBy(id => id).FirstOrDefault(g => g.Count() > 1)?.Key;
 
-    private static InvalidDataException Invalid(string reason) => new($"catalog.json is invalid: {reason}.");
+    private static InvalidDataException Invalid(string reason) => new($"{FileName} is invalid: {reason}.");
+
+    // The file. The client translates the texts and GameRules reads the values, so they are only checked for their shape here.
+    private sealed record CharactersFile(
+        IReadOnlyList<PawnEntry> Pawns, IReadOnlyList<CommanderEntry> Commanders, StarterContent Starter);
+
+    private sealed record PawnEntry(PawnTypeId Id, Texts Name, AbilityEntry Ability);
+
+    private sealed record AbilityEntry(
+        AbilityId Id, AbilityKind Kind, Texts Name, Texts Description,
+        int? UsesPerLife = null, int? CooldownTurns = null, IReadOnlyDictionary<string, int>? Values = null);
+
+    private sealed record CommanderEntry(
+        CommanderId Id, Texts Name, Texts Description,
+        int? UsesPerMatch = null, int? CooldownTurns = null, IReadOnlyDictionary<string, int>? Values = null);
+
+    private sealed record Texts(string En, string Pl);
 }

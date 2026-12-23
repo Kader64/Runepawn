@@ -24,6 +24,7 @@
     <!-- FileAccess and DirAccess must mean the Godot types: only they can read res:// on Android. -->
     <Using Remove="System.IO" />
     <InternalsVisibleTo Include="Runepawn.Client.Tests" />
+    <EmbeddedResource Include="../Shared/Balance/characters.json" LogicalName="characters.json" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
     <ProjectReference Include="../Shared/Contracts/Runepawn.Contracts.csproj" />
