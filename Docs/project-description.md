@@ -74,6 +74,13 @@ The first player to bring all 4 pawns home wins.
 - After 30 s the bot takes control and the opponent is informed.
 - The player can return and regain control until the match ends. Touching the screen anywhere is enough, both during the warning and while the bot plays.
 
+### Leaving a match
+
+- A player can leave a running match at any time and cannot return to it.
+- In 1v1 the opponent wins at once. In a match of four, the bot plays on with the pawns of the player who left, and that player takes the last place.
+- Leaving blocks the search for the next match: 2 minutes for the first time, 10 for the second, 30 for the third and 2 hours for every further one, counting the leaves of the last 24 hours.
+- There is no penalty for leaving after bringing all pawns home, or for leaving a match against bots. A disconnected player gets none if they return before the end of the match.
+
 ### Effect duration
 
 An effect is counted in turns of the owner of the affected pawn. The counter decreases at the end of that player's turn.
@@ -191,6 +198,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 - 1v1 queue ordered by request time. The search lasts until an opponent is found, the player cancels, or an error occurs, which the player is told about.
 - Publishes the `MatchFound` event after pairing.
+- Blocks the search for a while after the player leaves a match. The times are in `Shared/Balance/leave-penalty.json`.
 - Done when a player cannot be in two matches at once and disconnecting removes them from the queue.
 
 **7. GameRules** (`features/game-rules`)

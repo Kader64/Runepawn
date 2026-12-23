@@ -32,7 +32,7 @@ internal sealed class LiveMatches(
     /// <exception cref="InvalidOperationException">One of the players is already in a match.</exception>
     public void Start(MatchFlow flow)
     {
-        var match = new LiveMatch(flow, clock, notifier, ended => _ = FinishAsync(ended), logger);
+        var match = new LiveMatch(flow, clock, notifier, ended => _ = FinishAsync(ended), ReleaseAsync, logger);
         lock (_lock)
         {
             if (_matches.ContainsKey(match.Id) || match.Players.Any(_byPlayer.ContainsKey))
@@ -52,10 +52,25 @@ internal sealed class LiveMatches(
             foreach (var match in _matches.Values) match.Dispose();
     }
 
+    /// <summary>Call under the lock. A player who left may already be in another match.</summary>
+    private void Remove(PlayerId player, LiveMatch match)
+    {
+        if (_byPlayer.GetValueOrDefault(player) == match) _byPlayer.Remove(player);
+    }
+
+    /// <summary>Lets a player who left play another match, while this one goes on.</summary>
+    private Task ReleaseAsync(LiveMatch match, Leaver leaver)
+    {
+        lock (_lock) Remove(leaver.Player, match);
+        return events.PublishAsync(
+            new PlayerLeftMatch(match.Id, leaver.Player, leaver.HasFinished, leaver.AgainstPlayers, clock.GetUtcNow()));
+    }
+
     private async Task FinishAsync(LiveMatch match)
     {
         // Leaves the lock of the match first.
         await Task.Yield();
+        await match.Departures;
 
         var ending = match.Ending!;
         var winner = ending.WinnerSeat is { } seat ? match.Players[seat] : (PlayerId?)null;
@@ -76,7 +91,7 @@ internal sealed class LiveMatches(
         lock (_lock)
         {
             _matches.Remove(match.Id);
-            foreach (var player in match.Players) _byPlayer.Remove(player);
+            foreach (var player in match.Players) Remove(player, match);
         }
         await events.PublishAsync(new MatchCompleted(match.Id, match.Players, winner, ending.Reason, endedAt));
     }

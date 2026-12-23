@@ -254,7 +254,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
         if (winnerSeat is null)
             _message.Open("matchview.result.aborted", _localizer.Translate("matchview.result.aborted_text"), Palette.Cream);
         else if (winnerSeat == _viewerSeat)
-            _message.Open("matchview.result.won", _localizer.Translate("matchview.result.won_text"), Palette.Gold);
+            _message.Open("matchview.result.won", _localizer.Translate(
+                reason == MatchEndReason.PlayersLeft ? "matchview.result.won_left_text" : "matchview.result.won_text"), Palette.Gold);
         else
             _message.Open("matchview.result.lost", _localizer.Translate("matchview.result.lost_text", _enemy.PlayerName), Palette.Cream);
     }

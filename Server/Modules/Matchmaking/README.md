@@ -10,9 +10,10 @@ Pairs players who search for a 1v1 match, in the order they joined the queue.
 - **One match at a time:** from pairing until `MatchCompleted` or `MatchCreationFailed`, joining returns `AlreadyInMatch`. Joining twice returns `AlreadyInQueue`.
 - **Cancelling:** sends `SearchCancelled`. When the player is not waiting, for example because an opponent was just found, it returns `NotInQueue`.
 - **Disconnecting:** removes the player from the queue. A player who is already paired stays in the match.
+- **Leaving a match:** after `PlayerLeftMatch` the player can join again, although the match may still go on. If they left other players before bringing all pawns home, joining returns `SearchBlocked` with the time left in `RetryAfterMs`. The block grows with the number of leaves in the last 24 hours.
 - **Failed match:** both players get `SearchFailed` and can search again. They do not return to the queue by themselves.
 
-The queue is kept in memory, so the module has no database schema. After a server restart players must search again, and the module no longer knows about earlier matches.
+The lengths of the block are in [`Shared/Balance/leave-penalty.json`](../../../Shared/Balance/README.md#penalty-for-leaving). The leaves are in the `matchmaking` database schema, so a restart does not clear them. The queue is kept in memory. After a server restart players must search again, and the module no longer knows about earlier matches.
 
 A paired player is released only by an event from GameSession. Without that module, paired players stay blocked until the server restarts.
 
@@ -20,7 +21,7 @@ A paired player is released only by an event from GameSession. Without that modu
 
 | Implements | Calls | Publishes | Handles |
 | --- | --- | --- | --- |
-| `IMatchmakingService` | `ILoadoutService`, `IPlayerNotifier`, `IServerEventBus` | `MatchFound` | `PlayerDisconnected`, `MatchCreationFailed`, `MatchCompleted` |
+| `IMatchmakingService` | `ILoadoutService`, `IPlayerNotifier`, `IServerEventBus` | `MatchFound` | `PlayerDisconnected`, `MatchCreationFailed`, `PlayerLeftMatch`, `MatchCompleted` |
 
 It sends `SearchStarted`, `SearchCancelled` and `SearchFailed`.
 
@@ -30,4 +31,4 @@ It sends `SearchStarted`, `SearchCancelled` and `SearchFailed`.
 dotnet test Tests/Matchmaking.Tests
 ```
 
-The tests use fakes instead of other modules and need no database.
+The tests use fakes instead of other modules. They need PostgreSQL: they start it in Docker, or use the server from `RUNEPAWN_TEST_POSTGRES`.

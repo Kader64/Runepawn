@@ -2,6 +2,15 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+The app and the server have to be updated together.
+
+**Match**
+
+- When the opponent leaves a 1v1 match, you win at once.
+- Players who leave a match, or stay away until its end, have to wait before the next search: 2 minutes, then 10, 30 and 120 for the next leaves within 24 hours.
+
 ## 0.3.0 (2026-12-23)
 
 The app and the server have to be updated together.

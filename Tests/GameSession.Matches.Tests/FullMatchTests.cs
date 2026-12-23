@@ -56,6 +56,26 @@ public sealed class FullMatchTests(GameServer server, ITestOutputHelper output) 
         Assert.Equal(2, messages.OfType<SeatControlChanged>().Count(change => change.Controller == SeatController.Bot));
     }
 
+    [Fact]
+    public async Task Leaving_ends_a_duel_and_blocks_the_next_search_of_the_player_who_left()
+    {
+        await using var running = server.Start();
+        await using var leaving = await TestPlayer.LogInAsync(running.Address, seed: 1);
+        await using var staying = await TestPlayer.LogInAsync(running.Address, seed: 2);
+        await Task.WhenAll(leaving.FindMatchAsync(), staying.FindMatchAsync());
+        var watching = staying.WatchAsync();
+
+        var blockedForMs = await leaving.LeaveAndSearchAgainAsync();
+
+        Assert.True(blockedForMs > 0);
+        Assert.Null(await leaving.GetActiveMatchAsync());
+        var (ended, _) = await watching;
+        Assert.Equal(MatchEndReason.PlayersLeft, ended.Reason);
+        Assert.Equal(staying.Id.Value, await FindSavedWinnerAsync(ended));
+        await staying.DisconnectAsync();
+        await staying.FindOpponentAsync();
+    }
+
     /// <summary>The result is saved just after the players learn about it.</summary>
     private async Task<Guid?> FindSavedWinnerAsync(MatchEnded ended)
     {
