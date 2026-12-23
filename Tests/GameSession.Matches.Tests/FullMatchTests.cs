@@ -95,6 +95,27 @@ public sealed class FullMatchTests(GameServer server, ITestOutputHelper output) 
         foreach (var player in players) await player.DisposeAsync();
     }
 
+    [Fact]
+    public async Task Penalty_for_leaving_four_players_leaves_matches_against_bots_open_and_they_add_nothing()
+    {
+        // The clock stands still, so the match of the other three and the time left do not change.
+        await using var running = server.Start(new FakeTimeProvider(DateTimeOffset.UtcNow));
+        var players = await Task.WhenAll(Enumerable.Range(1, 4)
+            .Select(seed => TestPlayer.LogInAsync(running.Address, seed, mode: GameMode.FourPlayers)));
+        await Task.WhenAll(players.Select(player => player.FindMatchAsync()));
+        var leaving = players[0];
+
+        Assert.True(await leaving.LeaveAndSearchAgainAsync() > 0);
+        var penalty = await leaving.GetLeavePenaltyAsync();
+        Assert.Null(await leaving.PlayAgainstBotAsync());
+        await leaving.LeaveAsync();
+
+        Assert.Null(await leaving.GetActiveMatchAsync());
+        Assert.Equal(penalty, await leaving.GetLeavePenaltyAsync());
+        Assert.NotNull(await players[1].GetActiveMatchAsync());
+        foreach (var player in players) await player.DisposeAsync();
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(3)]
