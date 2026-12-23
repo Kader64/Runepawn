@@ -12,7 +12,6 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     private const int BackgroundLayer = -10;
     private const float HorizontalFov = 0.34f;
     private const float NearPlane = 1;
-    private const float DiceSize = 1.4f;
     /// <summary>Size of a pawn that has vanished. Zero has no inverse, which the engine reports as an error.</summary>
     private const float Hidden = 0.01f;
     private const float HopHeight = 0.45f;
@@ -25,6 +24,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     private readonly BoardMarks _marks = new();
     private readonly EffectLibrary _effects = new();
     private readonly Node3D _dice = new() { Visible = false };
+    private readonly Node3D _diceModel = ModelLibrary.CreateDice();
     private readonly Camera3D _camera = new() { Near = NearPlane, Far = 150 };
     private readonly RandomNumberGenerator _random = new();
 
@@ -77,9 +77,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         AddChild(_marks);
         AddChild(_effects);
 
-        var dice = ModelLibrary.CreateDice();
-        dice.Scale = Vector3.One * DiceSize;
-        _dice.AddChild(dice);
+        _dice.AddChild(_diceModel);
         AddChild(_dice);
     }
 
@@ -123,7 +121,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         .Select(x => (PawnLocation?)x.location)
         .FirstOrDefault();
 
-    public bool IsDiceAt(Vector2 screen) => _dice.Visible && ScreenDistance(screen, _dice.GlobalPosition) < DiceSize;
+    public bool IsDiceAt(Vector2 screen) => _dice.Visible && ScreenDistance(screen, _dice.GlobalPosition) < _layout.DiceSize;
 
     public void ShowMarks(TurnInput input)
     {
@@ -182,7 +180,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
             var slide = 1 - (1 - t) * (1 - t);
             var bounce = Mathf.Abs(Mathf.Cos(t * Mathf.Pi * 2.5f)) * (1 - t) * (1 - t) * 4;
             var ground = start.Lerp(target, slide);
-            _dice.Position = new Vector3(ground.X, DiceSize / 2 + bounce, ground.Z);
+            _dice.Position = new Vector3(ground.X, _layout.DiceSize / 2 + bounce, ground.Z);
             // The spin runs out exactly on the value from the server.
             _dice.Quaternion = new Quaternion(axis, (1 - slide) * Mathf.Tau * 2.5f) * end;
         }, cancellation);
@@ -298,6 +296,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         if (_viewerSeat is not null) throw new InvalidOperationException("The viewer's seat cannot change during a match.");
         _viewerSeat = view.ViewerSeat;
         _layout = new BoardLayout(view.ViewerSeat, view.Seats.Count);
+        _diceModel.Scale = Vector3.One * _layout.DiceSize;
         _players = view.Seats.Count;
 
         AddChild(ModelLibrary.CreateBoard());
@@ -361,7 +360,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     private void PlaceDice(int seat, int value)
     {
         _dice.Visible = true;
-        _dice.Position = _layout.DiceTray(seat) + Vector3.Up * (DiceSize / 2);
+        _dice.Position = _layout.DiceTray(seat) + Vector3.Up * (_layout.DiceSize / 2);
         _dice.Quaternion = DiceFaces.Rotation(value);
     }
 

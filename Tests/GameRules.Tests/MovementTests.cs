@@ -110,7 +110,7 @@ public sealed class MovementTests
         Assert.False(_game.Can(new MovePawn(Mover)));
 
         var other = new Scenario();
-        other.At(Mover, Places.LastTrackStep).At(ally, Board.HomeSteps).Roll(6).Move(Mover);
+        other.At(Mover, Places.LastTrackStep).At(ally, Board.HomeSteps).Roll(Board.HomeLaneLength + 1).Move(Mover);
         Assert.Equal(PawnZone.Home, other[Mover].Location.Zone);
     }
 

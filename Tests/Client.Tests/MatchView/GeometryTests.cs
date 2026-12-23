@@ -38,9 +38,9 @@ public sealed class GeometryTests
     {
         var layout = new BoardLayout(viewer, players);
 
-        Assert.Equal(new Vector3(-1, 0, 6), layout.Position(default, new(PawnZone.Track, Board.StartTiles[players][viewer])));
+        Assert.Equal(new Vector3(-1, 0, 5), layout.Position(default, new(PawnZone.Track, Board.StartTiles[players][viewer])));
         // Clockwise: left, top, right.
-        Vector3[] sides = [new(-6, 0, -1), new(1, 0, -6), new(6, 0, 1)];
+        Vector3[] sides = [new(-5, 0, -1), new(1, 0, -5), new(5, 0, 1)];
         var others = Enumerable.Range(0, players).Where(seat => seat != viewer)
             .Select(seat => layout.Position(default, new(PawnZone.Track, Board.StartTiles[players][seat])));
         Assert.All(others, start => Assert.Contains(start, sides));
@@ -118,11 +118,11 @@ public sealed class GeometryTests
         var layout = new BoardLayout(0, 2);
         var tiles = Track.Select(tile => Project(layout.Position(default, tile))).ToList();
         Assert.All(tiles, p => Assert.InRange(p.X, 20, width - 20));
-        var (far, near) = (Project(new Vector3(0, 1.5f, -8.2f)).Y, Project(new Vector3(0, 0, 8.2f)).Y);
+        var (far, near) = (Project(new Vector3(0, 1.5f, -7.2f)).Y, Project(new Vector3(0, 0, 7.2f)).Y);
         Assert.InRange(far, top - 1, near);
         Assert.InRange(near, far, height - bottomPanels + 1);
         // It touches the sides or the panels, so no space is wasted.
-        Assert.True(Project(new Vector3(7.6f, 0, 4.5f)).X > width * 0.98f || near - far > (height - bottomPanels - top) * 0.97f);
+        Assert.True(Project(new Vector3(6.6f, 0, 4)).X > width * 0.98f || near - far > (height - bottomPanels - top) * 0.97f);
 
         Vector2 Project(Vector3 point)
         {

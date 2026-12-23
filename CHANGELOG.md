@@ -15,6 +15,7 @@ The app and the server have to be updated together.
 
 **Board**
 
+- The track is shorter: 48 tiles instead of 56, and the home lane has 4 tiles instead of 5. Matches take less time.
 - New look of the board in every match. Each color has its own element, sign and surroundings: blue is water, red is fire, green is nature and yellow is earth.
 - Start bases are brighter, with borders in the color of their sign, and every home lane has one color.
 

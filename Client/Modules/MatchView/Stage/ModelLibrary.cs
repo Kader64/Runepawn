@@ -28,7 +28,7 @@ internal static class ModelLibrary
     }
 
     /// <summary>The board without its sides. It looks the same from everywhere.</summary>
-    public static Node3D CreateBoard() => Load(ModelNames.Board) ?? Shape(new BoxMesh { Size = new Vector3(15, 0.4f, 15) }, -0.2f, new Color("c9b48a"));
+    public static Node3D CreateBoard() => Load(ModelNames.Board) ?? Shape(new BoxMesh { Size = new Vector3(13, 0.4f, 13) }, -0.2f, new Color("c9b48a"));
 
     /// <param name="quarters">Clockwise quarter turns from the bottom of the screen.</param>
     public static Node3D CreateSide(string name, int quarters)

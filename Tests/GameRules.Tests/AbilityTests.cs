@@ -62,8 +62,8 @@ public sealed class ScentTests
     }
 
     [Theory]
-    [InlineData(5, true)]
-    [InlineData(6, false)]
+    [InlineData(4, true)]
+    [InlineData(5, false)]
     public void Wolf_cannot_move_when_the_bonus_would_overshoot_home(int roll, bool allowed)
     {
         _game.At(MyWolf, Places.LastTrackStep).At(_game.Mine(Wizard), Places.FirstLaneStep).OnTrack(_game.Theirs(Wizard), 30).Roll(roll);
@@ -256,7 +256,7 @@ public sealed class ToxicShotTests
 
     [Theory]
     [InlineData(1, PawnZone.HomeLane)]
-    [InlineData(6, PawnZone.Home)]
+    [InlineData(5, PawnZone.Home)]
     public void Home_lane_removes_the_poison(int roll, PawnZone zone)
     {
         _game.TurnOf(1).At(Victim, Places.LastTrackStep).WithPoison(Victim, Shooter, 1).Roll(roll).Move(Victim);

@@ -145,7 +145,7 @@ public sealed class WeightedBotPlayerTests
     [Fact]
     public void Toxic_shot_hits_the_enemy_with_most_to_lose_after_the_move()
     {
-        var board = new BoardBuilder().With(0, 0, 3, PawnTypes.Poisoner).With(1, 0, 2).With(1, 1, 25);
+        var board = new BoardBuilder().With(0, 0, 3, PawnTypes.Poisoner).With(1, 0, 2).With(1, 1, Lane - 30);
         var shots = new[] { Ability(0, Enemy(0)), Ability(0, Enemy(1)) };
 
         AlwaysChooses(Roll, board.View(TurnPhase.BeforeRoll), shots);
@@ -299,7 +299,7 @@ public sealed class WeightedBotPlayerTests
     [Fact]
     public void Order_of_a_commander_is_judged_like_an_ability()
     {
-        var view = new BoardBuilder().With(0, 0, 3).With(1, 0, 2).With(1, 1, 25).View(TurnPhase.AfterMove);
+        var view = new BoardBuilder().With(0, 0, 3).With(1, 0, 2).With(1, 1, Lane - 30).View(TurnPhase.AfterMove);
         LegalAction Order(int enemy) => Simple(new UseCommander(Own(0), Enemy(enemy)));
         var playbook = new Playbook(BotWeights.Default, Balance, new Dictionary<CommanderId, AbilityUse> { [Commanders.Oracle] = new HarmEnemy(StatusEffects.Poison, 6) });
 
