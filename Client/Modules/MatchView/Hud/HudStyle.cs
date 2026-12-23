@@ -42,6 +42,10 @@ internal static class HudStyle
         return box;
     }
 
+    /// <summary>The letter that stands for a player without a picture.</summary>
+    public static string FirstLetter(string name) =>
+        name.Length == 0 ? "" : System.Globalization.StringInfo.GetNextTextElement(name).ToUpperInvariant();
+
     /// <summary>A label for text made in code: names, numbers and texts with arguments.</summary>
     public static Label Text(int size, HorizontalAlignment alignment = HorizontalAlignment.Left) =>
         Sized(new Label

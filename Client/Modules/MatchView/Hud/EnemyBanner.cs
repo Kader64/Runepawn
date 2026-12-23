@@ -69,7 +69,7 @@ internal sealed partial class EnemyBanner : PanelContainer
 
     private void Refresh()
     {
-        _letter.Text = PlayerName.Length == 0 ? "" : System.Globalization.StringInfo.GetNextTextElement(PlayerName).ToUpperInvariant();
+        _letter.Text = HudStyle.FirstLetter(PlayerName);
         _name.Text = _isBot ? _localizer.Translate("matchview.enemy.bot", PlayerName) : PlayerName;
     }
 }

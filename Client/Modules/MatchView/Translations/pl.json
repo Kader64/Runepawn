@@ -49,10 +49,10 @@
   "matchview.problem.retry": "Spróbuj ponownie",
   "matchview.problem.ended": "Mecz już się skończył",
   "matchview.problem.ended_text": "Skończył się, gdy nie było połączenia.",
-  "matchview.result.won": "Zwycięstwo!",
-  "matchview.result.won_text": "Wszystkie Twoje pionki są w bazie.",
+  "matchview.result.won": "Wygrana!",
+  "matchview.result.won_text": "Wszystkie pionki w bazie",
   "matchview.result.lost": "Porażka",
-  "matchview.result.lost_text": "{0} wygrywa ten mecz.",
+  "matchview.result.lost_text": "Mecz wygrywa {0}",
   "matchview.result.aborted": "Mecz przerwany",
   "matchview.result.aborted_text": "Wystąpił błąd serwera. Nikt nie wygrywa.",
   "matchview.result.menu": "Wróć do menu"

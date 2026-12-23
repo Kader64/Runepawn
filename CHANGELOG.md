@@ -2,6 +2,12 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+**Interface**
+
+- New victory and defeat screens, with the winner's pawns on the podium and the number of pawns both players brought home.
+
 ## 0.3.0 (2026-12-23)
 
 The app and the server have to be updated together.
