@@ -25,7 +25,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     private readonly BoardMarks _marks = new();
     private readonly EffectLibrary _effects = new();
     private readonly Node3D _dice = new() { Visible = false };
-    private readonly Camera3D _camera = new() { KeepAspect = Camera3D.KeepAspectEnum.Width, Fov = Mathf.RadToDeg(HorizontalFov), Near = NearPlane, Far = 150 };
+    private readonly Camera3D _camera = new() { Near = NearPlane, Far = 150 };
     private readonly RandomNumberGenerator _random = new();
 
     private BoardLayout _layout = new(0);
@@ -98,7 +98,11 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         var center = (_viewport / 2 - zoom.Offset) / zoom.Scale;
         var width = 2 * NearPlane * Mathf.Tan(HorizontalFov / 2);
         var offset = (center - _viewport / 2) * width / Mathf.Max(_viewport.X, 1);
-        _camera.SetFrustum(width / zoom.Scale, new Vector2(offset.X, -offset.Y), NearPlane, _camera.Far);
+
+        // The size is the height of the picture. With KeepAspect = Width the engine draws a frustum correctly, but
+        // UnprojectPosition still takes the width for the height, so touches would miss the pawns.
+        var height = width * _viewport.Y / Mathf.Max(_viewport.X, 1);
+        _camera.SetFrustum(Mathf.Max(height, 0.001f) / zoom.Scale, new Vector2(offset.X, -offset.Y), NearPlane, _camera.Far);
     }
 
     public PawnRef? PawnAt(Vector2 screen) => _pawns.Values

@@ -16,6 +16,8 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     private readonly ClientEventBus _events = new(e => throw new InvalidOperationException("A handler failed.", e));
     private readonly FakeMatchServer _server = new();
     private MatchScreen _screen = null!;
+    private Vector2I _scaleSize;
+    private Window.ContentScaleAspectEnum _scaleAspect;
 
     public ScreenId Current { get; private set; } = ScreenId.Match;
     public void Show(ScreenId screen) => Current = screen;
@@ -97,6 +99,21 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         _screen.Hud.Cards.Of(move.Pawn).EmitSignal(BaseButton.SignalName.Pressed);
 
         Equal(move, _server.Submitted.Single().Action);
+    }
+
+    /// <summary>The whole board is visible, so a pawn outside the free area means that touches look in the wrong place.</summary>
+    [EngineTest]
+    public async Task Touches_find_every_pawn_inside_the_visible_board()
+    {
+        var update = await OpenAsync(0, m => m.Prompt is not null);
+        var (top, bottom) = _screen.Hud.FreeArea;
+        var board = new Rect2(0, top, _screen.GetViewportRect().Size.X, bottom - top);
+
+        foreach (var pawn in update.View.Seats.SelectMany(s => s.Pawns).Select(p => p.Pawn))
+        {
+            var point = _screen.Stage.ScreenPosition(pawn);
+            Check(board.HasPoint(point), $"{pawn} is touched at {point}, outside {board}.");
+        }
     }
 
     [EngineTest]
@@ -244,6 +261,10 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
 
     private void AddScreen()
     {
+        // The window of a headless run is a square, which hides mistakes in the shape of the picture.
+        (_scaleSize, _scaleAspect) = (GetWindow().ContentScaleSize, GetWindow().ContentScaleAspect);
+        (GetWindow().ContentScaleSize, GetWindow().ContentScaleAspect) = (new Vector2I(1080, 2400), Window.ContentScaleAspectEnum.Ignore);
+
         var localizer = new Localizer();
         localizer.Load(["res://App/Translations", "res://Modules/MatchView/Translations"]);
         _screen = GD.Load<PackedScene>("res://Modules/MatchView/MatchScreen.tscn").Instantiate<MatchScreen>();
@@ -259,6 +280,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
 
     private async Task CloseAsync()
     {
+        (GetWindow().ContentScaleSize, GetWindow().ContentScaleAspect) = (_scaleSize, _scaleAspect);
         _screen.QueueFree();
         await NextFrameAsync();
     }
