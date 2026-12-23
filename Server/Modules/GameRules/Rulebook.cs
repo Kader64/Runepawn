@@ -21,6 +21,7 @@ internal sealed record Rulebook(
 {
     public static Rulebook Create(GameBalance balance)
     {
+        var fireRadius = balance.Value(AbilityIds.EternalFlame, "radius");
         var abilities = new Dictionary<PawnTypeId, Ability>
         {
             [PawnTypes.Wolf] = Passive(AbilityIds.Scent,
@@ -32,6 +33,20 @@ internal sealed record Rulebook(
             [PawnTypes.Trapper] = Active(AbilityIds.PlaceTrap, Targets.None, new LayTrap()),
             [PawnTypes.Assassin] = Active(AbilityIds.Backstab, Targets.EnemiesOnTrack,
                 new JumpBehind(balance.Value(AbilityIds.Backstab, "sightRange"))),
+            [PawnTypes.Inferno] = Passive(AbilityIds.EternalFlame,
+                new FireArea(fireRadius, balance.Value(AbilityIds.EternalFlame, "burningTurns"))),
+            [PawnTypes.SoulCollector] = Passive(AbilityIds.SoulHarvest, new CollectSouls(new Dictionary<int, int>
+            {
+                [2] = balance.Value(AbilityIds.SoulHarvest, "soulsFor2Players"),
+                [3] = balance.Value(AbilityIds.SoulHarvest, "soulsFor3Players"),
+                [4] = balance.Value(AbilityIds.SoulHarvest, "soulsFor4Players"),
+            })),
+            [PawnTypes.Chivalry] = Active(AbilityIds.Charge, Targets.None,
+                new ChargeForward(balance.Value(AbilityIds.Charge, "stunTurns"))),
+            [PawnTypes.Famine] = Passive(AbilityIds.Starvation,
+                new CaptureOnReachingHome(AbilityIds.Starvation, balance.Amount(AbilityIds.Starvation, "captures"))),
+            [PawnTypes.Siren] = Passive(AbilityIds.CallOfTheSea, new PullEnemies(AbilityIds.CallOfTheSea,
+                balance.Value(AbilityIds.CallOfTheSea, "range"), balance.Value(AbilityIds.CallOfTheSea, "pullSteps"))),
         };
         var commanders = new Dictionary<CommanderId, Commander>
         {
@@ -40,6 +55,8 @@ internal sealed record Rulebook(
         var statuses = new Dictionary<StatusEffectId, Status>
         {
             [StatusEffects.Poison] = new Poison(),
+            [StatusEffects.Burning] = new Burning(fireRadius),
+            [StatusEffects.Stunned] = new Stunned(),
         };
         return new Rulebook(abilities, commanders, statuses);
 

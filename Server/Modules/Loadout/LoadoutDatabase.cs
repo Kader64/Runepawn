@@ -11,7 +11,7 @@ internal sealed record PlayerRecord(
     IReadOnlyList<PawnTypeId> Pawns, IReadOnlyList<CommanderId> Commanders, PlayerLoadout Loadout);
 
 /// <summary>The <c>loadout</c> schema. Nothing outside this module reads it.</summary>
-internal sealed class LoadoutDatabase(IConfiguration configuration) : IHostedService, IAsyncDisposable
+internal sealed class LoadoutDatabase(IConfiguration configuration, Catalog catalog) : IHostedService, IAsyncDisposable
 {
     private readonly NpgsqlDataSource _source = NpgsqlDataSource.Create(
         configuration.GetConnectionString("Runepawn") ?? throw new InvalidOperationException("The connection string Runepawn is missing."));
@@ -38,6 +38,17 @@ internal sealed class LoadoutDatabase(IConfiguration configuration) : IHostedSer
             COMMIT;
             """);
         await command.ExecuteNonQueryAsync(cancellationToken);
+
+        // Content added to the starter set since the last start also goes to players who already have a loadout.
+        // The casts keep each array one parameter instead of the whole list of them.
+        await using var batch = _source.CreateBatch();
+        batch.BatchCommands.Add(Command(
+            "INSERT INTO loadout.owned_pawns SELECT player_id, unnest($1) FROM loadout.loadouts ON CONFLICT DO NOTHING",
+            (object)Ids(catalog.Starter.Pawns)));
+        batch.BatchCommands.Add(Command(
+            "INSERT INTO loadout.owned_commanders SELECT player_id, unnest($1) FROM loadout.loadouts ON CONFLICT DO NOTHING",
+            (object)catalog.Starter.Commanders.Select(c => c.Value).ToArray()));
+        await batch.ExecuteNonQueryAsync(cancellationToken);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

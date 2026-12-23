@@ -22,8 +22,8 @@
         "kind": "Passive",
         "name": { "en": "Fool's Immunity", "pl": "Błazeńska odporność" },
         "description": {
-          "en": "Immune to negative effects, including poison and traps. It cannot capture pawns or move onto an enemy's tile, but it can be captured.",
-          "pl": "Jest odporny na negatywne efekty, w tym truciznę i pułapki. Nie zbija pionków i nie może stanąć na polu przeciwnika, ale sam może zostać zbity."
+          "en": "Immune to all enemy abilities and traps. It cannot capture pawns or move onto an enemy's tile, but it can be captured.",
+          "pl": "Jest odporny na wszystkie umiejętności i pułapki przeciwnika. Nie zbija pionków i nie może stanąć na polu przeciwnika, ale sam może zostać zbity."
         }
       }
     },
@@ -84,6 +84,77 @@
         "usesPerLife": 1,
         "values": { "sightRange": 3 }
       }
+    },
+    {
+      "id": "inferno",
+      "name": { "en": "Inferno", "pl": "Inferno" },
+      "ability": {
+        "id": "eternal_flame",
+        "kind": "Passive",
+        "name": { "en": "Eternal Flame", "pl": "Wieczny płomień" },
+        "description": {
+          "en": "Burns the track {radius} tiles ahead of it and behind it. An enemy pawn that does not move for {burningTurns} turns in the fire is captured, and the fire grows by 1 tile. It shrinks back when Inferno is captured.",
+          "pl": "Podpala trasę na {radius} pola przed sobą i za sobą. Pionek przeciwnika, który nie ruszy się w ogniu przez {burningTurns} tury, zostaje zbity, a ogień rośnie o 1 pole. Zbicie Inferno zmniejsza ogień do początkowego."
+        },
+        "values": { "radius": 2, "burningTurns": 3 }
+      }
+    },
+    {
+      "id": "soul_collector",
+      "name": { "en": "Soul Collector", "pl": "Zbieracz dusz" },
+      "ability": {
+        "id": "soul_harvest",
+        "kind": "Passive",
+        "name": { "en": "Soul Harvest", "pl": "Żniwa dusz" },
+        "description": {
+          "en": "Collects a soul for every pawn captured while it is on the track. With {soulsFor2Players} souls, each of its moves gives an extra roll that only it can use, once per turn. Souls are lost when it is captured.",
+          "pl": "Zbiera duszę za każdy pionek zbity, gdy sam stoi na trasie. Gdy dusze są w komplecie ({soulsFor2Players}), każdy jego ruch daje dodatkowy rzut tylko dla niego, raz na turę. Po zbiciu traci dusze."
+        },
+        "values": { "soulsFor2Players": 3, "soulsFor3Players": 5, "soulsFor4Players": 7 }
+      }
+    },
+    {
+      "id": "chivalry",
+      "name": { "en": "Cavalry", "pl": "Kawaleria" },
+      "ability": {
+        "id": "charge",
+        "kind": "ActiveTurn",
+        "name": { "en": "Charge!", "pl": "Szarża!" },
+        "description": {
+          "en": "Charges along the track to the next corner and captures the first enemy on the way. If it hits nobody, it is stunned at the corner and cannot act in its next turns: {stunTurns}. Jumps over your own pawns.",
+          "pl": "Szarżuje po trasie do najbliższego rogu i zbija pierwszego przeciwnika po drodze. Jeśli nikogo nie trafi, zostaje na rogu ogłuszona i nie działa w kolejnych turach: {stunTurns}. Przeskakuje twoje pionki."
+        },
+        "usesPerLife": 1,
+        "values": { "stunTurns": 1 }
+      }
+    },
+    {
+      "id": "famine",
+      "name": { "en": "Famine", "pl": "Głód" },
+      "ability": {
+        "id": "starvation",
+        "kind": "Passive",
+        "name": { "en": "Starvation", "pl": "Klęska głodu" },
+        "description": {
+          "en": "When it enters home, it captures enemy pawns on the track: {captures}. The most advanced ones go first.",
+          "pl": "Gdy wejdzie do bazy, zbija pionki przeciwnika na trasie: {captures}. Zaczyna od tych, które zaszły najdalej."
+        },
+        "values": { "captures": "half" }
+      }
+    },
+    {
+      "id": "siren",
+      "name": { "en": "Siren", "pl": "Syrena" },
+      "ability": {
+        "id": "call_of_the_sea",
+        "kind": "Passive",
+        "name": { "en": "Call of the Sea", "pl": "Zew morza" },
+        "description": {
+          "en": "At the start of the enemy's turn, pulls their pawns within {range} tiles towards itself, also backwards. Distance in tiles: {pullSteps}. A pawn that reaches the Siren is captured.",
+          "pl": "Na początku tury przeciwnika przyciąga jego pionki z odległości do {range} pól, także do tyłu. Liczba pól: {pullSteps}. Pionek, który dotrze do Syreny, zostaje zbity."
+        },
+        "values": { "range": 5, "pullSteps": 1 }
+      }
     }
   ],
   "commanders": [
@@ -97,8 +168,12 @@
       "usesPerMatch": 1
     }
   ],
+  "words": {
+    "half": { "en": "half of them, rounded up", "pl": "połowę, zaokrągloną w górę" },
+    "all": { "en": "all of them", "pl": "wszystkie" }
+  },
   "starter": {
-    "pawns": ["wolf", "jester", "wizard", "poisoner", "trapper", "assassin"],
+    "pawns": ["wolf", "jester", "wizard", "poisoner", "trapper", "assassin", "inferno", "soul_collector", "chivalry", "famine", "siren"],
     "commanders": ["oracle"],
     "loadout": {
       "pawns": ["wolf", "wizard", "trapper", "assassin"],

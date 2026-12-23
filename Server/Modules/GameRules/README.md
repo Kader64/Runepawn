@@ -68,6 +68,13 @@ Agreed with Kader on December 23, 2026:
 8. The Jester cannot end its move on a tile with another pawn.
 9. A pawn leaving the start base captures an enemy on the start tile. It cannot leave while an ally stands there.
 
+The rules of Inferno, Soul Collector, Cavalry, Famine and Siren are in `Docs/project-description.md`. Details of the engine:
+
+- At the start of a turn a Siren pulls first and then fire is counted, so a pulled pawn starts the count again.
+- A Siren pulls the nearest pawns first, so they make room for those behind them.
+- A status is removed right after the action that removes its cause, e.g. when Inferno moves away.
+- Backstab can still aim at a Jester, because it does nothing to it.
+
 Consequences of the rule of one pawn per tile, inferred by Claude:
 
 - A pawn cannot end its move on a protected start tile where an enemy stands.

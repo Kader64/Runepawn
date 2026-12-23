@@ -12,7 +12,7 @@ internal sealed class FakeStage : IMatchStage
 {
     public Timeline Timeline { get; } = new();
     public Dictionary<PawnRef, PawnLocation> Pawns { get; } = [];
-    public Dictionary<PawnRef, int> Poisoned { get; } = [];
+    public Dictionary<(PawnRef Pawn, StatusEffectId Effect), int> Effects { get; } = [];
     public HashSet<int> Traps { get; } = [];
     public List<string> Played { get; } = [];
     public float Speed { get; private set; } = 1;
@@ -28,11 +28,12 @@ internal sealed class FakeStage : IMatchStage
                 Corrections.Add($"turn {view.TurnNumber}: {pawn.Pawn} shown at {shown}, is at {pawn.Location}");
             Pawns[pawn.Pawn] = pawn.Location;
 
-            int? poison = pawn.Effects.FirstOrDefault(e => e.Id == StatusEffects.Poison)?.TurnsLeft;
-            int? shownPoison = Poisoned.TryGetValue(pawn.Pawn, out var turns) ? turns : null;
-            if (Played.Count > 0 && poison != shownPoison)
-                Corrections.Add($"turn {view.TurnNumber}: {pawn.Pawn} shown with poison {shownPoison}, has {poison}");
-            SetEffect(pawn.Pawn, StatusEffects.Poison, poison);
+            var effects = pawn.Effects.Select(e => (e.Id, e.TurnsLeft)).ToHashSet();
+            var shownEffects = Effects.Where(e => e.Key.Pawn == pawn.Pawn).Select(e => (e.Key.Effect, e.Value)).ToList();
+            if (Played.Count > 0 && !effects.SetEquals(shownEffects))
+                Corrections.Add($"turn {view.TurnNumber}: {pawn.Pawn} shown with {string.Join(", ", shownEffects)}, has {string.Join(", ", effects)}");
+            foreach (var (effect, _) in shownEffects) SetEffect(pawn.Pawn, effect, null);
+            foreach (var (effect, turns) in effects) SetEffect(pawn.Pawn, effect, turns);
         }
 
         var traps = view.OwnTraps.Select(t => t.TrackIndex).ToHashSet();
@@ -76,8 +77,8 @@ internal sealed class FakeStage : IMatchStage
 
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft)
     {
-        if (turnsLeft is { } turns) Poisoned[pawn] = turns;
-        else Poisoned.Remove(pawn);
+        if (turnsLeft is { } turns) Effects[(pawn, effect)] = turns;
+        else Effects.Remove((pawn, effect));
     }
 
     public void SetTrap(int trackIndex, bool visible)

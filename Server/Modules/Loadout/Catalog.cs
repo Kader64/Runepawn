@@ -85,17 +85,17 @@ internal sealed record Catalog(
 
     // The file. The client translates the texts and GameRules reads the values, so they are only checked for their shape here.
     private sealed record CharactersFile(
-        IReadOnlyList<PawnEntry> Pawns, IReadOnlyList<CommanderEntry> Commanders, StarterContent Starter);
+        IReadOnlyList<PawnEntry> Pawns, IReadOnlyList<CommanderEntry> Commanders, IReadOnlyDictionary<string, Texts> Words, StarterContent Starter);
 
     private sealed record PawnEntry(PawnTypeId Id, Texts Name, AbilityEntry Ability);
 
     private sealed record AbilityEntry(
         AbilityId Id, AbilityKind Kind, Texts Name, Texts Description,
-        int? UsesPerLife = null, int? CooldownTurns = null, IReadOnlyDictionary<string, int>? Values = null);
+        int? UsesPerLife = null, int? CooldownTurns = null, IReadOnlyDictionary<string, JsonElement>? Values = null);
 
     private sealed record CommanderEntry(
         CommanderId Id, Texts Name, Texts Description,
-        int? UsesPerMatch = null, int? CooldownTurns = null, IReadOnlyDictionary<string, int>? Values = null);
+        int? UsesPerMatch = null, int? CooldownTurns = null, IReadOnlyDictionary<string, JsonElement>? Values = null);
 
     private sealed record Texts(string En, string Pl);
 }

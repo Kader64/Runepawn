@@ -34,14 +34,24 @@ internal sealed class GameBalance
     public AbilityKind KindOf(AbilityId ability) => Entry(ability).Kind;
 
     public int Value(AbilityId ability, string name) =>
-        Entry(ability).Values?.TryGetValue(name, out var value) == true
-            ? value
-            : throw new InvalidDataException($"{FileName}: ability {ability} needs the value {name}.");
+        Find(ability, name) is { ValueKind: JsonValueKind.Number } value && value.TryGetInt32(out var number)
+            ? number
+            : throw Missing(ability, name, "a whole number");
+
+    public Amount Amount(AbilityId ability, string name) =>
+        (Find(ability, name) is { } value ? GameRules.Amount.Parse(value) : null)
+            ?? throw Missing(ability, name, "a number above zero, \"half\" or \"all\"");
+
+    private JsonElement? Find(AbilityId ability, string name) =>
+        Entry(ability).Values?.TryGetValue(name, out var value) == true ? value : null;
+
+    private static InvalidDataException Missing(AbilityId ability, string name, string expected) =>
+        new($"{FileName}: the value {name} of ability {ability} must be {expected}.");
 
     private AbilityEntry Entry(AbilityId ability) =>
         _abilities.TryGetValue(ability, out var entry) ? entry : throw new InvalidDataException($"{FileName}: ability {ability} is missing.");
 
     private sealed record BalanceFile(IReadOnlyList<PawnEntry> Pawns);
     private sealed record PawnEntry(PawnTypeId Id, AbilityEntry Ability);
-    private sealed record AbilityEntry(AbilityId Id, AbilityKind Kind, IReadOnlyDictionary<string, int>? Values = null);
+    private sealed record AbilityEntry(AbilityId Id, AbilityKind Kind, IReadOnlyDictionary<string, JsonElement>? Values = null);
 }

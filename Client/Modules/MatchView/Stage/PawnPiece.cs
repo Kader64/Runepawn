@@ -4,7 +4,7 @@ using Runepawn.Contracts.Game;
 
 namespace Runepawn.Client.MatchView.Stage;
 
-/// <summary>A pawn on the board with the counter of its effect.</summary>
+/// <summary>A pawn on the board with the counter of its most urgent effect.</summary>
 internal sealed partial class PawnPiece : Node3D
 {
     private readonly Label3D _counter = new()
@@ -15,11 +15,11 @@ internal sealed partial class PawnPiece : Node3D
         FontSize = 110,
         PixelSize = 0.006f,
         OutlineSize = 36,
-        Modulate = Palette.Poison,
         OutlineModulate = new Color("16330c"),
         Visible = false,
     };
 
+    private readonly Dictionary<StatusEffectId, int> _effects = [];
     private readonly Node3D _model;
 
     public PawnPiece(PawnRef pawn, PawnTypeId type, bool own)
@@ -45,9 +45,26 @@ internal sealed partial class PawnPiece : Node3D
     /// <summary>At rest every pawn looks at the player, so its head can be recognized.</summary>
     public void FacePlayer() => Face(Vector3.Back);
 
-    public void SetCounter(int? turnsLeft)
+    /// <param name="turnsLeft"><c>null</c> removes the effect.</param>
+    public void SetEffect(StatusEffectId effect, int? turnsLeft)
     {
-        _counter.Visible = turnsLeft is not null;
-        _counter.Text = turnsLeft?.ToString() ?? "";
+        if (turnsLeft is { } turns) _effects[effect] = turns;
+        else _effects.Remove(effect);
+        ShowCounter();
+    }
+
+    public void ClearEffects()
+    {
+        _effects.Clear();
+        ShowCounter();
+    }
+
+    private void ShowCounter()
+    {
+        _counter.Visible = _effects.Count > 0;
+        if (_effects.Count == 0) return;
+        var (effect, turns) = _effects.MinBy(entry => entry.Value);
+        _counter.Text = turns.ToString();
+        _counter.Modulate = Palette.Effect(effect);
     }
 }
