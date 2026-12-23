@@ -28,6 +28,7 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 | `ISettingsStore` | Menu | App, client modules |
 | `ISessionClient`, `ILoadoutClient`, `IMatchmakingClient`, `IMatchClient` | Network | client modules |
 | `IScreen` | Menu, LoadoutView, MatchView | App |
+| `IBackButtonHandler` (optional) | any screen | App |
 
 ## From the Play button to the end of a match
 
