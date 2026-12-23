@@ -1,0 +1,99 @@
+using Godot;
+using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Contracts.Client;
+
+namespace Runepawn.Client.App;
+
+/// <summary>Starts the client: joins the modules, loads texts and shows the first screen.</summary>
+internal sealed partial class Main : Control
+{
+    private const string AppTranslations = "res://App/Translations";
+
+    private ServiceProvider _services = null!;
+    private ClientEventBus _events = null!;
+    private ScreenNavigator _navigator = null!;
+    private MarginContainer _safeArea = null!;
+
+    public override void _Ready()
+    {
+        _safeArea = GetNode<MarginContainer>("SafeArea");
+        GetViewport().SizeChanged += ApplySafeArea;
+        ApplySafeArea();
+
+        var services = new ServiceCollection();
+        var registry = new ModuleRegistry(services, ServerAddress.Read());
+        registry.AddTranslations(AppTranslations);
+        ClientModules.AddAll(registry);
+
+        _events = new ClientEventBus(e => GD.PushError($"An event handler failed: {e}"));
+        _navigator = new ScreenNavigator(GetNode<Control>("SafeArea/Screen"), registry.Screens, () => _services);
+        var localizer = new Localizer();
+        localizer.Load(registry.TranslationFolders);
+
+        services.AddSingleton<IClientEventBus>(_events);
+        services.AddSingleton<IScreenNavigator>(_navigator);
+        services.AddSingleton<ILocalizer>(localizer);
+        _services = services.BuildServiceProvider();
+
+        Localizer.Use(_services.GetService<ISettingsStore>()?.Current.Language ?? Localizer.SystemLanguage());
+        _events.Subscribe<SettingsChanged>(e => Localizer.Use(e.Settings.Language));
+        _events.Subscribe<SessionExpired>(_ => _navigator.Show(ScreenId.Login));
+
+        _navigator.Show(FirstScreen());
+        if (OS.IsDebugBuild() && CommandLine.Value("screenshot") is { } path) SaveScreenshot(path);
+    }
+
+    public override void _Process(double delta) => _events.Pump();
+
+    public override void _ExitTree()
+    {
+        GetViewport().SizeChanged -= ApplySafeArea;
+        // Services may only support asynchronous disposal, e.g. a SignalR connection.
+        Task.Run(async () => await _services.DisposeAsync()).Wait(TimeSpan.FromSeconds(2));
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what != NotificationWMGoBackRequest) return;
+        switch (_navigator.Current)
+        {
+            case ScreenId.Loading or ScreenId.Login or ScreenId.Home:
+                GetTree().Quit();
+                break;
+            case ScreenId.Loadout or ScreenId.Settings:
+                _navigator.Show(ScreenId.Home);
+                break;
+            // During a match the back button does nothing, so the player cannot leave by accident.
+        }
+    }
+
+    private static ScreenId FirstScreen() =>
+        OS.IsDebugBuild() && Enum.TryParse<ScreenId>(CommandLine.Value("screen"), ignoreCase: true, out var screen)
+            ? screen
+            : ScreenId.Loading;
+
+    /// <summary>Keeps screens away from the camera cut-out and rounded corners.</summary>
+    private void ApplySafeArea()
+    {
+        if (!OS.HasFeature("mobile")) return;
+        var window = DisplayServer.WindowGetSize();
+        var safe = DisplayServer.GetDisplaySafeArea();
+        if (window.X <= 0 || window.Y <= 0 || safe.Size.X <= 0 || safe.Size.Y <= 0) return;
+
+        var scale = GetViewportRect().Size / window;
+        SetMargin("margin_left", safe.Position.X * scale.X);
+        SetMargin("margin_top", safe.Position.Y * scale.Y);
+        SetMargin("margin_right", (window.X - safe.End.X) * scale.X);
+        SetMargin("margin_bottom", (window.Y - safe.End.Y) * scale.Y);
+
+        void SetMargin(string name, float value) =>
+            _safeArea.AddThemeConstantOverride(name, Math.Max(0, Mathf.CeilToInt(value)));
+    }
+
+    private async void SaveScreenshot(string path)
+    {
+        await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+        GetViewport().GetTexture().GetImage().SavePng(path);
+        GetTree().Quit();
+    }
+}
