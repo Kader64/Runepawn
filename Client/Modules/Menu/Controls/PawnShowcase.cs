@@ -132,7 +132,16 @@ internal sealed partial class PawnShowcase : Control
     private void Render()
     {
         if (_pawns.Count == 0) return;
-        _view.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+        SetProcess(true);
         _shadows.QueueRedraw();
+    }
+
+    /// <summary>
+    /// The frame that adds the camera and the pawns can still draw them at the origin, so the picture is taken in the next one.
+    /// </summary>
+    public override void _Process(double delta)
+    {
+        SetProcess(false);
+        _view.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
     }
 }
