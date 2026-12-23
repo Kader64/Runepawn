@@ -124,11 +124,11 @@ internal sealed partial class AppEngineTests : EngineTestCase
         AddChild(label);
 
         Localizer.Use(Language.Polish);
-        Equal("Zamknij", localizer.Translate("app.probe.close"));
-        Equal("Zamknij", label.Tr(label.Text).ToString());
+        Equal("Wróć do gry", localizer.Translate("app.probe.close"));
+        Equal("Wróć do gry", label.Tr(label.Text).ToString());
 
         Localizer.Use(Language.English);
-        Equal("Close", localizer.Translate("app.probe.close"));
+        Equal("Back to the game", localizer.Translate("app.probe.close"));
     }
 
     [EngineTest]
@@ -155,6 +155,20 @@ internal sealed partial class AppEngineTests : EngineTestCase
         Equal(1, main.GetNode("SafeArea").GetChildren().OfType<ConnectionProbeView>().Count());
 
         void Touch(int finger) => main._Input(new InputEventScreenTouch { Index = finger, Pressed = true });
+    }
+
+    [EngineTest]
+    public async Task Button_on_the_first_screen_opens_the_connection_test()
+    {
+        var main = GD.Load<PackedScene>("res://App/Main.tscn").Instantiate<Control>();
+        AddChild(main);
+        await NextFrameAsync();
+
+        var button = main.GetNode<Button>("SafeArea/ServerButton");
+        Check(button.IsVisibleInTree(), "The button must be visible before the login.");
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+
+        Equal(1, main.GetNode("SafeArea").GetChildren().OfType<ConnectionProbeView>().Count());
     }
 
     [EngineTest]

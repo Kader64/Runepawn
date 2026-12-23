@@ -2,12 +2,22 @@ using Godot;
 
 namespace Runepawn.Client.App.Diagnostics;
 
+/// <param name="Detail">For the developer, not translated.</param>
+internal sealed record GameLoginResult(bool Passed, string Detail);
+
 /// <summary>Debug panel for the first test on a phone: type the server address and see which step fails.</summary>
 internal sealed partial class ConnectionProbeView : PanelContainer
 {
     private readonly LineEdit _address = new() { VirtualKeyboardType = LineEdit.VirtualKeyboardTypeEnum.Url };
     private readonly Button _run = new() { Text = "app.probe.run", ThemeTypeVariation = "PrimaryButton" };
     private readonly VBoxContainer _results = new();
+
+    /// <summary>The address the running game uses. The game's own login can be tested only there.</summary>
+    public Uri? GameServer { get; init; }
+    public Func<Task<GameLoginResult>>? GameLogin { get; init; }
+
+    /// <summary>The panel was closed. The saved address may have changed.</summary>
+    public event Action? Closed;
 
     public override void _Ready()
     {
@@ -20,13 +30,17 @@ internal sealed partial class ConnectionProbeView : PanelContainer
         column.AddChild(new Label { Text = "app.probe.address" });
         _address.Text = ServerAddress.Read().ToString();
         column.AddChild(_address);
-        column.AddChild(new Label { Text = "app.probe.restart", AutowrapMode = TextServer.AutowrapMode.WordSmart });
+        column.AddChild(new Label { Text = "app.probe.hint", AutowrapMode = TextServer.AutowrapMode.WordSmart });
         column.AddChild(_run);
         _results.SizeFlagsVertical = SizeFlags.ExpandFill;
         column.AddChild(_results);
 
         var close = new Button { Text = "app.probe.close" };
-        close.Pressed += QueueFree;
+        close.Pressed += () =>
+        {
+            QueueFree();
+            Closed?.Invoke();
+        };
         column.AddChild(close);
 
         _run.Pressed += () => _ = RunAsync();
@@ -47,11 +61,29 @@ internal sealed partial class ConnectionProbeView : PanelContainer
         {
             GD.Print($"probe {result.Step} {(result.Passed ? "ok" : "failed")}: {result.Detail}");
             if (!IsInstanceValid(this)) return;
-            AddResult($"{Tr(result.Passed ? "app.probe.ok" : "app.probe.failed")} · {result.Step}: {result.Detail}",
-                result.Passed ? "SuccessLabel" : "ErrorLabel");
+            AddStep(result.Step.ToString(), result.Passed, result.Detail);
         }
-        _run.Disabled = false;
+        if (server == GameServer && GameLogin is not null) await TestGameLoginAsync(GameLogin);
+        if (IsInstanceValid(this)) _run.Disabled = false;
     }
+
+    private async Task TestGameLoginAsync(Func<Task<GameLoginResult>> logIn)
+    {
+        GameLoginResult result;
+        try
+        {
+            result = await logIn();
+        }
+        catch (Exception exception)
+        {
+            result = new GameLoginResult(false, $"{exception.GetType().Name}: {exception.Message}");
+        }
+        GD.Print($"probe game login {(result.Passed ? "ok" : "failed")}: {result.Detail}");
+        if (IsInstanceValid(this)) AddStep("GameLogin", result.Passed, result.Detail);
+    }
+
+    private void AddStep(string name, bool passed, string detail) => AddResult(
+        $"{Tr(passed ? "app.probe.ok" : "app.probe.failed")} · {name}: {detail}", passed ? "SuccessLabel" : "ErrorLabel");
 
     private void AddResult(string text, string variation) => _results.AddChild(new Label
     {
