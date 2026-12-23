@@ -11,6 +11,8 @@
   <Folder Name="/Server/GameSession/">
   </Folder>
   <Folder Name="/Server/Identity/">
+    <Project Path="Server/Modules/Identity/Runepawn.Server.Identity.csproj" />
+    <Project Path="Tests/Identity.Tests/Runepawn.Server.Identity.Tests.csproj" />
   </Folder>
   <Folder Name="/Server/Loadout/">
     <Project Path="Server/Modules/Loadout/Runepawn.Server.Loadout.csproj" />

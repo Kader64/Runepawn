@@ -1,0 +1,61 @@
+# Models
+
+3D models for Runepawn: pawns, board, die and commander. This module has no code. It implements the names from `Shared/Contracts/Assets/AssetNames.cs` (`AssetFolders.Models`, `ModelNames`).
+
+- Sources: `Assets/Models/*.blend` (Blender 5.3).
+- Game exports: `Client/Assets/Models/*.glb`.
+
+| File | Contents | Triangles |
+| --- | --- | --- |
+| `pawn_base` | Shared base of the Runestone set, with the `HeadSocket` node | 6.8k |
+| `head_wolf`, `head_jester`, `head_wizard`, `head_poisoner`, `head_trapper`, `head_assassin` | Interchangeable heads | 2.9k–5.9k |
+| `board` | Cross board with position nodes | 26.9k |
+| `dice` | Die | 4.7k |
+| `commander_oracle` | Oracle | 11.9k |
+
+## Units and orientation
+
+One unit is one board tile. The front of a figure is +Z in Godot (-Y in Blender).
+
+- **Pawn:** the origin is at the bottom centre. Attach a head as a child of `HeadSocket` with no offset, rotation or scale.
+- **Head:** the origin is the centre of the socket. The neck radius is 0.115 so it fits the collar. The head tilts back so the face is readable from the game camera.
+- **Commander:** the origin is under the feet.
+- **Die:** the origin is the centre, the side is 1. At zero rotation: +Y = 1, +Z = 2, +X = 3, -X = 4, -Z = 5, -Y = 6.
+- **Board:** the origin is the centre, the top of the tiles is y = 0, tile centres are at whole coordinates from -7 to 7. Seat 0 is at the bottom of the screen (+Z).
+
+## Board nodes
+
+| Node | Position |
+| --- | --- |
+| `Track_00`–`Track_51` | Track tiles, clockwise. Start tiles are 0 and 26 |
+| `HomeLane_<seat>_0`–`4` | Home lane, in the direction of movement |
+| `StartBase_<seat>_0`–`3` | Pedestals in the start base |
+| `Home_<seat>_0`–`3` | Places around the central crystal |
+
+The two side arms have plain home lanes for future four-player modes.
+
+## Materials
+
+There are no textures. Surface colors and soft shadows are stored in vertex colors.
+
+| Material | Use |
+| --- | --- |
+| `Painted` | Stone, leather, fur, cloth |
+| `Metal` | Gold and steel |
+| `PlayerColor` | Set the albedo color to the player's color (pawn base, commander) |
+| `PlayerColor_0`, `PlayerColor_1` | The same for each seat on the board |
+| `Rune` | Turquoise glow, the same for both players |
+
+The signs are original. Do not replace them with historical runes, because some of those are used as hate symbols.
+
+## Rebuilding and checking
+
+```
+blender --background --python Assets/Models/Tools/build_models.py -- [names, default all]
+blender --background --python Assets/Models/Tools/check_models.py
+blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|game|dice|commander>
+```
+
+The build overwrites the `.blend` and `.glb` files, including manual edits made in Blender.
+
+`check_models.py` checks names, materials, the fit of every head, the die size and the continuity of the track.

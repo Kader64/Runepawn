@@ -1,0 +1,182 @@
+"""Classic cross board on a 15 x 15 grid. The top of the tiles is z = 0, the origin is the centre.
+
+Nodes mark positions: Track_00..51, HomeLane_<seat>_0..4, StartBase_<seat>_0..3, Home_<seat>_0..3.
+Seat 0 plays from the bottom of the screen (-Y in Blender, +Z in Godot).
+"""
+import math
+import random
+
+import bpy
+from mathutils import Matrix, Vector
+
+from meshkit import METAL, PAINTED, PLAYER, RUNE, WHITE, Builder, ball, glyph, lathe, mix, srgb, tube, tuft
+
+BOARD_MATERIALS = ("Painted", "Metal", "PlayerColor_0", "Rune", "PlayerColor_1")
+PLAYERS = (PLAYER, 4)
+GOLD, SAND, SAND2 = srgb("#f2b63c"), srgb("#ecd9a8"), srgb("#d8bd84")
+STONE, STONE_DARK, GRASS, GRASS2 = srgb("#8d93a8"), srgb("#343a56"), srgb("#6fae3d"), srgb("#4a8a3a")
+
+
+def track_cells():
+    """Grid cells (column, row from the top) of tiles 0..51, clockwise."""
+    quarter = [(6, r) for r in range(13, 8, -1)] + [(c, 8) for c in range(5, -1, -1)] + [(0, 7), (0, 6)]
+    cells = []
+    for q in range(4):
+        for c, r in quarter:
+            for _ in range(q):
+                c, r = 14 - r, c  # quarter turn clockwise
+            cells.append((c, r))
+    return cells
+
+
+def place(cell):
+    return Vector((cell[0] - 7, 7 - cell[1], 0))
+
+
+def block(x0, y0, x1, y1, z0, z1):
+    v = [(x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+    return v, [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (3, 2, 1, 0)]
+
+
+def tile(b, at, mat, color, size=.47):
+    v, f = block(at.x - size, at.y - size, at.x + size, at.y + size, -.16, 0)
+    b.add(v, f, mat, color, bevel=.045, sharp=30)
+
+
+def sign(b, at, index, size, turn=0):
+    m = Matrix.Translation(at) @ Matrix.Rotation(turn, 4, "Z")
+    b.add(*glyph(index, size, size * .19, .004), RUNE, WHITE, matrix=m)
+
+
+def tree(b, x, y, s, tone):
+    m = Matrix.Translation((x, y, -.06)) @ Matrix.Scale(s, 4)
+    b.add(*lathe([(.13, 0), (.09, .15), (.08, .45)], 8), PAINTED, srgb("#7a4c2c"), matrix=m)
+    for r, z, h in ((.52, .32, .55), (.41, .66, .50), (.28, 1.0, .48)):
+        b.add(*lathe([(r * .6, z + .03), (r, z), (r * .55, z + h * .5), (.02, z + h)], 9,
+                     lambda a, i: (1 + .08 * math.cos(3 * a), 0)), PAINTED,
+              lambda p, z=z, h=h: mix(mix(tone, STONE_DARK, .25), tone, (p.z - z) / h * 1.6), matrix=m, sharp=50)
+
+
+def crystal(b, x, y, z, h, r, lean=(0, 0)):
+    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(lean[0], 4, "X") @ Matrix.Rotation(lean[1], 4, "Y")
+    b.add(*lathe([(r * .7, 0), (r, h * .55), (.01, h)], 6), RUNE, WHITE, matrix=m, sharp=10)
+
+
+def build_board(mats):
+    b = Builder("Board", mats)
+    rng = random.Random(11)
+    nodes = {}
+
+    # Slab with a stone rim and golden corners.
+    v, f = block(-7.75, -7.75, 7.75, 7.75, -.62, -.10)
+    b.add(v, f, PAINTED, STONE_DARK, bevel=.12, sharp=30)
+    for side in range(4):
+        turn = Matrix.Rotation(side * math.pi / 2, 4, "Z")
+        for i in range(10):
+            x = -6.75 + 1.5 * i
+            d = rng.uniform(-.015, .02)
+            v, f = block(x - .72, -8.08, x + .72, -7.56, -.5, .06 + d)
+            b.add(v, f, PAINTED, mix(STONE, srgb("#a9a4b4"), rng.random()), bevel=.06, sharp=30, matrix=turn)
+        v, f = block(-8.2, -8.2, -7.48, -7.48, -.56, .16)
+        b.add(v, f, METAL, GOLD, bevel=.09, sharp=30, matrix=turn)
+        crystal(b, *(turn @ Vector((-7.84, -7.84, 0))).xy, .14, .42, .17)
+
+    # Track. Start tiles use the player colour.
+    track = track_cells()
+    for i, cell in enumerate(track):
+        at = place(cell)
+        nodes[f"Track_{i:02d}"] = at
+        if i in (0, 26):
+            tile(b, at, PLAYERS[i // 26], WHITE)
+            sign(b, at + Vector((0, 0, .002)), 5, .27, math.pi * (i // 26))
+        else:
+            tone = SAND if sum(cell) % 2 else SAND2
+            tile(b, at, PAINTED, mix(tone, STONE, rng.uniform(0, .10)))
+
+    # Home lanes: two in player colours, two plain for future four-player modes.
+    for q in range(4):
+        turn = Matrix.Rotation(-q * math.pi / 2, 4, "Z")
+        seat = {0: 0, 2: 1}.get(q)
+        for k in range(5):
+            at = turn @ place((7, 13 - k))
+            if seat is None:
+                tile(b, at, PAINTED, mix(STONE, STONE_DARK, .25))
+            else:
+                nodes[f"HomeLane_{seat}_{k}"] = at
+                tile(b, at, PLAYERS[seat], (.72,) * 3 if k % 2 else WHITE)
+
+    # Home: 3 x 3 platform. Each seat has four places; a crystal stands in the middle.
+    v, f = block(-1.47, -1.47, 1.47, 1.47, -.16, 0)
+    b.add(v, f, PAINTED, STONE, bevel=.05, sharp=30)
+    for seat in range(2):
+        s = 1 if seat == 0 else -1
+        for k, (x, y) in enumerate(((-1, -1), (0, -1), (1, -1), (-1, 0))):
+            at = Vector((x * s, y * s, 0))
+            nodes[f"Home_{seat}_{k}"] = at
+            m = Matrix.Translation(at)
+            b.add(*lathe([(.455, -.02), (.455, .006), (.42, .010), (.01, .010)], 24), METAL, GOLD, matrix=m)
+            b.add(*lathe([(.40, 0), (.40, .014), (.01, .014)], 24), PLAYERS[seat], WHITE, matrix=m)
+    b.add(*lathe([(.40, -.02), (.40, .05), (.31, .10), (.05, .10)], 8), METAL, GOLD, sharp=20)
+    crystal(b, 0, 0, .08, 1.0, .22)
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + .3
+        crystal(b, .17 * math.cos(a), .17 * math.sin(a), .08, .46, .09, (-.35 * math.sin(a), .35 * math.cos(a)))
+
+    # Corners: two start bases and two groves. Quarter 0 is bottom left.
+    for q in range(4):
+        turn = Matrix.Rotation(-q * math.pi / 2, 4, "Z")
+        v, f = block(-7.44, -7.44, -1.56, -1.56, -.3, -.05)
+        b.add(v, f, PAINTED, GRASS if q % 2 else STONE, bevel=.06, sharp=30, matrix=turn)
+        if q % 2 == 0:
+            seat, mid = q // 2, Vector((-4.5, -4.5, 0))
+            m = turn @ Matrix.Translation(mid)
+            b.add(*lathe([(2.72, -.08), (2.72, .0), (2.60, .03), (2.40, .03), (2.36, -.03), (.02, -.03)], 40),
+                  METAL, GOLD, matrix=m, sharp=40)
+            b.add(*lathe([(2.36, -.06), (2.36, -.012), (.02, -.012)], 40), PLAYERS[seat], (.62,) * 3, matrix=m)
+            for k in range(8):
+                a = 2 * math.pi * (k + .5) / 8
+                sign(b, m @ Vector((1.98 * math.sin(a), 1.98 * math.cos(a), -.010)), k, .19, -a)
+            for k, (x, y) in enumerate(((-.85, -.85), (.85, -.85), (-.85, .85), (.85, .85))):
+                at = m @ Vector((x, y, 0))
+                nodes[f"StartBase_{seat}_{k}"] = Vector((at.x, at.y, .06))
+                p = Matrix.Translation(at)
+                b.add(*lathe([(.62, -.05), (.62, .02), (.56, .06), (.01, .06)], 24), PAINTED, STONE, matrix=p, sharp=40)
+                b.add(*tube([(.575 * math.cos(t), .575 * math.sin(t), .045) for t in (2 * math.pi * j / 24 for j in range(24))],
+                            .028, 5, closed=True), METAL, GOLD, matrix=p, sharp=80)
+            for x, y in ((-6.95, -6.95), (-6.95, -2.05), (-2.05, -6.95), (-2.05, -2.05)):
+                spot = turn @ Vector((x, y, 0))
+                b.add(*lathe([(.26, -.06), (.24, .12), (.18, .16)], 8), PAINTED, STONE_DARK, sharp=30,
+                      matrix=Matrix.Translation(spot))
+                crystal(b, spot.x, spot.y, .14, .34, .11)
+        else:
+            for x, y, s in ((-6.4, -6.3, 1.25), (-5.1, -6.7, .95), (-6.8, -4.8, 1.0), (-2.5, -6.6, .85), (-6.6, -2.5, .9),
+                            (-5.3, -5.0, .8)):
+                spot = turn @ Vector((x, y, 0))
+                tree(b, spot.x, spot.y, s, mix(srgb("#3f9a4c"), srgb("#2f7f6a"), rng.random()))
+            for _ in range(9):
+                x, y = rng.uniform(-6.9, -2.1), rng.uniform(-4.3, -2.1)
+                spot = turn @ Vector((x, y, -.05))
+                s = rng.uniform(.12, .30)
+                b.add(*lathe([(s, 0), (s * .95, s * .5), (s * .5, s * .85), (.02, s * .9)], 7,
+                             lambda a, i: (1 + .12 * math.sin(2 * a + 1), 0)), PAINTED,
+                      mix(STONE, srgb("#b3aebb"), rng.random()), matrix=Matrix.Translation(spot), sharp=25)
+            for _ in range(26):
+                x, y = rng.uniform(-7.1, -1.9), rng.uniform(-7.1, -1.9)
+                spot = turn @ Vector((x, y, -.06))
+                for k in range(3):
+                    a = rng.uniform(0, 6.28)
+                    tip = spot + Vector((.10 * math.cos(a), .10 * math.sin(a), rng.uniform(.14, .24)))
+                    b.add(*tuft(spot, tip, .035, .012, (math.sin(a), 1, 0)), PAINTED, GRASS2, sharp=75)
+            for _ in range(5):
+                x, y = rng.uniform(-4.4, -2.2), rng.uniform(-5.6, -2.2)
+                spot = turn @ Vector((x, y, -.05))
+                m = Matrix.Translation(spot) @ Matrix.Scale(rng.uniform(.8, 1.3), 4)
+                b.add(*lathe([(.05, 0), (.04, .16)], 7), PAINTED, srgb("#f3e8d2"), matrix=m)
+                b.add(*lathe([(.05, .14), (.15, .15), (.12, .22), (.02, .27)], 10), PAINTED, srgb("#c9468f"), matrix=m, sharp=60)
+
+    obj = b.finish(ao_distance=.45, ao_strength=.65)
+    for name, at in nodes.items():
+        e = bpy.data.objects.new(name, None)
+        bpy.context.collection.objects.link(e)
+        e.empty_display_size, e.location, e.parent = .2, at, obj
+    return obj
