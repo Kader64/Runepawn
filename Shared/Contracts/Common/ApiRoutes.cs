@@ -1,0 +1,54 @@
+namespace Runepawn.Contracts.Common;
+
+/// <summary>REST routes. All except <see cref="GuestLogin"/>, <see cref="Refresh"/> and <see cref="Health"/> require the <c>Authorization: Bearer</c> header.</summary>
+public static class ApiRoutes
+{
+    public const string Prefix = "/api/v1";
+
+    /// <summary>POST <c>GuestLoginRequest</c> → <c>AuthResponse</c></summary>
+    public const string GuestLogin = Prefix + "/auth/guest";
+    /// <summary>POST <c>RefreshTokenRequest</c> → <c>AuthResponse</c></summary>
+    public const string Refresh = Prefix + "/auth/refresh";
+    /// <summary>POST <c>LogoutRequest</c> → 204</summary>
+    public const string Logout = Prefix + "/auth/logout";
+
+    /// <summary>GET → <c>CatalogResponse</c></summary>
+    public const string Catalog = Prefix + "/catalog";
+    /// <summary>GET → <c>CollectionResponse</c></summary>
+    public const string Collection = Prefix + "/collection";
+    /// <summary>GET → <c>LoadoutResponse</c>, PUT <c>SaveLoadoutRequest</c> → <c>LoadoutResponse</c></summary>
+    public const string Loadout = Prefix + "/loadout";
+
+    /// <summary>GET → <c>ActiveMatchResponse</c></summary>
+    public const string ActiveMatch = Prefix + "/matches/active";
+
+    public const string Health = "/health";
+}
+
+/// <summary>
+/// One SignalR hub for matchmaking and the match. The token is sent in the <c>access_token</c> parameter.
+/// Every server method returns <see cref="HubReply"/>.
+/// </summary>
+public static class GameHub
+{
+    public const string Route = "/hubs/game";
+
+    // Client → server
+    /// <summary>Argument: <c>JoinQueueRequest</c></summary>
+    public const string JoinQueue = "JoinQueue";
+    /// <summary>Argument: <c>LeaveQueueRequest</c></summary>
+    public const string LeaveQueue = "LeaveQueue";
+    /// <summary>Argument: <c>JoinMatchRequest</c>. The match state then arrives as <c>MatchSnapshot</c>.</summary>
+    public const string JoinMatch = "JoinMatch";
+    /// <summary>Argument: <c>SubmitActionRequest</c></summary>
+    public const string SubmitAction = "SubmitAction";
+    /// <summary>Argument: <c>ConfirmPresenceRequest</c></summary>
+    public const string ConfirmPresence = "ConfirmPresence";
+
+    // Server → client
+    /// <summary>The only method called on the client. Argument: <c>ServerEnvelope</c></summary>
+    public const string Receive = "Receive";
+}
+
+/// <summary>Reply to a hub method call. A <c>null</c> <see cref="Error"/> means it was accepted.</summary>
+public sealed record HubReply(Error? Error) : Message;

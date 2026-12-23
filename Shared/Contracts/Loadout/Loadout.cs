@@ -1,0 +1,57 @@
+using System.Text.Json.Serialization;
+using Runepawn.Contracts.Common;
+
+namespace Runepawn.Contracts.Loadout;
+
+/// <summary>How an ability is activated.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<AbilityKind>))]
+public enum AbilityKind
+{
+    /// <summary>PASSIVE: works on its own.</summary>
+    Passive,
+    /// <summary>ACTIVE: does not use the turn, can be used before the roll and after the move.</summary>
+    Active,
+    /// <summary>ACTIVE_TURN: only before the roll, ends the turn.</summary>
+    ActiveTurn,
+}
+
+/// <param name="NameKey">PL/EN text key, translated by the client.</param>
+/// <param name="Uses">Uses per match, <c>null</c> means unlimited.</param>
+public sealed record AbilityDefinition(AbilityId Id, string NameKey, string DescriptionKey, AbilityKind Kind, int? Uses);
+
+public sealed record PawnDefinition(PawnTypeId Id, string NameKey, AbilityDefinition Ability);
+
+/// <param name="Uses">Uses per match, <c>null</c> means unlimited.</param>
+public sealed record CommanderDefinition(CommanderId Id, string NameKey, string DescriptionKey, int? Uses);
+
+/// <summary>Loadout saved by the player: 4 different pawns and a commander.</summary>
+/// <param name="Pawns">The order determines <c>PawnRef.Slot</c> in the match.</param>
+public sealed record PlayerLoadout(IReadOnlyList<PawnTypeId> Pawns, CommanderId Commander);
+
+/// <summary>Loadout with full definitions. GameSession passes it to GameRules, so that ability uses have a single source.</summary>
+public sealed record MatchLoadout(IReadOnlyList<PawnDefinition> Pawns, CommanderDefinition Commander);
+
+public sealed record CatalogResponse(
+    IReadOnlyList<PawnDefinition> Pawns,
+    IReadOnlyList<CommanderDefinition> Commanders) : Message;
+
+/// <summary>Items owned by the player.</summary>
+public sealed record CollectionResponse(
+    IReadOnlyList<PawnTypeId> Pawns,
+    IReadOnlyList<CommanderId> Commanders) : Message;
+
+public sealed record LoadoutResponse(PlayerLoadout Loadout) : Message;
+
+public sealed record SaveLoadoutRequest(PlayerLoadout Loadout) : Message;
+
+/// <summary>Implemented by Loadout. Called by Host, and <see cref="GetMatchLoadoutAsync"/> also by Matchmaking and GameSession.</summary>
+public interface ILoadoutService
+{
+    Task<CatalogResponse> GetCatalogAsync(CancellationToken cancellationToken = default);
+    Task<Result<CollectionResponse>> GetCollectionAsync(PlayerId player, CancellationToken cancellationToken = default);
+    Task<Result<LoadoutResponse>> GetLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default);
+    Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerId player, SaveLoadoutRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>Returns a loadout ready to play or <see cref="ErrorCode.LoadoutIncomplete"/>.</summary>
+    Task<Result<MatchLoadout>> GetMatchLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default);
+}

@@ -1,0 +1,21 @@
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+TestResults/
+
+# Godot
+.godot/
+.mono/
+Client/android/
+*.apk
+*.aab
+
+# Blender
+*.blend[0-9]
+
+# Secrets
+.env
+*.keystore

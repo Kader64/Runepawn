@@ -1,0 +1,100 @@
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Identity;
+using Runepawn.Contracts.Loadout;
+using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
+
+namespace Runepawn.Contracts.Tests;
+
+/// <summary>A sample of every message. The completeness test detects missing types.</summary>
+internal static class Samples
+{
+    private static readonly PlayerId Player = new(Guid.Parse("0198a000-0000-7000-8000-000000000001"));
+    private static readonly PlayerId Opponent = new(Guid.Parse("0198a000-0000-7000-8000-000000000002"));
+    private static readonly MatchId Match = new(Guid.Parse("0198a000-0000-7000-8000-000000000003"));
+    private static readonly DateTimeOffset Time = new(2026, 12, 23, 12, 0, 0, TimeSpan.Zero);
+    private static readonly PawnRef Mine = new(0, 1);
+    private static readonly PawnRef Theirs = new(1, 3);
+    private static readonly PawnLocation Tile = new(PawnZone.Track, 17);
+    private static readonly PawnLocation Lane = new(PawnZone.HomeLane, 2);
+    private static readonly Error SomeError = new(ErrorCode.IllegalAction, "opis");
+
+    private static readonly PlayerLoadout Loadout = new(
+        [PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Trapper, PawnTypes.Assassin], Commanders.Oracle);
+
+    private static readonly PawnDefinition Wizard = new(PawnTypes.Wizard, "pawn.wizard.name",
+        new AbilityDefinition(Abilities.Teleport, "ability.teleport.name", "ability.teleport.description", AbilityKind.ActiveTurn, 2));
+
+    private static readonly PawnDefinition Wolf = new(PawnTypes.Wolf, "pawn.wolf.name",
+        new AbilityDefinition(Abilities.Scent, "ability.scent.name", "ability.scent.description", AbilityKind.Passive, null));
+
+    private static readonly CommanderDefinition Oracle = new(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", 1);
+
+    private static readonly SeatState[] Seats =
+    [
+        new(0, Commanders.Oracle, 1,
+        [
+            new PawnState(Mine, PawnTypes.Wizard, Tile, 17, 2, true, [new StatusEffect(StatusEffects.Poison, 6, Theirs)]),
+            new PawnState(new PawnRef(0, 0), PawnTypes.Wolf, new PawnLocation(PawnZone.StartBase, 0), null, null, false, []),
+        ]),
+        new(1, Commanders.Oracle, null, []),
+    ];
+
+    private static readonly TrapState[] Traps = [new(Mine, 12)];
+
+    private static readonly GameView View = new(0, 0, 9, TurnPhase.ChooseMove, 6, Seats, Traps, null);
+
+    public static IReadOnlyList<GameAction> Actions { get; } =
+    [
+        new RollDice(), new RerollDice(), new MovePawn(Mine), new CurePawn(Mine),
+        new UseAbility(Mine, Theirs), new UseAbility(Mine, null), new EndTurn(),
+    ];
+
+    private static readonly ActionPrompt Prompt = new(5, [.. Actions.Select(a => new LegalAction(a, Lane, [Theirs])), new(new RollDice(), null, [])]);
+
+    public static IReadOnlyList<GameEvent> Events { get; } =
+    [
+        new GameStarted(1), new TurnStarted(1, 2), new TurnEnded(1), new DiceRolled(1, 6, true), new ExtraRollGranted(1),
+        new PawnLeftBase(Mine, Tile), new PawnMoved(Mine, Tile, Lane, 5, 1), new PawnTeleported(Mine, Tile, Lane),
+        new PawnsSwapped(Mine, Tile, new PawnRef(0, 2), Lane), new PawnCaptured(Theirs, Tile, Mine, CaptureCause.Trap),
+        new PawnReachedHome(Mine), new AbilityUsed(Mine, Abilities.ToxicShot, Theirs), new AbilityUsed(Mine, Abilities.PlaceTrap, null),
+        new AbilityBlocked(Theirs, Abilities.ToxicShot, Mine), new CommanderUsed(1, Commanders.Oracle),
+        new EffectApplied(Theirs, new StatusEffect(StatusEffects.Poison, 6, Mine)), new EffectTicked(Theirs, StatusEffects.Poison, 5),
+        new EffectRemoved(Theirs, StatusEffects.Poison, EffectRemovalReason.Cured), new TrapPlaced(Mine, 17),
+        new TrapTriggered(Mine, 17, Theirs), new TrapRemoved(Mine, 17), new GameWon(1),
+    ];
+
+    public static IReadOnlyList<ServerMessage> ServerMessages { get; } =
+    [
+        new SearchStarted(GameMode.Duel1v1), new SearchCancelled(), new SearchFailed(SomeError), new MatchReady(Match),
+        new MatchSnapshot(Match,
+            [new MatchSeat(0, new PlayerSummary(Player, "Gość 1"), SeatController.Player), new MatchSeat(1, new PlayerSummary(Opponent, "Gość 2"), SeatController.Bot)],
+            View, 41, 20_000, Prompt),
+        new MatchUpdate(Match, 42, Events, View, 18_500, null),
+        new InactivityWarning(Match, 30_000), new SeatControlChanged(Match, 1, SeatController.Bot),
+        new MatchEnded(Match, 1, MatchEndReason.AllPawnsHome), new MatchEnded(Match, null, MatchEndReason.Aborted),
+    ];
+
+    public static IReadOnlyList<Message> Messages { get; } =
+    [
+        new ErrorResponse(SomeError), new HubReply(SomeError), new HubReply((Error?)null),
+        new GuestLoginRequest(Guid.Parse("0198a000-0000-7000-8000-000000000004"), "sekret"),
+        new RefreshTokenRequest("odswiezanie"), new LogoutRequest("odswiezanie"),
+        new AuthResponse(Player, "Gość 1", "dostep", Time, "odswiezanie"),
+        new CatalogResponse([Wizard, Wolf], [Oracle]), new CollectionResponse(PawnTypes.Mvp, Commanders.Mvp),
+        new LoadoutResponse(Loadout), new SaveLoadoutRequest(Loadout),
+        new JoinQueueRequest(GameMode.Duel1v1), new LeaveQueueRequest(),
+        new JoinMatchRequest(Match), new ConfirmPresenceRequest(Match),
+        new ActiveMatchResponse(Match), new ActiveMatchResponse((MatchId?)null),
+        .. Actions.Select((a, i) => new SubmitActionRequest(Match, i + 1, a)),
+        .. ServerMessages.Select(m => new ServerEnvelope(m)),
+    ];
+
+    /// <summary>Not messages, but GameSession may persist them to be able to replay a match.</summary>
+    public static IReadOnlyList<object> Persisted { get; } =
+    [
+        new GameState(0, 9, TurnPhase.ChooseMove, 6, true, Seats, Traps, null),
+        new MatchSetup([new MatchLoadout([Wizard, Wolf], Oracle)], 0),
+    ];
+}

@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Shared/">
+    <Project Path="Shared/Contracts/Runepawn.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/Architecture.Tests/Runepawn.Architecture.Tests.csproj" />
+    <Project Path="Tests/Contracts.Tests/Runepawn.Contracts.Tests.csproj" />
+  </Folder>
+</Solution>
