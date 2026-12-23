@@ -19,12 +19,14 @@ START, LANE = Vector((-1, -6, 0)), [place((7, 13 - k)) for k in range(5)]
 HOME_HEIGHT, HOME_SCALE = .10, .5  # finished pawns stand on a podium at half size
 GROUND = -.05  # height of the lawn, the water and so on
 
-# Three tones of one colour: the player's colour on tiles, a light circle and a dark sign. Then the ground around the circle.
+PAINT = GROUND + .012  # the circle lies on the ground as if it was painted there
+
+# Four tones of one colour: the player's colour on tiles, a light circle, a dark sign and the rings. Then the ground around the circle.
 TONES = {
-    "blue": ("#3d86f4", "#93bffb", "#1c479c", "#35b3d6"),
-    "red": ("#e2475a", "#ffa49c", "#8c1c34", "#6d4054"),
-    "green": ("#35ab5e", "#9fdfa6", "#17653a", "#6fb648"),
-    "yellow": ("#f5b62f", "#ffe195", "#85500f", "#cc9862"),
+    "blue": ("#3d86f4", "#93bffb", "#1c479c", "#2a66d8", "#35b3d6"),
+    "red": ("#e2475a", "#ffa49c", "#8c1c34", "#cc3049", "#6d4054"),
+    "green": ("#35ab5e", "#9fdfa6", "#17653a", "#1f8a4a", "#6fb648"),
+    "yellow": ("#f5b62f", "#ffe195", "#85500f", "#dc8c14", "#dfa662"),
 }
 WHITE = screen("#ffffff")
 GRASS, GRASS_DARK, WOOD = screen("#6fb648"), screen("#3f8a43"), screen("#8a5a3a")
@@ -221,24 +223,32 @@ def sign(mats, name, parent, at, color, size, ring):
     obj.location, obj.parent = at, parent
 
 
+def painted_ring(outer, inner, seg=72):
+    """Flat ring, or a disc when there is no inner radius. Divided, so that the soft shadows of the pawn places stay next to them."""
+    steps = max(1, round((outer - inner) / .14))
+    v = [polar(outer + (inner - outer) * i / steps, 2 * math.pi * k / seg, 0) for i in range(steps + (inner > 0)) for k in range(seg)]
+    f = [(i * seg + k, i * seg + (k + 1) % seg, (i + 1) * seg + (k + 1) % seg, (i + 1) * seg + k)
+         for i in range(steps - (inner == 0)) for k in range(seg)]
+    if inner == 0:
+        v.append((0, 0, 0))
+        f += [((steps - 1) * seg + k, (steps - 1) * seg + (k + 1) % seg, len(v) - 1) for k in range(seg)]
+    return v, f
+
+
 def build_side(mats, color):
     b = Builder("Side", mats)
-    main, light, _, land = (screen(tone) for tone in TONES[color])
+    main, light, _, ring, land = (screen(tone) for tone in TONES[color])
     ground(b, land)
     LANDSCAPES[color](b, random.Random(7))
 
-    # Light circle in a golden ring, with a flat centre for the die.
-    m = Matrix.Translation(MID)
-    b.add(*lathe([(BASE_RADIUS, -.08), (BASE_RADIUS, 0), (2.62, .03), (2.44, .03), (2.40, -.03), (.02, -.03)], 48), METAL, GOLD, matrix=m, sharp=40)
-    v, f = lathe([(2.40, -.06), (2.40, -.012), (2.25, -.012), (1.2, -.012), (1.0, -.012), (1.0, -.06), (2.40, -.06)], 48)
-    b.add(v, f[:-2], PAINTED, light, matrix=m)
-    b.add(*lathe([(CENTRE_RADIUS, -.05), (CENTRE_RADIUS, 0), (.90, 0), (.02, 0)], 40), PAINTED, mix(light, WHITE, .35), matrix=m)
-    b.add(*tube([(math.cos(a) * CENTRE_RADIUS, math.sin(a) * CENTRE_RADIUS, .002) for a in (2 * math.pi * k / 40 for k in range(40))],
-                .035, 5, closed=True), METAL, GOLD, matrix=m, sharp=80)
+    # Flat light circle with a ring at its edge and another around the centre, where the die lands.
+    m = Matrix.Translation(MID + Vector((0, 0, PAINT)))
+    for outer, inner, tone in ((BASE_RADIUS, 2.48, ring), (2.48, CENTRE_RADIUS, light), (CENTRE_RADIUS, .97, ring), (.97, 0, mix(light, WHITE, .35))):
+        b.add(*painted_ring(outer, inner), PAINTED, tone, matrix=m)
     nodes, homes = {}, {}
     for k, (x, y) in enumerate(((-1.24, -1.24), (1.24, -1.24), (-1.24, 1.24), (1.24, 1.24))):
-        nodes[f"StartBase_{k}"] = spot(x, y, .06)
-        p = Matrix.Translation(spot(x, y, 0)) @ Matrix.Diagonal((.9, .9, 1, 1))
+        nodes[f"StartBase_{k}"] = spot(x, y, PAINT + .072)
+        p = Matrix.Translation(spot(x, y, PAINT + .012)) @ Matrix.Diagonal((.9, .9, 1, 1))
         b.add(*lathe([(.62, -.05), (.62, .02), (.56, .06), (.01, .06)], 28), PAINTED, screen("#bcb3dc"), matrix=p, sharp=40)
         b.add(*tube([(.575 * math.cos(t), .575 * math.sin(t), .045) for t in (2 * math.pi * j / 28 for j in range(28))],
                     .028, 5, closed=True), METAL, GOLD, matrix=p, sharp=80)
@@ -259,7 +269,7 @@ def build_side(mats, color):
     obj = b.finish(ao_distance=.45, ao_strength=.5)
     add_nodes(obj, nodes)
     add_nodes(obj, homes, HOME_SCALE)
-    sign(mats, "SignBase", obj, MID, color, .68, 0)
+    sign(mats, "SignBase", obj, MID + Vector((0, 0, PAINT)), color, .68, 0)
     sign(mats, "SignStart", obj, START, color, .21, .36)
     return obj
 
