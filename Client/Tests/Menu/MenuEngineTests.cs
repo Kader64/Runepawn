@@ -210,9 +210,10 @@ internal sealed partial class MenuEngineTests : EngineTestCase
             foreach (var (part, area) in areas)
                 Check(area.Position.X >= 0 && area.Position.Y >= 0 && area.End.X <= size.X + 1, $"{part} leaves the {size} screen: {area}.");
             // The chosen tab stands 40 above the bar.
-            Check(areas["Play"].End.Y <= page.Size.Y - 40, $"Play is under the tab bar on {size}.");
+            Check(areas["Play"].End.Y <= page.Size.Y - 40, $"Play is under the tab bar on {size}: {areas["Play"]} on a page of {page.Size}.");
             Check(areas["Mode"].End.Y <= areas["Play"].Position.Y, $"Mode covers Play on {size}.");
             Check(areas["Player"].End.Y <= areas["Logo"].Position.Y + 1, $"The logo covers the player on {size}.");
+            Equal(250f, page.GetNode<Control>("Play").Size.Y);
             Check(Mathf.Abs(areas["Showcase"].Size.Aspect() - 1.2f) < 0.01f, $"The podium lost its ratio on {size}.");
         }
     }

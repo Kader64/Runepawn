@@ -199,7 +199,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PrimaryLargeButton"
-theme_override_font_sizes/font_size = 124
+theme_override_font_sizes/font_size = 114
 text = "menu.home.play"
 
 [node name="Notice" type="PanelContainer" parent="Pager/BattlePage"]
