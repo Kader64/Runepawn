@@ -40,6 +40,8 @@ internal sealed class FakeServer : IAsyncDisposable
     public MatchId? ActiveMatch { get; set; }
     /// <summary>The next refresh is done on the server, but the client gets no answer.</summary>
     public bool LoseNextRefreshReply { get; set; }
+    /// <summary>Used by the next <see cref="StartAsync"/>.</summary>
+    public TimeSpan PingInterval { get; set; } = TimeSpan.FromMilliseconds(200);
     /// <summary>Hub calls wait for it, like on a network that silently stopped delivering.</summary>
     public Task HubGate { get; set; } = Task.CompletedTask;
 
@@ -57,7 +59,8 @@ internal sealed class FakeServer : IAsyncDisposable
         builder.WebHost.UseUrls(Url.ToString());
         builder.Services.AddSingleton(this);
         builder.Services.ConfigureHttpJsonOptions(options => ContractsJson.Configure(options.SerializerOptions));
-        builder.Services.AddSignalR().AddJsonProtocol(options => ContractsJson.Configure(options.PayloadSerializerOptions));
+        builder.Services.AddSignalR(options => options.KeepAliveInterval = PingInterval)
+            .AddJsonProtocol(options => ContractsJson.Configure(options.PayloadSerializerOptions));
 
         var app = builder.Build();
         app.Use(async (context, next) =>

@@ -14,6 +14,15 @@ internal sealed record NetworkOptions
     /// <summary>Longest wait for one reply. After that the connection is treated as lost.</summary>
     public TimeSpan CallTimeout { get; init; } = TimeSpan.FromSeconds(10);
 
+    /// <summary>
+    /// Longest silence of the server before the connection is treated as lost. The Host pings every 5 s, so this allows
+    /// for one lost ping and is still shorter than a turn.
+    /// </summary>
+    public TimeSpan ServerTimeout { get; init; } = TimeSpan.FromSeconds(12);
+
+    /// <summary>How often the client pings, so that the server can notice a lost client just as fast.</summary>
+    public TimeSpan PingInterval { get; init; } = TimeSpan.FromSeconds(5);
+
     /// <summary>Logging out must not keep the player waiting when the server is away.</summary>
     public TimeSpan LogoutTimeout { get; init; } = TimeSpan.FromSeconds(3);
 
