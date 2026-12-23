@@ -158,7 +158,6 @@ def panels():
 
 def case():
     """The pawn case of the loadout screen."""
-    panel("CaseLidPanel", slab_texture("case_lid", 430, "violet", 60, 0, pad=14, pad_y=14))
     panel("CaseTrayPanel", slab_texture("case_tray", 608, "violet", 60, 14, pad=14, pad_y=34))
     save("case_felt", svg(200, 400, f'<path d="{octagon(5, 5, 190, 390, 36)}" fill="url(#felt)" stroke="{GOLD}" stroke-width="10" stroke-linejoin="round"/>'
          f'<path d="{octagon(13, 13, 174, 374, 32)}" fill="none" stroke="#150c28" stroke-width="7" stroke-linejoin="round"/>',
@@ -175,7 +174,6 @@ def case():
     panel("NamePlatePanel", texture("name_plate", (28, 34, 28, 26), (10, 4, 10, 6)))
     panel("NamePlateEmptyPanel", texture("name_plate_empty", (28, 26, 28, 26), (10, 4, 10, 6)))
     save("case_hinge", icons.hinge())
-    save("case_clasp", icons.clasp())
 
 
 def bars():

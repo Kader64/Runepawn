@@ -81,26 +81,6 @@ internal sealed partial class EffectsEngineTests : EngineTestCase
         }
     }
 
-    [EngineTest]
-    public void Every_pawn_ability_and_commander_has_an_icon()
-    {
-        CheckIcons(PawnTypes.All.Select(IconNames.Pawn).Concat(Commanders.Mvp.Select(IconNames.Commander)), 512);
-        CheckIcons(Abilities.All.Select(IconNames.Ability), 256);
-    }
-
-    private static void CheckIcons(IEnumerable<string> names, int size)
-    {
-        foreach (var name in names)
-        {
-            var icon = GD.Load<Texture2D>($"{AssetFolders.Icons}{name}.png");
-            Check(icon is not null, $"No icon {name}.");
-            Equal(new Vector2(size, size), icon!.GetSize());
-            var image = icon.GetImage();
-            Check(image.HasMipmaps(), $"{name} has no mipmaps, so it would look jagged when small.");
-            Equal(0f, image.GetPixel(0, 0).A);
-        }
-    }
-
     private static Node3D Load(string name) => GD.Load<PackedScene>($"{AssetFolders.Effects}{name}.tscn").Instantiate<Node3D>();
 
     private static IEnumerable<Node> Tree(Node node) => node.GetChildren().SelectMany(Tree).Prepend(node);

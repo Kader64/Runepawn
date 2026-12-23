@@ -21,7 +21,7 @@ internal sealed partial class UiGallery : Control
     [
         ("CardPanel", new(400, 200)), ("PlaquePanel", new(500, 196)), ("SheetPanel", new(400, 300)), ("WindowPanel", new(400, 300)),
         ("InfoPanel", new(400, 220)), ("EnemyPanel", new(500, 140)), ("AvatarPanel", new(114, 114)), ("EnemyAvatarPanel", new(114, 114)),
-        ("ControlsPanel", new(600, 300)), ("TabBarPanel", new(300, 260)), ("CaseLidPanel", new(400, 260)), ("CaseTrayPanel", new(400, 300)),
+        ("ControlsPanel", new(600, 300)), ("TabBarPanel", new(300, 260)), ("CaseTrayPanel", new(400, 300)),
         ("CaseFeltPanel", new(400, 260)), ("CaseSlotChosenPanel", new(220, 260)), ("NamePlatePanel", new(214, 72)), ("NamePlateEmptyPanel", new(214, 72)),
     ];
 
@@ -74,7 +74,7 @@ internal sealed partial class UiGallery : Control
     }
 
     private static bool IsPicture(string file) =>
-        file.EndsWith(".png") || file is "logo.svg" or "ornament.svg" or "commander_niche.svg" or "case_hinge.svg" or "case_clasp.svg";
+        file.EndsWith(".png") || file is "logo.svg" or "ornament.svg" or "commander_niche.svg" or "case_hinge.svg";
 
     private async void SaveAndQuit()
     {

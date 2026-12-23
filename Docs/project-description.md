@@ -244,7 +244,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 **15. Effects** (`features/assets-effects`)
 
-- Effects for moving, capturing, leaving the base, entering home and the 6 abilities, plus icons and sounds.
+- Effects for moving, capturing, leaving the base, entering home and the abilities, plus sounds.
 - Done when every effect works as a separate scene and has a fixed name from the contracts.
 
 ## Organizational decisions
