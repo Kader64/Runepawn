@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <!-- Same switch as in Client/Runepawn.Client.csproj, for testing one module without the others. -->
+  <ItemGroup Condition="'$(OnlyModule)' != ''">
+    <Compile Remove="**/*.cs" />
+    <Compile Include="$(OnlyModule)/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    <ProjectReference Include="../../Client/Runepawn.Client.csproj" />
+    <ProjectReference Include="../Client.ProbeServer/Runepawn.Client.ProbeServer.csproj" />
+  </ItemGroup>
+</Project>

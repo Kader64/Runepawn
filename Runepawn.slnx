@@ -19,7 +19,12 @@
   <Folder Name="/Shared/">
     <Project Path="Shared/Contracts/Runepawn.Contracts.csproj" />
   </Folder>
+  <Folder Name="/Client/">
+    <Project Path="Client/Runepawn.Client.csproj" />
+  </Folder>
   <Folder Name="/Tests/">
+    <Project Path="Tests/Client.ProbeServer/Runepawn.Client.ProbeServer.csproj" />
+    <Project Path="Tests/Client.Tests/Runepawn.Client.Tests.csproj" />
     <Project Path="Tests/Architecture.Tests/Runepawn.Architecture.Tests.csproj" />
     <Project Path="Tests/Contracts.Tests/Runepawn.Contracts.Tests.csproj" />
   </Folder>

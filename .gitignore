@@ -12,6 +12,8 @@ TestResults/
 Client/android/
 *.apk
 *.aab
+*.idsig
+*.csproj.old
 
 # Blender
 *.blend[0-9]
