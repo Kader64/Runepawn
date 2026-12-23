@@ -27,7 +27,23 @@ def _pawn(fill, stroke):
             f'fill="{fill}" stroke="{stroke}" stroke-width="8" stroke-linejoin="round"/>')
 
 
+def _pawns(*places):
+    """Small pawns in the colors of the players. Each place is (x, y, size, color)."""
+    shape = "M50 6A24 24 0 0 1 65 49C67 70 86 78 88 100H12C14 78 33 70 35 49A24 24 0 0 1 50 6Z"
+    return "".join(f'<g transform="translate({x} {y}) scale({size / 100})"><path d="{shape}" fill="{color}" stroke="{OUTLINE}" stroke-width="9" stroke-linejoin="round"/>'
+                   '<path d="M40 20A14 14 0 0 1 52 16" stroke="#fff" stroke-opacity=".6" stroke-width="7" fill="none" stroke-linecap="round"/></g>'
+                   for x, y, size, color in places)
+
+
+_BLUE, _RED, _GREEN, _YELLOW = "#4d92ff", "#ee5566", "#4fc583", "#ffc85c"
+
 ICONS = {
+    "icon_duel": _pawns((-1, 18, 62, _BLUE), (39, 18, 62, _RED)),
+    "icon_four_players": _pawns((1, 0, 48, _GREEN), (51, 0, 48, _YELLOW), (1, 48, 48, _BLUE), (51, 48, 48, _RED)),
+    "icon_bot": f'<path d="M50 26V12" {O}/><circle cx="50" cy="12" r="8" fill="{CYAN}" {O}/><path d="M5 48H16V70H5ZM84 48H95V70H84Z" fill="#8f84b3" {O}/>'
+                f'<path d="M25 26H75L87 38V82L77 92H23L13 82V38Z" fill="#c3b8dc" {O}/><path d="M27 44H73V63H27Z" fill="{OUTLINE}"/>'
+                f'<circle cx="39" cy="53.5" r="7" fill="{CYAN}"/><circle cx="61" cy="53.5" r="7" fill="{CYAN}"/><path d="M37 77H63" {O}/>',
+    "icon_expand": _line("M24 38L50 64L76 38", "#ffc85c", 32, 15),
     "icon_passive": f'<path d="M50 6L88 24V52C88 74 70 88 50 95C30 88 12 74 12 52V24Z" fill="#4fd6a0" {O}/>'
                     '<path d="M50 14L80 28V52C80 58 78 63 75 68L50 14Z" fill="#fff" fill-opacity=".28"/>'
                     f'<path d="M50 28L64 50L50 72L36 50Z" fill="#e9fff5" {O}/>',

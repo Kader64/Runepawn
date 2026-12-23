@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/case_felt.svg" id="case_felt"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/case_slot_chosen.svg" id="case_slot_chosen"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/case_tray.svg" id="case_tray"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/choice.svg" id="choice"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/choice_chosen.svg" id="choice_chosen"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/close.svg" id="close"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/close_disabled.svg" id="close_disabled"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/close_pressed.svg" id="close_pressed"]
@@ -256,6 +258,40 @@ texture_margin_left = 38.0
 texture_margin_top = 38.0
 texture_margin_right = 38.0
 texture_margin_bottom = 44.0
+
+[sub_resource type="StyleBoxTexture" id="choice_chosen"]
+content_margin_left = 46.0
+content_margin_top = 24.0
+content_margin_right = 46.0
+content_margin_bottom = 32.0
+texture = ExtResource("choice_chosen")
+texture_margin_left = 60.0
+texture_margin_top = 60.0
+texture_margin_right = 60.0
+texture_margin_bottom = 68.0
+
+[sub_resource type="StyleBoxTexture" id="choice_bright"]
+content_margin_left = 36.0
+content_margin_top = 14.0
+content_margin_right = 36.0
+content_margin_bottom = 22.0
+texture = ExtResource("choice")
+texture_margin_left = 50.0
+texture_margin_top = 50.0
+texture_margin_right = 50.0
+texture_margin_bottom = 58.0
+modulate_color = Color(1.12, 1.12, 1.12, 1)
+
+[sub_resource type="StyleBoxTexture" id="choice"]
+content_margin_left = 36.0
+content_margin_top = 14.0
+content_margin_right = 36.0
+content_margin_bottom = 22.0
+texture = ExtResource("choice")
+texture_margin_left = 50.0
+texture_margin_top = 50.0
+texture_margin_right = 50.0
+texture_margin_bottom = 58.0
 
 [sub_resource type="StyleBoxTexture" id="tab_chosen"]
 content_margin_left = 18.0
@@ -609,6 +645,12 @@ CaseSlotChosenPanel/base_type = &"PanelContainer"
 CaseSlotChosenPanel/styles/panel = SubResource("case_slot_chosen")
 CaseTrayPanel/base_type = &"PanelContainer"
 CaseTrayPanel/styles/panel = SubResource("case_tray")
+ChoiceButton/base_type = &"Button"
+ChoiceButton/styles/disabled = SubResource("choice")
+ChoiceButton/styles/hover = SubResource("choice_bright")
+ChoiceButton/styles/hover_pressed = SubResource("choice_chosen")
+ChoiceButton/styles/normal = SubResource("choice")
+ChoiceButton/styles/pressed = SubResource("choice_chosen")
 CloseButton/base_type = &"Button"
 CloseButton/styles/disabled = SubResource("close_disabled")
 CloseButton/styles/hover = SubResource("close_bright")

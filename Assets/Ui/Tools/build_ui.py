@@ -107,6 +107,10 @@ def buttons():
     items.extend([f"FilterButton/colors/font_pressed_color = {DARK}", f"FilterButton/colors/font_hover_pressed_color = {DARK}",
                   "FilterButton/font_sizes/font_size = 38", "FilterButton/constants/outline_size = 0", "FilterButton/constants/icon_max_width = 52"])
 
+    chosen = slab_texture("choice_chosen", 172, "violet", 36, 8, rim=10)
+    idle = slab_texture("choice", 172, "violet", 36, 8, hover=True)
+    states("ChoiceButton", idle, idle + "_bright", chosen, idle)
+
     chosen = slab_texture("tab_chosen", 262, "violet", 34, 8, rim=10, pad=8, pad_y=10)
     styles["empty"] = None
     states("TabButton", "empty", "empty", chosen, "empty")

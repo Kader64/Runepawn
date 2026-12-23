@@ -84,6 +84,12 @@ public static class UiNames
     public const string IconSettings = "icon_settings.svg";
     public const string IconClose = "icon_close.svg";
     public const string IconCheck = "icon_check.svg";
+    /// <summary>The button opens a list of choices.</summary>
+    public const string IconExpand = "icon_expand.svg";
+    /// <summary>Game modes.</summary>
+    public const string IconDuel = "icon_duel.svg";
+    public const string IconFourPlayers = "icon_four_players.svg";
+    public const string IconBot = "icon_bot.svg";
     /// <summary>Button which shows the whole board again after zooming.</summary>
     public const string IconWholeBoard = "icon_whole_board.svg";
 
@@ -108,6 +114,8 @@ public static class UiNames
 public static class ThemeVariations
 {
     // Button
+    /// <summary>Wide toggle button in a list with one choice. It holds a symbol and texts of its own.</summary>
+    public const string ChoiceButton = "ChoiceButton";
     /// <summary>Square button with an icon.</summary>
     public const string CloseButton = "CloseButton";
     /// <summary>The commander's ability can be used.</summary>
