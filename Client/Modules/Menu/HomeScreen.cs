@@ -22,7 +22,8 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private IDisposable? _connection;
 
     private TabPager _pager = null!;
-    private Button[] _tabs = null!;
+    private Control _loadoutMount = null!;
+    private MenuTab[] _tabs = null!;
     private SearchOverlay _overlay = null!;
     private PawnShowcase _showcase = null!;
     private Control _notice = null!;
@@ -43,13 +44,14 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     public override void _Ready()
     {
         _pager = GetNode<TabPager>("%Pager");
+        _loadoutMount = GetNode<Control>("%LoadoutMount");
         _overlay = GetNode<SearchOverlay>("%SearchOverlay");
         _showcase = GetNode<PawnShowcase>("%Showcase");
         _notice = GetNode<Control>("%Notice");
         _error = GetNode<Label>("%Error");
         _status = GetNode<Label>("%Status");
         _fixLoadout = GetNode<Button>("%FixLoadout");
-        _tabs = [GetNode<Button>("%LoadoutTab"), GetNode<Button>("%BattleTab"), GetNode<Button>("%SettingsTab")];
+        _tabs = [GetNode<MenuTab>("%LoadoutTab"), GetNode<MenuTab>("%BattleTab"), GetNode<MenuTab>("%SettingsTab")];
 
         var name = _session.CurrentPlayer?.DisplayName ?? "";
         GetNode<Label>("%PlayerName").Text = name;
@@ -57,7 +59,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
 
         // Before mounting: buttons of other modules make their own sounds.
         _audio.Attach(this);
-        _navigator.MountTab(ScreenId.Loadout, GetNode("%LoadoutPage").GetPath());
+        _navigator.MountTab(ScreenId.Loadout, _loadoutMount.GetPath());
         _navigator.MountTab(ScreenId.Settings, GetNode("%SettingsPage").GetPath());
 
         for (var i = 0; i < _tabs.Length; i++)
@@ -85,6 +87,10 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
             return true;
         }
 
+        // The page may have something open that has to be closed first.
+        if (_pager.Page == LoadoutTab && _loadoutMount.GetChildren().OfType<IBackButtonHandler>().Any(page => page.HandleBackButton()))
+            return true;
+
         if (_pager.Page == BattleTab) return false;
         _pager.GoTo(BattleTab);
         return true;
@@ -104,7 +110,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
 
     private void OnPageChanged(int page)
     {
-        for (var i = 0; i < _tabs.Length; i++) _tabs[i].SetPressedNoSignal(i == page);
+        for (var i = 0; i < _tabs.Length; i++) _tabs[i].SetChosen(i == page);
         if (page != BattleTab) _search.ClearError();
         // The player may have just changed the loadout in the other tab.
         else RefreshShowcase();

@@ -11,7 +11,7 @@
   "menu.home.guest": "Guest account",
   "menu.home.reconnecting": "Reconnecting…",
   "menu.home.mode": "Duel 1v1",
-  "menu.home.mode_info": "The first player to bring 4 pawns home wins",
+  "menu.home.mode_info": "Bring 4 pawns home to win",
   "menu.home.play": "Play",
   "menu.home.fix_loadout": "Fix loadout",
   "menu.tab.loadout": "Loadout",

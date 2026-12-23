@@ -180,6 +180,45 @@ internal sealed partial class MenuEngineTests : EngineTestCase
     }
 
     [EngineTest]
+    public async Task Back_button_first_asks_the_open_loadout_page()
+    {
+        await ShowHomeAsync();
+        var page = new PageWithWindow();
+        _menu.Find<Control>("LoadoutMount").AddChild(page);
+        var pager = _menu.Find<TabPager>("Pager");
+        pager.GoTo(0, animate: false);
+        var home = (IBackButtonHandler)_menu.Screen;
+
+        Check(home.HandleBackButton() && !page.IsOpen, "The window of the page must be closed first.");
+        Equal(0, pager.Page);
+        Check(home.HandleBackButton(), "Back must be handled.");
+        Equal(1, pager.Page);
+    }
+
+    [EngineTest]
+    public async Task Battle_tab_fits_on_every_screen()
+    {
+        await ShowHomeAsync();
+        string[] parts = ["Player", "Logo", "Ornament", "Showcase", "Mode", "Play"];
+        foreach (var size in new Vector2[] { new(1080, 1820), new(1080, 1920), new(1080, 2300), new(1080, 2400), new(1080, 2640), new(1440, 1920), new(3413, 1920) })
+        {
+            _menu.Size = size;
+            await NextFrameAsync();
+            var page = _menu.Screen.GetNode<Control>("Pager/BattlePage");
+            var areas = parts.ToDictionary(part => part, part => page.GetNode<Control>(part).GetRect());
+
+            foreach (var (part, area) in areas)
+                Check(area.Position.X >= 0 && area.Position.Y >= 0 && area.End.X <= size.X + 1, $"{part} leaves the {size} screen: {area}.");
+            // The chosen tab stands 40 above the bar.
+            Check(areas["Play"].End.Y <= page.Size.Y - 40, $"Play is under the tab bar on {size}: {areas["Play"]} on a page of {page.Size}.");
+            Check(areas["Mode"].End.Y <= areas["Play"].Position.Y, $"Mode covers Play on {size}.");
+            Check(areas["Player"].End.Y <= areas["Logo"].Position.Y + 1, $"The logo covers the player on {size}.");
+            Equal(250f, page.GetNode<Control>("Play").Size.Y);
+            Check(Mathf.Abs(areas["Showcase"].Size.Aspect() - 1.2f) < 0.01f, $"The podium lost its ratio on {size}.");
+        }
+    }
+
+    [EngineTest]
     public async Task Vertical_movement_and_a_tap_do_not_change_the_tab()
     {
         await ShowHomeAsync();
@@ -262,6 +301,19 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         using (var file = FileAccess.Open(SettingsPath, FileAccess.ModeFlags.Write)) file.StoreString("[settings\nmusic=");
 
         Equal(0.6f, new MenuStorage(SettingsPath).Settings.MusicVolume);
+    }
+
+    /// <summary>Stands in for a loadout page with an open window.</summary>
+    private sealed partial class PageWithWindow : Control, IBackButtonHandler
+    {
+        public bool IsOpen { get; private set; } = true;
+
+        public bool HandleBackButton()
+        {
+            var wasOpen = IsOpen;
+            IsOpen = false;
+            return wasOpen;
+        }
     }
 
     private async Task ShowHomeAsync()
