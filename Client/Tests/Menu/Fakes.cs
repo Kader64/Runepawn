@@ -32,6 +32,7 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
     public Task? HoldJoin { get; set; }
 
     public int Joins { get; private set; }
+    public (GameMode Mode, int Bots)? Joined { get; private set; }
     public int Leaves { get; private set; }
 
     public async Task<Result<PlayerSummary>> LoginAsGuestAsync(CancellationToken cancellationToken = default)
@@ -59,6 +60,7 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
     public async Task<Result> JoinQueueAsync(GameMode mode, int bots = 0, CancellationToken cancellationToken = default)
     {
         Joins++;
+        Joined = (mode, bots);
         await Task.Delay(Delay, CancellationToken.None);
         if (HoldJoin is not null) await HoldJoin;
         if (JoinError is null) events.Publish(new SearchStarted(mode));

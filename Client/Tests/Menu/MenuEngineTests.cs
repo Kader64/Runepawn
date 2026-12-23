@@ -5,6 +5,7 @@ using Runepawn.Client.Menu;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
 
@@ -435,28 +436,50 @@ internal sealed partial class MenuEngineTests : EngineTestCase
     }
 
     [EngineTest]
-    public async Task Mode_window_offers_only_modes_that_can_be_played()
+    public async Task Mode_window_chooses_what_to_play()
     {
         await ShowHomeAsync();
         var modes = _menu.Find<ModeWindow>("Modes");
         Press("Mode");
         await NextFrameAsync();
         Check(modes.Visible, "The window must be open.");
-        Check(!Card("duel").Disabled && Card("four").Disabled && Card("bots").Disabled, "Only the duel can be chosen.");
 
         Swipe(new Vector2(800, 900), new Vector2(-600, 10));
         Equal(1, _menu.Find<TabPager>("Pager").Page);
 
         Check(((IBackButtonHandler)_menu.Screen).HandleBackButton() && !modes.Visible, "Back must close the window first.");
         Press("Mode");
-        Card("duel").EmitSignal(BaseButton.SignalName.Pressed);
+        Check(!Card("Bots2").IsVisibleInTree(), "The number of bots belongs to their mode.");
+        Card("bots").EmitSignal(BaseButton.SignalName.Pressed);
+        Card("Bots2").EmitSignal(BaseButton.SignalName.Pressed);
+        Check(Card("Bots2").IsVisibleInTree() && Card("Bots2").ButtonPressed && !Card("Bots1").ButtonPressed, "Two bots must be chosen.");
         ((Button)modes.FindChild("ChooseMode", owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
         Check(!modes.Visible, "The choice must close the window.");
         Press("Play");
         await NextFrameAsync();
-        Equal(1, _menu.Server.Joins);
+        Equal((GameMode.BotMatch, 2), _menu.Server.Joined);
 
         Button Card(string name) => (Button)modes.FindChild(name, owned: false);
+    }
+
+    [EngineTest]
+    public async Task Search_for_four_shows_who_waits()
+    {
+        await ShowHomeAsync();
+        Press("Mode");
+        foreach (var button in new[] { "four", "ChooseMode" })
+            ((Button)_menu.Find<ModeWindow>("Modes").FindChild(button, owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
+        Press("Play");
+        await NextFrameAsync();
+        var players = _menu.Find<SearchPlayers>("SearchPlayers");
+        Check(players.Visible, "The player waits first.");
+        Equal("R", Letters());
+
+        _menu.Events.Publish(new SearchProgress([new PlayerSummary(PlayerId.New(), "Bartek"), FakeServer.Player], 4));
+        await NextFrameAsync();
+        Equal("RB", Letters());
+
+        string Letters() => string.Concat(players.GetChildren().OfType<PanelContainer>().Select(p => p.GetChild<Label>(0).Text));
     }
 
     [EngineTest]

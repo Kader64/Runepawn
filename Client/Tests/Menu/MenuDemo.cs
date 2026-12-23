@@ -1,8 +1,10 @@
 using Godot;
 using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Client.App;
+using Runepawn.Client.Menu;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
 
@@ -52,6 +54,24 @@ internal sealed partial class MenuDemo : Control
             GetTree().CreateTimer(1).Timeout += () => _harness.Find<Button>("Play").EmitSignal(BaseButton.SignalName.Pressed);
         }
 
+        if (CommandLine.Value("mode") is { } mode)
+        {
+            var option = ModeOption.All.First(o => o.NameKey.EndsWith(mode));
+            GetTree().CreateTimer(0.5).Timeout += () =>
+            {
+                var modes = _harness.Find<ModeWindow>("Modes");
+                modes.Open(new ModeChoice(option, 2));
+                if (CommandLine.Value("search-for") is not null)
+                    ((Button)modes.FindChild("ChooseMode", owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
+            };
+            // Two others are already waiting.
+            _harness.Events.Subscribe<SearchStarted>(e =>
+            {
+                if (e.Mode == GameMode.FourPlayers)
+                    _harness.Events.Publish(new SearchProgress(
+                        [new PlayerSummary(PlayerId.New(), "Bartek"), new PlayerSummary(PlayerId.New(), "Mira"), FakeServer.Player], 4));
+            });
+        }
         if (CommandLine.Value("press") is { } button)
             GetTree().CreateTimer(1).Timeout += () => _harness.Find<Button>(button).EmitSignal(BaseButton.SignalName.Pressed);
 

@@ -31,7 +31,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private SearchOverlay _overlay = null!;
     private ChoiceCard _modeCard = null!;
     private ModeWindow _modes = null!;
-    private ModeOption _mode = ModeOption.All[0];
+    private ModeChoice _mode = ModeChoice.Default;
     private PawnShowcase _showcase = null!;
     private Control _notice = null!;
     private Label _error = null!;
@@ -87,19 +87,11 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _pager.PageChanged += OnPageChanged;
         _pager.GoTo(BattleTab, animate: false);
 
-        _play.Pressed += async () =>
-        {
-            if (_mode.Mode is { } mode) await _search.StartAsync(mode);
-        };
+        _play.Pressed += async () => await _search.StartAsync(_mode.Option.Mode, _mode.Bots);
         _modeCard.ShowMark(UiNames.IconExpand);
-        _modeCard.ShowMode(_mode);
+        ShowMode(_mode);
         _modeCard.Pressed += () => _modes.Open(_mode);
-        _modes.Chosen += mode =>
-        {
-            _modeCard.ShowMode(_mode = mode);
-            RefreshBlock();
-        };
-        _blockNote.Text = ModeOption.All.Any(o => o.Mode is GameMode.BotMatch) ? "menu.home.blocked_bots" : "menu.home.blocked";
+        _modes.Chosen += ShowMode;
         _block.Ended += RefreshBlock;
         LoadBlock();
         _overlay.CancelPressed += async () => await _search.CancelAsync();
@@ -160,6 +152,13 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         if (!_closed.IsCancellationRequested && result.IsSuccess) _showcase.ShowPawns(result.Value.Loadout.Pawns);
     }
 
+    private void ShowMode(ModeChoice mode)
+    {
+        _mode = mode;
+        _modeCard.ShowMode(mode.Option, mode.InfoKey);
+        RefreshBlock();
+    }
+
     /// <summary>The player may have left the last match. Without an answer the server still refuses the search with the time left.</summary>
     private async void LoadBlock()
     {
@@ -176,7 +175,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     /// <summary>Matches against bots are open also during the block.</summary>
     private void RefreshBlock()
     {
-        var blocked = _block.IsActive && _mode.Mode is not GameMode.BotMatch;
+        var blocked = _block.IsActive && _mode.Option.Mode != GameMode.BotMatch;
         _block.Visible = _blockNote.Visible = blocked;
         _play.Visible = !blocked;
     }
@@ -186,7 +185,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         var active = _search.State != SearchState.Idle;
         _overlay.Visible = active;
         _pager.SwipeEnabled = !active;
-        _overlay.ShowState(_search.State, _search.Error);
+        _overlay.ShowState(_search, _session.CurrentPlayer);
 
         // During a search the overlay shows the error.
         if (_search.Error is { Code: ErrorCode.SearchBlocked, RetryAfterMs: { } left })

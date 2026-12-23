@@ -18,6 +18,7 @@ Everything between launching the game and entering a match: loading, guest entry
 | `ISessionClient` | `CurrentPlayer` is `null` only for a player who has to log in. |
 | `IMatchClient` | Only `GetActiveMatchAsync`, to return to an ongoing match after launch. |
 | `IMatchmakingClient` | Joins and leaves the queue. `GetLeavePenaltyAsync` and the error `SearchBlocked` say how long a player who left a match has to wait: a countdown (`SearchBlock`) then takes the place of the Play button. |
+| `SearchProgress` | Shows who waits in a search for four players. |
 | `SearchStarted`, `SearchCancelled`, `SearchFailed`, `MatchReady` | Follow the search. Network also reports a connection lost during a search as `SearchFailed`. |
 | `ILoadoutClient` | Only `GetLoadoutAsync`, to show the player's pawns on the Battle tab. |
 | `IScreenNavigator` | Changes screens and mounts `Loadout` and `Settings` as tabs. |
@@ -37,7 +38,7 @@ Check the colors of the pawns with the Vulkan renderer, which phones use (`--ren
 
 `MenuWindow` is a window over a darkened screen. A tap beside it, its cross and the back button close it. `LanguageWindow` and `ModeWindow` are such windows.
 
-`ModeOption.All` is the list of game modes. A mode without a `GameMode` is shown as coming soon and cannot be chosen, so a new mode needs only its value there.
+`ModeOption.All` is the list of game modes. `ModeChoice` adds the number of bots.
 
 ## Phone sizes
 
@@ -68,6 +69,7 @@ godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8
 | `--opponent-after=8` | Seconds until an opponent is found |
 | `--top-inset=100` | Leaves a strip free at the top, as on a phone with a camera hole |
 | `--bottom-inset=60` | Leaves a strip free at the bottom, as on a phone with a navigation bar |
+| `--mode=bots` | Opens the list of modes with this one marked (`duel`, `four`, `bots`). With `--search-for` the search is for this mode |
 | `--press=Mode` | Presses the button with this name after a second, for example to open a window |
 | `--blocked-for=107` | The player left a match and must wait this many seconds |
 | `--search-for=65` | Starts a search at once, as if it had already lasted this long |
