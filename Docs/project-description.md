@@ -130,6 +130,7 @@ Docs/       project description and requirements
 
 - `main` is production, `develop` is the stable development version.
 - Each module is built on `features/<module>` and reaches `develop` through a pull request.
+- A branch is deleted once its pull request is merged. `main` and `develop` stay.
 - Claude may open and merge pull requests to `develop` when the checks pass, and asks Kader when something is unclear. Only Kader approves changes to `main`.
 
 ## Module requirements
