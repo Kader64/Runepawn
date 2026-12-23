@@ -10,7 +10,7 @@ internal interface IMatchStage
     void ShowState(GameView view);
 
     Task RollDiceAsync(int seat, int value, CancellationToken cancellation);
-    Task MovePawnAsync(PawnRef pawn, IReadOnlyList<PawnLocation> path, CancellationToken cancellation);
+    Task MovePawnAsync(PawnRef pawn, PawnLocation from, PawnLocation to, CancellationToken cancellation);
     Task LeaveBaseAsync(PawnRef pawn, PawnLocation to, CancellationToken cancellation);
 
     /// <summary>All pawns disappear and appear at the same time.</summary>

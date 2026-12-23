@@ -10,6 +10,7 @@
 | `pawn_base` | Shared base of the Runestone set, with the `HeadSocket` node | 5.6k |
 | `head_wolf`, `head_jester`, `head_wizard`, `head_poisoner`, `head_trapper`, `head_assassin`, `head_inferno`, `head_soul_collector`, `head_chivalry`, `head_famine`, `head_siren` | Interchangeable heads | 2.9k–8.9k |
 | `board` | Cross board with position nodes | 37k |
+| `board_four` | The same board with four start bases, for 3 and 4 players | 37k |
 | `dice` | Die | 4.7k |
 | `trap` | Trapper's open bear trap | 1.3k |
 | `commander_oracle` | Oracle | 11.9k |
@@ -30,14 +31,14 @@ One unit is one board tile. The front of a figure is +Z in Godot (-Y in Blender)
 
 | Node | Position |
 | --- | --- |
-| `Track_00`–`Track_55` | Track tiles, clockwise. Start tiles are 0 and 28 |
+| `Track_00`–`Track_55` | Track tiles, clockwise. Start tiles are 0 and 28, on `board_four` 0, 14, 28 and 42 |
 | `HomeLane_<seat>_0`–`4` | Home lane, in the direction of movement |
 | `StartBase_<seat>_0`–`3` | Pedestals in the start base |
 | `Home_<seat>_0`–`3` | Places on the podium at the end of the home lane, y = 0.1. The node scale is 0.5: finished pawns stand there at half size |
 
 The green corners have a stone circle for the die roll: a flat floor at y = 0, radius 1.4, centred at (3.6, 0, 3.6) and (-3.6, 0, -3.6) in Godot.
 
-The two side arms have plain home lanes for future four-player modes.
+On `board_four` every corner has a start base, so the flat floor for the die is in the middle of it: radius 1, centred 4.5 from both axes. The seats go clockwise. With three players the game paints seat 3 gray.
 
 ## Materials
 
@@ -48,8 +49,8 @@ There are no textures. Surface colors and soft shadows are stored in vertex colo
 | `Painted` | Stone, leather, fur, cloth |
 | `Metal` | Gold and steel |
 | `PlayerColor` | Set the albedo color to the player's color (pawn base, commander, Chivalry's plume, the plate of the trap) |
-| `PlayerColor_0`, `PlayerColor_1` | The same for each seat on the board |
-| `PlayerRune_0`, `PlayerRune_1` | Signs in the start bases and on the start tiles: set the albedo and emission color to the seat's color |
+| `PlayerColor_0`, `PlayerColor_1`, on `board_four` up to `_3` | The same for each seat on the board |
+| `PlayerRune_0`, `PlayerRune_1`, on `board_four` up to `_3` | Signs in the start bases and on the start tiles: set the albedo and emission color to the seat's color |
 | `Rune` | Turquoise glow, the same for both players |
 
 The signs are original. Do not replace them with historical runes, because some of those are used as hate symbols.

@@ -12,8 +12,8 @@ using Runepawn.Server.GameRules;
 // Records the matches that MatchView's tests play back. Run it after a change to the rules or the board:
 //   dotnet run -c Release --project Tests/Client.MatchRecorder
 // It plays many random matches and keeps the shortest one with the most kinds of events.
+// The matches of 3 and 4 players are there for their boards, so fewer are enough.
 
-const int Matches = 20_000;
 const int TurnMs = 20_000;
 
 var rules = new ServiceCollection().AddGameRules().BuildServiceProvider().GetRequiredService<IGameRules>();
@@ -26,40 +26,53 @@ var assassin = Pawn(PawnTypes.Assassin, Abilities.Backstab, AbilityKind.Active, 
 var inferno = Pawn(PawnTypes.Inferno, Abilities.EternalFlame, AbilityKind.Passive, null);
 var chivalry = Pawn(PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1);
 var siren = Pawn(PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive, null);
-MatchLoadout[] loadouts = [new([wolf, wizard, poisoner, trapper], oracle), new([assassin, inferno, chivalry, siren], oracle)];
+MatchLoadout[] allLoadouts =
+[
+    new([wolf, wizard, poisoner, trapper], oracle), new([assassin, inferno, chivalry, siren], oracle),
+    new([wizard, siren, wolf, assassin], oracle), new([chivalry, trapper, inferno, poisoner], oracle),
+];
 
 var match = new MatchId(Guid.Parse("0198a000-0000-7000-8000-000000000001"));
-MatchSeat[] seats =
+MatchSeat[] allSeats =
 [
     new(0, new PlayerSummary(new PlayerId(Guid.Parse("0198a000-0000-7000-8000-0000000000a0")), "Kamila"), SeatController.Player),
     new(1, new PlayerSummary(new PlayerId(Guid.Parse("0198a000-0000-7000-8000-0000000000a1")), "Bartek"), SeatController.Player),
+    new(2, new PlayerSummary(new PlayerId(Guid.Parse("0198a000-0000-7000-8000-0000000000a2")), "Zofia"), SeatController.Player),
+    new(3, new PlayerSummary(new PlayerId(Guid.Parse("0198a000-0000-7000-8000-0000000000a3")), "Maksymilian"), SeatController.Player),
 ];
+Record(players: 2, matches: 20_000);
+Record(players: 3, matches: 200);
+Record(players: 4, matches: 200);
 
-var best = Enumerable.Range(0, Matches).AsParallel()
-    .Select(seed => (Seed: seed, Recording: Play(seed)))
-    .Select(x => (x.Seed, x.Recording.Kinds, Length: x.Recording.Messages.Sum(m => m.Count)))
-    .OrderByDescending(x => x.Kinds.Count).ThenBy(x => x.Length).ThenBy(x => x.Seed)
-    .First();
-
-var folder = Path.Combine(FindRoot(), "Client", "Tests", "MatchView");
-var recording = Play(best.Seed);
-for (var seat = 0; seat < seats.Length; seat++)
+void Record(int players, int matches)
 {
-    using var file = File.Create(Path.Combine(folder, $"recorded_match_seat{seat}.jsonl.gz"));
-    using var writer = new StreamWriter(new GZipStream(file, CompressionLevel.SmallestSize));
-    foreach (var message in recording.Messages[seat])
-        writer.Write(JsonSerializer.Serialize(new ServerEnvelope(message), ContractsJson.Options) + "\n");
+    var best = Enumerable.Range(0, matches).AsParallel()
+        .Select(seed => (Seed: seed, Recording: Play(seed, players)))
+        .Select(x => (x.Seed, x.Recording.Kinds, Length: x.Recording.Messages.Sum(m => m.Count)))
+        .OrderByDescending(x => x.Kinds.Count).ThenBy(x => x.Length).ThenBy(x => x.Seed)
+        .First();
+
+    var folder = Path.Combine(FindRoot(), "Client", "Tests", "MatchView");
+    var recording = Play(best.Seed, players);
+    foreach (var seat in players == 2 ? new[] { 0, 1 } : [1])
+    {
+        using var file = File.Create(Path.Combine(folder, $"recorded_match{(players == 2 ? "" : $"_of_{players}")}_seat{seat}.jsonl.gz"));
+        using var writer = new StreamWriter(new GZipStream(file, CompressionLevel.SmallestSize));
+        foreach (var message in recording.Messages[seat])
+            writer.Write(JsonSerializer.Serialize(new ServerEnvelope(message), ContractsJson.Options) + "\n");
+    }
+    Console.WriteLine($"Seed {best.Seed}, {best.Length} messages, {best.Kinds.Count} kinds of events: {string.Join(", ", best.Kinds.Order())}");
 }
-Console.WriteLine($"Seed {best.Seed}, {best.Length} messages, {best.Kinds.Count} kinds of events: {string.Join(", ", best.Kinds.Order())}");
 
-(List<ServerMessage>[] Messages, HashSet<string> Kinds) Play(int seed)
+(List<ServerMessage>[] Messages, HashSet<string> Kinds) Play(int seed, int players)
 {
+    var (seats, loadouts) = (allSeats[..players], allLoadouts[..players]);
     var random = new Random(seed);
     var messages = seats.Select(_ => new List<ServerMessage>()).ToArray();
     var kinds = new HashSet<string>();
     var (lastEvent, lastPrompt) = (new long[seats.Length], new long[seats.Length]);
 
-    var created = rules.CreateGame(new MatchSetup(loadouts, StartingSeat: seed % 2));
+    var created = rules.CreateGame(new MatchSetup(loadouts, StartingSeat: seed % players));
     var state = created.State;
     foreach (var seat in Enumerable.Range(0, seats.Length))
     {
@@ -87,7 +100,7 @@ Console.WriteLine($"Seed {best.Seed}, {best.Length} messages, {best.Kinds.Count}
         }
     }
 
-    foreach (var list in messages) list.Add(new MatchEnded(match, [state.FinishedSeats[0], 1 - state.FinishedSeats[0]], MatchEndReason.AllPawnsHome));
+    foreach (var list in messages) list.Add(new MatchEnded(match, [.. state.FinishedSeats.Union(Enumerable.Range(0, players))], MatchEndReason.AllPawnsHome));
     return (messages, kinds);
 
     ActionPrompt? Prompt(int seat) => state.Phase != TurnPhase.Finished && state.ActiveSeat == seat

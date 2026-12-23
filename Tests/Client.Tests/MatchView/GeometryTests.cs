@@ -11,11 +11,15 @@ public sealed class GeometryTests
         Enumerable.Range(0, Board.TrackLength).Select(i => new PawnLocation(PawnZone.Track, i));
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    public void Track_is_a_loop_of_touching_tiles(int viewer)
+    [InlineData(0, 2)]
+    [InlineData(1, 2)]
+    [InlineData(1, 3)]
+    [InlineData(2, 3)]
+    [InlineData(1, 4)]
+    [InlineData(3, 4)]
+    public void Track_is_a_loop_of_touching_tiles(int viewer, int players)
     {
-        var layout = new BoardLayout(viewer);
+        var layout = new BoardLayout(viewer, players);
         var tiles = Track.Select(location => layout.Position(default, location)).ToList();
 
         Assert.Equal(Board.TrackLength, tiles.Distinct().Count());
@@ -24,26 +28,38 @@ public sealed class GeometryTests
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    public void Viewer_starts_at_the_bottom_left(int viewer)
+    [InlineData(0, 2)]
+    [InlineData(1, 2)]
+    [InlineData(1, 3)]
+    [InlineData(2, 3)]
+    [InlineData(1, 4)]
+    [InlineData(3, 4)]
+    public void Viewer_starts_at_the_bottom_left(int viewer, int players)
     {
-        var layout = new BoardLayout(viewer);
+        var layout = new BoardLayout(viewer, players);
 
-        Assert.Equal(new Vector3(-1, 0, 6), layout.Position(default, new(PawnZone.Track, Board.DuelStartTiles[viewer])));
-        Assert.Equal(new Vector3(1, 0, -6), layout.Position(default, new(PawnZone.Track, Board.DuelStartTiles[1 - viewer])));
+        Assert.Equal(new Vector3(-1, 0, 6), layout.Position(default, new(PawnZone.Track, Board.StartTiles[players][viewer])));
+        // Clockwise: left, top, right.
+        Vector3[] sides = [new(-6, 0, -1), new(1, 0, -6), new(6, 0, 1)];
+        var others = Enumerable.Range(0, players).Where(seat => seat != viewer)
+            .Select(seat => layout.Position(default, new(PawnZone.Track, Board.StartTiles[players][seat])));
+        Assert.All(others, start => Assert.Contains(start, sides));
         Assert.True(layout.Position(new PawnRef(viewer, 0), new(PawnZone.StartBase, 0)) is { X: < 0, Z: > 0 });
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    public void Whole_way_of_a_pawn_has_no_gaps(int seat)
+    [InlineData(0, 2)]
+    [InlineData(1, 2)]
+    [InlineData(1, 3)]
+    [InlineData(2, 3)]
+    [InlineData(1, 4)]
+    [InlineData(3, 4)]
+    public void Whole_way_of_a_pawn_has_no_gaps(int seat, int players)
     {
-        var start = new PawnLocation(PawnZone.Track, Board.DuelStartTiles[seat]);
-        var layout = new BoardLayout(0);
+        var start = new PawnLocation(PawnZone.Track, Board.StartTiles[players][seat]);
+        var layout = new BoardLayout(0, players);
 
-        var path = BoardLayout.Path(seat, start, new(PawnZone.Home, 0));
+        var path = layout.Path(seat, start, new(PawnZone.Home, 0));
 
         Assert.Equal(Board.HomeSteps, path.Count);
         Assert.Equal(Board.TrackTilesPerPawn - 1, path.Count(l => l.Zone == PawnZone.Track));
@@ -53,12 +69,16 @@ public sealed class GeometryTests
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    public void Home_places_are_off_the_track(int viewer)
+    [InlineData(0, 2)]
+    [InlineData(1, 2)]
+    [InlineData(1, 3)]
+    [InlineData(2, 3)]
+    [InlineData(1, 4)]
+    [InlineData(3, 4)]
+    public void Home_places_are_off_the_track(int viewer, int players)
     {
-        var layout = new BoardLayout(viewer);
-        var homes = Enumerable.Range(0, 2).SelectMany(seat => Enumerable.Range(0, Board.PawnsPerPlayer)
+        var layout = new BoardLayout(viewer, players);
+        var homes = Enumerable.Range(0, players).SelectMany(seat => Enumerable.Range(0, Board.PawnsPerPlayer)
             .Select(slot => layout.Position(new PawnRef(seat, slot), new(PawnZone.Home, 0)))).ToList();
 
         Assert.Equal(homes.Count, homes.Distinct().Count());
@@ -71,9 +91,9 @@ public sealed class GeometryTests
         var last = Board.TrackLength - 1;
 
         Assert.Equal([new(PawnZone.Track, last), new(PawnZone.Track, 0), new(PawnZone.Track, 1)],
-            BoardLayout.Path(1, new(PawnZone.Track, last - 1), new(PawnZone.Track, 1)));
+            new BoardLayout(0, 2).Path(1, new(PawnZone.Track, last - 1), new(PawnZone.Track, 1)));
         Assert.Equal([new(PawnZone.Track, 4), new(PawnZone.Track, 3)],
-            BoardLayout.Path(0, new(PawnZone.Track, 5), new(PawnZone.Track, 3)));
+            new BoardLayout(0, 2).Path(0, new(PawnZone.Track, 5), new(PawnZone.Track, 3)));
     }
 
     [Theory]
@@ -95,7 +115,7 @@ public sealed class GeometryTests
         const float width = 1080, top = 150, bottomPanels = 620, fov = 0.34f;
         var camera = CameraFraming.Fit(fov, height / width, top / height, 1 - bottomPanels / height);
 
-        var layout = new BoardLayout(0);
+        var layout = new BoardLayout(0, 2);
         var tiles = Track.Select(tile => Project(layout.Position(default, tile))).ToList();
         Assert.All(tiles, p => Assert.InRange(p.X, 20, width - 20));
         var (far, near) = (Project(new Vector3(0, 1.5f, -8.2f)).Y, Project(new Vector3(0, 0, 8.2f)).Y);
@@ -115,7 +135,7 @@ public sealed class GeometryTests
     [Fact]
     public void Corners_in_the_contracts_are_where_the_track_turns()
     {
-        var layout = new BoardLayout(0);
+        var layout = new BoardLayout(0, 2);
         Vector3 At(int tile) => layout.Position(default, new(PawnZone.Track, (tile + Board.TrackLength) % Board.TrackLength));
 
         var turns = Enumerable.Range(0, Board.TrackLength).Where(tile => At(tile) - At(tile - 1) != At(tile + 1) - At(tile));

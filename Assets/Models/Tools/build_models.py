@@ -9,7 +9,7 @@ from pathlib import Path
 import bpy
 
 sys.path.insert(0, str(Path(__file__).parent))
-from board import BOARD_MATERIALS, build_board  # noqa: E402
+from board import BOARD_FOUR_MATERIALS, BOARD_MATERIALS, build_board, build_board_four  # noqa: E402
 from commander import build_oracle  # noqa: E402
 from dice import build_dice  # noqa: E402
 from heads import HEADS  # noqa: E402
@@ -22,7 +22,7 @@ SOURCES = ROOT / "Assets" / "Models"
 EXPORTS = ROOT / "Client" / "Assets" / "Models"  # must stay inside the Godot project
 
 # File names follow Runepawn.Contracts.Assets.ModelNames.
-MODELS = {"pawn_base": build_base, "board": build_board, "dice": build_dice, "trap": build_trap, "commander_oracle": build_oracle,
+MODELS = {"pawn_base": build_base, "board": build_board, "board_four": build_board_four, "dice": build_dice, "trap": build_trap, "commander_oracle": build_oracle,
           **{f"head_{name}": build for name, build in HEADS.items()}}
 
 
@@ -42,7 +42,7 @@ def main():
     EXPORTS.mkdir(parents=True, exist_ok=True)
     for name in names or MODELS:
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        mats = make_materials(names=BOARD_MATERIALS if name == "board" else MATERIALS)
+        mats = make_materials(names={"board": BOARD_MATERIALS, "board_four": BOARD_FOUR_MATERIALS}.get(name, MATERIALS))
         save(MODELS[name](mats), name)
 
 

@@ -28,11 +28,12 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     private readonly Camera3D _camera = new() { Near = NearPlane, Far = 150 };
     private readonly RandomNumberGenerator _random = new();
 
-    private BoardLayout _layout = new(0);
+    private BoardLayout _layout = new(0, Board.MinPlayers);
     private Vector2 _viewport = Vector2.One;
     /// <summary>The last effect on a pawn. It is repeated where a pawn lands after a jump.</summary>
     private string? _jump;
     private int? _viewerSeat;
+    private int _players;
     private IReadOnlyList<PawnLocation> _destinations = [];
 
     public BoardStage(Timeline timeline) => _timeline = timeline;
@@ -188,17 +189,17 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         await _timeline.WaitAsync(MatchTuning.DiceRestSeconds, cancellation);
     }
 
-    public async Task MovePawnAsync(PawnRef pawn, IReadOnlyList<PawnLocation> path, CancellationToken cancellation)
+    public async Task MovePawnAsync(PawnRef pawn, PawnLocation from, PawnLocation to, CancellationToken cancellation)
     {
         var piece = _pawns[pawn];
-        foreach (var location in path)
+        foreach (var location in _layout.Path(pawn.Seat, from, to))
         {
-            var (from, to) = (piece.Position, PositionOf(pawn, location));
-            piece.Face(to - from);
-            await HopAsync(piece, from, to, HopHeight, MatchTuning.StepSeconds, cancellation, BoardLayout.PawnScale(location));
-            _effects.Play(EffectNames.PawnMove, to, Palette.Cream with { A = 0.6f });
+            var (start, end) = (piece.Position, PositionOf(pawn, location));
+            piece.Face(end - start);
+            await HopAsync(piece, start, end, HopHeight, MatchTuning.StepSeconds, cancellation, BoardLayout.PawnScale(location));
+            _effects.Play(EffectNames.PawnMove, end, Palette.Cream with { A = 0.6f });
         }
-        Put(piece, path[^1]);
+        Put(piece, to);
     }
 
     public async Task LeaveBaseAsync(PawnRef pawn, PawnLocation to, CancellationToken cancellation)
@@ -270,7 +271,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         _pawns[pawn].SetEffect(effect, turnsLeft);
 
     public void SetTrap(int trackIndex, int? ownerSeat) =>
-        _marks.SetTrap(trackIndex, TrackPosition(trackIndex), ownerSeat is { } seat ? Palette.Player(seat == _viewerSeat) : null);
+        _marks.SetTrap(trackIndex, TrackPosition(trackIndex), ownerSeat is { } seat ? ColorOf(seat) : null);
 
     public async Task TriggerTrapAsync(int trackIndex, CancellationToken cancellation)
     {
@@ -296,9 +297,10 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         if (_viewerSeat == view.ViewerSeat) return;
         if (_viewerSeat is not null) throw new InvalidOperationException("The viewer's seat cannot change during a match.");
         _viewerSeat = view.ViewerSeat;
-        _layout = new BoardLayout(view.ViewerSeat);
+        _layout = new BoardLayout(view.ViewerSeat, view.Seats.Count);
+        _players = view.Seats.Count;
 
-        var colors = view.Seats.OrderBy(s => s.Seat).Select(s => Palette.Player(s.Seat == view.ViewerSeat)).ToList();
+        var colors = view.Seats.OrderBy(s => s.Seat).Select(s => ColorOf(s.Seat)).ToList();
         var board = ModelLibrary.CreateBoard(colors);
         board.Rotation = new Vector3(0, _layout.BoardRotation, 0);
         AddChild(board);
@@ -307,11 +309,13 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         {
             ReadSlot(board, PawnZone.StartBase, state.Pawn);
             ReadSlot(board, PawnZone.Home, state.Pawn);
-            var piece = new PawnPiece(state.Pawn, state.Type, state.Pawn.Seat == view.ViewerSeat);
+            var piece = new PawnPiece(state.Pawn, state.Type, ColorOf(state.Pawn.Seat));
             _pawns[state.Pawn] = piece;
             AddChild(piece);
         }
     }
+
+    private Color ColorOf(int seat) => Palette.Player(seat, _viewerSeat ?? 0, _players);
 
     /// <summary>The board model says where its pedestals are. Without them the layout is used.</summary>
     private void ReadSlot(Node3D board, PawnZone zone, PawnRef pawn)

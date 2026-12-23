@@ -27,15 +27,16 @@ internal static class ModelLibrary
         return pawn;
     }
 
-    /// <param name="seatColors">The index is the seat.</param>
+    /// <param name="seatColors">The index is the seat. A board for four with only three players has one gray side.</param>
     public static Node3D CreateBoard(IReadOnlyList<Color> seatColors)
     {
-        var board = Load(ModelNames.Board) ?? Shape(new BoxMesh { Size = new Vector3(15, 0.4f, 15) }, -0.2f, new Color("c9b48a"));
-        // The board shows both players, so it has its own color materials for each seat.
-        for (var seat = 0; seat < seatColors.Count; seat++)
+        var board = Load(seatColors.Count == Runepawn.Contracts.Game.Board.MinPlayers ? ModelNames.Board : ModelNames.BoardFour) ?? Shape(new BoxMesh { Size = new Vector3(15, 0.4f, 15) }, -0.2f, new Color("c9b48a"));
+        // The board shows all players, so it has its own color materials for each seat.
+        for (var seat = 0; seat < Runepawn.Contracts.Game.Board.MaxPlayers; seat++)
         {
-            SetColor(board, $"{ModelNames.PlayerColorMaterial}_{seat}", seatColors[seat]);
-            SetColor(board, $"{ModelNames.PlayerRuneMaterial}_{seat}", seatColors[seat]);
+            var color = seat < seatColors.Count ? seatColors[seat] : Palette.Nobody;
+            SetColor(board, $"{ModelNames.PlayerColorMaterial}_{seat}", color);
+            SetColor(board, $"{ModelNames.PlayerRuneMaterial}_{seat}", color);
         }
         return board;
     }
