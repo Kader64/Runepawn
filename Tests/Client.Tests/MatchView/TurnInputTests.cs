@@ -141,7 +141,7 @@ public sealed class TurnInputTests
         Assert.Equal(expected, CatalogTexts.Readable(key, translated));
 
     private void Legal(params LegalAction[] actions) =>
-        _input.Update(new GameView(0, 0, 1, TurnPhase.BeforeRoll, null, [], [], null), actions);
+        _input.Update(new GameView(0, 0, 1, TurnPhase.BeforeRoll, null, [], [], []), actions);
 
     private static LegalAction Roll() => new(new RollDice(), null, []);
     private static LegalAction Move(PawnRef pawn) => new(new MovePawn(pawn), new(PawnZone.Track, pawn.Slot), []);

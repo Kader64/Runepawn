@@ -179,8 +179,8 @@ public sealed class MatchTests(Database database) : IClassFixture<Database>
 
         foreach (var player in new[] { match.A, match.B })
         {
-            Assert.IsType<GameWon>(match.EventsOf(player)[^1]);
-            Assert.Equal(new MatchEnded(match.Id, 0, MatchEndReason.AllPawnsHome), match.SentTo(player)[^1]);
+            Assert.IsType<PlayerFinished>(match.EventsOf(player)[^1]);
+            AssertEnded(match.SentTo(player)[^1], [0, 1], MatchEndReason.AllPawnsHome);
             Assert.Null((await module.Service.GetActiveMatchAsync(player)).Match);
         }
 
@@ -205,7 +205,7 @@ public sealed class MatchTests(Database database) : IClassFixture<Database>
 
         Assert.Equal(ErrorCode.Unknown, await match.SubmitAsync(match.A, 1, new RollDice()));
 
-        Assert.Equal(new MatchEnded(match.Id, null, MatchEndReason.Aborted), match.SentTo(match.B)[^1]);
+        AssertEnded(match.SentTo(match.B)[^1], [], MatchEndReason.Aborted);
         Assert.Null((await module.WaitForAsync<MatchCompleted>()).Winner);
         Assert.Equal(ErrorCode.MatchAlreadyEnded, await match.JoinAsync(match.A));
     }
@@ -239,6 +239,13 @@ public sealed class MatchTests(Database database) : IClassFixture<Database>
 
         gate.SetResult();
         Assert.IsType<PawnMoved>(match.EventsOf(match.B)[^1]);
+    }
+
+    private static void AssertEnded(ServerMessage message, IReadOnlyList<int> places, MatchEndReason reason)
+    {
+        var ended = Assert.IsType<MatchEnded>(message);
+        Assert.Equal(places, ended.Places);
+        Assert.Equal(reason, ended.Reason);
     }
 
     private Task<TestModule> StartModuleAsync() => TestModule.StartAsync(database.ConnectionString);

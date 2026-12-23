@@ -170,7 +170,7 @@ public sealed class GameConnectionTests
     {
         await using var network = await NetworkFixture.CreateLoggedInAsync();
         await network.Match.JoinMatchAsync(Match);
-        await network.Server.SendAsync(new MatchEnded(Match, 0, MatchEndReason.AllPawnsHome));
+        await network.Server.SendAsync(new MatchEnded(Match, [0, 1], MatchEndReason.AllPawnsHome));
         await network.Bus.WaitForAsync<MatchEnded>();
 
         network.Server.DropConnections();

@@ -74,8 +74,8 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
             case "warning": _events.Publish(new InactivityWarning(match, 24_000)); break;
             case "bot": _events.Publish(new SeatControlChanged(match, seat, SeatController.Bot)); break;
             case "offline": _events.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting)); break;
-            case "won": _events.Publish(new MatchEnded(match, seat, MatchEndReason.AllPawnsHome)); break;
-            case "lost": _events.Publish(new MatchEnded(match, 1 - seat, MatchEndReason.AllPawnsHome)); break;
+            case "won": _events.Publish(new MatchEnded(match, [seat, 1 - seat], MatchEndReason.AllPawnsHome)); break;
+            case "lost": _events.Publish(new MatchEnded(match, [1 - seat, seat], MatchEndReason.AllPawnsHome)); break;
         }
 
         if (CommandLine.Value("screenshot") is not { } path) return;

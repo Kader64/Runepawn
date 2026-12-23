@@ -87,7 +87,7 @@ Console.WriteLine($"Seed {best.Seed}, {best.Length} messages, {best.Kinds.Count}
         }
     }
 
-    foreach (var list in messages) list.Add(new MatchEnded(match, state.WinnerSeat, MatchEndReason.AllPawnsHome));
+    foreach (var list in messages) list.Add(new MatchEnded(match, [state.FinishedSeats[0], 1 - state.FinishedSeats[0]], MatchEndReason.AllPawnsHome));
     return (messages, kinds);
 
     ActionPrompt? Prompt(int seat) => state.Phase != TurnPhase.Finished && state.ActiveSeat == seat

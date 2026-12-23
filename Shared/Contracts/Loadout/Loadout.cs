@@ -61,4 +61,7 @@ public interface ILoadoutService
 
     /// <summary>Returns a loadout ready to play or <see cref="ErrorCode.LoadoutIncomplete"/>.</summary>
     Task<Result<MatchLoadout>> GetMatchLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default);
+
+    /// <summary>A random valid loadout from the whole catalog, for a seat that belongs to a bot.</summary>
+    MatchLoadout CreateBotLoadout();
 }

@@ -18,8 +18,22 @@ public static class Board
     /// <summary>Track tiles where the path turns.</summary>
     public static readonly IReadOnlyList<int> TrackCorners = [5, 11, 13, 19, 25, 27, 33, 39, 41, 47, 53, 55];
 
+    public const int MinPlayers = 2;
+    public const int MaxPlayers = 4;
+
+    /// <summary>
+    /// Start tiles by the number of players. The list index is the seat number. Seats follow each other clockwise, which is also
+    /// the order of turns. Two players sit opposite each other, three leave one side of the board empty.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<int, IReadOnlyList<int>> StartTiles = new Dictionary<int, IReadOnlyList<int>>
+    {
+        [2] = [0, 28],
+        [3] = [0, 14, 28],
+        [4] = [0, 14, 28, 42],
+    };
+
     /// <summary>Start tiles in 1v1. The list index is the seat number.</summary>
-    public static readonly IReadOnlyList<int> DuelStartTiles = [0, 28];
+    public static readonly IReadOnlyList<int> DuelStartTiles = StartTiles[2];
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<PawnZone>))]
@@ -98,6 +112,7 @@ public enum TurnPhase
 /// Full match state. Only the server knows it.
 /// Players and the bot only ever get <see cref="GameView"/>.
 /// </summary>
+/// <param name="FinishedSeats">Players with all pawns in Home, the winner first. They have no more turns.</param>
 /// <param name="RollIsFinal">The result comes from a reroll, so it cannot be rerolled again.</param>
 /// <param name="RollOnlyFor">The only pawn that may use the current extra roll, <c>null</c> when every pawn may.</param>
 public sealed record GameState(
@@ -108,12 +123,13 @@ public sealed record GameState(
     bool RollIsFinal,
     IReadOnlyList<SeatState> Seats,
     IReadOnlyList<TrapState> Traps,
-    int? WinnerSeat,
+    IReadOnlyList<int> FinishedSeats,
     PawnRef? RollOnlyFor = null);
 
 /// <summary>State as seen by one player.</summary>
 /// <param name="Roll">Dice result in the <see cref="TurnPhase.ChooseMove"/> phase, otherwise <c>null</c>.</param>
 /// <param name="Traps">Traps of all players.</param>
+/// <param name="FinishedSeats">As in <see cref="GameState"/>.</param>
 /// <param name="RollOnlyFor">As in <see cref="GameState"/>.</param>
 public sealed record GameView(
     int ViewerSeat,
@@ -123,7 +139,7 @@ public sealed record GameView(
     int? Roll,
     IReadOnlyList<SeatState> Seats,
     IReadOnlyList<TrapState> Traps,
-    int? WinnerSeat,
+    IReadOnlyList<int> FinishedSeats,
     PawnRef? RollOnlyFor = null);
 
 /// <summary>Data needed to create a match.</summary>

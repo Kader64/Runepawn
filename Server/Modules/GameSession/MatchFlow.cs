@@ -146,7 +146,7 @@ internal sealed class MatchFlow
     /// <summary>Ends the match without a winner after an error of the server.</summary>
     public void Abort()
     {
-        if (Ending is null) End(null, MatchEndReason.Aborted);
+        if (Ending is null) End([], MatchEndReason.Aborted);
     }
 
     private Result? Find(PlayerId player, out Seat seat)
@@ -244,7 +244,7 @@ internal sealed class MatchFlow
         if (_state.Phase == TurnPhase.Finished)
         {
             SendUpdates(outcome.Events, now);
-            End(_state.WinnerSeat, MatchEndReason.AllPawnsHome);
+            End([.. _state.FinishedSeats, .. _seats.Select(seat => seat.Index).Except(_state.FinishedSeats)], MatchEndReason.AllPawnsHome);
             return false;
         }
 
@@ -275,9 +275,9 @@ internal sealed class MatchFlow
         else _prompt = new ActionPrompt(++Active.LastActionNumber, _rules.GetLegalActions(_state));
     }
 
-    private void End(int? winner, MatchEndReason reason)
+    private void End(IReadOnlyList<int> places, MatchEndReason reason)
     {
-        Ending = new MatchEnded(_match, winner, reason);
+        Ending = new MatchEnded(_match, places, reason);
         SendToAll(Ending);
     }
 

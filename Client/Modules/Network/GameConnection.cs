@@ -62,7 +62,7 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
 
     // Cancelling works until the call is sent. After that the server acts on it anyway, so the result must be awaited.
 
-    public Task<Result> JoinQueueAsync(GameMode mode, CancellationToken cancellationToken = default) =>
+    public Task<Result> JoinQueueAsync(GameMode mode, int bots = 0, CancellationToken cancellationToken = default) =>
         Task.Run(() => QueueCallAsync(async () =>
         {
             var connected = await ConnectAsync(cancellationToken);
@@ -70,7 +70,7 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
             cancellationToken.ThrowIfCancellationRequested();
 
             lock (_lock) _search = Search.Requested;
-            var result = await InvokeAsync(GameHub.JoinQueue, new JoinQueueRequest(mode));
+            var result = await InvokeAsync(GameHub.JoinQueue, new JoinQueueRequest(mode, bots));
             lock (_lock)
             {
                 // A message that came before the reply may have changed the state already.

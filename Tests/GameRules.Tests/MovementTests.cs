@@ -61,8 +61,8 @@ public sealed class MovementTests
         foreach (var pawn in _game.State.Seats[0].Pawns) _game.At(pawn.Pawn, Board.HomeSteps);
         _game.At(Mover, Board.HomeSteps - 1).Roll(1).Move(Mover);
 
-        Assert.Equal(new GameWon(0), _game.Events[^1]);
-        Assert.Equal((TurnPhase.Finished, 0), (_game.State.Phase, _game.State.WinnerSeat));
+        Assert.Equal(new PlayerFinished(0, 1), _game.Events[^1]);
+        Assert.Equal((TurnPhase.Finished, 0), (_game.State.Phase, Assert.Single(_game.State.FinishedSeats)));
         Assert.Empty(_game.Legal);
         Assert.Equal(ErrorCode.IllegalAction, new GameRulesEngine(Scenario.Rulebook).Apply(_game.State, 0, new RollDice(), 1).Error?.Code);
     }
