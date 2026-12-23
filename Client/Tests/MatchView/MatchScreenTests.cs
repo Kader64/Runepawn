@@ -4,6 +4,7 @@ using Runepawn.Client.App;
 using Runepawn.Client.MatchView;
 using Runepawn.Client.MatchView.Hud;
 using Runepawn.Client.MatchView.Logic;
+using Runepawn.Client.MatchView.Stage;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
@@ -50,6 +51,29 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             Equal(winner == seat ? "matchview.result.won" : "matchview.result.lost", _screen.Hud.Message.TitleKey);
             await CloseAsync();
         }
+    }
+
+    [EngineTest]
+    public async Task Board_runes_and_traps_show_the_colour_of_their_owner()
+    {
+        await OpenAsync(1, m => m.View.Traps.Count == 0);
+        // Seat 1 is watching, so seat 0 is the enemy.
+        Equal(Palette.Player(false), ColorOf("PlayerRune_0"));
+        Equal(Palette.Player(true), ColorOf("PlayerRune_1"));
+
+        _screen.Stage.SetTrap(3, 0);
+        Equal(Palette.Player(false), TrapPlate());
+        _screen.Stage.SetTrap(3, 1);
+        await NextFrameAsync();
+        Equal(Palette.Player(true), TrapPlate());
+
+        Color TrapPlate() => ColorOf("PlayerColor", _screen.Stage.FindChildren("Trap", nameof(MeshInstance3D), owned: false).Cast<Node3D>().Last());
+
+        Color ColorOf(string material, Node3D? model = null) =>
+            (model is null ? _screen.Stage.FindChildren("Board", nameof(MeshInstance3D), owned: false).Cast<Node3D>() : [model])
+            .OfType<MeshInstance3D>()
+            .SelectMany(mesh => Enumerable.Range(0, mesh.Mesh.GetSurfaceCount()).Select(mesh.GetActiveMaterial))
+            .OfType<BaseMaterial3D>().First(m => m.ResourceName == material).AlbedoColor;
     }
 
     [EngineTest]

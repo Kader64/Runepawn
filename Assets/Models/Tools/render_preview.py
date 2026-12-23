@@ -1,6 +1,6 @@
 """Renders previews from the exported .glb files, i.e. what the game will load.
 
-blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|new|new_game|new_sides|sides|game|home|dice|commander|hero|turn|parts|board> [samples]
+blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|new|new_game|new_sides|sides|game|home|trap|traps|corner|enemy|dice|commander|hero|turn|parts|board> [samples]
 """
 import math
 import sys
@@ -10,6 +10,7 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
+from board import BOARD_MATERIALS  # noqa: E402
 from meshkit import PLAYER_BLUE as BLUE, PLAYER_RED as RED, make_materials, srgb  # noqa: E402
 
 MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
@@ -109,8 +110,14 @@ def main():
         for i, name in enumerate(HEAD_NAMES):
             pawn(name, blue, at=((i % 3 - 1) * 1.5, 1.7 - 1.7 * (i // 3), 0), turn=90 if i % 2 else 150)
         stage((1600, 1500), (0, -7.6, 5.4), (0, .85, .62), 66, samples)
+    elif shot == "trap":
+        for x, mats, turn in ((-.62, blue, 20), (.62, red, 70)):
+            for o in load("trap", mats):
+                o.rotation_mode = "XYZ"
+                o.location, o.rotation_euler = (x, 0, 0), (0, 0, math.radians(turn))
+        stage((1400, 800), (0, -4.6, 3.6), (0, 0, .05), 84, samples)
     elif shot == "game":
-        board = load("board", make_materials(names=("Painted", "Metal", "PlayerColor_0", "Rune", "PlayerColor_1")))
+        board = load("board", make_materials(names=BOARD_MATERIALS))
         bpy.context.view_layer.update()
         spots = {o.name: o.matrix_world.translation.copy() for o in board if o.type == "EMPTY"}
         for spot, name, mats, turn in (
@@ -125,15 +132,31 @@ def main():
             o.scale = (1.4,) * 3
         stage((1080, 1500), (0, -21.5, 25), (0, -.6, 0), 62, samples, floor=-.8, power=9)
     elif shot == "new_game":
-        board = load("board", make_materials(names=("Painted", "Metal", "PlayerColor_0", "Rune", "PlayerColor_1")))
+        board = load("board", make_materials(names=BOARD_MATERIALS))
         bpy.context.view_layer.update()
         spots = {o.name: o.matrix_world.translation.copy() for o in board if o.type == "EMPTY"}
         for spot, name, mats in (("Track_02", "inferno", blue), ("Track_06", "soul_collector", blue), ("HomeLane_0_2", "chivalry", blue),
                                  ("Track_50", "famine", red), ("Track_52", "siren", red), ("Track_47", "chivalry", red)):
             pawn(name, mats, at=spots[spot])
         stage((1200, 1300), (0, -15.5, 15), (0, -2.6, .3), 66, samples, floor=-.8, power=6)
+    elif shot in ("traps", "corner", "enemy"):
+        board = load("board", make_materials(names=BOARD_MATERIALS))
+        bpy.context.view_layer.update()
+        spots = {o.name: o.matrix_world.translation.copy() for o in board if o.type == "EMPTY"}
+        for spot, mats in (("Track_02", blue), ("Track_54", red), ("Track_52", blue), ("Track_50", red)):
+            for o in load("trap", mats):
+                o.location = spots[spot]
+        pawn("trapper", blue, at=spots["Track_52"])
+        pawn("wolf", blue, at=spots["StartBase_0_3"])
+        if shot == "traps":
+            stage((1200, 1000), (0, -12.5, 7.5), (0, -4.4, .1), 78, samples, floor=-.8, power=5)
+        elif shot == "enemy":
+            pawn("poisoner", red, at=spots["StartBase_1_1"])
+            stage((1300, 1000), (3.9, -3.0, 9.5), (3.9, 4.4, 0), 56, samples, floor=-.8, power=6)
+        else:
+            stage((1300, 1200), (-3.6, -14.5, 11), (-3.6, -4.3, 0), 62, samples, floor=-.8, power=6)
     elif shot == "home":
-        board = load("board", make_materials(names=("Painted", "Metal", "PlayerColor_0", "Rune", "PlayerColor_1")))
+        board = load("board", make_materials(names=BOARD_MATERIALS))
         bpy.context.view_layer.update()
         spots = {o.name: o.matrix_world.translation.copy() for o in board if o.type == "EMPTY"}
         for i, name in enumerate(("wolf", "jester", "wizard", "trapper")):

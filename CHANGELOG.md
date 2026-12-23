@@ -20,6 +20,13 @@ The app and the server have to be updated together.
 - The loadout shows the four pawns first and the commander in a slim strip below them.
 - Calmer buttons with a lower edge, and smoother colours on all blocks.
 
+**Board**
+
+- The start bases stand on grass, with stones in the corners instead of lamps.
+- The start tile has a round rune with a star.
+- Runes in the bases and on the start tiles have the colour of their owner.
+- Traps look like simple bear traps, with a plate in the colour of their owner.
+
 ## 0.2.0 (2026-12-23)
 
 **Pawns**

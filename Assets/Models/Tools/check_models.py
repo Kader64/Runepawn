@@ -42,6 +42,9 @@ for head in HEADS:
     expect(any(p.z < 0 and p.xy.length > .11 for p in neck), f"head_{head}: no neck ring")
 mesh, mats, _ = load("dice")
 expect(all(abs(d - 1) < .01 for d in mesh.dimensions), "dice: side is not 1")
+mesh, mats, _ = load("trap")
+expect("PlayerColor" in mats, "trap: no PlayerColor material")
+expect(max(mesh.dimensions[:2]) <= 1, "trap: wider than a tile")
 _, mats, _ = load("commander_oracle")
 expect("PlayerColor" in mats, "commander_oracle: no PlayerColor material")
 
@@ -50,7 +53,7 @@ for x, y in ((3.6, -3.6), (-3.6, 3.6)):
     top = max((mesh.matrix_world @ v.co).z for v in mesh.data.vertices
               if ((mesh.matrix_world @ v.co).xy - Vector((x, y))).length < 1.38)
     expect(abs(top) < .01, f"board: die tray at {x}, {y} is not flat")
-expect({"PlayerColor_0", "PlayerColor_1"} <= mats, "board: player materials are missing")
+expect({"PlayerColor_0", "PlayerColor_1", "PlayerRune_0", "PlayerRune_1"} <= mats, "board: player materials are missing")
 track = [nodes.get(f"Track_{i:02d}") for i in range(56)]
 expect(None not in track, "board: some track tiles are missing")
 if None not in track:

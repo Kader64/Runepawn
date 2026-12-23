@@ -15,13 +15,14 @@ from dice import build_dice  # noqa: E402
 from heads import HEADS  # noqa: E402
 from meshkit import MATERIALS, make_materials  # noqa: E402
 from pawn_base import build_base  # noqa: E402
+from trap import build_trap  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCES = ROOT / "Assets" / "Models"
 EXPORTS = ROOT / "Client" / "Assets" / "Models"  # must stay inside the Godot project
 
 # File names follow Runepawn.Contracts.Assets.ModelNames.
-MODELS = {"pawn_base": build_base, "board": build_board, "dice": build_dice, "commander_oracle": build_oracle,
+MODELS = {"pawn_base": build_base, "board": build_board, "dice": build_dice, "trap": build_trap, "commander_oracle": build_oracle,
           **{f"head_{name}": build for name, build in HEADS.items()}}
 
 
