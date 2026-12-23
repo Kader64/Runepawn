@@ -1,43 +1,57 @@
 using Godot;
 using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.MatchView.Stage;
+using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 
 namespace Runepawn.Client.MatchView.Hud;
 
-/// <summary>Banner with both players, then the draw of who starts. A tap skips it.</summary>
-internal sealed partial class IntroOverlay : ColorRect
+/// <summary>
+/// The whole screen before a match: both players, then the draw of who starts. A tap skips it.
+/// The design exists for a tall and for a short screen, and heights between them are interpolated.
+/// </summary>
+internal sealed partial class IntroOverlay : Control
 {
+    private const float DesignWidth = 1080, Tall = 2400, Short = 1720;
     /// <summary>How many times the light jumps between the players.</summary>
     private const int Jumps = 12;
+    private static readonly Color Unlit = new(0.55f, 0.52f, 0.62f);
 
     private readonly Timeline _timeline;
     private readonly ILocalizer _localizer;
-    private readonly PanelContainer _enemy = Card();
-    private readonly PanelContainer _own = Card();
-    private readonly Label _enemyName = HudStyle.Text(72, HorizontalAlignment.Center);
-    private readonly Label _ownName = HudStyle.Text(72, HorizontalAlignment.Center);
-    private readonly Label _middle = HudStyle.Text(84, HorizontalAlignment.Center);
+    private readonly TextureRect _background = HudStyle.Picture(HudStyle.Ui(UiNames.BackgroundMatch));
+    /// <summary>Everything that has to stay in the safe area, in the size of the design.</summary>
+    private readonly Control _content = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Label _title = HudStyle.Outlined(HudStyle.Text(108, HorizontalAlignment.Center), 30);
+    private readonly TextureRect _ornament = HudStyle.Picture(HudStyle.Ui(UiNames.Ornament));
+    private readonly PlayerPlate _enemy = new(own: false);
+    private readonly PlayerPlate _own = new(own: true);
+    private readonly TextureRect _versus = HudStyle.Picture(HudStyle.Ui(UiNames.Versus));
+    private readonly Label _versusText = HudStyle.Outlined(HudStyle.Text(70, HorizontalAlignment.Center), 24);
+    private readonly Label _starts = HudStyle.Outlined(HudStyle.Text(64, HorizontalAlignment.Center), 20);
     private CancellationTokenSource? _skip;
 
     public IntroOverlay(Timeline timeline, ILocalizer localizer) => (_timeline, _localizer) = (timeline, localizer);
 
     public override void _Ready()
     {
-        Color = Palette.Night with { A = 0.82f };
         Visible = false;
-        var column = HudStyle.Spaced(new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }, 40);
-        AddChild(column);
-        column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, margin: 70);
-        _enemy.AddChild(_enemyName);
-        _own.AddChild(_ownName);
-        _middle.CustomMinimumSize = new Vector2(0, 220);
-        _middle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        foreach (var label in new[] { _enemyName, _ownName })
-        {
-            label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        }
-        foreach (var control in new Control[] { _enemy, _middle, _own }) column.AddChild(control);
+        _background.StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered;
+        _title.AutoTranslateMode = AutoTranslateModeEnum.Always;
+        _title.Text = "matchview.intro.title";
+        _title.AddThemeColorOverride("font_color", Palette.Amber);
+        _versusText.AutoTranslateMode = AutoTranslateModeEnum.Always;
+        _versusText.Text = "matchview.intro.versus";
+        _starts.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+
+        AddChild(_background);
+        _background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(_content);
+        foreach (var part in new Control[] { _title, _ornament, _enemy, _own, _versus, _starts }) _content.AddChild(part);
+        _versus.AddChild(_versusText);
+        _versusText.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        Resized += Arrange;
+        Arrange();
     }
 
     public override void _GuiInput(InputEvent input)
@@ -47,8 +61,10 @@ internal sealed partial class IntroOverlay : ColorRect
 
     public async Task PlayAsync(string ownName, string enemyName, bool ownStarts, CancellationToken cancellation)
     {
-        (_ownName.Text, _enemyName.Text) = (ownName, enemyName);
-        _middle.Text = _localizer.Translate("matchview.intro.versus");
+        _own.ShowName(ownName);
+        _enemy.ShowName(enemyName);
+        _starts.Text = "";
+        Arrange();
         Light(null);
         Visible = true;
 
@@ -59,7 +75,7 @@ internal sealed partial class IntroOverlay : ColorRect
             await _timeline.PlayAsync(MatchTuning.IntroBannerSeconds, t =>
                 Modulate = Colors.White with { A = Mathf.Min(1, t * 5) }, skip.Token);
 
-            _middle.Text = _localizer.Translate("matchview.intro.draw");
+            _starts.Text = _localizer.Translate("matchview.intro.draw");
             await _timeline.PlayAsync(MatchTuning.IntroDrawSeconds, t =>
             {
                 // Slows down and stops on the player drawn by the server.
@@ -67,7 +83,7 @@ internal sealed partial class IntroOverlay : ColorRect
                 Light(jump % 2 == 0 == ownStarts);
             }, skip.Token);
 
-            _middle.Text = ownStarts
+            _starts.Text = ownStarts
                 ? _localizer.Translate("matchview.intro.you_start")
                 : _localizer.Translate("matchview.intro.opponent_starts", enemyName);
             await _timeline.WaitAsync(MatchTuning.IntroResultSeconds, skip.Token);
@@ -83,14 +99,39 @@ internal sealed partial class IntroOverlay : ColorRect
         }
     }
 
+    /// <summary>Darkens the player without the light. Without a draw both are lit.</summary>
     private void Light(bool? own)
     {
-        Paint(_own, Palette.Own, own == true);
-        Paint(_enemy, Palette.Enemy, own == false);
+        _own.Modulate = own == false ? Unlit : Colors.White;
+        _enemy.Modulate = own == true ? Unlit : Colors.White;
     }
 
-    private static void Paint(PanelContainer card, Color color, bool lit) => card.AddThemeStyleboxOverride("panel",
-        HudStyle.Box(color.Darkened(lit ? 0.05f : 0.35f), radius: 36, margin: 50, border: lit ? Palette.Gold : color.Darkened(0.35f), borderWidth: 10));
+    /// <summary>The overlay covers the whole screen, and its parent is the area safe for texts.</summary>
+    private void Arrange()
+    {
+        var safe = GetParent<Control>().Size;
+        var scale = Mathf.Min(1, Mathf.Min(safe.X / DesignWidth, safe.Y / Short));
+        var tallness = Mathf.Clamp((safe.Y - Short) / (Tall - Short), 0, 1);
+        float At(float onTall, float onShort) => Mathf.Lerp(onShort, onTall, tallness);
 
-    private static PanelContainer Card() => new() { MouseFilter = MouseFilterEnum.Ignore };
+        _content.Scale = Vector2.One * scale;
+        _content.Position = new Vector2((safe.X - DesignWidth * scale) / 2, Mathf.Max(0, safe.Y - Tall) / 2) - new Vector2(OffsetLeft, OffsetTop);
+
+        var title = At(250, 130);
+        Place(_title, title - 16, 1040, 150);
+        Place(_ornament, title + 168, 680, 34);
+        var (plate, gap, sign) = (At(244, 224), At(120, 110), At(210, 190));
+        var enemy = At(780, 480);
+        var own = enemy + plate + gap;
+        Place(_enemy, enemy, PlayerPlate.Width, plate);
+        Place(_own, own, PlayerPlate.Width, plate);
+        Place(_versus, enemy + plate + (gap - sign) / 2, sign, sign);
+        Place(_starts, own + plate + At(110, 80), 1000, 90);
+    }
+
+    private static void Place(Control part, float top, float width, float height)
+    {
+        part.Position = new Vector2((DesignWidth - width) / 2, top);
+        part.Size = new Vector2(width, height);
+    }
 }

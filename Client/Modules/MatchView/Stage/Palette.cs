@@ -19,6 +19,8 @@ internal static class Palette
     /// <summary>Things to be careful about, e.g. an ability that uses the turn.</summary>
     public static readonly Color Coral = new("ffab94");
     public static readonly Color Cream = new("faeed6");
+    /// <summary>Title of a lost match.</summary>
+    public static readonly Color Lavender = new("d5c8ee");
     public static readonly Color Night = new("211633");
 
     /// <summary>Color of the counter above a pawn.</summary>

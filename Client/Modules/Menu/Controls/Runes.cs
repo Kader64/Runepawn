@@ -22,6 +22,11 @@ internal static class Runes
     public static void Draw(CanvasItem canvas, int index, Vector2 center, float size, Color color, float width)
     {
         foreach (var line in Shapes[index % Shapes.Length])
-            canvas.DrawPolyline([.. line.Select(point => center + point * size)], color, width, antialiased: true);
+        {
+            Vector2[] points = [.. line.Select(point => center + point * size)];
+            // Separate lines with circles between them, because a polyline makes long spikes in sharp corners.
+            for (var i = 1; i < points.Length; i++) canvas.DrawLine(points[i - 1], points[i], color, width);
+            foreach (var point in points) canvas.DrawCircle(point, width / 2, color);
+        }
     }
 }

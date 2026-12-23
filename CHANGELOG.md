@@ -11,6 +11,14 @@ The app and the server have to be updated together.
 - When the opponent leaves a 1v1 match, you win at once.
 - Players who leave a match, or stay away until its end, have to wait before the next search: 2 minutes, then 10, 30 and 120 for the next leaves within 24 hours.
 
+**Interface**
+
+- New main screen, with a list of game modes. For now only the duel can be played; 1v1v1v1 and bot matches are marked as coming soon.
+- New login, loading and search screens. A ring of runes lights up while the game looks for an opponent.
+- Settings are split into sound, language and account, and the language is chosen in its own window.
+- New "Opponent found!" screen before a match, and a larger opponent's bar during it.
+- New victory and defeat screens, with the winner's pawns on the podium and the number of pawns both players brought home.
+
 ## 0.3.0 (2026-12-23)
 
 The app and the server have to be updated together.
