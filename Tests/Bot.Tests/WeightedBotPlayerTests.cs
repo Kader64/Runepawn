@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
+using Runepawn.Server.Bot.AbilityUses;
 using Xunit;
 using static Runepawn.Server.Bot.Tests.BoardBuilder;
 
@@ -272,6 +273,18 @@ public sealed class WeightedBotPlayerTests
         AlwaysChooses(plain, new BoardBuilder().With(0, 0, EnemyStart + 6).With(0, 1, EnemyStart + 16).With(1, 0, 10).With(1, 1, 20)
             .View(TurnPhase.ChooseMove, 4), Move(0, EnemyStart + 10, Enemy(0)));
         AlwaysChooses(Move(0, EnemyStart + 10, Enemy(0)), view, plain);
+    }
+
+    [Fact]
+    public void Order_of_a_commander_is_judged_like_an_ability()
+    {
+        var view = new BoardBuilder().With(0, 0, 3).With(1, 0, 2).With(1, 1, 25).View(TurnPhase.AfterMove);
+        LegalAction Order(int enemy) => Simple(new UseCommander(Own(0), Enemy(enemy)));
+        var playbook = new Playbook(BotWeights.Default, new Dictionary<CommanderId, AbilityUse> { [Commanders.Oracle] = new HarmEnemy(StatusEffects.Poison, 6) });
+
+        Assert.Equal(new UseCommander(Own(0), Enemy(1)),
+            new WeightedBotPlayer(BotWeights.Default, new Random(1), playbook).ChooseAction(view, [End, Order(0), Order(1)]));
+        AlwaysChooses(End, view, Order(0), Order(1));
     }
 
     [Fact]

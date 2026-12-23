@@ -1,12 +1,13 @@
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
+using Runepawn.Server.Bot.AbilityUses;
 
 namespace Runepawn.Server.Bot;
 
 /// <summary>Scores every legal action by the situation it leads to and picks one of the best.</summary>
-internal sealed class WeightedBotPlayer(BotWeights weights, Random random) : IBotPlayer
+internal sealed class WeightedBotPlayer(BotWeights weights, Random random, Playbook? playbook = null) : IBotPlayer
 {
-    private readonly Playbook _playbook = new(weights);
+    private readonly Playbook _playbook = playbook ?? new Playbook(weights);
 
     public GameAction ChooseAction(GameView view, IReadOnlyList<LegalAction> legalActions)
     {
@@ -42,11 +43,13 @@ internal sealed class WeightedBotPlayer(BotWeights weights, Random random) : IBo
             case CurePawn cure:
                 after.Cure(cure.Pawn);
                 break;
-            case UseAbility use:
-                if (after[use.Pawn].Traits.Ability is not { } ability || !ability.IsGoodMoment(view.Phase)
-                    || !ability.TryPreview(after, use, legal)) return double.MinValue;
-                cost = weights.AbilityUse + ability.TurnsLost(legal) * weights.LostTurn;
+            case UseAbility use when after[use.Pawn].Traits.Ability is { } ability:
+                if (!TryUse(ability, use)) return double.MinValue;
                 break;
+            case UseCommander order when _playbook.OrderOf(view.Seats[view.ViewerSeat].Commander) is { } ability:
+                if (!TryUse(ability, new UseAbility(order.Pawn, order.Target))) return double.MinValue;
+                break;
+            // Also an ability or order that the bot does not know.
             default:
                 return double.MinValue;
         }
@@ -55,6 +58,12 @@ internal sealed class WeightedBotPlayer(BotWeights weights, Random random) : IBo
             after.Capture(captured);
 
         return after.Score() - before + captures.Count * weights.Capture - cost;
+
+        bool TryUse(AbilityUse ability, UseAbility use)
+        {
+            cost = weights.AbilityUse + ability.TurnsLost(legal) * weights.LostTurn;
+            return ability.IsGoodMoment(view.Phase) && ability.TryPreview(after, use, legal);
+        }
     }
 
     private static IEnumerable<PawnRef> CapturesOnReachingHome(Situation after, PawnRef pawn) =>

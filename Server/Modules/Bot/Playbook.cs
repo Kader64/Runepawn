@@ -35,8 +35,12 @@ internal sealed class Playbook
 {
     private readonly IReadOnlyDictionary<PawnTypeId, PawnTraits> _pawns;
 
-    public Playbook(BotWeights weights)
+    /// <summary>How the bot judges the orders of commanders. None gives orders yet.</summary>
+    private readonly IReadOnlyDictionary<CommanderId, AbilityUse> _orders;
+
+    public Playbook(BotWeights weights, IReadOnlyDictionary<CommanderId, AbilityUse>? orders = null)
     {
+        _orders = orders ?? new Dictionary<CommanderId, AbilityUse>();
         Risks = [new EnemyRoll(weights), new PoisonRunsOut(weights), new KnownTraps(weights)];
         _pawns = new Dictionary<PawnTypeId, PawnTraits>
         {
@@ -55,6 +59,9 @@ internal sealed class Playbook
 
     /// <summary>Checked for every pawn on the track.</summary>
     public IReadOnlyList<Risk> Risks { get; }
+
+    /// <returns><c>null</c> when the bot does not know the order.</returns>
+    public AbilityUse? OrderOf(CommanderId commander) => _orders.GetValueOrDefault(commander);
 
     public PawnTraits Of(PawnTypeId type) => _pawns.GetValueOrDefault(type, PawnTraits.None);
 }

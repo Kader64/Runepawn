@@ -39,7 +39,7 @@ All numbers are in `BotWeights.cs`. The chances are estimates and not rules: the
 | `Risk` | `Risks/Risk.cs` | How likely a pawn is lost in a way that does not depend on the enemy's type: a roll, poison, a known trap |
 | `CannotCapture`, `IsImmune`, `StackWorth`, `CollectsStacks` | `PawnTraits` | Simple facts about the pawn |
 
-A new pawn whose parts exist needs only an entry in `Playbook`. Without an entry the bot treats it as a pawn without an ability: it uses the ability only when nothing else is allowed. The view does not contain the balance numbers, so the `Assumed...` weights repeat them. A different balance makes the bot's estimates worse, never its actions illegal.
+A new pawn whose parts exist needs only an entry in `Playbook`. Without an entry the bot treats it as a pawn without an ability: it uses the ability only when nothing else is allowed. The view does not contain the balance numbers, so the `Assumed...` weights repeat them. An order of a commander needs an `AbilityUse` in the `Playbook` too; no commander gives orders yet. A different balance makes the bot's estimates worse, never its actions illegal.
 
 ## Contracts used
 

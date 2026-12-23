@@ -19,22 +19,36 @@ Host finds the module by itself and registers it with `AddGameRules()`.
 | File | Contents |
 | --- | --- |
 | `GameRulesEngine` | turn flow, legal actions, view |
-| `Rulebook` | what every pawn, commander and status does, put together from parts |
-| `Play` | working copy of one action: moves, captures, traps, line of sight |
+| `Rulebook` | what every pawn, commander, status and thing on the board does, put together from parts |
+| `Play` | working copy of one action: moves, captures, statuses, line of sight |
 | `Track` | converts travelled steps into a place on the board |
-| `GameBalance` | kinds and numbers of the abilities from `Shared/Balance/characters.json` |
+| `GameBalance` | kinds and numbers of abilities and commanders from `Shared/Balance/characters.json` |
 | `Abilities/Active/` | parts of abilities that the player activates: `Targets` say whom, an `ActiveEffect` says what happens |
 | `Abilities/Passive/` | parts that work on their own, some under a `Condition` |
-| `Commander`, `Statuses/` | commanders, and statuses that stay on a pawn, e.g. poison |
+| `Commander` | a commander: reroll, an order to a pawn, passive parts |
+| `Statuses/` | what stays on a pawn, e.g. poison |
+| `BoardObjects/` | what pawns leave on the board, e.g. a trap |
 
 ## Adding a pawn
 
 1. Add the pawn to [`Shared/Balance/characters.json`](../../../Shared/Balance/README.md) with its texts, limits and numbers.
 2. Add its ids to `PawnTypes` and `Abilities` in the contracts.
 3. Put its ability together in `Rulebook`, e.g. a pawn that poisons enemies is `Active(id, Targets.EnemiesOnTrack, new ApplyStatus(StatusEffects.Poison, turns))`. One ability may join an active part with any number of passive ones.
-4. Only when no part fits, write a new `ActiveEffect`, `PassivePart` or `Status`. The engine and the other pawns do not change.
+4. Only when no part fits, write a new `ActiveEffect`, `PassivePart`, `Status` or `BoardObject`. The other pawns do not change, and the engine changes only when a part must react to a moment that it does not report yet.
 
-A commander is an entry in `Rulebook` too. Its passive parts are the same as those of pawns and work for all pawns of the player.
+5. Tell the bot about it in its [`Playbook`](../Bot/README.md).
+
+## Adding a commander
+
+A commander is an entry in `Rulebook` too, made of the same parts as pawns:
+
+- `Passives` work for all pawns of the player.
+- `Order` is an `ActivePart` that the player gives to one of their pawns, with the action `UseCommander`. The pawn acts as if the ability were its own, so it must be on the board, and it must not be stunned or have just left the start base. No commander has an order yet, and the match screen has no button for it.
+- `CanReroll` repeats a roll.
+
+## Adding a thing on the board
+
+A `BoardObject` says what happens to a pawn that stops on its tile, and what is left when its owner is gone. A trap keeps its state in `GameState.Traps`. A new kind needs its own state and events in the contracts, a class in `BoardObjects/` and an entry in `Rulebook.Objects`.
 
 ## Limits of use
 
