@@ -195,6 +195,8 @@ _data = {
 }
 
 [node name="AbilityCallOfTheSea" type="Node3D"]
+metadata/moment = 0.3
+metadata/place = "pawn"
 
 [node name="Pull0" type="CPUParticles3D" parent="."]
 cast_shadow = 0

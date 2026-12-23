@@ -33,7 +33,7 @@ internal sealed partial class EffectsEngineTests : EngineTestCase
     [EngineTest]
     public void Ability_and_commander_scenes_describe_themselves()
     {
-        foreach (var name in Abilities.Mvp.Select(EffectNames.Ability).Concat(Commanders.Mvp.Select(EffectNames.Commander)))
+        foreach (var name in Abilities.All.Select(EffectNames.Ability).Concat(Commanders.Mvp.Select(EffectNames.Commander)))
         {
             var effect = Load(name);
             Check(effect.GetMeta("moment", -1.0).AsDouble() is >= 0 and < LongestEffect, $"{name} has no key moment.");

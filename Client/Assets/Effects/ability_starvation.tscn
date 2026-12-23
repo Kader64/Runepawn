@@ -171,6 +171,8 @@ _data = {
 }
 
 [node name="AbilityStarvation" type="Node3D"]
+metadata/moment = 0.55
+metadata/place = "pawn"
 
 [node name="Ear0" type="CPUParticles3D" parent="."]
 cast_shadow = 0

@@ -187,6 +187,8 @@ _data = {
 }
 
 [node name="AbilityEternalFlame" type="Node3D"]
+metadata/moment = 0.1
+metadata/place = "pawn"
 
 [node name="Ring" type="CPUParticles3D" parent="."]
 cast_shadow = 0

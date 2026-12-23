@@ -39,7 +39,7 @@ The root node of every `ability_*` and `commander_*` scene describes itself in i
 | `ability_soul_harvest` | The Soul Collector, when it gets its extra roll | 1.7 s | 0.85 s, it swallows the souls |
 | `ability_charge` | Tile the Cavalry charges from | 1.2 s | 0.1 s, the pawn may start moving |
 | `ability_starvation` | The Famine, when it enters home | 2.1 s | 0.55 s, the wheat withers and the pawns disappear |
-| `ability_call_of_the_sea` | The Siren, when it pulls | 1.9 s | 0 to 0.85 s, the pawns are pulled |
+| `ability_call_of_the_sea` | The Siren, when it pulls | 1.9 s | 0.3 s, the pulled pawns start moving; the waves run in until 1.3 s |
 | `dice_roll` | Where the die lands, from the start of the roll | 1.5 s | Bounces at 0.18, 0.54 and 0.9 s |
 | `commander_oracle` | The die, before the second roll | 1.6 s | 0.45 s, the die may start rolling |
 

@@ -192,7 +192,7 @@ def ability_backstab():
 
 
 def ability_eternal_flame():
-    e = Effect("ability_eternal_flame", 1.7)
+    e = Effect("ability_eternal_flame", 1.7, .1)
     fire = [(0, WHITE, 1), (.6, WHITE, 1), (1, "#d86a5a", 1)]  # the texture has its own colours
     ground_ring(e, "Ring", ORANGE, 3.4, .55, start=.12)
     flash(e, ORANGE, 3.0, .35, start=.1, height=.5)
@@ -209,7 +209,7 @@ def ability_eternal_flame():
 
 
 def ability_soul_harvest():
-    e = Effect("ability_soul_harvest", 1.7)
+    e = Effect("ability_soul_harvest", 1.7, .85)
     e.particles("Circle", e.picture("magic_circle", FLAT, False, False), [(0, WHITE, 0), (.15, RUNE, 1), (.7, RUNE, 1), (1, RUNE_DARK, 0)], 1.5,
                 size=(2.3, 2.3), grow=((0, .4), (.25, 1), (1, 1)), at=(0.0, .04, 0.0), spin=-90, flat=True)
     # Three souls circle the pawn, close in and are swallowed at 0.85 s.
@@ -241,7 +241,7 @@ def ability_soul_harvest():
 
 
 def ability_charge():
-    e = Effect("ability_charge", 1.2)
+    e = Effect("ability_charge", 1.2, .1)
     e.particles("Impact", e.picture("impact", FLAT, False, False), [(0, WHITE, 1), (.4, GOLD, 1), (1, ORANGE, 1)], .4, size=(2.8, 2.8),
                 grow=((0, .3), (.3, 1), (.6, .95), (1, 0)), at=(0.0, .06, 0.0), start=.1)
     e.particles("Horseshoe", e.picture("horseshoe", SPRITE, False, True), [(0, CREAM, 1), (.3, GOLD, 1), (.75, GOLD, 1), (1, ORANGE, 0)], .95,
@@ -257,7 +257,7 @@ def ability_charge():
 
 
 def ability_starvation():
-    e = Effect("ability_starvation", 2.1)
+    e = Effect("ability_starvation", 2.1, .55)
     husk, dead = "#e0a83a", "#4b3a4f"
     # The ears stand up golden, wither at 0.55 s and fall to dust.
     ears = e.picture("ear", SPRITE, False, True)
@@ -277,7 +277,7 @@ def ability_starvation():
 
 
 def ability_call_of_the_sea():
-    e = Effect("ability_call_of_the_sea", 1.9)
+    e = Effect("ability_call_of_the_sea", 1.9, .3)
     sea, coral = "#35d6d0", "#ff7f73"
     # The rings run inwards, because the song pulls the enemies closer.
     for i in range(3):
