@@ -24,20 +24,20 @@ internal static class Samples
         [PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Trapper, PawnTypes.Assassin], Commanders.Oracle);
 
     private static readonly PawnDefinition Wizard = new(PawnTypes.Wizard, "pawn.wizard.name",
-        new AbilityDefinition(Abilities.Teleport, "ability.teleport.name", "ability.teleport.description", AbilityKind.ActiveTurn, 2));
+        new AbilityDefinition(Abilities.Teleport, "ability.teleport.name", "ability.teleport.description", AbilityKind.ActiveTurn, 2, 3));
 
     private static readonly PawnDefinition Wolf = new(PawnTypes.Wolf, "pawn.wolf.name",
         new AbilityDefinition(Abilities.Scent, "ability.scent.name", "ability.scent.description", AbilityKind.Passive, null));
 
-    private static readonly CommanderDefinition Oracle = new(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", 1);
+    private static readonly CommanderDefinition Oracle = new(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", 1, 4);
 
     private static readonly SeatState[] Seats =
     [
         new(0, Commanders.Oracle, 1,
         [
-            new PawnState(Mine, PawnTypes.Wizard, Tile, 17, 2, true, [new StatusEffect(StatusEffects.Poison, 6, Theirs)]),
+            new PawnState(Mine, PawnTypes.Wizard, Tile, 17, 2, true, [new StatusEffect(StatusEffects.Poison, 6, Theirs)], 2, 3, 1),
             new PawnState(new PawnRef(0, 0), PawnTypes.Wolf, new PawnLocation(PawnZone.StartBase, 0), null, null, false, []),
-        ]),
+        ], 4, 2),
         new(1, Commanders.Oracle, null, []),
     ];
 

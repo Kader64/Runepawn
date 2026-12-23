@@ -43,6 +43,12 @@ public sealed record StatusEffect(StatusEffectId Id, int TurnsLeft, PawnRef Sour
 /// <param name="Steps">Tiles travelled from the start tile: 0 is the start tile, <see cref="Board.HomeSteps"/> is Home, <c>null</c> is StartBase.</param>
 /// <param name="AbilityUsesLeft"><c>null</c> means unlimited, and in <see cref="GameView"/> also a value hidden from the viewer.</param>
 /// <param name="LeftBaseThisTurn">The pawn left StartBase this turn, so it cannot use its ability.</param>
+/// <param name="AbilityUses">Uses the pawn gets back when it is captured. <c>null</c> means unlimited.</param>
+/// <param name="AbilityCooldownTurns">Length of the cooldown that starts with each use, <c>null</c> when there is none.</param>
+/// <param name="AbilityCooldownLeft">
+/// The owner's turns until the ability can be used again, 0 when it is ready. Decreases at the start of their turn.
+/// In <see cref="GameView"/> it is always 0 for an enemy ability whose use is hidden.
+/// </param>
 public sealed record PawnState(
     PawnRef Pawn,
     PawnTypeId Type,
@@ -50,10 +56,21 @@ public sealed record PawnState(
     int? Steps,
     int? AbilityUsesLeft,
     bool LeftBaseThisTurn,
-    IReadOnlyList<StatusEffect> Effects);
+    IReadOnlyList<StatusEffect> Effects,
+    int? AbilityUses = null,
+    int? AbilityCooldownTurns = null,
+    int AbilityCooldownLeft = 0);
 
-/// <param name="CommanderUsesLeft"><c>null</c> means unlimited.</param>
-public sealed record SeatState(int Seat, CommanderId Commander, int? CommanderUsesLeft, IReadOnlyList<PawnState> Pawns);
+/// <param name="CommanderUsesLeft">For the rest of the match, <c>null</c> means unlimited.</param>
+/// <param name="CommanderCooldownTurns">As <see cref="PawnState.AbilityCooldownTurns"/>.</param>
+/// <param name="CommanderCooldownLeft">As <see cref="PawnState.AbilityCooldownLeft"/>.</param>
+public sealed record SeatState(
+    int Seat,
+    CommanderId Commander,
+    int? CommanderUsesLeft,
+    IReadOnlyList<PawnState> Pawns,
+    int? CommanderCooldownTurns = null,
+    int CommanderCooldownLeft = 0);
 
 public sealed record TrapState(PawnRef Owner, int TrackIndex);
 
