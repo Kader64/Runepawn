@@ -112,19 +112,19 @@ internal sealed partial class AutoPlayer : Control
         for (var i = 0; i < 20 && !editor.IsLoaded; i++) await Seconds(0.5);
         await ShotAsync("loadout");
 
-        var pawns = editor.PawnsOf(null).ToList();
+        var pawns = editor.Pawns;
         var choices = Enumerable.Range(0, pawns.Count).Where(i => editor.SlotOf(pawns[i].Id) < 0).ToList();
         var outside = choices[_random.RandiRange(0, choices.Count - 1)];
         var slot = _random.RandiRange(0, LoadoutEditor.SlotCount - 1);
         var card = (Control)screen.GetNode("%PawnGrid").GetChild(outside);
-        screen.GetNode<ScrollContainer>("%Collection").EnsureControlVisible(card);
+        screen.GetNode<ScrollContainer>("%Content").EnsureControlVisible(card);
         await Seconds(0.2);
         await ClickAsync(card);
         await Seconds(0.5);
         await ShotAsync("loadout-details");
         await ClickAsync(Shown<Button>("Action")!);
-        await Seconds(0.3);
-        await ClickAsync((Control)screen.GetNode("%Slots").GetChild(slot));
+        await Seconds(0.6);
+        await ClickAsync((Control)screen.GetNode("%Case/%Places").GetChild(slot));
         for (var i = 0; i < 20 && editor.SaveState != SaveState.Saved; i++) await Seconds(0.5);
         Check(editor.SaveState == SaveState.Saved && editor.SlotOf(pawns[outside].Id) == slot, "The loadout was not saved.");
         Log($"loadout {string.Join(", ", editor.Slots)}");
