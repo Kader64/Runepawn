@@ -1,0 +1,229 @@
+"""Synthesizes every effect sound from sine waves and noise. No recordings are used.
+
+python3 Assets/Effects/Tools/build_sounds.py [names, default all]
+"""
+import sys
+import wave
+
+import numpy as np
+
+from paths import SOUNDS
+
+RATE = 44100
+LOUDNESS = 0.17  # of the loudest 0.3 s
+QUIETER = {"pawn_move": 0.6}  # heard every turn
+SOUND = {}
+
+
+def sound(function):
+    SOUND[function.__name__] = function
+    return function
+
+
+def times(seconds):
+    return np.arange(int(seconds * RATE)) / RATE
+
+
+class Mix:
+    """A mono track to which sounds are added at a given second."""
+
+    def __init__(self, seconds, seed):
+        self.data = np.zeros(int(seconds * RATE))
+        self.random = np.random.default_rng(seed)
+
+    def add(self, at, samples, volume=1.0):
+        start = int(at * RATE)
+        end = min(len(self.data), start + len(samples))
+        self.data[start:end] += samples[:end - start] * volume
+
+    def noise(self, seconds, low, high):
+        """Noise between two frequencies, with soft band edges."""
+        size = int(seconds * RATE)
+        spectrum = np.fft.rfft(self.random.standard_normal(size))
+        frequency = np.maximum(np.fft.rfftfreq(size, 1 / RATE), 1)
+        spectrum *= 1 / (1 + (low / frequency) ** 4) / (1 + (frequency / high) ** 4)
+        samples = np.fft.irfft(spectrum, size)
+        return samples / np.abs(samples).max()
+
+
+def decay(samples, length, attack=0.002):
+    t = np.arange(len(samples)) / RATE
+    return samples * np.minimum(t / attack, 1) * np.exp(-t / length)
+
+
+def swell(samples, peak=0.5):
+    """Rises to the middle and falls again. peak: where the loudest point is, 0-1."""
+    x = np.linspace(0, 1, len(samples))
+    return samples * np.where(x < peak, x / peak, (1 - x) / (1 - peak)) ** 1.5
+
+
+def glide(start, end, seconds, curve=1.0):
+    """A sine whose pitch moves from start to end."""
+    x = np.linspace(0, 1, int(seconds * RATE)) ** curve
+    return np.sin(2 * np.pi * np.cumsum(start * (end / start) ** x) / RATE)
+
+
+def modes(frequencies, lengths, seconds, volumes=None):
+    """A struck object: every frequency rings and fades at its own speed."""
+    t = times(seconds)
+    volumes = volumes or [1 / (i + 1) for i in range(len(frequencies))]
+    samples = sum(v * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, d, v in zip(frequencies, lengths, volumes))
+    return samples * np.minimum(t / 0.001, 1)
+
+
+def bell(frequency, length=0.5):
+    return modes([frequency, frequency * 2.0, frequency * 3.01, frequency * 5.4],
+                 [length, length * .6, length * .35, length * .12], length * 5, [1, .4, .22, .12])
+
+
+def note(semitones):
+    """Semitones above D5."""
+    return 587.33 * 2 ** (semitones / 12)
+
+
+def room(samples, amount):
+    """A short, dark echo that joins the parts of a sound together."""
+    result = samples.copy()
+    for delay, volume in ((.023, .5), (.037, .42), (.053, .34), (.079, .26), (.113, .18), (.157, .12)):
+        shift = int(delay * RATE)
+        echo = np.convolve(samples, np.ones(12) / 12, "same")
+        result[shift:] += echo[:-shift] * volume * amount
+    return result
+
+
+@sound
+def pawn_move():
+    m = Mix(.32, 1)
+    m.add(0, modes([310, 742, 1390, 2210], [.045, .03, .018, .01], .3))
+    m.add(0, decay(m.noise(.05, 900, 5000), .008), .35)
+    m.add(0, decay(glide(150, 90, .12), .03), .6)
+    return room(m.data, .25)
+
+
+@sound
+def pawn_capture():
+    m = Mix(1.0, 2)
+    m.add(0, decay(glide(210, 48, .45, .5), .13), 1.3)
+    m.add(0, decay(m.noise(.35, 200, 3200), .06), .9)
+    for i in range(9):  # falling pieces of stone
+        at = .07 + i * .05 + m.random.uniform(0, .03)
+        pitch = m.random.uniform(650, 1500)
+        m.add(at, modes([pitch, pitch * 1.83, pitch * 2.9], [.03, .018, .01], .15), .42 * .85 ** i)
+    return room(m.data, .5)
+
+
+@sound
+def pawn_leave_base():
+    m = Mix(1.35, 3)
+    m.add(0, swell(m.noise(.55, 500, 3800), .7), .22)
+    for i, step in enumerate((-12, -5, 0, 4, 7)):
+        m.add(.04 + i * .075, bell(note(step), .22), .5)
+    m.add(.42, bell(note(12), .3), .4)
+    return room(m.data, .7)
+
+
+@sound
+def pawn_enter_home():
+    m = Mix(2.4, 4)
+    for at, step in ((0, -12), (.13, -8), (.26, -5)):
+        m.add(at, bell(note(step), .25), .55)
+    for step, volume in ((-24, .5), (-12, .5), (-8, .4), (-5, .4), (0, .55), (4, .3)):
+        m.add(.42, bell(note(step), .5), volume)
+    for i in range(14):  # glitter
+        m.add(.5 + i * .075, bell(note(m.random.choice((12, 16, 19, 24, 28))), .09), .13 * .93 ** i)
+    return room(m.data, .8)
+
+
+@sound
+def ability_scent():
+    m = Mix(1.05, 5)
+    for at, length, volume in ((0, .13, .55), (.19, .22, .8)):  # two sniffs
+        m.add(at, swell(m.noise(length, 1100, 3400), .65), volume)
+    t = times(.5)
+    growl = np.tanh(3 * np.sin(2 * np.pi * np.cumsum(95 + 30 * t) / RATE)) * (.65 + .35 * np.sin(2 * np.pi * 27 * t))
+    m.add(.4, swell(np.convolve(growl, np.ones(30) / 30, "same"), .35), .6)
+    m.add(.4, swell(glide(330, 660, .4), .6), .25)
+    return room(m.data, .4)
+
+
+@sound
+def ability_fools_immunity():
+    m = Mix(1.2, 6)
+    t = times(.5)
+    pitch = 240 + 260 * t + 70 * np.exp(-3 * t) * np.sin(2 * np.pi * 13 * t)
+    m.add(0, decay(np.sin(2 * np.pi * np.cumsum(pitch) / RATE), .16), .75)  # spring
+    for i in range(11):  # jester bells
+        frequency = m.random.uniform(2500, 4300)
+        at = (.02, .2, .36)[i % 3] + m.random.uniform(0, .04)
+        m.add(at, modes([frequency, frequency * 1.51, frequency * 2.3], [.09, .06, .03], .4), .2)
+    return room(m.data, .4)
+
+
+@sound
+def ability_teleport():
+    m = Mix(1.4, 7)
+    t = times(.6)
+    sweep = glide(180, 1250, .6, 1.6) + .6 * glide(271, 1880, .6, 1.6)
+    m.add(0, swell(sweep * (.7 + .3 * np.sin(2 * np.pi * 22 * t)), .85), .4)
+    m.add(0, swell(m.noise(.6, 700, 6000), .85), .28)
+    m.add(.52, decay(glide(420, 120, .3), .08), .7)
+    for i, step in enumerate((19, 14, 12, 7, 2)):
+        m.add(.54 + i * .055, bell(note(step), .14), .26)
+    return room(m.data, .8)
+
+
+@sound
+def ability_toxic_shot():
+    m = Mix(1.5, 8)
+    m.add(0, decay(m.noise(.28, 900, 5200), .07, .012), .6)  # blowpipe
+    m.add(.3, modes([240, 530, 960], [.05, .03, .015], .25), .9)  # hit, when the dart lands in the scene
+    m.add(.31, decay(m.noise(.25, 400, 2400), .05), .5)
+    for i in range(12):  # bubbles
+        start = m.random.uniform(260, 620)
+        m.add(.45 + i * .06 + m.random.uniform(0, .03), decay(glide(start, start * 2.1, .07), .025, .006), .5 * .93 ** i)
+    return room(m.data, .35)
+
+
+@sound
+def ability_place_trap():
+    m = Mix(1.2, 9)
+    for i in range(4):  # spring being wound
+        m.add(i * .075, modes([1850 + i * 160, 3100 + i * 210], [.012, .008], .06), .5)
+    m.add(.36, modes([523, 1177, 1893, 2741, 3907], [.16, .12, .09, .06, .03], .8, [.7, .8, .6, .4, .3]), .55)
+    m.add(.36, decay(m.noise(.1, 1500, 7000), .014), .7)
+    m.add(.36, decay(glide(170, 70, .2), .05), .9)
+    return room(m.data, .35)
+
+
+@sound
+def ability_backstab():
+    m = Mix(1.15, 10)
+    for at, volume in ((0, .6), (.2, .85)):  # two cuts, like in the scene
+        m.add(at, swell(m.noise(.17, 1200, 6500), .7), volume)
+        m.add(at + .11, modes([2310, 3480, 5120, 6890], [.2, .15, .1, .06], .8, [.5, .5, .35, .2]), .28 * volume)
+    m.add(.31, decay(glide(160, 60, .2), .05), .7)
+    return room(m.data, .5)
+
+
+def level(samples, volume):
+    """The same loudness for every sound, with the peaks rounded off instead of cut."""
+    window = int(.3 * RATE)
+    power = np.convolve(samples ** 2, np.ones(window) / window)
+    return np.tanh(samples * LOUDNESS * volume / np.sqrt(power.max()) / .9) * .9
+
+
+def main():
+    SOUNDS.mkdir(parents=True, exist_ok=True)
+    for name in sys.argv[1:] or SOUND:
+        samples = SOUND[name]()
+        fade = int(.03 * RATE)
+        samples[-fade:] *= np.linspace(1, 0, fade)
+        samples = level(samples, QUIETER.get(name, 1))
+        with wave.open(str(SOUNDS / f"{name}.wav"), "wb") as file:
+            file.setnchannels(1)
+            file.setsampwidth(2)
+            file.setframerate(RATE)
+            file.writeframes((samples * 32767).astype("<i2").tobytes())
+
+
+main()
