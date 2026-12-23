@@ -51,8 +51,8 @@ The first player to bring all 4 pawns home wins.
 3. The player rolls the die (1–6) and chooses a pawn to move.
 4. Leaving the start base requires a 6. After leaving, the player gets an extra roll. A 6 used for a normal move does not give one.
 5. A pawn that has just left the base cannot use its ability until the end of the turn.
-6. After moving, the player may still use `ACTIVE` abilities, then ends the turn.
-7. When the player has no possible action, the turn passes automatically.
+6. After moving, or after a roll that allows no move, the player may still use `ACTIVE` abilities, then ends the turn. `ACTIVE_TURN` abilities can only be used before the roll.
+7. The turn passes automatically only when the player can neither move a pawn nor use an ability.
 
 ### Capturing
 
@@ -82,10 +82,10 @@ The MVP has 6 pawns and one commander. The “Clarification” column completes 
 | Pawn | Ability | Type | Uses | Effect | Clarification |
 | --- | --- | --- | --- | --- | --- |
 | Wolf | Scent | PASSIVE | unlimited | +1 movement when the nearest pawn ahead of it is an enemy | Line of sight has no distance limit and covers the whole track ahead |
-| Jester | Fool’s Immunity | PASSIVE | unlimited | Immune to negative effects, cannot capture | Can be captured normally; stands next to an enemy on the same tile |
+| Jester | Fool’s Immunity | PASSIVE | unlimited | Immune to negative effects, cannot capture | Can be captured normally; stands next to an enemy on the same tile. Traps do not trigger on it and stay hidden. Toxic Shot cannot target it |
 | Wizard | Teleport | ACTIVE_TURN | 2 | Swaps places with an allied pawn | Both pawns must be on the track |
-| Poisoner | Toxic Shot | ACTIVE | 1 | Poisons an enemy pawn; after 6 turns it is captured | The target must be on the track. After rolling a 6, its owner may cure the pawn instead of moving, which ends the turn. Entering the home lane removes the poison |
-| Trapper | Place trap | ACTIVE | 3 | Places a hidden trap on its tile; an enemy that enters it is captured and the Trapper regains a use | Triggers when an enemy ends its move on the tile. Cannot be placed on a start tile. Disappears when the Trapper is captured or enters home |
+| Poisoner | Toxic Shot | ACTIVE | 1 | Poisons an enemy pawn; after 6 turns it is captured | The target must be on the track and cannot be a Jester. After rolling a 6, its owner may cure the pawn instead of moving, which ends the turn. Entering the home lane removes the poison |
+| Trapper | Place trap | ACTIVE | 3 | Places a hidden trap on its tile; an enemy that enters it is captured and the Trapper regains a use | Triggers when an enemy ends up on the tile, by a dice move, Teleport or Backstab. Cannot be placed on a start tile. Disappears when the Trapper is captured or enters home |
 | Assassin | Backstab | ACTIVE | 1 | When the Assassin is in an enemy’s line of sight within 3 tiles, it can teleport to the tile directly behind that enemy | The enemy’s line of sight counts, not the Assassin’s. The tile 1 behind the enemy must be free, otherwise the ability cannot be used. Does not consume the turn. The teleport itself does not capture |
 
 **Common rules:** passive abilities work only on the track. Abilities of pawns in the start base or home are inactive. Line of sight runs forward along the track from the pawn that is looking and ends at the first pawn in range. A pawn standing in between hides those behind it.
@@ -130,7 +130,7 @@ Docs/       project description and requirements
 
 - `main` is production, `develop` is the stable development version.
 - Each module is built on `features/<module>` and reaches `develop` through a pull request.
-- Kader approves changes to `develop`.
+- Claude may open and merge pull requests to `develop` when the checks pass, and asks Kader when something is unclear. Only Kader approves changes to `main`.
 
 ## Module requirements
 
