@@ -40,11 +40,11 @@ A match uses one `board` and four sides. Every colour has an element: blue is wa
 | `Home_0`–`3` | sides of players | Places on the podium at the end of the home lane, y = 0.1. The node scale is 0.5: finished pawns stand there at half size |
 | `SignBase`, `SignStart` | sides of players | Signs in the start base and on the start tile. Turn them back by the turn of the side, so that they stay upright |
 
-The die rolls on a flat place: in the middle of a start base (radius 0.97, centred at (-4.5, 0, 4.5) in Godot) or on the stone circle of a grove (radius 1.4, centred at (-3.6, 0, 3.6)).
+The die rolls on a flat place: in the middle of a start base (radius 1, centred at (-4.5, 0, 4.5) in Godot) or on the stone circle of a grove (radius 1.4, centred at (-3.6, 0, 3.6)).
 
-**Colours of a side** are in `TONES` in `Tools/sides.py`: one for the tiles, a light one for the circle, and one dark tone for the sign and the rings of the circle. Keep to these, so that the board stays calm on a small screen. The circle is flat, as if painted on the ground, and the pawns stand on low stones with a gold edge, like their own foot. `screen()` turns a colour as seen in the match into a vertex colour, for the light set in `BoardStage`.
+**Colours of a side** are in `TONES` in `Tools/sides.py`: one for the tiles, a light one for the circle, and one dark tone for the sign and every ring. Keep to these, so that the board stays calm on a small screen. `screen()` turns a colour as seen in the match into a vertex colour, for the light set in `BoardStage`.
 
-The import of the board and the sides has `generate_lods` off. Simplified meshes lose the round shape of the flat circles.
+The import of the board and the sides has `generate_lods` off. Simplified meshes lose the round shape of the circles.
 
 ## Materials
 
