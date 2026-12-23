@@ -14,6 +14,8 @@ PALETTES = {
     "cream": ("#fff6e3", "#ecd9b4", "#a08455"),
     "blue": ("#5b9bff", "#2a66cf", "#143a80"),
     "red": ("#e8525f", "#b32536", "#621420"),
+    "green": ("#4fb878", "#23794a", "#0f4227"),
+    "yellow": ("#ffcf5c", "#d08a1e", "#7a4a0c"),
 }
 
 # Rune lines, coordinates from -1 to 1. The same shapes as in Client/Modules/Menu/Controls/Runes.cs.

@@ -3,7 +3,10 @@
 [ext_resource type="FontFile" path="res://App/Theme/Fonts/Grenze_600SemiBold.ttf" id="regular"]
 [ext_resource type="FontFile" path="res://App/Theme/Fonts/Grenze_800ExtraBold.ttf" id="bold"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/avatar.svg" id="avatar"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/avatar_blue.svg" id="avatar_blue"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/avatar_enemy.svg" id="avatar_enemy"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/avatar_green.svg" id="avatar_green"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/avatar_red.svg" id="avatar_red"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/bar.svg" id="bar"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/bar_fill.svg" id="bar_fill"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/button.svg" id="button"]
@@ -22,6 +25,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/enemy.svg" id="enemy"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/filter.svg" id="filter"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/filter_chosen.svg" id="filter_chosen"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/green.svg" id="green"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/info.svg" id="info"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/match_card.svg" id="match_card"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/match_card_off.svg" id="match_card_off"]
@@ -45,6 +49,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/tab_bar.svg" id="tab_bar"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/tab_chosen.svg" id="tab_chosen"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/window.svg" id="window"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/yellow.svg" id="yellow"]
 
 [sub_resource type="StyleBoxTexture" id="button_bright"]
 content_margin_left = 36.0
@@ -448,6 +453,28 @@ texture_margin_top = 48.0
 texture_margin_right = 48.0
 texture_margin_bottom = 56.0
 
+[sub_resource type="StyleBoxTexture" id="green"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 18.0
+texture = ExtResource("green")
+texture_margin_left = 48.0
+texture_margin_top = 48.0
+texture_margin_right = 48.0
+texture_margin_bottom = 56.0
+
+[sub_resource type="StyleBoxTexture" id="yellow"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 18.0
+texture = ExtResource("yellow")
+texture_margin_left = 48.0
+texture_margin_top = 48.0
+texture_margin_right = 48.0
+texture_margin_bottom = 56.0
+
 [sub_resource type="StyleBoxTexture" id="avatar"]
 content_margin_left = 13.0
 content_margin_top = 11.0
@@ -465,6 +492,39 @@ content_margin_top = 11.0
 content_margin_right = 13.0
 content_margin_bottom = 17.0
 texture = ExtResource("avatar_enemy")
+texture_margin_left = 47.0
+texture_margin_top = 47.0
+texture_margin_right = 47.0
+texture_margin_bottom = 53.0
+
+[sub_resource type="StyleBoxTexture" id="avatar_blue"]
+content_margin_left = 13.0
+content_margin_top = 11.0
+content_margin_right = 13.0
+content_margin_bottom = 17.0
+texture = ExtResource("avatar_blue")
+texture_margin_left = 47.0
+texture_margin_top = 47.0
+texture_margin_right = 47.0
+texture_margin_bottom = 53.0
+
+[sub_resource type="StyleBoxTexture" id="avatar_red"]
+content_margin_left = 13.0
+content_margin_top = 11.0
+content_margin_right = 13.0
+content_margin_bottom = 17.0
+texture = ExtResource("avatar_red")
+texture_margin_left = 47.0
+texture_margin_top = 47.0
+texture_margin_right = 47.0
+texture_margin_bottom = 53.0
+
+[sub_resource type="StyleBoxTexture" id="avatar_green"]
+content_margin_left = 13.0
+content_margin_top = 11.0
+content_margin_right = 13.0
+content_margin_bottom = 17.0
+texture = ExtResource("avatar_green")
 texture_margin_left = 47.0
 texture_margin_top = 47.0
 texture_margin_right = 47.0
@@ -632,6 +692,8 @@ AccentLabel/font_sizes/font_size = 44
 AccentLabel/fonts/font = ExtResource("bold")
 AvatarPanel/base_type = &"PanelContainer"
 AvatarPanel/styles/panel = SubResource("avatar")
+BlueAvatarPanel/base_type = &"PanelContainer"
+BlueAvatarPanel/styles/panel = SubResource("avatar_blue")
 Button/colors/font_color = Color(0.98, 0.933, 0.839, 1)
 Button/colors/font_disabled_color = Color(0.98, 0.933, 0.839, 0.55)
 Button/colors/font_focus_color = Color(0.98, 0.933, 0.839, 1)
@@ -702,6 +764,10 @@ FilterButton/styles/hover = SubResource("filter_bright")
 FilterButton/styles/hover_pressed = SubResource("filter_chosen")
 FilterButton/styles/normal = SubResource("filter")
 FilterButton/styles/pressed = SubResource("filter_chosen")
+GreenAvatarPanel/base_type = &"PanelContainer"
+GreenAvatarPanel/styles/panel = SubResource("avatar_green")
+GreenPanel/base_type = &"PanelContainer"
+GreenPanel/styles/panel = SubResource("green")
 HSlider/icons/grabber = ExtResource("slider_knob")
 HSlider/icons/grabber_disabled = ExtResource("slider_knob")
 HSlider/icons/grabber_highlight = ExtResource("slider_knob")
@@ -787,6 +853,8 @@ PrimaryLargeButton/styles/normal = SubResource("primary_large")
 PrimaryLargeButton/styles/pressed = SubResource("primary_large_pressed")
 ProgressBar/styles/background = SubResource("bar")
 ProgressBar/styles/fill = SubResource("bar_fill")
+RedAvatarPanel/base_type = &"PanelContainer"
+RedAvatarPanel/styles/panel = SubResource("avatar_red")
 RichTextLabel/fonts/bold_font = ExtResource("bold")
 RichTextLabel/fonts/normal_font = ExtResource("regular")
 SheetPanel/base_type = &"PanelContainer"
@@ -833,3 +901,5 @@ TitleLabel/font_sizes/font_size = 112
 TitleLabel/fonts/font = ExtResource("bold")
 WindowPanel/base_type = &"PanelContainer"
 WindowPanel/styles/panel = SubResource("window")
+YellowPanel/base_type = &"PanelContainer"
+YellowPanel/styles/panel = SubResource("yellow")
