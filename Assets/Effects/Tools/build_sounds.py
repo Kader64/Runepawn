@@ -11,7 +11,7 @@ from paths import SOUNDS
 
 RATE = 44100
 LOUDNESS = 0.17  # of the loudest 0.3 s
-QUIETER = {"pawn_move": 0.6}  # heard every turn
+QUIETER = {"pawn_move": 0.6, "dice_roll": 0.8, "button_press": 0.35}  # heard all the time
 SOUND = {}
 
 
@@ -203,6 +203,41 @@ def ability_backstab():
         m.add(at + .11, modes([2310, 3480, 5120, 6890], [.2, .15, .1, .06], .8, [.5, .5, .35, .2]), .28 * volume)
     m.add(.31, decay(glide(160, 60, .2), .05), .7)
     return room(m.data, .5)
+
+
+@sound
+def dice_roll():
+    m = Mix(1.3, 11)
+    # The die touches the board at these moments of the 0.9 s roll in the match, each time more softly.
+    for at, volume in ((.18, 1.0), (.54, .6), (.9, .3)):
+        for late, pitch in ((0, 1), (.028, 1.13), (.049, .94)):  # an edge, a corner and a face
+            m.add(at + late, modes([395 * pitch, 910 * pitch, 1720 * pitch, 2650 * pitch], [.05, .035, .02, .01], .3), volume * (1 - late * 9))
+        m.add(at, decay(m.noise(.06, 700, 4200), .01), volume * .5)
+        m.add(at, decay(glide(170, 95, .15), .035), volume * .7)
+    for i in range(7):  # rattle while it turns over
+        m.add(.6 + i * .045, modes([1250 + 90 * (i % 3), 2300], [.012, .007], .06), .22 * .85 ** i)
+    return room(m.data, .35)
+
+
+@sound
+def commander_oracle():
+    m = Mix(1.7, 12)
+    reverse = swell(m.noise(.45, 600, 5200), .92) * .3 + swell(glide(880, 330, .45), .9) * .3
+    m.add(0, reverse)  # time runs backwards
+    for step, volume in ((-24, .5), (-12, .5), (-5, .35), (2, .3)):  # a gong with an open chord
+        m.add(.45, bell(note(step), .34), volume)
+    for i, step in enumerate((14, 9, 7, 2, 7, 9, 14)):
+        m.add(.55 + i * .07, bell(note(step), .12), .2)
+    return room(m.data, .9)
+
+
+@sound
+def button_press():
+    """The same character as the click in the Menu module."""
+    m = Mix(.12, 13)
+    m.add(0, modes([620, 1480], [.017, .017], .12, [1, .5]))
+    m.add(0, decay(m.noise(.03, 1500, 9000), .0025, .001), .35)
+    return m.data
 
 
 def level(samples, volume):

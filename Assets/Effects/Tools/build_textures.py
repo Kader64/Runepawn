@@ -158,6 +158,22 @@ def paw():
     return drawn(128, shape)
 
 
+def eye():
+    """The Oracle's eye, in its own colours."""
+    size = 256
+    r, _, x, y = field(size)
+    inside = np.minimum(1.02 - np.hypot(x, y - .52), 1.02 - np.hypot(x, y + .52))  # where two circles overlap
+    color = np.ones((size, size, 3)) * np.array([1, .98, .90])
+    for limit, tint in ((.36, (.05, .42, .50)), (.31, (.20, .92, .82)), (.15, (.09, .06, .20))):
+        color = np.where(r[..., None] < limit, np.array(tint), color)
+    shine = np.hypot(x + .11, y + .12) < .07
+    color = np.where(shine[..., None], 1.0, color)
+    color = np.where(inside[..., None] < .10, np.array([1, .78, .25]), color)
+    color = np.where(inside[..., None] < .025, np.array([.42, .20, .10]), color)
+    alpha = np.clip(inside / .012, 0, 1)
+    return Image.fromarray((np.dstack([color, alpha]) * 255).astype("uint8"), "RGBA")
+
+
 def slash():
     r, angle, x, y = field(256)
     outer = np.hypot(x, y - .15) - .80
@@ -166,5 +182,5 @@ def slash():
     return from_alpha(body / .02, .5 + np.clip(body / .07, 0, 1) * .5)
 
 
-for texture in (glow, ring, sparkle, star, impact, beam, magic_circle, bubble, jester_shield, paw, slash):
+for texture in (glow, ring, sparkle, star, impact, beam, magic_circle, bubble, jester_shield, paw, eye, slash):
     save_texture(texture(), TEXTURES / f"{texture.__name__}.png")

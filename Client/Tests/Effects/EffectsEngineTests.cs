@@ -11,8 +11,8 @@ internal sealed partial class EffectsEngineTests : EngineTestCase
 
     internal static readonly IReadOnlyList<string> EffectSceneNames =
     [
-        EffectNames.PawnMove, EffectNames.PawnCapture, EffectNames.PawnLeaveBase, EffectNames.PawnEnterHome,
-        .. Abilities.Mvp.Select(EffectNames.Ability),
+        EffectNames.PawnMove, EffectNames.PawnCapture, EffectNames.PawnLeaveBase, EffectNames.PawnEnterHome, EffectNames.DiceRoll,
+        .. Abilities.Mvp.Select(EffectNames.Ability), .. Commanders.Mvp.Select(EffectNames.Commander),
     ];
 
     [EngineTest]
@@ -58,9 +58,9 @@ internal sealed partial class EffectsEngineTests : EngineTestCase
     }
 
     [EngineTest]
-    public void Every_effect_has_a_sound()
+    public void Every_effect_and_button_has_a_sound()
     {
-        foreach (var name in EffectSceneNames)
+        foreach (var name in EffectSceneNames.Append(SoundNames.ButtonPress))
         {
             var sound = GD.Load<AudioStreamWav>($"{AssetFolders.Sounds}{name}.wav");
             Check(sound is not null, $"No sound {name}.");
