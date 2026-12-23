@@ -1,0 +1,93 @@
+using Runepawn.Contracts.Client;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Identity;
+using Runepawn.Contracts.Loadout;
+using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
+
+namespace Runepawn.Client.Tests.Menu;
+
+/// <summary>Stands in for Network and the server. Set the errors to see how the menu reacts.</summary>
+internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoadoutClient, IMatchmakingClient, IMatchClient
+{
+    public static readonly PlayerSummary Player = new(PlayerId.New(), "Kruczy Jeździec");
+
+    /// <summary>Time of every reply. Zero answers at once.</summary>
+    public TimeSpan Delay { get; init; }
+
+    public ErrorCode? LoginError { get; set; }
+    public ErrorCode? ActiveMatchError { get; set; }
+    public ErrorCode? JoinError { get; set; }
+    public ErrorCode? LeaveError { get; set; }
+    public ErrorCode? LogoutError { get; set; }
+    public MatchId? ActiveMatch { get; set; }
+    public PlayerSummary? CurrentPlayer { get; set; }
+
+    /// <summary>When set, replies to JoinQueue wait for this task.</summary>
+    public Task? HoldJoin { get; set; }
+
+    public int Joins { get; private set; }
+    public int Leaves { get; private set; }
+
+    public async Task<Result<PlayerSummary>> LoginAsGuestAsync(CancellationToken cancellationToken = default)
+    {
+        await Task.Delay(Delay, CancellationToken.None);
+        if (LoginError is { } error) return Result<PlayerSummary>.Fail(error);
+        CurrentPlayer = Player;
+        return Result<PlayerSummary>.Ok(Player);
+    }
+
+    public Task<Result> LogoutAsync(CancellationToken cancellationToken = default)
+    {
+        if (LogoutError is null) CurrentPlayer = null;
+        return Task.FromResult(Reply(LogoutError));
+    }
+
+    public async Task<Result<ActiveMatchResponse>> GetActiveMatchAsync(CancellationToken cancellationToken = default)
+    {
+        await Task.Delay(Delay, CancellationToken.None);
+        return ActiveMatchError is { } error
+            ? Result<ActiveMatchResponse>.Fail(error)
+            : Result<ActiveMatchResponse>.Ok(new ActiveMatchResponse(ActiveMatch));
+    }
+
+    public async Task<Result> JoinQueueAsync(GameMode mode, CancellationToken cancellationToken = default)
+    {
+        Joins++;
+        await Task.Delay(Delay, CancellationToken.None);
+        if (HoldJoin is not null) await HoldJoin;
+        if (JoinError is null) events.Publish(new SearchStarted(mode));
+        return Reply(JoinError);
+    }
+
+    public Task<Result> LeaveQueueAsync(CancellationToken cancellationToken = default)
+    {
+        Leaves++;
+        if (LeaveError is null) events.Publish(new SearchCancelled());
+        return Task.FromResult(Reply(LeaveError));
+    }
+
+    public Task<Result<LoadoutResponse>> GetLoadoutAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(Result<LoadoutResponse>.Ok(new LoadoutResponse(
+            new PlayerLoadout([PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Trapper, PawnTypes.Assassin], Commanders.Oracle))));
+
+    public Task<Result<CatalogResponse>> GetCatalogAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result<CollectionResponse>> GetCollectionAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result> JoinMatchAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result> SubmitActionAsync(MatchId match, long actionNumber, GameAction action, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result> ConfirmPresenceAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+    private static Result Reply(ErrorCode? error) => error is { } code ? Result.Fail(code) : Result.Ok;
+}
+
+/// <summary>A clock that a test moves by hand.</summary>
+internal sealed class ManualTime : TimeProvider
+{
+    private long _ticks;
+
+    public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+    public override long GetTimestamp() => _ticks;
+    public void Advance(TimeSpan time) => _ticks += time.Ticks;
+}

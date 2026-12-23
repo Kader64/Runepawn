@@ -1,0 +1,55 @@
+using Godot;
+using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Client.App;
+using Runepawn.Contracts.Client;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
+
+namespace Runepawn.Client.Tests.Menu;
+
+/// <summary>
+/// The menu without a server, for trying it by hand:
+/// <c>godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8</c>.
+/// Arguments are described in the module's README.
+/// </summary>
+internal sealed partial class MenuDemo : Control
+{
+    private MenuHarness _harness = null!;
+
+    public override void _Ready()
+    {
+        _harness = new MenuHarness("user://menu_demo.cfg", TimeSpan.FromMilliseconds(400));
+        AddChild(_harness);
+
+        var server = _harness.Server;
+        if (CommandLine.Value("new-player") is null) server.CurrentPlayer = FakeServer.Player;
+        if (Enum.TryParse<ErrorCode>(CommandLine.Value("login-error"), out var login)) server.LoginError = login;
+        if (Enum.TryParse<ErrorCode>(CommandLine.Value("join-error"), out var join)) server.JoinError = join;
+
+        if (CommandLine.Value("language") is { } language)
+        {
+            var settings = _harness.Services.GetRequiredService<ISettingsStore>();
+            settings.Save(settings.Current with { Language = language == "pl" ? Language.Polish : Language.English });
+        }
+
+        var opponentAfter = double.TryParse(CommandLine.Value("opponent-after"), out var seconds) ? seconds : 8;
+        _harness.Events.Subscribe<SearchStarted>(_ =>
+            GetTree().CreateTimer(opponentAfter).Timeout += () =>
+            {
+                if (server.Joins > server.Leaves) _harness.Events.Publish(new MatchReady(MatchId.New()));
+            });
+
+        if (CommandLine.Value("search-for") is { } searched && double.TryParse(searched, out var time))
+        {
+            // Opens the search as if it had already lasted this long.
+            _harness.Events.Subscribe<SearchStarted>(_ =>
+                GetTree().CreateTimer(0.1).Timeout += () => _harness.Time.Advance(TimeSpan.FromSeconds(time)));
+            GetTree().CreateTimer(1).Timeout += () => _harness.Find<Button>("Play").EmitSignal(BaseButton.SignalName.Pressed);
+        }
+
+        _harness.Navigator.Show(Enum.TryParse<ScreenId>(CommandLine.Value("screen"), out var screen) ? screen : ScreenId.Loading);
+    }
+
+    public override void _Process(double delta) => _harness.Time.Advance(TimeSpan.FromSeconds(delta));
+}
