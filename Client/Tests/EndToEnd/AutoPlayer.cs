@@ -20,7 +20,7 @@ namespace Runepawn.Client.Tests.EndToEnd;
 /// Exits with 0 after the result, with 1 when a click did something else than intended or the time ran out.
 /// Arguments: <c>label</c>, <c>shots</c> (folder for pictures), <c>lang</c>, <c>idle-from</c> (turn number from which the player does nothing),
 /// <c>idle-seconds</c>, <c>sleep-seconds</c> (the game stands still at the start of the idle time, like an app in the background),
-/// <c>limit</c> (minutes).
+/// <c>pawns</c> (comma-separated IDs to put into the first slots, instead of one random pawn), <c>limit</c> (minutes).
 /// </summary>
 internal sealed partial class AutoPlayer : Control
 {
@@ -103,7 +103,7 @@ internal sealed partial class AutoPlayer : Control
         return false;
     }
 
-    /// <summary>Swaps a random pawn that is not in the loadout into a random slot.</summary>
+    /// <summary>Puts the pawns from the arguments into the first slots, or a random pawn into a random slot.</summary>
     private async Task ChangeLoadoutAsync()
     {
         _loadoutChanged = true;
@@ -113,9 +113,27 @@ internal sealed partial class AutoPlayer : Control
         await ShotAsync("loadout");
 
         var pawns = editor.Pawns;
-        var choices = Enumerable.Range(0, pawns.Count).Where(i => editor.SlotOf(pawns[i].Id) < 0).ToList();
-        var outside = choices[_random.RandiRange(0, choices.Count - 1)];
-        var slot = _random.RandiRange(0, LoadoutEditor.SlotCount - 1);
+        if (CommandLine.Value("pawns") is { } wanted)
+        {
+            var ids = wanted.Split(',');
+            for (var slot = 0; slot < ids.Length; slot++)
+            {
+                var index = Enumerable.Range(0, pawns.Count).First(i => pawns[i].Id.ToString() == ids[slot]);
+                if (editor.SlotOf(pawns[index].Id) < 0) await PutAsync(screen, editor, index, slot);
+            }
+        }
+        else
+        {
+            var choices = Enumerable.Range(0, pawns.Count).Where(i => editor.SlotOf(pawns[i].Id) < 0).ToList();
+            await PutAsync(screen, editor, choices[_random.RandiRange(0, choices.Count - 1)], _random.RandiRange(0, LoadoutEditor.SlotCount - 1));
+        }
+        Log($"loadout {string.Join(", ", editor.Slots)}");
+        await ShotAsync("loadout-saved");
+    }
+
+    private async Task PutAsync(LoadoutScreen screen, LoadoutEditor editor, int outside, int slot)
+    {
+        var pawns = editor.Pawns;
         var card = (Control)screen.GetNode("%PawnGrid").GetChild(outside);
         screen.GetNode<ScrollContainer>("%Content").EnsureControlVisible(card);
         await Seconds(0.2);
@@ -127,8 +145,6 @@ internal sealed partial class AutoPlayer : Control
         await ClickAsync((Control)screen.GetNode("%Case/%Places").GetChild(slot));
         for (var i = 0; i < 20 && editor.SaveState != SaveState.Saved; i++) await Seconds(0.5);
         Check(editor.SaveState == SaveState.Saved && editor.SlotOf(pawns[outside].Id) == slot, "The loadout was not saved.");
-        Log($"loadout {string.Join(", ", editor.Slots)}");
-        await ShotAsync("loadout-saved");
     }
 
     private async Task<bool> StepInMatchAsync(MatchScreen match)
