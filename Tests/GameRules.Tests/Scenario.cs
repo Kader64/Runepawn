@@ -8,8 +8,19 @@ namespace Runepawn.Server.GameRules.Tests;
 
 using Abilities = Runepawn.Contracts.Common.Abilities;
 
+/// <summary>Places named after the board size, so that the tests hold for a board of any length.</summary>
+internal static class Places
+{
+    /// <summary>Start tile of seat 1, opposite tile 0. Checked against <see cref="Board.DuelStartTiles"/>.</summary>
+    public const int EnemyStart = Board.TrackLength / 2;
+
+    /// <summary>Steps of a pawn on its last track tile and on its first home lane tile.</summary>
+    public const int LastTrackStep = Board.TrackTilesPerPawn - 1;
+    public const int FirstLaneStep = Board.TrackTilesPerPawn;
+}
+
 /// <summary>
-/// A match set up by hand. Seat 0 starts on tile 0 and moves first, seat 1 starts on tile 26.
+/// A match set up by hand. Seat 0 starts on tile 0 and moves first, seat 1 on <see cref="Places.EnemyStart"/>.
 /// Pawns are placed by the tile index of the track, so both seats use the same numbers.
 /// </summary>
 internal sealed class Scenario
