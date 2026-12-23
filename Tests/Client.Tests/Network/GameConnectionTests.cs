@@ -111,6 +111,8 @@ public sealed class GameConnectionTests
     {
         await using var network = await NetworkFixture.CreateLoggedInAsync();
         await network.Match.JoinMatchAsync(Match);
+        // The reply can overtake the snapshot, and a break drops messages that are still waiting.
+        await network.Bus.WaitForAsync<MatchSnapshot>();
 
         for (var round = 2; round < 7; round++)
         {
