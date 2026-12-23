@@ -117,7 +117,7 @@ public sealed class TurnTests
     {
         var game = new Scenario().WithRerolls(1);
         var trapper = game.Mine(Trapper);
-        game.OnTrack(trapper, 24).OnTrack(game.Theirs(Wizard), 26).Roll(2);
+        game.OnTrack(trapper, Places.EnemyStart - 2).OnTrack(game.Theirs(Wizard), Places.EnemyStart).Roll(2);
         Assert.Equal([new RerollDice(), new UseAbility(trapper, null), new EndTurn()], game.Legal.Select(l => l.Action));
 
         Assert.Equal(1, game.Use(trapper).State.ActiveSeat);
