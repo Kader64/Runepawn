@@ -57,10 +57,10 @@ The first player to bring all 4 pawns home wins.
 ### Capturing
 
 - Only one pawn may stand on a tile. Home is the exception and holds all 4 of a player's pawns. A pawn that ends its move on an opponent's tile captures the pawn there.
-- On a start tile, only a pawn that is just leaving its start base captures. No other pawn can move onto a start tile where an opponent stands (inferred from the one-pawn rule, to be confirmed by Kader).
+- On a start tile, only a pawn that is just leaving its start base captures. No other pawn can move onto a start tile where an opponent stands.
 - In 1v1 this protection applies to tiles 0 and 26.
 - There is no capturing on the home lane or in home.
-- A pawn cannot end its move on a tile taken by an allied pawn. This also applies to leaving the start base and to the home lane. Pawns do not block the way and can be jumped over.
+- A pawn cannot end its move on a tile taken by an allied pawn. This also applies to the home lane, and a pawn cannot leave the start base while an ally stands on the start tile. Pawns do not block the way and can be jumped over.
 - A captured pawn loses its active effects. Spent ability uses do not come back.
 
 ### Time and inactivity
@@ -82,7 +82,7 @@ The MVP has 6 pawns and one commander. The “Clarification” column completes 
 | Pawn | Ability | Type | Uses | Effect | Clarification |
 | --- | --- | --- | --- | --- | --- |
 | Wolf | Scent | PASSIVE | unlimited | +1 movement when the nearest pawn ahead of it is an enemy | Line of sight has no distance limit and covers the whole lap, also past the turn to its own home lane. The bonus always applies: if it would make the pawn overshoot home, the pawn cannot move |
-| Jester | Fool's Immunity | PASSIVE | unlimited | Immune to negative effects, cannot capture | Can be captured normally. Cannot move onto a tile with an enemy, also when leaving the start base (inferred from the one-pawn rule, to be confirmed by Kader). Traps do not trigger on it and stay hidden. Toxic Shot cannot target it |
+| Jester | Fool's Immunity | PASSIVE | unlimited | Immune to negative effects, cannot capture | Can be captured normally. Cannot move onto a tile with an enemy, also when leaving the start base. Traps do not trigger on it and stay hidden. Toxic Shot cannot target it |
 | Wizard | Teleport | ACTIVE_TURN | 2 | Swaps places with an allied pawn | Both pawns must be on the track |
 | Poisoner | Toxic Shot | ACTIVE | 1 | Poisons an enemy pawn; after 6 turns it is captured | The target must be on the track and cannot be a Jester. After rolling a 6, its owner may cure the pawn instead of moving, which ends the turn. Entering the home lane removes the poison |
 | Trapper | Place trap | ACTIVE | 3 | Places a hidden trap on its tile; an enemy that enters it is captured and the Trapper regains a use | Triggers when an enemy ends up on the tile, by a dice move, Teleport or Backstab. If the Trapper still stands there, the enemy is captured and the Trapper is safe. Cannot be placed on a start tile. Disappears when the Trapper is captured or enters home |
