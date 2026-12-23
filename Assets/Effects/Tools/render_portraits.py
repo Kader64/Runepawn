@@ -16,7 +16,8 @@ from paths import ICONS, MODELS, save_texture
 SIZE, SAMPLES = 512, 96
 PLAYER_COLOR = (0.035, 0.20, 0.85)
 RUNE_COLOR = (0.10, 0.85, 0.72)
-PAWNS = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin")
+PAWNS = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin",
+         "inferno", "soul_collector", "chivalry", "famine", "siren")
 COMMANDERS = ("oracle",)
 # Lowest visible point, as a height above the tile. Lower parts are cut off by the bottom edge.
 PAWN_CUT, COMMANDER_CUT = 0.40, 0.95

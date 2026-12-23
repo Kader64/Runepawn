@@ -68,7 +68,7 @@ public sealed record PawnState(
     int AbilityCooldownLeft = 0,
     int Stacks = 0);
 
-/// <param name="CommanderUsesLeft">For the rest of the match, <c>null</c> means unlimited.</param>
+/// <param name="CommanderUsesLeft">For the rest of the match. <c>null</c> as in <see cref="PawnState.AbilityUsesLeft"/>.</param>
 /// <param name="CommanderCooldownTurns">As <see cref="PawnState.AbilityCooldownTurns"/>.</param>
 /// <param name="CommanderCooldownLeft">As <see cref="PawnState.AbilityCooldownLeft"/>.</param>
 public sealed record SeatState(

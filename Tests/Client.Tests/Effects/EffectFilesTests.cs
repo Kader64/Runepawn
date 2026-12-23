@@ -14,12 +14,12 @@ public sealed class EffectFilesTests
     private static readonly string[] Effects =
     [
         EffectNames.PawnMove, EffectNames.PawnCapture, EffectNames.PawnLeaveBase, EffectNames.PawnEnterHome, EffectNames.DiceRoll,
-        .. Abilities.Mvp.Select(EffectNames.Ability), .. Commanders.Mvp.Select(EffectNames.Commander),
+        .. Abilities.All.Select(EffectNames.Ability), .. Commanders.Mvp.Select(EffectNames.Commander),
     ];
 
     private static readonly string[] Icons =
     [
-        .. PawnTypes.Mvp.Select(IconNames.Pawn), .. Abilities.Mvp.Select(IconNames.Ability), .. Commanders.Mvp.Select(IconNames.Commander),
+        .. PawnTypes.All.Select(IconNames.Pawn), .. Abilities.All.Select(IconNames.Ability), .. Commanders.Mvp.Select(IconNames.Commander),
     ];
 
     [Fact]
