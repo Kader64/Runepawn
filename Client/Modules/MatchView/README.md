@@ -35,8 +35,10 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 - **State:** after the events of an update the board takes the positions from its `View`, so a mistake in an animation cannot last.
 - **Gaps:** a missing event number makes the client join the match again. A snapshot stops all animations.
 - **Starting draw:** `GameStarted` is normally already included in the first snapshot, so the draw is also shown for a snapshot of turn 1 with all pawns in the start base.
-- **Opponent found:** `IntroOverlay` covers the match with both players until the starting draw is shown.
-- **Result:** `ResultOverlay` covers the match when somebody has won. A match without a winner and problems use the window `MessageOverlay`.
+- **Opponent found:** `IntroOverlay` covers the match with all players until the starting draw is shown.
+- **Four players:** `SeatStyle` gives every seat its panel and color: the viewer is blue, and the others are red, green and yellow in the order of turns.
+- **Early finish:** `FinishedWindow` opens once, when the player gets a place and at least two others still play. From then on leaving has no penalty, so the menu does not ask.
+- **Result:** `ResultOverlay` covers the match when somebody has won. The places come only from `MatchEnded.Places`, because a player who left is last even when the bot brings the pawns home. A match without a winner and problems use the window `MessageOverlay`.
 - **Leaving:** the menu (`MenuWindow`) asks through `LeaveWindow` first. The match goes on behind them. The back button opens and closes the menu, and never leaves by itself. After `LeaveMatchAsync` the player returns to `Home` without a result.
 - **Colors:** the viewer is always blue and at the bottom, whichever seat they have.
 - **Camera:** `CameraFraming` fits the board between the panels, `BoardZoom` enlarges the picture with two fingers or the mouse wheel.

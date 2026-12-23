@@ -72,5 +72,16 @@
   "matchview.leave.place_4": "Zajmiesz 4. miejsce",
   "matchview.leave.penalty": "Wcześniejsze wyjście skutkuje karą",
   "matchview.leave.stay": "Graj dalej",
-  "matchview.leave.confirm": "Wyjdź"
+  "matchview.leave.confirm": "Wyjdź",
+  "matchview.intro.title_many": "Mamy przeciwników!",
+  "matchview.place.1": "1. miejsce",
+  "matchview.place.2": "2. miejsce",
+  "matchview.place.3": "3. miejsce",
+  "matchview.place.4": "4. miejsce",
+  "matchview.result.lost_place_text": "{0}. Mecz wygrywa {1}",
+  "matchview.finished.title": "{0}!",
+  "matchview.finished.playing_2": "W grze zostało dwóch graczy",
+  "matchview.finished.playing_3": "W grze zostało trzech graczy",
+  "matchview.finished.watch": "Oglądaj dalej",
+  "matchview.finished.no_penalty": "Wyjście teraz jest bez kary"
 }

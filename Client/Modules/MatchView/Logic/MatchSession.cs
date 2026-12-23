@@ -296,7 +296,7 @@ internal sealed class MatchSession(
                         _prompt = null;
                         HideWarning();
                         hud.ShowOnline(true);
-                        hud.ShowResult(ended.WinnerSeat, ended.Reason);
+                        hud.ShowResult(ended.Places, ended.Reason);
                         return;
                 }
                 cancellation.ThrowIfCancellationRequested();

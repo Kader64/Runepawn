@@ -8,6 +8,9 @@ internal static class Palette
 {
     public static readonly Color Own = new("2f7bf0");
     public static readonly Color Enemy = new("dc3545");
+    /// <summary>The second and the third opponent in a match of more than two.</summary>
+    public static readonly Color Green = new("2fa564");
+    public static readonly Color Yellow = new("f0ac2e");
     public static readonly Color Gold = new("ffd166");
     /// <summary>Marks of possible moves. No tile of the board has this color.</summary>
     public static readonly Color Move = new("4dff7c");

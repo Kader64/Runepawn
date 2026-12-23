@@ -38,6 +38,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly Button _openMenu = new() { Name = "OpenMenu", FocusMode = FocusModeEnum.None };
     private readonly MenuWindow _menu;
     private readonly LeaveWindow _leave = new();
+    private readonly FinishedWindow _finished;
+    /// <summary>The player has already decided to watch the others.</summary>
+    private bool _finishedShown;
 
     private readonly PanelContainer _warning = new() { ThemeTypeVariation = ThemeVariations.PlaquePanel, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _warningText = HudStyle.Text(42, HorizontalAlignment.Center);
@@ -49,7 +52,6 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private CatalogResponse? _catalog;
     private IReadOnlyList<MatchSeat> _seats = [];
     private int _viewerSeat;
-    private string _ownName = "";
     private long _turnEndsAt;
     private long? _warningEndsAt;
     private bool _botPlaysForViewer;
@@ -62,6 +64,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _card = new PawnCard(portraits, localizer, Translate);
         _intro = new IntroOverlay(timeline, localizer);
         _menu = new MenuWindow(settings);
+        _finished = new FinishedWindow(localizer);
     }
 
     public event Action<GameAction>? ActionChosen;
@@ -86,6 +89,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public Button OpenMenu => _openMenu;
     public MenuWindow Menu => _menu;
     public LeaveWindow Leave => _leave;
+    public FinishedWindow Finished => _finished;
     public Button Primary => _turnPanel.Button;
     public Button WholeBoard => _wholeBoard;
     public string AnnouncementText => _announcement.Text;
@@ -150,6 +154,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _openMenu.Pressed += _menu.Open;
         _menu.LeavePressed += AskToLeave;
         _leave.LeaveConfirmed += () => LeaveConfirmed?.Invoke();
+        _finished.LeavePressed += () => LeaveConfirmed?.Invoke();
         _message.Left += () => Left?.Invoke();
         _result.Left += () => Left?.Invoke();
         Refresh();
@@ -192,8 +197,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         (_seats, _viewerSeat) = (seats, viewerSeat);
         foreach (var seat in seats)
         {
-            if (seat.Seat == viewerSeat) _ownName = seat.Player.DisplayName;
-            else _enemy.ShowName(seat.Player.DisplayName);
+            if (seat.Seat != viewerSeat) _enemy.ShowName(seat.Player.DisplayName);
             ShowController(seat.Seat, seat.Controller);
         }
     }
@@ -205,7 +209,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
     }
 
     public Task ShowIntroAsync(int startingSeat, CancellationToken cancellation) =>
-        _intro.PlayAsync(_ownName, _enemy.PlayerName, startingSeat == _viewerSeat, cancellation);
+        _intro.PlayAsync(
+            [.. Enumerable.Range(0, _seats.Count).Select(turn => Info((_viewerSeat + turn) % _seats.Count))],
+            (startingSeat - _viewerSeat + _seats.Count) % _seats.Count, cancellation);
 
     public void ShowActiveSeat(int seat)
     {
@@ -224,6 +230,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
             if (seat.Seat == view.ViewerSeat) _homes.Show(homes);
             else _enemy.ShowHomes(homes);
         }
+        ShowFinished(view);
         Refresh();
     }
 
@@ -272,45 +279,90 @@ internal sealed partial class MatchHud : Control, IMatchHud
         }
     }
 
-    public void ShowResult(int? winnerSeat, MatchEndReason reason)
+    public void ShowResult(IReadOnlyList<int> places, MatchEndReason reason)
     {
         CloseWindows();
-        if (winnerSeat is null)
-            _message.Open("matchview.result.aborted", _localizer.Translate("matchview.result.aborted_text"), Palette.Cream);
-        else
+        if (places.Count == 0 || _view is null)
         {
-            var won = winnerSeat == _viewerSeat;
-            _result.Open(won,
-                !won ? _localizer.Translate("matchview.result.lost_text", _enemy.PlayerName)
-                    : _localizer.Translate(reason == MatchEndReason.PlayersLeft ? "matchview.result.won_left_text" : "matchview.result.won_text"),
-                _view?.Seats.First(s => s.Seat == winnerSeat).Pawns.Select(p => p.Type) ?? [],
-                (_ownName, Homes(own: true)), (_enemy.PlayerName, Homes(own: false)));
+            _message.Open("matchview.result.aborted", _localizer.Translate("matchview.result.aborted_text"), Palette.Cream);
+            return;
         }
+
+        var duel = places.Count == 2;
+        var place = PlaceOf(places, _viewerSeat);
+        var look = place == 1 ? ResultLook.Victory : place == places.Count ? ResultLook.Defeat : ResultLook.Place;
+        var winner = Info(places[0]).Name;
+        var text = look != ResultLook.Defeat
+            ? _localizer.Translate(reason == MatchEndReason.PlayersLeft && Homes(_viewerSeat) < Board.PawnsPerPlayer ? "matchview.result.won_left_text" : "matchview.result.won_text")
+            : duel ? _localizer.Translate("matchview.result.lost_text", winner)
+            : _localizer.Translate("matchview.result.lost_place_text", _localizer.Translate($"matchview.place.{place}"), winner);
+        // The player's own pawns stand on the podium, unless somebody else took it from them.
+        var shown = look == ResultLook.Defeat ? places[0] : _viewerSeat;
+        // Two players keep their order, so the own row is always in the same place.
+        var rows = duel ? [_viewerSeat, 1 - _viewerSeat] : places;
+        _result.Open(
+            look,
+            look switch
+            {
+                ResultLook.Victory => "matchview.result.won",
+                ResultLook.Defeat => "matchview.result.lost",
+                _ => $"matchview.place.{place}",
+            },
+            text,
+            _view.Seats.First(s => s.Seat == shown).Pawns.Select(p => p.Type),
+            Info(shown).Style.Color,
+            [.. rows.Select(seat => new ResultPlayer(Info(seat), Homes(seat), duel ? null : PlaceOf(places, seat)))]);
     }
 
     /// <summary>Closes the window that is open, or opens the menu.</summary>
     public void PressBack()
     {
-        if (_leave.Visible || _menu.Visible) CloseWindows();
+        if (_leave.Visible || _menu.Visible || _finished.Visible) CloseWindows();
         else if (!_intro.Visible && !_message.Visible && !_result.Visible) _menu.Open();
     }
 
     /// <summary>They cover the whole screen, the later ones on top.</summary>
-    private Control[] Overlays => [_intro, _menu, _leave, _message, _result];
+    private Control[] Overlays => [_intro, _finished, _menu, _leave, _message, _result];
 
-    private void CloseWindows() => _menu.Visible = _leave.Visible = false;
+    private void CloseWindows() => _menu.Visible = _leave.Visible = _finished.Visible = false;
 
     private void AskToLeave()
     {
         _menu.Visible = false;
+        if (_view?.FinishedSeats.Contains(_viewerSeat) == true)
+        {
+            // The player has a place already, so there is nothing to lose.
+            LeaveConfirmed?.Invoke();
+            return;
+        }
         var others = _seats.Where(s => s.Seat != _viewerSeat).ToList();
         _leave.Open(
             others.Count == 1 ? _localizer.Translate("matchview.leave.opponent_wins") : _localizer.Translate($"matchview.leave.place_{_seats.Count}"),
             penalty: others.Any(s => !s.IsBot));
     }
 
-    private int Homes(bool own) =>
-        _view?.Seats.First(s => s.Seat == _viewerSeat == own).Pawns.Count(p => p.Location.Zone == PawnZone.Home) ?? 0;
+    /// <summary>Opens once, when the player gets a place and at least two others still play.</summary>
+    private void ShowFinished(GameView view)
+    {
+        var place = PlaceOf(view.FinishedSeats, _viewerSeat);
+        var playing = view.Seats.Count - view.FinishedSeats.Count;
+        if (_finishedShown || place == 0 || playing < 2) return;
+        _finishedShown = true;
+        CloseWindows();
+        _finished.Open(place, playing);
+    }
+
+    private SeatInfo Info(int seat)
+    {
+        var info = _seats.First(s => s.Seat == seat);
+        return new SeatInfo(info.Player.DisplayName, info.IsBot, SeatStyle.Of(seat, _viewerSeat, _seats.Count));
+    }
+
+    /// <summary>From 1. Zero when the seat is not on the list.</summary>
+    private static int PlaceOf(IReadOnlyList<int> places, int seat) => places.ToList().IndexOf(seat) + 1;
+
+    private int Homes(int seat) =>
+        _view?.Seats.First(s => s.Seat == seat).Pawns.Count(p => p.Location.Zone == PawnZone.Home) ?? 0;
 
     private string Translate(string key) => CatalogTexts.Readable(key, _localizer.Translate(key));
 

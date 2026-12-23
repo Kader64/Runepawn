@@ -72,5 +72,16 @@
   "matchview.leave.place_4": "You finish in 4th place",
   "matchview.leave.penalty": "Leaving early will result in a penalty",
   "matchview.leave.stay": "Keep playing",
-  "matchview.leave.confirm": "Leave"
+  "matchview.leave.confirm": "Leave",
+  "matchview.intro.title_many": "Opponents found!",
+  "matchview.place.1": "1st place",
+  "matchview.place.2": "2nd place",
+  "matchview.place.3": "3rd place",
+  "matchview.place.4": "4th place",
+  "matchview.result.lost_place_text": "{0}. {1} wins this match",
+  "matchview.finished.title": "{0}!",
+  "matchview.finished.playing_2": "Two players are still in the game",
+  "matchview.finished.playing_3": "Three players are still in the game",
+  "matchview.finished.watch": "Keep watching",
+  "matchview.finished.no_penalty": "Leaving now has no penalty"
 }

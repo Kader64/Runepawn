@@ -283,7 +283,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             Check(hud.Message.GetGlobalRect().Encloses(_screen.GetViewportRect()), $"{size}: the message does not cover the screen.");
             hud.ShowProblem(null);
 
-            foreach (var (window, open) in new (MatchWindow, Action)[] { (hud.Menu, hud.Menu.Open), (hud.Leave, () => hud.Leave.Open("Result", penalty: true)) })
+            foreach (var (window, open) in new (MatchWindow, Action)[] { (hud.Menu, hud.Menu.Open), (hud.Leave, () => hud.Leave.Open("Result", penalty: true)), (hud.Finished, () => hud.Finished.Open(2, 2)) })
             {
                 open();
                 await NextFrameAsync();
@@ -293,7 +293,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
                 window.Visible = false;
             }
 
-            hud.ShowResult(0, MatchEndReason.AllPawnsHome);
+            hud.ShowResult([0, 1], MatchEndReason.AllPawnsHome);
             await NextFrameAsync();
             await NextFrameAsync();
             CheckButtons("result");
@@ -349,6 +349,31 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         Check(_screen.HandleBackButton() && _screen.Hud.Menu.Visible, "The menu must open.");
         Check(_screen.HandleBackButton() && !_screen.Hud.Menu.Visible, "The menu must close.");
         Equal(0, _server.Leaves);
+    }
+
+    [EngineTest]
+    public async Task Four_players_get_places_and_may_leave_early()
+    {
+        await OpenAsync(0, m => m.Prompt is not null);
+        var hud = _screen.Hud;
+
+        FourPlayers.Show(hud, viewer: 1, finished: [2, 1]);
+        Check(hud.Finished.Visible, "The player has a place, so the choice must be there.");
+        _screen.HandleBackButton();
+        FourPlayers.Show(hud, viewer: 1, finished: [2, 1]);
+        Check(!hud.Finished.Visible, "The question must not come back.");
+
+        foreach (var (places, title) in new[]
+                 {
+                     (new[] { 1, 0, 2, 3 }, "matchview.result.won"), ([0, 1, 2, 3], "matchview.place.2"),
+                     ([0, 2, 1, 3], "matchview.place.3"), ([0, 2, 3, 1], "matchview.result.lost"),
+                 })
+        {
+            hud.ShowResult(places, MatchEndReason.AllPawnsHome);
+            await NextFrameAsync();
+            Check(hud.Result.Visible && hud.Result.TitleKey == title, $"Expected {title}, got {hud.Result.TitleKey}.");
+            Equal(4, hud.Result.FindChildren("*", nameof(Control), owned: false).OfType<ResultRow>().Count());
+        }
     }
 
     [EngineTest]
