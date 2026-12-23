@@ -21,12 +21,12 @@ GROUND = -.05  # height of the lawn, the water and so on
 
 PAINT = GROUND + .012  # the circle lies on the ground as if it was painted there
 
-# Four tones of one colour: the player's colour on tiles, a light circle, a dark sign and the rings. Then the ground around the circle.
+# Three tones of one colour: the player's colour on tiles, a light circle, and one dark tone for the sign and every ring. Then the ground around the circle.
 TONES = {
-    "blue": ("#3d86f4", "#93bffb", "#1c479c", "#2a66d8", "#35b3d6"),
-    "red": ("#e2475a", "#ffa49c", "#8c1c34", "#cc3049", "#6d4054"),
-    "green": ("#35ab5e", "#9fdfa6", "#17653a", "#1f8a4a", "#6fb648"),
-    "yellow": ("#f5b62f", "#ffe195", "#85500f", "#dc8c14", "#dfa662"),
+    "blue": ("#3d86f4", "#93bffb", "#2355bd", "#35b3d6"),
+    "red": ("#e2475a", "#ffa49c", "#b02540", "#6d4054"),
+    "green": ("#35ab5e", "#9fdfa6", "#1a7340", "#6fb648"),
+    "yellow": ("#f5b62f", "#ffe195", "#a8640f", "#dfa662"),
 }
 WHITE = screen("#ffffff")
 GRASS, GRASS_DARK, WOOD = screen("#6fb648"), screen("#3f8a43"), screen("#8a5a3a")
@@ -224,7 +224,7 @@ def sign(mats, name, parent, at, color, size, ring):
 
 
 def painted_ring(outer, inner, seg=72):
-    """Flat ring, or a disc when there is no inner radius. Divided, so that the soft shadows of the pawn places stay next to them."""
+    """Flat ring, or a disc when there is no inner radius. Divided, so that soft shadows stay close to what throws them."""
     steps = max(1, round((outer - inner) / .14))
     v = [polar(outer + (inner - outer) * i / steps, 2 * math.pi * k / seg, 0) for i in range(steps + (inner > 0)) for k in range(seg)]
     f = [(i * seg + k, i * seg + (k + 1) % seg, (i + 1) * seg + (k + 1) % seg, (i + 1) * seg + k)
@@ -237,21 +237,19 @@ def painted_ring(outer, inner, seg=72):
 
 def build_side(mats, color):
     b = Builder("Side", mats)
-    main, light, _, ring, land = (screen(tone) for tone in TONES[color])
+    main, light, ring, land = (screen(tone) for tone in TONES[color])
     ground(b, land)
     LANDSCAPES[color](b, random.Random(7))
 
-    # Flat light circle with a ring at its edge and another around the centre, where the die lands.
-    m = Matrix.Translation(MID + Vector((0, 0, PAINT)))
-    for outer, inner, tone in ((BASE_RADIUS, 2.48, ring), (2.48, CENTRE_RADIUS, light), (CENTRE_RADIUS, .97, ring), (.97, 0, mix(light, WHITE, .35))):
+    # Everything in the circle is flat: a ring at its edge, the centre, where the die lands, and the places of the pawns.
+    m, pale = Matrix.Translation(MID + Vector((0, 0, PAINT))), mix(light, WHITE, .35)
+    for outer, inner, tone in ((BASE_RADIUS, 2.48, ring), (2.48, CENTRE_RADIUS, light), (CENTRE_RADIUS, .97, ring), (.97, 0, pale)):
         b.add(*painted_ring(outer, inner), PAINTED, tone, matrix=m)
     nodes, homes = {}, {}
     for k, (x, y) in enumerate(((-1.24, -1.24), (1.24, -1.24), (-1.24, 1.24), (1.24, 1.24))):
-        nodes[f"StartBase_{k}"] = spot(x, y, PAINT + .072)
-        p = Matrix.Translation(spot(x, y, PAINT + .012)) @ Matrix.Diagonal((.9, .9, 1, 1))
-        b.add(*lathe([(.62, -.05), (.62, .02), (.56, .06), (.01, .06)], 28), PAINTED, screen("#bcb3dc"), matrix=p, sharp=40)
-        b.add(*tube([(.575 * math.cos(t), .575 * math.sin(t), .045) for t in (2 * math.pi * j / 28 for j in range(28))],
-                    .028, 5, closed=True), METAL, GOLD, matrix=p, sharp=80)
+        nodes[f"StartBase_{k}"] = at = spot(x, y, PAINT + .003)  # close to the circle, or the circle would get a soft shadow
+        b.add(*painted_ring(.61, .53, 36), PAINTED, ring, matrix=Matrix.Translation(at))
+        b.add(*painted_ring(.53, 0, 36), PAINTED, pale, matrix=Matrix.Translation(at))
 
     # Start tile, home lane and podium.
     tile(b, START, light)
@@ -264,7 +262,7 @@ def build_side(mats, color):
     b.add(v, f, PAINTED, main, bevel=.02, sharp=30)
     for k, (x, y) in enumerate(((-.225, -.775), (.225, -.775), (-.225, -1.225), (.225, -1.225))):
         homes[f"Home_{k}"] = at = Vector((x, y, HOME_HEIGHT))
-        b.add(*lathe([(.185, -.01), (.185, .004), (.160, .006), (.155, -.004)], 20), METAL, GOLD, matrix=Matrix.Translation(at))
+        b.add(*painted_ring(.185, .155, 24), PAINTED, ring, matrix=Matrix.Translation(at + Vector((0, 0, .003))))
 
     obj = b.finish(ao_distance=.45, ao_strength=.5)
     add_nodes(obj, nodes)
