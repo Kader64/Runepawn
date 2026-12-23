@@ -11,7 +11,7 @@
   "menu.home.guest": "Konto gościa",
   "menu.home.reconnecting": "Wznawianie połączenia…",
   "menu.home.mode": "Pojedynek 1 na 1",
-  "menu.home.mode_info": "Pierwszy gracz z 4 pionkami w bazie końcowej wygrywa",
+  "menu.home.mode_info": "Wygrywa, kto pierwszy wprowadzi 4 pionki",
   "menu.home.play": "Graj",
   "menu.home.fix_loadout": "Popraw zestaw",
   "menu.tab.loadout": "Zestaw",

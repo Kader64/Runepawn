@@ -21,15 +21,22 @@ Everything between launching the game and entering a match: loading, guest entry
 | `SearchStarted`, `SearchCancelled`, `SearchFailed`, `MatchReady` | Follow the search. Network also reports a connection lost during a search as `SearchFailed`. |
 | `ILoadoutClient` | Only `GetLoadoutAsync`, to show the player's pawns on the Battle tab. |
 | `IScreenNavigator` | Changes screens and mounts `Loadout` and `Settings` as tabs. |
-| `IBackButtonHandler` | On `Home`, back cancels a search or returns to the Battle tab. On the Battle tab App closes the game. |
+| `IBackButtonHandler` | On `Home`, back cancels a search, lets the mounted Loadout tab close what it has open, or returns to the Battle tab. On the Battle tab App closes the game. |
 | `ConnectionStateChanged` | Shows that the connection is being restored. |
-| `AssetFolders`, `ModelNames` | 3D pawns on the Battle tab. Plain shapes are drawn while any of the models is missing. |
+| `AssetFolders`, `ModelNames`, `UiNames`, `ThemeVariations` | The look of the main screen and the 3D pawns on its podium. |
 
 On `MatchReady` Menu only shows the `Match` screen. MatchView finds the match with `GetActiveMatchAsync` and joins it.
 
+## Layout of the Battle tab
+
+`BattlePage` holds the positions of all parts for a 1080x2400 and a 1080x1920 screen and interpolates between them, so a change of the design is a change of its table. The podium always keeps the ratio of its picture.
+
+Check the colors of the pawns with the Vulkan renderer, which phones use (`--rendering-method mobile`). The OpenGL one shows them darker.
+
 ## A screen mounted as a tab
 
-- It gets the area between the top bar and the bottom bar, and the backdrop is already behind it.
+- It gets the area from the top of the safe area to the tab bar, and the background is already behind it.
+- The chosen tab sticks out about 40 above the bar, over the bottom edge of the page.
 - `TabPager` reads horizontal swipes before the controls do, and cancels the press, so a swipe never clicks. A swipe that starts on a `Slider` moves the slider.
 
 ## Trying it without a server
@@ -45,6 +52,7 @@ godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8
 | `--language=pl` | Sets the language |
 | `--login-error=NoConnection`, `--join-error=LoadoutIncomplete` | The fake server refuses with this `ErrorCode` |
 | `--opponent-after=8` | Seconds until an opponent is found |
+| `--top-inset=100` | Leaves a strip free at the top, as on a phone with a camera hole |
 | `--search-for=65` | Starts a search at once, as if it had already lasted this long |
 
 ## Sounds

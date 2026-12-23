@@ -43,7 +43,6 @@ internal sealed partial class TabPager : Control
 
     public override void _Ready()
     {
-        ClipContents = true;
         Resized += Arrange;
         Arrange();
     }
