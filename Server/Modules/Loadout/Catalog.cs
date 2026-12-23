@@ -94,7 +94,7 @@ internal sealed record Catalog(
         int? UsesPerLife = null, int? CooldownTurns = null, IReadOnlyDictionary<string, JsonElement>? Values = null);
 
     private sealed record CommanderEntry(
-        CommanderId Id, Texts Name, Texts Description,
+        CommanderId Id, Texts Name, Texts Description, AbilityKind? Kind = null,
         int? UsesPerMatch = null, int? CooldownTurns = null, IReadOnlyDictionary<string, JsonElement>? Values = null);
 
     private sealed record Texts(string En, string Pl);

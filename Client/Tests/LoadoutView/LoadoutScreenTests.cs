@@ -2,6 +2,7 @@ using Godot;
 using Runepawn.Client.LoadoutView;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.Tests.LoadoutView;
 
@@ -16,11 +17,10 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     {
         await OpenAsync();
 
-        Equal(4, Cards("%Slots").Count);
+        Equal(4, Places.Count);
         Equal(6, Cards("%PawnGrid").Count);
-        Equal(1, Cards("%CommanderGrid").Count);
-        Check(HasText(Cards("%Slots")[0], "pawn.wolf.name"), "The first slot must hold the Wolf.");
-        Check(HasText(Cards("%PawnGrid")[4], "loadout.kind.active"), "A free pawn shows its ability type.");
+        Check(!_screen.GetNode<Control>("%Commanders").Visible, "There is no choice with one commander.");
+        Check(HasText(Places[0], "pawn.wolf.name"), "The first slot must hold the Wolf.");
     }
 
     [EngineTest]
@@ -28,8 +28,8 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     {
         await OpenAsync();
 
-        foreach (var card in Cards("%PawnGrid").Concat(Cards("%Slots")).Concat(Cards("%CommanderGrid")))
-            Check(card.FindChildren("*", "TextureRect", owned: false).Cast<TextureRect>().Single().Texture is not null, "A model is missing.");
+        foreach (var card in Cards("%PawnGrid"))
+            Check(card.FindChildren("*", "TextureRect", owned: false).Cast<TextureRect>().All(picture => picture.Texture is not null), "A model is missing.");
     }
 
     [EngineTest]
@@ -37,10 +37,12 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     {
         await OpenAsync();
 
-        Press(_screen.GetNode("%Filters").GetChild<Button>(3));
+        Press(_screen.GetNode("%Filters").GetChild<Button>(1));
+        Equal(2, Cards("%PawnGrid").Count);
 
-        Equal(1, Cards("%PawnGrid").Count);
-        Check(HasText(Cards("%PawnGrid")[0], "pawn.wizard.name"), "Only the Wizard takes a turn.");
+        Press(_screen.GetNode("%Filters").GetChild<Button>(3));
+        Equal(0, Cards("%PawnGrid").Count);
+        Check(_screen.GetNode<Control>("%NoPawns").Visible, "An empty list is explained.");
     }
 
     [EngineTest]
@@ -49,13 +51,13 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         await OpenAsync();
 
         Press(Cards("%PawnGrid")[5]);
-        Check(_screen.GetNode<Control>("Details").Visible, "A card opens its details.");
+        Check(_screen.GetNode<CanvasLayer>("Details").Visible, "A card opens its details.");
         Press(_screen.GetNode<Button>("%Action"));
-        Check(_screen.GetNode<Control>("%CancelSwap").Visible, "A full loadout asks for the slot.");
-        Press(Cards("%Slots")[1]);
+        Check(IsSwapping, "A full loadout asks for the slot.");
+        Press(Places[1]);
 
         Equal(PawnTypes.Assassin, _client.Stored.Pawns[1]);
-        Check(!_screen.GetNode<Control>("%CancelSwap").Visible, "The swap is over.");
+        Check(!IsSwapping, "The swap is over.");
     }
 
     [EngineTest]
@@ -63,10 +65,10 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     {
         await OpenAsync();
 
-        Press(Cards("%Slots")[0]);
+        Press(Places[0]);
         Press(_screen.GetNode<Button>("%Action"));
         Equal(0, _client.SaveRequests.Count);
-        Equal("ErrorLabel", _screen.GetNode<Label>("%Status").ThemeTypeVariation.ToString());
+        Equal("ErrorLabel", _screen.GetNode<Label>("%Case/%Status").ThemeTypeVariation.ToString());
 
         Press(Cards("%PawnGrid")[4]);
         Press(_screen.GetNode<Button>("%Action"));
@@ -95,7 +97,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         _client.SaveGate = gate.Task;
         Press(Cards("%PawnGrid")[4]);
         Press(_screen.GetNode<Button>("%Action"));
-        Press(Cards("%Slots")[3]);
+        Press(Places[3]);
 
         _screen.Free();
         gate.SetResult();
@@ -131,29 +133,110 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
                 button.EmitSignal(BaseButton.SignalName.ButtonDown);
                 Check(click.Playing, $"The button {button.Name} is silent.");
             }
-            Press(Cards("%Slots")[slot]);
+            Press(Places[slot]);
             Press(_screen.GetNode<Button>("%Action"));
         }
     }
 
-    /// <summary>16:9 and 20:9, as a whole screen and as a tab between the menu's bars.</summary>
+    [EngineTest]
+    public async Task Case_scrolls_away_and_comes_back_for_a_swap()
+    {
+        await OpenAsync();
+        var scroll = _screen.GetNode<ScrollContainer>("%Content");
+        scroll.ScrollVertical = 10000;
+        await NextFrameAsync();
+        Check(scroll.ScrollVertical > 0, "The whole screen scrolls.");
+        Check(_screen.GetNode<Control>("%Case").GlobalPosition.Y < 0, "The case scrolls with the list.");
+
+        Press(Cards("%PawnGrid")[4]);
+        Press(_screen.GetNode<Button>("%Action"));
+        await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+
+        Check(_screen.GetNode<Control>("%Case").GlobalPosition.Y >= 0, "The player must see the places to choose from.");
+    }
+
+    [EngineTest]
+    public async Task Swap_can_be_cancelled()
+    {
+        await OpenAsync();
+
+        foreach (var cancel in new Action[] { () => Press(_screen.GetNode<Button>("%Case/%StatusButton")), () => _screen.HandleBackButton() })
+        {
+            Press(Cards("%PawnGrid")[4]);
+            Press(_screen.GetNode<Button>("%Action"));
+            Check(IsSwapping, "The swap must start.");
+            cancel();
+            Check(!IsSwapping, "The swap must end.");
+        }
+        Equal(0, _client.SaveRequests.Count);
+    }
+
+    [EngineTest]
+    public async Task Back_button_closes_the_details_first()
+    {
+        await OpenAsync();
+        Press(Cards("%PawnGrid")[4]);
+
+        Check(_screen.HandleBackButton(), "The window takes the press.");
+        Check(!_screen.GetNode<CanvasLayer>("Details").Visible, "The window must close.");
+        Check(!_screen.HandleBackButton(), "Nothing is left to close.");
+    }
+
+    [EngineTest]
+    public async Task Failed_save_can_be_repeated()
+    {
+        await OpenAsync();
+        _client.Failure = ErrorCode.NoConnection;
+        Press(Cards("%PawnGrid")[4]);
+        Press(_screen.GetNode<Button>("%Action"));
+        Press(Places[0]);
+        Equal("loadout.status.failed", _screen.GetNode<Label>("%Case/%Status").Text);
+
+        _client.Failure = null;
+        Press(_screen.GetNode<Button>("%Case/%StatusButton"));
+
+        Equal(PawnTypes.Trapper, _client.Stored.Pawns[0]);
+        Equal("loadout.status.saved", _screen.GetNode<Label>("%Case/%Status").Text);
+    }
+
+    [EngineTest]
+    public async Task Second_commander_can_be_chosen()
+    {
+        var second = new CommanderId("second");
+        _client.MoreCommanders.Add(new CommanderDefinition(second, "commander.oracle.name", "commander.oracle.description", 1));
+        _client.OwnedCommanders.Add(second);
+        await OpenAsync();
+
+        Press(Cards("%CommanderGrid")[1]);
+        Press(_screen.GetNode<Button>("%Action"));
+
+        Equal(second, _client.Stored.Commander);
+    }
+
+    /// <summary>16:9 and 20:9, as a whole screen and as a tab above the menu's bar, and a wide window on a computer.</summary>
     [EngineTest]
     public async Task Layout_fits_every_screen_and_language()
     {
-        foreach (var size in new Vector2I[] { new(1080, 1920), new(1080, 2400), new(1080, 1570), new(1080, 2050) })
+        FakeServices.AddMorePawns(_client);
+        foreach (var size in new Vector2I[] { new(1080, 1920), new(1080, 2400), new(1080, 1670), new(1080, 2150), new(3413, 1920) })
             foreach (var locale in new[] { "pl", "en" })
             {
                 TranslationServer.SetLocale(locale);
                 await OpenAsync(size);
                 CheckFits(size, locale);
 
-                Press(Cards("%PawnGrid")[4]);
-                await NextFrameAsync();
-                CheckFits(size, locale);
-
-                Press(_screen.GetNode<Button>("%Action"));
-                await NextFrameAsync();
-                CheckFits(size, locale);
+                for (var i = 0; i < Cards("%PawnGrid").Count; i++)
+                {
+                    Press(Cards("%PawnGrid")[i]);
+                    await NextFrameAsync();
+                    var window = _screen.GetNode<Control>("Details/Center/Window").GetGlobalRect().Grow(1);
+                    // In a tab the window covers the whole screen, never lower than 1920.
+                    Check(size.Y < 1920 || (window.Position.Y >= 48 && window.End.Y <= size.Y + 1), $"{size} {locale}: details {i} do not fit: {window}.");
+                    CheckFits(size, locale);
+                    if (_client.Stored.Pawns.Contains(_client.OwnedPawns[i])) _screen.HandleBackButton();
+                    else Press(_screen.GetNode<Button>("%Action"));
+                    CheckFits(size, locale);
+                }
                 _screen.GetParent().Free();
             }
     }
@@ -162,22 +245,23 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     {
         var where = $"{size.X}x{size.Y} {locale}";
         Check(_screen.Size == size, $"{where}: the screen grew to {_screen.Size}.");
-        var list = _screen.GetNode<Control>("%Collection");
-        Check(list.Size.Y >= 420, $"{where}: only {list.Size.Y} px are left for the collection.");
-
-        foreach (var control in _screen.FindChildren("*", "Control", owned: false).Cast<Control>().Where(c => c.IsVisibleInTree()))
+        foreach (var label in _screen.FindChildren("*", "Label", owned: false).Cast<Label>().Where(label => label.IsVisibleInTree()))
         {
-            var rect = control.GetGlobalRect();
-            Check(rect.Position.X >= -1 && rect.End.X <= size.X + 1, $"{where}: {control.Name} sticks out sideways: {rect}.");
-            Check(list.IsAncestorOf(control) || (rect.Position.Y >= -1 && rect.End.Y <= size.Y + 1),
-                $"{where}: {control.Name} sticks out vertically: {rect}.");
-            if (control is Label { ClipText: true } label)
-            {
-                var width = label.GetThemeFont("font").GetStringSize(label.Tr(label.Text), fontSize: label.GetThemeFontSize("font_size")).X;
-                Check(width <= label.Size.X + 1, $"{where}: the text {label.Text} is cut off.");
-            }
+            var (inside, outside) = (label.GetGlobalRect(), label.GetParent<Control>().GetGlobalRect().Grow(1));
+            Check(inside.Position.X >= outside.Position.X && inside.End.X <= outside.End.X, $"{where}: {label.Text} is too wide: {inside} in {outside}.");
+            Check(label.TextOverrunBehavior == TextServer.OverrunBehavior.NoTrimming || label.GetVisibleLineCount() == label.GetLineCount(), $"{where}: {label.Text} is cut off.");
         }
+        foreach (var name in new[] { "%Case", "%PawnGrid", "%Filters" })
+        {
+            var rect = _screen.GetNode<Control>(name).GetGlobalRect();
+            Check(rect.Position.X >= 0 && rect.End.X <= size.X, $"{where}: {name} sticks out: {rect}.");
+        }
+        Equal(1040, (int)_screen.GetNode<Control>("%Filters").Size.X);
     }
+
+    private bool IsSwapping => _screen.GetNode<Control>("%Case/%Cancel").Visible;
+
+    private List<Button> Places => [.. _screen.GetNode("%Case/%Places").GetChildren().Cast<Button>()];
 
     private async Task OpenAsync(Vector2I? size = null)
     {

@@ -56,9 +56,7 @@ internal sealed class LoadoutEditor(ILoadoutClient client)
 
     public PawnDefinition? Pawn(PawnTypeId? id) => Pawns.FirstOrDefault(pawn => pawn.Id == id);
 
-    /// <param name="kind"><c>null</c> returns every pawn.</param>
-    public IEnumerable<PawnDefinition> PawnsOf(AbilityKind? kind) =>
-        Pawns.Where(pawn => kind is null || pawn.Ability.Kind == kind);
+    public IEnumerable<PawnDefinition> PawnsWith(Func<AbilityDefinition, bool> matches) => Pawns.Where(pawn => matches(pawn.Ability));
 
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {

@@ -2,6 +2,8 @@ using Godot;
 using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Client.App;
 using Runepawn.Contracts.Client;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.Tests.LoadoutView;
 
@@ -14,9 +16,23 @@ internal static class FakeServices
         .AddSingleton<ILocalizer, FakeLocalizer>()
         .BuildServiceProvider();
 
+    /// <summary>The pawns added after the MVP, which make the list longer.</summary>
+    public static void AddMorePawns(FakeLoadoutClient client)
+    {
+        client.MorePawns.AddRange(
+        [
+            FakeLoadoutClient.Pawn(PawnTypes.Inferno, Abilities.EternalFlame, AbilityKind.Passive, null),
+            FakeLoadoutClient.Pawn(PawnTypes.SoulCollector, Abilities.SoulHarvest, AbilityKind.Passive, null),
+            FakeLoadoutClient.Pawn(PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1),
+            FakeLoadoutClient.Pawn(PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive, null),
+            FakeLoadoutClient.Pawn(PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive, null),
+        ]);
+        client.OwnedPawns.AddRange(client.MorePawns.Select(pawn => pawn.Id));
+    }
+
     private static bool _textsLoaded;
 
-    /// <summary>Gives the module's own texts to Godot, once per run.</summary>
+    /// <summary>Gives the texts of the module and of the characters to Godot, once per run.</summary>
     public static void LoadTexts()
     {
         if (_textsLoaded) return;

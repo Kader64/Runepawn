@@ -1,10 +1,11 @@
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Loadout;
+using Runepawn.Server.GameRules.Abilities.Active;
 
 namespace Runepawn.Server.GameRules;
 
-/// <summary>Turn flow of a 1v1 match. Moves and captures are in <see cref="Play"/>, abilities, commanders and statuses in <see cref="Rulebook"/>.</summary>
+/// <summary>Turn flow of a 1v1 match. Moves and captures are in <see cref="Play"/>, everything that characters do in <see cref="Rulebook"/>.</summary>
 internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 {
     public RulesOutcome CreateGame(MatchSetup setup)
@@ -52,6 +53,9 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
                 break;
             case UseAbility use:
                 ActivateAbility(play, play.Pawn(use.Pawn), use.Target);
+                break;
+            case UseCommander order:
+                GiveOrder(play, play.Pawn(order.Pawn), order.Target);
                 break;
             case EndTurn:
                 FinishTurn(play);
@@ -111,7 +115,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             case TurnPhase.BeforeRoll:
                 actions.Add(new LegalAction(new RollDice(), null, []));
                 // A roll meant for one pawn cannot be traded for an ability that ends the turn.
-                AddAbilities(actions, play, seat, beforeRoll: state.RollOnlyFor is null);
+                AddActiveParts(actions, play, seat, beforeRoll: state.RollOnlyFor is null);
                 break;
 
             case TurnPhase.ChooseMove:
@@ -129,30 +133,36 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
                     actions.Add(new LegalAction(new RerollDice(), null, []));
                 if (!canMove)
                 {
-                    AddAbilities(actions, play, seat, beforeRoll: false);
+                    AddActiveParts(actions, play, seat, beforeRoll: false);
                     actions.Add(new LegalAction(new EndTurn(), null, []));
                 }
                 break;
 
             case TurnPhase.AfterMove:
-                AddAbilities(actions, play, seat, beforeRoll: false);
+                AddActiveParts(actions, play, seat, beforeRoll: false);
                 actions.Add(new LegalAction(new EndTurn(), null, []));
                 break;
         }
         return actions;
     }
 
-    private static void AddAbilities(List<LegalAction> actions, Play play, SeatState seat, bool beforeRoll)
+    private void AddActiveParts(List<LegalAction> actions, Play play, SeatState seat, bool beforeRoll)
     {
         foreach (var pawn in seat.Pawns)
-        {
-            var ability = play.AbilityOf(pawn);
-            if (ability.Active is not { } active || (ability.Kind == AbilityKind.ActiveTurn && !beforeRoll)) continue;
-            if (pawn.Location.Zone is PawnZone.StartBase or PawnZone.Home) continue;
-            if (pawn.LeftBaseThisTurn || !play.CanAct(pawn) || !IsReady(pawn.AbilityUsesLeft, pawn.AbilityCooldownLeft)) continue;
+            if (play.AbilityOf(pawn) is { Active: { } active } ability && IsReady(pawn.AbilityUsesLeft, pawn.AbilityCooldownLeft))
+                Add(pawn, ability.Kind, active, target => new UseAbility(pawn.Pawn, target));
 
-            foreach (var option in active.GetOptions(play, pawn))
-                actions.Add(new LegalAction(new UseAbility(pawn.Pawn, option.Target), option.Destination, option.Captures));
+        if (rules.Commanders[seat.Commander].Order is { } order && IsReady(seat.CommanderUsesLeft, seat.CommanderCooldownLeft))
+            foreach (var pawn in seat.Pawns)
+                Add(pawn, order.Kind, order.Part, target => new UseCommander(pawn.Pawn, target));
+
+        void Add(PawnState pawn, AbilityKind kind, ActivePart part, Func<PawnRef?, GameAction> action)
+        {
+            if (kind == AbilityKind.ActiveTurn && !beforeRoll) return;
+            if (pawn.Location.Zone is PawnZone.StartBase or PawnZone.Home || pawn.LeftBaseThisTurn || !play.CanAct(pawn)) return;
+
+            foreach (var option in part.GetOptions(play, pawn))
+                actions.Add(new LegalAction(action(option.Target), option.Destination, option.Captures));
         }
     }
 
@@ -166,10 +176,16 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 
     private static void Reroll(Play play, int value)
     {
-        var seat = play.State.Seats[play.State.ActiveSeat];
-        play.Update(seat with { CommanderUsesLeft = seat.CommanderUsesLeft - 1, CommanderCooldownLeft = seat.CommanderCooldownTurns ?? 0 });
+        var seat = SpendCommander(play);
         play.Emit(new CommanderUsed(seat.Seat, seat.Commander));
         Roll(play, value, isReroll: true);
+    }
+
+    private static SeatState SpendCommander(Play play)
+    {
+        var seat = play.State.Seats[play.State.ActiveSeat];
+        play.Update(seat with { CommanderUsesLeft = seat.CommanderUsesLeft - 1, CommanderCooldownLeft = seat.CommanderCooldownTurns ?? 0 });
+        return seat;
     }
 
     private static void Move(Play play, PawnState pawn)
@@ -192,7 +208,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         if (plan.Destination.Zone == PawnZone.Track)
         {
             // The trap works first, so it also protects the pawn standing on it.
-            if (play.TriggerTrap(pawn.Pawn)) return;
+            if (play.EnterTile(pawn.Pawn)) return;
             CaptureOccupant(play, pawn.Pawn, plan);
             var moved = play.Pawn(pawn.Pawn);
             if (!wasExtraRollForPawn && play.PassivesOf(moved).Any(passive => passive.GivesExtraRoll(play, moved)))
@@ -219,7 +235,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     private static void ReachHome(Play play, PawnRef pawn)
     {
         play.Emit(new PawnReachedHome(pawn));
-        play.RemoveTraps(pawn);
+        play.LeaveObjects(pawn);
         if (play.State.Seats[pawn.Seat].Pawns.Any(p => p.Location.Zone != PawnZone.Home))
         {
             var home = play.Pawn(pawn);
@@ -236,9 +252,22 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         var ability = play.AbilityOf(pawn);
         play.Update(pawn with { AbilityUsesLeft = pawn.AbilityUsesLeft - 1, AbilityCooldownLeft = pawn.AbilityCooldownTurns ?? 0 });
         play.Emit(new AbilityUsed(pawn.Pawn, ability.Id, target), ability.IsHidden ? pawn.Pawn.Seat : null);
-        ability.Active!.Effect.Apply(play, play.Pawn(pawn.Pawn), target is { } aim ? play.Pawn(aim) : null);
+        Activate(play, ability.Kind, ability.Active!, pawn.Pawn, target);
+    }
 
-        if (ability.Kind == AbilityKind.ActiveTurn) FinishTurn(play);
+    private void GiveOrder(Play play, PawnState pawn, PawnRef? target)
+    {
+        var seat = SpendCommander(play);
+        var order = rules.Commanders[seat.Commander].Order!;
+        play.Emit(new CommanderUsed(seat.Seat, seat.Commander, pawn.Pawn, target), order.Part.Effect.IsHidden ? seat.Seat : null);
+        Activate(play, order.Kind, order.Part, pawn.Pawn, target);
+    }
+
+    private static void Activate(Play play, AbilityKind kind, ActivePart part, PawnRef pawn, PawnRef? target)
+    {
+        part.Effect.Apply(play, play.Pawn(pawn), target is { } aim ? play.Pawn(aim) : null);
+
+        if (kind == AbilityKind.ActiveTurn) FinishTurn(play);
         // An ability used after a roll without a move closes the roll, even if it has just made a move possible.
         else if (play.State.Phase == TurnPhase.ChooseMove) CloseRoll(play);
     }
@@ -309,15 +338,17 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 
         var actions = GetLegalActions(play);
         if (actions.All(legal => legal.Action is EndTurn)) FinishTurn(play);
-        // The roll is of no use anymore, only ACTIVE abilities are left.
-        else if (actions.All(legal => legal.Action is EndTurn or UseAbility))
+        // The roll is of no use anymore, only ACTIVE abilities and orders are left.
+        else if (actions.All(legal => legal.Action is EndTurn or UseAbility or UseCommander))
             CloseRoll(play);
     }
 
     private static void CloseRoll(Play play) =>
         play.State = play.State with { Phase = TurnPhase.AfterMove, Roll = null, RollIsFinal = false, RollOnlyFor = null };
 
-    private SeatState HideAbilityUses(SeatState seat) => seat with
+    private SeatState HideAbilityUses(SeatState seat) => (rules.Commanders[seat.Commander].Order?.Part.Effect.IsHidden == true
+        ? seat with { CommanderUsesLeft = null, CommanderCooldownLeft = 0 }
+        : seat) with
     {
         Pawns = [.. seat.Pawns.Select(pawn => rules.Abilities[pawn.Type].IsHidden ? pawn with { AbilityUsesLeft = null, AbilityCooldownLeft = 0 } : pawn)],
     };

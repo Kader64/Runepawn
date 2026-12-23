@@ -121,14 +121,14 @@ internal sealed class Play(GameState state, Rulebook rules)
         && PassivesOf(pawn).All(passive => passive.AllowsCapturing)
         && (leavesBase || !Track.IsStartTile(occupant.Location.Index));
 
-    /// <summary>Sends the pawn back to its start base. It loses its effects, traps and stacks and gets its ability uses back.</summary>
+    /// <summary>Sends the pawn back to its start base. It loses its effects, stacks and what it left on the board and gets its ability uses back.</summary>
     public void Capture(PawnRef victim, PawnRef capturedBy, CaptureCause cause)
     {
         var pawn = Pawn(victim);
         Update(pawn with { Location = Track.StartBase, Steps = null, LeftBaseThisTurn = false, Effects = [], AbilityUsesLeft = pawn.AbilityUses, Stacks = 0 });
         Emit(new PawnCaptured(victim, pawn.Location, capturedBy, cause));
         foreach (var effect in pawn.Effects) Emit(new EffectRemoved(victim, effect.Id, EffectRemovalReason.Captured));
-        RemoveTraps(victim);
+        LeaveObjects(victim);
         ForPassivesOnTrack((passive, other) => passive.OnPawnCaptured(this, other, victim));
     }
 
@@ -139,28 +139,15 @@ internal sealed class Play(GameState state, Rulebook rules)
         Emit(new StacksChanged(pawn, stacks));
     }
 
-    /// <summary>Triggers an enemy trap on the tile the pawn has just entered. Returns <c>true</c> when the pawn was captured.</summary>
-    public bool TriggerTrap(PawnRef victim)
+    /// <summary>Lets the things on the board work on a pawn that has just stopped on a new tile.</summary>
+    /// <returns><c>true</c> when the pawn was captured, which ends its move.</returns>
+    public bool EnterTile(PawnRef pawn) =>
+        rules.Objects.Any(kind => Pawn(pawn) is { Location.Zone: PawnZone.Track } entered && kind.OnPawnEntered(this, entered));
+
+    /// <summary>Tells the things on the board that the pawn has left the track for the start base or home.</summary>
+    public void LeaveObjects(PawnRef owner)
     {
-        var pawn = Pawn(victim);
-        // An immune pawn leaves the trap hidden, so nothing may be announced here.
-        if (pawn.Location.Zone != PawnZone.Track || IsImmune(pawn)) return false;
-
-        var trap = State.Traps.FirstOrDefault(t => t.TrackIndex == pawn.Location.Index && t.Owner.Seat != victim.Seat);
-        if (trap is null) return false;
-
-        State = State with { Traps = [.. State.Traps.Where(t => t != trap)] };
-        var owner = Pawn(trap.Owner);
-        Update(owner with { AbilityUsesLeft = owner.AbilityUsesLeft + 1 });
-        Emit(new TrapTriggered(trap.Owner, trap.TrackIndex, victim));
-        Capture(victim, trap.Owner, CaptureCause.Trap);
-        return true;
-    }
-
-    public void RemoveTraps(PawnRef owner)
-    {
-        foreach (var trap in State.Traps.Where(t => t.Owner == owner)) Emit(new TrapRemoved(owner, trap.TrackIndex), owner.Seat);
-        State = State with { Traps = [.. State.Traps.Where(t => t.Owner != owner)] };
+        foreach (var kind in rules.Objects) kind.OnOwnerLeft(this, owner);
     }
 
     public void AddEffect(PawnRef pawn, StatusEffect effect)

@@ -1,11 +1,16 @@
 using Godot;
+using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.LoadoutView;
 
-/// <summary>Sheet over the bottom of the screen that describes one pawn or commander and offers one action.</summary>
-internal sealed partial class DetailsSheet : Control
+/// <summary>What the button of <see cref="DetailsSheet"/> does.</summary>
+/// <param name="IsMain">The orange look, for the action the player most likely came for.</param>
+internal sealed record DetailsAction(string TextKey, bool IsMain, Action Run);
+
+/// <summary>Window over the whole screen, the menu's bar included, that describes one pawn or commander and offers one action.</summary>
+internal sealed partial class DetailsSheet : CanvasLayer
 {
     private Button _action = null!;
     private Action? _onAction;
@@ -20,72 +25,62 @@ internal sealed partial class DetailsSheet : Control
             action?.Invoke();
         };
         GetNode<Button>("%Close").Pressed += Close;
-        GetNode<Control>("Shade").GuiInput += input =>
+        GetNode<Control>("%Shade").GuiInput += input =>
         {
             if (input is InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left }) Close();
         };
     }
 
-    /// <param name="actionKey"><c>null</c> hides the action button.</param>
-    public void Open(PawnDefinition pawn, Texture2D? picture, ILocalizer texts, string? actionKey, Action? onAction)
+    /// <summary>The menu under the window must not take a swipe for a change of tabs.</summary>
+    public override void _Input(InputEvent input)
     {
-        var kind = Look.KeyOf(pawn.Ability.Kind);
-        Fill(picture, pawn.NameKey, pawn.Ability.NameKey, pawn.Ability.DescriptionKey,
-            Limits("loadout.uses", pawn.Ability.Uses, pawn.Ability.CooldownTurns, texts));
-        SetAbilityIcon(FigurePictures.Ability(pawn.Ability.Id));
-        SetKind(kind, Look.Of(pawn.Ability.Kind), kind + ".hint");
-        SetAction(actionKey, onAction);
+        if (Visible && input is InputEventScreenDrag or InputEventMouseMotion { ButtonMask: MouseButtonMask.Left })
+            GetViewport().SetInputAsHandled();
     }
 
-    public void Open(CommanderDefinition commander, Texture2D? picture, ILocalizer texts, string? actionKey, Action? onAction)
+    public void Open(PawnDefinition pawn, Texture2D? picture, ILocalizer texts, DetailsAction? action)
     {
-        Fill(picture, commander.NameKey, null, commander.DescriptionKey,
-            Limits("loadout.uses.match", commander.Uses, commander.CooldownTurns, texts));
-        SetAbilityIcon(null);
-        SetKind("loadout.commander", Look.Gold, "loadout.commander.hint");
-        SetAction(actionKey, onAction);
+        var ability = pawn.Ability;
+        var description = texts.Translate(ability.DescriptionKey);
+        if (ability.Kind == AbilityKind.ActiveTurn) description += " " + texts.Translate("loadout.ends_turn");
+        Fill(picture, pawn.NameKey, AbilityFilter.Of(ability).Icon, ability.NameKey, description, Limits(ability, texts), action);
     }
+
+    public void Open(CommanderDefinition commander, Texture2D? picture, ILocalizer texts, DetailsAction? action) =>
+        Fill(picture, commander.NameKey, null, "loadout.commander", texts.Translate(commander.DescriptionKey),
+            Limits("loadout.uses.match", commander.Uses, commander.CooldownTurns, texts), action);
 
     public void Close() => Visible = false;
 
-    private void Fill(Texture2D? picture, string name, string? ability, string description, string limits)
-    {
-        GetNode<TextureRect>("%Picture").Texture = picture;
-        GetNode<Label>("%Name").Text = name;
-        GetNode<Label>("%Ability").Text = ability ?? "";
-        GetNode<Label>("%Ability").Visible = ability is not null;
-        GetNode<Label>("%Description").Text = description;
-        GetNode<Label>("%Uses").Text = limits;
-        Visible = true;
-    }
+    private static string Limits(AbilityDefinition ability, ILocalizer texts) => ability.Kind == AbilityKind.Passive
+        ? "loadout.uses.passive"
+        : Limits("loadout.uses", ability.Uses, ability.CooldownTurns, texts);
 
     private static string Limits(string usesKey, int? uses, int? cooldownTurns, ILocalizer texts)
     {
         var limits = new List<string>();
         if (uses is { } count) limits.Add(texts.Translate(usesKey, count));
         if (cooldownTurns is { } turns) limits.Add(texts.Translate("loadout.cooldown", turns));
-        return limits.Count > 0 ? string.Join(" · ", limits) : "loadout.uses.unlimited";
+        return limits.Count > 0 ? string.Join(" ", limits) : "loadout.uses.unlimited";
     }
 
-    private void SetAbilityIcon(Texture2D? icon)
+    private void Fill(
+        Texture2D? picture, string name, string? icon, string ability, string description, string limits, DetailsAction? action)
     {
-        var picture = GetNode<TextureRect>("%AbilityIcon");
-        picture.Texture = icon;
-        picture.Visible = icon is not null;
-    }
+        GetNode<TextureRect>("%Picture").Texture = picture;
+        GetNode<Label>("%Name").Text = name;
+        GetNode<TextureRect>("%Kind").Texture = icon is null ? null : Look.Ui(icon);
+        GetNode<TextureRect>("%Kind").Visible = icon is not null;
+        GetNode<Label>("%Ability").Text = ability;
+        GetNode<Label>("%Limits").Text = limits;
+        GetNode<Label>("%Description").Text = description;
 
-    private void SetKind(string text, Color color, string hint)
-    {
-        var kind = GetNode<Label>("%Kind");
-        kind.Text = text;
-        kind.AddThemeColorOverride("font_color", color);
-        GetNode<Label>("%Hint").Text = hint;
-    }
-
-    private void SetAction(string? key, Action? onAction)
-    {
-        _action.Visible = key is not null;
-        _action.Text = key ?? "";
-        _onAction = onAction;
+        _onAction = action?.Run;
+        _action.Visible = action is not null;
+        _action.Text = action?.TextKey ?? "";
+        _action.ThemeTypeVariation = action is { IsMain: true } ? ThemeVariations.PrimaryLargeButton : "";
+        Visible = true;
+        Look.Fit(GetNode<Label>("%Name"), 112, 880);
+        Look.Fit(GetNode<Label>("%Ability"), 66, 700);
     }
 }

@@ -6,16 +6,21 @@ using Runepawn.Contracts.Loadout;
 namespace Runepawn.Server.GameRules;
 
 /// <summary>
-/// Kinds and numbers of the abilities from <c>Shared/Balance/characters.json</c>. The limits of use come with the
+/// Kinds and numbers of abilities and commanders from <c>Shared/Balance/characters.json</c>. The limits of use come with the
 /// loadout definitions instead, because they are part of the match state.
 /// </summary>
 internal sealed class GameBalance
 {
     private const string FileName = "characters.json";
 
-    private readonly Dictionary<AbilityId, AbilityEntry> _abilities;
+    private readonly Dictionary<AbilityId, BalanceEntry> _abilities;
+    private readonly Dictionary<CommanderId, BalanceEntry> _commanders;
 
-    private GameBalance(BalanceFile file) => _abilities = file.Pawns.ToDictionary(pawn => pawn.Ability.Id, pawn => pawn.Ability);
+    private GameBalance(BalanceFile file)
+    {
+        _abilities = file.Pawns.ToDictionary(pawn => new AbilityId(pawn.Ability.Id), pawn => pawn.Ability);
+        _commanders = file.Commanders.ToDictionary(commander => new CommanderId(commander.Id));
+    }
 
     public static GameBalance Load()
     {
@@ -31,27 +36,30 @@ internal sealed class GameBalance
         return new GameBalance(JsonSerializer.Deserialize<BalanceFile>(json, options)!);
     }
 
-    public AbilityKind KindOf(AbilityId ability) => Entry(ability).Kind;
-
-    public int Value(AbilityId ability, string name) =>
-        Find(ability, name) is { ValueKind: JsonValueKind.Number } value && value.TryGetInt32(out var number)
-            ? number
-            : throw Missing(ability, name, "a whole number");
-
-    public Amount Amount(AbilityId ability, string name) =>
-        (Find(ability, name) is { } value ? GameRules.Amount.Parse(value) : null)
-            ?? throw Missing(ability, name, "a number above zero, \"half\" or \"all\"");
-
-    private JsonElement? Find(AbilityId ability, string name) =>
-        Entry(ability).Values?.TryGetValue(name, out var value) == true ? value : null;
-
-    private static InvalidDataException Missing(AbilityId ability, string name, string expected) =>
-        new($"{FileName}: the value {name} of ability {ability} must be {expected}.");
-
-    private AbilityEntry Entry(AbilityId ability) =>
+    public BalanceEntry Of(AbilityId ability) =>
         _abilities.TryGetValue(ability, out var entry) ? entry : throw new InvalidDataException($"{FileName}: ability {ability} is missing.");
 
-    private sealed record BalanceFile(IReadOnlyList<PawnEntry> Pawns);
-    private sealed record PawnEntry(PawnTypeId Id, AbilityEntry Ability);
-    private sealed record AbilityEntry(AbilityId Id, AbilityKind Kind, IReadOnlyDictionary<string, JsonElement>? Values = null);
+    public BalanceEntry Of(CommanderId commander) =>
+        _commanders.TryGetValue(commander, out var entry) ? entry : throw new InvalidDataException($"{FileName}: commander {commander} is missing.");
+
+    private sealed record BalanceFile(IReadOnlyList<PawnEntry> Pawns, IReadOnlyList<BalanceEntry> Commanders);
+    private sealed record PawnEntry(BalanceEntry Ability);
+}
+
+/// <summary>Settings of one ability or commander.</summary>
+/// <param name="Kind">For a commander only when it gives orders.</param>
+internal sealed record BalanceEntry(string Id, AbilityKind Kind = AbilityKind.Passive, IReadOnlyDictionary<string, JsonElement>? Values = null)
+{
+    public int Value(string name) =>
+        Find(name) is { ValueKind: JsonValueKind.Number } value && value.TryGetInt32(out var number)
+            ? number
+            : throw Missing(name, "a whole number");
+
+    public Amount Amount(string name) =>
+        (Find(name) is { } value ? GameRules.Amount.Parse(value) : null) ?? throw Missing(name, "a number above zero, \"half\" or \"all\"");
+
+    private JsonElement? Find(string name) => Values?.TryGetValue(name, out var value) == true ? value : null;
+
+    private InvalidDataException Missing(string name, string expected) =>
+        new($"characters.json: the value {name} of {Id} must be {expected}.");
 }

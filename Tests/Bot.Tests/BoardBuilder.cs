@@ -19,6 +19,18 @@ internal sealed class BoardBuilder
         return this;
     }
 
+    public BoardBuilder WithStacks(int seat, int slot, int stacks)
+    {
+        _pawns[seat][slot] = _pawns[seat][slot] with { Stacks = stacks };
+        return this;
+    }
+
+    public BoardBuilder WithEffect(int seat, int slot, StatusEffectId effect, int turns)
+    {
+        _pawns[seat][slot] = _pawns[seat][slot] with { Effects = [new StatusEffect(effect, turns, new PawnRef(1 - seat, 0))] };
+        return this;
+    }
+
     public BoardBuilder WithTrap(int slot, int track)
     {
         _traps.Add(new TrapState(new PawnRef(0, slot), track));
