@@ -38,7 +38,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private ChoiceCard _modeCard = null!;
     private ModeWindow _modes = null!;
     private ModeChoice _mode = ModeChoice.Default;
-    private PawnShowcase _showcase = null!;
+    private PawnPodium _showcase = null!;
     private BalancePlate _crowns = null!;
     private BalancePlate _runes = null!;
     private Control _notice = null!;
@@ -71,7 +71,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _loadoutMount = GetNode<Control>("%LoadoutMount");
         _settingsMount = GetNode<Control>("%SettingsPage");
         _overlay = GetNode<SearchOverlay>("%SearchOverlay");
-        _showcase = GetNode<PawnShowcase>("%Showcase");
+        _showcase = GetNode<PawnPodium>("%Showcase");
         _crowns = GetNode<BalancePlate>("%Crowns");
         _runes = GetNode<BalancePlate>("%Runes");
         _modeCard = GetNode<ChoiceCard>("%Mode");

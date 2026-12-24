@@ -15,7 +15,7 @@ public sealed partial class UiStyleTests
 
     /// <summary>Colors of the 3D scenes, the board and the effects, which are no part of the interface, and the shared list itself.</summary>
     private static readonly string[] OwnColors =
-        ["Ui/UiColors.cs", "Modules/MatchView/Stage/", "Modules/Menu/Controls/PawnShowcase.cs", "Modules/Menu/Controls/RuneRing.cs"];
+        ["Ui/UiColors.cs", "Modules/MatchView/Stage/", "Ui/PawnPodium.cs", "Modules/Menu/Controls/RuneRing.cs"];
 
     [Fact]
     public void Scenes_and_the_theme_use_only_the_text_sizes_of_the_list()

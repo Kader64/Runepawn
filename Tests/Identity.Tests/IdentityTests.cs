@@ -4,11 +4,12 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Identity;
+using Runepawn.Tests;
 using Xunit;
 
 namespace Runepawn.Server.Identity.Tests;
 
-public sealed class IdentityTests(TestDatabase database) : IClassFixture<TestDatabase>, IAsyncLifetime
+public sealed class IdentityTests(Database database) : IClassFixture<Database>, IAsyncLifetime
 {
     private readonly GuestLoginRequest _device = NewDevice();
     private TestModule _module = null!;

@@ -41,6 +41,7 @@
     <Project Path="Client/Runepawn.Client.csproj" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="Tests/Database/Runepawn.Tests.Database.csproj" />
     <Project Path="Tests/Client.MatchRecorder/Runepawn.Client.MatchRecorder.csproj" />
     <Project Path="Tests/Client.ProbeServer/Runepawn.Client.ProbeServer.csproj" />
     <Project Path="Tests/Client.Tests/Runepawn.Client.Tests.csproj" />

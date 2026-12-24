@@ -2,25 +2,20 @@ using Godot;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Common;
 
-namespace Runepawn.Client.Menu;
+namespace Runepawn.Client.Ui;
 
 /// <summary>
-/// The player's four pawns on the stone podium. The podium is a picture and the pawns are 3D models seen by the same camera,
-/// so both always keep the ratio of the picture. Rendered only when the pawns or the size change.
+/// Four pawns on the stone podium. The podium is a picture and the pawns are 3D models seen by the same camera, so both
+/// always keep the ratio of the picture. Rendered only when the pawns or the size change.
 /// </summary>
-internal sealed partial class PawnShowcase : Control
+internal sealed partial class PawnPodium : AspectRatioContainer
 {
-    private const float Ratio = 1080f / 900;
     private const float PawnScale = 1.12f;
 
     /// <summary>Front row first. Position on the podium and the turn towards its middle.</summary>
     private static readonly (Vector2 Position, float Turn)[] Spots =
         [(new(-0.72f, 0.75f), 0.18f), (new(0.72f, 0.75f), -0.18f), (new(-1.45f, -0.55f), 0.25f), (new(1.45f, -0.55f), -0.25f)];
 
-    /// <summary>Pawns shown before the player has a loadout.</summary>
-    public static readonly IReadOnlyList<PawnTypeId> Welcome = [PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Jester, PawnTypes.Assassin];
-
-    private readonly AspectRatioContainer _frame = new() { Ratio = Ratio, MouseFilter = MouseFilterEnum.Ignore };
     private readonly SubViewport _view = new()
     {
         TransparentBg = true,
@@ -33,7 +28,7 @@ internal sealed partial class PawnShowcase : Control
     private readonly Control _shadows = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly GradientTexture2D _shadow = new()
     {
-        Gradient = new Gradient { Colors = [new Color(0.1f, 0.06f, 0.2f, 0.6f), new Color(0.1f, 0.06f, 0.2f, 0)], Offsets = [0.4f, 1] },
+        Gradient = new Gradient { Colors = [UiColors.Night with { A = 0.6f }, UiColors.Night with { A = 0 }], Offsets = [0.4f, 1] },
         Width = 128,
         Height = 128,
         Fill = GradientTexture2D.FillEnum.Radial,
@@ -41,21 +36,22 @@ internal sealed partial class PawnShowcase : Control
         FillTo = new Vector2(1, 0.5f),
     };
     private IReadOnlyList<PawnTypeId> _pawns = [];
+    private Color? _color;
 
     public override void _Ready()
     {
-        _frame.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(_frame);
-        _frame.AddChild(new TextureRect
+        Ratio = 1080f / 900;
+        MouseFilter = MouseFilterEnum.Ignore;
+        AddChild(new TextureRect
         {
             Texture = GD.Load<Texture2D>(AssetFolders.Ui + UiNames.Podium),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             MouseFilter = MouseFilterEnum.Ignore,
         });
         _shadows.Draw += DrawShadows;
-        _frame.AddChild(_shadows);
+        AddChild(_shadows);
         var container = new SubViewportContainer { Stretch = true, MouseFilter = MouseFilterEnum.Ignore };
-        _frame.AddChild(container);
+        AddChild(container);
         container.AddChild(_view);
         container.Resized += Render;
 
@@ -75,36 +71,23 @@ internal sealed partial class PawnShowcase : Control
         });
     }
 
-    public void ShowPawns(IReadOnlyList<PawnTypeId> pawns)
+    /// <param name="color">Color of the player. Without it the pawns keep the color of the model.</param>
+    public void ShowPawns(IEnumerable<PawnTypeId> pawns, Color? color = null)
     {
-        if (_pawns.SequenceEqual(pawns)) return;
-        _pawns = [.. pawns];
+        PawnTypeId[] shown = [.. pawns.Take(Spots.Length)];
+        if (_color == color && _pawns.SequenceEqual(shown)) return;
+        (_pawns, _color) = (shown, color);
 
         foreach (var old in _stage.GetChildren()) old.QueueFree();
-        foreach (var (pawn, spot) in _pawns.Zip(Spots))
+        foreach (var (type, spot) in _pawns.Zip(Spots))
         {
-            if (CreateModel(pawn) is not { } model) continue;
-            model.Position = new Vector3(spot.Position.X, 0, spot.Position.Y);
-            model.Rotation = new Vector3(0, spot.Turn, 0);
-            model.Scale = Vector3.One * PawnScale;
-            _stage.AddChild(model);
+            var pawn = Models.CreatePawn(type, color);
+            pawn.Position = new Vector3(spot.Position.X, 0, spot.Position.Y);
+            pawn.Rotation = new Vector3(0, spot.Turn, 0);
+            pawn.Scale = Vector3.One * PawnScale;
+            _stage.AddChild(pawn);
         }
         Render();
-    }
-
-    /// <summary>A pawn whose head has no model yet is shown without it.</summary>
-    private static Node3D? CreateModel(PawnTypeId pawn)
-    {
-        if (Load(ModelNames.PawnBase) is not { } model) return null;
-        if (Load(ModelNames.PawnHead(pawn)) is { } head)
-            (model.FindChild(ModelNames.HeadSocket, owned: false) ?? model).AddChild(head);
-        return model;
-    }
-
-    private static Node3D? Load(string name)
-    {
-        var path = $"{AssetFolders.Models}{name}.glb";
-        return ResourceLoader.Exists(path) ? GD.Load<PackedScene>(path).Instantiate<Node3D>() : null;
     }
 
     private static DirectionalLight3D Light(Vector3 from, Color color, float energy) => new()

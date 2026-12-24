@@ -1,6 +1,7 @@
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Match;
+using Runepawn.Tests;
 using Xunit;
 
 namespace Runepawn.Server.Economy.Tests;

@@ -2,6 +2,7 @@ using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
 using Runepawn.Contracts.Server;
+using Runepawn.Tests;
 using Xunit;
 
 namespace Runepawn.Server.Matchmaking.Tests;
