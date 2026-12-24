@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Sockets;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Runepawn.Contracts.Common;
@@ -19,7 +21,7 @@ internal static class LoginLimit
     public static void AddLoginLimit(this IServiceCollection services) => services.AddRateLimiter(options =>
     {
         options.AddPolicy(Policy, context => RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress,
+            Source(context.Connection.RemoteIpAddress),
             _ => new FixedWindowRateLimiterOptions { PermitLimit = RequestsPerMinute, Window = Window }));
         options.OnRejected = async (rejected, _) =>
         {
@@ -28,4 +30,15 @@ internal static class LoginLimit
             await Errors.ToResponse(error, StatusCodes.Status429TooManyRequests).ExecuteAsync(rejected.HttpContext);
         };
     });
+
+    /// <summary>One home gets a whole /64 network of IPv6 addresses, so it counts as one address.</summary>
+    internal static IPNetwork Source(IPAddress? address)
+    {
+        address ??= IPAddress.None;
+        if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+        if (address.AddressFamily == AddressFamily.InterNetwork) return new IPNetwork(address, 32);
+        var bytes = address.GetAddressBytes();
+        Array.Clear(bytes, 8, 8);
+        return new IPNetwork(new IPAddress(bytes), 64);
+    }
 }
