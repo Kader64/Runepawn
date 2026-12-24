@@ -1,0 +1,129 @@
+using Godot;
+using Runepawn.Client.Ui;
+using Runepawn.Contracts.Assets;
+using Runepawn.Contracts.Common;
+
+namespace Runepawn.Client.MatchView.Stage;
+
+/// <summary>
+/// A row above a pawn for each effect: its icon and the turns left. The effect that ends first is at the bottom, right above the pawn.
+/// More rows are smaller, so that the pawns around stay visible. A full column is followed by another one on its right.
+/// Effects beyond <see cref="MaxShown"/> wait, unseen, until one of the shown ones is gone.
+/// </summary>
+internal sealed partial class EffectCounter : Node3D
+{
+    public const int RowsInColumn = 3;
+    public const int MaxShown = 9;
+
+    private const float IconSize = 0.46f;
+    private const float Gap = 0.02f;
+    private const float ColumnGap = 0.08f;
+    /// <summary>In tiles, so that the counters of pawns next to each other rarely meet.</summary>
+    private const float MaxWidth = 1.4f;
+
+    /// <summary>Size of a row by the number of effects in a single column, and then by the number of columns.</summary>
+    private static readonly float[] RowScales = [1, 0.8f, 0.68f], ColumnScales = [1, 0.6f, 0.45f];
+
+    private static readonly StatusEffectId[] EffectsOnPawns =
+        [StatusEffects.Stunned, StatusEffects.Shield, StatusEffects.Rage, StatusEffects.Poison, StatusEffects.Burning];
+
+    /// <summary>From the bottom of the first column to the top of the last one.</summary>
+    public IReadOnlyList<(StatusEffectId Effect, string Turns)> Shown { get; private set; } = [];
+
+    /// <summary>Width in tiles.</summary>
+    public float Width { get; private set; }
+
+    /// <summary>Height of one row in tiles.</summary>
+    public float RowHeight { get; private set; }
+
+    public void Show(IReadOnlyDictionary<StatusEffectId, int> effects)
+    {
+        foreach (var part in GetChildren())
+        {
+            RemoveChild(part);
+            part.QueueFree();
+        }
+        var before = Shown.Select(row => row.Effect).ToHashSet();
+        // The same order every time, also for effects that end together.
+        var ordered = effects.OrderBy(effect => effect.Value).ThenBy(effect => effect.Key.Value, StringComparer.Ordinal).ToList();
+        // A new effect does not push out one that is already seen.
+        var places = ordered.OrderByDescending(effect => before.Contains(effect.Key)).Take(MaxShown).Select(effect => effect.Key).ToHashSet();
+        Shown = [.. ordered.Where(effect => places.Contains(effect.Key))
+            .Select(effect => (effect.Key, effect.Value.ToString()))];
+        Visible = Shown.Count > 0;
+        if (!Visible) return;
+
+        var numbers = Shown.Select(row => Turns(row.Effect, row.Turns)).ToList();
+        var columns = (Shown.Count + RowsInColumn - 1) / RowsInColumn;
+        var numberWidth = numbers.Max(WidthOf);
+        var fullWidth = columns * (IconSize + Gap + numberWidth) + (columns - 1) * ColumnGap;
+        // Numbers with two digits are wider.
+        var scale = Mathf.Min(columns == 1 ? RowScales[Shown.Count - 1] : ColumnScales[columns - 1], MaxWidth / fullWidth);
+
+        foreach (var number in numbers) number.PixelSize *= scale;
+        numberWidth *= scale;
+        var (icon, gap) = (IconSize * scale, Gap * scale);
+        var column = icon + gap + numberWidth;
+        Width = fullWidth * scale;
+        RowHeight = icon + gap;
+
+        for (var i = 0; i < numbers.Count; i++)
+        {
+            var left = -Width / 2 + i / RowsInColumn * (column + ColumnGap * scale);
+            // The bottom of the lowest row stays where it is with a single effect.
+            var middle = (icon - IconSize) / 2 + i % RowsInColumn * RowHeight;
+            Add(Icon(Shown[i].Effect, icon), new Vector2(left + icon / 2, middle));
+            Add(numbers[i], new Vector2(left + column - numberWidth / 2, middle));
+        }
+    }
+
+    /// <summary>For <see cref="EffectLibrary.WarmUp"/>. All digits and icons, so that their pictures are ready too.</summary>
+    public static Node3D CreateSample()
+    {
+        var sample = new Node3D();
+        var digits = PawnPiece.Number(Vector3.Zero);
+        (digits.Text, digits.Visible) = ("0123456789", true);
+        sample.AddChild(digits);
+        foreach (var effect in EffectsOnPawns) sample.AddChild(Icon(effect, IconSize));
+        return sample;
+    }
+
+    /// <summary>Moved on the picture and not in the world, because the camera looks from above and would squeeze the rows.</summary>
+    private void Add(Node3D part, Vector2 place)
+    {
+        if (part is Label3D label) label.Offset = place / label.PixelSize;
+        else if (part is Sprite3D sprite) sprite.Offset = place / sprite.PixelSize;
+        AddChild(part);
+    }
+
+    private static Label3D Turns(StatusEffectId effect, string turns)
+    {
+        var label = PawnPiece.Number(Vector3.Zero);
+        (label.Text, label.Modulate, label.Visible) = (turns, Palette.Effect(effect), true);
+        return label;
+    }
+
+    private static float WidthOf(Label3D label)
+    {
+        // A label in 3D takes its font from the theme of the project.
+        var font = ThemeDB.GetProjectTheme()?.DefaultFont ?? ThemeDB.FallbackFont;
+        return (font.GetStringSize(label.Text, fontSize: label.FontSize).X + label.OutlineSize / 2f) * label.PixelSize;
+    }
+
+    private static Sprite3D Icon(StatusEffectId effect, float size)
+    {
+        // An effect from a newer server has no picture in this version, so only its turns are seen.
+        var name = UiNames.Effect(effect);
+        var texture = ResourceLoader.Exists(AssetFolders.Ui + name) ? Look.Ui(name) : null;
+        return new Sprite3D
+        {
+            Texture = texture,
+            PixelSize = size / (texture?.GetHeight() ?? 100),
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            NoDepthTest = true,
+            Shaded = false,
+            RenderPriority = PawnPiece.NumberPriority,
+            TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps,
+        };
+    }
+}

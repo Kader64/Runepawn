@@ -136,6 +136,7 @@ internal sealed class FakeHud(Timeline timeline) : IMatchHud
     }
 
     public void ShowActiveSeat(int seat) { }
+    public bool ShowRound(int round) => false;
 
     public void ShowState(GameView view, IReadOnlyList<LegalAction> legalActions, long turnEndsAt) =>
         (View, LegalActions, TurnEndsAt) = (view, legalActions, turnEndsAt);

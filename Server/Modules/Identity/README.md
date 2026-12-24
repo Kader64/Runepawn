@@ -5,6 +5,7 @@ Creates guest accounts, issues and refreshes tokens, and logs players out. Googl
 ## Behavior
 
 - **Guest login:** an unknown `DeviceId` creates an account named `Guest` and six random digits. A known one requires the same secret, otherwise the answer is `InvalidDeviceCredentials`. Names are not unique.
+- **Limit of new accounts:** all players together can create 100 in an hour. After that a new device gets `ServerUnavailable`, and devices with an account still log in.
 - **Access token:** a JWT valid for 15 minutes. The Host checks it without asking this module, so it works until it expires, even after a logout.
 - **Refresh token:** valid for 30 days and only once. Using it again ends that login, because the token may have been stolen.
 - **Logout:** ends one login. Repeating it is not an error. The account stays, and the device can log in to it again.

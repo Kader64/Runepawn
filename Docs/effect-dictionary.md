@@ -20,7 +20,7 @@ They belong to the player and work on the next pawn moved by a roll. A pawn leav
 
 | Effect | Id | Color | Meaning | Used by |
 | --- | --- | --- | --- | --- |
-| Speed (szybkość) | `speed` | Icon only | The pawn goes 2 tiles further. Not added when the pawn would overshoot home | Alchemist, Shaman |
+| Speed (szybkość) | `speed` | Icon only | The pawn goes 2 tiles further. Not added when the pawn would overshoot home, except during double moves, when the pawn enters it | Alchemist, Shaman |
 | Shield (osłona) | `shield` | As above | The pawn gets a shield until the end of its owner's next turn | Alchemist |
 | Renewal (odnowienie) | `renewal` | Violet icon | The pawn gets back 1 use of its ability, never above its limit, or its cooldown ends | Alchemist |
 
@@ -29,7 +29,7 @@ Speed is the same number for every character: `effects.speedSteps` in [`characte
 ## Rules for all effects
 
 - **Colors have one meaning.** Gold is stun, light blue is protection, red is rage, green is poison, orange is fire. A new effect gets a color that no other has.
-- **Same effect, same look.** The loop around the pawn is `status_<id>.tscn` and the icon is `effect_<id>.svg`. A character has a scene only for its ability, never for the effect that follows.
+- **Same effect, same look.** The loop around the pawn is `status_<id>.tscn` and the icon is `effect_<id>.svg`. A character has a scene only for its ability, never for the effect that follows. Above the pawn stands the icon with the turns left, the shortest effect at the bottom, in columns of three, at most nine. The next ones appear when a place is free. All icons are as high as their field.
 - **Only the track.** Abilities can be aimed only at pawns on the track.
 - **The same effect again** replaces the old one, so times do not add up.
 - **Immunity:** the Jester cannot be aimed at by enemy abilities, so it cannot be stunned or poisoned by them.

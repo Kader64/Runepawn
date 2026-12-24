@@ -14,12 +14,14 @@ It plays that many matches between bots with 2, 3 and 4 players, in about a minu
 
 ## Baseline
 
-24 December 2026, 48 tiles, with the guaranteed 6, 2000 matches each:
+24 December 2026, 48 tiles, with the guaranteed 6, double moves after 30 rounds and the turn limit of 60 or 75, 2000 matches each:
 
-| Players | Turns on average | Middle 80% | Minutes at 5 s |
-| --- | --- | --- | --- |
-| 2 | 168 | 132 to 208 | 14 |
-| 3 | 336 | 264 to 418 | 28 |
-| 4 | 568 | 444 to 716 | 47 |
+| Players | Turns on average | Middle 80% | Minutes at 5 s | Longest | Matches that reach the limit | Winner chosen by the limit |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 | 105 | 92 to 120 | 9 | 10 | 11% | 11% |
+| 3 | 187 | 163 to 212 | 16 | 19 | 10% | 2% |
+| 4 | 275 | 249 to 297 | 23 | 25 | 54% | 5% |
 
-Trapper wins most often: 59% with 2 players, where an equal share is 50%, and 34% with 4, where it is 25%. Jester and Assassin are the weakest with 4 players, at 21 to 22%.
+Before double moves and the limit the averages were 14, 28 and 47 minutes.
+
+Trapper wins most often: 56% with 2 players, where an equal share is 50%, and 32% with 4, where it is 25%. Jester is the weakest, at 46% and 19%.

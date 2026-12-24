@@ -5,7 +5,8 @@ namespace Runepawn.Client.MatchView.Hud;
 
 /// <param name="Homes">Pawns in home.</param>
 /// <param name="Place"><c>null</c> in a match of two, where the title says it all.</param>
-internal sealed record ResultPlayer(SeatInfo Info, int Homes, int? Place);
+/// <param name="Note">Below the name, <c>null</c> when there is nothing to explain.</param>
+internal sealed record ResultPlayer(SeatInfo Info, int Homes, int? Place, string? Note = null);
 
 /// <summary>One player on the result screen: the avatar from edge to edge, the place, the name and the pawns in home.</summary>
 internal sealed partial class ResultRow(ResultPlayer player) : Control
@@ -31,9 +32,17 @@ internal sealed partial class ResultRow(ResultPlayer player) : Control
         }
         var name = HudStyle.Outlined(HudStyle.Text(TextSize.Subheading), 16);
         name.Text = player.Info.Name;
-        name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        row.AddChild(name);
+        // The lines have empty space above and below the letters. Closer together, both fit in the row without making it higher.
+        var texts = HudStyle.Spaced(new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill }, -Spacing.Parts);
+        texts.AddChild(name);
+        if (player.Note is { } words)
+        {
+            var note = HudStyle.Outlined(HudStyle.Text(TextSize.Note), 14);
+            note.Text = words;
+            texts.AddChild(note);
+        }
+        row.AddChild(texts);
         var homes = new HomeRow { Alignment = BoxContainer.AlignmentMode.End, HomeIcon = player.Info.Style.HomeIcon };
         row.AddChild(homes);
         homes.Show(player.Homes);

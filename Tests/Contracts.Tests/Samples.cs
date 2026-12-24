@@ -50,7 +50,7 @@ internal static class Samples
 
     private static readonly RuneState[] Runes = [new(Mine, 14)];
 
-    private static readonly GameView View = new(0, 0, 9, TurnPhase.ChooseMove, 6, Seats, Traps, [1], Mine) { Runes = Runes };
+    private static readonly GameView View = new(0, 0, 9, TurnPhase.ChooseMove, 6, Seats, Traps, [1], Mine) { Runes = Runes, Round = 5, DoubleMovesFromRound = 31, LastRound = 60 };
 
     public static IReadOnlyList<GameAction> Actions { get; } =
     [
@@ -62,7 +62,7 @@ internal static class Samples
 
     public static IReadOnlyList<GameEvent> Events { get; } =
     [
-        new GameStarted(1), new TurnStarted(1, 2), new TurnEnded(1), new DiceRolled(1, 6, true), new DiceRolled(0, 6, false, true), new ExtraRollGranted(1), new ExtraRollGranted(0, Mine), new StacksChanged(Mine, 2),
+        new GameStarted(1), new TurnStarted(1, 2, 1), new TurnEnded(1), new DiceRolled(1, 6, true), new DiceRolled(0, 6, false, true), new ExtraRollGranted(1), new ExtraRollGranted(0, Mine), new StacksChanged(Mine, 2),
         new PawnLeftBase(Mine, Tile), new PawnMoved(Mine, Tile, Lane, 5, 1), new PawnTeleported(Mine, Tile, Lane),
         new PawnsSwapped(Mine, Tile, new PawnRef(0, 2), Lane), new PawnCaptured(Theirs, Tile, Mine, CaptureCause.Trap),
         new PawnReachedHome(Mine), new AbilityUsed(Mine, Abilities.ToxicShot, Theirs), new AbilityUsed(Mine, Abilities.PlaceTrap, null),
@@ -84,7 +84,7 @@ internal static class Samples
         new MatchUpdate(Match, 42, Events, View, 18_500, null),
         new InactivityWarning(Match, 30_000), new SeatControlChanged(Match, 1, SeatController.Bot),
         new MatchEnded(Match, [1, 0], MatchEndReason.AllPawnsHome), new MatchEnded(Match, [], MatchEndReason.Aborted),
-        new MatchEnded(Match, [0, 1], MatchEndReason.PlayersLeft),
+        new MatchEnded(Match, [0, 1], MatchEndReason.PlayersLeft), new MatchEnded(Match, [1, 0], MatchEndReason.RoundLimit),
         new MatchRewarded(Match, [new(RewardReason.Match, 80, 0), new(RewardReason.FirstWin, 100, 0), new(RewardReason.LevelUp, 100, 10)], 100, Wallet, Level),
     ];
 
@@ -114,7 +114,7 @@ internal static class Samples
     /// <summary>Not messages, but GameSession may persist them to be able to replay a match.</summary>
     public static IReadOnlyList<object> Persisted { get; } =
     [
-        new GameState(0, 9, TurnPhase.ChooseMove, 6, true, Seats, Traps, [1], Mine) { Runes = Runes },
+        new GameState(0, 9, TurnPhase.ChooseMove, 6, true, Seats, Traps, [1], Mine) { Runes = Runes, StartingSeat = 1, Round = 5, Places = [1, 0] },
         new MatchSetup([new MatchLoadout([Wizard, Wolf], Oracle)], 0),
     ];
 }

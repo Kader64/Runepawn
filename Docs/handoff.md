@@ -27,16 +27,10 @@ The whole game uses the Compatibility renderer. Kader tried it on a phone and ch
 
 ## Next
 
-1. **Shorter matches.** [Simulated matches](simulation.md) take about 14 minutes in 1v1, 28 with 3 players and 47 in 1v1v1v1, at 5 s a turn. Kader's idea is a timer after which the pace speeds up. Ideas from Claude, not approved and not simulated:
-   - after about 8 minutes in 1v1 and 15 in 1v1v1v1: turns of 10 s and leaving the base on 5 or 6, later double movement,
-   - 3 pawns to win in 1v1v1v1,
-   - one pawn on the board at the start,
-   - an automatic move when only one is possible,
-   - a hard time limit, won by the furthest pawns.
-2. **Rewards on the result screen.** It does not show the Crowns and Runes earned in the match yet.
-3. **HTTPS for the server** before any public release.
+1. **Rewards on the result screen.** It does not show the Crowns and Runes earned in the match yet.
+2. **HTTPS for the server** before any public release.
 
-Later, without a date: a test server for friends over Cloudflare Tunnel, as a separate folder that is easy to remove, only for test versions. The game already lets a tester type the address, so the unknown is only HTTPS on Android. Also two more pawns for Heralds of Doom, daily tasks, pawns from challenges, base skins for sets, real-money packs, and a Windows release with landscape screens.
+Later, without a date: sorting the collection instead of filtering it (by kind of ability, set, owned and missing), two more pawns for Heralds of Doom, daily tasks, pawns from challenges, base skins for sets, real-money packs, and a Windows release with landscape screens.
 
 ## How Kader works
 

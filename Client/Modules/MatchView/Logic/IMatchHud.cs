@@ -33,6 +33,10 @@ internal interface IMatchHud
 
     void ShowActiveSeat(int seat);
 
+    /// <summary>A turn of this round begins.</summary>
+    /// <returns><c>true</c> when something new begins with the round and the player should have time to read it.</returns>
+    bool ShowRound(int round);
+
     /// <param name="legalActions">Empty when the player has nothing to decide now.</param>
     /// <param name="turnEndsAt">In the time of the session's clock.</param>
     void ShowState(GameView view, IReadOnlyList<LegalAction> legalActions, long turnEndsAt);

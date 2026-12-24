@@ -29,6 +29,7 @@ internal sealed class Situation
         _runes = [.. view.Runes];
         (_weights, _playbook, _seat, _players) = (weights, playbook, view.ViewerSeat, view.Seats.Count);
         _ownMoveAhead = view.Phase == TurnPhase.BeforeRoll;
+        TilesPerDot = view.Round >= view.DoubleMovesFromRound ? 2 : 1;
         var startTiles = Board.StartTiles[_players];
         _traps = [.. view.Traps];
         _pawns = view.Seats.SelectMany(seat => seat.Pawns).ToDictionary(
@@ -38,6 +39,9 @@ internal sealed class Situation
                 pawn is { AbilityUses: null, AbilityCooldownTurns: not null },
                 pawn.Effects.ToImmutableDictionary(effect => effect.Id, effect => effect.TurnsLeft)));
     }
+
+    /// <summary>Tiles for each dot of the die: 2 once double moves have started.</summary>
+    public int TilesPerDot { get; }
 
     public BotPawn this[PawnRef pawn] => _pawns[pawn];
 

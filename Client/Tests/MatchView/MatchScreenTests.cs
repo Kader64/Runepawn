@@ -79,6 +79,64 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task Effects_of_a_pawn_are_stacked_above_it_with_the_shortest_at_the_bottom()
+    {
+        await OpenAsync(0, 0);
+        var counter = new EffectCounter();
+        AddChild(counter);
+
+        counter.Show(new Dictionary<StatusEffectId, int> { [StatusEffects.Poison] = 3 });
+        Equal((StatusEffects.Poison, "3"), counter.Shown.Single());
+        var single = counter.RowHeight;
+        counter.Show(new Dictionary<StatusEffectId, int>
+        {
+            [StatusEffects.Poison] = 3, [StatusEffects.Shield] = 1, [StatusEffects.Burning] = 2, [StatusEffects.Stunned] = 4, [StatusEffects.Rage] = 5,
+        });
+        Check(counter.Shown.SequenceEqual([(StatusEffects.Shield, "1"), (StatusEffects.Burning, "2"), (StatusEffects.Poison, "3"), (StatusEffects.Stunned, "4"), (StatusEffects.Rage, "5")]), "The effects that end first come first.");
+        Equal(5, counter.GetChildren().OfType<Sprite3D>().Count());
+        Check(counter.RowHeight < single, "More rows must be smaller.");
+        Check(counter.Width < 1.2f, $"The counter is {counter.Width} wide and covers the next pawn.");
+
+        var many = Enumerable.Range(1, EffectCounter.MaxShown).ToDictionary(i => new StatusEffectId($"future{i}"), i => i + 1);
+        counter.Show(many);
+        Check(counter.Width < 1.45f, $"The counter is {counter.Width} wide and covers the next pawns.");
+        many[StatusEffects.Shield] = 1;
+        counter.Show(many);
+        Equal(EffectCounter.MaxShown, counter.Shown.Count);
+        Check(counter.Shown.All(row => row.Effect != StatusEffects.Shield), "An effect without a place must wait.");
+        many.Remove(new StatusEffectId("future5"));
+        counter.Show(many);
+        Equal(StatusEffects.Shield, counter.Shown[0].Effect);
+        counter.Show(new Dictionary<StatusEffectId, int>());
+        Check(!counter.Visible, "Without effects there is nothing to show.");
+        counter.QueueFree();
+    }
+
+    [EngineTest]
+    public async Task Rounds_are_counted_and_new_rules_are_announced_once()
+    {
+        var update = await OpenAsync(0, m => m.Prompt is not null);
+        var hud = _screen.Hud;
+        hud.ShowState(update.View with { Round = 30, DoubleMovesFromRound = 31, LastRound = 60 }, [], 0);
+        Equal(1, hud.Round.Shown.ToDouble);
+
+        Check(hud.ShowRound(31), "Double moves must be announced.");
+        Equal("Double moves!", hud.AnnouncementText);
+        Equal(RoundStage.Double, hud.Round.Shown.Stage);
+        Check(!hud.ShowRound(31), "The next turn of the round brings nothing new.");
+        Check(!hud.ShowRound(32), "Round 32 brings nothing new.");
+
+        hud.ShowState(update.View with { Round = 59, DoubleMovesFromRound = 31, LastRound = 60 }, [], 0);
+        Check(hud.ShowRound(60), "The last round must be announced.");
+        Equal("Last round!", hud.AnnouncementText);
+
+        await NextFrameAsync();
+        Check(hud.Round.GetGlobalRect().Position.Y >= hud.Opponents.GetGlobalRect().End.Y, "The counter covers the opponents.");
+        hud.ShowResult([0, 1], MatchEndReason.RoundLimit);
+        Equal("No rounds left. You did best", hud.Result.Text);
+    }
+
+    [EngineTest]
     public async Task Every_player_has_a_side_of_the_board_in_their_colour()
     {
         foreach (var players in new[] { 2, 3, 4 })
@@ -300,7 +358,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
 
         var (top, bottom) = _screen.Hud.FreeArea;
         var height = _screen.GetViewportRect().Size.Y;
-        Check(top is > 100 and < 260, $"The opponent's banner ends at {top}.");
+        Check(top is > 100 and < 340, $"The opponent's banner and the round end at {top}.");
         Check(bottom > height * 0.55f, $"The controls start at {bottom} of {height}.");
         foreach (var pawn in Enumerable.Range(0, 2).SelectMany(s => Enumerable.Range(0, Board.PawnsPerPlayer).Select(i => new PawnRef(s, i))))
             Check(_screen.Stage.ScreenPosition(pawn).Y > top && _screen.Stage.ScreenPosition(pawn).Y < bottom, $"A panel covers {pawn}.");

@@ -10,6 +10,14 @@ The app and the server have to be updated together.
 - The commander can be removed from a loadout, like a pawn. A touch of the empty place shows the list of commanders.
 - An empty place in the loadout is exactly as large as a card.
 - The settings start a little lower under the title.
+- The time left of an effect stands above the pawn, with the icon of the effect on its left. More effects stand one above the other, the shortest at the bottom, in columns of three, up to nine.
+- The icons of all effects are equally big, with new ones for stun, poison and speed.
+- The shield rune is only its sign in a magic circle, both in the color of its owner.
+- A plate above the board counts the rounds. It turns gold when the die starts to count twice, and orange and red before the last round.
+- A match that reaches its last round shows on the result screen how far everyone was from home.
+- When you can only move one pawn, the game makes the move for you.
+- Matches are shorter. After 30 turns of each player the die counts twice, and a pawn no longer needs an exact roll to enter home.
+- A match ends after 60 turns of each player in 1v1 and after 75 with 3 or 4 players. More pawns in home win, then fewer tiles left to home.
 
 ## 0.6.0 (2026-12-24)
 
