@@ -62,6 +62,8 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _search = ActivatorUtilities.CreateInstance<MatchSearch>(services);
     }
 
+    public override void _EnterTree() => AddChild(new ButtonSound(this));
+
     public override void _Ready()
     {
         _pager = GetNode<TabPager>("%Pager");
@@ -87,8 +89,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         GetNode<Label>("%PlayerName").Text = name;
         GetNode<Avatar>("%Avatar").Show(name);
 
-        // Before mounting: buttons of other modules make their own sounds.
-        _audio.Attach(this);
+        _audio.PlayMusic(this);
         _navigator.MountTab(ScreenId.Shop, _shopMount.GetPath());
         _navigator.MountTab(ScreenId.Loadout, _loadoutMount.GetPath());
         _navigator.MountTab(ScreenId.Settings, _settingsMount.GetPath());

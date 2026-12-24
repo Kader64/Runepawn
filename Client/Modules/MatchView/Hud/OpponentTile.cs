@@ -33,7 +33,7 @@ internal sealed partial class OpponentTile(SeatInfo player) : OpponentPanel(play
 
     protected override void Fill(PanelContainer panel)
     {
-        var name = HudStyle.Outlined(HudStyle.Text(40, HorizontalAlignment.Center), 12);
+        var name = HudStyle.Outlined(HudStyle.Text(TextSize.Note, HorizontalAlignment.Center), 12);
         name.Text = Player.Name;
         name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         name.SizeFlagsHorizontal = SizeFlags.ExpandFill;

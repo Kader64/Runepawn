@@ -164,7 +164,7 @@ Docs/       project description and requirements
 1. A module references only `Shared/Contracts` and external libraries. Client modules may also use the shared components in `Client/Ui`, which know only the contracts and hold no logic of any module.
 2. A request for a result goes through a contract interface; information about a fact goes through an event.
 3. Only `Server/Host` and `Client/App` know the implementations and connect them.
-4. `Contracts` contains no logic. It is changed in a separate pull request, before the modules change.
+4. `Contracts` contains no logic. A change that several modules use gets its own pull request, before the modules change. When only one module uses it, it goes in the pull request of that module.
 5. Each module has its own database schema. It does not read another module's tables and has no foreign keys to them.
 6. A module can be built and tested alone, with fakes in place of other modules.
 7. An architecture test fails the build when a module references another module.

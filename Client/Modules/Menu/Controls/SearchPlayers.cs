@@ -23,7 +23,7 @@ internal sealed partial class SearchPlayers : Control
 
     public override void _Ready()
     {
-        _count.AddThemeFontSizeOverride("font_size", 46);
+        _count.AddThemeFontSizeOverride("font_size", TextSize.Text);
         AddChild(_count);
         Resized += () => { Arrange(); QueueRedraw(); };
     }

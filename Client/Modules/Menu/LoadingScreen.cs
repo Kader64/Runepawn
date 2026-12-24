@@ -1,5 +1,6 @@
 using Godot;
 using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Client;
 
 namespace Runepawn.Client.Menu;
@@ -26,6 +27,8 @@ internal sealed partial class LoadingScreen : Control, IScreen
         _audio = services.GetRequiredService<MenuAudio>();
     }
 
+    public override void _EnterTree() => AddChild(new ButtonSound(this));
+
     public override void _Ready()
     {
         _bar = GetNode<ProgressBar>("%Bar");
@@ -33,7 +36,7 @@ internal sealed partial class LoadingScreen : Control, IScreen
         _error = GetNode<Label>("%Error");
         _retry = GetNode<Button>("%Retry");
         _retry.Pressed += Start;
-        _audio.Attach(this);
+        _audio.PlayMusic(this);
         Start();
     }
 

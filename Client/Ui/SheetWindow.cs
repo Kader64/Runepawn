@@ -7,7 +7,7 @@ namespace Runepawn.Client.Ui;
 /// A window over the whole screen, also over the bar of the menu. The cross, a touch next to it and the back button of the screen
 /// that owns it close it, unless the player has to choose something in it.
 /// </summary>
-internal abstract partial class SheetWindow : CanvasLayer
+internal abstract partial class SheetWindow : WindowLayer
 {
     /// <summary>Width of the content.</summary>
     public const float Inner = Spacing.WindowContent;
@@ -28,19 +28,13 @@ internal abstract partial class SheetWindow : CanvasLayer
 
     /// <summary><c>false</c> leaves out the cross, so only a button in the window closes it.</summary>
     protected virtual bool CanDismiss => true;
-    /// <summary>The menu under the window must not take a swipe for a change of tabs. A window with sliders needs the swipes itself.</summary>
-    protected virtual bool TakesSwipes => true;
     /// <summary>What stays free above the window.</summary>
     protected virtual float SpaceAbove => Above;
 
     public override void _Ready()
     {
-        Layer = 10;
-        Visible = false;
-        var shade = new ColorRect { Name = "Shade", Color = UiColors.Shade };
-        AddChild(shade);
-        shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        shade.GuiInput += input =>
+        base._Ready();
+        Shade.GuiInput += input =>
         {
             if (input is InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left } && CanDismiss) Close();
         };
@@ -59,16 +53,8 @@ internal abstract partial class SheetWindow : CanvasLayer
         _frame.ItemRectChanged += () => _close.Position = _frame.GlobalPosition + new Vector2(Spacing.WindowWidth - 104, -22);
         // Also when a text gets its final number of lines.
         _frame.MinimumSizeChanged += Fit;
-        shade.Resized += Fit;
+        Shade.Resized += Fit;
     }
-
-    public override void _Input(InputEvent input)
-    {
-        if (Visible && TakesSwipes && input is (InputEventScreenDrag or InputEventMouseMotion { ButtonMask: MouseButtonMask.Left }))
-            GetViewport().SetInputAsHandled();
-    }
-
-    public virtual void Close() => Visible = false;
 
     protected void Appear()
     {

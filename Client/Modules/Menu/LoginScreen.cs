@@ -1,5 +1,6 @@
 using Godot;
 using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Client;
 
 namespace Runepawn.Client.Menu;
@@ -22,13 +23,15 @@ internal sealed partial class LoginScreen : Control, IScreen
         _audio = services.GetRequiredService<MenuAudio>();
     }
 
+    public override void _EnterTree() => AddChild(new ButtonSound(this));
+
     public override void _Ready()
     {
         _guest = GetNode<Button>("%Guest");
         _error = GetNode<Label>("%Error");
         _note = GetNode<Label>("%Note");
         _guest.Pressed += () => ScreenTask.Run(LoginAsync());
-        _audio.Attach(this);
+        _audio.PlayMusic(this);
     }
 
     public override void _ExitTree() => _closed.Cancel();

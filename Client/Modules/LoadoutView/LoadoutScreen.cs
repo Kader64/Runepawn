@@ -21,9 +21,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     private const int MostColumns = 4;
 
     private const float ScrollSeconds = 0.3f;
-    private const int FilterFont = 38;
     private const int SmallestFilterFont = 28;
-    private const int SetNameFont = 54;
 
     private readonly CancellationTokenSource _closed = new();
     private LoadoutEditor _editor = null!;
@@ -45,7 +43,6 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         _navigator = services.GetRequiredService<IScreenNavigator>();
     }
 
-    /// <summary>The menu does not add its own click to the buttons of a mounted tab.</summary>
     public override void _EnterTree() => AddChild(new ButtonSound(this));
 
     public override void _Ready()
@@ -62,7 +59,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         back.Visible = !isTab;
         back.Pressed += () => _navigator.Show(ScreenId.Home);
 
-        GetNode<Button>("%RetryLoad").Pressed += Load;
+        GetNode<ScreenMessage>("%Message").RetryPressed += Load;
         _case.CommanderPressed += () => ShowCommander(Commander!);
         _case.PlacePressed += OnPlacePressed;
         _case.StatusPressed += OnStatusPressed;
@@ -112,9 +109,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     private void Render()
     {
         GetNode<Control>("%Content").Visible = _editor.IsLoaded;
-        GetNode<Control>("%Message").Visible = !_editor.IsLoaded;
-        GetNode<Label>("%MessageText").Text = _editor.LoadError is { } error ? "error." + error.Code : "loadout.loading";
-        GetNode<Button>("%RetryLoad").Visible = _editor.LoadError is not null;
+        GetNode<ScreenMessage>("%Message").Show(_editor.IsLoaded, _editor.LoadError);
         if (!_editor.IsLoaded) return;
 
         if (GetNode("%SetFilters").GetChildCount() == 0) AddSetFilters();
@@ -182,7 +177,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         header.SelfModulate = new Color(set.Color);
         var name = GetNode<Label>("%SetName");
         name.Text = set.NameKey;
-        Look.Fit(name, SetNameFont);
+        Look.Fit(name, TextSize.Subheading);
         GetNode<Label>("%SetCount").Text = $"{set.Pawns.Count(_editor.Owns)}/{PawnSetDefinition.Size}";
     }
 
@@ -352,7 +347,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
             // The text starts at the same distance from the icon in every button.
             Alignment = HorizontalAlignment.Left,
         };
-        button.AddThemeConstantOverride("h_separation", 8);
+        button.AddThemeConstantOverride("h_separation", Spacing.Filters);
         return button;
     }
 
@@ -373,7 +368,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     {
         var row = GetNode<Container>("%Filters");
         var buttons = row.GetChildren().Concat(GetNode("%SetFilters").GetChildren()).Cast<Button>().ToList();
-        for (var size = FilterFont; size >= SmallestFilterFont; size--)
+        for (var size = TextSize.Small; size >= SmallestFilterFont; size--)
         {
             foreach (var button in buttons) button.AddThemeFontSizeOverride("font_size", size);
             if (row.GetCombinedMinimumSize().X <= _case.CustomMinimumSize.X) return;

@@ -19,17 +19,17 @@ internal sealed partial class ResultRow(ResultPlayer player) : Control
         var panel = new PanelContainer { ThemeTypeVariation = player.Info.Style.Panel };
         AddChild(panel);
         panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var row = HudStyle.Spaced(new HBoxContainer(), 16);
+        var row = HudStyle.Spaced(new HBoxContainer(), Spacing.Label);
         panel.AddChild(row);
         row.AddChild(_avatarSpace);
         if (player.Place is { } place)
         {
-            var number = HudStyle.Outlined(HudStyle.Text(56, HorizontalAlignment.Center), 16);
+            var number = HudStyle.Outlined(HudStyle.Text(TextSize.Subheading, HorizontalAlignment.Center), 16);
             number.Text = $"{place}";
             number.CustomMinimumSize = new Vector2(48, 0);
             row.AddChild(number);
         }
-        var name = HudStyle.Outlined(HudStyle.Text(54), 16);
+        var name = HudStyle.Outlined(HudStyle.Text(TextSize.Subheading), 16);
         name.Text = player.Info.Name;
         name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;

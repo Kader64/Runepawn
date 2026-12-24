@@ -10,9 +10,6 @@ namespace Runepawn.Client.Ui;
 /// </summary>
 internal sealed partial class RuleText : VBoxContainer
 {
-    private const int EffectSize = 48;
-    private const int RuleSize = 42;
-    private const int NoteSize = 38;
     private const int MarkSize = 26;
     private const int FirstLineHeight = 50;
     private const int MarkDrop = 12;
@@ -34,13 +31,13 @@ internal sealed partial class RuleText : VBoxContainer
         Look.Clear(this);
         foreach (var line in description.Split('\n').Take(detailed ? int.MaxValue : 1))
         {
-            if (line.StartsWith("- ")) AddChild(WithMark(Text(line[2..], RuleSize, Rule)));
+            if (line.StartsWith("- ")) AddChild(WithMark(Text(line[2..], TextSize.Text, Rule)));
             else if (line.StartsWith("> "))
             {
                 AddChild(new ColorRect { Color = new Color("c9b0f2") { A = 0.35f }, CustomMinimumSize = new Vector2(0, 4), MouseFilter = MouseFilterEnum.Ignore });
-                AddChild(Text(line[2..], NoteSize, Note));
+                AddChild(Text(line[2..], TextSize.Note, Note));
             }
-            else AddChild(Text(line, EffectSize, Number));
+            else AddChild(Text(line, TextSize.Button, Number));
         }
     }
 

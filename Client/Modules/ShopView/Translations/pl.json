@@ -1,7 +1,6 @@
 {
   "shop.title": "Sklep",
   "shop.loading": "Otwieranie sklepu…",
-  "shop.retry": "Ponów",
   "shop.today": "Dzisiaj",
   "shop.today.hours": "Zmiana za {0} godz.",
   "shop.today.minutes": "Zmiana za {0} min",

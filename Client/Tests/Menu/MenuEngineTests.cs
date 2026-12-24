@@ -29,6 +29,35 @@ internal sealed partial class MenuEngineTests : EngineTestCase
     }
 
     [EngineTest]
+    public void Button_of_a_tab_clicks_once()
+    {
+        // The menu screen has a tab in it, and each of them has its own click.
+        var (screen, tab, button) = (new Control(), new Control(), new Button());
+        var (screenSound, tabSound) = (new ButtonSound(screen), new ButtonSound(tab));
+        AddChild(screen);
+        screen.AddChild(screenSound);
+        screen.AddChild(tab);
+        tab.AddChild(tabSound);
+        tab.AddChild(button);
+
+        button.EmitSignal(BaseButton.SignalName.ButtonDown);
+
+        Check(tabSound.Playing, "The tab must play the click of its button.");
+        Check(!screenSound.Playing, "The screen must not play it again.");
+    }
+
+    [EngineTest]
+    public async Task Every_menu_screen_has_the_common_click()
+    {
+        foreach (var id in new[] { ScreenId.Login, ScreenId.Home, ScreenId.Settings })
+        {
+            _menu.Navigator.Show(id);
+            await NextFrameAsync();
+            Check(_menu.FindChildren("Click", owned: false).OfType<ButtonSound>().Any(), $"{id} must have a click.");
+        }
+    }
+
+    [EngineTest]
     public async Task New_player_goes_from_launch_to_a_found_match()
     {
         _menu.Navigator.Show(ScreenId.Loading);
@@ -423,7 +452,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         pager.GoTo(3, animate: false);
         await NextFrameAsync();
         var settings = _menu.Screen.FindChild("TabSettings", owned: false);
-        var music = settings.GetNode<Slider>("%Music");
+        var music = (Slider)settings.FindChild("Music", owned: false);
 
         Swipe(music.GetGlobalRect().GetCenter(), new Vector2(200, 0));
 

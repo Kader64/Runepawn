@@ -90,18 +90,18 @@ internal abstract partial class OfferWindow : SheetWindow
 
     protected Label AddTitle(string name)
     {
-        var title = Look.Line(name, ThemeVariations.HeadingLabel, new Rect2(0, 0, Inner, 104), 92);
+        var title = Look.Line(name, ThemeVariations.HeadingLabel, new Rect2(0, 0, Inner, 104), TextSize.Window);
         title.Name = "Name";
         title.CustomMinimumSize = title.Size;
         Rows.AddChild(title);
-        Look.Fit(title, 92);
+        Look.Fit(title, TextSize.Window);
         return title;
     }
 
     /// <summary>One sentence above the buttons.</summary>
     protected void AddNote(string text, bool isGood = false)
     {
-        _note = AddText(text, isGood ? ThemeVariations.SuccessLabel : ThemeVariations.NoteLabel, 44, isGood ? null : UiColors.Pale);
+        _note = AddText(text, isGood ? ThemeVariations.SuccessLabel : ThemeVariations.NoteLabel, TextSize.Text, isGood ? null : UiColors.Pale);
         _note.Name = "Note";
     }
 
@@ -175,7 +175,6 @@ internal abstract partial class OfferWindow : SheetWindow
 internal sealed partial class PriceButton : ActionButton
 {
     private const float IconSize = 64;
-    private const int NumberSize = 60;
     private readonly HBoxContainer _content = new() { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _number = null!;
 
@@ -193,7 +192,7 @@ internal sealed partial class PriceButton : ActionButton
         var icon = Look.Picture(Look.Icon(currency), default);
         icon.CustomMinimumSize = Vector2.One * IconSize;
         _content.AddChild(icon);
-        _number = Look.Plain(Look.Number(amount), ThemeVariations.SubheadingLabel, default, NumberSize);
+        _number = Look.Plain(Look.Number(amount), ThemeVariations.SubheadingLabel, default, TextSize.Strong);
         _content.AddChild(_number);
         AddChild(_content);
     }

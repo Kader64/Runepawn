@@ -13,5 +13,8 @@
   "ui.buy.missing_Crowns": "Missing Crowns: {0}",
   "ui.buy.missing_Runes": "Missing Runes: {0}",
   "ui.buy.missing_both": "Missing Crowns: {0} or Runes: {1}",
-  "ui.status.coming": "Soon"
+  "ui.status.coming": "Soon",
+  "ui.retry": "Try again",
+  "ui.volume.music": "Music",
+  "ui.volume.effects": "Effects"
 }

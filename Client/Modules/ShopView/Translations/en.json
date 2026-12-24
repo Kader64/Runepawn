@@ -1,7 +1,6 @@
 {
   "shop.title": "Shop",
   "shop.loading": "Opening the shop…",
-  "shop.retry": "Retry",
   "shop.today": "Today",
   "shop.today.hours": "Changes in {0} h",
   "shop.today.minutes": "Changes in {0} min",

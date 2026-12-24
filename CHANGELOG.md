@@ -18,6 +18,7 @@ What players notice in each version, newest first. Every such change adds its li
 - Digits have one height in all texts, and the texts about turns have the right form.
 - The shop, the loadout and the settings have the same bar with the title at the top.
 - The settings use the whole width, like the other screens.
+- All buttons have the same click, and similar texts have the same size on every screen.
 
 **Match**
 

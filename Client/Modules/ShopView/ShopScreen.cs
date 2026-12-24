@@ -39,7 +39,6 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         _events = services.GetRequiredService<IClientEventBus>();
     }
 
-    /// <summary>The menu does not add its own click to the buttons of a mounted tab.</summary>
     public override void _EnterTree() => AddChild(new ButtonSound(this));
 
     public override void _Ready()
@@ -53,8 +52,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         AddChild(_new);
         _new.LoadoutPressed += () => _events.Publish(new TabRequested(ScreenId.Loadout));
 
-        var retry = GetNode<Button>("%Retry");
-        retry.Pressed += Load;
+        GetNode<ScreenMessage>("%Message").RetryPressed += Load;
         var clock = new Godot.Timer { WaitTime = 1, Autostart = true };
         clock.Timeout += OnSecond;
         AddChild(clock);
@@ -124,9 +122,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
     private void Render()
     {
         GetNode<Control>("%List").Visible = _state.IsLoaded;
-        GetNode<Control>("%Message").Visible = !_state.IsLoaded;
-        GetNode<Label>("%MessageText").Text = _state.LoadError is { } error ? "error." + error.Code : "shop.loading";
-        GetNode<Button>("%Retry").Visible = _state.LoadError is not null;
+        GetNode<ScreenMessage>("%Message").Show(_state.IsLoaded, _state.LoadError);
         GetNode<ScreenHeader>("%Header").Show(_state.IsLoaded ? _state.Wallet : null);
         if (!_state.IsLoaded) return;
 
@@ -180,7 +176,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         };
         button.AddChild(Look.Line("shop.whole_set", ThemeVariations.SubheadingLabel, new Rect2(48, 0, 370, 124), align: HorizontalAlignment.Left));
         button.AddChild(Look.Picture(Look.Icon(Currency.Runes), new Rect2(BundleWidth - 248, 30, 64, 64)));
-        var number = Look.Plain(Look.Number(offer.Runes), ThemeVariations.SubheadingLabel, new Rect2(BundleWidth - 168, 0, 136, 124), 60);
+        var number = Look.Plain(Look.Number(offer.Runes), ThemeVariations.SubheadingLabel, new Rect2(BundleWidth - 168, 0, 136, 124), TextSize.Strong);
         button.AddChild(number);
         number.Ready += () => number.AddThemeFontOverride("font", number.GetThemeFont("font", ThemeVariations.PriceLabel));
         button.Pressed += () => _set.Open(shelf, offer, Payment(new Price(0, offer.Runes), [Currency.Runes], _set, _ => _state.BuyAsync(offer, _closed.Token)));
@@ -230,7 +226,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         if (_state.GiftCrowns is { } crowns)
         {
             var take = new Button { Text = "shop.gift.take", ThemeTypeVariation = ThemeVariations.PrimaryButton, MouseFilter = MouseFilterEnum.Ignore, FocusMode = FocusModeEnum.None };
-            take.AddThemeFontSizeOverride("font_size", 60);
+            take.AddThemeFontSizeOverride("font_size", TextSize.Strong);
             // The frame of the theme is made for a higher button, so a lower one is a scaled button.
             const float scale = 0.7f;
             (take.Position, take.Size, take.Scale) = (plate.Position, plate.Size / scale, Vector2.One * scale);
@@ -253,7 +249,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         var amount = new Control { Position = new Vector2(LargeCard - 172, 24), MouseFilter = MouseFilterEnum.Ignore };
         var plate = Look.Plate(ThemeVariations.CrownsPanel, new Rect2(0, 0, 148, 72));
         plate.AddChild(Look.Picture(Look.Icon(Currency.Crowns), new Rect2(12, 12, 48, 48)));
-        plate.AddChild(Look.Plain(Look.Number(crowns), ThemeVariations.BalanceLabel, new Rect2(68, 0, 72, 72), 44));
+        plate.AddChild(Look.Plain(Look.Number(crowns), ThemeVariations.BalanceLabel, new Rect2(68, 0, 72, 72), TextSize.Text));
         amount.AddChild(plate);
         return amount;
     }

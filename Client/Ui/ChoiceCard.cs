@@ -8,8 +8,8 @@ internal sealed partial class ChoiceCard : Button
 {
     private readonly TextureRect _symbol = Look.Picture(null, default);
     private readonly TextureRect _mark = Look.Picture(null, default);
-    private readonly Label _name = CreateLabel(ThemeVariations.SubheadingLabel, 60);
-    private readonly Label _info = CreateLabel(ThemeVariations.NoteLabel, 40);
+    private readonly Label _name = CreateLabel(ThemeVariations.SubheadingLabel, TextSize.Strong);
+    private readonly Label _info = CreateLabel(ThemeVariations.NoteLabel, TextSize.Note);
 
     public ChoiceCard() => ThemeTypeVariation = ThemeVariations.ChoiceButton;
 

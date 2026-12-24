@@ -496,7 +496,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         (GetWindow().ContentScaleSize, GetWindow().ContentScaleAspect) = (new Vector2I(1080, 2400), Window.ContentScaleAspectEnum.Ignore);
 
         var localizer = new Localizer();
-        localizer.Load(["res://App/Translations", "res://Modules/MatchView/Translations"]);
+        localizer.Load(["res://App/Translations", "res://Ui/Translations", "res://Modules/MatchView/Translations"]);
         _screen = GD.Load<PackedScene>("res://Modules/MatchView/MatchScreen.tscn").Instantiate<MatchScreen>();
         _screen.Initialize(new ServiceCollection()
             .AddSingleton<IClientEventBus>(_events)

@@ -48,7 +48,7 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
         var localizer = new Localizer();
         // Every module that is present, because the names of pawns come from LoadoutView.
         localizer.Load(DirAccess.GetDirectoriesAt("res://Modules").Select(m => $"res://Modules/{m}/Translations")
-            .Where(folder => FileAccess.FileExists(folder + "/pl.json")).Append("res://App/Translations"));
+            .Where(folder => FileAccess.FileExists(folder + "/pl.json")).Append("res://App/Translations").Append("res://Ui/Translations"));
         Localizer.Use(CommandLine.Value("lang") == "pl" ? Language.Polish : Language.English);
 
         var screen = GD.Load<PackedScene>("res://Modules/MatchView/MatchScreen.tscn").Instantiate<MatchScreen>();

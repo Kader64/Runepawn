@@ -28,7 +28,7 @@ internal sealed partial class SearchBlock : PanelContainer
     {
         ThemeTypeVariation = ThemeVariations.InfoPanel;
         AddChild(_time);
-        _time.AddThemeFontSizeOverride("font_size", 88);
+        _time.AddThemeFontSizeOverride("font_size", TextSize.Window);
         // Digits of one width, so the time does not move while it runs.
         _time.AddThemeFontOverride("font", _time.GetThemeFont("font", ThemeVariations.BalanceLabel));
         _time.AddThemeColorOverride("font_color", UiColors.Amber);

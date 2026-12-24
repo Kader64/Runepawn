@@ -1,10 +1,11 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
+[ext_resource type="Script" path="res://Ui/SectionHeading.cs" id="heading"]
+[ext_resource type="Script" path="res://Ui/ScreenMessage.cs" id="message"]
 [ext_resource type="Script" path="res://Ui/ScreenHeader.cs" id="header"]
 [ext_resource type="Script" path="res://Modules/LoadoutView/LoadoutScreen.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Modules/LoadoutView/PawnCase.tscn" id="4"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/background_loadout.svg" id="5"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/ornament.svg" id="6"]
 [ext_resource type="Script" path="res://Ui/TouchButton.cs" id="8"]
 [ext_resource type="Script" path="res://Ui/SpringScroll.cs" id="9"]
 [ext_resource type="Script" path="res://Ui/SpringPage.cs" id="10"]
@@ -39,28 +40,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-offset_left = 80.0
-offset_right = -80.0
-mouse_filter = 2
-theme_override_constants/separation = 32
-alignment = 1
-
-[node name="MessageText" type="Label" parent="Message"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SubheadingLabel"
-text = "loadout.loading"
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="RetryLoad" type="Button" parent="Message"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_horizontal = 4
-theme_type_variation = &"PrimaryButton"
-custom_minimum_size = Vector2(0, 144)
-text = "loadout.retry"
+script = ExtResource("message")
+LoadingText = "loadout.loading"
 
 [node name="Content" type="ScrollContainer" parent="."]
 unique_name_in_owner = true
@@ -103,21 +84,8 @@ mouse_filter = 2
 [node name="PawnsTitle" type="HBoxContainer" parent="Content/Page/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 40
-
-[node name="Text" type="Label" parent="Content/Page/Column/PawnsTitle"]
-layout_mode = 2
-theme_type_variation = &"HeadingLabel"
-text = "loadout.pawns"
-
-[node name="Ornament" type="TextureRect" parent="Content/Page/Column/PawnsTitle"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-texture = ExtResource("6")
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("heading")
+Text = "loadout.pawns"
 
 [node name="Filters" type="HBoxContainer" parent="Content/Page/Column"]
 unique_name_in_owner = true
@@ -235,21 +203,8 @@ mouse_filter = 2
 
 [node name="CommandersTitle" type="HBoxContainer" parent="Content/Page/Column/Commanders"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 40
-
-[node name="Text" type="Label" parent="Content/Page/Column/Commanders/CommandersTitle"]
-layout_mode = 2
-theme_type_variation = &"HeadingLabel"
-text = "loadout.commanders"
-
-[node name="Ornament" type="TextureRect" parent="Content/Page/Column/Commanders/CommandersTitle"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-texture = ExtResource("6")
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("heading")
+Text = "loadout.commanders"
 
 [node name="CommanderGrid" type="GridContainer" parent="Content/Page/Column/Commanders"]
 unique_name_in_owner = true

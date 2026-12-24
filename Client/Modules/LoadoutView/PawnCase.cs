@@ -16,7 +16,6 @@ internal sealed partial class PawnCase : Control
     /// <summary>The first card, and the distance to the next one: a card is 224 wide with a gap of 24.</summary>
     private static readonly Vector2 FirstPlace = new(32, 32);
     private const int PlaceStep = Place.Width + 24;
-    private const int StatusSize = 46;
 
     private readonly List<Place> _places = [];
     private Label _status = null!;
@@ -46,7 +45,7 @@ internal sealed partial class PawnCase : Control
         GetNode<Button>("%Lid").Disabled = commander is null;
         GetNode<TextureRect>("%Commander").Texture = picture;
         GetNode<Label>("%CommanderName").Text = commander?.NameKey ?? "loadout.commander.none";
-        Look.Fit(GetNode<Label>("%CommanderName"), 60, 420);
+        Look.Fit(GetNode<Label>("%CommanderName"), TextSize.Strong, 420);
     }
 
     /// <param name="pawn"><c>null</c> leaves the place empty.</param>
@@ -64,7 +63,7 @@ internal sealed partial class PawnCase : Control
         _status.Text = text;
         _status.ThemeTypeVariation = variation;
         _status.HorizontalAlignment = takesStrip ? HorizontalAlignment.Center : HorizontalAlignment.Right;
-        Look.Fit(_status, StatusSize, takesStrip ? 760 : 420);
+        Look.Fit(_status, TextSize.Text, takesStrip ? 760 : 420);
         GetNode<Button>("%StatusButton").Visible = takesStrip;
         GetNode<Control>("%Cancel").Visible = canCancel;
         foreach (var name in new[] { "%Niche", "%CommanderClip", "%CommanderName", "%Lid" }) GetNode<Control>(name).Visible = !takesStrip;

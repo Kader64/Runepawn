@@ -1,5 +1,6 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
+[ext_resource type="Script" path="res://Ui/VolumeSliders.cs" id="volume"]
 [ext_resource type="Script" path="res://Ui/ScreenHeader.cs" id="header"]
 [ext_resource type="Script" path="res://Ui/Avatar.cs" id="avatar"]
 [ext_resource type="Script" path="res://Modules/Menu/SettingsScreen.cs" id="1"]
@@ -68,45 +69,10 @@ theme_override_font_sizes/font_size = 60
 theme_override_colors/font_color = Color(1, 0.784, 0.361, 1)
 text = "menu.settings.sound"
 
-[node name="Rows" type="VBoxContainer" parent="Margin/Column/Sound/Pad/Column"]
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="MusicRow" type="HBoxContainer" parent="Margin/Column/Sound/Pad/Column/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 24
-
-[node name="Name" type="Label" parent="Margin/Column/Sound/Pad/Column/Rows/MusicRow"]
-layout_mode = 2
-custom_minimum_size = Vector2(280, 0)
-theme_override_font_sizes/font_size = 50
-text = "menu.settings.music"
-
-[node name="Music" type="HSlider" parent="Margin/Column/Sound/Pad/Column/Rows/MusicRow"]
+[node name="Volume" type="VBoxContainer" parent="Margin/Column/Sound/Pad/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 144)
-size_flags_horizontal = 3
-max_value = 1.0
-step = 0.05
-
-[node name="EffectsRow" type="HBoxContainer" parent="Margin/Column/Sound/Pad/Column/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 24
-
-[node name="Name" type="Label" parent="Margin/Column/Sound/Pad/Column/Rows/EffectsRow"]
-layout_mode = 2
-custom_minimum_size = Vector2(280, 0)
-theme_override_font_sizes/font_size = 50
-text = "menu.settings.effects"
-
-[node name="Effects" type="HSlider" parent="Margin/Column/Sound/Pad/Column/Rows/EffectsRow"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(0, 144)
-size_flags_horizontal = 3
-max_value = 1.0
-step = 0.05
+script = ExtResource("volume")
 
 [node name="Language" type="PanelContainer" parent="Margin/Column"]
 layout_mode = 2
@@ -196,7 +162,6 @@ alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
-theme_override_font_sizes/font_size = 54
 auto_translate_mode = 2
 text_overrun_behavior = 3
 
@@ -204,7 +169,6 @@ text_overrun_behavior = 3
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"NoteLabel"
-theme_override_font_sizes/font_size = 42
 autowrap_mode = 2
 text = "menu.settings.guest"
 
@@ -221,7 +185,6 @@ unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(420, 116)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 52
 script = ExtResource("4")
 text = "menu.settings.logout"
 
@@ -230,7 +193,6 @@ unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(420, 116)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 52
 visible = false
 script = ExtResource("4")
 text = "menu.settings.back"

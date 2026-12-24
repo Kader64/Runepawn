@@ -169,10 +169,10 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     {
         _client.Failure = ErrorCode.NoConnection;
         await OpenAsync();
-        Equal("error.NoConnection", _screen.GetNode<Label>("%MessageText").Text);
+        Equal("error.NoConnection", _screen.GetNode<Label>("%Message/Text").Text);
 
         _client.Failure = null;
-        Press(_screen.GetNode<Button>("%RetryLoad"));
+        Press(_screen.GetNode<Button>("%Message/Retry"));
 
         Check(_screen.GetNode<Control>("%Content").Visible, "The loadout must appear after the retry.");
     }

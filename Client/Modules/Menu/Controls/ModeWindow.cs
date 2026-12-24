@@ -48,7 +48,7 @@ internal sealed partial class ModeWindow : TitledWindow
                 Position = new Vector2(i * 160, 0),
                 Size = new Vector2(144, 120),
             };
-            button.AddThemeFontSizeOverride("font_size", 60);
+            button.AddThemeFontSizeOverride("font_size", TextSize.Strong);
             _bots.AddChild(button);
             button.Pressed += () => Mark(_marked with { Bots = bots });
             _botButtons.Add(button);

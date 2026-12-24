@@ -13,8 +13,7 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
     private ISessionClient _session = null!;
     private IScreenNavigator _navigator = null!;
     private MenuAudio _audio = null!;
-    private Slider _music = null!;
-    private Slider _effects = null!;
+    private VolumeSliders _volume = null!;
     private Button _changeLanguage = null!;
     private LanguageWindow _languages = null!;
     private Language _language;
@@ -30,10 +29,11 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
         _audio = services.GetRequiredService<MenuAudio>();
     }
 
+    public override void _EnterTree() => AddChild(new ButtonSound(this));
+
     public override void _Ready()
     {
-        _music = GetNode<Slider>("%Music");
-        _effects = GetNode<Slider>("%Effects");
+        _volume = GetNode<VolumeSliders>("%Volume");
         _changeLanguage = GetNode<Button>("%ChangeLanguage");
         _languages = GetNode<LanguageWindow>("%Languages");
         _logout = GetNode<Button>("%Logout");
@@ -50,19 +50,15 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
         GetNode<Avatar>("%Avatar").Show(name);
 
         var current = _settings.Current;
-        _music.Value = current.MusicVolume;
-        _effects.Value = current.EffectsVolume;
+        _volume.Show(current.MusicVolume, current.EffectsVolume);
         ShowLanguage(current.Language);
 
-        foreach (var slider in new[] { _music, _effects })
-        {
-            slider.ValueChanged += _ => SettingsStore.ApplyVolume((float)_music.Value, (float)_effects.Value);
-            slider.DragEnded += _ => Save();
-        }
+        _volume.Changed += () => SettingsStore.ApplyVolume(_volume.Music, _volume.Effects);
+        _volume.Released += Save;
         _changeLanguage.Pressed += () => _languages.Open(_language);
         _languages.Chosen += ChooseLanguage;
         _logout.Pressed += () => ScreenTask.Run(LogoutAsync());
-        _audio.Attach(this);
+        _audio.PlayMusic(this);
         var margin = GetNode<Control>("%Margin");
         foreach (var side in new[] { "margin_left", "margin_right" }) margin.AddThemeConstantOverride(side, Spacing.ScreenEdge);
         Resized += FitHeight;
@@ -112,8 +108,8 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
     }
 
     private void Save() => _settings.Save(new ClientSettings(
-        (float)_music.Value,
-        (float)_effects.Value,
+        _volume.Music,
+        _volume.Effects,
         _language));
 
     private async Task LogoutAsync()

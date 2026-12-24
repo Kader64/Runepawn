@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.MatchView.Hud;
@@ -23,8 +24,8 @@ internal sealed partial class PortraitCard : Button
 
     private readonly bool _isCommander;
     private readonly Portrait _picture;
-    private readonly UseMarks _uses = new(44);
-    private readonly Label _text = HudStyle.Text(42, HorizontalAlignment.Center);
+    private readonly UseMarks _uses = new(TextSize.Text);
+    private readonly Label _text = HudStyle.Text(TextSize.Note, HorizontalAlignment.Center);
 
     public PortraitCard(Texture2D picture, bool isCommander = false)
     {

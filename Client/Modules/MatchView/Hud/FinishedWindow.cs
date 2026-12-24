@@ -28,10 +28,10 @@ internal sealed partial class FinishedWindow(ILocalizer localizer) : TitledWindo
     {
         Title.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
         Title.AddThemeColorOverride("font_color", UiColors.Amber);
-        AddText("matchview.result.won_text", ThemeVariations.SubheadingLabel, 54);
-        _others = AddText("", ThemeVariations.NoteLabel, 44, UiColors.Pale);
+        AddText("matchview.result.won_text", ThemeVariations.SubheadingLabel, TextSize.Subheading);
+        _others = AddText("", ThemeVariations.NoteLabel, TextSize.Text, UiColors.Pale);
         AddMainButton("Watch", "matchview.finished.watch", Close);
         AddSecondButton("Leave", "matchview.menu.leave", () => LeavePressed?.Invoke());
-        AddText("matchview.finished.no_penalty", ThemeVariations.NoteLabel, 44, UiColors.Pale);
+        AddText("matchview.finished.no_penalty", ThemeVariations.NoteLabel, TextSize.Text, UiColors.Pale);
     }
 }

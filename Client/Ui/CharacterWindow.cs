@@ -69,7 +69,7 @@ internal sealed partial class CharacterWindow : OfferWindow
         }
         AddTitle(name);
 
-        if (ability is not null) AddText(ability, ThemeVariations.AccentLabel, 58, align: HorizontalAlignment.Left).Name = "Ability";
+        if (ability is not null) AddText(ability, ThemeVariations.AccentLabel, TextSize.Strong, align: HorizontalAlignment.Left).Name = "Ability";
         var row = new HBoxContainer { Name = "Tags", MouseFilter = Control.MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", 40);
         foreach (var tag in tags) row.AddChild(Sign(tag));
@@ -96,7 +96,7 @@ internal sealed partial class CharacterWindow : OfferWindow
             Name = "Action", Text = action.TextKey, ThemeTypeVariation = action.IsMain ? ThemeVariations.PrimaryButton : "",
             CustomMinimumSize = new Vector2(ActionWidth, ButtonHeight),
         };
-        button.AddThemeFontSizeOverride("font_size", 60);
+        button.AddThemeFontSizeOverride("font_size", TextSize.Strong);
         button.Pressed += () =>
         {
             Close();
@@ -130,10 +130,10 @@ internal sealed partial class CharacterWindow : OfferWindow
             AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 1, AnchorBottom = 1,
             OffsetLeft = -ChipWidth / 2, OffsetRight = ChipWidth / 2, OffsetTop = -ChipHeight / 2, OffsetBottom = ChipHeight / 2,
         };
-        var label = Look.Line(nameKey, ThemeVariations.SubheadingLabel, new Rect2(16, 0, ChipWidth - 32, ChipHeight), 40);
+        var label = Look.Line(nameKey, ThemeVariations.SubheadingLabel, new Rect2(16, 0, ChipWidth - 32, ChipHeight), TextSize.Note);
         label.AddThemeConstantOverride("outline_size", 10);
         label.AddThemeConstantOverride("shadow_outline_size", 10);
-        label.Ready += () => Look.Fit(label, 40);
+        label.Ready += () => Look.Fit(label, TextSize.Note);
         chip.AddChild(label);
         return chip;
     }
@@ -149,7 +149,7 @@ internal sealed partial class CharacterWindow : OfferWindow
             icon.CustomMinimumSize = new Vector2(48, 48);
             sign.AddChild(icon);
         }
-        var text = Look.Plain(tag.Text, ThemeVariations.NoteLabel, default, 44);
+        var text = Look.Plain(tag.Text, ThemeVariations.NoteLabel, default, TextSize.Text);
         text.AddThemeColorOverride("font_color", tag.IsCost ? UiColors.Coral : UiColors.Pale);
         sign.AddChild(text);
         return sign;

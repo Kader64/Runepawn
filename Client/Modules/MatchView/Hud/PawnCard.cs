@@ -24,13 +24,13 @@ internal sealed partial class PawnCard : PanelContainer
 
     private readonly Portrait _picture = new(1.35f) { CustomMinimumSize = new Vector2(210, 290) };
     private readonly Label _title = new() { ThemeTypeVariation = ThemeVariations.HeadingLabel, AutoTranslateMode = AutoTranslateModeEnum.Disabled };
-    private readonly UseMarks _uses = new(46);
-    private readonly Label _details = HudStyle.Text(40);
-    private readonly Label _description = HudStyle.Text(44);
-    private readonly Button _use = Action("matchview.card.use", ThemeVariations.PrimaryButton, 64, weight: 2);
-    private readonly Button _move = Action("matchview.card.move", ThemeVariations.PrimaryButton, 64, weight: 2);
-    private readonly Button _cure = Action("matchview.card.cure", ThemeVariations.PrimaryButton, 64, weight: 2);
-    private readonly Button _close = Action("matchview.card.back", "", 60, weight: 1);
+    private readonly UseMarks _uses = new(TextSize.Text);
+    private readonly Label _details = HudStyle.Text(TextSize.Note);
+    private readonly Label _description = HudStyle.Text(TextSize.Text);
+    private readonly Button _use = Action("matchview.card.use", ThemeVariations.PrimaryButton, TextSize.Strong, weight: 2);
+    private readonly Button _move = Action("matchview.card.move", ThemeVariations.PrimaryButton, TextSize.Strong, weight: 2);
+    private readonly Button _cure = Action("matchview.card.cure", ThemeVariations.PrimaryButton, TextSize.Strong, weight: 2);
+    private readonly Button _close = Action("matchview.card.back", "", TextSize.Strong, weight: 1);
     private int _descriptionHeight = DescriptionHeight;
 
     public PawnCard(PortraitStudio portraits, ILocalizer localizer, Func<string, string> translate) =>
@@ -54,7 +54,7 @@ internal sealed partial class PawnCard : PanelContainer
         var texts = HudStyle.Spaced(new VBoxContainer(), 0);
         texts.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         top.AddChild(texts);
-        HudStyle.Sized(_title, 64);
+        HudStyle.Sized(_title, TextSize.Strong);
         _title.AddThemeColorOverride("font_color", UiColors.Amber);
         // Not ClipText, which also cuts the outline of the first letter.
         _title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;

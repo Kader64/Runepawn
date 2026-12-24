@@ -43,13 +43,13 @@ internal static class Plates
     public static Control Status(Rect2 place, string text, PlateStatus status)
     {
         var plate = Look.Plate(ThemeVariations.StatusPanel, place);
-        var label = Look.Line(text, status == PlateStatus.Owned ? ThemeVariations.SuccessLabel : ThemeVariations.AccentLabel, new Rect2(16, 0, place.Size.X - 32, Face), 44);
+        var label = Look.Line(text, status == PlateStatus.Owned ? ThemeVariations.SuccessLabel : ThemeVariations.AccentLabel, new Rect2(16, 0, place.Size.X - 32, Face), TextSize.Text);
         // On the dark plate the text needs no outline.
         label.AddThemeConstantOverride("outline_size", 0);
         label.AddThemeConstantOverride("shadow_outline_size", 0);
         if (status == PlateStatus.Coming) label.AddThemeColorOverride("font_color", UiColors.Quiet);
         plate.AddChild(label);
-        label.Ready += () => Look.Fit(label, 44);
+        label.Ready += () => Look.Fit(label, TextSize.Text);
         return plate;
     }
 
@@ -66,7 +66,7 @@ internal static class Plates
         var label = Look.Line(name, ThemeVariations.SubheadingLabel, new Rect2(textEdge, 8, width - textEdge * 2 - (count is null ? 0 : countWidth), 98),
             align: count is null ? HorizontalAlignment.Center : HorizontalAlignment.Left);
         ribbon.AddChild(label);
-        label.Ready += () => Look.Fit(label, 54);
+        label.Ready += () => Look.Fit(label, TextSize.Subheading);
         if (count is null) return ribbon;
 
         var number = Look.Plain(count, ThemeVariations.SubheadingLabel, new Rect2(width - textEdge - countWidth, 8, countWidth, 98), align: HorizontalAlignment.Right);
@@ -90,14 +90,14 @@ internal sealed partial class CrossedNumber : Control
     public CrossedNumber(string text, Rect2 place, Color color)
     {
         (Position, Size, _color, MouseFilter) = (place.Position, place.Size, color, MouseFilterEnum.Ignore);
-        _number = Look.Plain(text, ThemeVariations.PriceLabel, new Rect2(Vector2.Zero, place.Size), 36, HorizontalAlignment.Right);
+        _number = Look.Plain(text, ThemeVariations.PriceLabel, new Rect2(Vector2.Zero, place.Size), TextSize.Small, HorizontalAlignment.Right);
         _number.AddThemeColorOverride("font_color", color);
         AddChild(_number);
         // Over the digits.
         var line = new Control { MouseFilter = MouseFilterEnum.Ignore };
         line.Draw += () =>
         {
-            var width = _number.GetThemeFont("font").GetStringSize(_number.Text, fontSize: 36).X;
+            var width = _number.GetThemeFont("font").GetStringSize(_number.Text, fontSize: TextSize.Small).X;
             line.DrawLine(new Vector2(Size.X - width - 4, Size.Y / 2 + 2), new Vector2(Size.X + 4, Size.Y / 2 + 2), _color, 4);
         };
         AddChild(line);

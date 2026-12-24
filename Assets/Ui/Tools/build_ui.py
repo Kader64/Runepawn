@@ -122,7 +122,7 @@ def buttons():
     chosen = texture("tab_chosen", (0, 0, 0, 0), (0, 0, 0, 0))
     styles["empty"] = None
     states("TabButton", "empty", "empty", chosen, "empty")
-    items.extend(["TabButton/font_sizes/font_size = 42", f"TabButton/colors/font_color = Color(0.804, 0.749, 0.902, 1)"])
+    items.extend(["TabButton/font_sizes/font_size = 44", f"TabButton/colors/font_color = Color(0.804, 0.749, 0.902, 1)"])
 
 
 def card(name, height, palette, cut, depth, rim=0, sheen=False):
@@ -274,8 +274,8 @@ def labels():
     label("PriceLabel", 52, DARK, bold=False)
     label("BalanceLabel", 52, bold=False)
     items.extend(f'{name}/fonts/font = SubResource("numbers")' for name in ("PriceLabel", "BalanceLabel"))
-    label("SuccessLabel", 48, "Color(0.553, 1, 0.729, 1)", outline=14)
-    label("ErrorLabel", 48, "Color(1, 0.671, 0.58, 1)", outline=14)
+    label("SuccessLabel", 44, "Color(0.553, 1, 0.729, 1)", outline=14)
+    label("ErrorLabel", 44, "Color(1, 0.671, 0.58, 1)", outline=14)
 
 
 def rich_text():

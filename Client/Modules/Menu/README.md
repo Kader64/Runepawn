@@ -79,7 +79,7 @@ godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8
 
 ## Sounds
 
-`Sounds/build_sounds.py` generates the music and the click. The music loops, which is set in its `.import` file.
+`Sounds/build_sounds.py` generates the music. It loops, which is set in its `.import` file.
 
 ## Tests
 

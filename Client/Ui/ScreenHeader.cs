@@ -14,7 +14,6 @@ internal sealed partial class ScreenHeader : Control
     public const int Height = 136;
     /// <summary>The picture of the bar reaches this much below its line.</summary>
     private const float Edge = 20;
-    private const int TitleSize = 96;
     /// <summary>Part of the empty space above the letters that is cut off, so that the title stands well above the gold line.</summary>
     private const int TitleLift = 14;
 
@@ -54,7 +53,7 @@ internal sealed partial class ScreenHeader : Control
 
     private void AddTitle()
     {
-        var title = Look.Line(Title, ThemeVariations.TitleLabel, default, TitleSize, HorizontalAlignment.Left);
+        var title = Look.Line(Title, ThemeVariations.TitleLabel, default, TextSize.Screen, HorizontalAlignment.Left);
         title.Name = "Title";
         _content.AddChild(title);
         var font = new FontVariation { BaseFont = title.GetThemeFont("font") };

@@ -28,7 +28,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly Control _unsafe = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly HomeRow _homes = new();
     private readonly WaitingEffects _waiting = new(68);
-    private readonly TurnTimer _timer = new(76);
+    private readonly TurnTimer _timer = new(TextSize.Heading);
     private readonly VBoxContainer _turn = HudStyle.Spaced(new VBoxContainer(), 26);
     private readonly CardRow _cards;
     private readonly TurnPanel _turnPanel = new();
@@ -45,9 +45,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private bool _finishedShown;
 
     private readonly PanelContainer _warning = new() { ThemeTypeVariation = ThemeVariations.PlaquePanel, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Label _warningText = HudStyle.Text(42, HorizontalAlignment.Center);
+    private readonly Label _warningText = HudStyle.Text(TextSize.Note, HorizontalAlignment.Center);
     private readonly PanelContainer _offline = new() { ThemeTypeVariation = ThemeVariations.InfoPanel, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Label _announcement = HudStyle.Outlined(HudStyle.Text(72, HorizontalAlignment.Center), 22);
+    private readonly Label _announcement = HudStyle.Outlined(HudStyle.Text(TextSize.Heading, HorizontalAlignment.Center), 22);
     private Tween? _announcementFade;
 
     private GameView? _view;
@@ -116,7 +116,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _content.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         _content.CustomMinimumSize = new Vector2(HudStyle.ContentWidth, 0);
 
-        var status = HudStyle.Spaced(new HBoxContainer(), 24);
+        var status = HudStyle.Spaced(new HBoxContainer(), Spacing.Parts);
         status.CustomMinimumSize = new Vector2(0, 80);
         _timer.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         status.AddChild(_homes);

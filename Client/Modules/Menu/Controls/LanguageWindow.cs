@@ -38,7 +38,7 @@ internal sealed partial class LanguageWindow : TitledWindow
                 ToggleMode = true,
                 ButtonGroup = group,
             };
-            button.AddThemeFontSizeOverride("font_size", 52);
+            button.AddThemeFontSizeOverride("font_size", TextSize.Button);
             button.Pressed += () =>
             {
                 Close();

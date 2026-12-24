@@ -16,7 +16,7 @@ internal sealed partial class HomeRow : HBoxContainer
 
     public HomeRow()
     {
-        HudStyle.Spaced(this, 8);
+        HudStyle.Spaced(this, Spacing.Filters);
         foreach (var pawn in _pawns) AddChild(pawn);
         Show(0);
     }

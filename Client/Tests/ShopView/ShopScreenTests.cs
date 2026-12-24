@@ -135,9 +135,9 @@ internal sealed partial class ShopScreenTests : EngineTestCase
     {
         _shop.Failure = ErrorCode.NoConnection;
         await OpenAsync();
-        Equal("error.NoConnection", _screen.GetNode<Label>("%MessageText").Text);
+        Equal("error.NoConnection", _screen.GetNode<Label>("%Message/Text").Text);
         _shop.Failure = null;
-        Press(_screen.GetNode<Button>("%Retry"));
+        Press(_screen.GetNode<Button>("%Message/Retry"));
         await NextFrameAsync();
         Check(_screen.GetNode<Control>("%List").Visible, "The shop must be open.");
     }

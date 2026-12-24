@@ -13,5 +13,8 @@
   "ui.buy.missing_Crowns": "Brakuje koron: {0}",
   "ui.buy.missing_Runes": "Brakuje run: {0}",
   "ui.buy.missing_both": "Brakuje koron: {0} albo run: {1}",
-  "ui.status.coming": "Wkrótce"
+  "ui.status.coming": "Wkrótce",
+  "ui.retry": "Spróbuj ponownie",
+  "ui.volume.music": "Muzyka",
+  "ui.volume.effects": "Efekty"
 }

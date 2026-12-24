@@ -24,14 +24,14 @@ internal sealed partial class MessageWindow : TitledWindow
     {
         (Title.Text, _text.Text, _canRetry) = (titleKey, text, canRetry);
         _text.Visible = text != "";
-        _main.Text = canRetry ? "matchview.problem.retry" : "matchview.result.menu";
+        _main.Text = canRetry ? "ui.retry" : "matchview.result.menu";
         _menu.Visible = canRetry;
         Open();
     }
 
     protected override void Fill()
     {
-        _text = AddText("", ThemeVariations.NoteLabel, 50);
+        _text = AddText("", ThemeVariations.NoteLabel, TextSize.Button);
         _main = AddMainButton("Main", "", () =>
         {
             if (_canRetry) RetryPressed?.Invoke();

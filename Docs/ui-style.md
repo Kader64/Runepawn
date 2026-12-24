@@ -96,17 +96,21 @@ Most of the interface is violet. A new area that needs another color uses wood `
 
 One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold for sentences.
 
-| Size | Use | Dark outline |
-| --- | --- | --- |
-| 112 | Title of a screen | 30 |
-| 104 | Play | 28 |
-| 76 | Heading of a window | 22 |
-| 60 | Main button | 18 |
-| 52, 54 | Button, subheading | 14, 16 |
-| 44 | Normal text | none |
-| 40 | Notes, names on plates | none |
-| 36, 38 | Filters, an old price | none |
+| Size | Name | Use | Dark outline |
+| --- | --- | --- | --- |
+| 160, 200 | `Place`, `Result` | The result of a match | 44 |
+| 112 | `Title` | A title over the whole screen | 30 |
+| 104 | `Play` | Play | 28 |
+| 96 | `Screen`, `LargeButton` | The title in the bar of a screen, the large button of a window | 22 to 28 |
+| 84 | `Window` | The title of a window | 22 |
+| 76 | `Heading` | The heading of a section | 22 |
+| 60 | `Strong` | Main button, the name of an ability | 18 |
+| 52, 54 | `Button`, `Subheading` | Button, subheading | 14, 16 |
+| 44 | `Text` | Normal text | none |
+| 40 | `Note` | Notes, names on plates | none |
+| 38 | `Small` | Filters, an old price | none |
 
+- There are no other sizes. The names are in `TextSize` in `Client/Ui`. Inside a part that is drawn larger or smaller as a whole, such as a character card, the size is in the units of that part.
 - Take the size from the theme. Do not make text smaller to fit one long word: choose a size that fits the longest one, in Polish and in English, and use it for the whole group.
 - All digits have one height (`lnum`). In prices, balances and clocks they also have one width (`tnum`), so that they stand in columns. The theme sets both, because Grenze has old style figures by default.
 - A text with a number has the right form of the word, e.g. "3 tury" and "5 tur". See `Plurals` in `Client/Ui`.
@@ -130,4 +134,6 @@ One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold
 These parts are from before the grid. Bring them to it when their screen is changed next, not in unrelated work.
 
 - Frames in the theme have inner margins such as 14, 22 and 36.
-- Some texts in the screens set their own size, for example 50, 42 or 48.
+- The match sets some gaps by hand, for example 6, 13 and 26, and a few screens have their own colors.
+
+`UiStyleTests` finds text sizes, colors and gaps written by hand in the screens. The ones from before the test are counted there: lower the number when you remove one, and do not raise it.
