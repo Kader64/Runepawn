@@ -142,7 +142,7 @@ The game has 15 pawns and two commanders. The “Clarification” column complet
 - A pawn or commander costs Crowns or Runes, whichever the player chooses. Each day two pawns are cheaper in Crowns and there is a small gift. The missing pawns of a set are cheaper together in Runes, and a complete set gives Runes.
 - Matches give Crowns and level points by place. The first win of the day and every new level give more. Matches against bots give little, and only the first five a day. A player who forfeits a match gets nothing.
 - All numbers are in `Shared/Balance/economy.json`.
-- When the shop opens, a new player starts with Wolf, Wizard, Snowman, Poisoner and Oracle. Accounts made before keep everything they own. Until then everybody owns everything.
+- A new player starts with Wolf, Wizard, Snowman, Poisoner and Oracle. Accounts from before the shop keep everything they own.
 
 ## Architecture and module rules
 
@@ -224,7 +224,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 **5. Loadout** (`features/loadout`)
 
 - Catalog of pawns, their sets and commanders, owned items, saved loadout.
-- A new player gets all MVP content and a ready loadout. A loadout must have 4 different pawns and a commander.
+- A new player gets four pawns, a commander and a ready loadout of them. The others are bought in the shop. A loadout must have 4 different pawns and a commander.
 - Done when an incomplete loadout, or one with a pawn the player does not own, is rejected.
 
 **6. Matchmaking** (`features/matchmaking`)
@@ -304,6 +304,6 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 - Runepawn is a working name until it is checked before release. The repository and folder are still called Ludo.
 - A loadout has 4 different pawns, no duplicates.
-- A new player has all pawns and commanders unlocked until the shop opens.
+- A new player has four pawns and one commander, and unlocks the others in the shop.
 - The server initially runs in Docker on Kader's computer. The final hosting will be chosen later.
 - Documentation is written in English.

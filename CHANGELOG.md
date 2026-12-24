@@ -24,6 +24,7 @@ The app and the server have to be updated together.
 **Shop**
 
 - New Shop tab with all pawns and commanders. Pay with Crowns or Runes, whichever you choose.
+- New players start with Wolf, Wizard, Snowman, Poisoner and Oracle, and unlock the others in the shop. Existing accounts keep every pawn they have.
 - Every day two pawns are cheaper and a free gift is waiting.
 - The missing pawns of a set are cheaper together, and a complete set gives Runes.
 

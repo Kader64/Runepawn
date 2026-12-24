@@ -20,12 +20,10 @@ Read only the README of the module you change. Each module is independent, so th
 
 ## What works
 
-Version 0.4.0 is the last one Kader has: guest login, loadout, matchmaking, 1v1, 1v1v1v1, matches with 1 to 3 bots, leaving with penalties. `develop` also has Berserker, Snowman, Phoenix, Alchemist, Herald and the guaranteed 6. The server runs in Docker on Kader's computer.
+Version 0.4.0 is the last one Kader has: guest login, loadout, matchmaking, 1v1, 1v1v1v1, matches with 1 to 3 bots, leaving with penalties. `develop` also has Berserker, Snowman, Phoenix, Alchemist, Herald, the guaranteed 6, the shop with Crowns and Runes, themed sets, and character cards in the loadout. New accounts start with four pawns and the Oracle. The server runs in Docker on Kader's computer.
 
 ## In progress
 
-- **Shop server, sets and character cards:** [PR 98](https://github.com/Kader64/Ludo/pull/98).
-- **Shop screen:** its own pull request after PR 98. When it is in, the starting pawns and locks are switched on in `characters.json` (`starter`).
 - **Speed on weaker phones:** [PR 96](https://github.com/Kader64/Ludo/pull/96) waits for Kader's test on a phone. Version A is the pull request, with the `mobile` renderer. Version B is the same with the second rendering mode, about twice as fast without a graphics card. Its colors are livelier, like on the pictures Kader approved, but pawns in the menu may be a bit darker. There is no separate option for low graphics, unless the test shows that it is needed.
 
 ## Next

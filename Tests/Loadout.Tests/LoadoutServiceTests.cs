@@ -11,8 +11,11 @@ namespace Runepawn.Server.Loadout.Tests;
 /// <summary>The module as the Host sees it: registered by <c>AddLoadout</c>, on a real database.</summary>
 public sealed class LoadoutServiceTests(Database database) : IClassFixture<Database>, IAsyncLifetime
 {
+    private static readonly PawnTypeId[] StarterPawns = [PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Poisoner, PawnTypes.Snowman];
+
+    /// <summary>The starter pawns in another order than the first loadout.</summary>
     private static readonly PlayerLoadout Other = new(
-        [PawnTypes.Assassin, PawnTypes.Jester, PawnTypes.Poisoner, PawnTypes.Wolf], Commanders.Oracle);
+        [PawnTypes.Snowman, PawnTypes.Poisoner, PawnTypes.Wizard, PawnTypes.Wolf], Commanders.Oracle);
 
     private readonly PlayerId _player = PlayerId.New();
     private ServiceProvider _services = null!;
@@ -32,15 +35,15 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
     }
 
     [Fact]
-    public async Task New_player_owns_everything_and_can_play_at_once()
+    public async Task New_player_owns_the_starter_content_and_can_play_at_once()
     {
         await RegisterAsync();
 
         var collection = (await Loadouts.GetCollectionAsync(_player)).Value!;
         var match = (await Loadouts.GetMatchLoadoutAsync(_player)).Value!;
 
-        Assert.Equal(PawnTypes.All, collection.Pawns);
-        Assert.Equal(Commanders.All, collection.Commanders);
+        Assert.Equal(StarterPawns, collection.Pawns);
+        Assert.Equal([Commanders.Oracle], collection.Commanders);
         Assert.Equal(4, match.Pawns.Distinct().Count());
         Assert.Equal(Commanders.Oracle, match.Commander.Id);
     }
@@ -51,7 +54,7 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
         Assert.True((await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other))).IsSuccess);
 
         Assert.Equal(Other.Pawns, await SavedPawnsAsync());
-        Assert.Equal(PawnTypes.All, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
+        Assert.Equal(StarterPawns, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
     }
 
     [Fact]
@@ -70,7 +73,7 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
     {
         await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => RegisterAsync()));
 
-        Assert.Equal(PawnTypes.All, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
+        Assert.Equal(StarterPawns, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
     }
 
     [Fact]
@@ -86,7 +89,7 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
         Assert.Equal(Other.Pawns, await SavedPawnsAsync());
         var match = (await Loadouts.GetMatchLoadoutAsync(_player)).Value!;
         Assert.Equal(Other.Pawns, match.Pawns.Select(p => p.Id));
-        Assert.Equal(Abilities.Backstab, match.Pawns[0].Ability.Id);
+        Assert.Equal(Abilities.Snowball, match.Pawns[0].Ability.Id);
     }
 
     [Fact]
@@ -94,12 +97,12 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
     {
         await RegisterAsync();
         await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other));
-        await database.ExecuteAsync($"DELETE FROM loadout.owned_pawns WHERE player_id = '{_player}' AND pawn = 'siren'");
+        await database.ExecuteAsync($"DELETE FROM loadout.owned_pawns WHERE player_id = '{_player}' AND pawn = 'snowman'");
 
         await _services.DisposeAsync();
         _services = await StartModuleAsync();
 
-        Assert.Equal(PawnTypes.All, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
+        Assert.Equal(StarterPawns, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
         Assert.Equal(Other.Pawns, await SavedPawnsAsync());
     }
 
@@ -107,13 +110,27 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
     public async Task Granted_items_are_owned_and_a_repeat_changes_nothing()
     {
         await RegisterAsync();
-        await database.ExecuteAsync($"DELETE FROM loadout.owned_pawns WHERE player_id = '{_player}' AND pawn IN ('siren', 'jester')");
-        await database.ExecuteAsync($"DELETE FROM loadout.owned_commanders WHERE player_id = '{_player}' AND commander = 'herald'");
 
         for (var i = 0; i < 2; i++) await Loadouts.GrantAsync(_player, [PawnTypes.Siren, PawnTypes.Wolf], [Commanders.Herald]);
 
         var collection = (await Loadouts.GetCollectionAsync(_player)).Value!;
-        Assert.Equal(PawnTypes.All.Except([PawnTypes.Jester]), collection.Pawns);
+        Assert.Equal(StarterPawns.Append(PawnTypes.Siren).ToHashSet(), collection.Pawns.ToHashSet());
+        Assert.Equal(Commanders.All, collection.Commanders);
+    }
+
+    /// <summary>Accounts from the time when a new player got every pawn.</summary>
+    [Fact]
+    public async Task Player_keeps_pawns_that_left_the_starter_content()
+    {
+        await RegisterAsync();
+        await Loadouts.GrantAsync(_player, PawnTypes.All, Commanders.All);
+
+        await _services.DisposeAsync();
+        _services = await StartModuleAsync();
+        await RegisterAsync();
+
+        var collection = (await Loadouts.GetCollectionAsync(_player)).Value!;
+        Assert.Equal(PawnTypes.All, collection.Pawns);
         Assert.Equal(Commanders.All, collection.Commanders);
     }
 
@@ -135,12 +152,12 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
     public static TheoryData<string[], string?, ErrorCode> InvalidLoadouts => new()
     {
         { [], "oracle", ErrorCode.LoadoutIncomplete },
-        { ["wolf", "jester", "wizard"], "oracle", ErrorCode.LoadoutIncomplete },
-        { ["wolf", "jester", "wizard", "trapper"], null, ErrorCode.LoadoutIncomplete },
-        { ["wolf", "jester", "wizard", "trapper", "assassin"], "oracle", ErrorCode.InvalidRequest },
-        { ["wolf", "jester", "wizard", "wolf"], "oracle", ErrorCode.LoadoutDuplicatePawn },
-        { ["wolf", "jester", "wizard", "dragon"], "oracle", ErrorCode.PawnNotOwned },
-        { ["wolf", "jester", "wizard", "trapper"], "king", ErrorCode.CommanderNotOwned },
+        { ["wolf", "snowman", "wizard"], "oracle", ErrorCode.LoadoutIncomplete },
+        { ["wolf", "snowman", "wizard", "poisoner"], null, ErrorCode.LoadoutIncomplete },
+        { ["wolf", "snowman", "wizard", "poisoner", "assassin"], "oracle", ErrorCode.InvalidRequest },
+        { ["wolf", "snowman", "wizard", "wolf"], "oracle", ErrorCode.LoadoutDuplicatePawn },
+        { ["wolf", "snowman", "wizard", "dragon"], "oracle", ErrorCode.PawnNotOwned },
+        { ["wolf", "snowman", "wizard", "poisoner"], "king", ErrorCode.CommanderNotOwned },
     };
 
     [Theory]
@@ -161,9 +178,8 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
     public async Task Pawn_the_player_does_not_own_is_rejected()
     {
         await RegisterAsync();
-        await database.ExecuteAsync($"DELETE FROM loadout.owned_pawns WHERE player_id = '{_player}' AND pawn = 'jester'");
 
-        var result = await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other));
+        var result = await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other with { Pawns = [PawnTypes.Jester, .. Other.Pawns.Skip(1)] }));
 
         Assert.Equal(ErrorCode.PawnNotOwned, result.Error?.Code);
         Assert.DoesNotContain(PawnTypes.Jester, (await Loadouts.GetCollectionAsync(_player)).Value!.Pawns);
