@@ -79,8 +79,6 @@ internal sealed partial class PawnCase : Control
         private const int NameSize = 36;
 
         private readonly Panel _frame = new() { ThemeTypeVariation = ThemeVariations.CaseSlotChosenPanel, MouseFilter = MouseFilterEnum.Ignore };
-        private readonly TextureRect _dent = Look.Picture(Look.Ui(UiNames.PawnDent), new Rect2(27, -24, 170, 216));
-        private readonly Label _empty = Look.Line("loadout.slot.empty", ThemeVariations.NoteLabel, NameSize, new Rect2(0, 222, Width, 56));
         private CharacterCard? _card;
 
         public Place()
@@ -95,15 +93,12 @@ internal sealed partial class PawnCase : Control
             var recess = new Rect2(Vector2.Zero, Size).Grow(Rim);
             (_frame.Position, _frame.Size) = (recess.Position, recess.Size);
             AddChild(Look.Picture(Look.Ui(UiNames.CardSlot), recess));
-            AddChild(_dent);
-            AddChild(_empty);
             AddChild(_frame);
         }
 
         public void Show(PawnDefinition? pawn, string? set, bool highlighted)
         {
             _frame.Visible = highlighted;
-            _dent.Visible = _empty.Visible = pawn is null;
             if (_card is not null)
             {
                 RemoveChild(_card);
