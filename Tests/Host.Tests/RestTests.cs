@@ -193,6 +193,42 @@ public sealed class RestTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Players_behind_the_trusted_proxy_have_separate_login_limits()
+    {
+        await using var server = await TestServer.StartAsync(_modules.Register, "--TrustedProxy", "127.0.0.1");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, await LastLoginAsync(server, _ => "203.0.113.1"));
+        // Only the last address counts, because the player can send the earlier ones.
+        Assert.Equal(HttpStatusCode.TooManyRequests, await LastLoginAsync(server, i => $"198.51.100.{i}, 203.0.113.2"));
+        Assert.Equal(HttpStatusCode.TooManyRequests, await LastLoginAsync(server, i => $"2001:db8::{i + 1:x}"));
+        Assert.Equal(HttpStatusCode.OK, await LastLoginAsync(server, i => $"203.0.113.{i + 3}"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("192.0.2.1")]
+    public async Task Forwarded_address_from_anyone_else_is_ignored(string proxy)
+    {
+        await using var server = await TestServer.StartAsync(_modules.Register, "--TrustedProxy", proxy);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, await LastLoginAsync(server, i => $"203.0.113.{i}"));
+    }
+
+    /// <summary>Sends one login more than one address may.</summary>
+    private static async Task<HttpStatusCode> LastLoginAsync(TestServer server, Func<int, string> forwardedFor)
+    {
+        var status = HttpStatusCode.OK;
+        for (var i = 0; i <= LoginLimit.RequestsPerMinute; i++)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, ApiRoutes.GuestLogin);
+            request.Content = JsonContent.Create(new GuestLoginRequest(Guid.NewGuid(), "secret"), options: ContractsJson.Options);
+            request.Headers.Add("X-Forwarded-For", forwardedFor(i));
+            status = (await server.Http.SendAsync(request)).StatusCode;
+        }
+        return status;
+    }
+
+    [Fact]
     public async Task Unsupported_version_is_rejected()
     {
         var response = await PostAsync(ApiRoutes.Refresh, new RefreshTokenRequest("r") { Version = ProtocolVersion.Current + 1 });

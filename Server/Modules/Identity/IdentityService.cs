@@ -9,6 +9,10 @@ namespace Runepawn.Server.Identity;
 internal sealed class IdentityService(
     IdentityDatabase database, AccessTokens accessTokens, IServerEventBus events, TimeProvider clock) : IIdentityService
 {
+    /// <summary>From all players together, so that nobody can fill the database, even from many addresses.</summary>
+    internal const int NewAccountsPerHour = 100;
+    private static readonly TimeSpan NewAccountsWindow = TimeSpan.FromHours(1);
+
     private const int MinimumSecretBytes = 32;
     private const int MaximumSecretLength = 256;
     private static readonly TimeSpan SessionLifetime = TimeSpan.FromDays(30);
@@ -24,6 +28,8 @@ internal sealed class IdentityService(
         var account = await FindAccountAsync(request.DeviceId, cancellationToken);
         if (account is null)
         {
+            if (await CountNewAccountsAsync(cancellationToken) >= NewAccountsPerHour)
+                return Result<AuthResponse>.Fail(ErrorCode.ServerUnavailable, "Too many new accounts in the last hour.");
             await TryCreateAccountAsync(request.DeviceId, secretHash, cancellationToken);
             // Read again, because a simultaneous login from the same device may have created the account first.
             account = await FindAccountAsync(request.DeviceId, cancellationToken)
@@ -87,6 +93,14 @@ internal sealed class IdentityService(
         return await reader.ReadAsync(cancellationToken)
             ? new Account(new PlayerId(reader.GetGuid(0)), reader.GetString(1), reader.GetFieldValue<byte[]>(2), reader.GetBoolean(3))
             : null;
+    }
+
+    /// <summary>Simultaneous logins can pass the limit by a few accounts, which does no harm.</summary>
+    private async Task<long> CountNewAccountsAsync(CancellationToken cancellationToken)
+    {
+        await using var command = Command(
+            "SELECT count(*) FROM identity.players WHERE created_at > $1", clock.GetUtcNow() - NewAccountsWindow);
+        return (long)(await command.ExecuteScalarAsync(cancellationToken))!;
     }
 
     /// <summary>Does nothing when the device already has an account.</summary>

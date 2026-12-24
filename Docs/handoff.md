@@ -36,7 +36,7 @@ The whole game uses the Compatibility renderer. Kader tried it on a phone and ch
 2. **Rewards on the result screen.** It does not show the Crowns and Runes earned in the match yet.
 3. **HTTPS for the server** before any public release.
 
-Later, without a date: a test server for friends over Cloudflare Tunnel, as a separate folder that is easy to remove, only for test versions. The game already lets a tester type the address, so the unknown is only HTTPS on Android. Also two more pawns for Heralds of Doom, daily tasks, pawns from challenges, base skins for sets, real-money packs, and a Windows release with landscape screens.
+Later, without a date: sorting the collection instead of filtering it (by kind of ability, set, owned and missing), two more pawns for Heralds of Doom, daily tasks, pawns from challenges, base skins for sets, real-money packs, and a Windows release with landscape screens.
 
 ## How Kader works
 

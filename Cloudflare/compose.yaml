@@ -1,0 +1,32 @@
+# Lets friends reach the server on this computer through Cloudflare. Off by default, see README.md in this folder.
+# Used only together with the main file: docker compose -f compose.yaml -f Cloudflare/compose.yaml up --build -d
+services:
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    command: ["tunnel", "--no-autoupdate", "--url", "http://server:8080"]
+    networks:
+      tunnel:
+        ipv4_address: 10.213.77.2
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # After a restart of the computer the server stays private until somebody turns the tunnel on again.
+    restart: "no"
+    depends_on:
+      - server
+
+  server:
+    environment:
+      # The tunnel passes on the address of each player, so that the login limit does not count all of them as one.
+      TrustedProxy: 10.213.77.2
+    networks:
+      default:
+      tunnel:
+        ipv4_address: 10.213.77.3
+
+networks:
+  # The tunnel sees only the server here. The database is in the default network.
+  tunnel:
+    ipam:
+      config:
+        - subnet: 10.213.77.0/29
