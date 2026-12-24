@@ -36,6 +36,8 @@ internal sealed class SchemaSetup(IdentityDatabase database) : IHostedService
             registration_announced boolean NOT NULL DEFAULT false
         );
 
+        CREATE INDEX IF NOT EXISTS players_created_at ON identity.players (created_at);
+
         -- Separate from players, so that Google and email can later become further ways to log in to the same account.
         CREATE TABLE IF NOT EXISTS identity.guest_devices (
             device_id uuid PRIMARY KEY,

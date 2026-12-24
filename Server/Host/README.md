@@ -21,6 +21,7 @@ The first start generates the database password and the JWT key. They stay in a 
 | `ConnectionStrings__Runepawn` | PostgreSQL connection, shared by all modules. Required. |
 | `Jwt__SigningKey` | At least 32 random bytes in Base64. Required. |
 | `Jwt__Issuer`, `Jwt__Audience` | `runepawn` by default |
+| `TrustedProxy` | IP address of a proxy in front of the server. Only from it the server accepts the address of a player in `X-Forwarded-For`. Off by default. |
 
 The server does not start when a required setting is missing or the key is too short.
 
@@ -56,7 +57,7 @@ The server also starts when modules are missing. It logs a warning for each miss
 | 404 | `MatchNotFound`. An unknown address returns `InvalidRequest`. |
 | 409 | all other codes, e.g. `LoadoutIncomplete` |
 | 413 | `InvalidRequest`, for a body over 16 KB |
-| 429 | `ServerUnavailable`, for more than 120 logins and refreshes a minute from one address |
+| 429 | `ServerUnavailable`, for more than 120 logins and refreshes a minute from one address. An IPv6 /64 network counts as one address. |
 | 500 | `Unknown` |
 | 503 | `ServerUnavailable` |
 
