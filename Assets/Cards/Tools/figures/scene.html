@@ -1,0 +1,58 @@
+<!-- The scene for render.js: one character with flat shades, and the normals and depths that ink.py draws outlines from. -->
+<script type="importmap">{"imports":{"three":"/Assets/Cards/Tools/figures/node_modules/three/build/three.module.js","three/addons/":"/Assets/Cards/Tools/figures/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const WIDTH = 1200, HEIGHT = 1400, FIELD_OF_VIEW = 18, PITCH = 0.06;
+const renderer = new T.WebGLRenderer({alpha: true, antialias: false, preserveDrawingBuffer: true});
+renderer.setPixelRatio(2);
+renderer.setSize(WIDTH, HEIGHT);
+
+const model = async name => (await new GLTFLoader().loadAsync(`/Client/Assets/Models/${name}.glb`)).scene;
+
+// Three flat shades instead of a smooth change from shadow to light.
+const shades = new T.DataTexture(new Uint8Array([120, 120, 120, 255, 205, 205, 205, 255, 255, 255, 255, 255]), 3, 1);
+shades.minFilter = shades.magFilter = T.NearestFilter;
+shades.needsUpdate = true;
+
+async function figure(name, commander) {
+  if (commander) return model(`commander_${name}`);
+  const pawn = await model('pawn_base');
+  let socket;
+  pawn.traverse(node => { if (/head.?socket/i.test(node.name)) socket = node; });
+  socket.add(await model(`head_${name}`));
+  return pawn;
+}
+
+const materials = {
+  color: old => new T.MeshToonMaterial({color: old.color.clone(), map: old.map, vertexColors: old.vertexColors, gradientMap: shades,
+    emissive: old.emissive, emissiveIntensity: old.emissiveIntensity * 0.6, emissiveMap: old.emissiveMap, side: old.side}),
+  normal: old => new T.MeshNormalMaterial({side: old.side}),
+  // Red and green hold the depth, blue a number of the part.
+  depth: (old, part) => new T.ShaderMaterial({side: old.side,
+    vertexShader: 'varying float z; void main() { vec4 p = modelViewMatrix * vec4(position, 1.); z = -p.z; gl_Position = projectionMatrix * p; }',
+    fragmentShader: `varying float z; void main() { float v = clamp((z - 4.) / 8., 0., 1.); gl_FragColor = vec4(floor(v * 255.) / 255., fract(v * 255.), ${((part * 37 % 255) / 255).toFixed(4)}, 1.); }`}),
+};
+
+window.draw = async (name, view, pass) => {
+  const scene = new T.Scene();
+  const character = await figure(name, view.commander);
+  character.rotation.y = view.turn;
+  scene.add(character, new T.AmbientLight('#c9b8f0', 1.05));
+  const sun = new T.DirectionalLight('#fff3df', 2.5);
+  sun.position.set(-0.55, 0.75, 0.75);
+  scene.add(sun);
+  let part = 0;
+  character.traverse(node => { if (node.isMesh) node.material = materials[pass](node.material, ++part); });
+
+  renderer.outputColorSpace = pass === 'color' ? T.SRGBColorSpace : T.LinearSRGBColorSpace;
+  const camera = new T.PerspectiveCamera(FIELD_OF_VIEW, WIDTH / HEIGHT, 0.1, 100);
+  const distance = view.visible / 2 / Math.tan(FIELD_OF_VIEW / 2 * Math.PI / 180);
+  camera.position.set(0, view.height + distance * Math.sin(PITCH), distance * Math.cos(PITCH));
+  camera.rotation.x = -PITCH;
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL();
+};
+window.ready = true;
+</script>
