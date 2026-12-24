@@ -401,20 +401,14 @@ def ability_snowball():
 
 
 def ability_rebirth():
-    e = Effect("ability_rebirth", 2.0, .7)
+    e = Effect("ability_rebirth", 1.8, .7)
     fire = [(0, WHITE, 1), (.6, WHITE, 1), (1, "#d86a5a", 1)]
-    # Ashes gather on the start tile, catch fire, and the bird rises when the pawn appears.
-    smoke(e, "Ashes", ("#b8b0c4", "#6f667e", "#3a3244"), 14, (.16, .30), .75, (.2, .5), area=("ring", .7, .5, .1), rise=.4)
-    e.particles("Embers", e.picture("sparkle", SPRITE, True, True), FADE(CREAM, ORANGE), .8, 22, (.22, .42), POP, (0.0, .1, 0.0), .15, spread_out=.3,
-                spread=6, speed=(1.4, 2.8), area=("ring", .6, .3, .1), uneven=.2)
-    e.particles("Flames", e.picture("flame", SPRITE, False, False), fire, .7, 12, (.7, 1.05), POP, (0.0, .38, 0.0), .4, spread_out=.6, spread=6,
-                speed=(.5, 1.1), area=("ring", .55, .4, .05), uneven=.2, turn=(-8, 8))
-    e.particles("Beam", e.picture("beam", BEAM, True, False), [(0, ORANGE, 0), (.4, ORANGE, .8), (.7, GOLD, .6), (1, GOLD, 0)], 1.2, size=(3.0, 3.0),
-                grow=((0, .3), (.4, 1), (1, .9)), at=(0.0, .02, 0.0), start=.35)
-    flash(e, GOLD, 3.4, .4, start=.68, height=.9)
-    ground_ring(e, "Ring", ORANGE, 3.2, .55, start=.7)
-    e.particles("Bird", e.picture("firebird", SPRITE, False, True), [(0, WHITE, 0), (.12, WHITE, 1), (.7, WHITE, 1), (1, WHITE, 0)], 1.1, size=(2.0, 2.0),
-                grow=((0, .3), (.2, 1), (.35, .92), (1, 1)), at=(0.0, 1.25, 0.0), start=.7, speed=(.7, .7))
+    # Flames on the start tile, then the bird rises above the pawn.
+    e.particles("Flames", e.picture("flame", SPRITE, False, False), fire, .8, 8, (.75, 1.05), POP, (0.0, .38, 0.0), .1, spread_out=.5, spread=6,
+                speed=(.5, 1.0), area=("ring", .55, .4, .05), uneven=.2, turn=(-8, 8))
+    ground_ring(e, "Ring", GOLD, 3.0, .55, start=.7)
+    e.particles("Bird", e.picture("firebird", SPRITE, False, True), [(0, WHITE, 0), (.12, WHITE, 1), (.65, WHITE, 1), (1, WHITE, 0)], 1.0, size=(1.7, 1.7),
+                grow=((0, .3), (.2, 1), (1, 1)), at=(0.0, 1.35, 0.0), start=.7, speed=(1.0, 1.0))
     e.save()
 
 

@@ -322,11 +322,11 @@ def rage():
 
 
 def firebird():
-    """The Phoenix with spread wings, in its own colours."""
+    """The Phoenix with spread wings, in its own colours. A few large shapes, because it is seen for half a second."""
     size = 256 * DETAIL
     c = size / 2
     outside = Image.new("L", (size, size))
-    image = Image.new("RGB", (size, size), "#8e1030")
+    image = Image.new("RGB", (size, size), "#a8541a")
 
     def feather(root, tip, width, code):
         (x0, y0), (x1, y1) = root, tip
@@ -340,23 +340,17 @@ def firebird():
         ImageDraw.Draw(image).polygon(points, fill=code)
 
     for side in (-1, 1):
-        for tip, width, code in (((.20, .90), .06, "#e8362c"), ((.38, .78), .05, "#ff8420")):
-            feather((0, .20), (side * tip[0], tip[1]), width, code)
-        for i, code in enumerate(("#d02a34", "#e8362c", "#f4552a", "#ff7424", "#ff8f22", "#ffab2c", "#ffc43a")):
-            a = math.radians(112 - i * 15)
-            root = (side * (.10 + .045 * i), .10 - .05 * i)
-            feather(root, (side * (.20 + .74 * math.sin(a)), .02 - .84 * math.cos(a) * (1 if i > 1 else .7)), .075, code)
-    feather((0, .15), (0, .95), .07, "#ffc43a")
-    for x, code in ((-.12, "#ff8420"), (.12, "#ff8420"), (0, "#ffe08a")):
-        feather((0, -.36), (x, -.86), .035, code)
+        feather((0, .20), (side * .26, .84), .07, "#ee6a1f")
+        for i, code in enumerate(("#f59a1c", "#ffb52a", "#ffc933", "#ffe08a")):
+            a = math.radians(118 - i * 24)
+            feather((side * .06, .16 - .10 * i), (side * (.16 + .76 * math.sin(a)), .06 - .84 * math.cos(a) * (1 if i > 1 else .8)), .115, code)
+    feather((0, .15), (0, .94), .08, "#ffc933")
+    feather((0, -.36), (0, -.88), .06, "#ee6a1f")
     draw = ImageDraw.Draw(image)
-    for d, code in ((ImageDraw.Draw(outside), 255), (draw, "#e8362c")):
-        d.ellipse((c - .15 * c, c - .28 * c, c + .15 * c, c + .36 * c), fill=code)
-        d.ellipse((c - .13 * c, c - .52 * c, c + .13 * c, c - .22 * c), fill=code)
-    draw.ellipse((c - .08 * c, c - .14 * c, c + .08 * c, c + .24 * c), fill="#ffc43a")
-    draw.polygon([(c - .06 * c, c - .37 * c), (c + .06 * c, c - .37 * c), (c, c - .22 * c)], fill="#ffd75e")
-    for side in (-1, 1):
-        draw.ellipse((c + side * .06 * c - .02 * c, c - .43 * c, c + side * .06 * c + .02 * c, c - .39 * c), fill="#2a0a1c")
+    for d, code in ((ImageDraw.Draw(outside), 255), (draw, "#ffc933")):
+        d.ellipse((c - .16 * c, c - .28 * c, c + .16 * c, c + .36 * c), fill=code)
+        d.ellipse((c - .14 * c, c - .54 * c, c + .14 * c, c - .22 * c), fill=code)
+    draw.polygon([(c - .07 * c, c - .38 * c), (c + .07 * c, c - .38 * c), (c, c - .20 * c)], fill="#ee6a1f")
     image.putalpha(outside.filter(ImageFilter.MaxFilter(2 * (size // 90) + 1)))
     return image.resize((256, 256), Image.LANCZOS)
 
