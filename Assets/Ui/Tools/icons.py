@@ -80,13 +80,40 @@ _EFFECTS = {
     "effect_renewal": _line("M74 27A33 33 0 1 0 84 56", "#a35bff", 30, 16) + f'<path d="M91 6V42L55 37Z" fill="#a35bff" {O}/>',
 }
 
-# The normal currency. With the outline it is 90 x 98, the same box that the premium one has to fill.
+# The normal currency. With the outline it is 90 wide, like the premium one, and stands in the middle of the same height.
 _CROWNS = (
-    f'<path d="M9.5 45.5A40.5 40.5 0 0 1 90.5 45.5V53.5A40.5 40.5 0 0 1 9.5 53.5Z" fill="#a9631a" stroke="{OUTLINE}" stroke-width="9"/>'
-    '<path d="M9.5 45.5A40.5 40.5 0 0 1 90.5 45.5V53.5A40.5 40.5 0 0 1 9.5 53.5Z" fill="#a9631a"/><circle cx="50" cy="45.5" r="40.5" fill="#ffc64d"/>'
-    '<path d="M14 38A37 37 0 0 1 86 38" fill="none" stroke="#ffe9a8" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="45.5" r="30" fill="#a9631a"/>'
-    '<circle cx="50" cy="47.5" r="28" fill="#e2952c"/>'
-    '<path d="M32 60L28.5 36.5L40 45L50 29L60 45L71.5 36.5L68 60Z" fill="#fff0bd" stroke="#8a4f14" stroke-width="5" stroke-linejoin="round"/>')
+    f'<path d="M9.5 48A40.5 40.5 0 0 1 90.5 48V52A40.5 40.5 0 0 1 9.5 52Z" fill="#a9631a" stroke="{OUTLINE}" stroke-width="9"/>'
+    '<path d="M9.5 48A40.5 40.5 0 0 1 90.5 48V52A40.5 40.5 0 0 1 9.5 52Z" fill="#a9631a"/><circle cx="50" cy="48" r="40.5" fill="#ffc64d"/>'
+    '<path d="M14 40.5A37 37 0 0 1 86 40.5" fill="none" stroke="#ffe9a8" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="48" r="30" fill="#a9631a"/>'
+    '<circle cx="50" cy="49.5" r="28.5" fill="#e2952c"/>'
+    '<path d="M32 62.5L28.5 39L40 47.5L50 31.5L60 47.5L71.5 39L68 62.5Z" fill="#fff0bd" stroke="#8a4f14" stroke-width="5" stroke-linejoin="round"/>')
+
+# The premium currency: a crystal with six facets around a flat front. The rune has the round ends of those on the stones in the background
+# of the menu, and is centered by its edges.
+_CRYSTAL = [(50, 5), (90.5, 28), (90.5, 71), (50, 94), (9.5, 71), (9.5, 28)]
+_FRONT = [(50 + (x - 50) * .7, 49.5 + (y - 49.5) * .7) for x, y in _CRYSTAL]
+_RUNE = "M41.6 63V36L58.4 50.9M58.4 63V36L41.6 50.9"
+
+
+def _outline(points):
+    return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in points) + "Z"
+
+
+def _runes():
+    body = f'<path d="{_outline(_CRYSTAL)}" fill="#1b98ad" stroke="{OUTLINE}" stroke-width="9" stroke-linejoin="round"/>'
+    # Clockwise from the top right. The light comes from the upper left.
+    for i, color in enumerate(("#8ff9f0", "#3cc9d3", "#14849c", "#1b98ad", "#45d8dc", "#d6fffb")):
+        j = (i + 1) % 6
+        body += f'<path d="{_outline([_CRYSTAL[i], _CRYSTAL[j], _FRONT[j], _FRONT[i]])}" fill="{color}" stroke="{color}" stroke-width=".5"/>'
+    return (f'<defs>{vertical("front", "#7ffaf1", "#2cc3d0")}</defs>{body}<path d="{_outline(_FRONT)}" fill="url(#front)" stroke="#c9fffa" stroke-width="1.6" stroke-linejoin="round"/>'
+            + "".join(f'<path d="{_RUNE}" transform="translate(0 {drop})" fill="none" stroke="{color}" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/>'
+                      for drop, color in [(1.4, "#d9fffb"), (0, "#0b4560")]))
+
+
+def _stall(light, middle, dark):
+    return (f'<path d="M16 90V40H84V90Z" fill="{middle}" {O}/><path d="M20 46H80V54H20Z" fill="{dark}"/><path d="M36 90V70A14 14 0 0 1 64 70V90Z" fill="{OUTLINE}"/>'
+            f'<path d="M4 40L16 8H84L96 40Q88 54 73 44Q62 56 50 44Q38 56 27 44Q12 54 4 40Z" fill="{light}" {O}/><path d="M35 8L27 42M65 8L73 42" {O}/>')
+
 
 ICONS = {
     **_EFFECTS,
@@ -109,11 +136,12 @@ ICONS = {
     # White, so that a screen can tint it with the color of a set.
     "icon_set": f'<path d="M26 9H74V91L50 70L26 91Z" fill="#fff" {O}/>',
     "icon_crowns": _CROWNS,
+    "icon_runes": _runes(),
     "icon_check": _line("M20 54L42 76L82 28", "#7dffb0", 30, 15),
     "icon_close": _line("M22 22L78 78M78 22L22 78", "#faeed6", 32, 16),
     "icon_menu": _line("M17 17H83M17 50H83M17 83H83", "#faeed6", 24, 12),
     "icon_whole_board": _line("M14 38V14H38M62 14H86V38M86 62V86H62M38 86H14V62", "#faeed6", 26, 12),
-    **{name + ending: shape(*tones) for name, shape in [("icon_loadout", _chest), ("icon_swords", _swords), ("icon_settings", _gear)]
+    **{name + ending: shape(*tones) for name, shape in [("icon_shop", _stall), ("icon_loadout", _chest), ("icon_swords", _swords), ("icon_settings", _gear)]
        for ending, tones in [("", _IDLE), ("_chosen", _CHOSEN)]},
     "icon_use": _gem("#ffc85c"),
     "icon_use_spent": _gem("#2a1b47"),

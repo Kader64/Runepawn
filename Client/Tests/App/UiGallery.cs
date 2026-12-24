@@ -22,11 +22,11 @@ internal sealed partial class UiGallery : Control
         ("CardPanel", new(400, 200)), ("PlaquePanel", new(500, 196)), ("SheetPanel", new(400, 300)), ("WindowPanel", new(400, 300)),
         ("InfoPanel", new(400, 220)), ("EnemyPanel", new(500, 140)), ("OwnPanel", new(500, 140)), ("GreenPanel", new(500, 140)), ("YellowPanel", new(500, 140)), ("AvatarPanel", new(114, 114)), ("EnemyAvatarPanel", new(114, 114)), ("BlueAvatarPanel", new(114, 114)), ("RedAvatarPanel", new(114, 114)), ("GreenAvatarPanel", new(114, 114)), ("PlayerPanel", new(400, 132)),
         ("ControlsPanel", new(600, 300)), ("TabBarPanel", new(300, 260)), ("CaseTrayPanel", new(400, 300)),
-        ("CaseFeltPanel", new(400, 260)), ("CaseSlotChosenPanel", new(220, 260)), ("NamePlatePanel", new(214, 72)), ("NamePlateEmptyPanel", new(214, 72)), ("PricePanel", new(240, 88)), ("SetRibbonPanel", new(600, 128)), ("SetRibbonTrimPanel", new(600, 128)),
+        ("CaseFeltPanel", new(400, 260)), ("CaseSlotChosenPanel", new(220, 260)), ("NamePlatePanel", new(214, 72)), ("NamePlateEmptyPanel", new(214, 72)), ("PricePanel", new(240, 88)), ("PriceOffPanel", new(240, 88)), ("StatusPanel", new(240, 88)), ("CrownsPanel", new(328, 88)), ("RunesPanel", new(328, 88)), ("TopBarPanel", new(600, 244)), ("SetRibbonPanel", new(600, 128)), ("SetRibbonTrimPanel", new(600, 128)),
     ];
 
     private static readonly string[] Labels =
-        ["TitleLabel", "HeadingLabel", "SubheadingLabel", "", "AccentLabel", "NoteLabel", "NamePlateLabel", "PriceLabel", "SuccessLabel", "ErrorLabel"];
+        ["TitleLabel", "HeadingLabel", "SubheadingLabel", "", "AccentLabel", "NoteLabel", "NamePlateLabel", "PriceLabel", "BalanceLabel", "SuccessLabel", "ErrorLabel"];
 
     public override void _Ready()
     {
@@ -74,7 +74,7 @@ internal sealed partial class UiGallery : Control
     }
 
     private static bool IsPicture(string file) =>
-        file.EndsWith(".png") || file is "logo.svg" or "ornament.svg" or "commander_niche.svg" or "case_hinge.svg";
+        file.EndsWith(".png") || file is "logo.svg" or "ornament.svg" or "gift.svg" or "shop_wall.svg" or "shop_windows.svg" or "commander_niche.svg" or "case_hinge.svg";
 
     private async void SaveAndQuit()
     {

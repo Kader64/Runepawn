@@ -124,6 +124,8 @@ public static class UiNames
     public const string IconLoadoutChosen = "icon_loadout_chosen.svg";
     public const string IconSwords = "icon_swords.svg";
     public const string IconSwordsChosen = "icon_swords_chosen.svg";
+    public const string IconShop = "icon_shop.svg";
+    public const string IconShopChosen = "icon_shop_chosen.svg";
     public const string IconSettings = "icon_settings.svg";
     public const string IconSettingsChosen = "icon_settings_chosen.svg";
     public const string IconClose = "icon_close.svg";
@@ -151,6 +153,17 @@ public static class UiNames
     public const string IconSet = "icon_set.svg";
     /// <summary>The normal currency.</summary>
     public const string IconCrowns = "icon_crowns.svg";
+    /// <summary>The premium currency.</summary>
+    public const string IconRunes = "icon_runes.svg";
+    /// <summary>Today's gift in the shop.</summary>
+    public const string Gift = "gift.svg";
+    /// <summary>
+    /// A part of the round wall of the shop, 1080x600. It continues above and below itself. On a wider screen stretch it to the
+    /// whole width, because its edges are darker.
+    /// </summary>
+    public const string ShopWall = "shop_wall.svg";
+    /// <summary>Three windows of the shop on one sill with the view from the menu, 1080x398. Nothing stands in front of them.</summary>
+    public const string ShopWindows = "shop_windows.svg";
 
     public const string IconUseLeft = "icon_use.svg";
     public const string IconUseSpent = "icon_use_spent.svg";
@@ -205,6 +218,8 @@ public static class ThemeVariations
     public const string CardPanel = "CardPanel";
     /// <summary>Lining in the tray, under the pawns.</summary>
     public const string CaseFeltPanel = "CaseFeltPanel";
+    /// <summary>Balance of Crowns, 88 high: a currency icon 64 wide and a <c>BalanceLabel</c>.</summary>
+    public const string CrownsPanel = "CrownsPanel";
     /// <summary>Frame around the slot which is being changed.</summary>
     public const string CaseSlotChosenPanel = "CaseSlotChosenPanel";
     /// <summary>Body of the pawn case.</summary>
@@ -229,15 +244,23 @@ public static class ThemeVariations
     public const string PlaquePanel = "PlaquePanel";
     /// <summary>Plate for a price, 88 high: a currency icon 56 wide and a <c>PriceLabel</c> 16 after it.</summary>
     public const string PricePanel = "PricePanel";
+    /// <summary>As <c>PricePanel</c>, for a price that the player cannot pay.</summary>
+    public const string PriceOffPanel = "PriceOffPanel";
     /// <summary>As <c>BlueAvatarPanel</c>.</summary>
     public const string RedAvatarPanel = "RedAvatarPanel";
+    /// <summary>As <c>CrownsPanel</c>, for Runes.</summary>
+    public const string RunesPanel = "RunesPanel";
     /// <summary>Ribbon with the name of a set of pawns, 128 high. White: tint it with the color of the set.</summary>
     public const string SetRibbonPanel = "SetRibbonPanel";
     /// <summary>Outline and seams, placed over <c>SetRibbonPanel</c> without a tint.</summary>
     public const string SetRibbonTrimPanel = "SetRibbonTrimPanel";
     /// <summary>Panel which slides in from the bottom.</summary>
     public const string SheetPanel = "SheetPanel";
+    /// <summary>Dark plate, 88 high, in the place of a price: the thing is owned or not for sale yet.</summary>
+    public const string StatusPanel = "StatusPanel";
     public const string TabBarPanel = "TabBarPanel";
+    /// <summary>Strip at the top of a tab with its title and the balances, from edge to edge.</summary>
+    public const string TopBarPanel = "TopBarPanel";
     /// <summary>Window over the whole screen.</summary>
     public const string WindowPanel = "WindowPanel";
     /// <summary>The yellow player of four.</summary>
@@ -245,6 +268,8 @@ public static class ThemeVariations
 
     // Label
     public const string AccentLabel = "AccentLabel";
+    /// <summary>Light number on <c>CrownsPanel</c> and <c>RunesPanel</c>, with the digits of <c>PriceLabel</c>.</summary>
+    public const string BalanceLabel = "BalanceLabel";
     public const string ErrorLabel = "ErrorLabel";
     public const string HeadingLabel = "HeadingLabel";
     /// <summary>Dark text on <c>NamePlatePanel</c>.</summary>

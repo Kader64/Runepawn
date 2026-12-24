@@ -41,7 +41,8 @@ def _cloud(x, y, w, color, opacity):
             f'<rect x="{x + w * .3:.0f}" y="{y + 24}" width="{w * .55:.0f}" height="26" rx="13"/></g>')
 
 
-def menu():
+def menu_parts():
+    """Returns (body, defs). The windows of the shop show the same view."""
     rnd = random.Random(5)
     sky = [(0, "#1b1133"), (.22, "#432563"), (.36, "#8a3f73"), (.45, "#d9694a"), (.53, "#ffb36b")]
     defs = ('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in sky)
@@ -64,7 +65,11 @@ def menu():
     land += _stone(118, 1720, 150, 430, -5, 3, 1) + _stone(300, 1660, 96, 250, 4, 4, 1)
     land += _stone(800, 1660, 100, 270, -4, 0, -1) + _stone(968, 1720, 160, 460, 6, 6, -1)
     land += _hill(1760, 26, 2.6, .9, "#331d4a") + _hill(1930, 30, 4.4, 1.2, "#25163c")
-    return svg(W, H, body + f'<g transform="translate(0 -350)">{land}</g><rect y="1500" width="{W}" height="900" fill="url(#fade)"/>', defs)
+    return body + f'<g transform="translate(0 -350)">{land}</g><rect y="1500" width="{W}" height="900" fill="url(#fade)"/>', defs
+
+
+def menu():
+    return svg(W, H, *menu_parts())
 
 
 def loadout():
