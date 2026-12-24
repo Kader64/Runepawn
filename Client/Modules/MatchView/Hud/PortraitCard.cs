@@ -29,9 +29,9 @@ internal sealed partial class PortraitCard : Button
     public PortraitCard(Texture2D picture, bool isCommander = false)
     {
         _isCommander = isCommander;
-        _picture = new Portrait(1.5f, cut: 0.155f) { Texture = picture };
+        _picture = new Portrait(1.5f) { Texture = picture };
         ThemeTypeVariation = ThemeVariations.MatchCard;
-        CustomMinimumSize = new Vector2(196, 314);
+        CustomMinimumSize = new Vector2(196, 292);
         FocusMode = FocusModeEnum.None;
     }
 

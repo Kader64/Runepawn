@@ -15,7 +15,7 @@ internal sealed partial class TurnPanel : Control
 
     public override void _Ready()
     {
-        CustomMinimumSize = new Vector2(HudStyle.ContentWidth, 226);
+        CustomMinimumSize = new Vector2(HudStyle.ContentWidth, 248);
         MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_info);
         AddChild(_button);
