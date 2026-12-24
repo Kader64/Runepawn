@@ -40,7 +40,7 @@ VIEWS = {
     "wolf": pawn(-.35, .954), "wizard": pawn(.3, 1.005), "phoenix": pawn(-.25, 1.009), "snowman": pawn(.3), "siren": pawn(-.25, 1.007),
     "inferno": pawn(.25), "trapper": pawn(-.3), "berserker": pawn(.3, .968), "alchemist": pawn(-.25), "poisoner": pawn(.3, .971),
     "jester": pawn(-.25, .8, 1.75), "assassin": pawn(.35, 1), "chivalry": pawn(-.4), "famine": pawn(.25), "soul_collector": pawn(-.25, 1.014),
-    "shaman": pawn(-.3, .98, 1.6), "chronomancer": pawn(.3), "runemage": pawn(-.25, 1.05, 1.65),
+    "shaman": pawn(-.3, .98, 1.6), "chronomancer": pawn(.3, 1.05, 1.65), "runemage": pawn(-.25, 1.05, 1.65),
     "oracle": commander(-.2, 1.3, 1.95), "herald": commander(.2, 1.304, 2.15),
 }
 

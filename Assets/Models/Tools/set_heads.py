@@ -54,14 +54,13 @@ def head_shaman(mats):
     at = frame((.098, -.172, .565), (.62, -.70, .42), (0, 0, 1))
     b.add(*ball((0, 0, 0), (.046, .040, .020), 12, 6), PAINTED, BLACK, matrix=at, sharp=80, mirror=False)
     b.add(*ball((0, 0, 0), (.046, .040, .020), 12, 6), PAINTED, BLACK, matrix=frame((-.098, -.172, .565), (-.62, -.70, .42), (0, 0, 1)), sharp=80)
-    b.add(*ball((.020, -.330, .490), (.011, .012, .015), 7, 4), PAINTED, BLACK, sharp=80, mirror=True)
     # Horns curl outwards, back, down and round to the front.
     path = [Vector((.090, .030, .500)), Vector((.150, .025, .575))]
-    for k in range(1, 21):
-        t = 5.6 * k / 20
+    for k in range(1, 17):
+        t = 5.6 * k / 16
         size = .165 - .013 * t
         path.append(Vector((.205 + .026 * t + .64 * size * math.sin(t), .030 + .77 * size * math.sin(t), .455 + size * math.cos(t))))
-    b.add(*tube(path, lambda t: .080 * (1 - t) ** .7 + .012, 10), PAINTED, lambda p: mix(horn_dark, horn, .5 + .5 * math.sin(p.z * 70 + p.y * 50)),
+    b.add(*tube(path, lambda t: .080 * (1 - t) ** .7 + .012, 8), PAINTED, lambda p: mix(horn_dark, horn, .5 + .5 * math.sin(p.z * 70 + p.y * 50)),
           sharp=80, mirror=True)
     # A gem burns on the forehead of the skull.
     b.add(*lathe([(.040, -.012), (.040, .012), (.018, .030)], 6), RUNE, WHITE, sharp=20, matrix=frame((0, -.135, .632), (0, -.55, .83), (0, 0, 1)))
@@ -69,63 +68,52 @@ def head_shaman(mats):
 
 
 def head_chronomancer(mats):
-    """A living clock: the dial is the face and the hands are the moustache."""
+    """A mage of time, in his prime but white at the temples. He wears an hourglass as a crown."""
     b = Builder("Head_Chronomancer", mats)
-    dial, dial_edge, ink = srgb("#fff6dc"), srgb("#e9d3a0"), srgb("#2a2358")
-    robe, robe_dark, star = srgb("#4a55c8"), srgb("#262a72"), srgb("#ffd75e")
-    neck(b, robe_dark)
+    skin, hair, grey = srgb("#e6ad84"), srgb("#2f2b5c"), srgb("#e9ecf7")
+    robe, robe_dark = srgb("#4a55c8"), srgb("#23276b")
+    glass, sand, sand_dark = srgb("#d5f1ff"), srgb("#ffc93f"), srgb("#f09a28")
+    neck(b, skin)
     upright, tilted = pose()
     b.transform = upright
-    v, f = lathe([(.150, .165), (.262, .140), (.300, .050), (.275, -.010), (.225, .000)], 24, lambda a, i: (1, -.050 * max(0, math.cos(a)) if i < 2 else 0))
-    b.add(v, f[:-2], PAINTED, lambda p: mix(robe_dark, robe, (p.z + .01) / .15), solid=.020, sharp=60)
-    b.add(*ball((0, -.292, .035), (.036, .022, .036), 10, 6), METAL, GOLD, sharp=80)
+    # The collar stands high behind the head and is open at the front.
+    def opening(a):
+        return max(0, math.cos(a)) ** .6
+
+    v, f = lathe([(.225, .000), (.285, -.005), (.300, .080), (.335, .210), (.375, .340)], 28,
+                 lambda a, i: (1 - .10 * opening(a) * (i > 2), -(0, 0, .02, .15, .27)[i] * opening(a)))
+    b.add(v, f[:-2], PAINTED, lambda p: mix(robe_dark, robe, p.z / .30), solid=.022, sharp=60)
+    edge = [polar(.375 * (1 - .10 * opening(a)), a, .340 - .27 * opening(a)) for a in (2 * math.pi * k / 28 for k in range(28))]
+    b.add(*tube(edge, .017, 6, closed=True), METAL, GOLD, sharp=80)
 
     b.transform = tilted
-    # The case of the clock is a thick coin that looks forward.
-    face = Matrix.Translation((0, -.060, .335)) @ Matrix.Rotation(math.radians(90), 4, "X")
-    b.add(*lathe([(.225, -.200), (.292, -.130), (.312, -.030), (.312, .040), (.296, .062)], 36), PAINTED,
-          lambda p: mix(robe_dark, robe, (p.z + .20) / .20), matrix=face, sharp=50)
-    b.add(*tube([(.298 * math.cos(t), .298 * math.sin(t), .062) for t in (2 * math.pi * k / 40 for k in range(40))], .034, 8, closed=True), METAL, GOLD,
-          matrix=face, sharp=80)
-    v, f = ball((0, 0, .050), (.284, .284, .075), 36, 10)
-    b.add(v, f, PAINTED, lambda p: mix(dial, dial_edge, (math.hypot(p.x, p.y) - .19) / .08), matrix=face, sharp=80)
+    c, r = (0, 0, .290), (.232, .220, .245)
+    b.add(*ball(c, r, 22, 12), PAINTED, skin, sharp=80)
+    b.add(*ball((0, -.244, .268), (.038, .050, .044), 10, 6), PAINTED, srgb("#d38a66"), sharp=80)
+    eye(b, c, r, .094, .325, .050, srgb("#8a5cf0"))
+    b.add(*tuft((.030, -.236, .382), (.205, -.165, .440), .034, .030, (.3, -1, .5), .016), PAINTED, hair, sharp=75, mirror=True)
+    # A curled moustache and a pointed beard.
+    b.add(*tuft((.006, -.246, .212), (.180, -.215, .222), .036, .032, (.1, -1, .3), -.035), PAINTED, hair, sharp=75, mirror=True)
+    b.add(*tuft((0, -.180, .130), (0, -.285, -.030), .078, .055, (0, -1, .2), .025), PAINTED, hair, sharp=75)
+    # Hair parted in the middle, white at the temples.
+    v, f, _ = shell((0, .030, .322), (.262, .250, .258), 50)
+    b.add(v, f, PAINTED, hair, sharp=75)
+    for root, tip, w, tone in (((-.006, -.165, .545), (.212, -.180, .440), .085, hair), ((.215, -.090, .420), (.262, -.110, .200), .075, grey)):
+        b.add(*tuft(root, tip, w, .045, (.4, -1, .3), .025), PAINTED, tone, sharp=75, mirror=True)
 
-    def on_dial(x, y, lift=.004):
-        return Vector((x, y, .050 + .075 * math.sqrt(max(0, 1 - (x * x + y * y) / .284 ** 2)) + lift))
+    # The hourglass.
+    seat = Matrix.Translation((0, .035, .570)) @ Matrix.Diagonal((1.15, 1.15, .84, 1))
+    for z in (0, .330):
+        b.add(*lathe([(.150, -.022), (.162, 0), (.150, .022)], 20), METAL, GOLD, matrix=seat @ Matrix.Translation((0, 0, z)), sharp=50)
 
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        inner = .205 if k % 3 == 0 else .222
-        b.add(*tube([on_dial(math.sin(a) * q, math.cos(a) * q) for q in (inner, .246)], .014 if k % 3 == 0 else .009, 6), PAINTED, ink, matrix=face, sharp=80)
-    for side in (1, -1):
-        m = face @ Matrix.Translation(on_dial(side * .098, .058, -.004)) @ Matrix.Rotation(side * .16, 4, "Y") @ Matrix.Scale(.054, 4)
-        for pos, rad, tone in (((0, 0, .02), (1.12, 1.2, .25), BLACK), ((0, 0, .08), (.95, 1.03, .28), WHITE),
-                               ((side * -.10, -.08, .24), (.58, .68, .16), srgb("#3f7be8")), ((side * -.12, -.08, .34), (.30, .40, .10), BLACK),
-                               ((.10, .24, .40), (.17, .17, .08), WHITE)):
-            b.add(*ball(pos, rad, 12, 6), PAINTED, tone, matrix=m, sharp=80)
-        b.add(*tube([on_dial(side * x, y, .012) for x, y in ((.045, .142), (.100, .168), (.155, .146))], .015, 6), PAINTED, ink, matrix=face, sharp=80)
-    # The hands show ten past eight, like a drooping moustache.
-    for x, y, w in ((.158, -.108, .036), (-.142, -.096, .042)):
-        tip, root, out = on_dial(x, y, .020), on_dial(0, -.030, .024), Vector((0, 0, 1))
-        side_way = (tip - root).normalized().cross(out) * w
-        mid = root.lerp(tip, .60)
-        pts = [root - side_way * .3, root + side_way * .3, mid + side_way, tip, mid - side_way]
-        b.add([p + out * dz for dz in (-.006, .014) for p in pts],
-              [tuple(range(5)), tuple(range(5, 10))] + [(k, (k + 1) % 5, 5 + (k + 1) % 5, 5 + k) for k in range(5)], PAINTED, ink, matrix=face, sharp=30)
-    b.add(*ball(on_dial(0, -.030, .030), (.042, .042, .034), 14, 8), METAL, GOLD, matrix=face, sharp=80)
-    b.add(*tube([on_dial(x, -.168 + .9 * x * x, .004) for x in (-.050, -.025, 0, .025, .050)], .010, 6), PAINTED, ink, matrix=face, sharp=80)
+    def filling(p):
+        falls = p.z < .085 or .165 < p.z < .225
+        return mix(sand_dark, sand, p.z / .10) if falls else glass
 
-    # Two bells with a hammer between them.
-    for side in (1, -1):
-        m = Matrix.Translation((side * .185, .020, .640)) @ Matrix.Rotation(math.radians(side * 32), 4, "Y")
-        b.add(*lathe([(.030, -.060), (.030, .010), (.128, .010), (.130, .032), (.112, .085), (.068, .122), (.020, .134)], 20), METAL, GOLD, matrix=m, sharp=50)
-        b.add(*ball((0, 0, .142), (.024, .024, .024), 9, 5), METAL, GOLD, matrix=m, sharp=80)
-    b.add(*tube([(0, .010, .600), (0, .010, .760)], .016, 6), PAINTED, ink, sharp=80)
-    b.add(*loft([(-.045, .770, .034, .034, .034), (.065, .770, .034, .034, .034)], 10), PAINTED, ink, sharp=50)
-    # Stars on the back of the case.
-    for x, z, s in ((0, .340, .070), (.120, .430, .040), (-.130, .260, .045), (-.090, .450, .032), (.110, .230, .034)):
-        pts = [(math.sin(k * math.pi / 5) * s * (1 if k % 2 == 0 else .45), math.cos(k * math.pi / 5) * s * (1 if k % 2 == 0 else .45), 0) for k in range(10)]
-        b.add(pts + [(0, 0, .014)], [(k, (k + 1) % 10, 10) for k in range(10)], PAINTED, star, matrix=frame((x, .143, z), (0, 1, 0), (0, 0, 1)), sharp=80)
+    b.add(*lathe([(.085, .020), (.116, .050), (.116, .080), (.108, .090), (.030, .160), (.030, .170), (.092, .220), (.102, .230), (.116, .255),
+                  (.116, .280), (.085, .310)], 18), PAINTED, filling, matrix=seat, sharp=80)
+    for a in (math.radians(60), math.radians(180), math.radians(300)):
+        b.add(*tube([polar(.132, a, .01), polar(.132, a, .32)], .014, 6), METAL, GOLD, matrix=seat, sharp=80)
     return b.finish()
 
 
@@ -148,12 +136,6 @@ def head_runemage(mats):
     eye(b, c, r, .096, .330, .052, srgb("#19c9b4"))
     b.add(*tuft((.035, -.232, .408), (.180, -.165, .428), .022, .020, (.3, -1, .4), .016), PAINTED, hair2, sharp=75, mirror=True)
     b.add(*band(c, r, .058, lambda u: .172 + .022 * u * u, lambda u: .192 + .012 * u * u, .005, 12, 2), PAINTED, srgb("#c4506a"), sharp=80)
-    # Glowing marks on the cheeks.
-    for x, z in ((.150, .248), (.178, .222)):
-        at, n = on_ball(c, r, x, z, .002)
-        b.add(*ball((0, 0, 0), (.016, .016, .006), 8, 4), RUNE, WHITE, matrix=frame(at, n, (0, 0, 1)), sharp=80)
-        at, n = on_ball(c, r, -x, z, .002)
-        b.add(*ball((0, 0, 0), (.016, .016, .006), 8, 4), RUNE, WHITE, matrix=frame(at, n, (0, 0, 1)), sharp=80)
     # White hair cut at the chin, with a fringe parted in the middle.
     v, f, _ = shell((0, .030, .325), (.278, .262, .272), 52)
     b.add(v, f, PAINTED, lambda p: mix(hair2, hair, (p.z - .20) / .22), sharp=75)
