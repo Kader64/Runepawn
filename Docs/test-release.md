@@ -35,7 +35,16 @@ Zip the whole `Runepawn-Windows` folder. The `Linux` preset is for running the e
 
 ## For Kader
 
-When the protocol version in the contracts has changed, the server and all games must be updated together. The server is updated with:
+When the protocol version in the contracts has changed, the server and all games must be updated together.
+
+When a module changes its tables, an older server may not work with the updated database. Kader then first saves a copy, in the repository folder while the old server is running:
+
+```
+docker compose exec postgres pg_dump -U runepawn -Fc -f /tmp/runepawn.dump runepawn
+docker compose cp postgres:/tmp/runepawn.dump ../runepawn-backup.dump
+```
+
+The server is updated with:
 
 ```
 git switch develop
