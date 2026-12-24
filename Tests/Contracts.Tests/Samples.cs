@@ -48,7 +48,9 @@ internal static class Samples
 
     private static readonly TrapState[] Traps = [new(Mine, 12)];
 
-    private static readonly GameView View = new(0, 0, 9, TurnPhase.ChooseMove, 6, Seats, Traps, [1], Mine);
+    private static readonly RuneState[] Runes = [new(Mine, 14)];
+
+    private static readonly GameView View = new(0, 0, 9, TurnPhase.ChooseMove, 6, Seats, Traps, [1], Mine) { Runes = Runes };
 
     public static IReadOnlyList<GameAction> Actions { get; } =
     [
@@ -69,7 +71,8 @@ internal static class Samples
         new EffectRemoved(Theirs, StatusEffects.Poison, EffectRemovalReason.Cured), new TrapPlaced(Mine, 17),
         new CaptureBlocked(Mine, Theirs, CaptureCause.Poison), new PawnReborn(Mine, Tile),
         new WaitingEffectAdded(0, StatusEffects.Speed, Mine), new WaitingEffectUsed(0, StatusEffects.Speed, Mine),
-        new TrapTriggered(Mine, 17, Theirs), new TrapRemoved(Mine, 17), new PlayerFinished(1, 2),
+        new TrapTriggered(Mine, 17, Theirs), new TrapRemoved(Mine, 17),
+        new RunePlaced(Mine, 14), new RuneUsed(Mine, 14, new PawnRef(0, 2)), new RuneRemoved(Mine, 14), new PlayerFinished(1, 2),
     ];
 
     public static IReadOnlyList<ServerMessage> ServerMessages { get; } =
@@ -111,7 +114,7 @@ internal static class Samples
     /// <summary>Not messages, but GameSession may persist them to be able to replay a match.</summary>
     public static IReadOnlyList<object> Persisted { get; } =
     [
-        new GameState(0, 9, TurnPhase.ChooseMove, 6, true, Seats, Traps, [1], Mine),
+        new GameState(0, 9, TurnPhase.ChooseMove, 6, true, Seats, Traps, [1], Mine) { Runes = Runes },
         new MatchSetup([new MatchLoadout([Wizard, Wolf], Oracle)], 0),
     ];
 }
