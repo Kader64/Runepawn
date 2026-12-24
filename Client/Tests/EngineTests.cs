@@ -51,6 +51,10 @@ internal sealed partial class EngineTests : Node
         {
             GD.PrintErr(exception);
         }
+        // Godot can abort on exit when objects from the tests are still being finalized, so they are released before it starts to close.
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         GetTree().Quit(exitCode);
     }
 
