@@ -9,6 +9,7 @@ namespace Runepawn.Client.Tests.LoadoutView;
 internal sealed partial class LoadoutScreenTests : EngineTestCase
 {
     private readonly FakeLoadoutClient _client = new();
+    private readonly FakeEconomyClient _economy = new();
     private readonly FakeNavigator _navigator = new(ScreenId.Loadout);
     private LoadoutScreen _screen = null!;
 
@@ -43,6 +44,93 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Press(_screen.GetNode("%Filters").GetChild<Button>(3));
         Equal(0, Cards("%PawnGrid").Count);
         Check(_screen.GetNode<Control>("%NoPawns").Visible, "An empty list is explained.");
+    }
+
+    [EngineTest]
+    public async Task Set_filter_shows_the_set_with_its_progress()
+    {
+        FakeServices.AddMorePawns(_client);
+        FakeServices.AddSets(_client);
+        _client.OwnedPawns.Remove(PawnTypes.Berserker);
+        await OpenAsync();
+        Equal(6, SetFilters.Count);
+        Check(!_screen.GetNode<Control>("%SetHeader").Visible, "All sets have no common ribbon.");
+
+        Press(SetFilters[2]);
+        Equal(3, Cards("%PawnGrid").Count);
+        Check(_screen.GetNode<Control>("%SetHeader").Visible, "The ribbon names the set.");
+        Equal("set.barbarians.name", _screen.GetNode<Label>("%SetName").Text);
+        Equal("2/4", _screen.GetNode<Label>("%SetCount").Text);
+
+        // Both filters count: of the three only the Wolf is passive.
+        Press(_screen.GetNode("%Filters").GetChild<Button>(1));
+        Equal(1, Cards("%PawnGrid").Count);
+
+        Press(SetFilters[0]);
+        Press(_screen.GetNode("%Filters").GetChild<Button>(0));
+        Equal(15, Cards("%PawnGrid").Count);
+        Check(!_screen.GetNode<Control>("%SetHeader").Visible, "The ribbon leaves with the set.");
+    }
+
+    [EngineTest]
+    public async Task Missing_pawn_shows_its_price()
+    {
+        _client.OwnedPawns.Remove(PawnTypes.Trapper);
+        _economy.Prices[PawnTypes.Trapper] = 1500;
+        await OpenAsync();
+
+        var priced = Cards("%PawnGrid").Where(card => card.HasNode("Price")).ToList();
+        Equal(1, priced.Count);
+        Check(HasText(priced[0], "pawn.trapper.name") && HasText(priced[0], "1\u00a0500"), "The price belongs to the Trapper.");
+        Check(_screen.GetNode<Control>("%LockedNote").Visible, "The player must learn where to unlock it.");
+
+        // Bought in the shop, which is another tab.
+        _client.OwnedPawns.Add(PawnTypes.Trapper);
+        _screen.Visible = false;
+        _screen.Visible = true;
+        await NextFrameAsync();
+        Check(Cards("%PawnGrid").All(card => !card.HasNode("Price")), "The pawn is bought.");
+        Check(!_screen.GetNode<Control>("%LockedNote").Visible, "Nothing is left to unlock.");
+    }
+
+    [EngineTest]
+    public async Task Row_of_sets_moves_with_the_finger_and_lets_the_page_scroll()
+    {
+        FakeServices.AddMorePawns(_client);
+        FakeServices.AddSets(_client);
+        await OpenAsync();
+        var row = _screen.GetNode<ScrollContainer>("%SetScroll");
+        var page = _screen.GetNode<ScrollContainer>("%Content");
+        Check(row.GetHScrollBar().MaxValue > row.Size.X, "The sets do not fit the screen, so they have to scroll.");
+
+        await DragAsync(row.GetGlobalRect().GetCenter(), new Vector2(-300, 0));
+        Check(row.ScrollHorizontal > 100, $"The row did not follow the finger: {row.ScrollHorizontal}.");
+        Equal(0, page.ScrollVertical);
+        Check(!_screen.GetNode<Control>("%SetHeader").Visible, "A swipe is not a tap.");
+
+        await DragAsync(row.GetGlobalRect().GetCenter(), new Vector2(0, -300));
+        Check(page.ScrollVertical > 100, $"The page did not follow the finger: {page.ScrollVertical}.");
+        Check(!_screen.GetNode<Control>("%SetHeader").Visible, "A swipe is not a tap.");
+
+        async Task DragAsync(Vector2 from, Vector2 by)
+        {
+            const int Steps = 10;
+            var view = _screen.GetViewport();
+            Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, ButtonMask = MouseButtonMask.Left, Pressed = true, Position = from, GlobalPosition = from });
+            Push(new InputEventScreenTouch { Pressed = true, Position = from });
+            for (var step = 1; step <= Steps; step++)
+            {
+                var at = from + by * step / Steps;
+                Push(new InputEventMouseMotion { ButtonMask = MouseButtonMask.Left, Position = at, GlobalPosition = at, Relative = by / Steps });
+                Push(new InputEventScreenDrag { Position = at, Relative = by / Steps });
+                await NextFrameAsync();
+            }
+            Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = from + by, GlobalPosition = from + by });
+            Push(new InputEventScreenTouch { Pressed = false, Position = from + by });
+            await NextFrameAsync();
+
+            void Push(InputEvent input) => view.PushInput(input, inLocalCoords: true);
+        }
     }
 
     [EngineTest]
@@ -218,12 +306,22 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     public async Task Layout_fits_every_screen_and_language()
     {
         FakeServices.AddMorePawns(_client);
+        FakeServices.AddSets(_client);
+        PawnTypeId[] pawns = [.. PawnTypes.Mvp, .. _client.MorePawns.Select(pawn => pawn.Id)];
+        _client.OwnedPawns.Remove(PawnTypes.Phoenix);
+        _economy.Prices[PawnTypes.Phoenix] = 1500;
         foreach (var size in new Vector2I[] { new(1080, 1470), new(1080, 1720), new(1080, 1920), new(1080, 2090), new(1080, 2640), new(1440, 1920), new(1720, 1670), new(3413, 1920) })
             foreach (var locale in new[] { "pl", "en" })
             {
                 TranslationServer.SetLocale(locale);
                 await OpenAsync(size);
                 CheckFits(size, locale);
+                foreach (var set in Enumerable.Reverse(SetFilters))
+                {
+                    Press(set);
+                    await NextFrameAsync();
+                    CheckFits(size, locale);
+                }
 
                 for (var i = 0; i < Cards("%PawnGrid").Count; i++)
                 {
@@ -233,7 +331,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
                     // In a tab the window covers the whole screen, which has at least 1720 free.
                     Check(size.Y < 1720 || (window.Position.Y >= 48 && window.End.Y <= size.Y + 1), $"{size} {locale}: details {i} do not fit: {window}.");
                     CheckFits(size, locale);
-                    if (_client.Stored.Pawns.Contains(_client.OwnedPawns[i])) _screen.HandleBackButton();
+                    if (!_client.OwnedPawns.Contains(pawns[i]) || _client.Stored.Pawns.Contains(pawns[i])) _screen.HandleBackButton();
                     else Press(_screen.GetNode<Button>("%Action"));
                     CheckFits(size, locale);
                 }
@@ -251,12 +349,12 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
             Check(inside.Position.X >= outside.Position.X && inside.End.X <= outside.End.X, $"{where}: {label.Text} is too wide: {inside} in {outside}.");
             Check(label.TextOverrunBehavior == TextServer.OverrunBehavior.NoTrimming || label.GetVisibleLineCount() == label.GetLineCount(), $"{where}: {label.Text} is cut off.");
         }
-        foreach (var name in new[] { "%Case", "%PawnGrid", "%Filters" })
+        foreach (var name in new[] { "%Case", "%PawnGrid", "%Filters", "%SetRow" })
         {
             var rect = _screen.GetNode<Control>(name).GetGlobalRect();
             Check(rect.Position.X >= 0 && rect.End.X <= size.X, $"{where}: {name} sticks out: {rect}.");
         }
-        Equal(size.X >= 1440 ? 1396 : 1040, (int)_screen.GetNode<Control>("%Filters").Size.X);
+        Equal(size.X >= 1440 ? 1384 : 1032, (int)_screen.GetNode<Control>("%Filters").Size.X);
         foreach (var button in _screen.FindChildren("*", "Button", owned: false).Cast<Button>().Where(button => button.IsVisibleInTree()))
         {
             var touch = button is TouchButton small ? small.TouchArea.Size : button.Size;
@@ -308,6 +406,8 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Check(!filter._HasPoint(new Vector2(20, -30)), "The filter takes touches meant for something else.");
     }
 
+    private List<Button> SetFilters => Cards("%SetFilters");
+
     private bool IsSwapping => _screen.GetNode<Control>("%Case/%Cancel").Visible;
 
     private List<Button> Places => [.. _screen.GetNode("%Case/%Places").GetChildren().Cast<Button>()];
@@ -318,7 +418,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         var window = new SubViewport { Size = size ?? new Vector2I(1080, 1920) };
         AddChild(window);
         _screen = GD.Load<PackedScene>("res://Modules/LoadoutView/LoadoutScreen.tscn").Instantiate<LoadoutScreen>();
-        _screen.Initialize(FakeServices.Create(_client, _navigator));
+        _screen.Initialize(FakeServices.Create(_client, _navigator, _economy));
         window.AddChild(_screen);
         await NextFrameAsync();
     }

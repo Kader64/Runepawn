@@ -8,9 +8,10 @@ namespace Runepawn.Client.Tests.LoadoutView;
 public sealed class LoadoutEditorTests
 {
     private readonly FakeLoadoutClient _client = new();
+    private readonly FakeEconomyClient _economy = new();
     private readonly LoadoutEditor _editor;
 
-    public LoadoutEditorTests() => _editor = new LoadoutEditor(_client);
+    public LoadoutEditorTests() => _editor = new LoadoutEditor(_client, _economy);
 
     [Fact]
     public async Task Loads_the_saved_loadout_without_saving_it_again()
@@ -35,6 +36,48 @@ public sealed class LoadoutEditorTests
         await _editor.LoadAsync();
         Assert.True(_editor.IsLoaded);
         Assert.Null(_editor.LoadError);
+    }
+
+    [Fact]
+    public async Task Prices_are_asked_for_only_when_something_is_missing()
+    {
+        await _editor.LoadAsync();
+        Assert.Equal(0, _economy.Requests);
+
+        _client.OwnedPawns.Remove(PawnTypes.Trapper);
+        _economy.Prices[PawnTypes.Trapper] = 500;
+        await _editor.LoadAsync();
+        Assert.Equal(500, _editor.PriceOf(PawnTypes.Trapper));
+        Assert.Null(_editor.PriceOf(PawnTypes.Wolf));
+    }
+
+    [Fact]
+    public async Task Broken_shop_leaves_the_loadout_working()
+    {
+        _client.OwnedPawns.Remove(PawnTypes.Trapper);
+        _economy.Failure = ErrorCode.NoConnection;
+
+        await _editor.LoadAsync();
+
+        Assert.True(_editor.IsLoaded);
+        Assert.Null(_editor.LoadError);
+        Assert.Null(_editor.PriceOf(PawnTypes.Trapper));
+    }
+
+    [Fact]
+    public async Task Refresh_finds_a_bought_pawn_and_keeps_the_edited_loadout()
+    {
+        _client.OwnedPawns.Remove(PawnTypes.Trapper);
+        _economy.Prices[PawnTypes.Trapper] = 500;
+        await _editor.LoadAsync();
+        _editor.Remove(PawnTypes.Wolf);
+
+        _client.OwnedPawns.Add(PawnTypes.Trapper);
+        await _editor.RefreshAsync();
+
+        Assert.True(_editor.Owns(PawnTypes.Trapper));
+        Assert.Null(_editor.PriceOf(PawnTypes.Trapper));
+        Assert.Equal(1, _editor.MissingPawns);
     }
 
     [Fact]

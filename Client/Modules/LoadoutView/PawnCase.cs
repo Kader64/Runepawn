@@ -11,7 +11,7 @@ namespace Runepawn.Client.LoadoutView;
 /// </summary>
 internal sealed partial class PawnCase : Control
 {
-    private const int FirstPlace = 58;
+    private const int FirstPlace = 54;
     private const int PlaceStep = 233;
     private const int StatusSize = 46;
 

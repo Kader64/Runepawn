@@ -9,6 +9,7 @@ The screen where the player browses pawns and commanders and builds a loadout. I
 | `IScreen` | Implements, in `LoadoutScreen` |
 | `IBackButtonHandler` | Implements: closes the details, then cancels a swap. The menu has to pass the press on to a tab |
 | `ILoadoutClient` | Reads the catalog, collection and loadout once, when the screen opens. Saves the loadout |
+| `IEconomyClient` | Reads the prices of missing pawns. Without an answer the screen works and shows no prices |
 | `IScreenNavigator` | Returns to `Home`. `Current` tells whether the screen is a tab |
 | `ILocalizer` | Texts with numbers |
 | `AssetFolders`, `UiNames`, `ModelNames` | Interface graphics and the models of the characters |
@@ -21,11 +22,11 @@ The screen where the player browses pawns and commanders and builds a loadout. I
 - **Saving:** there is no Save button. Every change that leaves the loadout complete is saved at once. An incomplete loadout is never sent, so the server keeps the last complete one. After an error the choice stays on the screen and a touch of the status line repeats the save.
 - **One request at a time:** changes made during a save are sent after it, only the newest state. A save that is running when the screen closes still finishes.
 - **Swapping:** with a full loadout, the player picks a pawn and then points at the place it should take. A touch of the status line or the back button cancels. A pawn already in the loadout trades places, so there are no duplicates.
-- **Not owned:** such pawns and commanders are darkened and can only be viewed.
+- **Not owned:** such pawns and commanders are darkened and can only be viewed. A pawn that is for sale shows its price in Crowns, and a note says that the shop unlocks it. When something is missing, the collection and prices are read again each time the tab appears, so a bought pawn is there at once.
 - **Pictures:** each character is photographed once from its 3D model, one after another, so a new character needs no graphics here. The camera is described in `Assets/Ui/README.md`.
-- **Filters:** by what limits an ability. A new kind is one line in `AbilityFilter.Kinds`. It also gives the icon on the cards.
+- **Filters:** by what limits an ability. A new kind is one line in `AbilityFilter.Kinds`. It also gives the icon on the cards. The second row chooses a set of pawns. The sets come from the catalog, so a new one needs no change here. Both filters count together, and a chosen set shows its ribbon with the number of owned pawns.
 - **Commanders:** their list appears only when there is more than one to choose from.
-- **Screen sizes:** the page needs a width of 1080. From about 1400, on an unfolded phone or a tablet, the grids get a fourth column and the case stays centered. The details window covers the menu's bar too, so it keeps clear of the camera hole and system bars itself, and its figure shrinks when the screen is short.
+- **Screen sizes:** the page needs a width of 1080. From 1384, on an unfolded phone or a tablet, the grids get a fourth column and the case stays centered. The details window covers the menu's bar too, so it keeps clear of the camera hole and system bars itself, and its figure shrinks when the screen is short.
 - **Touch:** everything reacts over at least 144x144 units, which is 48 dp on a 360 dp wide phone. `TouchButton` does it for buttons that look smaller.
 - **Long names:** the text gets smaller until it fits.
 - **Background:** drawn only for a whole screen. The menu draws it behind a tab.
@@ -56,4 +57,4 @@ The module holds only its own `loadout.*` keys. The names and descriptions of pa
 godot --path Client res://Tests/LoadoutView/preview.tscn -- locale=pl
 ```
 
-With `shots=/some/folder` it saves pictures of the main states and quits. `insets=130,70` keeps the top and bottom free, like a camera hole and a gesture bar do.
+`locked=1` takes away some pawns, which then have a price. With `shots=/some/folder` it saves pictures of the main states and quits. `insets=130,70` keeps the top and bottom free, like a camera hole and a gesture bar do.
