@@ -79,6 +79,28 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task Effects_of_a_pawn_fit_above_its_tile_with_the_most_urgent_first()
+    {
+        await OpenAsync(0, 0);
+        var counter = new EffectCounter();
+        AddChild(counter);
+
+        counter.Show(new Dictionary<StatusEffectId, int> { [StatusEffects.Poison] = 3 });
+        Equal("3", counter.Text);
+        counter.Show(new Dictionary<StatusEffectId, int>
+        {
+            [StatusEffects.Poison] = 3, [StatusEffects.Shield] = 1, [StatusEffects.Burning] = 2, [StatusEffects.Stunned] = 4, [StatusEffects.Rage] = 5,
+        });
+        Equal("1", counter.Text);
+        Equal(StatusEffects.Shield, counter.Shown[0]);
+        Equal(5, counter.GetChildren().OfType<Sprite3D>().Count());
+        Check(counter.Width < 1, $"The counter is {counter.Width} wide and covers the next pawn.");
+        counter.Show(new Dictionary<StatusEffectId, int>());
+        Check(!counter.Visible, "Without effects there is nothing to show.");
+        counter.QueueFree();
+    }
+
+    [EngineTest]
     public async Task Rounds_are_counted_and_new_rules_are_announced_once()
     {
         var update = await OpenAsync(0, m => m.Prompt is not null);
