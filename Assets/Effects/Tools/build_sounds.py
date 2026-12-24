@@ -336,17 +336,14 @@ def ability_snowball():
 
 @sound
 def ability_rebirth():
-    m = Mix(2.0, 21)
-    m.add(0, swell(m.noise(.8, 200, 1600), .85), .7)  # the ashes catch fire
+    m = Mix(1.4, 21)
+    m.add(0, swell(m.noise(.8, 200, 1600), .85), .7)  # the fire flares up
     for i in range(14):
         m.add(.1 + m.random.uniform(0, .8), decay(m.noise(.03, 1200, 7000), .004), m.random.uniform(.2, .5))
-    m.add(.7, decay(glide(150, 50, .5, .6), .16, .01), .9)
-    t = times(.55)  # the cry of the bird
-    cry = np.sin(2 * np.pi * np.cumsum(1150 + 650 * np.sin(np.pi * t / .55) + 30 * np.sin(2 * np.pi * 24 * t)) / RATE)
-    m.add(.72, swell(cry, .35), .28)
-    for i, step in enumerate((-5, 0, 4, 7, 12)):
-        m.add(.7 + i * .07, bell(note(step), .32), .42)
-    return room(m.data, .8)
+    m.add(.7, decay(glide(150, 50, .4, .6), .12, .01), .9)
+    for i, step in enumerate((0, 7, 12)):
+        m.add(.7 + i * .06, bell(note(step), .22), .42)
+    return room(m.data, .5)
 
 
 @sound

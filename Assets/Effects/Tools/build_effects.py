@@ -401,14 +401,11 @@ def ability_snowball():
 
 
 def ability_rebirth():
-    e = Effect("ability_rebirth", 1.8, .7)
+    e = Effect("ability_rebirth", 1.3, .7)
     fire = [(0, WHITE, 1), (.6, WHITE, 1), (1, "#d86a5a", 1)]
-    # Flames on the start tile, then the bird rises above the pawn.
+    # Flames on the start tile. The pawn appears in them, just before they go out.
     e.particles("Flames", e.picture("flame", SPRITE, False, False), fire, .8, 8, (.75, 1.05), POP, (0.0, .38, 0.0), .1, spread_out=.5, spread=6,
                 speed=(.5, 1.0), area=("ring", .55, .4, .05), uneven=.2, turn=(-8, 8))
-    ground_ring(e, "Ring", GOLD, 3.0, .55, start=.7)
-    e.particles("Bird", e.picture("firebird", SPRITE, False, True), [(0, WHITE, 0), (.12, WHITE, 1), (.65, WHITE, 1), (1, WHITE, 0)], 1.0, size=(1.7, 1.7),
-                grow=((0, .3), (.2, 1), (1, 1)), at=(0.0, 1.35, 0.0), start=.7, speed=(1.0, 1.0))
     e.save()
 
 
