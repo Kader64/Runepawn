@@ -99,7 +99,7 @@ An effect is counted in turns of the owner of the affected pawn. The counter dec
 
 ## Pawns and commanders
 
-The game has 15 pawns and two commanders. The “Clarification” column completes the original ability descriptions.
+The game has 18 pawns and two commanders. The “Clarification” column completes the original ability descriptions.
 
 | Pawn | Ability | Type | Uses per life | Effect | Clarification |
 | --- | --- | --- | --- | --- | --- |
@@ -107,7 +107,7 @@ The game has 15 pawns and two commanders. The “Clarification” column complet
 | Jester | Fool's Immunity | PASSIVE | unlimited | Immune to all enemy abilities, cannot capture | Can be captured by a normal move, but not by a charge. Cannot move onto a tile with an enemy, also when leaving the start base. Traps do not trigger on it and stay on the board. Toxic Shot cannot target it |
 | Wizard | Teleport | ACTIVE_TURN | 2 | Swaps places with an allied pawn | Both pawns must be on the track. The swap is allowed even though the target tile is taken by the ally (not confirmed by Kader) |
 | Poisoner | Toxic Shot | ACTIVE | 1 | Poisons an enemy pawn; after 6 turns it is captured | The target must be on the track and cannot be a Jester. After rolling a 6, its owner may cure the pawn instead of moving, which ends the turn. Entering the home lane removes the poison |
-| Trapper | Place trap | ACTIVE | 3 | Places a trap on its tile, visible to all players; an enemy that enters it is captured and the Trapper regains a use | Triggers when an enemy ends up on the tile, by a dice move, Teleport, Backstab, a charge or a pull. If the Trapper still stands there, the enemy is captured and the Trapper is safe. Cannot be placed on a start tile or on another trap. Disappears when the Trapper is captured or enters home |
+| Trapper | Place trap | ACTIVE | 3 | Places a trap on its tile, visible to all players; an enemy that enters it is captured and the Trapper regains a use | Triggers when an enemy ends up on the tile, by a dice move, Teleport, Backstab, a charge or a pull. If the Trapper still stands there, the enemy is captured and the Trapper is safe. Cannot be placed on a start tile or on a tile that already has a trap or a rune. Disappears when the Trapper is captured or enters home |
 | Assassin | Backstab | ACTIVE | 1 | When the Assassin is in an enemy's line of sight within 3 tiles, it can teleport to the tile directly behind that enemy | The enemy's line of sight counts, not the Assassin's. The tile 1 behind the enemy must be free, otherwise the ability cannot be used. It also cannot be used if the Assassin would land before its own start tile. Does not consume the turn. The teleport itself does not capture |
 | Inferno | Eternal Flame | PASSIVE | unlimited | Burns the track 2 tiles ahead of it and behind it. An enemy that does not move for 3 turns in the fire is captured, and the fire grows by 1 tile | Counted in turns of the threatened pawn's owner, from the first turn that it starts in the fire. Any change of its tile starts the count again. The growth has no limit and is lost when Inferno is captured |
 | Soul Collector | Soul Harvest | PASSIVE | unlimited | Every captured pawn gives a soul. With 3, 5 or 7 souls in a match of 2, 3 or 4 players, its move gives an extra roll | Counts pawns of all players, while the Soul Collector is on the track. The extra roll can be used only by the Soul Collector, once per turn, and not traded for an `ACTIVE_TURN` ability. The move must end on the track. Souls stay until it is captured |
@@ -118,6 +118,9 @@ The game has 15 pawns and two commanders. The “Clarification” column complet
 | Snowman | Snowball | ACTIVE | cooldown 3 | **Stuns** any enemy pawn on the track for 1 turn | No distance limit. Cannot target a Jester |
 | Phoenix | Rebirth | PASSIVE | unlimited | When captured, has a 25% chance to return at once to its own start tile. Every enemy it captured in this life adds 25%, up to 100% | Drawn right after the capture. A taken start tile means no return, also when the capturer stands there. Every capture of the Phoenix clears its stacks |
 | Alchemist | Brew | ACTIVE | cooldown 3 | Draws one of three potions for the next pawn that its owner moves: **speed**, **shield** for 1 turn or **renewal** | Works on any own pawn. Leaving the start base does not use a potion up. Potions wait as long as needed, and the next move uses all of them |
+| Shaman | Ancestral Spirits | PASSIVE | unlimited | When an opponent captures another of its owner's pawns, the next pawn the owner moves gets **speed** | Only while the Shaman is on the track. Speed does not add up. Leaving the start base does not use it up |
+| Chronomancer | Turn Back Time | ACTIVE | 1 | Moves an enemy pawn on the track back 3 tiles | No distance limit. The tile must be free and not before that pawn's start tile. Does not capture, but can push into a trap or fire. Cannot target a Jester |
+| Runemage | Rune of Protection | ACTIVE | 2 | Leaves a rune on its tile, visible to all players. An own pawn that ends a move there gets a **shield** for 1 turn, and the rune disappears | Enemies do not use the rune up. Cannot be placed on a start tile or on a tile that already has a trap or a rune. All its runes disappear when the Runemage is captured or enters home |
 
 **Common rules:** every ability also works on a pawn that stands on a start tile. Passive abilities work only on the track. Abilities of pawns in the start base or home are inactive. Line of sight runs forward along the track from the pawn that is looking and ends at the first pawn in range. A pawn standing in between hides those behind it.
 
@@ -134,8 +137,8 @@ The game has 15 pawns and two commanders. The “Clarification” column complet
 | Set | Pawns | Coming later |
 | --- | --- | --- |
 | Mythical Creatures | Snowman, Siren, Inferno, Phoenix | |
-| Barbarian Clan | Wolf, Trapper, Berserker | Shaman |
-| Circle of Mages | Wizard, Alchemist | Chronomancer, Runemage |
+| Barbarian Clan | Wolf, Trapper, Berserker, Shaman | |
+| Circle of Mages | Wizard, Alchemist, Chronomancer, Runemage | |
 | Royal Court | Poisoner, Jester, Assassin, Cavalry | |
 | Heralds of Doom | Famine, Soul Collector | two pawns without a name |
 

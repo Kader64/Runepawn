@@ -36,6 +36,9 @@ public sealed class CatalogTests
                 (PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active),
                 (PawnTypes.Phoenix, Abilities.Rebirth, AbilityKind.Passive),
                 (PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active),
+                (PawnTypes.Shaman, Abilities.AncestralSpirits, AbilityKind.Passive),
+                (PawnTypes.Chronomancer, Abilities.TurnBackTime, AbilityKind.Active),
+                (PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active),
             ],
             Catalog.Load().Pawns.Select(p => (p.Id, p.Ability.Id, p.Ability.Kind)));
     }

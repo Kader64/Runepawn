@@ -117,7 +117,7 @@ public sealed class RulebookTests
     [Fact]
     public void Order_can_leave_a_trap()
     {
-        var game = Order(AbilityKind.Active, new ActivePart(Targets.None, new LayTrap()));
+        var game = Order(AbilityKind.Active, new ActivePart(Targets.None, new LeaveOnTile(new Trap())));
         var (wizard, enemy) = (game.Mine(Wizard), game.Theirs(Wizard));
         game.OnTrack(wizard, 32).OnTrack(enemy, 30).WithRerolls(1);
 
@@ -131,7 +131,7 @@ public sealed class RulebookTests
 
     [Fact]
     public void Order_cannot_be_passive() =>
-        Assert.Throws<ArgumentException>(() => new CommanderOrder(AbilityKind.Passive, new ActivePart(Targets.None, new LayTrap())));
+        Assert.Throws<ArgumentException>(() => new CommanderOrder(AbilityKind.Passive, new ActivePart(Targets.None, new LeaveOnTile(new Trap()))));
 
     [Fact]
     public void New_kind_of_board_object_needs_no_change_in_the_engine()

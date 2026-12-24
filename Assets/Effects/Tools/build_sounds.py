@@ -362,6 +362,48 @@ def ability_brew():
 
 
 @sound
+def ability_ancestral_spirits():
+    m = Mix(1.5, 25)
+    for at in (0, .18, .36):  # a frame drum
+        m.add(at, decay(glide(125, 72, .3), .09), .9)
+        m.add(at, decay(m.noise(.05, 200, 1800), .012), .3)
+    t = times(.95)
+    for shift, volume in ((0, .30), (7, .20), (12, .14)):  # distant voices
+        pitch = note(-12 + shift) * (1 + .010 * np.sin(2 * np.pi * 5 * t))
+        m.add(.05, swell(np.sin(2 * np.pi * np.cumsum(pitch) / RATE), .55), volume)
+    m.add(.1, swell(m.noise(.8, 500, 2400), .6), .22)
+    for i, step in enumerate((7, 12, 19)):
+        m.add(.55 + i * .07, bell(note(step), .18), .28)
+    return room(m.data, .9)
+
+
+@sound
+def ability_turn_back_time():
+    m = Mix(1.5, 26)
+    for i in range(8):  # ticking that speeds up
+        at = .60 * (1 - (1 - i / 8) ** 1.6)
+        m.add(at, modes([2100 if i % 2 else 1650, 3900], [.012, .007], .06), .55)
+    m.add(0, swell(m.noise(.6, 700, 5000), .93), .28)
+    m.add(0, swell(glide(1050, 300, .6), .9), .30)
+    m.add(.6, decay(glide(210, 80, .3), .08), .8)
+    for i, step in enumerate((16, 12, 9, 4)):  # falls back
+        m.add(.62 + i * .08, bell(note(step), .16), .28)
+    return room(m.data, .7)
+
+
+@sound
+def ability_rune_of_protection():
+    m = Mix(1.5, 27)
+    for i in range(3):  # a chisel on stone
+        m.add(.04 + i * .13, modes([1480 + 130 * i, 2950, 4300], [.03, .018, .01], .15), .45)
+        m.add(.04 + i * .13, decay(m.noise(.05, 1500, 6000), .008), .3)
+    m.add(.45, decay(glide(130, 62, .4), .11), .9)
+    for step, volume in ((-12, .4), (-5, .32), (2, .28), (7, .22)):
+        m.add(.45, bell(note(step), .32), volume)
+    return room(m.data, .8)
+
+
+@sound
 def commander_herald():
     m = Mix(1.8, 23)
     for at, length, step in ((0, .12, -12), (.15, .12, -12), (.30, .20, -5), (.55, .85, 0)):  # a fanfare in two voices

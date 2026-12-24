@@ -33,17 +33,8 @@ The whole game uses the Compatibility renderer. Kader tried it on a phone and ch
    - one pawn on the board at the start,
    - an automatic move when only one is possible,
    - a hard time limit, won by the furthest pawns.
-2. **Three pawns**, approved by Kader, 1000 Crowns or 100 Runes each. Their numbers are set after a simulation.
-
-   | Pawn | Set | Ability |
-   | --- | --- | --- |
-   | Shaman | Barbarian Clan | Ancestral Spirits, `PASSIVE`: when an opponent captures another of your pawns, the next pawn you move gets speed. Works while the Shaman is on the track |
-   | Chronomancer | Circle of Mages | Turn Back Time, `ACTIVE`, 1 use: moves an enemy pawn on the track back 3 tiles. The tile must be free and not before that pawn's start. It does not capture, but can push into a trap or fire |
-   | Runemage | Circle of Mages | Rune of Protection, `ACTIVE`, 2 uses: leaves a rune on its tile. Your pawn that ends a move there gets a shield for 1 turn, and the rune disappears |
-
-   The English names of the abilities are translations and may change. A new pawn needs its rules, a model, a card, an icon, an effect and texts in both languages.
-3. **Rewards on the result screen.** It does not show the Crowns and Runes earned in the match yet.
-4. **HTTPS for the server** before any public release.
+2. **Rewards on the result screen.** It does not show the Crowns and Runes earned in the match yet.
+3. **HTTPS for the server** before any public release.
 
 Later, without a date: a test server for friends over Cloudflare Tunnel, as a separate folder that is easy to remove, only for test versions. The game already lets a tester type the address, so the unknown is only HTTPS on Android. Also two more pawns for Heralds of Doom, daily tasks, pawns from challenges, base skins for sets, real-money packs, and a Windows release with landscape screens.
 

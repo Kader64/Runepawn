@@ -4,7 +4,7 @@ Effect scenes and sounds for Runepawn. The game files contain no code. The modul
 
 | Folder in `Client/Assets/` | Contents |
 | --- | --- |
-| `Effects/<name>.tscn` | 26 effect scenes, with their textures in `Textures/` |
+| `Effects/<name>.tscn` | 29 effect scenes, with their textures in `Textures/` |
 | `Sounds/<name>.wav` | One sound for every effect except the `status_*` loops, under the same name, and `button_press`, which has no scene |
 
 ## Playing an effect
@@ -44,6 +44,9 @@ The root node of every `ability_*` and `commander_*` scene describes itself in i
 | `ability_snowball` | The target; the snowball flies in inside the scene | 1.6 s | 0.35 s, the snowball hits and `status_stunned` may start |
 | `ability_rebirth` | The start tile of the Phoenix | 1.3 s | 0.7 s, the pawn appears in the flames |
 | `ability_brew` | The Alchemist | 1.7 s | 0.65 s, the potion is ready |
+| `ability_ancestral_spirits` | The Shaman, when another pawn of its owner is captured | 1.6 s | 0.55 s, the spirits join and the speed is ready |
+| `ability_turn_back_time` | The target | 1.6 s | 0.6 s, the pawn starts moving back |
+| `ability_rune_of_protection` | The Runemage | 1.5 s | 0.45 s, the rune lies on the tile |
 | `commander_oracle` | The die, before the second roll | 1.6 s | 0.45 s, the die may start rolling |
 | `commander_herald` | The die, before a guaranteed six | 1.8 s | 0.55 s, the die may start rolling |
 | `dice_lucky` | The die, from the start of a roll that is a guaranteed six, together with `dice_roll` | 2.4 s | 0.9 s, the die lands |

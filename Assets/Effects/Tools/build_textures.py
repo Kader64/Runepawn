@@ -321,6 +321,19 @@ def rage():
     return from_alpha(body / .02, .62 + np.clip(body / .09, 0, 1) * .38)
 
 
+def clock():
+    """A dial without hands, seen from above."""
+    def shape(draw, cx, cy):
+        r = cx * .94
+        draw.ellipse((cx - r, cy - r, cx + r, cy + r), outline=255, width=int(cx * .10))
+        for i in range(12):
+            a, long = i * math.pi / 6, i % 3 == 0
+            inner = r * (.62 if long else .72)
+            draw.line((cx + inner * math.sin(a), cy - inner * math.cos(a), cx + r * .82 * math.sin(a), cy - r * .82 * math.cos(a)), fill=255,
+                      width=int(cx * (.09 if long else .055)))
+    return drawn(256, shape)
+
+
 for texture in (glow, ring, sparkle, star, impact, beam, magic_circle, bubble, jester_shield, paw, eye, slash,
-                flame, ear, note, horseshoe, snowflake, flask, shield, band, rage):
+                flame, ear, note, horseshoe, snowflake, flask, shield, band, rage, clock):
     save_texture(texture(), TEXTURES / f"{texture.__name__}.png")

@@ -118,15 +118,28 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
                 break;
 
             case TrapPlaced placed:
-                stage.SetTrap(placed.TrackIndex, placed.Owner.Seat);
+                stage.PutObject(BoardObjectKind.Trap, placed.TrackIndex, placed.Owner.Seat);
                 break;
 
             case TrapRemoved removed:
-                stage.SetTrap(removed.TrackIndex, null);
+                stage.RemoveObject(removed.TrackIndex);
                 break;
 
             case TrapTriggered triggered:
-                await stage.TriggerTrapAsync(triggered.TrackIndex, cancellation);
+                await stage.UseObjectAsync(triggered.TrackIndex, cancellation);
+                break;
+
+            case RunePlaced placed:
+                stage.PutObject(BoardObjectKind.Rune, placed.TrackIndex, placed.Owner.Seat);
+                break;
+
+            case RuneRemoved removed:
+                stage.RemoveObject(removed.TrackIndex);
+                break;
+
+            case RuneUsed used:
+                hud.Announce(EffectText(StatusEffects.Shield), Tone(used.Pawn.Seat == viewerSeat));
+                await stage.UseObjectAsync(used.TrackIndex, cancellation);
                 break;
 
             case PlayerFinished finished:

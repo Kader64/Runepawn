@@ -74,8 +74,12 @@ public static class PawnTypes
     public static readonly PawnTypeId Phoenix = new("phoenix");
     public static readonly PawnTypeId Alchemist = new("alchemist");
 
+    public static readonly PawnTypeId Shaman = new("shaman");
+    public static readonly PawnTypeId Chronomancer = new("chronomancer");
+    public static readonly PawnTypeId Runemage = new("runemage");
+
     public static readonly IReadOnlyList<PawnTypeId> Mvp = [Wolf, Jester, Wizard, Poisoner, Trapper, Assassin];
-    public static readonly IReadOnlyList<PawnTypeId> All = [.. Mvp, Inferno, SoulCollector, Chivalry, Famine, Siren, Berserker, Snowman, Phoenix, Alchemist];
+    public static readonly IReadOnlyList<PawnTypeId> All = [.. Mvp, Inferno, SoulCollector, Chivalry, Famine, Siren, Berserker, Snowman, Phoenix, Alchemist, Shaman, Chronomancer, Runemage];
 }
 
 public static class Abilities
@@ -98,8 +102,12 @@ public static class Abilities
     public static readonly AbilityId Rebirth = new("rebirth");
     public static readonly AbilityId Brew = new("brew");
 
+    public static readonly AbilityId AncestralSpirits = new("ancestral_spirits");
+    public static readonly AbilityId TurnBackTime = new("turn_back_time");
+    public static readonly AbilityId RuneOfProtection = new("rune_of_protection");
+
     public static readonly IReadOnlyList<AbilityId> Mvp = [Scent, FoolsImmunity, Teleport, ToxicShot, PlaceTrap, Backstab];
-    public static readonly IReadOnlyList<AbilityId> All = [.. Mvp, EternalFlame, SoulHarvest, Charge, Starvation, CallOfTheSea, Rage, Snowball, Rebirth, Brew];
+    public static readonly IReadOnlyList<AbilityId> All = [.. Mvp, EternalFlame, SoulHarvest, Charge, Starvation, CallOfTheSea, Rage, Snowball, Rebirth, Brew, AncestralSpirits, TurnBackTime, RuneOfProtection];
 }
 
 public static class Commanders

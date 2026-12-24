@@ -1,15 +1,16 @@
 using Godot;
+using Runepawn.Client.MatchView.Logic;
 
 namespace Runepawn.Client.MatchView.Stage;
 
-/// <summary>Pulsing marks on the tiles: pawns that can move, where they would stand, and targets. Also the traps of both players.</summary>
+/// <summary>Pulsing marks on the tiles: pawns that can move, where they would stand, and targets. Also what the pawns of all players left on the board.</summary>
 internal sealed partial class BoardMarks : Node3D
 {
     private readonly Node3D _marks = new();
     private readonly TorusMesh _ring = new() { InnerRadius = 0.43f, OuterRadius = 0.6f, Rings = 32, RingSegments = 6 };
     private readonly CylinderMesh _disc = new() { TopRadius = 0.3f, BottomRadius = 0.3f, Height = 0.04f, RadialSegments = 28, Rings = 1 };
     private readonly Dictionary<Color, StandardMaterial3D> _glows = [];
-    private readonly Dictionary<int, (Node3D Shape, Color Owner)> _traps = [];
+    private readonly Dictionary<int, (Node3D Shape, BoardObjectKind Kind, Color Owner)> _objects = [];
     private double _time;
 
     public override void _Ready()
@@ -41,20 +42,25 @@ internal sealed partial class BoardMarks : Node3D
     /// <inheritdoc cref="CreateSampleRing"/>
     public Node3D CreateSampleDisc() => Mark(_disc, Vector3.Zero, DiscColor(Palette.Move));
 
-    /// <param name="owner">Colour of the player whose trap it is, <c>null</c> removes the trap.</param>
-    public void SetTrap(int trackIndex, Vector3 position, Color? owner)
+    /// <param name="owner">Colour of the player who left it there.</param>
+    public void PutObject(BoardObjectKind kind, int trackIndex, Vector3 position, Color owner)
     {
-        if (_traps.TryGetValue(trackIndex, out var old) && old.Owner == owner) return;
-        if (_traps.Remove(trackIndex)) old.Shape.QueueFree();
-        if (owner is not { } color) return;
+        if (_objects.TryGetValue(trackIndex, out var old) && (old.Kind, old.Owner) == (kind, owner)) return;
+        RemoveObject(trackIndex);
 
-        var trap = ModelLibrary.CreateTrap(color);
-        trap.Position = position;
-        _traps[trackIndex] = (trap, color);
-        AddChild(trap);
+        var shape = ModelLibrary.CreateObject(kind, owner);
+        shape.Position = position;
+        _objects[trackIndex] = (shape, kind, owner);
+        AddChild(shape);
     }
 
-    public IReadOnlyCollection<int> Traps => [.. _traps.Keys];
+    public void RemoveObject(int trackIndex)
+    {
+        if (_objects.Remove(trackIndex, out var old)) old.Shape.QueueFree();
+    }
+
+    /// <summary>Track tiles with something on them.</summary>
+    public IReadOnlyCollection<int> Objects => [.. _objects.Keys];
 
     private void AddMark(Vector3 position, Mesh mesh, Color color) => _marks.AddChild(Mark(mesh, position + Vector3.Up * 0.05f, color));
 

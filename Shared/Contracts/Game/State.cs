@@ -105,6 +105,9 @@ public sealed record SeatState(
 
 public sealed record TrapState(PawnRef Owner, int TrackIndex);
 
+/// <summary>A rune that gives a shield to the first pawn of its owner's player that stops on it.</summary>
+public sealed record RuneState(PawnRef Owner, int TrackIndex);
+
 [JsonConverter(typeof(JsonStringEnumConverter<TurnPhase>))]
 public enum TurnPhase
 {
@@ -134,7 +137,10 @@ public sealed record GameState(
     IReadOnlyList<SeatState> Seats,
     IReadOnlyList<TrapState> Traps,
     IReadOnlyList<int> FinishedSeats,
-    PawnRef? RollOnlyFor = null);
+    PawnRef? RollOnlyFor = null)
+{
+    public IReadOnlyList<RuneState> Runes { get; init; } = [];
+}
 
 /// <summary>State as seen by one player.</summary>
 /// <param name="Roll">Dice result in the <see cref="TurnPhase.ChooseMove"/> phase, otherwise <c>null</c>.</param>
@@ -150,7 +156,11 @@ public sealed record GameView(
     IReadOnlyList<SeatState> Seats,
     IReadOnlyList<TrapState> Traps,
     IReadOnlyList<int> FinishedSeats,
-    PawnRef? RollOnlyFor = null);
+    PawnRef? RollOnlyFor = null)
+{
+    /// <summary>Runes of all players.</summary>
+    public IReadOnlyList<RuneState> Runes { get; init; } = [];
+}
 
 /// <summary>Data needed to create a match.</summary>
 /// <param name="Seats">The list index is the seat number.</param>
