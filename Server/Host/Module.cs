@@ -1,3 +1,4 @@
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
@@ -21,7 +22,7 @@ internal static class ModuleContracts
 {
     private static readonly Type[] Required =
     [
-        typeof(IIdentityService), typeof(IPlayerDirectory), typeof(ILoadoutService), typeof(IMatchmakingService),
+        typeof(IIdentityService), typeof(IPlayerDirectory), typeof(ILoadoutService), typeof(IEconomyService), typeof(IMatchmakingService),
         typeof(IGameSessionService), typeof(IGameRules), typeof(IBotPlayer),
     ];
 

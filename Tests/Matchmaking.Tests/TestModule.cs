@@ -113,6 +113,9 @@ internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IPlayerDire
 
         public MatchLoadout CreateBotLoadout() => new([], new CommanderDefinition(Commanders.Oracle, "", "", null));
 
+        public Task GrantAsync(
+            PlayerId player, IReadOnlyList<PawnTypeId> pawns, IReadOnlyList<CommanderId> commanders, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
         public Task<CatalogResponse> GetCatalogAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<CollectionResponse>> GetCollectionAsync(PlayerId player, CancellationToken cancellationToken) =>
             throw new NotSupportedException();

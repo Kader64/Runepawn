@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Json;
 using Runepawn.Contracts.Loadout;
@@ -30,6 +31,12 @@ public sealed class RestTests : IAsyncLifetime
         { "GET", ApiRoutes.Collection },
         { "GET", ApiRoutes.Loadout },
         { "PUT", ApiRoutes.Loadout },
+        { "GET", ApiRoutes.Wallet },
+        { "GET", ApiRoutes.Shop },
+        { "POST", ApiRoutes.BuyPawn },
+        { "POST", ApiRoutes.BuyCommander },
+        { "POST", ApiRoutes.BuySet },
+        { "POST", ApiRoutes.TakeGift },
         { "GET", ApiRoutes.ActiveMatch },
         { "GET", ApiRoutes.LeavePenalty },
         { "POST", GameHub.Route + "/negotiate" },
@@ -110,6 +117,29 @@ public sealed class RestTests : IAsyncLifetime
         Assert.Equal(
             [$"logout {_player} r1", $"save {_player}", $"loadout {_player}", $"collection {_player}", $"activeMatch {_player}",
                 $"leavePenalty {_player}"],
+            _modules.Calls);
+    }
+
+    [Fact]
+    public async Task Shop_requests_reach_the_economy()
+    {
+        var token = TestServer.Token(_player);
+
+        var wallet = await _server.SendAsync(HttpMethod.Get, ApiRoutes.Wallet, token);
+        Assert.Equal(FakeModules.Shop.Wallet, (await wallet.ReadAsync<WalletResponse>()).Wallet);
+        foreach (var response in new[]
+        {
+            await _server.SendAsync(HttpMethod.Get, ApiRoutes.Shop, token),
+            await _server.SendAsync(HttpMethod.Post, ApiRoutes.BuyPawn, token, Json(new BuyPawnRequest(PawnTypes.Siren, Currency.Crowns, 1000))),
+            await _server.SendAsync(HttpMethod.Post, ApiRoutes.BuyCommander, token, Json(new BuyCommanderRequest(Commanders.Herald, Currency.Runes, 100))),
+            await _server.SendAsync(HttpMethod.Post, ApiRoutes.BuySet, token, Json(new BuySetRequest(new PawnSetId("mages"), 160))),
+            await _server.SendAsync(HttpMethod.Post, ApiRoutes.TakeGift, token, Json(new TakeGiftRequest())),
+        })
+            Assert.Equal(FakeModules.Shop.Wallet, (await response.ReadAsync<ShopResponse>()).Wallet);
+
+        Assert.Equal(
+            [$"wallet {_player}", $"shop {_player}", $"buy {_player} siren 1000 Crowns", $"buy {_player} herald 100 Runes",
+                $"buy {_player} mages 160", $"gift {_player}"],
             _modules.Calls);
     }
 

@@ -46,6 +46,12 @@ internal sealed class LiveMatch : IDisposable
         get { lock (_lock) return _flow.Ending; }
     }
 
+    /// <inheritdoc cref="MatchFlow.Forfeiters"/>
+    public IReadOnlyList<PlayerId> Forfeiters
+    {
+        get { lock (_lock) return _flow.Forfeiters; }
+    }
+
     /// <summary>Completes when everything about the players who have left so far is done.</summary>
     public Task Departures { get; private set; } = Task.CompletedTask;
 

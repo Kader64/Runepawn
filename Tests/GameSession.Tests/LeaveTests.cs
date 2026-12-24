@@ -23,6 +23,8 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
         Assert.Empty(match.SentTo<MatchEnded>(match.A));
         var completed = await module.WaitForAsync<MatchCompleted>();
         Assert.Equal((match.B, MatchEndReason.PlayersLeft), (completed.Winner, completed.Reason));
+        Assert.Equal([match.B, match.A], completed.Places);
+        Assert.Equal([match.A], completed.Forfeited);
         Assert.Equal(
             [new PlayerLeftMatch(match.Id, match.A, HasFinished: false, AgainstPlayers: true, module.Clock.GetUtcNow()), completed],
             module.Published);

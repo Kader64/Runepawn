@@ -30,6 +30,7 @@ internal sealed class MatchFlow
     private readonly List<Leaver> _leavers = [];
     /// <summary>Seats in the order in which their players forfeited.</summary>
     private readonly List<int> _forfeited = [];
+    private readonly List<PlayerId> _forfeiters = [];
     private GameState _state;
 
     /// <summary>Events of creating the game. They are sent when the first turn starts, <c>null</c> after that.</summary>
@@ -61,6 +62,9 @@ internal sealed class MatchFlow
 
     /// <summary>In seat order, without the bots.</summary>
     public IReadOnlyList<PlayerId> Players => [.. _seats.Where(seat => !seat.IsBot).Select(seat => seat.Player.Player)];
+
+    /// <summary>Players who left, or were away at the end, before bringing their pawns home.</summary>
+    public IReadOnlyList<PlayerId> Forfeiters => [.. _forfeiters];
 
     /// <summary><c>null</c> while the match is running.</summary>
     public MatchEnded? Ending { get; private set; }
@@ -216,7 +220,11 @@ internal sealed class MatchFlow
         return [.. places, .. _forfeited.AsEnumerable().Reverse()];
     }
 
-    private void AddLeaver(Seat seat) => _leavers.Add(new Leaver(seat.Player.Player, HasFinished(seat), Players.Count > 1));
+    private void AddLeaver(Seat seat)
+    {
+        _leavers.Add(new Leaver(seat.Player.Player, HasFinished(seat), Players.Count > 1));
+        if (!HasFinished(seat)) _forfeiters.Add(seat.Player.Player);
+    }
 
     private void StartFirstTurn(TimeSpan now)
     {

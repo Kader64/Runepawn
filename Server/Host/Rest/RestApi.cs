@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
@@ -41,6 +42,25 @@ internal static class RestApi
         api.MapPut(ApiRoutes.Loadout,
             async (SaveLoadoutRequest request, ClaimsPrincipal user, Module<ILoadoutService> loadout, CancellationToken cancellationToken) =>
                 Respond(await loadout.Service.SaveLoadoutAsync(user.GetPlayerId(), request, cancellationToken)));
+
+        api.MapGet(ApiRoutes.Wallet,
+            async (ClaimsPrincipal user, Module<IEconomyService> economy, CancellationToken cancellationToken) =>
+                Respond(await economy.Service.GetWalletAsync(user.GetPlayerId(), cancellationToken)));
+        api.MapGet(ApiRoutes.Shop,
+            async (ClaimsPrincipal user, Module<IEconomyService> economy, CancellationToken cancellationToken) =>
+                Respond(await economy.Service.GetShopAsync(user.GetPlayerId(), cancellationToken)));
+        api.MapPost(ApiRoutes.BuyPawn,
+            async (BuyPawnRequest request, ClaimsPrincipal user, Module<IEconomyService> economy, CancellationToken cancellationToken) =>
+                Respond(await economy.Service.BuyPawnAsync(user.GetPlayerId(), request, cancellationToken)));
+        api.MapPost(ApiRoutes.BuyCommander,
+            async (BuyCommanderRequest request, ClaimsPrincipal user, Module<IEconomyService> economy, CancellationToken cancellationToken) =>
+                Respond(await economy.Service.BuyCommanderAsync(user.GetPlayerId(), request, cancellationToken)));
+        api.MapPost(ApiRoutes.BuySet,
+            async (BuySetRequest request, ClaimsPrincipal user, Module<IEconomyService> economy, CancellationToken cancellationToken) =>
+                Respond(await economy.Service.BuySetAsync(user.GetPlayerId(), request, cancellationToken)));
+        api.MapPost(ApiRoutes.TakeGift,
+            async (TakeGiftRequest request, ClaimsPrincipal user, Module<IEconomyService> economy, CancellationToken cancellationToken) =>
+                Respond(await economy.Service.TakeGiftAsync(user.GetPlayerId(), cancellationToken)));
 
         api.MapGet(ApiRoutes.ActiveMatch,
             (ClaimsPrincipal user, Module<IGameSessionService> matches, CancellationToken cancellationToken) =>
