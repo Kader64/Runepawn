@@ -280,10 +280,10 @@
     "all": { "en": "all of them", "pl": "wszystkie" }
   },
   "starter": {
-    "pawns": ["wolf", "jester", "wizard", "poisoner", "trapper", "assassin", "inferno", "soul_collector", "chivalry", "famine", "siren", "berserker", "snowman", "phoenix", "alchemist"],
-    "commanders": ["oracle", "herald"],
+    "pawns": ["wolf", "wizard", "snowman", "poisoner"],
+    "commanders": ["oracle"],
     "loadout": {
-      "pawns": ["wolf", "wizard", "trapper", "assassin"],
+      "pawns": ["wolf", "wizard", "snowman", "poisoner"],
       "commander": "oracle"
     }
   }
