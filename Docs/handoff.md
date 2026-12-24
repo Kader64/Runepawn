@@ -12,6 +12,7 @@ Where the work on Runepawn stands, for a new Claude project or a new person. Sta
 | Prices, uses, cooldowns | [`Shared/Balance`](../Shared/Balance/README.md) |
 | What players got in each version | [CHANGELOG.md](../CHANGELOG.md) |
 | Running and testing the server, the client | [`Server/Host`](../Server/Host/README.md), [`Client`](../Client/README.md) |
+| Measuring the length of matches and the strength of pawns | [simulation.md](simulation.md) |
 | Making an APK and a Windows version | [test-release.md](test-release.md) |
 | Making models, cards, interface graphics, effects | The README in each folder of [`Assets`](../Assets) |
 
@@ -29,7 +30,7 @@ Version 0.4.0 is the last one Kader has: guest login, loadout, matchmaking, 1v1,
 
 ## Next
 
-1. **Shorter matches.** With 48 tiles, before the guaranteed 6, simulated matches took about 15 minutes in 1v1, 30 with 3 players and 51 in 1v1v1v1, at 5 s per turn. Kader's idea is a timer after which the pace speeds up. Ideas from Claude, not approved and not simulated:
+1. **Shorter matches.** [Simulated matches](simulation.md) take about 14 minutes in 1v1, 28 with 3 players and 47 in 1v1v1v1, at 5 s a turn. Kader's idea is a timer after which the pace speeds up. Ideas from Claude, not approved and not simulated:
    - after about 8 minutes in 1v1 and 15 in 1v1v1v1: turns of 10 s and leaving the base on 5 or 6, later double movement,
    - 3 pawns to win in 1v1v1v1,
    - one pawn on the board at the start,
