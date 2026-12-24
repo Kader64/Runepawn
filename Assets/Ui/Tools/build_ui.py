@@ -191,7 +191,10 @@ def case():
     save("name_plate_empty", svg(214, 72, f'<path d="{octagon(4, 4, 206, 64, 18)}" fill="#241540" stroke="#7a59b3" stroke-width="6" stroke-linejoin="round" stroke-dasharray="14 10"/>'))
     panel("NamePlatePanel", texture("name_plate", (28, 34, 28, 26), (10, 4, 10, 6)))
     panel("NamePlateEmptyPanel", texture("name_plate_empty", (28, 26, 28, 26), (10, 4, 10, 6)))
-    save("case_hinge", icons.hinge())
+    # A recess in the shape of a character card, with the window and the place for the name marked at the bottom of it.
+    save("card_slot", svg(240, 316, f'<path d="{octagon(3, 3, 234, 310, 34)}" fill="url(#felt)" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
+         f'<path d="{octagon(23, 23, 194, 211, 19)}" fill="#2b1b4e" stroke="#a98bdc" stroke-width="5" stroke-linejoin="round" stroke-dasharray="16 10"/>',
+         vertical("felt", "#1c1036", "#38246a")))
 
 
 # The frame of a character card for each set.
@@ -220,7 +223,6 @@ def character_cards():
             body += hollow(6 + rim, 6 + rim, 228 - 2 * rim, 302 - 2 * rim, 28 - rim * .4, "url(#face)")
             body += f'<path d="{window}" fill="none" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
             save_card(f"frame_{name}" + ("_chosen" if chosen else ""), body, vertical("face", top, bottom) + vertical("rim", GOLD_LIGHT, GOLD))
-    save_card("badge", f'<path d="{octagon(12, 200, 48, 48, 12)}" fill="#2a1b47" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>')
 
 
 def sets():

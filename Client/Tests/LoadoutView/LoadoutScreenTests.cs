@@ -229,6 +229,8 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     [EngineTest]
     public async Task Case_scrolls_away_and_comes_back_for_a_swap()
     {
+        // Enough cards to scroll the whole case away.
+        FakeServices.AddMorePawns(_client);
         await OpenAsync();
         var scroll = _screen.GetNode<ScrollContainer>("%Content");
         scroll.ScrollVertical = 10000;

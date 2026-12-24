@@ -23,7 +23,6 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     private const int SetNameFont = 54;
 
     private readonly CancellationTokenSource _closed = new();
-    private readonly FigurePictures _pictures = new();
     private readonly AudioStreamPlayer _click = new() { Name = "Click", Bus = AudioBuses.Effects };
     private LoadoutEditor _editor = null!;
     private ILocalizer _texts = null!;
@@ -49,7 +48,6 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         _details = GetNode<DetailsSheet>("Details");
         _case = GetNode<PawnCase>("%Case");
 
-        AddChild(_pictures);
         _click.Stream = GD.Load<AudioStream>($"{AssetFolders.Sounds}{SoundNames.ButtonPress}.wav");
         AddChild(_click);
 
@@ -129,7 +127,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         for (var slot = 0; slot < LoadoutEditor.SlotCount; slot++)
         {
             var pawn = _editor.Pawn(_editor.Slots[slot]);
-            _case.ShowPawn(slot, pawn, PictureOf(pawn), highlighted: _incoming is not null);
+            _case.ShowPawn(slot, pawn, pawn is null ? null : SetOf(pawn), highlighted: _incoming is not null);
         }
 
         if (_incoming is { } incoming)
@@ -168,7 +166,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         {
             var price = _editor.PriceOf(pawn.Id);
             anyPrice |= price is not null;
-            var card = CollectionCard.ForPawn(pawn, PictureOf(pawn), _editor.Owns(pawn.Id), _editor.SlotOf(pawn.Id) >= 0, price);
+            var card = CollectionCard.ForPawn(pawn, SetOf(pawn), _editor.Owns(pawn.Id), _editor.SlotOf(pawn.Id) >= 0, price);
             card.Pressed += () => ShowPawn(pawn);
             AddClick(card);
             grid.AddChild(card);
@@ -199,17 +197,19 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         foreach (var commander in _editor.Commanders)
         {
             var card = CollectionCard.ForCommander(
-                commander, PictureOf(commander), _editor.Owns(commander.Id), _editor.Commander == commander.Id);
+                commander, _editor.Owns(commander.Id), _editor.Commander == commander.Id);
             card.Pressed += () => ShowCommander(commander);
             AddClick(card);
             grid.AddChild(card);
         }
     }
 
-    private Texture2D? PictureOf(PawnDefinition? pawn) => pawn is null ? null : _pictures.Pawn(pawn.Id);
+    private Texture2D? PictureOf(PawnDefinition? pawn) => pawn is null ? null : CharacterCard.Drawing(pawn.Id.Value);
+
+    private string? SetOf(PawnDefinition pawn) => _editor.Sets.FirstOrDefault(set => set.Pawns.Contains(pawn.Id))?.Id.Value;
 
     private Texture2D? PictureOf(CommanderDefinition? commander) =>
-        commander is null ? null : _pictures.Commander(commander.Id);
+        commander is null ? null : CharacterCard.Drawing(commander.Id.Value);
 
     private void OnPlacePressed(int slot)
     {
@@ -242,7 +242,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
             : _editor.SlotOf(pawn.Id) >= 0 ? new("loadout.action.remove", false, () => _editor.Remove(pawn.Id))
             : _editor.MissingPawns > 0 ? new("loadout.action.add", true, () => _editor.Add(pawn.Id))
             : new("loadout.action.swap", true, () => StartSwap(pawn.Id));
-        _details.Open(pawn, PictureOf(pawn), _texts, action);
+        _details.Open(pawn, SetOf(pawn), PictureOf(pawn), _texts, action);
     }
 
     private void ShowCommander(CommanderDefinition commander)

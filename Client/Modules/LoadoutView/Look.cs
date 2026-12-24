@@ -8,7 +8,7 @@ internal static class Look
 {
     private const int SmallestFont = 24;
 
-    public static readonly Color NotOwned = new(0.3f, 0.25f, 0.42f);
+    public static readonly Color NotOwned = new(0.52f, 0.48f, 0.62f);
 
     /// <param name="name">A name from <see cref="UiNames"/>.</param>
     public static Texture2D Ui(string name) => GD.Load<Texture2D>(AssetFolders.Ui + name);

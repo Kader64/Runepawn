@@ -14,8 +14,8 @@ internal sealed partial class Card : Control
     private static readonly Vector2 Field = new(240, 322);
     private static readonly Rect2 Window = new(16, 16, 208, 226);
     private static readonly Rect2 GiftPlace = new(42, 54, 156, 156);
-    private static readonly Rect2 LeftIcon = new(22, 22, 44, 44);
-    private static readonly Rect2 RightIcon = new(174, 22, 44, 44);
+    private static readonly Rect2 LeftIcon = new(28, 28, 40, 40);
+    private static readonly Rect2 RightIcon = new(172, 28, 40, 40);
     private const int NameSize = 36;
     /// <summary>For a pawn which is not in the game yet.</summary>
     private static readonly Color Unknown = new(0.45f, 0.4f, 0.62f);
@@ -67,7 +67,7 @@ internal sealed partial class Card : Control
         card.AddChild(Look.Picture(background ?? Look.CardLayer(CardNames.CommanderBackground), Window));
         card.AddChild(Look.Picture(figure, figurePlace));
         card.AddChild(Look.Picture(frame ?? Look.CardLayer(CardNames.CommanderFrame), new Rect2(Vector2.Zero, Field)));
-        card._name = Look.Line(name, ThemeVariations.SubheadingLabel, new Rect2(8, 248, 224, 56), NameSize);
+        card._name = Look.Line(name, ThemeVariations.SubheadingLabel, new Rect2(8, 246, 224, 56), NameSize);
         // The outline of the theme is for a larger text.
         card._name.AddThemeConstantOverride("outline_size", 10);
         card._name.AddThemeConstantOverride("shadow_outline_size", 10);

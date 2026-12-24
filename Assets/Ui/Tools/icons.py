@@ -184,7 +184,3 @@ def versus():
     return svg(150, 150, f'<path d="M75 7L143 75L75 143L7 75Z" fill="url(#face)" stroke="{OUTLINE}" stroke-width="12" stroke-linejoin="round"/>'
                '<path d="M75 14.5L135.5 75L75 135.5L14.5 75Z" fill="none" stroke="#ffc85c" stroke-width="6" stroke-linejoin="round"/>',
                vertical("face", "#7a59b3", "#4a3178"))
-
-
-def hinge():
-    return svg(100, 72, f'<path d="M12 4H88V68H12Z" fill="#f2a93b" {O}/><path d="M16 8H84V24H16Z" fill="#ffdc85"/>' + _line("M11 36H89", "#ffc85c", 22, 10))
