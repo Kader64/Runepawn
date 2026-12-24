@@ -219,7 +219,6 @@ def character_cards():
             body += hollow(6 + rim, 6 + rim, 228 - 2 * rim, 302 - 2 * rim, 28 - rim * .4, "url(#face)")
             body += f'<path d="{window}" fill="none" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
             save_card(f"frame_{name}" + ("_chosen" if chosen else ""), body, vertical("face", top, bottom) + vertical("rim", GOLD_LIGHT, GOLD))
-    save_card("badge", f'<path d="{octagon(12, 200, 48, 48, 12)}" fill="#2a1b47" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>')
 
 
 def sets():

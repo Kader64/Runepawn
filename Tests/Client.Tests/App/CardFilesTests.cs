@@ -17,7 +17,7 @@ public sealed class CardFilesTests
 
         string[] expected =
         [
-            CardNames.Badge, CardNames.CommanderBackground, CardNames.CommanderFrame, CardNames.CommanderFrameChosen,
+            CardNames.CommanderBackground, CardNames.CommanderFrame, CardNames.CommanderFrameChosen,
             .. Ids("pawns").Select(id => CardNames.Figure(new PawnTypeId(id))),
             .. Ids("commanders").Select(id => CardNames.Figure(new CommanderId(id))),
             .. Ids("sets").Select(id => new PawnSetId(id)).SelectMany(set => new[] { CardNames.Background(set), CardNames.Frame(set), CardNames.Frame(set, chosen: true) }),
