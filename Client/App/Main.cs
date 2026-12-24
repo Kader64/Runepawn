@@ -83,7 +83,7 @@ internal sealed partial class Main : Control
             case ScreenId.Loading or ScreenId.Login or ScreenId.Home:
                 GetTree().Quit();
                 break;
-            case ScreenId.Loadout or ScreenId.Settings:
+            case ScreenId.Loadout or ScreenId.Shop or ScreenId.Settings:
                 _navigator.Show(ScreenId.Home);
                 break;
             // The match handles the back button itself.

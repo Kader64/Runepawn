@@ -7,6 +7,7 @@ from fontTools.ttLib import TTFont
 
 import backgrounds
 import icons
+import shop
 from shapes import CYAN, GOLD, GOLD_LIGHT, OUTLINE, PALETTES, glow, octagon, polygon, slab, svg, vertical
 
 CLIENT = Path(__file__).resolve().parents[3] / "Client"
@@ -210,6 +211,7 @@ def character_cards():
         return f'<path fill-rule="evenodd" d="{octagon(x, y, w, h, cut)}{window}" fill="{fill}"/>'
 
     for name, palette in CARDS.items():
+        save(f"background_{name}", backgrounds.character_card(name), folder=CARDS_FOLDER)
         top, bottom, edge = PALETTES[palette]
         for chosen in (False, True):
             rim = 8 if chosen else 0
@@ -231,6 +233,24 @@ def sets():
     for variation, name in [("SetRibbonPanel", "set_ribbon"), ("SetRibbonTrimPanel", "set_ribbon_trim")]:
         panel(variation, texture(name, (100, 0, 100, 0), (72, 8, 72, 22)))
     panel("PricePanel", slab_texture("price", 88, "cream", 22, 8, pad=24, pad_y=6))
+    panel("PriceOffPanel", slab_texture("price_off", 88, "off", 22, 8, pad=24, pad_y=6))
+
+
+def shop_plates():
+    """What the shop needs besides the prices: the balances, the state of a thing and the strip at the top."""
+    save("status", svg(104, 88, f'<path d="{octagon(6, 6, 92, 68, 22)}" fill="{OUTLINE}" fill-opacity=".72" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'))
+    panel("StatusPanel", texture("status", (36, 34, 36, 42), (24, 6, 24, 14)))
+    for variation, name, color in [("CrownsPanel", "balance_crowns", GOLD), ("RunesPanel", "balance_runes", "#2fb9c4")]:
+        save(name, svg(104, 88, f'<path d="{octagon(5, 5, 94, 78, 22)}" fill="#1f1338" stroke="{OUTLINE}" stroke-width="10" stroke-linejoin="round"/>'
+             f'<path d="{octagon(8, 8, 88, 72, 20)}" fill="none" stroke="{color}" stroke-width="4"/>'))
+        panel(variation, texture(name, (36, 36, 36, 36), (12, 12, 16, 12)))
+    # The same edge as the tab bar, upside down.
+    save("top_bar", svg(64, 244, f'<path d="M0 0H64V224H0Z" fill="url(#face)"/><path d="M0 224H64" stroke="{OUTLINE}" stroke-width="22"/>'
+         f'<path d="M0 218H64" stroke="#7a59b3" stroke-width="5"/><path d="M0 224H64" stroke="{GOLD}" stroke-width="7"/>', vertical("face", "#2a1b47", "#4a3278")))
+    panel("TopBarPanel", texture("top_bar", (8, 8, 8, 36), (24, 0, 24, 36)))
+    save("shop_wall", svg(shop.W, shop.WALL_HEIGHT, *shop.wall()))
+    save("shop_windows", svg(shop.W, shop.WINDOWS_HEIGHT, *shop.windows()))
+    save("gift", svg(200, 200, shop.gift()), scale=2.0)
 
 
 def bars():
@@ -252,7 +272,8 @@ def labels():
     label("NoteLabel", 40, "Color(0.851, 0.796, 0.933, 1)", bold=False)
     label("NamePlateLabel", 40, DARK)
     label("PriceLabel", 52, DARK, bold=False)
-    items.append('PriceLabel/fonts/font = SubResource("numbers")')
+    label("BalanceLabel", 52, bold=False)
+    items.extend(f'{name}/fonts/font = SubResource("numbers")' for name in ("PriceLabel", "BalanceLabel"))
     label("SuccessLabel", 48, "Color(0.553, 1, 0.729, 1)", outline=14)
     label("ErrorLabel", 48, "Color(1, 0.671, 0.58, 1)", outline=14)
 
@@ -351,6 +372,7 @@ if __name__ == "__main__":
     case()
     character_cards()
     sets()
+    shop_plates()
     bars()
     labels()
     rich_text()

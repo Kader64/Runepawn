@@ -6,7 +6,7 @@ Everything between launching the game and entering a match: loading, guest entry
 | --- | --- |
 | `Loading` | Logs a returning player in, checks for an ongoing match and moves on. A failure shows the reason and a retry button. |
 | `Login` | Guest entry, for a new player, after logging out and when the session expires. |
-| `Home` | Three tabs: Loadout, Battle and Settings, changed with the bottom bar or a swipe. The Battle tab has the game mode, and the search covers the whole screen. |
+| `Home` | Four tabs: Shop, Loadout, Battle and Settings, changed with the bottom bar or a swipe. The Battle tab has the game mode, and the search covers the whole screen. |
 | `Settings` | Volume, language and log out. Also a tab of `Home`. |
 
 ## Contracts used
@@ -21,8 +21,10 @@ Everything between launching the game and entering a match: loading, guest entry
 | `SearchProgress` | Shows who waits in a search for four players. |
 | `SearchStarted`, `SearchCancelled`, `SearchFailed`, `MatchReady` | Follow the search. Network also reports a connection lost during a search as `SearchFailed`. |
 | `ILoadoutClient` | Only `GetLoadoutAsync`, to show the player's pawns on the Battle tab. |
-| `IScreenNavigator` | Changes screens and mounts `Loadout` and `Settings` as tabs. |
-| `IBackButtonHandler` | On `Home`, back cancels a search, lets the mounted Loadout tab close what it has open, or returns to the Battle tab. On the Battle tab App closes the game. |
+| `IEconomyClient` | Only `GetWalletAsync`, to show both balances each time the Battle tab opens. Without an answer the last ones stay. |
+| `TabRequested` | A tab asks for another one, for example the shop for the loadout. Ignored during a search. |
+| `IScreenNavigator` | Changes screens and mounts `Shop`, `Loadout` and `Settings` as tabs. |
+| `IBackButtonHandler` | On `Home`, back cancels a search, lets the mounted Shop or Loadout tab close what it has open, or returns to the Battle tab. On the Battle tab App closes the game. |
 | `ConnectionStateChanged` | Shows that the connection is being restored. |
 | `AssetFolders`, `ModelNames`, `UiNames`, `ThemeVariations` | The look of the main screen and the 3D pawns on its podium. |
 
@@ -72,6 +74,7 @@ godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8
 | `--mode=bots` | Opens the list of modes with this one marked (`duel`, `four`, `bots`). With `--search-for` the search is for this mode |
 | `--press=Mode` | Presses the button with this name after a second, for example to open a window |
 | `--blocked-for=107` | The player left a match and must wait this many seconds |
+| `--screenshot=/tmp/menu.png` | Saves a picture after three seconds and quits |
 | `--search-for=65` | Starts a search at once, as if it had already lasted this long |
 
 ## Sounds

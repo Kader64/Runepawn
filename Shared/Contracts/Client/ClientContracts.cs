@@ -30,6 +30,7 @@ public enum ScreenId
     /// <summary>Main menu with the bottom bar.</summary>
     Home,
     Loadout,
+    Shop,
     Settings,
     Match,
 }
@@ -67,6 +68,9 @@ public interface IScreenNavigator
     /// <param name="containerNodePath">Absolute path of the node that will hold the screen.</param>
     void MountTab(ScreenId screen, string containerNodePath);
 }
+
+/// <summary>Published by a screen that is a tab, to open another tab of the main menu, e.g. Loadout after a purchase. Handled by Menu.</summary>
+public sealed record TabRequested(ScreenId Tab) : IClientEvent;
 
 /// <summary>PL/EN texts. Implemented by App.</summary>
 public interface ILocalizer

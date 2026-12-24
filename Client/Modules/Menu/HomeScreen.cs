@@ -7,25 +7,29 @@ using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Client.Menu;
 
-/// <summary>The main menu: three tabs over a shared backdrop, and the search for an opponent on top of them.</summary>
+/// <summary>The main menu: four tabs over a shared backdrop, and the search for an opponent on top of them.</summary>
 internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
 {
-    private const int LoadoutTab = 0;
-    private const int BattleTab = 1;
-    private const int SettingsTab = 2;
+    private const int ShopTab = 0;
+    private const int LoadoutTab = 1;
+    private const int BattleTab = 2;
+    private const int SettingsTab = 3;
 
     private readonly CancellationTokenSource _closed = new();
     private IScreenNavigator _navigator = null!;
     private ISessionClient _session = null!;
     private ILoadoutClient _loadout = null!;
+    private IEconomyClient _economy = null!;
     private IMatchmakingClient _matchmaking = null!;
     private IClientEventBus _events = null!;
     private MatchSearch _search = null!;
     private MenuAudio _audio = null!;
     private MenuStorage _storage = null!;
     private IDisposable? _connection;
+    private IDisposable? _tabRequests;
 
     private TabPager _pager = null!;
+    private Control _shopMount = null!;
     private Control _loadoutMount = null!;
     private Control _settingsMount = null!;
     private MenuTab[] _tabs = null!;
@@ -34,6 +38,8 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private ModeWindow _modes = null!;
     private ModeChoice _mode = ModeChoice.Default;
     private PawnShowcase _showcase = null!;
+    private BalancePlate _crowns = null!;
+    private BalancePlate _runes = null!;
     private Control _notice = null!;
     private Label _error = null!;
     private Label _status = null!;
@@ -47,6 +53,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _navigator = services.GetRequiredService<IScreenNavigator>();
         _session = services.GetRequiredService<ISessionClient>();
         _loadout = services.GetRequiredService<ILoadoutClient>();
+        _economy = services.GetRequiredService<IEconomyClient>();
         _matchmaking = services.GetRequiredService<IMatchmakingClient>();
         _events = services.GetRequiredService<IClientEventBus>();
         _audio = services.GetRequiredService<MenuAudio>();
@@ -57,10 +64,13 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     public override void _Ready()
     {
         _pager = GetNode<TabPager>("%Pager");
+        _shopMount = GetNode<Control>("%ShopPage");
         _loadoutMount = GetNode<Control>("%LoadoutMount");
         _settingsMount = GetNode<Control>("%SettingsPage");
         _overlay = GetNode<SearchOverlay>("%SearchOverlay");
         _showcase = GetNode<PawnShowcase>("%Showcase");
+        _crowns = GetNode<BalancePlate>("%Crowns");
+        _runes = GetNode<BalancePlate>("%Runes");
         _modeCard = GetNode<ChoiceCard>("%Mode");
         _modes = GetNode<ModeWindow>("%Modes");
         _notice = GetNode<Control>("%Notice");
@@ -70,7 +80,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _play = GetNode<Button>("%Play");
         _block = GetNode<SearchBlock>("%Block");
         _blockNote = GetNode<Label>("%BlockNote");
-        _tabs = [GetNode<MenuTab>("%LoadoutTab"), GetNode<MenuTab>("%BattleTab"), GetNode<MenuTab>("%SettingsTab")];
+        _tabs = [GetNode<MenuTab>("%ShopTab"), GetNode<MenuTab>("%LoadoutTab"), GetNode<MenuTab>("%BattleTab"), GetNode<MenuTab>("%SettingsTab")];
 
         var name = _session.CurrentPlayer?.DisplayName ?? "";
         GetNode<Label>("%PlayerName").Text = name;
@@ -78,6 +88,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
 
         // Before mounting: buttons of other modules make their own sounds.
         _audio.Attach(this);
+        _navigator.MountTab(ScreenId.Shop, _shopMount.GetPath());
         _navigator.MountTab(ScreenId.Loadout, _loadoutMount.GetPath());
         _navigator.MountTab(ScreenId.Settings, _settingsMount.GetPath());
 
@@ -103,6 +114,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _overlay.CancelPressed += () => ScreenTask.Run(_search.CancelAsync());
         _fixLoadout.Pressed += () => _pager.GoTo(LoadoutTab);
         _search.Changed += OnSearchChanged;
+        _tabRequests = _events.Subscribe<TabRequested>(e => OpenTab(e.Tab));
         _connection = _events.Subscribe<ConnectionStateChanged>(e =>
             _status.Text = e.State == ConnectionState.Reconnecting ? "menu.home.reconnecting" : "menu.home.guest");
     }
@@ -123,7 +135,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         }
 
         // The page may have something open that has to be closed first.
-        var mount = _pager.Page switch { LoadoutTab => _loadoutMount, SettingsTab => _settingsMount, _ => null };
+        var mount = _pager.Page switch { ShopTab => _shopMount, LoadoutTab => _loadoutMount, SettingsTab => _settingsMount, _ => null };
         if (mount?.GetChildren().OfType<IBackButtonHandler>().Any(page => page.HandleBackButton()) == true)
             return true;
 
@@ -141,6 +153,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     {
         _closed.Cancel();
         _connection?.Dispose();
+        _tabRequests?.Dispose();
         _search.Dispose();
     }
 
@@ -148,8 +161,33 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     {
         for (var i = 0; i < _tabs.Length; i++) _tabs[i].SetChosen(i == page);
         if (page != BattleTab) _search.ClearError();
-        // The player may have just changed the loadout in the other tab.
-        else ScreenTask.Run(RefreshShowcaseAsync());
+        // The player may have just changed the loadout or bought something in the other tabs.
+        else
+        {
+            ScreenTask.Run(RefreshShowcaseAsync());
+            ScreenTask.Run(RefreshBalancesAsync());
+        }
+    }
+
+    private void OpenTab(ScreenId tab)
+    {
+        // The search has to stay on the Battle tab.
+        if (_search.State != SearchState.Idle) return;
+        switch (tab)
+        {
+            case ScreenId.Shop: _pager.GoTo(ShopTab); break;
+            case ScreenId.Loadout: _pager.GoTo(LoadoutTab); break;
+            case ScreenId.Settings: _pager.GoTo(SettingsTab); break;
+        }
+    }
+
+    /// <summary>Without an answer the last known balances stay.</summary>
+    private async Task RefreshBalancesAsync()
+    {
+        var result = await _economy.GetWalletAsync(_closed.Token);
+        if (_closed.IsCancellationRequested || !result.IsSuccess) return;
+        _crowns.Show(result.Value.Wallet.Crowns);
+        _runes.Show(result.Value.Wallet.Runes);
     }
 
     private async Task RefreshShowcaseAsync()

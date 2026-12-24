@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/avatar_enemy.svg" id="avatar_enemy"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/avatar_green.svg" id="avatar_green"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/avatar_red.svg" id="avatar_red"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/balance_crowns.svg" id="balance_crowns"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/balance_runes.svg" id="balance_runes"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/bar.svg" id="bar"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/bar_fill.svg" id="bar_fill"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/button.svg" id="button"]
@@ -39,6 +41,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/plaque.svg" id="plaque"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/player.svg" id="player"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/price.svg" id="price"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/price_off.svg" id="price_off"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/primary.svg" id="primary"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/primary_disabled.svg" id="primary_disabled"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/primary_large.svg" id="primary_large"]
@@ -49,8 +52,10 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/set_ribbon_trim.svg" id="set_ribbon_trim"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/sheet.svg" id="sheet"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/slider_knob.svg" id="slider_knob"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/status.svg" id="status"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/tab_bar.svg" id="tab_bar"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/tab_chosen.svg" id="tab_chosen"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/top_bar.svg" id="top_bar"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/window.svg" id="window"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/yellow.svg" id="yellow"]
 
@@ -654,6 +659,61 @@ texture_margin_top = 36.0
 texture_margin_right = 36.0
 texture_margin_bottom = 44.0
 
+[sub_resource type="StyleBoxTexture" id="price_off"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+texture = ExtResource("price_off")
+texture_margin_left = 36.0
+texture_margin_top = 36.0
+texture_margin_right = 36.0
+texture_margin_bottom = 44.0
+
+[sub_resource type="StyleBoxTexture" id="status"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+texture = ExtResource("status")
+texture_margin_left = 36.0
+texture_margin_top = 34.0
+texture_margin_right = 36.0
+texture_margin_bottom = 42.0
+
+[sub_resource type="StyleBoxTexture" id="balance_crowns"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("balance_crowns")
+texture_margin_left = 36.0
+texture_margin_top = 36.0
+texture_margin_right = 36.0
+texture_margin_bottom = 36.0
+
+[sub_resource type="StyleBoxTexture" id="balance_runes"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("balance_runes")
+texture_margin_left = 36.0
+texture_margin_top = 36.0
+texture_margin_right = 36.0
+texture_margin_bottom = 36.0
+
+[sub_resource type="StyleBoxTexture" id="top_bar"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 24.0
+content_margin_bottom = 36.0
+texture = ExtResource("top_bar")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 36.0
+
 [sub_resource type="StyleBoxTexture" id="bar"]
 content_margin_left = 0.0
 content_margin_top = 30.0
@@ -732,6 +792,10 @@ AccentLabel/font_sizes/font_size = 44
 AccentLabel/fonts/font = ExtResource("bold")
 AvatarPanel/base_type = &"PanelContainer"
 AvatarPanel/styles/panel = SubResource("avatar")
+BalanceLabel/base_type = &"Label"
+BalanceLabel/colors/font_color = Color(0.98, 0.933, 0.839, 1)
+BalanceLabel/font_sizes/font_size = 52
+BalanceLabel/fonts/font = SubResource("numbers")
 BlueAvatarPanel/base_type = &"PanelContainer"
 BlueAvatarPanel/styles/panel = SubResource("avatar_blue")
 Button/colors/font_color = Color(0.98, 0.933, 0.839, 1)
@@ -779,6 +843,8 @@ CommanderCardReady/styles/normal = SubResource("commander_card_ready")
 CommanderCardReady/styles/pressed = SubResource("commander_card_ready")
 ControlsPanel/base_type = &"PanelContainer"
 ControlsPanel/styles/panel = SubResource("controls")
+CrownsPanel/base_type = &"PanelContainer"
+CrownsPanel/styles/panel = SubResource("balance_crowns")
 EnemyAvatarPanel/base_type = &"PanelContainer"
 EnemyAvatarPanel/styles/panel = SubResource("avatar_enemy")
 EnemyPanel/base_type = &"PanelContainer"
@@ -879,6 +945,8 @@ PriceLabel/base_type = &"Label"
 PriceLabel/colors/font_color = Color(0.169, 0.082, 0.2, 1)
 PriceLabel/font_sizes/font_size = 52
 PriceLabel/fonts/font = SubResource("numbers")
+PriceOffPanel/base_type = &"PanelContainer"
+PriceOffPanel/styles/panel = SubResource("price_off")
 PricePanel/base_type = &"PanelContainer"
 PricePanel/styles/panel = SubResource("price")
 PrimaryButton/base_type = &"Button"
@@ -903,12 +971,16 @@ RedAvatarPanel/base_type = &"PanelContainer"
 RedAvatarPanel/styles/panel = SubResource("avatar_red")
 RichTextLabel/fonts/bold_font = ExtResource("bold")
 RichTextLabel/fonts/normal_font = ExtResource("regular")
+RunesPanel/base_type = &"PanelContainer"
+RunesPanel/styles/panel = SubResource("balance_runes")
 SetRibbonPanel/base_type = &"PanelContainer"
 SetRibbonPanel/styles/panel = SubResource("set_ribbon")
 SetRibbonTrimPanel/base_type = &"PanelContainer"
 SetRibbonTrimPanel/styles/panel = SubResource("set_ribbon_trim")
 SheetPanel/base_type = &"PanelContainer"
 SheetPanel/styles/panel = SubResource("sheet")
+StatusPanel/base_type = &"PanelContainer"
+StatusPanel/styles/panel = SubResource("status")
 SubheadingLabel/base_type = &"Label"
 SubheadingLabel/colors/font_color = Color(0.98, 0.933, 0.839, 1)
 SubheadingLabel/colors/font_outline_color = Color(0.106, 0.067, 0.2, 1)
@@ -949,6 +1021,8 @@ TitleLabel/constants/shadow_offset_y = 8
 TitleLabel/constants/shadow_outline_size = 30
 TitleLabel/font_sizes/font_size = 112
 TitleLabel/fonts/font = ExtResource("bold")
+TopBarPanel/base_type = &"PanelContainer"
+TopBarPanel/styles/panel = SubResource("top_bar")
 WindowPanel/base_type = &"PanelContainer"
 WindowPanel/styles/panel = SubResource("window")
 YellowPanel/base_type = &"PanelContainer"

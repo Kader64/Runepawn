@@ -41,7 +41,8 @@ def _cloud(x, y, w, color, opacity):
             f'<rect x="{x + w * .3:.0f}" y="{y + 24}" width="{w * .55:.0f}" height="26" rx="13"/></g>')
 
 
-def menu():
+def menu_parts():
+    """Returns (body, defs). The windows of the shop show the same view."""
     rnd = random.Random(5)
     sky = [(0, "#1b1133"), (.22, "#432563"), (.36, "#8a3f73"), (.45, "#d9694a"), (.53, "#ffb36b")]
     defs = ('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in sky)
@@ -64,7 +65,11 @@ def menu():
     land += _stone(118, 1720, 150, 430, -5, 3, 1) + _stone(300, 1660, 96, 250, 4, 4, 1)
     land += _stone(800, 1660, 100, 270, -4, 0, -1) + _stone(968, 1720, 160, 460, 6, 6, -1)
     land += _hill(1760, 26, 2.6, .9, "#331d4a") + _hill(1930, 30, 4.4, 1.2, "#25163c")
-    return svg(W, H, body + f'<g transform="translate(0 -350)">{land}</g><rect y="1500" width="{W}" height="900" fill="url(#fade)"/>', defs)
+    return body + f'<g transform="translate(0 -350)">{land}</g><rect y="1500" width="{W}" height="900" fill="url(#fade)"/>', defs
+
+
+def menu():
+    return svg(W, H, *menu_parts())
 
 
 def loadout():
@@ -94,3 +99,30 @@ def match():
                 body += rune(int(x) + row, x + w / 2, y + height / 2, 34, "#d7bcff", 10, 'opacity=".28"')
             x += w
     return svg(W, H, body, defs)
+
+
+# Light and dark of the sky, then the dark and the lit side of the mountains.
+CARD_COLORS = {
+    "mythical": ("#bfeeb0", "#3f9a6e", "#256b55", "#3f9a6e"),
+    "barbarians": ("#ffd3a0", "#d9644a", "#96344a", "#c4554a"),
+    "mages": ("#c6ecff", "#4a86dc", "#2d55a8", "#4a86dc"),
+    "court": ("#fff0b8", "#eda63c", "#b56a2c", "#dd9238"),
+    "doom": ("#d3dcf2", "#7284b0", "#4a5885", "#7284b0"),
+    "commanders": ("#ffe2b0", "#e9784f", "#a8405a", "#d5664f"),
+}
+
+
+def character_card(name):
+    """Behind the figure of a character card, in the window of 208x226 at (16, 16). As on the menu, a pale sun stands behind the figure and
+    the mountains are only at the sides, so the middle looks far away."""
+    light, dark, shade, lit = CARD_COLORS[name]
+    body = '<rect x="16" y="16" width="208" height="226" fill="url(#sky)"/>'
+    body += "".join(f'<circle cx="120" cy="114" r="{r}" fill="{light}" fill-opacity="{opacity}"/>' for r, opacity in [(94, .28), (66, .42)])
+    for ridge in [[(-34, 242), (16, 118), (78, 242)], [(160, 242), (224, 108), (290, 242)]]:
+        body += polygon(ridge, dark, 'fill-opacity=".55"')
+    # In front: the peak, both feet, and the edge between the dark and the lit side.
+    for peak, left, right, edge in [((40, 142), -28, 92, [(56, 200), (62, 242)]), ((194, 137), 112, 262, [(208, 196), (226, 242)])]:
+        body += polygon([(left, 242), peak, (right, 242)], shade) + polygon([peak, (right, 242), *reversed(edge)], lit)
+    defs = f'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{dark}"/><stop offset=".85" stop-color="{light}"/></linearGradient>'
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="624" height="678" viewBox="16 16 208 226">'
+            f'<defs>{defs}</defs>{body}</svg>\n')

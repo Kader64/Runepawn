@@ -9,12 +9,12 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 **In the MVP:**
 
 - loading screen and guest login,
-- home screen with a Play button and Clash Royale style navigation: a bottom bar and tabs swiped with a finger,
+- home screen with a Play button and Clash Royale style navigation: a bottom bar with four tabs (shop, loadout, battle, settings), swiped with a finger,
 - loadout: browsing and choosing pawns and the commander,
 - matchmaking that can be cancelled,
 - online matches with reconnection: 1v1, 1v1v1v1, and one player against 1 to 3 bots,
 - a simple bot that replaces an inactive player,
-- pawn sets, two currencies, player levels and prices on the server, and a set filter in the loadout. The screen of the shop is being designed,
+- pawn sets, two currencies, player levels and prices on the server, a set filter in the loadout and a shop,
 - settings: volume, language (English by default, Polish), log out.
 
 **After the MVP:** payments with real money, Google and email login, Fame ranking, full profile, more modes, match modifiers, more pawns and commanders, notifications, iOS.
@@ -280,6 +280,11 @@ Every module is done when it builds without other modules, its tests pass, the a
 - 3D board, player banner, starting order draw, die, highlighted allowed moves, ability buttons, timer, inactivity warning, result.
 - Plays server events in order and does not compute the rules itself.
 - Done when a recorded match plays back correctly without a server.
+
+**17. ShopView** (`Client/Modules/ShopView`)
+
+- Today's offers and gift, sets with their pawns and the price of the whole set, commanders, balances, the purchase window and the page with new pawns.
+- Done when a purchase needs two touches, nothing is bought at a price that was not shown, and the layout works on 16:9 and 20:9 screens.
 
 ### Assets
 

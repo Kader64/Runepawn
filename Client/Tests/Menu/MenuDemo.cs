@@ -75,6 +75,12 @@ internal sealed partial class MenuDemo : Control
         if (CommandLine.Value("press") is { } button)
             GetTree().CreateTimer(1).Timeout += () => _harness.Find<Button>(button).EmitSignal(BaseButton.SignalName.Pressed);
 
+        if (CommandLine.Value("screenshot") is { } file) GetTree().CreateTimer(3).Timeout += () =>
+        {
+            GetViewport().GetTexture().GetImage().SavePng(file);
+            GetTree().Quit();
+        };
+
         _harness.Navigator.Show(Enum.TryParse<ScreenId>(CommandLine.Value("screen"), out var screen) ? screen : ScreenId.Loading);
     }
 

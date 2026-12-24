@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://Modules/Menu/HomeScreen.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/background_menu.svg" id="2"]
@@ -23,6 +23,9 @@
 [ext_resource type="Script" path="res://Modules/Menu/Controls/ChoiceCard.cs" id="18"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/SearchBlock.cs" id="22"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/SearchPlayers.cs" id="23"]
+[ext_resource type="Script" path="res://Modules/Menu/Controls/BalancePlate.cs" id="24"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/icon_shop.svg" id="25"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/icon_shop_chosen.svg" id="26"]
 
 [node name="HomeScreen" type="Control"]
 layout_mode = 3
@@ -53,6 +56,10 @@ offset_bottom = -250.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("4")
+
+[node name="ShopPage" type="Control" parent="Pager"]
+unique_name_in_owner = true
+anchors_preset = 0
 
 [node name="LoadoutPage" type="Control" parent="Pager"]
 anchors_preset = 0
@@ -126,6 +133,17 @@ theme_type_variation = &"NoteLabel"
 theme_override_font_sizes/font_size = 38
 text = "menu.home.guest"
 vertical_alignment = 1
+
+[node name="Crowns" type="Panel" parent="Pager/BattlePage"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("24")
+
+[node name="Runes" type="Panel" parent="Pager/BattlePage"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("24")
+Currency = 1
 
 [node name="Logo" type="TextureRect" parent="Pager/BattlePage"]
 layout_mode = 2
@@ -243,7 +261,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"TabBarPanel"
 
-[node name="LoadoutTab" type="Button" parent="TabBar"]
+[node name="ShopTab" type="Button" parent="TabBar"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
@@ -253,7 +271,27 @@ anchor_right = 0.5
 anchor_bottom = 0.0
 offset_left = -540.0
 offset_top = 0.0
-offset_right = -180.0
+offset_right = -270.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"TabButton"
+script = ExtResource("10")
+Symbol = ExtResource("25")
+ChosenSymbol = ExtResource("26")
+NameKey = "menu.tab.shop"
+
+[node name="LoadoutTab" type="Button" parent="TabBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -270.0
+offset_top = 0.0
+offset_right = 0.0
 offset_bottom = 290.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -271,9 +309,9 @@ anchor_left = 0.5
 anchor_top = 0.0
 anchor_right = 0.5
 anchor_bottom = 0.0
-offset_left = -180.0
+offset_left = 0.0
 offset_top = 0.0
-offset_right = 180.0
+offset_right = 270.0
 offset_bottom = 290.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -291,7 +329,7 @@ anchor_left = 0.5
 anchor_top = 0.0
 anchor_right = 0.5
 anchor_bottom = 0.0
-offset_left = 180.0
+offset_left = 270.0
 offset_top = 0.0
 offset_right = 540.0
 offset_bottom = 290.0
