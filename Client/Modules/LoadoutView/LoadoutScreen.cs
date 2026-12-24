@@ -154,7 +154,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         if (_incoming is { } incoming)
         {
             var name = _texts.Translate(_editor.Pawn(incoming)!.NameKey);
-            _case.ShowStatus(_texts.Translate("loadout.status.swap", name), ThemeVariations.AccentLabel, takesGlass: true, canCancel: true);
+            _case.ShowStatus(_texts.Translate("loadout.status.swap", name), ThemeVariations.AccentLabel, takesBar: true, canCancel: true);
             return;
         }
 
@@ -165,7 +165,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
                 _case.HideStatus();
                 break;
             case SaveState.Failed:
-                _case.ShowStatus("loadout.status.failed", ThemeVariations.ErrorLabel, takesGlass: true);
+                _case.ShowStatus("loadout.status.failed", ThemeVariations.ErrorLabel, takesBar: true);
                 break;
             default:
                 var missing = _editor.MissingPawns;
@@ -173,7 +173,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
                     missing == 0 ? "loadout.status.missing_commander"
                     : missing == 1 ? "loadout.status.missing_pawn"
                     : _texts.Translate("loadout.status.missing_pawns", missing),
-                    ThemeVariations.ErrorLabel, takesGlass: false);
+                    ThemeVariations.ErrorLabel, takesBar: false);
                 break;
         }
     }

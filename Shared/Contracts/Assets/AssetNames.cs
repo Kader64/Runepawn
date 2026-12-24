@@ -111,9 +111,9 @@ public static class UiNames
     /// <summary>Diamond between two opponents, without the letters.</summary>
     public const string Versus = "versus.svg";
 
-    /// <summary>Behind the commander of the loadout, 246 x 330.</summary>
+    /// <summary>Behind the commander of the loadout, 246 x 216.</summary>
     public const string CommanderPortrait = "commander_portrait.svg";
-    /// <summary>Goes over the commander: a ribbon for the name.</summary>
+    /// <summary>The gold frame, which goes over the commander.</summary>
     public const string CommanderPortraitFront = "commander_portrait_front.svg";
     /// <summary>Runes over the pawn case, 1440 x 768. They repeat sideways.</summary>
     public const string CaseRunes = "case_runes.svg";
@@ -219,7 +219,7 @@ public static class ThemeVariations
     /// <summary>Avatars in the colors of the players who wait for a match of four.</summary>
     public const string BlueAvatarPanel = "BlueAvatarPanel";
     public const string CardPanel = "CardPanel";
-    /// <summary>Dark glass in the pawn case, under a question.</summary>
+    /// <summary>Dark glass in the pawn case, under the commander.</summary>
     public const string CaseFeltPanel = "CaseFeltPanel";
     /// <summary>Balance of Crowns, 88 high: a currency icon 64 wide and a <c>BalanceLabel</c>.</summary>
     public const string CrownsPanel = "CrownsPanel";

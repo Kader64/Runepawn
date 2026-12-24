@@ -1,18 +1,17 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Modules/LoadoutView/PawnCase.cs" id="1"]
-[ext_resource type="Script" path="res://Ui/SectionHeading.cs" id="heading"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/case_runes.svg" id="2"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_close.svg" id="5"]
 
 [sub_resource type="StyleBoxEmpty" id="none"]
 
 [node name="PawnCase" type="Control"]
-custom_minimum_size = Vector2(1032, 856)
+custom_minimum_size = Vector2(1032, 768)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1032.0
-offset_bottom = 856.0
+offset_bottom = 768.0
 mouse_filter = 2
 script = ExtResource("1")
 
@@ -22,7 +21,7 @@ layout_mode = 0
 offset_left = -24.0
 offset_top = 112.0
 offset_right = 1056.0
-offset_bottom = 928.0
+offset_bottom = 798.0
 mouse_filter = 2
 theme_type_variation = &"CaseTrayPanel"
 
@@ -32,6 +31,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 13.0
+offset_bottom = -49.0
 mouse_filter = 2
 clip_contents = true
 texture = ExtResource("2")
@@ -57,43 +57,43 @@ offset_right = 1032.0
 offset_bottom = 482.0
 mouse_filter = 2
 
+[node name="Glass" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 506.0
+offset_right = 1032.0
+offset_bottom = 722.0
+mouse_filter = 2
+theme_type_variation = &"CaseFeltPanel"
+
 [node name="Commander" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 0.0
-offset_top = 502.0
+offset_top = 506.0
 offset_right = 246.0
-offset_bottom = 832.0
+offset_bottom = 722.0
 mouse_filter = 2
 
-[node name="Caption" type="HBoxContainer" parent="."]
+[node name="CommanderName" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 286.0
-offset_top = 619.0
-offset_right = 1032.0
-offset_bottom = 715.0
-script = ExtResource("heading")
-Text = "loadout.commander"
-
-[node name="Glass" type="Panel" parent="."]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 262.0
-offset_top = 580.0
-offset_right = 1032.0
-offset_bottom = 754.0
-visible = false
+offset_left = 278.0
+offset_top = 530.0
+offset_right = 1000.0
+offset_bottom = 626.0
 mouse_filter = 2
-theme_type_variation = &"CaseFeltPanel"
+theme_type_variation = &"HeadingLabel"
+vertical_alignment = 1
 
 [node name="Lid" type="Button" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 0.0
-offset_top = 502.0
+offset_top = 506.0
 offset_right = 1032.0
-offset_bottom = 832.0
+offset_bottom = 722.0
 mouse_filter = 1
 theme_override_styles/normal = SubResource("none")
 theme_override_styles/hover = SubResource("none")
@@ -103,24 +103,23 @@ theme_override_styles/disabled = SubResource("none")
 [node name="Status" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 560.0
-offset_top = 532.0
+offset_left = 278.0
+offset_top = 626.0
 offset_right = 1000.0
-offset_bottom = 612.0
+offset_bottom = 690.0
 mouse_filter = 2
-theme_type_variation = &"SuccessLabel"
+theme_type_variation = &"AccentLabel"
 theme_override_colors/font_outline_color = Color(0.106, 0.067, 0.2, 1)
 theme_override_constants/outline_size = 14
-horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Cancel" type="TextureRect" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 920.0
-offset_top = 639.0
-offset_right = 976.0
-offset_bottom = 695.0
+offset_left = 944.0
+offset_top = 586.0
+offset_right = 1000.0
+offset_bottom = 642.0
 visible = false
 texture = ExtResource("5")
 expand_mode = 1
@@ -130,10 +129,10 @@ mouse_filter = 2
 [node name="StatusButton" type="Button" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 262.0
-offset_top = 580.0
+offset_left = 0.0
+offset_top = 506.0
 offset_right = 1032.0
-offset_bottom = 754.0
+offset_bottom = 722.0
 visible = false
 mouse_filter = 1
 theme_override_styles/normal = SubResource("none")

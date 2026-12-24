@@ -7,9 +7,9 @@ using Runepawn.Contracts.Loadout;
 namespace Runepawn.Client.LoadoutView;
 
 /// <summary>
-/// The case with the open loadout, a band from edge to edge that fades into the background: tabs of all loadouts that grow out of it, four places
-/// for pawns, and the commander below them. The status stands next to the commander: a short one under the caption, and a question or a failure
-/// on dark glass in place of the caption until it is answered.
+/// The case with the open loadout, a band from edge to edge: tabs of all loadouts that grow out of it, four places for pawns, and a bar with the
+/// commander below them. The status stands on the bar: a short one under the name, and a question or a failure in place of the name until it is
+/// answered. The picture of the commander always stays.
 /// It only shows what it is given and reports touches.
 /// </summary>
 internal sealed partial class PawnCase : Control
@@ -17,8 +17,8 @@ internal sealed partial class PawnCase : Control
     /// <summary>Four cards fill the content of a screen.</summary>
     private const int PlaceStep = Place.Width + Spacing.Label;
 
-    /// <summary>Under the caption, and in the middle of the glass with room for a cross on the right.</summary>
-    private static readonly Rect2 ShortStatus = new(286, 708, 746, 72), LongStatus = new(294, 607, 610, 120);
+    /// <summary>Under the name, and in the middle of the bar with room for a cross on the right.</summary>
+    private static readonly Rect2 ShortStatus = new(278, 626, 722, 64), LongStatus = new(278, 554, 650, 120);
 
     private readonly List<Place> _places = [];
     private Label _status = null!;
@@ -92,6 +92,7 @@ internal sealed partial class PawnCase : Control
     public void ShowCommander(CommanderDefinition? commander)
     {
         GetNode<Button>("%Lid").Disabled = commander is null;
+        GetNode<Label>("%CommanderName").Text = commander?.NameKey ?? "";
         var place = GetNode("%Commander");
         Look.Clear(place);
         place.AddChild(new CommanderPortrait(commander));
@@ -101,24 +102,23 @@ internal sealed partial class PawnCase : Control
     public void ShowPawn(int slot, PawnDefinition? pawn, PawnSetId? set, bool highlighted) =>
         _places[slot].Show(pawn, set, highlighted);
 
-    /// <summary>Nothing to report.</summary>
-    public void HideStatus() => ShowStatus("", ThemeVariations.SuccessLabel, takesGlass: false);
+    /// <summary>Nothing to report: the bar only says who stands on it.</summary>
+    public void HideStatus() => ShowStatus("loadout.commander", ThemeVariations.AccentLabel, takesBar: false);
 
     /// <param name="variation">A label from <see cref="ThemeVariations"/>.</param>
-    /// <param name="takesGlass">Covers the commander and can be touched, which is reported by <see cref="StatusPressed"/>.</param>
+    /// <param name="takesBar">Covers the name of the commander and can be touched, which is reported by <see cref="StatusPressed"/>.</param>
     /// <param name="canCancel">Shows a cross.</param>
-    public void ShowStatus(string text, string variation, bool takesGlass, bool canCancel = false)
+    public void ShowStatus(string text, string variation, bool takesBar, bool canCancel = false)
     {
         _status.Text = text;
         _status.ThemeTypeVariation = variation;
-        _status.HorizontalAlignment = takesGlass ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        var place = takesGlass ? LongStatus : ShortStatus;
+        _status.HorizontalAlignment = takesBar ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        var place = takesBar ? LongStatus : ShortStatus;
         (_status.Position, _status.Size) = (place.Position, place.Size);
         Look.Fit(_status, TextSize.Text);
-        GetNode<Button>("%StatusButton").Visible = takesGlass;
+        GetNode<Button>("%StatusButton").Visible = takesBar;
         GetNode<Control>("%Cancel").Visible = canCancel;
-        GetNode<Control>("%Glass").Visible = takesGlass;
-        GetNode<Control>("%Caption").Visible = GetNode<Control>("%Lid").Visible = !takesGlass;
+        GetNode<Control>("%CommanderName").Visible = GetNode<Control>("%Lid").Visible = !takesBar;
     }
 
     /// <summary>A card, or an empty recess in its shape.</summary>

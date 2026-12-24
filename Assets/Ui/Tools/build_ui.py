@@ -175,15 +175,14 @@ def panels():
 
 
 def case():
-    """The case of the loadout screen: a band from edge to edge under a gold line, and tabs that grow out of it."""
-    gold, face = (6, 13), "#4b3288"
-    band = (f'<rect width="64" height="6" fill="{OUTLINE}"/><rect y="6" width="64" height="7" fill="{GOLD}"/><rect y="6" width="64" height="3" fill="{GOLD_LIGHT}"/>'
-            '<rect y="13" width="64" height="755" fill="url(#face)"/>')
-    # It has no lower edge: it fades into the background of the screen.
-    fade = (f'<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{face}"/><stop offset=".45" stop-color="#3d2872" stop-opacity=".92"/>'
-            '<stop offset=".75" stop-color="#33205f" stop-opacity=".5"/><stop offset="1" stop-color="#2a1a48" stop-opacity="0"/></linearGradient>')
-    save("case_tray", svg(64, 768, band, fade))
-    panel("CaseTrayPanel", texture("case_tray", (8, 16, 8, 0), (0, 0, 0, 0)))
+    """The case of the loadout screen: a band from edge to edge between two gold lines, and tabs that grow out of it."""
+    gold, face, bottom = (6, 13), "#4b3288", "#2c1c50"
+    band = (f'<rect width="64" height="210" fill="{OUTLINE}"/><rect y="6" width="64" height="192" fill="{GOLD}"/>'
+            f'<rect y="6" width="64" height="3" fill="{GOLD_LIGHT}"/><rect y="13" width="64" height="178" fill="url(#face)"/>'
+            '<rect y="210" width="64" height="30" fill="url(#shadow)"/>')
+    shadow = '<linearGradient id="shadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0720" stop-opacity=".6"/><stop offset="1" stop-color="#0d0720" stop-opacity="0"/></linearGradient>'
+    save("case_tray", svg(64, 240, band, vertical("face", face, bottom) + shadow))
+    panel("CaseTrayPanel", texture("case_tray", (8, 16, 8, 52), (0, 0, 0, 0)))
     save("case_runes", backgrounds.case_runes())
 
     # A tab stands on the band and covers its upper line by 20. The gold of the chosen one runs into the gold of the band.
