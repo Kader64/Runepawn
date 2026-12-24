@@ -27,7 +27,7 @@ Host finds the module by itself and registers it with `AddGameRules()`.
 | `Abilities/Passive/` | parts that work on their own, some under a `Condition` |
 | `Commander` | a commander: reroll, an order to a pawn, passive parts |
 | `Statuses/` | what stays on a pawn, e.g. poison, and `WaitingEffect`: what waits for the next moved pawn. See the [effect dictionary](../../../Docs/effect-dictionary.md) |
-| `BoardObjects/` | what pawns leave on the board, e.g. a trap |
+| `BoardObjects/` | what pawns leave on the board, a trap or a rune |
 
 ## Adding a pawn
 
@@ -48,7 +48,7 @@ A commander is an entry in `Rulebook` too, made of the same parts as pawns:
 
 ## Adding a thing on the board
 
-A `BoardObject` says what happens to a pawn that stops on its tile, and what is left when its owner is gone. A trap keeps its state in `GameState.Traps`. A new kind needs its own state and events in the contracts, a class in `BoardObjects/` and an entry in `Rulebook.Objects`.
+A `BoardObject` says what happens to a pawn that stops on its tile, and what is left when its owner is gone. A trap keeps its state in `GameState.Traps` and a rune in `GameState.Runes`. A tile has room for one thing. A new kind needs its own state and events in the contracts, a class in `BoardObjects/` and an entry in `Rulebook.Objects`.
 
 ## Limits of use
 

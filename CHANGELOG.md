@@ -4,6 +4,11 @@ What players notice in each version, newest first. Every such change adds its li
 
 ## Next version
 
+The app and the server have to be updated together.
+
+- Three new pawns, for 1000 Crowns or 100 Runes each. The Shaman gives speed to your next pawn when an opponent captures another one. The Chronomancer moves an enemy back 3 tiles. The Runemage leaves runes that shield your pawns.
+- The Barbarian Clan and the Circle of Mages are complete sets of four pawns.
+- Long names stay in the middle of the character cards.
 - The cards of characters in the loadout and the shop no longer make a sound.
 - Buttons sound only when you click them, not when a finger on them starts to scroll, and the click is softer.
 - A finger scrolls either sideways or up and down, never both at once.

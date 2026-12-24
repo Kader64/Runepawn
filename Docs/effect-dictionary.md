@@ -9,7 +9,7 @@ Counted in turns of the pawn's owner. They end when the pawn is captured or ente
 | Effect | Id | Color | Meaning | Used by |
 | --- | --- | --- | --- | --- |
 | Stunned (ogłuszenie) | `stunned` | Dark gold `#e0a010` | The pawn cannot move or use its ability. It can still be captured | Cavalry, Snowman |
-| Shield (osłona) | `shield` | Light blue `#6fd0ff` | The pawn cannot be captured in any way: by a move, a trap, poison, fire, a charge, a Siren, a Famine or the end of a rage. An enemy cannot end a move on its tile | Alchemist |
+| Shield (osłona) | `shield` | Light blue `#6fd0ff` | The pawn cannot be captured in any way: by a move, a trap, poison, fire, a charge, a Siren, a Famine or the end of a rage. An enemy cannot end a move on its tile | Alchemist, Runemage |
 | Rage (szał) | `rage` | Red `#ff3b30` | A move of the pawn gives it an extra roll, once per turn. The pawn is captured when the rage ends on the track | Berserker |
 | Poison (trucizna) | `poison` | Green `#7bd957` | The pawn is captured when the counter ends. The home lane and a cure with a 6 remove it | Poisoner |
 | Burning (ogień) | `burning` | Orange `#ff9d3b` | The pawn is captured when the counter ends. Any change of its tile removes it | Inferno |
@@ -20,7 +20,7 @@ They belong to the player and work on the next pawn moved by a roll. A pawn leav
 
 | Effect | Id | Color | Meaning | Used by |
 | --- | --- | --- | --- | --- |
-| Speed (szybkość) | `speed` | Icon only | The pawn goes 2 tiles further. Not added when the pawn would overshoot home | Alchemist |
+| Speed (szybkość) | `speed` | Icon only | The pawn goes 2 tiles further. Not added when the pawn would overshoot home | Alchemist, Shaman |
 | Shield (osłona) | `shield` | As above | The pawn gets a shield until the end of its owner's next turn | Alchemist |
 | Renewal (odnowienie) | `renewal` | Violet icon | The pawn gets back 1 use of its ability, never above its limit, or its cooldown ends | Alchemist |
 
