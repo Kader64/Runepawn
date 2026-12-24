@@ -6,6 +6,7 @@
   "loadout.pawns": "Pawns",
   "loadout.commanders": "Commanders",
   "loadout.commander": "Commander",
+  "loadout.no_commander": "No commander",
   "loadout.filter.all": "All",
   "loadout.filter.passive": "Passive",
   "loadout.filter.charges": "Charges",

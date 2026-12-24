@@ -152,11 +152,10 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
 
     public static TheoryData<string[], string?, ErrorCode> InvalidLoadouts => new()
     {
-        { [], "oracle", ErrorCode.LoadoutIncomplete },
-        { ["wolf", "snowman", "wizard"], "oracle", ErrorCode.LoadoutIncomplete },
-        { ["wolf", "snowman", "wizard", "poisoner"], null, ErrorCode.LoadoutIncomplete },
         { ["wolf", "snowman", "wizard", "poisoner", "assassin"], "oracle", ErrorCode.InvalidRequest },
         { ["wolf", "snowman", "wizard", "wolf"], "oracle", ErrorCode.LoadoutDuplicatePawn },
+        { ["wolf", "wolf"], null, ErrorCode.LoadoutDuplicatePawn },
+        { ["dragon"], "oracle", ErrorCode.PawnNotOwned },
         { ["wolf", "snowman", "wizard", "dragon"], "oracle", ErrorCode.PawnNotOwned },
         { ["wolf", "snowman", "wizard", "poisoner"], "king", ErrorCode.CommanderNotOwned },
     };
@@ -169,10 +168,30 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
         var before = await SavedPawnsAsync();
 
         var result = await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(
-            new PlayerLoadout([.. pawns.Select(p => new PawnTypeId(p))], commander is null ? default : new CommanderId(commander))));
+            new PlayerLoadout([.. pawns.Select(p => new PawnTypeId(p))], commander is null ? null : new CommanderId(commander))));
 
         Assert.Equal(expected, result.Error?.Code);
         Assert.Equal(before, await SavedPawnsAsync());
+    }
+
+    [Theory]
+    [InlineData(0, "oracle")]
+    [InlineData(3, "oracle")]
+    [InlineData(4, null)]
+    public async Task Incomplete_loadout_is_kept_but_cannot_enter_a_match(int pawns, string? commander)
+    {
+        await RegisterAsync();
+        var incomplete = new PlayerLoadout([.. Other.Pawns.Take(pawns)], commander is null ? null : new CommanderId(commander));
+
+        Assert.True((await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(incomplete))).IsSuccess);
+
+        var saved = (await Loadouts.GetLoadoutAsync(_player)).Value!.Loadout;
+        Assert.Equal(incomplete.Pawns, saved.Pawns);
+        Assert.Equal(incomplete.Commander, saved.Commander);
+        Assert.Equal(ErrorCode.LoadoutIncomplete, (await Loadouts.GetMatchLoadoutAsync(_player)).Error?.Code);
+
+        await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other));
+        Assert.True((await Loadouts.GetMatchLoadoutAsync(_player)).IsSuccess);
     }
 
     [Fact]
@@ -241,7 +260,7 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
         await _services.DisposeAsync();
         await database.ExecuteAsync("""
             DELETE FROM loadout.loadouts WHERE NOT active;
-            ALTER TABLE loadout.loadouts DROP CONSTRAINT loadouts_pkey, DROP COLUMN number, DROP COLUMN active, ADD PRIMARY KEY (player_id);
+            ALTER TABLE loadout.loadouts DROP CONSTRAINT loadouts_pkey, DROP COLUMN number, DROP COLUMN active, ADD PRIMARY KEY (player_id), ALTER COLUMN commander SET NOT NULL;
             """);
 
         _services = await StartModuleAsync();
@@ -249,6 +268,7 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
         var response = (await Loadouts.GetLoadoutAsync(_player)).Value!;
         Assert.Equal(1, response.Number);
         Assert.Equal([Other.Pawns, Other.Pawns, Other.Pawns], response.All!.Select(loadout => loadout.Pawns));
+        Assert.True((await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other with { Commander = null }))).IsSuccess);
     }
 
     private Task RegisterAsync() =>

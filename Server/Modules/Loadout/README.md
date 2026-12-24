@@ -22,16 +22,16 @@ The text keys are `pawn.<id>.name`, `ability.<id>.name`, `ability.<id>.descripti
 - `PlayerRegistered` can arrive more than once. A repeat changes nothing, also when the player has saved another loadout.
 - A player without data, e.g. because the event was lost, receives the starter content on their first request.
 - Every player has 3 loadouts, numbered from 1. They all start as the same one. The one saved last is active and plays in a match, so switching to another loadout is saving it again.
+- An incomplete loadout, with fewer pawns or without a commander, is saved too. It blocks the start of every match until it is filled.
 - The order of pawns in a loadout is kept, because it sets the pawn slots in a match.
 
 | A loadout with | Error |
 | --- | --- |
-| fewer than 4 pawns or no commander | `LoadoutIncomplete` |
 | more than 4 pawns | `InvalidRequest` |
 | the same pawn twice | `LoadoutDuplicatePawn` |
 | a pawn or commander that is unknown or not owned | `PawnNotOwned`, `CommanderNotOwned` |
 
-`GetMatchLoadoutAsync` checks the saved loadout again and returns `LoadoutIncomplete` for any of these.
+`GetMatchLoadoutAsync` checks the saved loadout again and returns `LoadoutIncomplete` for any of these, and for fewer than 4 pawns or no commander.
 
 ## Database
 

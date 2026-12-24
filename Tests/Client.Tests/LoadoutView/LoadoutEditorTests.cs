@@ -44,12 +44,13 @@ public sealed class LoadoutEditorTests
         Assert.Equal([PawnTypes.Trapper, PawnTypes.Assassin], _client.All[0].Pawns.Take(2));
         Assert.Equal(FakeLoadoutClient.Default.Pawns, _client.All[1].Pawns);
 
-        // An incomplete loadout does not play.
+        // An incomplete loadout is active too, so that it blocks a match, and it keeps its gap here.
         _editor.Remove(PawnTypes.Wolf);
         _editor.Open(3);
         _editor.Open(2);
         Assert.Equal(SaveState.Incomplete, _editor.SaveState);
-        Assert.Equal(3, _client.Number);
+        Assert.Null(_editor.Slots[0]);
+        Assert.Equal(2, _client.Number);
     }
 
     [Fact]
@@ -178,18 +179,22 @@ public sealed class LoadoutEditorTests
     }
 
     [Fact]
-    public async Task Incomplete_loadout_is_never_saved()
+    public async Task Incomplete_loadout_is_saved_and_announced()
     {
+        var announced = new List<PlayerLoadout>();
+        _editor.Saved += announced.Add;
         await _editor.LoadAsync();
 
         _editor.Remove(PawnTypes.Wolf);
-        _editor.RetrySave();
+        _editor.RemoveCommander();
 
         Assert.Equal(SaveState.Incomplete, _editor.SaveState);
         Assert.Equal(1, _editor.MissingPawns);
-        Assert.Empty(_client.SaveRequests);
-        Assert.Equal(FakeLoadoutClient.Default, _client.Stored);
+        Assert.Equal(FakeLoadoutClient.Default.Pawns.Skip(1), _client.Stored.Pawns);
+        Assert.Null(_client.Stored.Commander);
+        Assert.Equal(_client.SaveRequests, announced);
 
+        Assert.True(_editor.Choose(Commanders.Oracle));
         Assert.True(_editor.Add(PawnTypes.Assassin));
         Assert.Equal(PawnTypes.Assassin, _client.Stored.Pawns[0]);
         Assert.Equal(SaveState.Saved, _editor.SaveState);
@@ -213,7 +218,7 @@ public sealed class LoadoutEditorTests
 
         _editor.Remove(PawnTypes.Wolf);
         Assert.False(_editor.Add(PawnTypes.Jester));
-        Assert.Empty(_client.SaveRequests);
+        Assert.Single(_client.SaveRequests);
     }
 
     [Fact]
@@ -238,6 +243,7 @@ public sealed class LoadoutEditorTests
         Assert.Equal(2, _editor.MissingPawns);
         Assert.Null(_editor.Commander);
         Assert.Equal(SaveState.Incomplete, _editor.SaveState);
+        Assert.Empty(_client.SaveRequests);
     }
 
     [Fact]
@@ -269,6 +275,9 @@ public sealed class LoadoutEditorTests
         _editor.Place(PawnTypes.Trapper, 0);
         Assert.Equal(SaveState.Failed, _editor.SaveState);
         Assert.Equal(PawnTypes.Trapper, _editor.Slots[0]);
+        _editor.Remove(PawnTypes.Trapper);
+        Assert.Equal(SaveState.Failed, _editor.SaveState);
+        _editor.Add(PawnTypes.Trapper);
 
         _client.Failure = null;
         _editor.RetrySave();

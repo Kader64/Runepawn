@@ -4,6 +4,12 @@ What players notice in each version, newest first. Every such change adds its li
 
 ## Next version
 
+The app and the server have to be updated together.
+
+- A match, also against bots, starts only with four pawns and a commander. Without them the Play button looks switched off, says what is missing and opens the loadout.
+- The commander can be removed from a loadout, like a pawn. A touch of the empty place shows the list of commanders.
+- An empty place in the loadout is exactly as large as a card.
+- The settings start a little lower under the title.
 - The time left of an effect stands above the pawn, with the icon of the effect on its left. More effects stand one above the other, the shortest at the bottom, in columns of three, up to nine.
 - The icons of all effects are equally big, with new ones for stun, poison and speed.
 - The shield rune is only its sign in a magic circle, both in the color of its owner.

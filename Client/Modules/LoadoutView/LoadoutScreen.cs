@@ -40,6 +40,8 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     public void Initialize(IServiceProvider services)
     {
         _editor = new LoadoutEditor(services.GetRequiredService<ILoadoutClient>(), services.GetRequiredService<IEconomyClient>());
+        var events = services.GetRequiredService<IClientEventBus>();
+        _editor.Saved += loadout => events.Publish(new LoadoutSaved(loadout));
         _texts = services.GetRequiredService<ILocalizer>();
         _navigator = services.GetRequiredService<IScreenNavigator>();
     }
@@ -67,7 +69,11 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         back.Pressed += () => _navigator.Show(ScreenId.Home);
 
         GetNode<ScreenMessage>("%Message").RetryPressed += Load;
-        _case.CommanderPressed += () => ShowCommander(Commander!);
+        _case.CommanderPressed += () =>
+        {
+            if (Commander is { } commander) ShowCommander(commander);
+            else ScrollTo(GetNode<Control>("%Commanders"));
+        };
         _case.PlacePressed += OnPlacePressed;
         _case.StatusPressed += OnStatusPressed;
         _case.TabPressed += number =>
@@ -269,7 +275,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
             return;
         }
         _details.Open(commander, Owned(
-            _editor.Commander == commander.Id ? null : new("loadout.action.choose", true, () => _editor.Choose(commander.Id)), isNew));
+            _editor.Commander == commander.Id ? new("loadout.action.remove", false, _editor.RemoveCommander) : new("loadout.action.choose", true, () => _editor.Choose(commander.Id)), isNew));
     }
 
     private static CharacterOptions Owned(CharacterAction? action, bool isNew) => new(action, Note: isNew ? "ui.buy.owned" : null, IsGoodNote: true);

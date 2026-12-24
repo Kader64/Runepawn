@@ -88,11 +88,10 @@ internal sealed partial class PawnCase : Control
         }
     }
 
-    /// <param name="commander"><c>null</c> leaves the frame empty.</param>
+    /// <param name="commander"><c>null</c> leaves the frame empty. A touch is still reported, so that the player can be shown where to choose one.</param>
     public void ShowCommander(CommanderDefinition? commander)
     {
-        GetNode<Button>("%Lid").Disabled = commander is null;
-        GetNode<Label>("%CommanderName").Text = commander?.NameKey ?? "";
+        GetNode<Label>("%CommanderName").Text = commander?.NameKey ?? "loadout.no_commander";
         var place = GetNode("%Commander");
         Look.Clear(place);
         place.AddChild(new CommanderPortrait(commander));
@@ -125,7 +124,7 @@ internal sealed partial class PawnCase : Control
     private sealed partial class Place : CardButton
     {
         public const int Width = 246;
-        /// <summary>How far the recess reaches out from under the card.</summary>
+        /// <summary>How far the gold frame of a place to choose reaches out from the card.</summary>
         private const int Rim = 8;
 
         private readonly Panel _frame = new() { ThemeTypeVariation = ThemeVariations.CaseSlotChosenPanel, MouseFilter = MouseFilterEnum.Ignore };
@@ -140,9 +139,10 @@ internal sealed partial class PawnCase : Control
 
         public override void _Ready()
         {
-            var recess = new Rect2(Vector2.Zero, Size).Grow(Rim);
-            (_frame.Position, _frame.Size) = (recess.Position, recess.Size);
-            _recess = Look.Picture(Look.Ui(UiNames.CardSlot), recess);
+            var place = new Rect2(Vector2.Zero, Size);
+            var frame = place.Grow(Rim);
+            (_frame.Position, _frame.Size) = (frame.Position, frame.Size);
+            _recess = Look.Picture(Look.Ui(UiNames.CardSlot), place);
             AddChild(_recess);
             AddChild(_frame);
         }

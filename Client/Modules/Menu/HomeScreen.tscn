@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://Ui/Avatar.cs" id="avatar"]
 [ext_resource type="Script" path="res://Modules/Menu/HomeScreen.cs" id="1"]
@@ -27,6 +27,7 @@
 [ext_resource type="Script" path="res://Ui/BalancePlate.cs" id="24"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_shop.svg" id="25"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_shop_chosen.svg" id="26"]
+[ext_resource type="Script" path="res://Ui/ActionButton.cs" id="27"]
 
 [node name="HomeScreen" type="Control"]
 layout_mode = 3
@@ -167,6 +168,7 @@ script = ExtResource("18")
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PrimaryLargeButton"
+script = ExtResource("27")
 text = "menu.home.play"
 
 [node name="Block" type="PanelContainer" parent="Pager/BattlePage"]
@@ -175,7 +177,7 @@ layout_mode = 2
 visible = false
 script = ExtResource("22")
 
-[node name="BlockNote" type="Label" parent="Pager/BattlePage"]
+[node name="PlayNote" type="Label" parent="Pager/BattlePage"]
 unique_name_in_owner = true
 layout_mode = 2
 visible = false

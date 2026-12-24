@@ -72,7 +72,7 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
         return true;
     }
 
-    /// <summary>A short screen gets smaller spaces, a tall one more air below the header.</summary>
+    /// <summary>A short screen gets smaller spaces, also below the header.</summary>
     private void FitHeight()
     {
         const float tight = 1346, loose = 1536, backButton = 140;
@@ -81,7 +81,7 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
         int Space(float onShort, float onTall) => Mathf.RoundToInt(Mathf.Lerp(onShort, onTall, air));
 
         var margin = GetNode<Control>("%Margin");
-        margin.AddThemeConstantOverride("margin_top", (int)Mathf.Clamp((height - loose) / 6, Spacing.Label, 84));
+        margin.AddThemeConstantOverride("margin_top", Space(Spacing.Loose, Spacing.Sections));
         var column = margin.GetNode<Control>("Column");
         column.AddThemeConstantOverride("separation", Space(8, 28));
         foreach (var (block, below) in new[] { ("Sound", -28), ("Language", 0), ("AccountCard", 0) })

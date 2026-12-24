@@ -20,7 +20,7 @@ internal sealed partial class BattlePage : DesignedPage
         ["Play"] = new(new(200, 1744, 680, 206), new(200, 1296, 680, 206), 0.9f),
         // In the place of Play.
         ["Block"] = new(new(200, 1744, 680, 206), new(200, 1296, 680, 206), 0.9f),
-        ["BlockNote"] = new(new(40, 1968, 1000, 54), new(40, 1510, 1000, 54), 0.9f),
+        ["PlayNote"] = new(new(40, 1968, 1000, 54), new(40, 1510, 1000, 54), 0.9f),
     };
 
     /// <summary>The message lies over the podium, so nothing moves when it appears.</summary>

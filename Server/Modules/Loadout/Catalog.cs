@@ -67,7 +67,7 @@ internal sealed partial record Catalog(
         var owned = catalog.OwnedItems(catalog.Starter.Pawns, catalog.Starter.Commanders);
         if (owned.Pawns.Count != catalog.Starter.Pawns.Count || owned.Commanders.Count != catalog.Starter.Commanders.Count)
             throw Invalid("a starter item is unknown or repeated");
-        if (LoadoutRules.Validate(catalog.Starter.Loadout, owned) is { } error)
+        if (LoadoutRules.ValidateForMatch(catalog.Starter.Loadout, owned) is { } error)
             throw Invalid($"the starter loadout is not allowed: {error.Code}");
 
         return catalog;

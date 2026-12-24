@@ -177,18 +177,56 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     }
 
     [EngineTest]
-    public async Task Incomplete_loadout_is_not_saved_until_it_is_filled()
+    public async Task Removed_commander_leaves_an_empty_place_that_leads_to_the_list()
+    {
+        FakeServices.AddMorePawns(_client);
+        await OpenAsync();
+        var lid = _screen.GetNode<Button>("%Case/%Lid");
+
+        Press(lid);
+        Press(Action);
+        Check(_client.Stored.Commander is null, "The server must know that the commander is gone.");
+        Equal("loadout.no_commander", _screen.GetNode<Label>("%Case/%CommanderName").Text);
+        Equal("loadout.status.missing_commander", _screen.GetNode<Label>("%Case/%Status").Text);
+
+        // The list of a single commander has only now appeared.
+        await NextFrameAsync();
+        Press(lid);
+        Check(!Details.Visible, "There is nobody to describe.");
+        await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+        Check(_screen.GetViewport().GetVisibleRect().Encloses(Cards("%CommanderGrid")[0].GetGlobalRect()), "The player must see the commanders.");
+
+        Press(Cards("%CommanderGrid")[0]);
+        Press(Action);
+        Equal(Commanders.Oracle, _client.Stored.Commander);
+    }
+
+    [EngineTest]
+    public async Task Empty_place_is_as_large_as_a_card()
+    {
+        await OpenAsync();
+        var card = Places[0].GetChildren().OfType<CharacterCard>().Single().GetGlobalRect();
+
+        Press(Places[0]);
+        Press(Action);
+
+        var recess = Places[0].GetChildren().OfType<TextureRect>().Single(picture => picture.Visible).GetGlobalRect();
+        Check(recess.Position.IsEqualApprox(card.Position) && (recess.Size - card.Size).Abs() < Vector2.One, $"The place is {recess} and the card {card}.");
+    }
+
+    [EngineTest]
+    public async Task Incomplete_loadout_is_saved_and_can_be_filled()
     {
         await OpenAsync();
 
         Press(Places[0]);
         Press(Action);
-        Equal(0, _client.SaveRequests.Count);
+        Equal(3, _client.Stored.Pawns.Count);
         Equal("ErrorLabel", _screen.GetNode<Label>("%Case/%Status").ThemeTypeVariation.ToString());
 
         Press(Cards("%PawnGrid")[4]);
         Press(Action);
-        Equal(1, _client.SaveRequests.Count);
+        Equal(2, _client.SaveRequests.Count);
         Equal(PawnTypes.Trapper, _client.Stored.Pawns[0]);
     }
 

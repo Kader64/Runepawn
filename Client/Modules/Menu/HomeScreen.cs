@@ -4,6 +4,7 @@ using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Client.Menu;
@@ -26,6 +27,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private MatchSearch _search = null!;
     private MenuAudio _audio = null!;
     private MenuStorage _storage = null!;
+    private ILocalizer _texts = null!;
     private IDisposable? _connection;
     private IDisposable? _tabRequests;
 
@@ -45,9 +47,14 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private Label _error = null!;
     private Label _status = null!;
     private Button _fixLoadout = null!;
-    private Button _play = null!;
+    private ActionButton _play = null!;
     private SearchBlock _block = null!;
-    private Label _blockNote = null!;
+    /// <summary>The one that plays in the next match. <c>null</c> until the server answers.</summary>
+    private PlayerLoadout? _activeLoadout;
+    /// <summary>Grows with every saved change, so that an answer asked for before it is not used after it.</summary>
+    private int _loadoutChanges;
+    private IDisposable? _loadoutSaves;
+    private Label _playNote = null!;
 
     public void Initialize(IServiceProvider services)
     {
@@ -59,7 +66,14 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _events = services.GetRequiredService<IClientEventBus>();
         _audio = services.GetRequiredService<MenuAudio>();
         _storage = services.GetRequiredService<MenuStorage>();
+        _texts = services.GetRequiredService<ILocalizer>();
         _search = ActivatorUtilities.CreateInstance<MatchSearch>(services);
+    }
+
+    public override void _Notification(int what)
+    {
+        // Nodes translate plain keys themselves. The text with a number is made in RefreshPlay.
+        if (what == NotificationTranslationChanged && _playNote is not null) RefreshPlay();
     }
 
     public override void _EnterTree() => AddChild(new ButtonSound(this));
@@ -80,9 +94,9 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _error = GetNode<Label>("%Error");
         _status = GetNode<Label>("%Status");
         _fixLoadout = GetNode<Button>("%FixLoadout");
-        _play = GetNode<Button>("%Play");
+        _play = GetNode<ActionButton>("%Play");
         _block = GetNode<SearchBlock>("%Block");
-        _blockNote = GetNode<Label>("%BlockNote");
+        _playNote = GetNode<Label>("%PlayNote");
         _tabs = [GetNode<MenuTab>("%ShopTab"), GetNode<MenuTab>("%LoadoutTab"), GetNode<MenuTab>("%BattleTab"), GetNode<MenuTab>("%SettingsTab")];
 
         var name = _session.CurrentPlayer?.DisplayName ?? "";
@@ -102,7 +116,13 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _pager.PageChanged += OnPageChanged;
         _pager.GoTo(BattleTab, animate: false);
 
-        _play.Pressed += () => ScreenTask.Run(_search.StartAsync(_mode.Option.Mode, _mode.Bots));
+        _play.Activated += () => ScreenTask.Run(_search.StartAsync(_mode.Option.Mode, _mode.Bots));
+        _play.Refused += () => _pager.GoTo(LoadoutTab);
+        _loadoutSaves = _events.Subscribe<LoadoutSaved>(e =>
+        {
+            _loadoutChanges++;
+            ShowLoadout(e.Loadout);
+        });
         _modeCard.ShowMark(UiNames.IconExpand);
         ShowMode(_storage.Mode);
         _modeCard.Pressed += () => _modes.Open(_mode);
@@ -111,7 +131,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
             _storage.Mode = mode;
             ShowMode(mode);
         };
-        _block.Ended += RefreshBlock;
+        _block.Ended += RefreshPlay;
         ScreenTask.Run(LoadBlockAsync());
         _overlay.CancelPressed += () => ScreenTask.Run(_search.CancelAsync());
         _fixLoadout.Pressed += () => _pager.GoTo(LoadoutTab);
@@ -156,6 +176,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _closed.Cancel();
         _connection?.Dispose();
         _tabRequests?.Dispose();
+        _loadoutSaves?.Dispose();
         _search.Dispose();
     }
 
@@ -194,15 +215,33 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
 
     private async Task RefreshShowcaseAsync()
     {
+        var changes = _loadoutChanges;
         var result = await _loadout.GetLoadoutAsync(_closed.Token);
-        if (!_closed.IsCancellationRequested && result.IsSuccess) _showcase.ShowPawns(result.Value.Loadout.Pawns);
+        if (!_closed.IsCancellationRequested && result.IsSuccess && changes == _loadoutChanges) ShowLoadout(result.Value.Loadout);
+    }
+
+    private void ShowLoadout(PlayerLoadout loadout)
+    {
+        _activeLoadout = loadout;
+        _showcase.ShowPawns(loadout.Pawns);
+        RefreshPlay();
+    }
+
+    /// <summary>What the loadout lacks to start a match, as a translated text, or <c>null</c>. The server checks it again.</summary>
+    private string? MissingInLoadout()
+    {
+        if (_activeLoadout is not { } loadout) return null;
+        var pawns = PlayerLoadout.PawnCount - loadout.Pawns.Count;
+        if (pawns <= 0) return loadout.Commander is null ? _texts.Translate("menu.home.missing_commander") : null;
+        var key = loadout.Commander is null ? "menu.home.missing_pawns_and_commander" : "menu.home.missing_pawns";
+        return _texts.Translate(Plurals.Key(key, pawns), pawns);
     }
 
     private void ShowMode(ModeChoice mode)
     {
         _mode = mode;
         _modeCard.Show(mode.Option.Icon, mode.Option.NameKey, mode.InfoKey ?? mode.Option.InfoKey);
-        RefreshBlock();
+        RefreshPlay();
     }
 
     /// <summary>The player may have left the last match. Without an answer the server still refuses the search with the time left.</summary>
@@ -215,15 +254,20 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private void StartBlock(int leftMs)
     {
         _block.Start(leftMs);
-        RefreshBlock();
+        RefreshPlay();
     }
 
-    /// <summary>Matches against bots are open also during the block.</summary>
-    private void RefreshBlock()
+    /// <summary>Matches against bots are open also during the block after leaving a match, but every match needs a complete loadout.</summary>
+    private void RefreshPlay()
     {
         var blocked = _block.IsActive && _mode.Option.Mode != GameMode.BotMatch;
-        _block.Visible = _blockNote.Visible = blocked;
+        var missing = MissingInLoadout();
+        _block.Visible = blocked;
         _play.Visible = !blocked;
+        _play.IsBlocked = missing is not null;
+        _playNote.Visible = blocked || missing is not null;
+        _playNote.Text = blocked ? "menu.home.blocked" : missing ?? "";
+        _playNote.ThemeTypeVariation = blocked ? ThemeVariations.NoteLabel : ThemeVariations.ErrorLabel;
     }
 
     private void OnSearchChanged()

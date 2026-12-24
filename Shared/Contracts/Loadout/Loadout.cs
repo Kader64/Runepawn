@@ -41,10 +41,16 @@ public sealed record PawnSetDefinition(
     public const int Size = 4;
 }
 
-/// <summary>Loadout saved by the player: 4 different pawns and a commander.</summary>
+/// <summary>
+/// Loadout saved by the player: up to <see cref="PawnCount"/> different pawns and a commander. An incomplete one is kept, but it cannot play.
+/// </summary>
 /// <param name="Pawns">The order determines <c>PawnRef.Slot</c> in the match.</param>
-public sealed record PlayerLoadout(IReadOnlyList<PawnTypeId> Pawns, CommanderId Commander)
+/// <param name="Commander"><c>null</c> when none is chosen.</param>
+public sealed record PlayerLoadout(IReadOnlyList<PawnTypeId> Pawns, CommanderId? Commander)
 {
+    /// <summary>How many pawns a match needs.</summary>
+    public const int PawnCount = 4;
+
     /// <summary>How many loadouts every player has. They are numbered from 1.</summary>
     public const int SavedCount = 3;
 }
@@ -76,6 +82,8 @@ public interface ILoadoutService
     Task<CatalogResponse> GetCatalogAsync(CancellationToken cancellationToken = default);
     Task<Result<CollectionResponse>> GetCollectionAsync(PlayerId player, CancellationToken cancellationToken = default);
     Task<Result<LoadoutResponse>> GetLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default);
+
+    /// <summary>Also keeps an incomplete loadout, with which the player cannot start a match.</summary>
     Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerId player, SaveLoadoutRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>Gives the player items for good. Items that they already own are skipped, so a repeat is safe.</summary>

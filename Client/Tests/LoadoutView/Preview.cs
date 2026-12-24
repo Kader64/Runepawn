@@ -72,6 +72,13 @@ internal sealed partial class Preview : Control
         await SaveAsync("5-chosen-details");
         Press(Find("Action"));
         await SaveAsync("6-empty");
+        Press(_screen.GetNode("%Case/%Lid"));
+        await SaveAsync("6-commander-details");
+        Press(Find("Action"));
+        await SaveAsync("6-empty-commander");
+        Press(_screen.GetNode("%Case/%Lid"));
+        await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+        await SaveAsync("6-commander-list");
         _screen.HandleBackButton();
         Press(_screen.GetNode("%PawnGrid").GetChild(4));
         await SaveAsync("7-buy");

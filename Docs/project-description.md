@@ -240,8 +240,9 @@ Every module is done when it builds without other modules, its tests pass, the a
 **5. Loadout** (`features/loadout`)
 
 - Catalog of pawns, their sets and commanders, owned items, three saved loadouts. The active one plays in a match.
-- A new player gets four pawns, a commander and a ready loadout of them. The others are bought in the shop. A loadout must have 4 different pawns and a commander.
-- Done when an incomplete loadout, or one with a pawn the player does not own, is rejected.
+- A new player gets four pawns, a commander and a ready loadout of them. The others are bought in the shop. A match needs 4 different pawns and a commander.
+- An incomplete loadout is saved too, but it blocks the start of every match, also against bots.
+- Done when a match cannot start with an incomplete loadout, and one with a pawn the player does not own is rejected.
 
 **6. Matchmaking** (`features/matchmaking`)
 
@@ -289,7 +290,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 **12. LoadoutView** (`features/client-loadout`)
 
 - Grid of pawns and commanders, filters by ability type and by set, prices of missing pawns, details, building three loadouts and switching between them.
-- Done when an incomplete loadout cannot be saved and the layout works on 16:9 and 20:9 screens.
+- Done when a removed pawn or commander leaves an empty place and the layout works on 16:9 and 20:9 screens.
 
 **13. MatchView** (`features/client-match`)
 
