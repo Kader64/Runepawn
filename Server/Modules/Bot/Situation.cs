@@ -18,16 +18,20 @@ internal sealed class Situation
     private readonly int _players;
     private readonly Dictionary<PawnRef, BotPawn> _pawns;
     private readonly List<TrapState> _traps;
+    private double _worth;
+    private readonly bool _ownMoveAhead;
 
     public Situation(GameView view, BotWeights weights, Playbook playbook)
     {
         (_weights, _playbook, _seat, _players) = (weights, playbook, view.ViewerSeat, view.Seats.Count);
+        _ownMoveAhead = view.Phase == TurnPhase.BeforeRoll;
         var startTiles = Board.StartTiles[_players];
         _traps = [.. view.Traps];
         _pawns = view.Seats.SelectMany(seat => seat.Pawns).ToDictionary(
             pawn => pawn.Pawn,
             pawn => new BotPawn(pawn.Pawn, startTiles[pawn.Pawn.Seat], playbook.Of(pawn.Type), pawn.Steps, pawn.Stacks,
                 pawn is { AbilityUsesLeft: null or > 0, AbilityCooldownLeft: 0 },
+                pawn is { AbilityUses: null, AbilityCooldownTurns: not null },
                 pawn.Effects.ToImmutableDictionary(effect => effect.Id, effect => effect.TurnsLeft)));
     }
 
@@ -47,6 +51,15 @@ internal sealed class Situation
 
     /// <summary>The bot is finishing its turn, whose end already counts for the stun of its own pawns.</summary>
     public bool CanActNextTurn(BotPawn pawn) => (pawn.TurnsOf(StatusEffects.Stunned) ?? 0) <= (IsOwn(pawn) ? 1 : 0);
+
+    /// <summary>Nothing can capture the pawn before the next turn of its owner. The end of the bot's own turn already counts.</summary>
+    private bool IsShielded(BotPawn pawn) => (pawn.TurnsOf(StatusEffects.Shield) ?? 0) > (IsOwn(pawn) ? 1 : 0);
+
+    /// <summary>Turns in which the owner can still move the pawn while a status lasts. The bot after its move has already used the current one.</summary>
+    public int TurnsAhead(BotPawn pawn, int turnsLeft) => IsOwn(pawn) && !_ownMoveAhead ? turnsLeft - 1 : turnsLeft;
+
+    /// <summary>Something good for the bot that the board does not show.</summary>
+    public void AddWorth(double worth) => _worth += worth;
 
     /// <param name="destination"><c>null</c> when the pawn stays where it is.</param>
     public void Move(PawnRef pawn, PawnLocation? destination)
@@ -85,9 +98,12 @@ internal sealed class Situation
     }
 
     /// <summary>The higher, the better for the bot.</summary>
-    public double Score() => _pawns.Values.Sum(pawn => IsOwn(pawn) ? Score(pawn) : -Score(pawn));
+    public double Score() => _worth + _pawns.Values.Sum(pawn => IsOwn(pawn) ? Score(pawn) : -Score(pawn));
 
-    private double Score(BotPawn pawn) => Progress(pawn) + StackWorth(pawn) - (pawn.IsOnTrack ? Loss(pawn) * Risk(pawn) : 0);
+    private double Score(BotPawn pawn) => Progress(pawn) + StackWorth(pawn) + StatusWorth(pawn) - (pawn.IsOnTrack && !IsShielded(pawn) ? Loss(pawn) * Risk(pawn) : 0);
+
+    private double StatusWorth(BotPawn pawn) =>
+        (pawn.TurnsOf(StatusEffects.Rage) ?? 0) * _weights.RageTurn - (pawn.TurnsOf(StatusEffects.Stunned) ?? 0) * _weights.StunnedTurn;
 
     private double Progress(BotPawn pawn) => pawn.Steps switch
     {
@@ -99,7 +115,8 @@ internal sealed class Situation
     private static double StackWorth(BotPawn pawn) => pawn.IsOnTrack ? pawn.Stacks * pawn.Traits.StackWorth : 0;
 
     /// <summary>What the owner loses when the pawn is captured.</summary>
-    private double Loss(BotPawn pawn) => pawn.Steps!.Value + _weights.StartBase + StackWorth(pawn);
+    private double Loss(BotPawn pawn) =>
+        pawn.Steps!.Value + _weights.StartBase * (1 - pawn.Traits.RebirthChance(pawn.Stacks)) + StackWorth(pawn);
 
     private double Risk(BotPawn pawn)
     {

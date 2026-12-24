@@ -46,6 +46,33 @@ internal sealed class PoisonRunsOut(BotWeights weights) : Risk
     }
 }
 
+/// <summary>A Berserker does not reach its home lane before its rage ends.</summary>
+internal sealed class RageRunsOut : Risk
+{
+    private const int RollsPerTurn = 2;
+
+    public override double For(Situation situation, BotPawn victim) => victim.TurnsOf(StatusEffects.Rage) is { } turns
+        ? 1 - ChanceToTravel(Board.TrackTilesPerPawn - victim.Steps!.Value, situation.TurnsAhead(victim, turns) * RollsPerTurn)
+        : 0;
+
+    /// <summary>Chance that this many rolls add up to the distance, when nothing stands in the way.</summary>
+    private static double ChanceToTravel(int tiles, int rolls)
+    {
+        // Chance of every sum so far. Everything that is far enough counts as the last one.
+        var sums = new double[tiles + 1];
+        sums[0] = 1;
+        for (var roll = 0; roll < rolls; roll++)
+        {
+            var next = new double[tiles + 1];
+            for (var sum = 0; sum <= tiles; sum++)
+                for (var value = 1; value <= Situation.DiceSides; value++)
+                    next[Math.Min(tiles, sum + value)] += sums[sum] / Situation.DiceSides;
+            sums = next;
+        }
+        return sums[tiles];
+    }
+}
+
 /// <summary>An enemy has to walk into a trap. The bot itself sees every trap and goes around it.</summary>
 internal sealed class TrapsAhead(BotWeights weights) : Risk
 {

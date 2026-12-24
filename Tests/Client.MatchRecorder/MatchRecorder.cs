@@ -84,7 +84,7 @@ void Record(int players, int matches)
     {
         var action = rules.GetLegalActions(state).MaxBy(a => Weight(a) + random.NextDouble() * 2)!.Action;
         var dice = action is RollDice or RerollDice ? random.Next(1, 7) : (int?)null;
-        var outcome = rules.Apply(state, state.ActiveSeat, action, dice).Value
+        var outcome = rules.Apply(state, state.ActiveSeat, action, dice, random.Next).Value
             ?? throw new InvalidOperationException($"A legal action was rejected: {action}");
         state = outcome.State;
         foreach (var emitted in outcome.Events)

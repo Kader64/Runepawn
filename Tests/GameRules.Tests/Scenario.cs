@@ -32,6 +32,9 @@ internal sealed class Scenario
 
     public GameState State { get; set; }
 
+    /// <summary>What chance decides. By default it is always the last option, so a captured Phoenix stays in its base.</summary>
+    public Draw Draws { get; set; } = options => options - 1;
+
     /// <summary>Events of the last action.</summary>
     public IReadOnlyList<EmittedEvent> Emitted { get; private set; } = [];
     public IReadOnlyList<GameEvent> Events => [.. Emitted.Select(e => e.Event)];
@@ -39,11 +42,11 @@ internal sealed class Scenario
     /// <param name="mine">Pawns of seat 0. Missing ones are filled with other types that stay in the start base.</param>
     /// <param name="rules">Other rules than those of the game, to test parts that no character uses yet.</param>
     /// <param name="players">Seats from 2 up get the default pawns.</param>
-    public Scenario(PawnTypeId[]? mine = null, PawnTypeId[]? theirs = null, Rulebook? rules = null, int players = 2)
+    public Scenario(PawnTypeId[]? mine = null, PawnTypeId[]? theirs = null, Rulebook? rules = null, int players = 2, CommanderDefinition? commander = null)
     {
         _rules = rules is null ? DefaultRules : new GameRulesEngine(rules);
         State = _rules.CreateGame(new MatchSetup(
-            [.. Enumerable.Range(0, players).Select(seat => Characters.Pinned.Loadout(Fill(seat switch { 0 => mine, 1 => theirs, _ => null })))], 0)).State;
+            [.. Enumerable.Range(0, players).Select(seat => Characters.Pinned.Loadout(commander ?? Characters.Oracle, Fill(seat switch { 0 => mine, 1 => theirs, _ => null })))], 0)).State;
         // Most tests are not about the commander, and a possible reroll would keep the turn open.
         WithRerolls(0);
     }
@@ -97,7 +100,7 @@ internal sealed class Scenario
 
     public Scenario Do(GameAction action, int? dice = null)
     {
-        var result = _rules.Apply(State, State.ActiveSeat, action, dice);
+        var result = _rules.Apply(State, State.ActiveSeat, action, dice, options => Draws(options));
         Assert.True(result.IsSuccess, $"{result.Error}");
         (State, Emitted) = (result.Value.State, result.Value.Events);
         return this;

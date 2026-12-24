@@ -14,9 +14,13 @@ namespace Runepawn.Server.Bot;
 /// <param name="PullRange">How far a Siren reaches, in tiles.</param>
 /// <param name="Souls">Souls of a full collection by the number of players in the match.</param>
 /// <param name="StunTurns">Turns that a pawn loses after a charge that captures nobody.</param>
+/// <param name="SnowballStunTurns">Turns that a pawn hit by a snowball loses.</param>
+/// <param name="RageTurns">Turns in which a Berserker has to reach home.</param>
+/// <param name="RebirthChance">Chance that a captured Phoenix returns, from 0 to 1, by its stacks.</param>
 /// <param name="StarvationCaptures">How many of the given number of pawns a Famine captures.</param>
 internal sealed record BotBalance(
     int PoisonTurns, int FireRadius, int BurningTurns, int PullRange, IReadOnlyDictionary<int, int> Souls, int StunTurns,
+    int SnowballStunTurns, int RageTurns, Func<int, double> RebirthChance,
     Func<int, int> StarvationCaptures)
 {
     private const string FileName = "characters.json";
@@ -43,11 +47,16 @@ internal sealed record BotBalance(
             Enumerable.Range(Board.MinPlayers, Board.MaxPlayers - Board.MinPlayers + 1)
                 .ToDictionary(players => players, players => Number(Abilities.SoulHarvest, $"soulsFor{players}Players")),
             Number(Abilities.Charge, "stunTurns"),
+            Number(Abilities.Snowball, "stunTurns"),
+            Number(Abilities.Rage, "rageTurns"),
+            Rebirth(Number(Abilities.Rebirth, "chance"), Number(Abilities.Rebirth, "chancePerStack")),
             Amount(Value(Abilities.Starvation, "captures")));
 
         JsonElement Value(AbilityId ability, string name) => abilities[ability].GetProperty("values").GetProperty(name);
         int Number(AbilityId ability, string name) => Value(ability, name).GetInt32();
     }
+
+    private static Func<int, double> Rebirth(int chance, int perStack) => stacks => Math.Min(1, (chance + stacks * perStack) / 100.0);
 
     /// <summary>The words mean the same as in GameRules, which also rejects any other value at the start of the server.</summary>
     private static Func<int, int> Amount(JsonElement value)

@@ -14,7 +14,7 @@ public sealed class EffectFilesTests
     private static readonly string[] Effects =
     [
         EffectNames.PawnMove, EffectNames.PawnCapture, EffectNames.PawnLeaveBase, EffectNames.PawnEnterHome, EffectNames.DiceRoll,
-        .. Abilities.All.Select(EffectNames.Ability), .. Commanders.Mvp.Select(EffectNames.Commander),
+        .. Abilities.All.Select(EffectNames.Ability), .. Commanders.All.Select(EffectNames.Commander),
     ];
 
     [Fact]

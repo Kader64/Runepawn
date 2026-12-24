@@ -85,7 +85,12 @@ internal sealed record Catalog(
 
     // The file. The client translates the texts and GameRules reads the values, so they are only checked for their shape here.
     private sealed record CharactersFile(
-        IReadOnlyList<PawnEntry> Pawns, IReadOnlyList<CommanderEntry> Commanders, IReadOnlyDictionary<string, Texts> Words, StarterContent Starter);
+        IReadOnlyList<PawnEntry> Pawns, IReadOnlyList<CommanderEntry> Commanders, IReadOnlyDictionary<string, Texts> Words,
+        RulesEntry Rules, EffectsEntry Effects, StarterContent Starter);
+
+    private sealed record RulesEntry(int SureSixAfterTurns);
+
+    private sealed record EffectsEntry(int SpeedSteps);
 
     private sealed record PawnEntry(PawnTypeId Id, Texts Name, AbilityEntry Ability);
 

@@ -17,6 +17,12 @@ internal abstract class Status
     /// <summary>The pawn cannot move by a roll or use its ability.</summary>
     public virtual bool PreventsActing => false;
 
+    /// <summary>Nothing can capture the pawn.</summary>
+    public virtual bool PreventsCapture => false;
+
+    /// <summary>After a dice move that did not end in home. The roll is only for this pawn, and only one per turn.</summary>
+    public virtual bool GivesExtraRoll => false;
+
     /// <summary>Checked after every action. The status is removed when its cause is gone.</summary>
     public virtual bool StillHolds(Play play, PawnState pawn, StatusEffect effect) => true;
 
@@ -44,12 +50,29 @@ internal sealed class Burning(int radius) : Status
 
     public override void OnExpired(Play play, PawnState pawn, StatusEffect effect)
     {
-        play.Capture(pawn.Pawn, effect.Source, CaptureCause.Fire);
-        play.AddStack(effect.Source);
+        if (play.Capture(pawn.Pawn, effect.Source, CaptureCause.Fire)) play.AddStack(effect.Source);
     }
 }
 
 internal sealed class Stunned : Status
 {
     public override bool PreventsActing => true;
+}
+
+/// <summary>Protects from every capture. The other statuses keep working, but the end of one cannot take the pawn off the board.</summary>
+internal sealed class Shield : Status
+{
+    public override bool PreventsCapture => true;
+}
+
+/// <summary>Extra rolls for a while. The pawn is captured at the end, unless it is on its home lane or in home by then.</summary>
+internal sealed class Rage : Status
+{
+    public override bool GivesExtraRoll => true;
+
+    // As everywhere, there is no capturing on the home lane.
+    public override void OnExpired(Play play, PawnState pawn, StatusEffect effect)
+    {
+        if (pawn.Location.Zone == PawnZone.Track) play.Capture(pawn.Pawn, pawn.Pawn, CaptureCause.Rage);
+    }
 }

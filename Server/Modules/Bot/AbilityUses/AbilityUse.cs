@@ -45,6 +45,31 @@ internal sealed class HarmEnemy(StatusEffectId status, int turns) : AbilityUse
     }
 }
 
+/// <summary>Puts a status on the pawn itself. What it is worth follows from the status.</summary>
+/// <param name="turns">How long the status lasts.</param>
+internal sealed class StrengthenItself(StatusEffectId status, int turns) : AbilityUse
+{
+    /// <summary>The current turn counts, so it is wasted after the move.</summary>
+    public override bool IsGoodMoment(TurnPhase phase) => phase == TurnPhase.BeforeRoll;
+
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        after.SetEffect(use.Pawn, status, turns);
+        return true;
+    }
+}
+
+/// <summary>Gives the player something of a fixed worth, whatever the board looks like.</summary>
+/// <param name="worth">In tiles of progress.</param>
+internal sealed class HelpNextMove(double worth) : AbilityUse
+{
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        after.AddWorth(worth);
+        return true;
+    }
+}
+
 internal sealed class SetTrap : AbilityUse
 {
     public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)

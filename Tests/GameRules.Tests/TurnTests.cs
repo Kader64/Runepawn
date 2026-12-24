@@ -47,7 +47,7 @@ public sealed class TurnTests
     public void Only_the_active_player_may_act()
     {
         var game = new Scenario();
-        Assert.Equal(ErrorCode.NotYourTurn, Rules.Apply(game.State, 1, new RollDice(), 3).Error?.Code);
+        Assert.Equal(ErrorCode.NotYourTurn, Rules.Apply(game.State, 1, new RollDice(), 3, _ => 0).Error?.Code);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed class TurnTests
     {
         var game = new Scenario();
         foreach (var action in new GameAction[] { new MovePawn(new(0, 0)), new EndTurn(), new RerollDice(), new CurePawn(new(0, 0)), new UseAbility(new(0, 9), null) })
-            Assert.Equal(ErrorCode.IllegalAction, Rules.Apply(game.State, 0, action, null).Error?.Code);
+            Assert.Equal(ErrorCode.IllegalAction, Rules.Apply(game.State, 0, action, null, _ => 0).Error?.Code);
     }
 
     [Theory]
@@ -63,7 +63,7 @@ public sealed class TurnTests
     [InlineData(0)]
     [InlineData(7)]
     public void Wrong_dice_from_the_server_throw(int? dice) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => Rules.Apply(new Scenario().State, 0, new RollDice(), dice));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Rules.Apply(new Scenario().State, 0, new RollDice(), dice, _ => 0));
 
     [Fact]
     public void Turn_passes_when_nothing_can_be_done()

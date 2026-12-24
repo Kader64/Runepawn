@@ -17,7 +17,8 @@ public sealed class WeightedBotPlayerTests
 
     /// <summary>Fixed here, so that a change of the balance file does not break the tests.</summary>
     private static readonly BotBalance Balance = new(
-        PoisonTurns: 6, FireRadius: 2, BurningTurns: 3, PullRange: 5, Souls: new Dictionary<int, int> { [2] = 3, [3] = 5, [4] = 7 }, StunTurns: 1, StarvationCaptures: total => (total + 1) / 2);
+        PoisonTurns: 6, FireRadius: 2, BurningTurns: 3, PullRange: 5, Souls: new Dictionary<int, int> { [2] = 3, [3] = 5, [4] = 7 }, StunTurns: 1,
+        SnowballStunTurns: 1, RageTurns: 3, RebirthChance: stacks => Math.Min(1, 0.25 + stacks * 0.25), StarvationCaptures: total => (total + 1) / 2);
 
     private static readonly LegalAction Roll = Simple(new RollDice());
     private static readonly LegalAction Reroll = Simple(new RerollDice());
@@ -306,6 +307,41 @@ public sealed class WeightedBotPlayerTests
         Assert.Equal(new UseCommander(Own(0), Enemy(1)),
             new WeightedBotPlayer(BotWeights.Default, Balance, new Random(1), playbook).ChooseAction(view, [End, Order(0), Order(1)]));
         AlwaysChooses(End, view, Order(0), Order(1));
+    }
+
+    [Fact]
+    public void Berserker_rages_only_when_it_can_reach_its_home_lane()
+    {
+        LegalAction[] others = [Roll];
+        AlwaysChooses(Ability(0), new BoardBuilder().With(0, 0, Lane - 6, PawnTypes.Berserker).View(TurnPhase.BeforeRoll), others);
+        AlwaysChooses(Roll, new BoardBuilder().With(0, 0, 15, PawnTypes.Berserker).View(TurnPhase.BeforeRoll), Ability(0));
+    }
+
+    [Fact]
+    public void Snowball_hits_the_enemy_that_threatens_a_pawn()
+    {
+        // One enemy stands 3 tiles behind the bot's advanced pawn, the other is far away.
+        var view = new BoardBuilder().With(0, 0, 5, PawnTypes.Snowman).WithCooldownAbility(0, 0).With(0, 1, EnemyStart + 13)
+            .With(1, 0, 10).With(1, 1, 30).View(TurnPhase.AfterMove);
+
+        AlwaysChooses(Ability(0, Enemy(0)), view, Ability(0, Enemy(1)), End);
+    }
+
+    [Fact]
+    public void Alchemist_brews_whenever_it_can()
+    {
+        var view = new BoardBuilder().With(0, 0, 5, PawnTypes.Alchemist).WithCooldownAbility(0, 0).View(TurnPhase.BeforeRoll);
+
+        AlwaysChooses(Ability(0), view, Roll);
+    }
+
+    [Fact]
+    public void Shielded_pawn_does_not_run_away()
+    {
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 4).WithEffect(0, 0, StatusEffects.Shield, 2).With(0, 1, 5).With(1, 0, 2)
+            .View(TurnPhase.ChooseMove, 6);
+
+        Assert.Equal(2, Choices(view, Move(0, EnemyStart + 10), Move(1, 11)).Count);
     }
 
     [Fact]

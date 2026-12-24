@@ -48,13 +48,14 @@ public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
         {
             var legal = rules.GetLegalActions(state);
             var seat = state.ActiveSeat;
+            var sensible = legal.Where(option => !IsHopeless(state, option.Action)).ToList();
             var action = seat == botSeat
                 ? bot.ChooseAction(rules.GetView(state, seat), legal)
-                : legal[random.Next(legal.Count)].Action;
+                : sensible[random.Next(sensible.Count)].Action;
 
             Assert.Contains(action, legal.Select(l => l.Action));
             int? dice = action is RollDice or RerollDice ? random.Next(1, 7) : null;
-            var result = rules.Apply(state, seat, action, dice);
+            var result = rules.Apply(state, seat, action, dice, random.Next);
             Assert.True(result.IsSuccess, $"Match {match}: {action} was rejected.");
             state = result.Value!.State;
         }
@@ -62,6 +63,12 @@ public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
         Assert.Equal(TurnPhase.Finished, state.Phase);
         return state.FinishedSeats[0] == botSeat;
     }
+
+    /// <summary>
+    /// A Berserker that always rages at once never comes home, so such a match has no end. The random player waits until home is near.
+    /// </summary>
+    private static bool IsHopeless(GameState state, GameAction action) =>
+        action is UseAbility { Pawn: var pawn } && state.Seats[pawn.Seat].Pawns[pawn.Slot] is { Steps: < Board.HomeSteps / 2 } user && user.Type == PawnTypes.Berserker;
 
     private static MatchLoadout RandomLoadout(Random random) => new(
         [.. Pawns.OrderBy(_ => random.Next()).Take(Board.PawnsPerPlayer)],

@@ -23,6 +23,9 @@ internal sealed record PawnTraits
     /// <summary>What one stack is worth, in tiles of progress.</summary>
     public double StackWorth { get; init; }
 
+    /// <summary>Chance that it returns at once after a capture, from 0 to 1, by its stacks.</summary>
+    public Func<int, double> RebirthChance { get; init; } = _ => 0;
+
     /// <summary>Gains a stack for each captured pawn up to this number, which depends on the number of players. <c>null</c> when it gains none.</summary>
     public IReadOnlyDictionary<int, int>? CollectsStacks { get; init; }
 }
@@ -41,7 +44,7 @@ internal sealed class Playbook
     public Playbook(BotWeights weights, BotBalance balance, IReadOnlyDictionary<CommanderId, AbilityUse>? orders = null)
     {
         _orders = orders ?? new Dictionary<CommanderId, AbilityUse>();
-        Risks = [new EnemyRoll(weights), new PoisonRunsOut(weights), new TrapsAhead(weights)];
+        Risks = [new EnemyRoll(weights), new PoisonRunsOut(weights), new RageRunsOut(), new TrapsAhead(weights)];
         _pawns = new Dictionary<PawnTypeId, PawnTraits>
         {
             [PawnTypes.Jester] = new() { CannotCapture = true, IsImmune = true },
@@ -54,6 +57,10 @@ internal sealed class Playbook
             [PawnTypes.Chivalry] = new() { Ability = new Rush(balance.StunTurns), Threats = [new ChargeAhead(weights)] },
             [PawnTypes.Famine] = new() { Threats = [new CaptureOnReachingHome(weights, balance)] },
             [PawnTypes.Siren] = new() { Threats = [new PullTowards(weights, balance)] },
+            [PawnTypes.Berserker] = new() { Ability = new StrengthenItself(StatusEffects.Rage, balance.RageTurns) },
+            [PawnTypes.Snowman] = new() { Ability = new HarmEnemy(StatusEffects.Stunned, balance.SnowballStunTurns) },
+            [PawnTypes.Phoenix] = new() { StackWorth = weights.Stack, RebirthChance = balance.RebirthChance },
+            [PawnTypes.Alchemist] = new() { Ability = new HelpNextMove(weights.Potion) },
         };
     }
 

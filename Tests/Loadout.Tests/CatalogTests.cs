@@ -13,9 +13,9 @@ public sealed class CatalogTests
         var catalog = Catalog.Load();
 
         Assert.Equal(PawnTypes.All, catalog.Pawns.Select(p => p.Id));
-        Assert.Equal(Commanders.Mvp, catalog.Commanders.Select(c => c.Id));
+        Assert.Equal(Commanders.All, catalog.Commanders.Select(c => c.Id));
         Assert.Equal(PawnTypes.All, catalog.Starter.Pawns);
-        Assert.Equal(Commanders.Mvp, catalog.Starter.Commanders);
+        Assert.Equal(Commanders.All, catalog.Starter.Commanders);
     }
 
     [Fact]
@@ -34,6 +34,10 @@ public sealed class CatalogTests
                 (PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn),
                 (PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive),
                 (PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive),
+                (PawnTypes.Berserker, Abilities.Rage, AbilityKind.Active),
+                (PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active),
+                (PawnTypes.Phoenix, Abilities.Rebirth, AbilityKind.Passive),
+                (PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active),
             ],
             Catalog.Load().Pawns.Select(p => (p.Id, p.Ability.Id, p.Ability.Kind)));
     }

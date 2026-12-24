@@ -11,6 +11,9 @@ internal sealed record Commander(CommanderId Id)
     /// <summary>The player may repeat a roll.</summary>
     public bool CanReroll { get; init; }
 
+    /// <summary>Replaces the number of turns after which every player gets a guaranteed 6. <c>null</c> changes nothing.</summary>
+    public int? SureSixAfterTurns { get; init; }
+
     /// <summary>What the player can order one of their pawns to do.</summary>
     public CommanderOrder? Order { get; init; }
 

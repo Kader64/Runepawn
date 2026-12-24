@@ -155,6 +155,65 @@
         },
         "values": { "range": 5, "pullSteps": 1 }
       }
+    },
+    {
+      "id": "berserker",
+      "name": { "en": "Berserker", "pl": "Berserker" },
+      "ability": {
+        "id": "rage",
+        "kind": "Active",
+        "name": { "en": "Rage", "pl": "Szał" },
+        "description": {
+          "en": "Falls into a **Rage** for {rageTurns} turns: its move gives an **Extra Roll**.\n- Once per turn. Only the Berserker can use that roll.\n- The current turn counts.\n- It is captured when the Rage ends on the track. The home lane and home are safe.",
+          "pl": "Wpada w **szał** na {rageTurns} tury: jego ruch daje **dodatkowy rzut**.\n- Raz na turę. Tylko Berserker może użyć tego rzutu.\n- Bieżąca tura też się liczy.\n- Gdy szał skończy się na trasie, Berserker zostaje zbity. Ostatnia prosta i baza są bezpieczne."
+        },
+        "usesPerLife": 1,
+        "values": { "rageTurns": 3 }
+      }
+    },
+    {
+      "id": "snowman",
+      "name": { "en": "Snowman", "pl": "Bałwan" },
+      "ability": {
+        "id": "snowball",
+        "kind": "Active",
+        "name": { "en": "Snowball", "pl": "Śnieżka" },
+        "description": {
+          "en": "**Stuns** any enemy pawn on the track for {stunTurns} turn.\n> **Stunned:** cannot move or use its ability.",
+          "pl": "**Ogłusza** dowolny pionek przeciwnika na trasie na {stunTurns} turę.\n> **Ogłuszenie:** bez ruchu i umiejętności."
+        },
+        "cooldownTurns": 3,
+        "values": { "stunTurns": 1 }
+      }
+    },
+    {
+      "id": "phoenix",
+      "name": { "en": "Phoenix", "pl": "Feniks" },
+      "ability": {
+        "id": "rebirth",
+        "kind": "Passive",
+        "name": { "en": "Rebirth", "pl": "Odrodzenie" },
+        "description": {
+          "en": "When captured, has a {chance}% chance to return at once to your start tile.\n- Every enemy it captures adds {chancePerStack}%.\n- The start tile must be free.\n- Each capture of the Phoenix resets the chance.",
+          "pl": "Po zbiciu ma {chance}% szans, że od razu wróci na twoje pole startowe.\n- Każdy zbity przez niego przeciwnik dodaje {chancePerStack}%.\n- Pole startowe musi być wolne.\n- Każde zbicie Feniksa cofa szansę do początku."
+        },
+        "values": { "chance": 25, "chancePerStack": 25 }
+      }
+    },
+    {
+      "id": "alchemist",
+      "name": { "en": "Alchemist", "pl": "Alchemik" },
+      "ability": {
+        "id": "brew",
+        "kind": "Active",
+        "name": { "en": "Brew", "pl": "Mikstura" },
+        "description": {
+          "en": "Brews a random **Potion** for the next pawn you move.\n- **Speed:** moves {speedSteps} tiles further.\n- **Shield:** cannot be captured for {shieldTurns} turn.\n- **Renewal:** gets back 1 use of its ability or ends its cooldown.\n- Leaving the start base does not use it up.",
+          "pl": "Warzy losową **miksturę** dla następnego pionka, którym się ruszysz.\n- **Szybkość:** idzie o {speedSteps} pola dalej.\n- **Osłona:** przez {shieldTurns} turę nie można go zbić.\n- **Odnowienie:** odzyskuje 1 użycie umiejętności albo kończy jej odliczanie.\n- Wyjście z bazy startowej jej nie zużywa."
+        },
+        "cooldownTurns": 3,
+        "values": { "shieldTurns": 1 }
+      }
     }
   ],
   "commanders": [
@@ -165,16 +224,27 @@
         "en": "Repeats your dice roll.\n- Before you choose a move.\n- The second result is final.",
         "pl": "Powtarza twój rzut kostką.\n- Zanim wybierzesz ruch.\n- Drugi wynik jest ostateczny."
       },
-      "usesPerMatch": 1
+      "cooldownTurns": 3
+    },
+    {
+      "id": "herald",
+      "name": { "en": "Herald", "pl": "Herold" },
+      "description": {
+        "en": "Your roll is always a 6 while you have no pawns on the board.\n- Also at the start of the match.\n- Pawns in your home do not count.",
+        "pl": "Zawsze wyrzucasz 6, gdy nie masz pionków na planszy.\n- Także na początku meczu.\n- Pionki w bazie końcowej się nie liczą."
+      },
+      "values": { "sureSixAfterTurns": 0 }
     }
   ],
+  "rules": { "sureSixAfterTurns": 3 },
+  "effects": { "speedSteps": 2 },
   "words": {
     "half": { "en": "half of them, rounded up", "pl": "połowę, zaokrągloną w górę" },
     "all": { "en": "all of them", "pl": "wszystkie" }
   },
   "starter": {
-    "pawns": ["wolf", "jester", "wizard", "poisoner", "trapper", "assassin", "inferno", "soul_collector", "chivalry", "famine", "siren"],
-    "commanders": ["oracle"],
+    "pawns": ["wolf", "jester", "wizard", "poisoner", "trapper", "assassin", "inferno", "soul_collector", "chivalry", "famine", "siren", "berserker", "snowman", "phoenix", "alchemist"],
+    "commanders": ["oracle", "herald"],
     "loadout": {
       "pawns": ["wolf", "wizard", "trapper", "assassin"],
       "commander": "oracle"

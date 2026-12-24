@@ -26,6 +26,7 @@ internal sealed class Characters
     public static Characters Pinned { get; } = new(Pin(ReadFile()));
 
     public static CommanderDefinition Oracle { get; } = new(Commanders.Oracle, "", "", 1);
+    public static CommanderDefinition Herald { get; } = new(Commanders.Herald, "", "", null);
 
     public string Json { get; }
     public GameBalance Balance { get; }
@@ -34,8 +35,9 @@ internal sealed class Characters
 
     public PawnDefinition Pawn(PawnTypeId type) => _pawns[type];
 
-    public MatchLoadout Loadout(params IEnumerable<PawnTypeId> pawns) =>
-        new([.. pawns.Select(Pawn)], Oracle);
+    public MatchLoadout Loadout(params IEnumerable<PawnTypeId> pawns) => Loadout(Oracle, pawns);
+
+    public MatchLoadout Loadout(CommanderDefinition commander, IEnumerable<PawnTypeId> pawns) => new([.. pawns.Select(Pawn)], commander);
 
     private static PawnDefinition Define(JsonNode pawn)
     {
@@ -63,6 +65,17 @@ internal sealed class Characters
         Value(Contracts.Common.Abilities.Starvation, "captures", "half");
         Value(Contracts.Common.Abilities.CallOfTheSea, "range", 5);
         Value(Contracts.Common.Abilities.CallOfTheSea, "pullSteps", 1);
+        Limit(Contracts.Common.Abilities.Rage, uses: 1);
+        Value(Contracts.Common.Abilities.Rage, "rageTurns", 3);
+        Cooldown(Contracts.Common.Abilities.Snowball, turns: 3);
+        Value(Contracts.Common.Abilities.Snowball, "stunTurns", 1);
+        Value(Contracts.Common.Abilities.Rebirth, "chance", 25);
+        Value(Contracts.Common.Abilities.Rebirth, "chancePerStack", 25);
+        Cooldown(Contracts.Common.Abilities.Brew, turns: 3);
+        Value(Contracts.Common.Abilities.Brew, "shieldTurns", 1);
+        file["effects"]!["speedSteps"] = 2;
+        file["rules"]!["sureSixAfterTurns"] = 3;
+        file["commanders"]!.AsArray().Single(commander => (string)commander!["id"]! == "herald")!["values"]!["sureSixAfterTurns"] = 0;
         return file.ToJsonString();
 
         JsonObject Ability(AbilityId id) =>
@@ -73,6 +86,13 @@ internal sealed class Characters
             var ability = Ability(id);
             ability["usesPerLife"] = uses;
             ability.Remove("cooldownTurns");
+        }
+
+        void Cooldown(AbilityId id, int turns)
+        {
+            var ability = Ability(id);
+            ability["cooldownTurns"] = turns;
+            ability.Remove("usesPerLife");
         }
 
         void Value(AbilityId id, string name, JsonNode value) => Ability(id)["values"]![name] = value;

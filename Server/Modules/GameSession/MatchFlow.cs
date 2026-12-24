@@ -132,7 +132,7 @@ internal sealed class MatchFlow
                 : Result.Fail(ErrorCode.InvalidRequest, $"Unknown action number {actionNumber}.");
         }
 
-        var outcome = _rules.Apply(_state, seat.Index, action, RollFor(action));
+        var outcome = _rules.Apply(_state, seat.Index, action, RollFor(action), Draw);
         if (!outcome.IsSuccess) return new Result(outcome.Error);
 
         seat.AcceptedActions.Add(actionNumber);
@@ -288,9 +288,11 @@ internal sealed class MatchFlow
     /// <summary>Performs an action chosen by the server, which must be legal.</summary>
     private RulesOutcome ApplyOwn(GameAction action)
     {
-        var outcome = _rules.Apply(_state, _state.ActiveSeat, action, RollFor(action));
+        var outcome = _rules.Apply(_state, _state.ActiveSeat, action, RollFor(action), Draw);
         return outcome.Value ?? throw new InvalidOperationException($"The rules rejected {action}: {outcome.Error}");
     }
+
+    private int Draw(int options) => _random.Next(0, options - 1);
 
     private int? RollFor(GameAction action) => action is RollDice or RerollDice ? _random.Next(1, 6) : null;
 

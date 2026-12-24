@@ -17,7 +17,7 @@ internal sealed record Sight(int Distance, PawnState Pawn);
 /// <summary>
 /// Working copy of one action: replaces the immutable state step by step and records the events in the order they happen.
 /// </summary>
-internal sealed class Play(GameState state, Rulebook rules)
+internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
 {
     private readonly List<EmittedEvent> _events = [];
 
@@ -30,6 +30,13 @@ internal sealed class Play(GameState state, Rulebook rules)
     public Status StatusOf(StatusEffect effect) => rules.Statuses[effect.Id];
 
     public bool CanAct(PawnState pawn) => !pawn.Effects.Any(effect => StatusOf(effect).PreventsActing);
+
+    /// <summary>Only while an action is performed. Listing the legal actions decides nothing by chance.</summary>
+    /// <returns>A number from 0 to <paramref name="options"/> - 1.</returns>
+    public int Draw(int options) => (draw ?? throw new InvalidOperationException("Nothing can be drawn now."))(options);
+
+    /// <summary>Nothing can capture the pawn.</summary>
+    public bool IsShielded(PawnState pawn) => pawn.Effects.Any(effect => StatusOf(effect).PreventsCapture);
 
     public bool IsImmune(PawnState pawn) => PassivesOf(pawn).Any(passive => passive.GivesImmunity);
 
@@ -62,9 +69,19 @@ internal sealed class Play(GameState state, Rulebook rules)
     {
         var location = Locate(pawn.Seat, steps);
         Update(Pawn(pawn) with { Steps = steps, Location = location });
+        CountPawnsOnBoard(pawn.Seat);
         foreach (var effect in Pawn(pawn).Effects.Where(effect => StatusOf(effect).EndsOnMove))
             RemoveEffect(pawn, effect.Id, EffectRemovalReason.Escaped);
         return location;
+    }
+
+    /// <summary>The count to a guaranteed 6 starts when the last pawn leaves the board, and stops when one enters it.</summary>
+    private void CountPawnsOnBoard(int seat)
+    {
+        var state = State.Seats[seat];
+        var isEmpty = state.Pawns.All(pawn => pawn.Location.Zone is PawnZone.StartBase or PawnZone.Home);
+        if (isEmpty != state.TurnsToSureSix is null) return;
+        Update(state with { TurnsToSureSix = isEmpty ? rules.SureSixAfter(state.Commander) : null });
     }
 
     /// <summary>As <see cref="Place"/>, and shows the players how the pawn walks there.</summary>
@@ -105,6 +122,9 @@ internal sealed class Play(GameState state, Rulebook rules)
         // The bonus is not optional: a pawn that would overshoot home because of it cannot move.
         var bonus = pawn.Location.Zone == PawnZone.Track ? PassivesOf(pawn).Sum(passive => passive.BonusSteps(this, pawn)) : 0;
         var target = pawn.Steps is { } steps ? steps + roll + bonus : 0;
+        // A potion that waits for a move must not keep the last pawn out of home for good, so it does not work past it.
+        var waiting = WaitingEffectsOf(pawn).Sum(effect => effect.BonusSteps);
+        if (target + waiting <= Board.HomeSteps) target += waiting;
         if (target > Board.HomeSteps) return null;
 
         var destination = Locate(pawn.Pawn.Seat, target);
@@ -120,19 +140,34 @@ internal sealed class Play(GameState state, Rulebook rules)
         _ => null,
     };
 
+    /// <summary>Effects of the player that the pawn would use up by moving now. Leaving the start base does not count as a move.</summary>
+    public IEnumerable<WaitingEffect> WaitingEffectsOf(PawnState pawn) =>
+        pawn.Steps is null ? [] : State.Seats[pawn.Pawn.Seat].WaitingEffects.Select(effect => rules.WaitingEffects[effect]);
+
     private bool CanCapture(PawnState pawn, PawnState occupant) =>
         occupant.Pawn.Seat != pawn.Pawn.Seat
+        && !IsShielded(occupant)
         && PassivesOf(pawn).All(passive => passive.AllowsCapturing);
 
     /// <summary>Sends the pawn back to its start base. It loses its effects, stacks and what it left on the board and gets its ability uses back.</summary>
-    public void Capture(PawnRef victim, PawnRef capturedBy, CaptureCause cause)
+    /// <returns><c>false</c> when a shield saved it.</returns>
+    public bool Capture(PawnRef victim, PawnRef capturedBy, CaptureCause cause)
     {
         var pawn = Pawn(victim);
+        if (IsShielded(pawn))
+        {
+            Emit(new CaptureBlocked(victim, capturedBy, cause));
+            return false;
+        }
+
         Update(pawn with { Location = Track.StartBase, Steps = null, LeftBaseThisTurn = false, Effects = [], AbilityUsesLeft = pawn.AbilityUses, Stacks = 0 });
+        CountPawnsOnBoard(victim.Seat);
         Emit(new PawnCaptured(victim, pawn.Location, capturedBy, cause));
         foreach (var effect in pawn.Effects) Emit(new EffectRemoved(victim, effect.Id, EffectRemovalReason.Captured));
         LeaveObjects(victim);
-        ForPassivesOnTrack((passive, other) => passive.OnPawnCaptured(this, other, victim));
+        ForPassivesOnTrack((passive, other) => passive.OnPawnCaptured(this, other, victim, capturedBy));
+        foreach (var passive in PassivesOf(Pawn(victim))) passive.OnCaptured(this, pawn);
+        return true;
     }
 
     public void AddStack(PawnRef pawn)
@@ -156,8 +191,10 @@ internal sealed class Play(GameState state, Rulebook rules)
         foreach (var kind in rules.Objects) kind.OnOwnerLeft(this, owner);
     }
 
+    /// <summary>A pawn has every status at most once. The new one replaces the old.</summary>
     public void AddEffect(PawnRef pawn, StatusEffect effect)
     {
+        RemoveEffect(pawn, effect.Id, EffectRemovalReason.Expired);
         var current = Pawn(pawn);
         Update(current with { Effects = [.. current.Effects, effect] });
         Emit(new EffectApplied(pawn, effect));
@@ -169,6 +206,14 @@ internal sealed class Play(GameState state, Rulebook rules)
         if (current.Effects.All(e => e.Id != effect)) return;
         Update(current with { Effects = [.. current.Effects.Where(e => e.Id != effect)] });
         Emit(new EffectRemoved(pawn, effect, reason));
+    }
+
+    /// <summary>Waits for the next pawn that the player moves. A second one of the same kind changes nothing.</summary>
+    public void AddWaitingEffect(StatusEffectId effect, PawnRef source)
+    {
+        var seat = State.Seats[source.Seat];
+        if (!seat.WaitingEffects.Contains(effect)) Update(seat with { WaitingEffects = [.. seat.WaitingEffects, effect] });
+        Emit(new WaitingEffectAdded(source.Seat, effect, source));
     }
 
     private static IReadOnlyList<T> Replace<T>(IReadOnlyList<T> items, int index, T item)
