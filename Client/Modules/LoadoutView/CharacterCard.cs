@@ -13,7 +13,7 @@ internal sealed partial class CharacterCard : Control
     private const string PlainSet = "doom";
     public const string CommanderSet = "commanders";
 
-    private const string Folder = "res://Assets/Cards/";
+    private const string Folder = AssetFolders.Cards;
     /// <summary>The graphics are drawn on 240 x 322 units.</summary>
     private const float Units = 240;
     public const float Ratio = 322 / Units;
