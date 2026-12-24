@@ -79,21 +79,22 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
-    public async Task Effects_of_a_pawn_fit_above_its_tile_with_the_most_urgent_first()
+    public async Task Effects_of_a_pawn_are_stacked_above_it_with_the_shortest_at_the_bottom()
     {
         await OpenAsync(0, 0);
         var counter = new EffectCounter();
         AddChild(counter);
 
         counter.Show(new Dictionary<StatusEffectId, int> { [StatusEffects.Poison] = 3 });
-        Equal("3", counter.Text);
+        Equal((StatusEffects.Poison, "3"), counter.Shown.Single());
+        var single = counter.RowHeight;
         counter.Show(new Dictionary<StatusEffectId, int>
         {
             [StatusEffects.Poison] = 3, [StatusEffects.Shield] = 1, [StatusEffects.Burning] = 2, [StatusEffects.Stunned] = 4, [StatusEffects.Rage] = 5,
         });
-        Equal("1", counter.Text);
-        Equal(StatusEffects.Shield, counter.Shown[0]);
-        Equal(5, counter.GetChildren().OfType<Sprite3D>().Count());
+        Check(counter.Shown.SequenceEqual([(StatusEffects.Shield, "1"), (StatusEffects.Burning, "2"), (StatusEffects.Poison, "3")]), "The effects that end first are shown, from the bottom.");
+        Equal(EffectCounter.MaxRows, counter.GetChildren().OfType<Sprite3D>().Count());
+        Check(counter.RowHeight < single, "More rows must be smaller.");
         Check(counter.Width < 1, $"The counter is {counter.Width} wide and covers the next pawn.");
         counter.Show(new Dictionary<StatusEffectId, int>());
         Check(!counter.Visible, "Without effects there is nothing to show.");

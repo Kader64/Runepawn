@@ -6,73 +6,58 @@ using Runepawn.Contracts.Common;
 namespace Runepawn.Client.MatchView.Stage;
 
 /// <summary>
-/// One row above a pawn: the icon and the turns of the most urgent effect, then small icons of the others.
-/// It is never wider than a tile, so pawns next to each other do not cover it.
+/// A row above a pawn for each effect: its icon and the turns left. The effect that ends first is at the bottom, right above the pawn.
+/// More rows are smaller, so that the pawn on the next tile stays visible, and there are never more than <see cref="MaxRows"/>.
 /// </summary>
 internal sealed partial class EffectCounter : Node3D
 {
-    private const float MaxWidth = 0.98f;
+    public const int MaxRows = 3;
+
     private const float IconSize = 0.46f;
-    private const float SmallIconSize = 0.27f;
     private const float Gap = 0.02f;
+
+    /// <summary>Size of a row when there are one, two and three of them.</summary>
+    private static readonly float[] RowScales = [1, 0.8f, 0.68f];
 
     private static readonly StatusEffectId[] EffectsOnPawns =
         [StatusEffects.Stunned, StatusEffects.Shield, StatusEffects.Rage, StatusEffects.Poison, StatusEffects.Burning];
 
-    private readonly Label3D _turns = PawnPiece.Number(Vector3.Zero);
-    private readonly List<Sprite3D> _icons = [];
-
-    public EffectCounter()
-    {
-        AddChild(_turns);
-    }
-
-    /// <summary>Icons from the left. The first one belongs to the number.</summary>
-    public IReadOnlyList<StatusEffectId> Shown { get; private set; } = [];
-
-    public string Text => _turns.Text;
+    /// <summary>Rows from the bottom.</summary>
+    public IReadOnlyList<(StatusEffectId Effect, string Turns)> Shown { get; private set; } = [];
 
     /// <summary>Width in tiles.</summary>
     public float Width { get; private set; }
 
+    /// <summary>Height of one row in tiles.</summary>
+    public float RowHeight { get; private set; }
+
     public void Show(IReadOnlyDictionary<StatusEffectId, int> effects)
     {
-        Visible = effects.Count > 0;
-        // The same order every time, also for effects that end together.
-        StatusEffectId[] order = [.. effects.OrderBy(effect => effect.Value).ThenBy(effect => effect.Key.Value, StringComparer.Ordinal).Select(effect => effect.Key)];
-        foreach (var icon in _icons)
+        foreach (var part in GetChildren())
         {
-            RemoveChild(icon);
-            icon.QueueFree();
+            RemoveChild(part);
+            part.QueueFree();
         }
-        _icons.Clear();
-        Shown = order;
-        if (order is not [var urgent, .. var others]) return;
+        // The same order every time, also for effects that end together.
+        Shown = [.. effects.OrderBy(effect => effect.Value).ThenBy(effect => effect.Key.Value, StringComparer.Ordinal)
+            .Take(MaxRows).Select(effect => (effect.Key, effect.Value.ToString()))];
+        Visible = Shown.Count > 0;
+        if (!Visible) return;
 
-        _turns.Visible = true;
-        _turns.Text = effects[urgent].ToString();
-        _turns.Modulate = Palette.Effect(urgent);
-        // A label in 3D takes its font from the theme of the project.
-        var font = ThemeDB.GetProjectTheme()?.DefaultFont ?? ThemeDB.FallbackFont;
-        var numberWidth = (font.GetStringSize(_turns.Text, fontSize: _turns.FontSize).X + _turns.OutlineSize / 2f) * _turns.PixelSize;
+        var scale = RowScales[Shown.Count - 1];
+        var numbers = Shown.Select(row => Turns(row.Effect, row.Turns, scale)).ToList();
+        var icon = IconSize * scale;
+        var gap = Gap * scale;
+        var numberWidth = numbers.Max(WidthOf);
+        Width = icon + gap + numberWidth;
+        RowHeight = icon + gap;
 
-        var full = IconSize + Gap + numberWidth + others.Length * (Gap + SmallIconSize);
-        Width = Mathf.Min(full, MaxWidth);
-        Scale = Vector3.One * (Width / full);
-
-        var left = -full / 2;
-        AddIcon(urgent, IconSize);
-        _turns.Position = new Vector3(left + numberWidth / 2, 0, 0);
-        left += numberWidth + Gap;
-        foreach (var effect in others) AddIcon(effect, SmallIconSize);
-
-        void AddIcon(StatusEffectId effect, float size)
+        for (var row = 0; row < numbers.Count; row++)
         {
-            var icon = Icon(effect, size);
-            icon.Position = new Vector3(left + size / 2, 0, 0);
-            left += size + Gap;
-            _icons.Add(icon);
-            AddChild(icon);
+            // The bottom of the lowest row stays where it is with a single effect.
+            var middle = (icon - IconSize) / 2 + row * RowHeight;
+            Add(Icon(Shown[row].Effect, icon), new Vector2((icon - Width) / 2, middle));
+            Add(numbers[row], new Vector2((Width - numberWidth) / 2, middle));
         }
     }
 
@@ -85,6 +70,29 @@ internal sealed partial class EffectCounter : Node3D
         sample.AddChild(digits);
         foreach (var effect in EffectsOnPawns) sample.AddChild(Icon(effect, IconSize));
         return sample;
+    }
+
+    /// <summary>Moved on the picture and not in the world, because the camera looks from above and would squeeze the rows.</summary>
+    private void Add(Node3D part, Vector2 place)
+    {
+        if (part is Label3D label) label.Offset = place / label.PixelSize;
+        else if (part is Sprite3D sprite) sprite.Offset = place / sprite.PixelSize;
+        AddChild(part);
+    }
+
+    private static Label3D Turns(StatusEffectId effect, string turns, float scale)
+    {
+        var label = PawnPiece.Number(Vector3.Zero);
+        (label.Text, label.Modulate, label.Visible) = (turns, Palette.Effect(effect), true);
+        label.PixelSize *= scale;
+        return label;
+    }
+
+    private static float WidthOf(Label3D label)
+    {
+        // A label in 3D takes its font from the theme of the project.
+        var font = ThemeDB.GetProjectTheme()?.DefaultFont ?? ThemeDB.FallbackFont;
+        return (font.GetStringSize(label.Text, fontSize: label.FontSize).X + label.OutlineSize / 2f) * label.PixelSize;
     }
 
     private static Sprite3D Icon(StatusEffectId effect, float size)

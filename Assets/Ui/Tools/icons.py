@@ -63,20 +63,20 @@ def _star(x, y, radius, fill, width=7):
     return ('<path d="M' + "L".join(f"{a:.1f} {b:.1f}" for a, b in points) + f'Z" fill="{fill}" stroke="{OUTLINE}" stroke-width="{width}" stroke-linejoin="round"/>')
 
 
-# Shared effects. Each has one colour everywhere: on the board, on the cards and here. The dictionary is in Docs/project-description.md.
+# Shared effects. All are as high as the field, so that they look equally big. Each has one colour everywhere: on the board, on the cards and here. The dictionary is in Docs/project-description.md.
 _EFFECTS = {
-    "effect_stunned": _star(22, 70, 21, "#c98c0c", 6) + _star(78, 70, 21, "#c98c0c", 6) + _star(50, 41, 37, "#f0b21c"),
+    "effect_stunned": _star(17, 80, 18, "#c98c0c", 6) + _star(83, 80, 18, "#c98c0c", 6) + _star(50, 50, 45, "#f0b21c"),
     "effect_shield": f'<path d="M50 6L88 20V50C88 74 70 88 50 95C30 88 12 74 12 50V20Z" fill="#6fd0ff" {O}/>'
                      '<path d="M50 15L79 26V50C79 67 66 78 50 85Z" fill="#fff" fill-opacity=".38"/>'
                      f'<path d="M50 30L64 49L50 68L36 49Z" fill="#fff" {O}/>',
     "effect_poison": f'<path d="M50 6C66 30 84 46 84 64A34 31 0 0 1 16 64C16 46 34 30 50 6Z" fill="#7bd957" {O}/>'
-                     f'<circle cx="38" cy="62" r="8.5" fill="{OUTLINE}"/><circle cx="62" cy="62" r="8.5" fill="{OUTLINE}"/>'
-                     f'<path d="M41 80H59" stroke="{OUTLINE}" stroke-width="7" stroke-linecap="round"/>',
+                     '<path d="M50 20C61 38 74 50 74 64A24 22 0 0 1 50 86Z" fill="#fff" fill-opacity=".3"/>'
+                     f'<circle cx="41" cy="67" r="10" fill="#e4ffd2" stroke="{OUTLINE}" stroke-width="5"/><circle cx="60" cy="50" r="6.5" fill="#e4ffd2" stroke="{OUTLINE}" stroke-width="5"/>',
     "effect_burning": f'<path d="M54 5C58 24 84 38 84 64A34 31 0 0 1 16 64C16 50 24 44 28 32C34 36 36 40 37 46C46 36 52 22 54 5Z" fill="#ff9d3b" {O}/>'
                       '<path d="M53 44C56 54 68 60 68 72A18 16 0 0 1 32 72C32 62 38 60 41 54C44 58 45 60 46 62C50 56 52 50 53 44Z" fill="#fff0a8"/>',
     "effect_rage": f'<path d="M50 5L60 24L80 14L77 36L96 42L81 56L92 76L70 74L64 95L50 80L36 95L30 74L8 76L19 56L4 42L23 36L20 14L40 24Z" fill="#ff3b30" {O}/>'
                    f'<path d="M27 40L45 50M73 40L55 50" stroke="{OUTLINE}" stroke-width="8" stroke-linecap="round"/><path d="M38 68H62" stroke="{OUTLINE}" stroke-width="8" stroke-linecap="round"/>',
-    "effect_speed": f'<path d="M8 26L42 26L68 50L42 74H8L32 50Z" fill="#ffffff" {O}/><path d="M50 26H66L94 50L66 74H50L74 50Z" fill="#dcd6ee" {O}/>',
+    "effect_speed": f'<path d="M7 10H38L66 50L38 90H7L32 50Z" fill="#ffffff" {O}/><path d="M49 10H66L94 50L66 90H49L77 50Z" fill="#dcd6ee" {O}/>',
     "effect_renewal": _line("M74 27A33 33 0 1 0 84 56", "#a35bff", 30, 16) + f'<path d="M91 6V42L55 37Z" fill="#a35bff" {O}/>',
 }
 
