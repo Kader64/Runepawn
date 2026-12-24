@@ -18,7 +18,7 @@ The screen where the player browses pawns and commanders and builds up to three 
 
 ## Behaviour
 
-- **Case:** the open loadout is a band over the whole width with four places for the cards of pawns and, below them, a bar with the commander. It scrolls together with the collection. The status stands on that bar: what is missing under the name, and a swap or a failed save in place of the name.
+- **Case:** the open loadout over the whole width, in two parts. The first has four places for the cards of pawns and a bar with the status: ready, what is missing, a swap or a failed save. The second has the card of the commander with its limits and description. It scrolls together with the collection.
 - **Tabs:** one for each loadout. The open one plays in the next match, as soon as it is complete. An incomplete one keeps its gap on the screen, and the server keeps the last complete one that was open. A server that sends a single loadout gives no tabs.
 - **Saving:** there is no Save button. Every change that leaves the loadout complete is saved at once. An incomplete loadout is never sent, so the server keeps the last complete one. After an error the choice stays on the screen and a touch of the status line repeats the save.
 - **One request at a time:** changes made during a save are sent after it, only the newest state of each loadout, and the open one last. A save that is running when the screen closes still finishes.

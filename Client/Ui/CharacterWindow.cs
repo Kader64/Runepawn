@@ -23,39 +23,21 @@ internal sealed partial class CharacterWindow : OfferWindow
 
     private Alcove _alcove = null!;
 
-    /// <summary>A fact about the ability in a few words.</summary>
-    /// <param name="Icon">A name from <see cref="UiNames"/>, or <c>null</c>.</param>
-    /// <param name="IsCost">In the color that the match uses for abilities that end the turn.</param>
-    private sealed record Tag(string? Icon, string Text, bool IsCost = false);
-
     public void Open(PawnDefinition pawn, PawnSetDefinition? set, CharacterOptions options)
     {
         var ability = pawn.Ability;
-        var tags = Limits(ability.Kind == AbilityKind.Passive, "ui.tag.charges", ability.Uses, ability.CooldownTurns);
-        if (ability.Kind == AbilityKind.ActiveTurn) tags.Add(new(null, Texts.Translate("ui.tag.ends_turn"), IsCost: true));
         Fill(Look.CardLayer(CardNames.Figure(pawn.Id)), set is null ? null : Look.CardLayer(CardNames.Background(set.Id)), set is null ? null : (set.NameKey, new Color(set.Color)),
-            pawn.NameKey, ability.NameKey, tags, ability.DescriptionKey, options);
+            pawn.NameKey, ability.NameKey, AbilityTags.Of(ability, Texts), ability.DescriptionKey, options);
     }
 
     public void Open(CommanderDefinition commander, CharacterOptions options) =>
-        // A commander whom the player uses always has a limit.
         Fill(Look.CardLayer(CardNames.Figure(commander.Id)), null, ("ui.commander", UiColors.Ember), commander.NameKey, null,
-            Limits(commander is { Uses: null, CooldownTurns: null }, "ui.tag.charges_match", commander.Uses, commander.CooldownTurns), commander.DescriptionKey, options);
-
-    private List<Tag> Limits(bool isPassive, string usesKey, int? uses, int? cooldownTurns)
-    {
-        if (isPassive) return [new(UiNames.IconPassive, Texts.Translate("ui.tag.passive"))];
-        var tags = new List<Tag>();
-        if (uses is { } count) tags.Add(new(UiNames.IconCharges, Texts.Translate(usesKey, count)));
-        if (cooldownTurns is { } turns) tags.Add(new(UiNames.IconCooldown, Texts.Translate(Plurals.Key("ui.tag.cooldown", turns), turns)));
-        if (tags.Count == 0) tags.Add(new(null, Texts.Translate("ui.tag.unlimited")));
-        return tags;
-    }
+            AbilityTags.Of(commander, Texts), commander.DescriptionKey, options);
 
     /// <param name="background"><c>null</c> gives the one of the commanders.</param>
     /// <param name="group">Where the character belongs: the set of a pawn, or the commanders.</param>
     /// <param name="ability"><c>null</c> for a commander, whose ability has no name.</param>
-    private void Fill(Texture2D? figure, Texture2D? background, (string NameKey, Color Color)? group, string name, string? ability, List<Tag> tags, string descriptionKey, CharacterOptions options)
+    private void Fill(Texture2D? figure, Texture2D? background, (string NameKey, Color Color)? group, string name, string? ability, AbilityTags tags, string descriptionKey, CharacterOptions options)
     {
         Empty();
         _alcove = new Alcove(figure, background ?? Look.CardLayer(CardNames.CommanderBackground)) { Name = "Alcove" };
@@ -69,10 +51,7 @@ internal sealed partial class CharacterWindow : OfferWindow
         AddTitle(name);
 
         if (ability is not null) AddText(ability, ThemeVariations.AccentLabel, TextSize.Strong, align: HorizontalAlignment.Left).Name = "Ability";
-        var row = new HBoxContainer { Name = "Tags", MouseFilter = Control.MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", Spacing.Loose);
-        foreach (var tag in tags) row.AddChild(Sign(tag));
-        Rows.AddChild(row);
+        Rows.AddChild(tags);
         AddRules(Texts.Translate(descriptionKey));
 
         if (options.Payment is { } payment) AddPaymentNote(payment, options.Note ?? "ui.buy.choose");
@@ -135,23 +114,6 @@ internal sealed partial class CharacterWindow : OfferWindow
         label.Ready += () => Look.Fit(label, TextSize.Note);
         chip.AddChild(label);
         return chip;
-    }
-
-    /// <summary>An icon and a text without a frame, so the line does not look like something to press.</summary>
-    private static HBoxContainer Sign(Tag tag)
-    {
-        var sign = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        sign.AddThemeConstantOverride("separation", Spacing.Label);
-        if (tag.Icon is not null)
-        {
-            var icon = Look.Picture(Look.Ui(tag.Icon), default);
-            icon.CustomMinimumSize = new Vector2(48, 48);
-            sign.AddChild(icon);
-        }
-        var text = Look.Plain(tag.Text, ThemeVariations.NoteLabel, default, TextSize.Text);
-        text.AddThemeColorOverride("font_color", tag.IsCost ? UiColors.Coral : UiColors.Pale);
-        sign.AddChild(text);
-        return sign;
     }
 
     /// <summary>On a short screen the figure gets smaller, so the text and the buttons keep their size.</summary>

@@ -17,6 +17,7 @@
   "loadout.action.swap": "Wymień",
   "loadout.action.remove": "Usuń",
   "loadout.action.choose": "Wybierz",
+  "loadout.status.ready": "Zestaw gotowy do gry",
   "loadout.status.failed": "Nie zapisano. Dotknij, aby ponowić",
   "loadout.status.swap": "Kogo ma zastąpić {0}?",
   "loadout.status.missing_pawn": "Dodaj jeszcze 1 pionek",
