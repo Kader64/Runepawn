@@ -1,13 +1,13 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Client.Menu;
 
 /// <summary>The list of game modes. The mode with bots also asks for their number.</summary>
-internal sealed partial class ModeWindow : MenuWindow
+internal sealed partial class ModeWindow : TitledWindow
 {
-    private const float ChooseScale = 0.8f;
     private const int CardHeight = 172, BotsHeight = 160;
 
     private readonly List<(ModeOption Option, ChoiceCard Card)> _cards = [];
@@ -19,14 +19,14 @@ internal sealed partial class ModeWindow : MenuWindow
 
     protected override string TitleKey => "menu.mode.title";
 
-    protected override void Fill(VBoxContainer rows)
+    protected override void Fill()
     {
         var group = new ButtonGroup();
         foreach (var option in ModeOption.All)
         {
             var card = new ChoiceCard { Name = option.NameKey.Split('.')[^1], ToggleMode = true, ButtonGroup = group };
-            rows.AddChild(card);
-            card.ShowMode(option);
+            Rows.AddChild(card);
+            card.Show(option.Icon, option.NameKey, option.InfoKey);
             card.Pressed += () => Mark(_marked with { Option = option });
             _cards.Add((option, card));
             if (option.Mode == GameMode.BotMatch) card.AddChild(_bots);
@@ -48,31 +48,17 @@ internal sealed partial class ModeWindow : MenuWindow
                 Position = new Vector2(i * 160, 0),
                 Size = new Vector2(144, 120),
             };
-            button.AddThemeFontSizeOverride("font_size", 60);
+            button.AddThemeFontSizeOverride("font_size", TextSize.Strong);
             _bots.AddChild(button);
             button.Pressed += () => Mark(_marked with { Bots = bots });
             _botButtons.Add(button);
         }
 
-        // The frame of the large button needs more height than this button has, so the whole button is made smaller.
-        var place = new Control { CustomMinimumSize = new Vector2(520, 176), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
-        rows.AddChild(place);
-        var choose = new Button
-        {
-            Name = "ChooseMode",
-            Text = "menu.mode.choose",
-            ThemeTypeVariation = ThemeVariations.PrimaryLargeButton,
-            Position = new Vector2(0, 8),
-            Size = new Vector2(520, 160) / ChooseScale,
-            Scale = Vector2.One * ChooseScale,
-        };
-        choose.AddThemeFontSizeOverride("font_size", 95);
-        place.AddChild(choose);
-        choose.Pressed += () =>
+        AddMainButton("ChooseMode", "menu.mode.choose", () =>
         {
             Close();
             Chosen?.Invoke(_marked);
-        };
+        });
     }
 
     public void Open(ModeChoice current)

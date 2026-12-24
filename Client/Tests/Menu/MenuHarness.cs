@@ -25,6 +25,7 @@ internal sealed partial class MenuHarness : Control
         // The same screens and services as in the app.
         var registry = new ModuleRegistry(collection, new Uri("http://localhost"));
         registry.AddTranslations("res://App/Translations");
+        registry.AddTranslations("res://Ui/Translations");
         ClientModules.AddAll(registry);
         Navigator = new ScreenNavigator(_host, MenuScreens(registry), () => services!);
         var localizer = new Localizer();

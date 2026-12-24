@@ -1,11 +1,12 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 
 namespace Runepawn.Client.Menu;
 
 /// <summary>The list of languages. A touch changes the language at once.</summary>
-internal sealed partial class LanguageWindow : MenuWindow
+internal sealed partial class LanguageWindow : TitledWindow
 {
     /// <summary>A new language is one line here. Its name is written in the language itself, so it is never translated.</summary>
     private static readonly (Language Language, string Name)[] Languages = [(Language.English, "English"), (Language.Polish, "Polski")];
@@ -18,10 +19,10 @@ internal sealed partial class LanguageWindow : MenuWindow
 
     public static string NameOf(Language language) => Languages.First(l => l.Language == language).Name;
 
-    protected override void Fill(VBoxContainer rows)
+    protected override void Fill()
     {
         var grid = new GridContainer { Columns = 2, MouseFilter = Control.MouseFilterEnum.Ignore };
-        grid.AddThemeConstantOverride("h_separation", 20);
+        grid.AddThemeConstantOverride("h_separation", Spacing.Parts);
         grid.AddThemeConstantOverride("v_separation", TouchButton.SmallestTouch - 116);
         var group = new ButtonGroup();
         foreach (var (language, name) in Languages)
@@ -37,7 +38,7 @@ internal sealed partial class LanguageWindow : MenuWindow
                 ToggleMode = true,
                 ButtonGroup = group,
             };
-            button.AddThemeFontSizeOverride("font_size", 52);
+            button.AddThemeFontSizeOverride("font_size", TextSize.Button);
             button.Pressed += () =>
             {
                 Close();
@@ -46,7 +47,7 @@ internal sealed partial class LanguageWindow : MenuWindow
             _buttons[language] = button;
             grid.AddChild(button);
         }
-        rows.AddChild(grid);
+        Rows.AddChild(grid);
     }
 
     public void Open(Language current)

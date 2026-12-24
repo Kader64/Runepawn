@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 
 namespace Runepawn.Client.MatchView.Hud;
 
@@ -21,17 +22,17 @@ internal sealed partial class PlayerPlate(SeatInfo player, bool large, bool mirr
     {
         MouseFilter = MouseFilterEnum.Ignore;
         var side = mirrored ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-        var name = HudStyle.Outlined(HudStyle.Text(large ? 72 : 56, side), large ? 22 : 16);
+        var name = HudStyle.Outlined(HudStyle.Text(large ? TextSize.Heading : TextSize.Subheading, side), large ? 22 : 16);
         name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         name.Text = player.Name;
-        var role = HudStyle.Text(large ? 46 : 40, side);
+        var role = HudStyle.Text(large ? TextSize.Text : TextSize.Note, side);
         role.AutoTranslateMode = AutoTranslateModeEnum.Always;
         role.Text = player.Style.IsOwn ? "matchview.intro.you" : "matchview.intro.opponent";
         _texts.AddChild(name);
         _texts.AddChild(role);
         AddChild(_panel);
         AddChild(_avatar);
-        _avatar.ShowPlayer(player);
+        _avatar.Show(player.Name, player.IsBot, player.Style.Avatar);
         AddChild(_texts);
         Resized += Arrange;
         Arrange();

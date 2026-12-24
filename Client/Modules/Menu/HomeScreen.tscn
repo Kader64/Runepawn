@@ -1,5 +1,6 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=26 format=3]
 
+[ext_resource type="Script" path="res://Ui/Avatar.cs" id="avatar"]
 [ext_resource type="Script" path="res://Modules/Menu/HomeScreen.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/background_menu.svg" id="2"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/ScreenBackground.cs" id="3"]
@@ -20,10 +21,10 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_swords_chosen.svg" id="20"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_settings_chosen.svg" id="21"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/ModeWindow.cs" id="17"]
-[ext_resource type="Script" path="res://Modules/Menu/Controls/ChoiceCard.cs" id="18"]
+[ext_resource type="Script" path="res://Ui/ChoiceCard.cs" id="18"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/SearchBlock.cs" id="22"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/SearchPlayers.cs" id="23"]
-[ext_resource type="Script" path="res://Modules/Menu/Controls/BalancePlate.cs" id="24"]
+[ext_resource type="Script" path="res://Ui/BalancePlate.cs" id="24"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_shop.svg" id="25"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_shop_chosen.svg" id="26"]
 
@@ -94,20 +95,12 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"PlayerPanel"
 
-[node name="Avatar" type="PanelContainer" parent="Pager/BattlePage/Player"]
+[node name="Avatar" type="Control" parent="Pager/BattlePage/Player"]
+unique_name_in_owner = true
 layout_mode = 0
 offset_right = 132.0
 offset_bottom = 132.0
-theme_type_variation = &"AvatarPanel"
-
-[node name="Initial" type="Label" parent="Pager/BattlePage/Player/Avatar"]
-unique_name_in_owner = true
-layout_mode = 2
-auto_translate_mode = 2
-theme_type_variation = &"SubheadingLabel"
-theme_override_font_sizes/font_size = 64
-horizontal_alignment = 1
-vertical_alignment = 1
+script = ExtResource("avatar")
 
 [node name="PlayerName" type="Label" parent="Pager/BattlePage/Player"]
 unique_name_in_owner = true
@@ -118,7 +111,7 @@ offset_right = 572.0
 offset_bottom = 68.0
 auto_translate_mode = 2
 theme_type_variation = &"SubheadingLabel"
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 52
 vertical_alignment = 1
 text_overrun_behavior = 3
 
@@ -174,7 +167,6 @@ script = ExtResource("18")
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PrimaryLargeButton"
-theme_override_font_sizes/font_size = 116
 text = "menu.home.play"
 
 [node name="Block" type="PanelContainer" parent="Pager/BattlePage"]
@@ -188,7 +180,6 @@ unique_name_in_owner = true
 layout_mode = 2
 visible = false
 theme_type_variation = &"NoteLabel"
-theme_override_font_sizes/font_size = 42
 text = "menu.home.blocked"
 horizontal_alignment = 1
 
@@ -395,7 +386,7 @@ layout_mode = 0
 mouse_filter = 2
 theme_type_variation = &"TitleLabel"
 theme_override_colors/font_color = Color(1, 0.784, 0.361, 1)
-theme_override_font_sizes/font_size = 102
+theme_override_font_sizes/font_size = 104
 text = "0:00"
 horizontal_alignment = 1
 vertical_alignment = 1

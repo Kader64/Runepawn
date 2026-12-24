@@ -1,9 +1,12 @@
 using Godot;
 using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Loadout;
+using Error = Runepawn.Contracts.Common.Error;
 
 namespace Runepawn.Client.LoadoutView;
 
@@ -18,16 +21,14 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     private const int MostColumns = 4;
 
     private const float ScrollSeconds = 0.3f;
-    private const int FilterFont = 38;
     private const int SmallestFilterFont = 28;
-    private const int SetNameFont = 54;
+    private const float SetRibbonWidth = 856;
 
     private readonly CancellationTokenSource _closed = new();
-    private readonly AudioStreamPlayer _click = new() { Name = "Click", Bus = AudioBuses.Effects };
     private LoadoutEditor _editor = null!;
     private ILocalizer _texts = null!;
     private IScreenNavigator _navigator = null!;
-    private DetailsSheet _details = null!;
+    private readonly CharacterWindow _details = new() { Name = "Details" };
     private PawnCase _case = null!;
 
     private AbilityFilter _filter = AbilityFilter.All;
@@ -43,13 +44,14 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         _navigator = services.GetRequiredService<IScreenNavigator>();
     }
 
+    public override void _EnterTree() => AddChild(new ButtonSound(this));
+
     public override void _Ready()
     {
-        _details = GetNode<DetailsSheet>("Details");
         _case = GetNode<PawnCase>("%Case");
 
-        _click.Stream = GD.Load<AudioStream>($"{AssetFolders.Sounds}{SoundNames.ButtonPress}.wav");
-        AddChild(_click);
+        _details.Setup(_texts);
+        AddChild(_details);
 
         // As a tab, the menu draws the background and its own bar is the way out.
         var isTab = _navigator.Current != ScreenId.Loadout;
@@ -58,14 +60,11 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         back.Visible = !isTab;
         back.Pressed += () => _navigator.Show(ScreenId.Home);
 
-        GetNode<Button>("%RetryLoad").Pressed += Load;
+        GetNode<ScreenMessage>("%Message").RetryPressed += Load;
         _case.CommanderPressed += () => ShowCommander(Commander!);
         _case.PlacePressed += OnPlacePressed;
         _case.StatusPressed += OnStatusPressed;
         AddFilters();
-        var count = GetNode<Label>("%SetCount");
-        count.AddThemeFontOverride("font", count.GetThemeFont("font", ThemeVariations.PriceLabel));
-        foreach (var button in FindChildren("*", nameof(BaseButton), owned: false)) AddClick((BaseButton)button);
 
         Resized += FitColumns;
         FitColumns();
@@ -109,9 +108,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     private void Render()
     {
         GetNode<Control>("%Content").Visible = _editor.IsLoaded;
-        GetNode<Control>("%Message").Visible = !_editor.IsLoaded;
-        GetNode<Label>("%MessageText").Text = _editor.LoadError is { } error ? "error." + error.Code : "loadout.loading";
-        GetNode<Button>("%RetryLoad").Visible = _editor.LoadError is not null;
+        GetNode<ScreenMessage>("%Message").Show(_editor.IsLoaded, _editor.LoadError);
         if (!_editor.IsLoaded) return;
 
         if (GetNode("%SetFilters").GetChildCount() == 0) AddSetFilters();
@@ -127,7 +124,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         for (var slot = 0; slot < LoadoutEditor.SlotCount; slot++)
         {
             var pawn = _editor.Pawn(_editor.Slots[slot]);
-            _case.ShowPawn(slot, pawn, pawn is null ? null : SetOf(pawn), highlighted: _incoming is not null);
+            _case.ShowPawn(slot, pawn, pawn is null ? null : SetOf(pawn)?.Id, highlighted: _incoming is not null);
         }
 
         if (_incoming is { } incoming)
@@ -161,18 +158,13 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     {
         var grid = GetNode<Container>("%PawnGrid");
         Look.Clear(grid);
-        var anyPrice = false;
         foreach (var pawn in _editor.PawnsWith(_filter.Matches, _set))
         {
-            var price = _editor.PriceOf(pawn.Id);
-            anyPrice |= price is not null;
-            var card = CollectionCard.ForPawn(pawn, SetOf(pawn), _editor.Owns(pawn.Id), _editor.SlotOf(pawn.Id) >= 0, price);
+            var card = CollectionCard.ForPawn(pawn, SetOf(pawn)?.Id, StateOf(_editor.Owns(pawn.Id), _editor.SlotOf(pawn.Id) >= 0, _editor.PriceOf(pawn.Id)));
             card.Pressed += () => ShowPawn(pawn);
-            AddClick(card);
             grid.AddChild(card);
         }
         GetNode<Control>("%NoPawns").Visible = grid.GetChildCount() == 0;
-        GetNode<Control>("%LockedNote").Visible = anyPrice;
         RenderSetHeader();
     }
 
@@ -181,11 +173,8 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         var header = GetNode<Control>("%SetHeader");
         header.Visible = _set is not null;
         if (_set is not { } set) return;
-        header.SelfModulate = new Color(set.Color);
-        var name = GetNode<Label>("%SetName");
-        name.Text = set.NameKey;
-        Look.Fit(name, SetNameFont, name.Size.X);
-        GetNode<Label>("%SetCount").Text = $"{set.Pawns.Count(_editor.Owns)}/{PawnSetDefinition.Size}";
+        Look.Clear(header);
+        header.AddChild(Plates.Ribbon(set.NameKey, new Color(set.Color), $"{set.Pawns.Count(_editor.Owns)}/{PawnSetDefinition.Size}", SetRibbonWidth));
     }
 
     /// <summary>With a single commander, already in the case, there is nothing to choose.</summary>
@@ -197,19 +186,19 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         foreach (var commander in _editor.Commanders)
         {
             var card = CollectionCard.ForCommander(
-                commander, _editor.Owns(commander.Id), _editor.Commander == commander.Id);
+                commander, StateOf(_editor.Owns(commander.Id), _editor.Commander == commander.Id, _editor.PriceOf(commander.Id)));
             card.Pressed += () => ShowCommander(commander);
-            AddClick(card);
             grid.AddChild(card);
         }
     }
 
-    private Texture2D? PictureOf(PawnDefinition? pawn) => pawn is null ? null : CharacterCard.Drawing(pawn.Id.Value);
+    private CardState StateOf(bool isOwned, bool isChosen, Price? price) =>
+        new(isOwned, isChosen, price, price is not null && _editor.Wallet is { } wallet && wallet.Crowns >= price.Crowns);
 
-    private string? SetOf(PawnDefinition pawn) => _editor.Sets.FirstOrDefault(set => set.Pawns.Contains(pawn.Id))?.Id.Value;
+    private PawnSetDefinition? SetOf(PawnDefinition pawn) => _editor.Sets.FirstOrDefault(set => set.Pawns.Contains(pawn.Id));
 
-    private Texture2D? PictureOf(CommanderDefinition? commander) =>
-        commander is null ? null : CharacterCard.Drawing(commander.Id.Value);
+    private static Texture2D? PictureOf(CommanderDefinition? commander) =>
+        commander is null ? null : Look.CardLayer(CardNames.Figure(commander.Id));
 
     private void OnPlacePressed(int slot)
     {
@@ -234,24 +223,47 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         else _editor.RetrySave();
     }
 
-    private void ShowPawn(PawnDefinition pawn)
+    /// <param name="isNew">Just bought.</param>
+    private void ShowPawn(PawnDefinition pawn, bool isNew = false)
     {
         SetIncoming(null);
-        DetailsAction? action =
-            !_editor.Owns(pawn.Id) ? null
-            : _editor.SlotOf(pawn.Id) >= 0 ? new("loadout.action.remove", false, () => _editor.Remove(pawn.Id))
+        if (!_editor.Owns(pawn.Id))
+        {
+            _details.Open(pawn, SetOf(pawn), Offer(_editor.PriceOf(pawn.Id), currency => _editor.BuyAsync(pawn.Id, currency, _closed.Token), () => ShowPawn(pawn, isNew: true)));
+            return;
+        }
+        CharacterAction action =
+            _editor.SlotOf(pawn.Id) >= 0 ? new("loadout.action.remove", false, () => _editor.Remove(pawn.Id))
             : _editor.MissingPawns > 0 ? new("loadout.action.add", true, () => _editor.Add(pawn.Id))
             : new("loadout.action.swap", true, () => StartSwap(pawn.Id));
-        _details.Open(pawn, SetOf(pawn), PictureOf(pawn), _texts, action);
+        _details.Open(pawn, SetOf(pawn), Owned(action, isNew));
     }
 
-    private void ShowCommander(CommanderDefinition commander)
+    private void ShowCommander(CommanderDefinition commander, bool isNew = false)
     {
         SetIncoming(null);
-        DetailsAction? action = _editor.Owns(commander.Id) && _editor.Commander != commander.Id
-            ? new("loadout.action.choose", true, () => _editor.Choose(commander.Id))
-            : null;
-        _details.Open(commander, PictureOf(commander), _texts, action);
+        if (!_editor.Owns(commander.Id))
+        {
+            _details.Open(commander, Offer(_editor.PriceOf(commander.Id), currency => _editor.BuyAsync(commander.Id, currency, _closed.Token), () => ShowCommander(commander, isNew: true)));
+            return;
+        }
+        _details.Open(commander, Owned(
+            _editor.Commander == commander.Id ? null : new("loadout.action.choose", true, () => _editor.Choose(commander.Id)), isNew));
+    }
+
+    private static CharacterOptions Owned(CharacterAction? action, bool isNew) => new(action, Note: isNew ? "ui.buy.owned" : null, IsGoodNote: true);
+
+    /// <param name="price"><c>null</c> when the character is not for sale, or the shop did not answer.</param>
+    /// <param name="onBought">Opens the window again, now with what can be done with the character.</param>
+    private CharacterOptions Offer(Price? price, Func<Currency, Task<Error?>> buy, Action onBought)
+    {
+        if (price is null || _editor.Wallet is not { } wallet) return new(Note: "ui.status.coming");
+        return new(Payment: new Payment(price, wallet, Payment.Both, async currency =>
+        {
+            var error = await buy(currency);
+            if (error is null && !_closed.IsCancellationRequested) onBought();
+            return error;
+        }));
     }
 
     private void StartSwap(PawnTypeId pawn)
@@ -312,7 +324,6 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
                 RenderPawns();
                 GetNode<ScrollContainer>("%SetScroll").EnsureControlVisible(button);
             };
-            AddClick(button);
             GetNode("%SetFilters").AddChild(button);
         }
     }
@@ -332,7 +343,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
             // The text starts at the same distance from the icon in every button.
             Alignment = HorizontalAlignment.Left,
         };
-        button.AddThemeConstantOverride("h_separation", 8);
+        button.AddThemeConstantOverride("h_separation", Spacing.Filters);
         return button;
     }
 
@@ -353,13 +364,10 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     {
         var row = GetNode<Container>("%Filters");
         var buttons = row.GetChildren().Concat(GetNode("%SetFilters").GetChildren()).Cast<Button>().ToList();
-        for (var size = FilterFont; size >= SmallestFilterFont; size--)
+        for (var size = TextSize.Small; size >= SmallestFilterFont; size--)
         {
             foreach (var button in buttons) button.AddThemeFontSizeOverride("font_size", size);
             if (row.GetCombinedMinimumSize().X <= _case.CustomMinimumSize.X) return;
         }
     }
-
-    /// <summary>The menu does not add its own click to the buttons of a mounted tab.</summary>
-    private void AddClick(BaseButton button) => button.ButtonDown += () => _click.Play();
 }

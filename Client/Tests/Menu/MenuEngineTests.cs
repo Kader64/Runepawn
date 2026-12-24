@@ -2,6 +2,7 @@ using Godot;
 using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Client.App;
 using Runepawn.Client.Menu;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
@@ -25,6 +26,35 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         // The test window is not a phone screen, so give the menu one.
         _menu.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
         _menu.Size = new Vector2(1080, 1920);
+    }
+
+    [EngineTest]
+    public void Button_of_a_tab_clicks_once()
+    {
+        // The menu screen has a tab in it, and each of them has its own click.
+        var (screen, tab, button) = (new Control(), new Control(), new Button());
+        var (screenSound, tabSound) = (new ButtonSound(screen), new ButtonSound(tab));
+        AddChild(screen);
+        screen.AddChild(screenSound);
+        screen.AddChild(tab);
+        tab.AddChild(tabSound);
+        tab.AddChild(button);
+
+        button.EmitSignal(BaseButton.SignalName.ButtonDown);
+
+        Check(tabSound.Playing, "The tab must play the click of its button.");
+        Check(!screenSound.Playing, "The screen must not play it again.");
+    }
+
+    [EngineTest]
+    public async Task Every_menu_screen_has_the_common_click()
+    {
+        foreach (var id in new[] { ScreenId.Login, ScreenId.Home, ScreenId.Settings })
+        {
+            _menu.Navigator.Show(id);
+            await NextFrameAsync();
+            Check(_menu.FindChildren("Click", owned: false).OfType<ButtonSound>().Any(), $"{id} must have a click.");
+        }
     }
 
     [EngineTest]
@@ -372,7 +402,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         const float touch = 144;
         var search = _menu.Screen.GetNodeOrNull<Control>("%SearchOverlay");
         // A window lies over the whole viewport, which here is not a phone, so only its size matters.
-        var window = _menu.Screen.FindChildren("*", nameof(CanvasLayer), owned: false).OfType<MenuWindow>().FirstOrDefault(window => window.Visible);
+        var window = _menu.Screen.FindChildren("*", nameof(CanvasLayer), owned: false).OfType<TitledWindow>().FirstOrDefault(window => window.Visible);
         var screen = window is null ? new Rect2(_menu.GlobalPosition, area).Grow(1) : _menu.GetViewportRect();
         Node root = window ?? (search is { Visible: true } ? search : (Node)_menu.Screen);
         var parts = root.FindChildren("*", "Control", owned: false).Cast<Control>()
@@ -382,7 +412,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
             .Where(part => part.Area.End.X > screen.Position.X + 1 && part.Area.Position.X < screen.End.X - 1)
             .ToList();
         if (parts.Count == 0) yield return "nothing is visible";
-        if (window is not null && (window.Frame.X > area.X || window.Frame.Y > area.Y)) yield return $"the window is too large: {window.Frame}";
+        if (window is not null && (window.Frame.Size.X > area.X || window.Frame.Size.Y > area.Y)) yield return $"the window is too large: {window.Frame.Size}";
 
         foreach (var (part, place) in parts)
         {
@@ -422,7 +452,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         pager.GoTo(3, animate: false);
         await NextFrameAsync();
         var settings = _menu.Screen.FindChild("TabSettings", owned: false);
-        var music = settings.GetNode<Slider>("%Music");
+        var music = (Slider)settings.FindChild("Music", owned: false);
 
         Swipe(music.GetGlobalRect().GetCenter(), new Vector2(200, 0));
 
@@ -518,7 +548,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         await NextFrameAsync();
         Equal("RB", Letters());
 
-        string Letters() => string.Concat(players.GetChildren().OfType<PanelContainer>().Select(p => p.GetChild<Label>(0).Text));
+        string Letters() => string.Concat(players.GetChildren().OfType<Avatar>().Where(p => !p.IsQueuedForDeletion()).Select(p => p.GetChildren().OfType<Label>().Single().Text));
     }
 
     [EngineTest]

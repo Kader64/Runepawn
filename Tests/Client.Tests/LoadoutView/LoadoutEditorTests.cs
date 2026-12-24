@@ -1,5 +1,6 @@
 using Runepawn.Client.LoadoutView;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Loadout;
 using Xunit;
 
@@ -47,7 +48,7 @@ public sealed class LoadoutEditorTests
         _client.OwnedPawns.Remove(PawnTypes.Trapper);
         _economy.Prices[PawnTypes.Trapper] = 500;
         await _editor.LoadAsync();
-        Assert.Equal(500, _editor.PriceOf(PawnTypes.Trapper));
+        Assert.Equal(new Price(500, 50), _editor.PriceOf(PawnTypes.Trapper));
         Assert.Null(_editor.PriceOf(PawnTypes.Wolf));
     }
 
@@ -78,6 +79,75 @@ public sealed class LoadoutEditorTests
         Assert.True(_editor.Owns(PawnTypes.Trapper));
         Assert.Null(_editor.PriceOf(PawnTypes.Trapper));
         Assert.Equal(1, _editor.MissingPawns);
+    }
+
+    [Fact]
+    public async Task Bought_pawn_can_be_placed_at_once()
+    {
+        _client.OwnedPawns.Remove(PawnTypes.Trapper);
+        _economy.Prices[PawnTypes.Trapper] = 500;
+        _economy.Wallet = new Wallet(600, 0);
+        await _editor.LoadAsync();
+
+        Assert.Null(await _editor.BuyAsync(PawnTypes.Trapper, Currency.Crowns));
+
+        Assert.True(_editor.Owns(PawnTypes.Trapper));
+        Assert.Equal(new Wallet(100, 0), _editor.Wallet);
+        Assert.True(_editor.Place(PawnTypes.Trapper, 0));
+    }
+
+    [Fact]
+    public async Task Bought_commander_can_be_chosen()
+    {
+        _client.MoreCommanders.Add(new CommanderDefinition(Commanders.Herald, "name", "description", null));
+        _economy.CommanderPrices[Commanders.Herald] = 1000;
+        _economy.Wallet = new Wallet(0, 100);
+        await _editor.LoadAsync();
+        Assert.Equal(new Price(1000, 100), _editor.PriceOf(Commanders.Herald));
+        Assert.False(_editor.Choose(Commanders.Herald));
+
+        Assert.Null(await _editor.BuyAsync(Commanders.Herald, Currency.Runes));
+
+        Assert.Null(_editor.PriceOf(Commanders.Herald));
+        Assert.True(_editor.Choose(Commanders.Herald));
+        Assert.Equal(Commanders.Herald, _client.Stored.Commander);
+    }
+
+    [Fact]
+    public async Task Refused_purchase_reads_the_prices_again()
+    {
+        _client.OwnedPawns.Remove(PawnTypes.Trapper);
+        _economy.Prices[PawnTypes.Trapper] = 500;
+        _economy.Wallet = new Wallet(1000, 0);
+        await _editor.LoadAsync();
+        _economy.Prices[PawnTypes.Trapper] = 600;
+
+        var error = await _editor.BuyAsync(PawnTypes.Trapper, Currency.Crowns);
+
+        Assert.Equal(ErrorCode.PriceChanged, error?.Code);
+        Assert.False(_editor.Owns(PawnTypes.Trapper));
+        Assert.Equal(600, _editor.PriceOf(PawnTypes.Trapper)?.Crowns);
+        Assert.False(_editor.IsBuying);
+    }
+
+    [Fact]
+    public async Task Only_one_purchase_runs_at_a_time()
+    {
+        _client.OwnedPawns.Remove(PawnTypes.Trapper);
+        _economy.Prices[PawnTypes.Trapper] = 500;
+        _economy.Wallet = new Wallet(1000, 0);
+        await _editor.LoadAsync();
+        var gate = new TaskCompletionSource();
+        _economy.PurchaseGate = gate.Task;
+
+        var first = _editor.BuyAsync(PawnTypes.Trapper, Currency.Crowns);
+        Assert.True(_editor.IsBuying);
+        Assert.Null(await _editor.BuyAsync(PawnTypes.Trapper, Currency.Crowns));
+        gate.SetResult();
+        await first;
+
+        Assert.Equal(1, _economy.Purchases);
+        Assert.True(_editor.Owns(PawnTypes.Trapper));
     }
 
     [Fact]

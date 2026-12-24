@@ -1,5 +1,6 @@
 using Godot;
 using Runepawn.Client.MatchView.Logic;
+using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.MatchView.Hud;
 
@@ -32,12 +33,8 @@ internal sealed partial class TurnTimer : HBoxContainer
 
     public override void _Ready()
     {
-        // The usual digits of this font have different heights and hang below the line, so they would not stand level with the bar.
-        var digits = new FontVariation
-        {
-            BaseFont = _seconds.GetThemeFont("font"),
-            OpentypeFeatures = new Godot.Collections.Dictionary { ["lnum"] = 1, ["tnum"] = 1 },
-        };
+        // Digits of one width, so the seconds do not move.
+        var digits = new FontVariation { BaseFont = _seconds.GetThemeFont("font", ThemeVariations.BalanceLabel) };
         // Digits have nothing below the line, so the middle of the line is lower than the middle of the bar.
         var up = Mathf.RoundToInt(_fontSize * 0.066f);
         digits.SetSpacing(TextServer.SpacingType.Top, -up);

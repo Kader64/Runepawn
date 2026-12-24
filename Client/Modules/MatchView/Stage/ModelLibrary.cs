@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Common;
 
@@ -14,7 +15,7 @@ internal static class ModelLibrary
     public static Node3D CreatePawn(PawnTypeId type, Color player)
     {
         var pawn = Load(ModelNames.PawnBase) ?? Shape(new CylinderMesh { TopRadius = 0.22f, BottomRadius = 0.4f, Height = 0.7f }, 0.35f, player);
-        var head = Load(ModelNames.PawnHead(type)) ?? Shape(new SphereMesh { Radius = 0.28f, Height = 0.56f }, 0.25f, Palette.Cream);
+        var head = Load(ModelNames.PawnHead(type)) ?? Shape(new SphereMesh { Radius = 0.28f, Height = 0.56f }, 0.25f, UiColors.Cream);
 
         if (pawn.FindChild(ModelNames.HeadSocket, owned: false) is Node3D socket) socket.AddChild(head);
         else
@@ -47,7 +48,7 @@ internal static class ModelLibrary
         return trap;
     }
 
-    public static Node3D CreateDice() => Load(ModelNames.Dice) ?? Shape(new BoxMesh(), 0, Palette.Cream);
+    public static Node3D CreateDice() => Load(ModelNames.Dice) ?? Shape(new BoxMesh(), 0, UiColors.Cream);
 
     public static Node3D CreateCommander(CommanderId commander, Color player)
     {

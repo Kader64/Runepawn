@@ -1,5 +1,6 @@
 using Godot;
 using Runepawn.Client.MatchView.Logic;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Game;
 
@@ -17,8 +18,8 @@ internal sealed partial class OpponentTile(SeatInfo player) : OpponentPanel(play
     private readonly HBoxContainer _title = HudStyle.Spaced(new HBoxContainer(), 6);
     private readonly HBoxContainer _homes = HudStyle.Spaced(new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }, 6);
     private readonly TextureRect[] _pawns =
-        [.. Enumerable.Range(0, Board.PawnsPerPlayer).Select(_ => HudStyle.Picture(null, new Vector2(34, 40)))];
-    private readonly TextureRect _bot = HudStyle.Picture(HudStyle.Ui(UiNames.IconBot), new Vector2(40, 40));
+        [.. Enumerable.Range(0, Board.PawnsPerPlayer).Select(_ => Look.Symbol(null, new Vector2(34, 40)))];
+    private readonly TextureRect _bot = Look.Symbol(Look.Ui(UiNames.IconBot), new Vector2(40, 40));
     private readonly ProgressBar _time = new()
     {
         ShowPercentage = false,
@@ -32,7 +33,7 @@ internal sealed partial class OpponentTile(SeatInfo player) : OpponentPanel(play
 
     protected override void Fill(PanelContainer panel)
     {
-        var name = HudStyle.Outlined(HudStyle.Text(40, HorizontalAlignment.Center), 12);
+        var name = HudStyle.Outlined(HudStyle.Text(TextSize.Note, HorizontalAlignment.Center), 12);
         name.Text = Player.Name;
         name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -49,7 +50,7 @@ internal sealed partial class OpponentTile(SeatInfo player) : OpponentPanel(play
     public override void ShowHomes(int count)
     {
         for (var i = 0; i < _pawns.Length; i++)
-            _pawns[i].Texture = HudStyle.Ui(i < count ? Player.Style.HomeIcon : UiNames.IconPawnNotHome);
+            _pawns[i].Texture = Look.Ui(i < count ? Player.Style.HomeIcon : UiNames.IconPawnNotHome);
     }
 
     public override void ShowBot(bool isStandIn) => _bot.Visible = isStandIn;

@@ -1,7 +1,7 @@
 [gd_resource type="Theme" format=3]
 
-[ext_resource type="FontFile" path="res://App/Theme/Fonts/Grenze_600SemiBold.ttf" id="regular"]
-[ext_resource type="FontFile" path="res://App/Theme/Fonts/Grenze_800ExtraBold.ttf" id="bold"]
+[ext_resource type="FontFile" path="res://App/Theme/Fonts/Grenze_600SemiBold.ttf" id="regular_file"]
+[ext_resource type="FontFile" path="res://App/Theme/Fonts/Grenze_800ExtraBold.ttf" id="bold_file"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/avatar.svg" id="avatar"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/avatar_blue.svg" id="avatar_blue"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/avatar_enemy.svg" id="avatar_enemy"]
@@ -407,9 +407,9 @@ texture_margin_right = 76.0
 texture_margin_bottom = 84.0
 
 [sub_resource type="StyleBoxTexture" id="sheet"]
-content_margin_left = 40.0
+content_margin_left = 48.0
 content_margin_top = 40.0
-content_margin_right = 40.0
+content_margin_right = 48.0
 content_margin_bottom = 52.0
 texture = ExtResource("sheet")
 texture_margin_left = 86.0
@@ -779,17 +779,25 @@ corner_radius_bottom_right = 30
 corner_radius_bottom_left = 30
 corner_detail = 1
 
+[sub_resource type="FontVariation" id="regular"]
+base_font = ExtResource("regular_file")
+opentype_features = { 1819178349: 1 }
+
+[sub_resource type="FontVariation" id="bold"]
+base_font = ExtResource("bold_file")
+opentype_features = { 1819178349: 1 }
+
 [sub_resource type="FontVariation" id="numbers"]
-base_font = ExtResource("bold")
+base_font = ExtResource("bold_file")
 opentype_features = { 1819178349: 1, 1953396077: 1 }
 
 [resource]
-default_font = ExtResource("regular")
+default_font = SubResource("regular")
 default_font_size = 44
 AccentLabel/base_type = &"Label"
 AccentLabel/colors/font_color = Color(1, 0.784, 0.361, 1)
 AccentLabel/font_sizes/font_size = 44
-AccentLabel/fonts/font = ExtResource("bold")
+AccentLabel/fonts/font = SubResource("bold")
 AvatarPanel/base_type = &"PanelContainer"
 AvatarPanel/styles/panel = SubResource("avatar")
 BalanceLabel/base_type = &"Label"
@@ -808,7 +816,7 @@ Button/colors/font_pressed_color = Color(0.98, 0.933, 0.839, 1)
 Button/constants/h_separation = 16
 Button/constants/outline_size = 14
 Button/font_sizes/font_size = 52
-Button/fonts/font = ExtResource("bold")
+Button/fonts/font = SubResource("bold")
 Button/styles/disabled = SubResource("button_disabled")
 Button/styles/focus = SubResource("focus")
 Button/styles/hover = SubResource("button_bright")
@@ -857,8 +865,8 @@ ErrorLabel/constants/outline_size = 14
 ErrorLabel/constants/shadow_offset_x = 0
 ErrorLabel/constants/shadow_offset_y = 3
 ErrorLabel/constants/shadow_outline_size = 14
-ErrorLabel/font_sizes/font_size = 48
-ErrorLabel/fonts/font = ExtResource("bold")
+ErrorLabel/font_sizes/font_size = 44
+ErrorLabel/fonts/font = SubResource("bold")
 FilterButton/base_type = &"Button"
 FilterButton/colors/font_hover_pressed_color = Color(0.169, 0.082, 0.2, 1)
 FilterButton/colors/font_pressed_color = Color(0.169, 0.082, 0.2, 1)
@@ -889,7 +897,7 @@ HeadingLabel/constants/shadow_offset_x = 0
 HeadingLabel/constants/shadow_offset_y = 5
 HeadingLabel/constants/shadow_outline_size = 22
 HeadingLabel/font_sizes/font_size = 76
-HeadingLabel/fonts/font = ExtResource("bold")
+HeadingLabel/fonts/font = SubResource("bold")
 InfoPanel/base_type = &"PanelContainer"
 InfoPanel/styles/panel = SubResource("info")
 Label/colors/font_color = Color(0.98, 0.933, 0.839, 1)
@@ -915,7 +923,7 @@ NamePlateEmptyPanel/styles/panel = SubResource("name_plate_empty")
 NamePlateLabel/base_type = &"Label"
 NamePlateLabel/colors/font_color = Color(0.169, 0.082, 0.2, 1)
 NamePlateLabel/font_sizes/font_size = 40
-NamePlateLabel/fonts/font = ExtResource("bold")
+NamePlateLabel/fonts/font = SubResource("bold")
 NamePlatePanel/base_type = &"PanelContainer"
 NamePlatePanel/styles/panel = SubResource("name_plate")
 NoteLabel/base_type = &"Label"
@@ -969,8 +977,8 @@ ProgressBar/styles/background = SubResource("bar")
 ProgressBar/styles/fill = SubResource("bar_fill")
 RedAvatarPanel/base_type = &"PanelContainer"
 RedAvatarPanel/styles/panel = SubResource("avatar_red")
-RichTextLabel/fonts/bold_font = ExtResource("bold")
-RichTextLabel/fonts/normal_font = ExtResource("regular")
+RichTextLabel/fonts/bold_font = SubResource("bold")
+RichTextLabel/fonts/normal_font = SubResource("regular")
 RunesPanel/base_type = &"PanelContainer"
 RunesPanel/styles/panel = SubResource("balance_runes")
 SetRibbonPanel/base_type = &"PanelContainer"
@@ -990,7 +998,7 @@ SubheadingLabel/constants/shadow_offset_x = 0
 SubheadingLabel/constants/shadow_offset_y = 4
 SubheadingLabel/constants/shadow_outline_size = 16
 SubheadingLabel/font_sizes/font_size = 54
-SubheadingLabel/fonts/font = ExtResource("bold")
+SubheadingLabel/fonts/font = SubResource("bold")
 SuccessLabel/base_type = &"Label"
 SuccessLabel/colors/font_color = Color(0.553, 1, 0.729, 1)
 SuccessLabel/colors/font_outline_color = Color(0.106, 0.067, 0.2, 1)
@@ -999,13 +1007,13 @@ SuccessLabel/constants/outline_size = 14
 SuccessLabel/constants/shadow_offset_x = 0
 SuccessLabel/constants/shadow_offset_y = 3
 SuccessLabel/constants/shadow_outline_size = 14
-SuccessLabel/font_sizes/font_size = 48
-SuccessLabel/fonts/font = ExtResource("bold")
+SuccessLabel/font_sizes/font_size = 44
+SuccessLabel/fonts/font = SubResource("bold")
 TabBarPanel/base_type = &"PanelContainer"
 TabBarPanel/styles/panel = SubResource("tab_bar")
 TabButton/base_type = &"Button"
 TabButton/colors/font_color = Color(0.804, 0.749, 0.902, 1)
-TabButton/font_sizes/font_size = 42
+TabButton/font_sizes/font_size = 44
 TabButton/styles/disabled = SubResource("empty")
 TabButton/styles/hover = SubResource("empty")
 TabButton/styles/hover_pressed = SubResource("tab_chosen")
@@ -1020,7 +1028,7 @@ TitleLabel/constants/shadow_offset_x = 0
 TitleLabel/constants/shadow_offset_y = 8
 TitleLabel/constants/shadow_outline_size = 30
 TitleLabel/font_sizes/font_size = 112
-TitleLabel/fonts/font = ExtResource("bold")
+TitleLabel/fonts/font = SubResource("bold")
 TopBarPanel/base_type = &"PanelContainer"
 TopBarPanel/styles/panel = SubResource("top_bar")
 WindowPanel/base_type = &"PanelContainer"

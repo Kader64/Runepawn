@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.Menu;
@@ -9,7 +10,7 @@ internal sealed partial class MenuTab : Button
     private const string OutlineSize = "outline_size", FontSize = "font_size", FontColor = "font_color";
 
     private static readonly Color ChosenColor = new("ffe3a6");
-    private static readonly Color OtherColor = new("cdbfe6");
+    private static readonly Color OtherColor = UiColors.Quiet;
 
     private TextureRect _symbol = null!;
     private Label _name = null!;
@@ -46,7 +47,7 @@ internal sealed partial class MenuTab : Button
         SetPressedNoSignal(chosen);
         _symbol.Texture = chosen ? ChosenSymbol : Symbol;
         _name.ThemeTypeVariation = chosen ? ThemeVariations.SubheadingLabel : ThemeVariations.AccentLabel;
-        _name.AddThemeFontSizeOverride(FontSize, 44);
+        _name.AddThemeFontSizeOverride(FontSize, TextSize.Text);
         _name.AddThemeColorOverride(FontColor, chosen ? ChosenColor : OtherColor);
         _name.AddThemeConstantOverride(OutlineSize, chosen ? 12 : 0);
     }

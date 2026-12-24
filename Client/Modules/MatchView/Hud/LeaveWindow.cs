@@ -1,15 +1,19 @@
 using Godot;
 using Runepawn.Client.MatchView.Stage;
+using Runepawn.Client.Ui;
+using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.MatchView.Hud;
 
 /// <summary>Asks before leaving for good: what happens to the match, and whether there is a penalty.</summary>
-internal sealed partial class LeaveWindow : MatchWindow
+internal sealed partial class LeaveWindow : TitledWindow
 {
     private Label _result = null!;
     private Label _penalty = null!;
 
     public event Action? LeaveConfirmed;
+
+    protected override string TitleKey => "matchview.leave.title";
 
     /// <param name="result">What leaving now means for the match.</param>
     /// <param name="penalty">The player will have to wait before the next match.</param>
@@ -17,24 +21,18 @@ internal sealed partial class LeaveWindow : MatchWindow
     {
         _result.Text = result;
         _penalty.Visible = penalty;
-        Visible = true;
+        Open();
     }
 
-    protected override void Build()
+    protected override void Fill()
     {
-        AddTitle("matchview.leave.title");
-        AddOrnament(160);
-        _result = AddText(228, 50);
-        _penalty = AddText(327, 50, Palette.Danger, outlined: true);
-        _penalty.AutoTranslateMode = AutoTranslateModeEnum.Always;
-        _penalty.Text = "matchview.leave.penalty";
-        var bottom = AddButtons(419, "matchview.leave.stay", () => Visible = false, "matchview.leave.confirm", () =>
+        _result = AddText("", ThemeVariations.NoteLabel, TextSize.Button, UiColors.Cream);
+        _penalty = AddText("matchview.leave.penalty", ThemeVariations.SubheadingLabel, TextSize.Button, UiColors.Danger);
+        AddMainButton("Stay", "matchview.leave.stay", Close);
+        AddSecondButton("Confirm", "matchview.leave.confirm", () =>
         {
-            Visible = false;
+            Close();
             LeaveConfirmed?.Invoke();
         });
-        SetHeight(bottom + 64);
-        AddCross();
-        Dismissed += () => Visible = false;
     }
 }

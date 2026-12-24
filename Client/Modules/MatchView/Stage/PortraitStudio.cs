@@ -1,5 +1,6 @@
 using Godot;
 using Runepawn.Client.MatchView.Logic;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Common;
 
 namespace Runepawn.Client.MatchView.Stage;
@@ -32,7 +33,7 @@ internal sealed partial class PortraitStudio : Node
         foreach (var value in Enumerable.Range(1, 6)) Die(value);
     }
 
-    public Texture2D Die(int value) => Get(value, Palette.Cream, DieShot, () =>
+    public Texture2D Die(int value) => Get(value, UiColors.Cream, DieShot, () =>
     {
         var die = new Node3D { Quaternion = DiceFaces.Rotation(value) };
         die.AddChild(ModelLibrary.CreateDice());

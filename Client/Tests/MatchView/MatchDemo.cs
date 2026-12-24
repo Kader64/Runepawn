@@ -2,6 +2,7 @@ using Godot;
 using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Client.App;
 using Runepawn.Client.MatchView;
+using Runepawn.Client.MatchView.Logic;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
@@ -14,7 +15,7 @@ namespace Runepawn.Client.Tests.MatchView;
 /// <c>godot --path Client res://Tests/MatchView/match_demo.tscn -- --at=40 --screenshot=/tmp/a.png</c>.
 /// Arguments: <c>seat</c> (0 or 1), <c>players</c> (3 or 4, seen from seat 1), <c>at</c> (message to start from), <c>play</c> (how many messages to play after it),
 /// <c>select</c> (slot of the viewer's pawn), <c>use</c>, <c>zoom</c> (e.g. 2), <c>cutout</c> and <c>bar</c> (unsafe pixels at the top and the bottom),
-/// <c>show</c> (warning, bot, offline, won, lost, menu, leave, and for four players: found, finished, place1 to place4), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
+/// <c>show</c> (warning, bot, offline, problem, won, lost, menu, leave, and for four players: found, finished, place1 to place4), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
 /// </summary>
 internal sealed partial class MatchDemo : Control, IScreenNavigator
 {
@@ -47,7 +48,7 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
         var localizer = new Localizer();
         // Every module that is present, because the names of pawns come from LoadoutView.
         localizer.Load(DirAccess.GetDirectoriesAt("res://Modules").Select(m => $"res://Modules/{m}/Translations")
-            .Where(folder => FileAccess.FileExists(folder + "/pl.json")).Append("res://App/Translations"));
+            .Where(folder => FileAccess.FileExists(folder + "/pl.json")).Append("res://App/Translations").Append("res://Ui/Translations"));
         Localizer.Use(CommandLine.Value("lang") == "pl" ? Language.Polish : Language.English);
 
         var screen = GD.Load<PackedScene>("res://Modules/MatchView/MatchScreen.tscn").Instantiate<MatchScreen>();
@@ -76,6 +77,7 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
             case "warning": _events.Publish(new InactivityWarning(match, 24_000)); break;
             case "bot": _events.Publish(new SeatControlChanged(match, seat, SeatController.Bot)); break;
             case "offline": _events.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting)); break;
+            case "problem": screen.Hud.ShowProblem(MatchProblem.LoadFailed, ErrorCode.NoConnection); break;
             case "menu": screen.Hud.PressBack(); break;
             case "leave":
                 screen.Hud.PressBack();

@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 
 namespace Runepawn.Client.MatchView.Hud;
 
@@ -6,7 +7,7 @@ namespace Runepawn.Client.MatchView.Hud;
 internal sealed partial class Portrait : Control
 {
     private readonly float _zoom;
-    private readonly TextureRect _picture = HudStyle.Picture(null);
+    private readonly TextureRect _picture = Look.Picture(null, default);
 
     /// <param name="zoom">Width of the picture compared with the frame.</param>
     public Portrait(float zoom)

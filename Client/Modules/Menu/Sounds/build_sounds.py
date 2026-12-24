@@ -1,4 +1,4 @@
-"""Writes menu_music.ogg and click.wav next to this file. Needs numpy and ffmpeg.
+"""Writes menu_music.ogg next to this file. Needs numpy and ffmpeg.
 
 The music is an original, generated loop: plucked strings over a soft drone, 16 bars in D dorian.
 Notes that ring past the end are folded onto the beginning, so the loop has no gap.
@@ -81,7 +81,3 @@ save(temporary, mix, 2)
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", temporary, "-c:a", "libvorbis", "-q:a", "3",
                 HERE / "menu_music.ogg"], check=True)
 temporary.unlink()
-
-t = np.arange(int(RATE * 0.09)) / RATE
-click = (np.sin(2 * np.pi * 620 * t) + 0.5 * np.sin(2 * np.pi * 1480 * t)) * np.exp(-t * 60) + rng.normal(0, 0.3, len(t)) * np.exp(-t * 400)
-save(HERE / "click.wav", click * np.minimum(t / 0.001, 1) * 0.4 / np.abs(click).max(), 1)

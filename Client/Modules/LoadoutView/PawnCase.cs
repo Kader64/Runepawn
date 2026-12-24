@@ -1,5 +1,7 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
+using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.LoadoutView;
@@ -14,7 +16,6 @@ internal sealed partial class PawnCase : Control
     /// <summary>The first card, and the distance to the next one: a card is 224 wide with a gap of 24.</summary>
     private static readonly Vector2 FirstPlace = new(32, 32);
     private const int PlaceStep = Place.Width + 24;
-    private const int StatusSize = 46;
 
     private readonly List<Place> _places = [];
     private Label _status = null!;
@@ -44,11 +45,11 @@ internal sealed partial class PawnCase : Control
         GetNode<Button>("%Lid").Disabled = commander is null;
         GetNode<TextureRect>("%Commander").Texture = picture;
         GetNode<Label>("%CommanderName").Text = commander?.NameKey ?? "loadout.commander.none";
-        Look.Fit(GetNode<Label>("%CommanderName"), 60, 420);
+        Look.Fit(GetNode<Label>("%CommanderName"), TextSize.Strong, 420);
     }
 
     /// <param name="pawn"><c>null</c> leaves the place empty.</param>
-    public void ShowPawn(int slot, PawnDefinition? pawn, string? set, bool highlighted) =>
+    public void ShowPawn(int slot, PawnDefinition? pawn, PawnSetId? set, bool highlighted) =>
         _places[slot].Show(pawn, set, highlighted);
 
     /// <summary>Nothing to report: the strip shows only the commander.</summary>
@@ -62,7 +63,7 @@ internal sealed partial class PawnCase : Control
         _status.Text = text;
         _status.ThemeTypeVariation = variation;
         _status.HorizontalAlignment = takesStrip ? HorizontalAlignment.Center : HorizontalAlignment.Right;
-        Look.Fit(_status, StatusSize, takesStrip ? 760 : 420);
+        Look.Fit(_status, TextSize.Text, takesStrip ? 760 : 420);
         GetNode<Button>("%StatusButton").Visible = takesStrip;
         GetNode<Control>("%Cancel").Visible = canCancel;
         foreach (var name in new[] { "%Niche", "%CommanderClip", "%CommanderName", "%Lid" }) GetNode<Control>(name).Visible = !takesStrip;
@@ -70,23 +71,17 @@ internal sealed partial class PawnCase : Control
     }
 
     /// <summary>A recess in the shape of a card, which stays around the card that lies in it.</summary>
-    private sealed partial class Place : Button
+    private sealed partial class Place : CardButton
     {
         public const int Width = 224;
         private const int Height = 300;
         /// <summary>How far the recess reaches out from under the card.</summary>
         private const int Rim = 8;
-        private const int NameSize = 36;
 
         private readonly Panel _frame = new() { ThemeTypeVariation = ThemeVariations.CaseSlotChosenPanel, MouseFilter = MouseFilterEnum.Ignore };
         private CharacterCard? _card;
 
-        public Place()
-        {
-            Size = new Vector2(Width, Height);
-            MouseFilter = MouseFilterEnum.Pass;
-            foreach (var style in new[] { "normal", "hover", "pressed", "hover_pressed" }) AddThemeStyleboxOverride(style, new StyleBoxEmpty());
-        }
+        public Place() => Size = new Vector2(Width, Height);
 
         public override void _Ready()
         {
@@ -96,7 +91,7 @@ internal sealed partial class PawnCase : Control
             AddChild(_frame);
         }
 
-        public void Show(PawnDefinition? pawn, string? set, bool highlighted)
+        public void Show(PawnDefinition? pawn, PawnSetId? set, bool highlighted)
         {
             _frame.Visible = highlighted;
             if (_card is not null)
@@ -104,7 +99,7 @@ internal sealed partial class PawnCase : Control
                 RemoveChild(_card);
                 _card.QueueFree();
             }
-            _card = pawn is null ? null : new CharacterCard(pawn.Id.Value, set, pawn.NameKey, NameSize, Width);
+            _card = pawn is null ? null : CharacterCard.ForPawn(pawn, set, Width);
             if (_card is null) return;
             AddChild(_card);
             MoveChild(_card, 1);

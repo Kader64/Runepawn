@@ -1,0 +1,76 @@
+# Ui
+
+The components that the screens share: cards, buttons, windows, plates and the list that springs back. A screen puts them together and says what they show. When two screens need the same thing, it belongs here, so that one change reaches all of them. A part that exists only on one screen and needs its rules, e.g. the timer of a turn, stays in its module and is built from these components.
+
+## Rules for building an interface
+
+Approved by Kader. They apply to every change that a player sees.
+
+1. Before you build a part of the interface, read the two lists below and use what is there.
+2. When something almost fits, give it an option instead of making a copy. Do not add an option for the logic of a single screen.
+3. When nothing fits, look at the [parts that stayed in the modules](#parts-in-the-modules). If one of them fits, move it here and use it in both places. Do not search the code of other modules, the list is enough.
+4. When still nothing fits, build a new part. Buttons, cards, windows, headers and animations of the interface go here from the start. A part of only one screen goes to its module.
+5. Take distances from `Spacing`, colors from the theme and `UiColors`, fonts from the theme, and sizes of text from the theme or `TextSize`. Do not write them by hand: `UiStyleTests` finds it, here and in the modules.
+6. Everything graphic that is used more than once is shared: fonts, colors, icons, pictures, frames, sounds of the interface and animations, not only components. Files are in [`Assets/Ui`](../../Assets/Ui/README.md), and the fonts and the theme in `Client/App/Theme`.
+7. Only looks, animations and touch are here. No requests to the server, no purchases, no rules of the game and no knowledge about a module: a component gets its data and reports what the player did. It uses `Shared/Contracts` and nothing else of the game, and the architecture test checks it.
+8. Whoever adds, changes or moves a part corrects the lists in the same pull request, one line for each part.
+9. After a change here, check all screens that use the part. Show a change of the look to Kader before merging.
+
+Texts used by several screens are in `Translations`, under keys that start with `ui.`. What the distances and colors mean is in [`Docs/ui-style.md`](../../Docs/ui-style.md).
+
+## Shared parts
+
+| Part | What it is |
+| --- | --- |
+| `WindowLayer` | The base of everything that covers the whole screen: the shade, and no swipes for the menu under it |
+| `SheetWindow` | A `WindowLayer` with a window over the whole screen with a shade and a cross. Keeps clear of the camera hole and system bars |
+| `TitledWindow` | A `SheetWindow` with a title, a line and up to two buttons, for questions, choices and messages. The windows of the menu and of the match are such windows |
+| `OfferWindow` | A `SheetWindow` that can take a payment: the balances above it, the buttons with prices and the note about what is missing |
+| `CharacterWindow` | An `OfferWindow` about one pawn or commander. The same on every screen, only its end differs: an action, or a note and the prices |
+| `WindowButtons` | The main and the second button at the bottom of a window |
+| `FoldLine` | A line with an arrow that unfolds and folds the text above it |
+| `CharacterCard` | Drawn card of a character. Dark when nothing can be done with it on this screen, with a gold frame when chosen |
+| `ScreenHeader` | The bar at the top of a screen: the title, and the balances where something is for sale |
+| `ScreenMessage` | What a screen shows until its content is loaded, and the button to try again after an error |
+| `SectionHeading` | The name of a section with the ornament line after it |
+| `VolumeSliders` | The volume of the music and of the effects |
+| `ChoiceCard` | A wide button with an icon, a name, a line of explanation and a mark |
+| `Avatar` | The first letter of a player's name, or a robot, in a frame |
+| `DesignedPage` | A page that places its parts by a design for a tall and for a short screen |
+| `ButtonSound` | The only click of the game, for all buttons of a screen, also of the ones added later. Every screen adds one |
+| `CardButton`, `TouchButton` | A card that reacts to the finger, and a button with a touch area larger than its look |
+| `ActionButton`, `Refusal` | A button that can be blocked. It then looks switched off, but a touch moves it a little and tints the reason. Use it instead of `Disabled` whenever the player could wonder why nothing happens |
+| `Plates`, `BalancePlate` | Price, state, ribbon of a set, and how much of a currency the player has |
+| `SpringScroll`, `SpringPage` | A list that can be pulled a little beyond its ends and springs back, and the page in it |
+| `RuleText` | A description in the scheme from [`Shared/Balance`](../../Shared/Balance/README.md#descriptions) |
+| `Spacing` | All margins and gaps. The only place where they are defined |
+| `TextSize` | All sizes of text |
+| `UiColors` | The colors that more than one part sets in code |
+| `Plurals` | The form of a text that fits a number |
+| `Look` | Small helpers for pictures and labels |
+
+## Parts in the modules
+
+Each is used in one module, some of them on several screens of it. Move it here when another module needs it.
+
+| Module | Part | What it is |
+| --- | --- | --- |
+| `Menu` | `TabPager`, `MenuTab` | Pages that change with a swipe, and a button of the tab bar |
+| `Menu` | `ScreenBackground`, `WholeScreen` | A picture behind a whole page, also next to the camera |
+| `Menu` | `WelcomePage`, `BattlePage`, `SearchPage` | `DesignedPage`s: loading and login, the Battle tab, and the search |
+| `Menu` | `SearchOverlay` | Covers the menu during a search and shows its time |
+| `Menu` | `PawnShowcase` | The four pawns on the stone podium |
+| `Menu` | `RuneRing`, `Runes` | The ring that shows the time of the search, and the shapes of the runes |
+| `Menu` | `SearchBlock`, `SearchPlayers` | The time until the player may search again, and the players who wait |
+| `Menu` | `LanguageWindow`, `ModeWindow` | Two `TitledWindow`s with a choice |
+| `LoadoutView` | `CollectionCard`, `PawnCase` | A card with its state or price, and the case with the loadout |
+| `ShopView` | `ShopPage` | The `SpringPage` of the shop |
+| `ShopView` | `Wall`, `NewItems`, `SetWindow` | The wall of the shop, what the player has just bought, and the window of a set |
+| `MatchView` | `OpponentRow`, `EnemyBanner`, `OpponentTile`, `PlayerPlate`, `ResultRow` | Plates of the players |
+| `MatchView` | `CardRow`, `PortraitCard`, `Portrait`, `PawnCard` | The pawns of the player during a match |
+| `MatchView` | `UseMarks`, `HomeRow`, `WaitingEffects` | Uses of an ability, pawns in home, effects that wait |
+| `MatchView` | `TurnPanel`, `TurnTimer` | The large button of the turn and its time |
+| `MatchView` | `MenuWindow`, `LeaveWindow`, `FinishedWindow`, `MessageWindow` | `TitledWindow`s of the match |
+| `MatchView` | `IntroOverlay`, `ResultOverlay` | The draw of the starting player and the result |
+
+The tests of `ShopView` and `LoadoutView` in `Client/Tests` cover them on real screens.

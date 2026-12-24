@@ -60,7 +60,7 @@ A `status_*` scene shows an effect that stays on a pawn. All characters share th
 
 The icons `Client/Assets/Ui/effect_<id>.svg` use the same colors: `stunned`, `shield`, `rage`, `poison`, `burning`, `speed` and `renewal`.
 
-The Menu module has its own click. `button_press` sounds alike and is for buttons on the other screens.
+`button_press` is the click of every button in the game.
 
 ## Preview
 

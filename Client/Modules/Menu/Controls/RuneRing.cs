@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.Menu;
@@ -12,7 +13,7 @@ internal sealed partial class RuneRing : Control
     private const float Width = 600, RunesRadius = 216, RuneSize = 25, GlowRadius = 62;
     private static readonly Vector2 PictureSize = new(Width, 616), Middle = new(300, 300);
 
-    private static readonly Color Outline = new("1b1133");
+    private static readonly Color Outline = UiColors.Outline;
     private static readonly Color Dim = new("b79be6");
     private static readonly Color Lit = new("ffd98a");
 

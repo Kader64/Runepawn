@@ -89,7 +89,7 @@ def label(variation, size, color=CREAM, bold=True, outline=0):
         items.append(f"{variation}/font_sizes/font_size = {size}")
     items.append(f"{variation}/colors/font_color = {color}")
     if bold:
-        items.append(f'{variation}/fonts/font = ExtResource("bold")')
+        items.append(f'{variation}/fonts/font = SubResource("bold")')
     if outline:
         # The shadow repeats the outline a little lower, which gives the letters weight.
         items.extend([f"{variation}/colors/font_outline_color = {NIGHT}", f"{variation}/colors/font_shadow_color = {NIGHT}",
@@ -122,7 +122,7 @@ def buttons():
     chosen = texture("tab_chosen", (0, 0, 0, 0), (0, 0, 0, 0))
     styles["empty"] = None
     states("TabButton", "empty", "empty", chosen, "empty")
-    items.extend(["TabButton/font_sizes/font_size = 42", f"TabButton/colors/font_color = Color(0.804, 0.749, 0.902, 1)"])
+    items.extend(["TabButton/font_sizes/font_size = 44", f"TabButton/colors/font_color = Color(0.804, 0.749, 0.902, 1)"])
 
 
 def card(name, height, palette, cut, depth, rim=0, sheen=False):
@@ -150,7 +150,7 @@ def cards():
 def panels():
     panel("CardPanel", slab_texture("panel", 200, "night", 34, 8, sheen=False, pad=34, pad_y=30))
     panel("PlaquePanel", slab_texture("plaque", 196, "night", 40, 8, rim=10, stud=True, pad=40, pad_y=12))
-    panel("SheetPanel", slab_texture("sheet", 400, "violet", 60, 12, rim=12, sheen=False, pad=28, pad_y=28))
+    panel("SheetPanel", slab_texture("sheet", 400, "violet", 60, 12, rim=12, sheen=False, pad=36, pad_y=28))
     panel("WindowPanel", slab_texture("window", 400, "night", 50, 10, rim=12, sheen=False, pad=28, pad_y=24))
     panel("InfoPanel", slab_texture("info", 250, "night", 50, 9, sheen=False, pad=40, pad_y=16))
     panel("EnemyPanel", slab_texture("enemy", 150, "red", 34, 8, pad=16, pad_y=10))
@@ -274,12 +274,12 @@ def labels():
     label("PriceLabel", 52, DARK, bold=False)
     label("BalanceLabel", 52, bold=False)
     items.extend(f'{name}/fonts/font = SubResource("numbers")' for name in ("PriceLabel", "BalanceLabel"))
-    label("SuccessLabel", 48, "Color(0.553, 1, 0.729, 1)", outline=14)
-    label("ErrorLabel", 48, "Color(1, 0.671, 0.58, 1)", outline=14)
+    label("SuccessLabel", 44, "Color(0.553, 1, 0.729, 1)", outline=14)
+    label("ErrorLabel", 44, "Color(1, 0.671, 0.58, 1)", outline=14)
 
 
 def rich_text():
-    items.extend(['RichTextLabel/fonts/normal_font = ExtResource("regular")', 'RichTextLabel/fonts/bold_font = ExtResource("bold")'])
+    items.extend(['RichTextLabel/fonts/normal_font = SubResource("regular")', 'RichTextLabel/fonts/bold_font = SubResource("bold")'])
 
 
 def rays():
@@ -322,8 +322,8 @@ def theme():
     used = [name for name in styles if styles[name]]
     files = sorted({styles[name][0] for name in used} | {"slider_knob"})
     out = ['[gd_resource type="Theme" format=3]', "",
-           '[ext_resource type="FontFile" path="res://App/Theme/Fonts/Grenze_600SemiBold.ttf" id="regular"]',
-           '[ext_resource type="FontFile" path="res://App/Theme/Fonts/Grenze_800ExtraBold.ttf" id="bold"]']
+           '[ext_resource type="FontFile" path="res://App/Theme/Fonts/Grenze_600SemiBold.ttf" id="regular_file"]',
+           '[ext_resource type="FontFile" path="res://App/Theme/Fonts/Grenze_800ExtraBold.ttf" id="bold_file"]']
     out += [f'[ext_resource type="Texture2D" path="res://Assets/Ui/{name}.svg" id="{name}"]' for name in files]
     sides = ("left", "top", "right", "bottom")
     for key in used:
@@ -339,19 +339,20 @@ def theme():
             "border_color = Color(0.478, 0.349, 0.702, 1)", *(f"corner_radius_{c} = 18" for c in ("top_left", "top_right", "bottom_right", "bottom_left")), "corner_detail = 1"]
     out += ["", '[sub_resource type="StyleBoxFlat" id="focus"]', "draw_center = false", *(f"border_width_{s} = 5" for s in sides), f"border_color = {CREAM}",
             *(f"corner_radius_{c} = 30" for c in ("top_left", "top_right", "bottom_right", "bottom_left")), "corner_detail = 1"]
-    # Digits of one height and width, for prices and balances. The numbers are the OpenType tags lnum and tnum.
-    out += ["", '[sub_resource type="FontVariation" id="numbers"]', 'base_font = ExtResource("bold")',
-            f'opentype_features = {{ {int.from_bytes(b"lnum")}: 1, {int.from_bytes(b"tnum")}: 1 }}']
+    # Digits of one height in all texts. In prices and balances they also have one width. The numbers are the OpenType tags lnum and tnum.
+    for key, file, tags in (("regular", "regular", ["lnum"]), ("bold", "bold", ["lnum"]), ("numbers", "bold", ["lnum", "tnum"])):
+        features = ", ".join(f"{int.from_bytes(tag.encode())}: 1" for tag in tags)
+        out += ["", f'[sub_resource type="FontVariation" id="{key}"]', f'base_font = ExtResource("{file}_file")', f"opentype_features = {{ {features} }}"]
     faded = CREAM.replace(", 1)", ", 0.55)")
     items.extend([*(f"Button/colors/font_{state}color = {CREAM}" for state in ("", "focus_", "hover_", "pressed_", "hover_pressed_")),
                   f"Button/colors/font_disabled_color = {faded}", f"Button/colors/font_outline_color = {NIGHT}", "Button/constants/outline_size = 14",
-                  "Button/constants/h_separation = 16", 'Button/fonts/font = ExtResource("bold")', "Button/font_sizes/font_size = 52", 'Button/styles/focus = SubResource("focus")',
+                  "Button/constants/h_separation = 16", 'Button/fonts/font = SubResource("bold")', "Button/font_sizes/font_size = 52", 'Button/styles/focus = SubResource("focus")',
                   "PrimaryButton/font_sizes/font_size = 60", "PrimaryButton/constants/outline_size = 18",
                   "PrimaryLargeButton/font_sizes/font_size = 104", "PrimaryLargeButton/constants/outline_size = 28",
                   f"LineEdit/colors/caret_color = {CREAM}", f"LineEdit/colors/font_color = {CREAM}", f"LineEdit/colors/font_placeholder_color = {faded}",
                   'LineEdit/styles/focus = SubResource("focus")', 'LineEdit/styles/normal = SubResource("edit")',
                   'Panel/styles/panel = SubResource("screen")', 'PanelContainer/styles/panel = SubResource("screen")'])
-    out += ["", "[resource]", 'default_font = ExtResource("regular")', "default_font_size = 44", *sorted(items)]
+    out += ["", "[resource]", 'default_font = SubResource("regular")', "default_font_size = 44", *sorted(items)]
     (THEME / "runepawn_theme.tres").write_text("\n".join(out) + "\n")
 
 

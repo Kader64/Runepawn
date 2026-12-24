@@ -32,13 +32,13 @@ On `MatchReady` Menu only shows the `Match` screen. MatchView finds the match wi
 
 ## Layout by a table
 
-`DesignedPage` places its children by a table with their areas on a 1080x2400 and a 1080x1920 screen and interpolates between them, so a change of the design is a change of the table. `BattlePage`, `WelcomePage` (login and loading) and `SearchPage` are such pages. The podium always keeps the ratio of its picture.
+`DesignedPage` from [`Client/Ui`](../../Ui/README.md) places its children by a table with their areas on a 1080x2400 and a 1080x1920 screen and interpolates between them, so a change of the design is a change of the table. `BattlePage`, `WelcomePage` (login and loading) and `SearchPage` are such pages. The podium always keeps the ratio of its picture.
 
 The game uses the OpenGL renderer (Compatibility) on every device, because it is faster on phones. The Vulkan one shows the same scene paler, so do not judge colors with `--rendering-method mobile`.
 
 ## Windows and game modes
 
-`MenuWindow` is a window over a darkened screen. A tap beside it, its cross and the back button close it. `LanguageWindow` and `ModeWindow` are such windows.
+`LanguageWindow` and `ModeWindow` are a `TitledWindow` from [`Client/Ui`](../../Ui/README.md). A tap beside it, its cross and the back button close it.
 
 `ModeOption.All` is the list of game modes. `ModeChoice` adds the number of bots.
 
@@ -79,7 +79,7 @@ godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8
 
 ## Sounds
 
-`Sounds/build_sounds.py` generates the music and the click. The music loops, which is set in its `.import` file.
+`Sounds/build_sounds.py` generates the music. It loops, which is set in its `.import` file.
 
 ## Tests
 

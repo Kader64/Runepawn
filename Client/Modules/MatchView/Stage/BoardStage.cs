@@ -1,5 +1,6 @@
 using Godot;
 using Runepawn.Client.MatchView.Logic;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
@@ -133,7 +134,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         _marks.Clear();
         foreach (var pawn in input.MovablePawns) Ring(pawn, Palette.Move);
         foreach (var pawn in input.Targets) Ring(pawn, Palette.Target);
-        if (input.Selected is { } selected && !input.MovablePawns.Contains(selected)) Ring(selected, Palette.Cream);
+        if (input.Selected is { } selected && !input.MovablePawns.Contains(selected)) Ring(selected, UiColors.Cream);
 
         var moves = input.VisibleMoves.Where(m => m.Destination is not null).ToList();
         _destinations = [.. moves.Select(m => m.Destination!.Value).Distinct()];
@@ -177,7 +178,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         var end = DiceFaces.Rotation(value);
         var axis = new Vector3(_random.RandfRange(-1, 1), _random.RandfRange(-0.3f, 0.3f), 1).Normalized();
         _dice.Visible = true;
-        _effects.Play(EffectNames.DiceRoll, target, Palette.Cream);
+        _effects.Play(EffectNames.DiceRoll, target, UiColors.Cream);
         if (isSure) _effects.Play(EffectNames.DiceLucky, target, Palette.Gold);
 
         await _timeline.PlayAsync(MatchTuning.DiceSeconds, t =>
@@ -200,7 +201,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
             var (start, end) = (piece.Position, PositionOf(pawn, location));
             piece.Face(end - start);
             await HopAsync(piece, start, end, HopHeight, MatchTuning.StepSeconds, cancellation, BoardLayout.PawnScale(location));
-            _effects.Play(EffectNames.PawnMove, end, Palette.Cream with { A = 0.6f });
+            _effects.Play(EffectNames.PawnMove, end, UiColors.Cream with { A = 0.6f });
         }
         Put(piece, to);
     }
@@ -335,7 +336,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         }
 
         _effects.WarmUp(InsideBoard,
-            () => ModelLibrary.CreateTrap(Palette.Cream), PawnPiece.CreateSampleCounter, _marks.CreateSampleRing, _marks.CreateSampleDisc);
+            () => ModelLibrary.CreateTrap(UiColors.Cream), PawnPiece.CreateSampleCounter, _marks.CreateSampleRing, _marks.CreateSampleDisc);
     }
 
     private Color ColorOf(int seat) => Palette.Player(seat, _viewerSeat ?? 0, _players);

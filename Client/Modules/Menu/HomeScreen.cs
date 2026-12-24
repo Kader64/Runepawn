@@ -1,5 +1,6 @@
 using Godot;
 using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
@@ -61,6 +62,8 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _search = ActivatorUtilities.CreateInstance<MatchSearch>(services);
     }
 
+    public override void _EnterTree() => AddChild(new ButtonSound(this));
+
     public override void _Ready()
     {
         _pager = GetNode<TabPager>("%Pager");
@@ -84,10 +87,9 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
 
         var name = _session.CurrentPlayer?.DisplayName ?? "";
         GetNode<Label>("%PlayerName").Text = name;
-        GetNode<Label>("%Initial").Text = name.Length > 0 ? name[..1].ToUpperInvariant() : "";
+        GetNode<Avatar>("%Avatar").Show(name);
 
-        // Before mounting: buttons of other modules make their own sounds.
-        _audio.Attach(this);
+        _audio.PlayMusic(this);
         _navigator.MountTab(ScreenId.Shop, _shopMount.GetPath());
         _navigator.MountTab(ScreenId.Loadout, _loadoutMount.GetPath());
         _navigator.MountTab(ScreenId.Settings, _settingsMount.GetPath());
@@ -199,7 +201,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private void ShowMode(ModeChoice mode)
     {
         _mode = mode;
-        _modeCard.ShowMode(mode.Option, mode.InfoKey);
+        _modeCard.Show(mode.Option.Icon, mode.Option.NameKey, mode.InfoKey ?? mode.Option.InfoKey);
         RefreshBlock();
     }
 

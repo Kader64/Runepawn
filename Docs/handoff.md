@@ -9,6 +9,7 @@ Where the work on Runepawn stands, for a new Claude project or a new person. Sta
 | Rules of the game, modules, architecture | [project-description.md](project-description.md) |
 | Effects such as stun and shield | [effect-dictionary.md](effect-dictionary.md) |
 | Spacing, colors, texts and icons of screens | [ui-style.md](ui-style.md) |
+| Ready parts of the interface and the rules for adding new ones | [`Client/Ui`](../Client/Ui/README.md) |
 | Prices, uses, cooldowns | [`Shared/Balance`](../Shared/Balance/README.md) |
 | What players got in each version | [CHANGELOG.md](../CHANGELOG.md) |
 | Running and testing the server, the client | [`Server/Host`](../Server/Host/README.md), [`Client`](../Client/README.md) |

@@ -1,5 +1,6 @@
 using Godot;
 using Runepawn.Client.MatchView.Stage;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Common;
 
@@ -23,13 +24,13 @@ internal sealed partial class ResultOverlay : Control
     /// <summary>The frame of the large button needs more height than this button has, so the whole button is made smaller.</summary>
     private const float ButtonScale = 0.8f;
 
-    private readonly TextureRect _background = Picture(TextureRect.StretchModeEnum.KeepAspectCovered);
-    private readonly TextureRect _rays = Picture(TextureRect.StretchModeEnum.KeepAspectCentered);
+    private readonly TextureRect _background = Look.Picture(null, default, TextureRect.StretchModeEnum.KeepAspectCovered);
+    private readonly TextureRect _rays = Look.Picture(null, default);
     /// <summary>Everything that has to stay in the safe area, in the size of the design.</summary>
     private readonly Control _content = new() { MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Label _title = HudStyle.Outlined(HudStyle.Text(200, HorizontalAlignment.Center), 44);
-    private readonly TextureRect _ornament = Picture(TextureRect.StretchModeEnum.KeepAspectCentered);
-    private readonly Label _text = HudStyle.Outlined(HudStyle.Text(56, HorizontalAlignment.Center), 16);
+    private readonly Label _title = HudStyle.Outlined(HudStyle.Text(TextSize.Result, HorizontalAlignment.Center), 44);
+    private readonly TextureRect _ornament = Look.Picture(null, default);
+    private readonly Label _text = HudStyle.Outlined(HudStyle.Text(TextSize.Subheading, HorizontalAlignment.Center), 16);
     private readonly WinnerPodium _podium = new();
     private readonly List<ResultRow> _rows = [];
     private readonly Button _menu = new()
@@ -52,9 +53,9 @@ internal sealed partial class ResultOverlay : Control
         Visible = false;
         _title.AutoTranslateMode = AutoTranslateModeEnum.Always;
         _text.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        _rays.Texture = HudStyle.Ui(UiNames.Rays);
-        _ornament.Texture = HudStyle.Ui(UiNames.Ornament);
-        HudStyle.Sized(_menu, 95);
+        _rays.Texture = Look.Ui(UiNames.Rays);
+        _ornament.Texture = Look.Ui(UiNames.Ornament);
+        HudStyle.Sized(_menu, TextSize.LargeButton);
 
         AddChild(_background);
         _background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -75,11 +76,11 @@ internal sealed partial class ResultOverlay : Control
     {
         IsWon = look == ResultLook.Victory;
         var lost = look == ResultLook.Defeat;
-        _background.Texture = HudStyle.Ui(lost ? UiNames.BackgroundMenu : UiNames.BackgroundMatch);
+        _background.Texture = Look.Ui(lost ? UiNames.BackgroundMenu : UiNames.BackgroundMatch);
         _rays.Visible = look == ResultLook.Victory;
         _title.Text = titleKey;
-        HudStyle.Sized(_title, look == ResultLook.Place ? 160 : 200);
-        _title.AddThemeColorOverride("font_color", lost ? Palette.Lavender : Palette.Amber);
+        HudStyle.Sized(_title, look == ResultLook.Place ? TextSize.Place : TextSize.Result);
+        _title.AddThemeColorOverride("font_color", lost ? Palette.Lavender : UiColors.Amber);
         _ornament.SelfModulate = lost ? Palette.Lavender : Colors.White;
         _text.Text = text;
         _podium.ShowPawns(pawns, pawnColor);
@@ -130,11 +131,4 @@ internal sealed partial class ResultOverlay : Control
         part.Position = new Vector2((DesignWidth - width) / 2, top);
         part.Size = new Vector2(width, height) / scale;
     }
-
-    private static TextureRect Picture(TextureRect.StretchModeEnum stretch) => new()
-    {
-        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-        StretchMode = stretch,
-        MouseFilter = MouseFilterEnum.Ignore,
-    };
 }

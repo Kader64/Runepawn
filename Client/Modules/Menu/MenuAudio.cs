@@ -3,23 +3,18 @@ using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.Menu;
 
-/// <summary>Menu music and clicks. The player nodes live outside the screens, so the music does not restart between them.</summary>
+/// <summary>Menu music. The player lives outside the screens, so the music does not restart between them.</summary>
 internal sealed class MenuAudio
 {
     private const float FadeSeconds = 0.6f;
 
     private AudioStreamPlayer? _music;
-    private AudioStreamPlayer? _click;
     private Tween? _fade;
 
-    /// <summary>Starts the music if it is not playing and gives a click to every button under <paramref name="screen"/>.</summary>
-    public void Attach(Control screen)
+    /// <summary>Starts the music if it is not playing.</summary>
+    public void PlayMusic(Control screen)
     {
         _music ??= AddPlayer(screen, "MenuMusic", "res://Modules/Menu/Sounds/menu_music.ogg", AudioBuses.Music);
-        _click ??= AddPlayer(screen, "MenuClick", "res://Modules/Menu/Sounds/click.wav", AudioBuses.Effects);
-
-        foreach (var node in screen.FindChildren("*", nameof(BaseButton), owned: false))
-            ((BaseButton)node).ButtonDown += () => _click.Play();
 
         _fade?.Kill();
         _music.VolumeLinear = 1;

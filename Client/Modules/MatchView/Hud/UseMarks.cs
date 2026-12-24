@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.MatchView.Hud;
@@ -41,7 +42,7 @@ internal sealed partial class UseMarks : HBoxContainer
 
         while (_icons.Count < icons.Count)
         {
-            var icon = HudStyle.Picture(null, new Vector2(_size, _size));
+            var icon = Look.Symbol(null, new Vector2(_size, _size));
             _icons.Add(icon);
             AddChild(icon);
             // The number stays behind the icons.
@@ -50,7 +51,7 @@ internal sealed partial class UseMarks : HBoxContainer
         for (var i = 0; i < _icons.Count; i++)
         {
             _icons[i].Visible = i < icons.Count;
-            if (i < icons.Count) _icons[i].Texture = HudStyle.Ui(icons[i]);
+            if (i < icons.Count) _icons[i].Texture = Look.Ui(icons[i]);
         }
         _number.Text = number;
         _number.Visible = number != "";

@@ -1,6 +1,7 @@
 using Godot;
 using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.MatchView.Stage;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 
@@ -20,16 +21,16 @@ internal sealed partial class IntroOverlay : Control
     private readonly Timeline _timeline;
     private readonly ILocalizer _localizer;
     private readonly Func<bool> _isBoardPrepared;
-    private readonly TextureRect _background = HudStyle.Picture(HudStyle.Ui(UiNames.BackgroundMatch));
+    private readonly TextureRect _background = Look.Picture(Look.Ui(UiNames.BackgroundMatch), default);
     /// <summary>Everything that has to stay in the safe area, in the size of the design.</summary>
     private readonly Control _content = new() { MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Label _title = HudStyle.Outlined(HudStyle.Text(108, HorizontalAlignment.Center), 30);
-    private readonly TextureRect _ornament = HudStyle.Picture(HudStyle.Ui(UiNames.Ornament));
+    private readonly Label _title = HudStyle.Outlined(HudStyle.Text(TextSize.Title, HorizontalAlignment.Center), 30);
+    private readonly TextureRect _ornament = Look.Picture(Look.Ui(UiNames.Ornament), default);
     /// <summary>From the top to the bottom.</summary>
     private readonly List<PlayerPlate> _plates = [];
-    private readonly TextureRect _versus = HudStyle.Picture(HudStyle.Ui(UiNames.Versus));
-    private readonly Label _versusText = HudStyle.Outlined(HudStyle.Text(70, HorizontalAlignment.Center), 24);
-    private readonly Label _starts = HudStyle.Outlined(HudStyle.Text(64, HorizontalAlignment.Center), 20);
+    private readonly TextureRect _versus = Look.Picture(Look.Ui(UiNames.Versus), default);
+    private readonly Label _versusText = HudStyle.Outlined(HudStyle.Text(TextSize.Heading, HorizontalAlignment.Center), 24);
+    private readonly Label _starts = HudStyle.Outlined(HudStyle.Text(TextSize.Strong, HorizontalAlignment.Center), 20);
     private CancellationTokenSource? _skip;
 
     public IntroOverlay(Timeline timeline, ILocalizer localizer, Func<bool> isBoardPrepared) =>
@@ -40,7 +41,7 @@ internal sealed partial class IntroOverlay : Control
         Visible = false;
         _background.StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered;
         _title.AutoTranslateMode = AutoTranslateModeEnum.Always;
-        _title.AddThemeColorOverride("font_color", Palette.Amber);
+        _title.AddThemeColorOverride("font_color", UiColors.Amber);
         _versusText.AutoTranslateMode = AutoTranslateModeEnum.Always;
         _versusText.Text = "matchview.intro.versus";
         _starts.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;

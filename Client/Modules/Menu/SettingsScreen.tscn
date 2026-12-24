@@ -1,9 +1,12 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
+[ext_resource type="Script" path="res://Ui/VolumeSliders.cs" id="volume"]
+[ext_resource type="Script" path="res://Ui/ScreenHeader.cs" id="header"]
+[ext_resource type="Script" path="res://Ui/Avatar.cs" id="avatar"]
 [ext_resource type="Script" path="res://Modules/Menu/SettingsScreen.cs" id="1"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/ScreenBackground.cs" id="2"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/background_menu.svg" id="3"]
-[ext_resource type="Script" path="res://Modules/Menu/Controls/TouchButton.cs" id="4"]
+[ext_resource type="Script" path="res://Ui/TouchButton.cs" id="4"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_expand.svg" id="5"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/LanguageWindow.cs" id="6"]
 
@@ -31,23 +34,18 @@ anchor_left = 0.5
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -540.0
+offset_top = 136.0
 offset_right = 540.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 40
+theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 40
+theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 16
 
 [node name="Column" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
 theme_override_constants/separation = 24
-
-[node name="Title" type="Label" parent="Margin/Column"]
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "menu.settings.title"
-horizontal_alignment = 1
 
 [node name="Sound" type="PanelContainer" parent="Margin/Column"]
 layout_mode = 2
@@ -71,45 +69,10 @@ theme_override_font_sizes/font_size = 60
 theme_override_colors/font_color = Color(1, 0.784, 0.361, 1)
 text = "menu.settings.sound"
 
-[node name="Rows" type="VBoxContainer" parent="Margin/Column/Sound/Pad/Column"]
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="MusicRow" type="HBoxContainer" parent="Margin/Column/Sound/Pad/Column/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 24
-
-[node name="Name" type="Label" parent="Margin/Column/Sound/Pad/Column/Rows/MusicRow"]
-layout_mode = 2
-custom_minimum_size = Vector2(280, 0)
-theme_override_font_sizes/font_size = 50
-text = "menu.settings.music"
-
-[node name="Music" type="HSlider" parent="Margin/Column/Sound/Pad/Column/Rows/MusicRow"]
+[node name="Volume" type="VBoxContainer" parent="Margin/Column/Sound/Pad/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 144)
-size_flags_horizontal = 3
-max_value = 1.0
-step = 0.05
-
-[node name="EffectsRow" type="HBoxContainer" parent="Margin/Column/Sound/Pad/Column/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 24
-
-[node name="Name" type="Label" parent="Margin/Column/Sound/Pad/Column/Rows/EffectsRow"]
-layout_mode = 2
-custom_minimum_size = Vector2(280, 0)
-theme_override_font_sizes/font_size = 50
-text = "menu.settings.effects"
-
-[node name="Effects" type="HSlider" parent="Margin/Column/Sound/Pad/Column/Rows/EffectsRow"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(0, 144)
-size_flags_horizontal = 3
-max_value = 1.0
-step = 0.05
+script = ExtResource("volume")
 
 [node name="Language" type="PanelContainer" parent="Margin/Column"]
 layout_mode = 2
@@ -182,20 +145,12 @@ text = "menu.settings.account"
 layout_mode = 2
 theme_override_constants/separation = 32
 
-[node name="Avatar" type="PanelContainer" parent="Margin/Column/AccountCard/Pad/Column/Player"]
+[node name="Avatar" type="Control" parent="Margin/Column/AccountCard/Pad/Column/Player"]
+unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(132, 132)
 size_flags_vertical = 4
-theme_type_variation = &"AvatarPanel"
-
-[node name="Initial" type="Label" parent="Margin/Column/AccountCard/Pad/Column/Player/Avatar"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SubheadingLabel"
-theme_override_font_sizes/font_size = 72
-auto_translate_mode = 2
-vertical_alignment = 1
-horizontal_alignment = 1
+script = ExtResource("avatar")
 
 [node name="Texts" type="VBoxContainer" parent="Margin/Column/AccountCard/Pad/Column/Player"]
 layout_mode = 2
@@ -207,7 +162,6 @@ alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
-theme_override_font_sizes/font_size = 54
 auto_translate_mode = 2
 text_overrun_behavior = 3
 
@@ -215,7 +169,6 @@ text_overrun_behavior = 3
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"NoteLabel"
-theme_override_font_sizes/font_size = 42
 autowrap_mode = 2
 text = "menu.settings.guest"
 
@@ -232,7 +185,6 @@ unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(420, 116)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 52
 script = ExtResource("4")
 text = "menu.settings.logout"
 
@@ -241,10 +193,20 @@ unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(420, 116)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 52
 visible = false
 script = ExtResource("4")
 text = "menu.settings.back"
+
+[node name="Header" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 136.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("header")
+Title = "menu.settings.title"
 
 [node name="Languages" type="CanvasLayer" parent="."]
 unique_name_in_owner = true

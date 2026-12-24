@@ -54,7 +54,7 @@ A player who calls `LeaveMatch` is out at once. GameSession publishes `PlayerLef
 
 ## Changing a contract
 
-Use a separate pull request, before changing the modules. Add a new message to `ContractsJsonContext` and `Samples.cs`, and a derived class also to `[JsonDerivedType]`. The tests detect omissions. When an older version would not understand the change, raise `ProtocolVersion.Current`.
+When several modules use the change, make it in a separate pull request before changing them. When only one does, change both in one pull request. Add a new message to `ContractsJsonContext` and `Samples.cs`, and a derived class also to `[JsonDerivedType]`. The tests detect omissions. When an older version would not understand the change, raise `ProtocolVersion.Current`.
 
 ## Tests
 

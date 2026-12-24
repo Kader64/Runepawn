@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.MatchView.Hud;
@@ -15,7 +16,7 @@ internal sealed partial class TurnPanel : Control
 
     public override void _Ready()
     {
-        CustomMinimumSize = new Vector2(HudStyle.ContentWidth, 248);
+        CustomMinimumSize = new Vector2(Spacing.ScreenContent, 248);
         MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_info);
         AddChild(_button);
@@ -29,21 +30,21 @@ internal sealed partial class TurnPanel : Control
     public void ShowAction(Texture2D? picture, string title, string text = "")
     {
         (_button.Visible, _info.Visible) = (true, false);
-        _buttonFace.Show(picture, title, text, text == "" ? 104 : 88, isGold: false);
+        _buttonFace.Show(picture, title, text, text == "" ? TextSize.Play : TextSize.Window, isGold: false);
     }
 
     public void ShowInfo(Texture2D? picture, string title, string text = "")
     {
         (_button.Visible, _info.Visible) = (false, true);
-        _infoFace.Show(picture, title, text, 80, isGold: picture is not null);
+        _infoFace.Show(picture, title, text, TextSize.Heading, isGold: picture is not null);
     }
 
     /// <summary>A picture, a title and a line of text under it.</summary>
     private sealed partial class Face : HBoxContainer
     {
-        private readonly TextureRect _picture = HudStyle.Picture(null, new Vector2(210, 180));
+        private readonly TextureRect _picture = Look.Symbol(null, new Vector2(210, 180));
         private readonly Label _title = new() { ThemeTypeVariation = ThemeVariations.HeadingLabel, AutoTranslateMode = AutoTranslateModeEnum.Disabled };
-        private readonly Label _text = HudStyle.Outlined(HudStyle.Text(48), 12);
+        private readonly Label _text = HudStyle.Outlined(HudStyle.Text(TextSize.Text), 12);
 
         public Face()
         {
@@ -61,7 +62,7 @@ internal sealed partial class TurnPanel : Control
             (_picture.Texture, _picture.Visible) = (picture, picture is not null);
             HudStyle.Sized(_title, titleSize);
             _title.Text = title;
-            _title.AddThemeColorOverride("font_color", isGold ? Stage.Palette.Amber : Stage.Palette.Cream);
+            _title.AddThemeColorOverride("font_color", isGold ? UiColors.Amber : UiColors.Cream);
             (_text.Text, _text.Visible) = (text, text != "");
             _title.HorizontalAlignment = _text.HorizontalAlignment = picture is null ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         }

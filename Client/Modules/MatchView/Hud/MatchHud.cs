@@ -1,6 +1,7 @@
 using Godot;
 using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.MatchView.Stage;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
@@ -27,14 +28,14 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly Control _unsafe = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly HomeRow _homes = new();
     private readonly WaitingEffects _waiting = new(68);
-    private readonly TurnTimer _timer = new(76);
+    private readonly TurnTimer _timer = new(TextSize.Heading);
     private readonly VBoxContainer _turn = HudStyle.Spaced(new VBoxContainer(), 26);
     private readonly CardRow _cards;
     private readonly TurnPanel _turnPanel = new();
     private readonly PawnCard _card;
     private readonly Button _wholeBoard = new() { FocusMode = FocusModeEnum.None, Visible = false };
     private readonly IntroOverlay _intro;
-    private readonly MessageOverlay _message = new();
+    private readonly MessageWindow _message = new();
     private readonly ResultOverlay _result = new();
     private readonly Button _openMenu = new() { Name = "OpenMenu", FocusMode = FocusModeEnum.None };
     private readonly MenuWindow _menu;
@@ -44,9 +45,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private bool _finishedShown;
 
     private readonly PanelContainer _warning = new() { ThemeTypeVariation = ThemeVariations.PlaquePanel, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Label _warningText = HudStyle.Text(42, HorizontalAlignment.Center);
+    private readonly Label _warningText = HudStyle.Text(TextSize.Note, HorizontalAlignment.Center);
     private readonly PanelContainer _offline = new() { ThemeTypeVariation = ThemeVariations.InfoPanel, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Label _announcement = HudStyle.Outlined(HudStyle.Text(72, HorizontalAlignment.Center), 22);
+    private readonly Label _announcement = HudStyle.Outlined(HudStyle.Text(TextSize.Heading, HorizontalAlignment.Center), 22);
     private Tween? _announcementFade;
 
     private GameView? _view;
@@ -88,7 +89,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public CardRow Cards => _cards;
     public WaitingEffects Waiting => _waiting;
     public PawnCard Card => _card;
-    public MessageOverlay Message => _message;
+    public MessageWindow Message => _message;
     public ResultOverlay Result => _result;
     public Button OpenMenu => _openMenu;
     public MenuWindow Menu => _menu;
@@ -113,9 +114,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
         column.AddChild(_content);
         column.AddChild(_unsafe);
         _content.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        _content.CustomMinimumSize = new Vector2(HudStyle.ContentWidth, 0);
+        _content.CustomMinimumSize = new Vector2(Spacing.ScreenContent, 0);
 
-        var status = HudStyle.Spaced(new HBoxContainer(), 24);
+        var status = HudStyle.Spaced(new HBoxContainer(), Spacing.Parts);
         status.CustomMinimumSize = new Vector2(0, 80);
         _timer.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         status.AddChild(_homes);
@@ -131,19 +132,25 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
         AddChild(_announcement);
         AddChild(_wholeBoard);
-        var icon = HudStyle.Picture(HudStyle.Ui(UiNames.IconWholeBoard));
+        var icon = Look.Picture(Look.Ui(UiNames.IconWholeBoard), default);
         _wholeBoard.AddChild(icon);
         icon.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         (icon.OffsetLeft, icon.OffsetTop, icon.OffsetRight, icon.OffsetBottom) = (40, 34, -40, -48);
 
         AddChild(_openMenu);
-        var lines = HudStyle.Picture(HudStyle.Ui(UiNames.IconMenu));
+        var lines = Look.Picture(Look.Ui(UiNames.IconMenu), default);
         _openMenu.AddChild(lines);
         (lines.Position, lines.Size) = (new Vector2(35, 30), new Vector2(90, 90));
 
         BuildWarning();
         BuildOffline();
         foreach (var overlay in Overlays) AddChild(overlay);
+        foreach (var window in Windows)
+        {
+            // This control already keeps clear of the camera hole and the system bars.
+            window.SafeArea = _ => GetGlobalRect();
+            AddChild(window);
+        }
 
         Resized += Arrange;
         Arrange();
@@ -161,6 +168,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _leave.LeaveConfirmed += () => LeaveConfirmed?.Invoke();
         _finished.LeavePressed += () => LeaveConfirmed?.Invoke();
         _message.Left += () => Left?.Invoke();
+        _message.RetryPressed += () => RetryPressed?.Invoke();
         _result.Left += () => Left?.Invoke();
         Refresh();
     }
@@ -285,14 +293,15 @@ internal sealed partial class MatchHud : Control, IMatchHud
         switch (problem)
         {
             case null:
-                _message.Visible = false;
+                _message.Close();
                 break;
             case MatchProblem.LoadFailed:
-                _message.Open("matchview.problem.load", detail, Palette.Cream, "matchview.problem.retry", () => RetryPressed?.Invoke());
+                CloseWindows();
+                _message.Open("matchview.problem.load", detail, canRetry: true);
                 break;
             case MatchProblem.EndedWhileAway:
                 CloseWindows();
-                _message.Open("matchview.problem.ended", _localizer.Translate("matchview.problem.ended_text"), Palette.Cream);
+                _message.Open("matchview.problem.ended", _localizer.Translate("matchview.problem.ended_text"));
                 break;
         }
     }
@@ -302,7 +311,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         CloseWindows();
         if (places.Count == 0 || _view is null)
         {
-            _message.Open("matchview.result.aborted", _localizer.Translate("matchview.result.aborted_text"), Palette.Cream);
+            _message.Open("matchview.result.aborted", _localizer.Translate("matchview.result.aborted_text"));
             return;
         }
 
@@ -333,21 +342,27 @@ internal sealed partial class MatchHud : Control, IMatchHud
             [.. rows.Select(seat => new ResultPlayer(Info(seat), Homes(seat), duel ? null : PlaceOf(places, seat)))]);
     }
 
-    /// <summary>Closes the window that is open, or opens the menu.</summary>
+    /// <summary>Closes the window that is open, or opens the menu. A place waits for the player's choice.</summary>
     public void PressBack()
     {
-        if (_leave.Visible || _menu.Visible || _finished.Visible) CloseWindows();
+        if (_finished.Visible) return;
+        if (_leave.Visible || _menu.Visible) CloseWindows();
         else if (!_intro.Visible && !_message.Visible && !_result.Visible) _menu.Open();
     }
 
     /// <summary>They cover the whole screen, the later ones on top.</summary>
-    private Control[] Overlays => [_intro, _finished, _menu, _leave, _message, _result];
+    private Control[] Overlays => [_intro, _result];
+    /// <summary>Above the overlays.</summary>
+    private SheetWindow[] Windows => [_finished, _menu, _leave, _message];
 
-    private void CloseWindows() => _menu.Visible = _leave.Visible = _finished.Visible = false;
+    private void CloseWindows()
+    {
+        foreach (var window in new SheetWindow[] { _finished, _menu, _leave }) window.Close();
+    }
 
     private void AskToLeave()
     {
-        _menu.Visible = false;
+        _menu.Close();
         if (_view?.FinishedSeats.Contains(_viewerSeat) == true)
         {
             // The player has a place already, so there is nothing to lose.
@@ -416,7 +431,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
             _turnPanel.ShowInfo(null, Translate(CatalogTexts.CommanderName(view.Seats.First(s => s.Seat == _viewerSeat).Commander)),
                 _localizer.Translate(_input.Ordered is null ? "matchview.turn.order_pawn" : "matchview.hint.target"));
         else if (_input.Roll is not null)
-            _turnPanel.ShowAction(HudStyle.Ui(UiNames.IconBattle), _localizer.Translate("matchview.action.roll"), SureSix(view));
+            _turnPanel.ShowAction(Look.Ui(UiNames.IconBattle), _localizer.Translate("matchview.action.roll"), SureSix(view));
         else if (_input.EndTurn is not null)
             _turnPanel.ShowAction(null, _localizer.Translate("matchview.action.end_turn"), view.Phase == TurnPhase.ChooseMove
                 ? _localizer.Translate("matchview.turn.no_move", view.Roll ?? 0)
@@ -461,7 +476,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         }
 
         var top = Mathf.Lerp(16, 60, air);
-        const float half = HudStyle.ContentWidth / 2f;
+        const float half = Spacing.ScreenContent / 2f;
         foreach (var part in new Control[] { _opponents, _openMenu })
         {
             part.SetAnchorsPreset(LayoutPreset.CenterTop);
@@ -497,8 +512,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _announcement.AddThemeColorOverride("font_color", tone switch
         {
             AnnouncementTone.Good => Palette.Gold,
-            AnnouncementTone.Bad => Palette.Coral,
-            _ => Palette.Cream,
+            AnnouncementTone.Bad => UiColors.Coral,
+            _ => UiColors.Cream,
         });
         _announcement.Modulate = Colors.White;
         _announcementFade?.Kill();
@@ -510,7 +525,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private void BuildWarning()
     {
         AddChild(_warning);
-        _warning.CustomMinimumSize = new Vector2(HudStyle.ContentWidth, 180);
+        _warning.CustomMinimumSize = new Vector2(Spacing.ScreenContent, 180);
         _warningText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _warning.AddChild(_warningText);
     }

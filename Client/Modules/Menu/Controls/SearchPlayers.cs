@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.Menu;
@@ -7,8 +8,6 @@ namespace Runepawn.Client.Menu;
 internal sealed partial class SearchPlayers : Control
 {
     private const int Side = 128, Gap = 28;
-    /// <summary>The avatars are drawn for this size, so they are enlarged together with their frame.</summary>
-    private const float Drawn = 114;
 
     private static readonly string[] Avatars = [ThemeVariations.BlueAvatarPanel, ThemeVariations.RedAvatarPanel, ThemeVariations.GreenAvatarPanel];
 
@@ -24,7 +23,7 @@ internal sealed partial class SearchPlayers : Control
 
     public override void _Ready()
     {
-        _count.AddThemeFontSizeOverride("font_size", 46);
+        _count.AddThemeFontSizeOverride("font_size", TextSize.Text);
         AddChild(_count);
         Resized += () => { Arrange(); QueueRedraw(); };
     }
@@ -36,19 +35,10 @@ internal sealed partial class SearchPlayers : Control
         _players.Clear();
         foreach (var (name, avatar) in names.Zip(Avatars))
         {
-            var panel = new PanelContainer { ThemeTypeVariation = avatar, MouseFilter = MouseFilterEnum.Ignore };
-            var letter = new Label
-            {
-                Text = name.Length > 0 ? name[..1].ToUpperInvariant() : "",
-                AutoTranslateMode = AutoTranslateModeEnum.Disabled,
-                ThemeTypeVariation = ThemeVariations.SubheadingLabel,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
-            letter.AddThemeFontSizeOverride("font_size", 62);
-            panel.AddChild(letter);
-            AddChild(panel);
-            _players.Add(panel);
+            var player = new Avatar { Size = Vector2.One * Side };
+            AddChild(player);
+            player.Show(name, frame: avatar);
+            _players.Add(player);
         }
         _needed = needed;
         _count.Text = string.Format(Tr("menu.search.players"), names.Count, needed);
@@ -77,12 +67,7 @@ internal sealed partial class SearchPlayers : Control
 
     private void Arrange()
     {
-        for (var i = 0; i < _players.Count; i++)
-        {
-            _players[i].Position = new Vector2(LeftOf(i), 0);
-            _players[i].Size = Vector2.One * Drawn;
-            _players[i].Scale = Vector2.One * (Side / Drawn);
-        }
+        for (var i = 0; i < _players.Count; i++) _players[i].Position = new Vector2(LeftOf(i), 0);
         _count.Size = new Vector2(Size.X, 60);
     }
 }

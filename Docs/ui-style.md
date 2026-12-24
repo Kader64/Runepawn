@@ -2,11 +2,13 @@
 
 How every screen looks and how its parts are spaced. Read it before you draw, build or change anything a player sees. Nothing is placed by eye: every position, size and gap comes from a rule below. A new need gets a new rule here first.
 
+**Build from shared parts.** The rules and the list of ready parts are in [`Client/Ui/README.md`](../Client/Ui/README.md). Read it before you build anything new.
+
 The files and theme names are in [`Assets/Ui/README.md`](../Assets/Ui/README.md). The colors and shapes are defined in `Assets/Ui/Tools/shapes.py` and the theme in `Assets/Ui/Tools/build_ui.py`. When this page and those files differ, the files show what the game has now and this page shows what to use next.
 
 ## Spacing
 
-Sizes are in units of the 1080 wide viewport.
+Sizes are in units of the 1080 wide viewport. In the code they are in [`Client/Ui/Spacing.cs`](../Client/Ui/Spacing.cs). Take them from there and do not write the numbers again in a component or a screen.
 
 | Rule | Value |
 | --- | --- |
@@ -17,9 +19,17 @@ Sizes are in units of the 1080 wide viewport.
 | Filters and chips in a row | Gaps of 8 |
 | A thing and its own label or price | 16 |
 | Parts of one section | 24 |
+| Things in a row that do not belong together, e.g. two tags | 40 |
 | Two sections | 72. In the shop 136, because every section has its own color |
 | Window over the screen | 960 wide, content 48 from its edges |
+| Title of a window and the line below it | 8, and 24 to the next part. The same in every window |
 | Touch area | At least 110 high. A lower label, such as a price, is part of a larger area that reacts |
+
+## Header
+
+Every screen of the menu except Battle starts with `ScreenHeader`: a bar 136 high with the title 96 on the left. The title keeps 41 between its baseline and the gold line. Only the shop shows the balances in it. The loadout shows them when something is for sale in an open window. The list scrolls under the bar.
+
+A section of the loadout has its name on the left and the line with gems after it. Ribbons are only for the sets.
 
 ## Alignment
 
@@ -28,8 +38,14 @@ Sizes are in units of the 1080 wide viewport.
 - In a price: the icon is 56 wide and starts 24 from the edge, the number starts 16 after the icon, and the old price ends 24 from the right edge.
 - In a row of filters the text starts right after the icon, so every button of the row reads the same way.
 - A figure stays inside the window of its card with everything it holds or wears.
-- A character card is drawn on 240 x 322 units. Icons are 40 x 40 at (28, 28) and (172, 28), the same distance from the top and the side of the window and clear of its cut corner. The letters of the name are centered on y = 274.
+- A character card is drawn on 240 x 322 units. The icon of the ability is 40 x 40 at (28, 28), the same distance from the top and the side of the window and clear of its cut corner. The letters of the name are centered on y = 274.
 - Behind the figure of a card are a pale sun in two rings and mountains only at the sides, all in the colors of the set. The middle stays bright and far away. No particles.
+- A dark card is one the player can do nothing with here: owned in the shop, not owned in the loadout. A character of the loadout has the gold frame and the plate "Equipped" in the place of a price. No check marks on cards.
+- Every card gets a little smaller under the finger.
+- A button that is blocked, e.g. by a price that is too high, looks switched off but still answers: it moves a little to the sides, and the reason (the balance and the note) gets a red tint that fades. Nothing jumps or grows.
+- A character card always has the icon that says what limits the ability, on every screen.
+- A question, a choice or a message uses one window, `TitledWindow`: the title 84, the line, the content, the main button and below it the other one. Only the color of the title may differ. It has a cross only when the player may leave without choosing.
+- The window of a character is the same on every screen: the mountains of its set, its group on the lower edge of the picture (the set of a pawn, "Commander" for a commander), the name, the ability, and one row of buttons 144 high. A line with an arrow below the description unfolds the exact rules and folds them again. While something is for sale, there is a note above the buttons and both balances stand at the top of the screen.
 - A price on a card is centered in its width, at the bottom of the portrait. It never covers the eyes.
 - An empty place is a plain flat recess in the shape of a card, 8 wider on every side, without a picture or text in it.
 - The ribbon of a set is 856 x 128, with its text 72 from both ends. Its color comes from the set.
@@ -81,19 +97,24 @@ Most of the interface is violet. A new area that needs another color uses wood `
 
 One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold for sentences.
 
-| Size | Use | Dark outline |
-| --- | --- | --- |
-| 112 | Title of a screen | 30 |
-| 104 | Play | 28 |
-| 76 | Heading of a window | 22 |
-| 60 | Main button | 18 |
-| 52, 54 | Button, subheading | 14, 16 |
-| 44 | Normal text | none |
-| 40 | Notes, names on plates | none |
-| 36, 38 | Filters, an old price | none |
+| Size | Name | Use | Dark outline |
+| --- | --- | --- | --- |
+| 160, 200 | `Place`, `Result` | The result of a match | 44 |
+| 112 | `Title` | A title over the whole screen | 30 |
+| 104 | `Play` | Play | 28 |
+| 96 | `Screen`, `LargeButton` | The title in the bar of a screen, the large button of a window | 22 to 28 |
+| 84 | `Window` | The title of a window | 22 |
+| 76 | `Heading` | The heading of a section | 22 |
+| 60 | `Strong` | Main button, the name of an ability | 18 |
+| 52, 54 | `Button`, `Subheading` | Button, subheading | 14, 16 |
+| 44 | `Text` | Normal text | none |
+| 40 | `Note` | Notes, names on plates | none |
+| 38 | `Small` | Filters, an old price | none |
 
+- There are no other sizes. The names are in `TextSize` in `Client/Ui`. Inside a part that is drawn larger or smaller as a whole, such as a character card, the size is in the units of that part.
 - Take the size from the theme. Do not make text smaller to fit one long word: choose a size that fits the longest one, in Polish and in English, and use it for the whole group.
-- Prices and balances use lining figures of equal width (`lnum`, `tnum`), so that digits stand on one line and in columns. Grenze has old style figures by default.
+- All digits have one height (`lnum`). In prices, balances and clocks they also have one width (`tnum`), so that they stand in columns. The theme sets both, because Grenze has old style figures by default.
+- A text with a number has the right form of the word, e.g. "3 tury" and "5 tur". See `Plurals` in `Client/Ui`.
 
 ## Icons
 
@@ -113,7 +134,7 @@ One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold
 
 These parts are from before the grid. Bring them to it when their screen is changed next, not in unrelated work.
 
-- The details window of the loadout is 1000 wide instead of 960.
-- The settings use an edge of 40.
 - Frames in the theme have inner margins such as 14, 22 and 36.
-- Some texts in the screens set their own size, for example 50, 42 or 48.
+- The match sets some gaps by hand, for example 6, 13 and 26, and a few screens have their own colors.
+
+`UiStyleTests` finds text sizes, colors and gaps written by hand in the screens and in `Client/Ui`. The ones from before the test are counted there: lower the number when you remove one, and do not raise it.

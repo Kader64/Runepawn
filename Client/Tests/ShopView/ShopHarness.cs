@@ -33,7 +33,7 @@ internal static class ShopHarness
         foreach (var locale in new[] { "pl", "en" })
         {
             var translation = new Translation { Locale = locale };
-            foreach (var folder in new[] { "res://App/Translations", "res://Modules/ShopView/Translations" })
+            foreach (var folder in new[] { "res://App/Translations", "res://Ui/Translations", "res://Modules/ShopView/Translations" })
                 foreach (var (key, text) in Json.ParseString(FileAccess.GetFileAsString($"{folder}/{locale}.json")).AsGodotDictionary<string, string>())
                     translation.AddMessage(key, text);
             foreach (var (key, text) in CharacterTexts.Load(locale)) translation.AddMessage(key, text);
