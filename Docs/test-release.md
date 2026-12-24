@@ -5,7 +5,7 @@ A test release is an APK and a Windows zip for Kader, made from `develop`. Both 
 ## Before the export
 
 1. Merge every change that belongs to the version first.
-2. In `Client/export_presets.cfg` raise `version/code` by 1 and set `version/name`. In `CHANGELOG.md` rename **Next version** to the number and date. Merge both to `develop`.
+2. In `Client/export_presets.cfg` raise `version/code` by 1 and set `version/name`. In `CHANGELOG.md` rename **Next version** to the number and date. Merge both to `develop`. The new version makes GitHub run all tests, also the long ones.
 3. Start the server with Docker on a database from the previous version, not only on an empty one, and play the start of a match.
 
 ## Tools

@@ -11,7 +11,7 @@ from paths import SOUNDS
 
 RATE = 44100
 LOUDNESS = 0.17  # of the loudest 0.3 s
-QUIETER = {"pawn_move": 0.6, "dice_roll": 0.8, "button_press": 0.35}  # heard all the time
+QUIETER = {"pawn_move": 0.6, "dice_roll": 0.8, "button_press": 0.25}  # heard all the time
 SOUND = {}
 
 
@@ -433,10 +433,9 @@ def dice_lucky():
 
 @sound
 def button_press():
-    """The same character as the click in the Menu module."""
-    m = Mix(.12, 13)
-    m.add(0, modes([620, 1480], [.017, .017], .12, [1, .5]))
-    m.add(0, decay(m.noise(.03, 1500, 9000), .0025, .001), .35)
+    """A soft tap on wood: low, without noise, and with a rounded start."""
+    m = Mix(.2, 13)
+    m.add(0, decay(modes([330, 495, 830], [.035, .022, .01], .2, [1, .35, .12]), .06, .005))
     return m.data
 
 

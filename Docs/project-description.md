@@ -183,7 +183,7 @@ Docs/       project description and requirements
 - `main` is production, `develop` is the stable development version.
 - Each module is built on `features/<module>` and reaches `develop` through a pull request.
 - A branch is deleted once its pull request is merged. `main` and `develop` stay.
-- GitHub runs all tests on every pull request to `develop`, also those of the screens in the engine.
+- GitHub runs only the tests that a pull request to `develop` needs: fast tests of the changed modules, and the long ones for large changes and releases. The rules are in [Tests](../Tests/README.md).
 - Claude may open and merge pull requests to `develop` when the checks pass, and asks Kader when something is unclear. Only Kader approves changes to `main`.
 - Every change that players notice adds its entry to [CHANGELOG.md](../CHANGELOG.md) in the same pull request, under the next version.
 

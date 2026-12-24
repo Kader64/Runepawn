@@ -8,6 +8,7 @@ using Xunit.Abstractions;
 namespace Runepawn.Server.GameSession.Matches.Tests;
 
 /// <summary>Whole matches on the real server with the real modules. It lives outside the module's own tests for that reason.</summary>
+[Trait("Category", "Long")]
 public sealed class FullMatchTests(GameServer server, ITestOutputHelper output) : IClassFixture<GameServer>
 {
     [Fact]

@@ -11,6 +11,7 @@ using Xunit.Abstractions;
 namespace Runepawn.Server.Bot.Matches.Tests;
 
 /// <summary>Plays whole matches on the real rules, so it is the only bot test that needs another module.</summary>
+[Trait("Category", "Long")]
 public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
 {
     private const int Matches = 1_000;

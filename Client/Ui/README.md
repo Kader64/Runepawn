@@ -39,11 +39,12 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `PawnPodium` | Four pawns on the stone podium, in the color of a player or of the model |
 | `Models` | Loads 3D models and builds a pawn from its base and head |
 | `DesignedPage` | A page that places its parts by a design for a tall and for a short screen |
-| `ButtonSound` | The only click of the game, for all buttons of a screen, also of the ones added later. Every screen adds one |
+| `ButtonSound` | The only click of the game, for all buttons of a screen, also of the ones added later. Every screen adds one. The cards of characters are silent |
 | `CardButton`, `TouchButton` | A card that reacts to the finger, and a button with a touch area larger than its look |
 | `ActionButton`, `Refusal` | A button that can be blocked. It then looks switched off, but a touch moves it a little and tints the reason. Use it instead of `Disabled` whenever the player could wonder why nothing happens |
 | `Plates`, `BalancePlate` | Price, state, ribbon of a set, and how much of a currency the player has |
-| `SpringScroll`, `SpringPage` | A list that can be pulled a little beyond its ends and springs back, and the page in it |
+| `SpringScroll`, `SpringPage` | A list that can be pulled a little beyond its ends and springs back, and the page in it. A finger moves it or something sideways, never both |
+| `Swipe` | When a touch becomes a movement, and whether it goes sideways |
 | `RuleText` | A description in the scheme from [`Shared/Balance`](../../Shared/Balance/README.md#descriptions) |
 | `Spacing` | All margins and gaps. The only place where they are defined |
 | `TextSize` | All sizes of text |
