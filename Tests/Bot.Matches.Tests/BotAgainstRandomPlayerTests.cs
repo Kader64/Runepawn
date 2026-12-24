@@ -65,6 +65,53 @@ public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// Not a check but a tool for balance: the length of matches between bots and how often each pawn is in the winning loadout.
+    /// Runs only with the number of matches in RUNEPAWN_SIMULATE, see Docs/simulation.md.
+    /// </summary>
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void Simulate_matches_between_bots(int players)
+    {
+        if (!int.TryParse(Environment.GetEnvironmentVariable("RUNEPAWN_SIMULATE"), out var matches)) return;
+
+        var results = Enumerable.Range(0, matches).AsParallel().Select(match => PlayBots(match, players)).ToList();
+
+        var turns = results.Select(result => result.Turns).Order().ToList();
+        output.WriteLine($"{players} players, {matches} matches. Turns: average {turns.Average():F0}, "
+            + $"shortest tenth up to {turns[matches / 10]}, longest tenth from {turns[matches * 9 / 10]}. At 5 s a turn: {turns.Average() * 5 / 60:F1} min.");
+        output.WriteLine("Wins with each pawn in the loadout, in %, and the standard error:");
+        var played = results.SelectMany(result => result.Loadouts.SelectMany(
+            (loadout, seat) => loadout.Pawns.Select(pawn => (Pawn: pawn.Id.Value, Won: seat == result.Winner))));
+        foreach (var pawn in played.GroupBy(entry => entry.Pawn)
+            .Select(group => (group.Key, Share: group.Average(entry => entry.Won ? 1.0 : 0), Count: group.Count()))
+            .OrderByDescending(pawn => pawn.Share))
+        {
+            output.WriteLine($"{pawn.Key,-16}{pawn.Share * 100,6:F1} +-{Math.Sqrt(pawn.Share * (1 - pawn.Share) / pawn.Count) * 100:F1}");
+        }
+    }
+
+    private (int Turns, int Winner, MatchLoadout[] Loadouts) PlayBots(int match, int players)
+    {
+        var rules = _services.GetRequiredService<IGameRules>();
+        var bot = _services.GetRequiredService<IBotPlayer>();
+        var random = new Random(match);
+        MatchLoadout[] loadouts = [.. Enumerable.Range(0, players).Select(_ => RandomLoadout(random))];
+
+        var state = rules.CreateGame(new MatchSetup(loadouts, match % players)).State;
+        for (var i = 0; i < MaxActions && state.Phase != TurnPhase.Finished; i++)
+        {
+            var action = bot.ChooseAction(rules.GetView(state, state.ActiveSeat), rules.GetLegalActions(state));
+            int? dice = action is RollDice or RerollDice ? random.Next(1, 7) : null;
+            state = rules.Apply(state, state.ActiveSeat, action, dice, random.Next).Value!.State;
+        }
+
+        Assert.Equal(TurnPhase.Finished, state.Phase);
+        return (state.TurnNumber, state.FinishedSeats[0], loadouts);
+    }
+
+    /// <summary>
     /// A Berserker that always rages at once never comes home, so such a match has no end. The random player waits until home is near.
     /// </summary>
     private static bool IsHopeless(GameState state, GameAction action) =>
