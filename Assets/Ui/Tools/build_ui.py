@@ -175,22 +175,25 @@ def panels():
 
 
 def case():
-    """The case of the loadout screen: bands from edge to edge between gold lines, and tabs that grow out of the first one."""
-    gold, face = (6, 13), PALETTES["violet"][0]
-    band = (f'<rect width="64" height="240" fill="{OUTLINE}"/><rect y="6" width="64" height="222" fill="{GOLD}"/>'
-            f'<rect y="6" width="64" height="3" fill="{GOLD_LIGHT}"/><rect y="13" width="64" height="208" fill="url(#face)"/>')
-    save("case_tray", svg(64, 240, band, vertical("face", face, "#3a2566")))
-    panel("CaseTrayPanel", texture("case_tray", (8, 16, 8, 24), (0, 0, 0, 0)))
+    """The case of the loadout screen: a band from edge to edge between two gold lines, and tabs that grow out of it."""
+    gold, face, bottom = (6, 13), "#4b3288", "#2c1c50"
+    band = (f'<rect width="64" height="210" fill="{OUTLINE}"/><rect y="6" width="64" height="192" fill="{GOLD}"/>'
+            f'<rect y="6" width="64" height="3" fill="{GOLD_LIGHT}"/><rect y="13" width="64" height="178" fill="url(#face)"/>'
+            '<rect y="210" width="64" height="30" fill="url(#shadow)"/>')
+    shadow = '<linearGradient id="shadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0720" stop-opacity=".6"/><stop offset="1" stop-color="#0d0720" stop-opacity="0"/></linearGradient>'
+    save("case_tray", svg(64, 240, band, vertical("face", face, bottom) + shadow))
+    panel("CaseTrayPanel", texture("case_tray", (8, 16, 8, 52), (0, 0, 0, 0)))
+    save("case_runes", backgrounds.case_runes())
 
     # A tab stands on the band and covers its upper line by 20. The gold of the chosen one runs into the gold of the band.
     def tab(low, high, inset, cut=30, width=160):
         return f'M{inset} {low}V{high + cut}L{inset + cut} {high}H{width - inset - cut}L{width - inset} {high + cut}V{low}Z'
 
     save("case_tab_chosen", svg(160, 132, f'<path d="{tab(118, 0, 0)}" fill="{OUTLINE}"/><path d="{tab(125, gold[0], gold[0])}" fill="url(#rim)"/>'
-         f'<path d="{tab(133, gold[1], gold[1], 27)}" fill="url(#face)"/>', vertical("rim", GOLD_LIGHT, GOLD) + vertical("face", "#a17fd8", face)))
+         f'<path d="{tab(133, gold[1], gold[1], 27)}" fill="url(#face)"/>', vertical("rim", GOLD_LIGHT, GOLD) + vertical("face", "#6a49b0", face)))
     save("case_tab", svg(160, 132, f'<path d="{tab(112, 14, 0)}" fill="{OUTLINE}"/><path d="{tab(112, 20, 6, 28)}" fill="url(#face)"/>'
          '<path d="M14 50L36 26H124L146 50" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".22"/>',
-         vertical("face", "#4a3478", PALETTES["night"][1])))
+         vertical("face", "#38255f", "#281a48")))
     chosen = texture("case_tab_chosen", (44, 48, 44, 24), (16, 8, 16, 20))
     texture("case_tab", (44, 54, 44, 24), (16, 20, 16, 20), tint="Color(1.12, 1.12, 1.12, 1)")
     idle = texture("case_tab", (44, 54, 44, 24), (16, 20, 16, 20))
@@ -198,10 +201,11 @@ def case():
     items.extend(["CaseTabButton/font_sizes/font_size = 52", "CaseTabButton/colors/font_color = Color(0.804, 0.749, 0.902, 1)",
                   f"CaseTabButton/colors/font_pressed_color = {GOLD_TEXT}", f"CaseTabButton/colors/font_hover_pressed_color = {GOLD_TEXT}"])
 
-    save("case_felt", svg(200, 136, f'<path d="{octagon(4, 4, 192, 128, 28)}" fill="{OUTLINE}"/><path d="{octagon(10, 12, 180, 114, 24)}" fill="url(#felt)"/>'
-         f'<path d="M14 {136 - 30}L34 {136 - 8}H166L186 {136 - 30}" fill="none" stroke="#8f6fca" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".7"/>',
-         vertical("felt", "#22143f", "#3a2768")))
+    save("case_felt", svg(200, 136, f'<path d="{octagon(0, 0, 200, 136, 30)}" fill="{OUTLINE}" fill-opacity=".5"/>'
+         f'<path d="{octagon(6, 6, 188, 124, 27)}" fill="#1d1038" fill-opacity=".55"/>'))
     panel("CaseFeltPanel", texture("case_felt", (44, 44, 44, 44), (26, 22, 26, 22)))
+    save("commander_portrait", backgrounds.commander_portrait())
+    save("commander_portrait_front", backgrounds.commander_portrait_front())
     save("case_slot_chosen", svg(200, 360, f'<path d="{octagon(6, 6, 188, 348, 34)}" fill="#ffc85c" fill-opacity=".16" stroke="#ffc85c" stroke-width="8" stroke-linejoin="round"/>'))
     panel("CaseSlotChosenPanel", texture("case_slot_chosen", (48, 48, 48, 48), (0, 0, 0, 0)))
     save("name_plate", svg(214, 72, f'<path d="{octagon(4, 4, 206, 64, 18)}" fill="url(#face)" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'

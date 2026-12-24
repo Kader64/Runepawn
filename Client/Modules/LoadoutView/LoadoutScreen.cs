@@ -144,7 +144,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     {
         // A single loadout, from a server that keeps no more, needs no tabs.
         _case.ShowTabs([.. Enumerable.Range(1, _editor.Count).Where(_ => _editor.Count > 1).Select(number => _texts.Translate("loadout.tab", number))], _editor.Number);
-        _case.ShowCommander(Commander, _texts);
+        _case.ShowCommander(Commander);
         for (var slot = 0; slot < LoadoutEditor.SlotCount; slot++)
         {
             var pawn = _editor.Pawn(_editor.Slots[slot]);
@@ -154,7 +154,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         if (_incoming is { } incoming)
         {
             var name = _texts.Translate(_editor.Pawn(incoming)!.NameKey);
-            _case.ShowStatus(_texts.Translate("loadout.status.swap", name), ThemeVariations.AccentLabel, canPress: true, canCancel: true);
+            _case.ShowStatus(_texts.Translate("loadout.status.swap", name), ThemeVariations.AccentLabel, takesBar: true, canCancel: true);
             return;
         }
 
@@ -162,10 +162,10 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         {
             case SaveState.Saved:
             case SaveState.Saving:
-                _case.ShowStatus("loadout.status.ready", ThemeVariations.SuccessLabel);
+                _case.HideStatus();
                 break;
             case SaveState.Failed:
-                _case.ShowStatus("loadout.status.failed", ThemeVariations.ErrorLabel, canPress: true);
+                _case.ShowStatus("loadout.status.failed", ThemeVariations.ErrorLabel, takesBar: true);
                 break;
             default:
                 var missing = _editor.MissingPawns;
@@ -173,7 +173,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
                     missing == 0 ? "loadout.status.missing_commander"
                     : missing == 1 ? "loadout.status.missing_pawn"
                     : _texts.Translate("loadout.status.missing_pawns", missing),
-                    ThemeVariations.ErrorLabel);
+                    ThemeVariations.ErrorLabel, takesBar: false);
                 break;
         }
     }
@@ -370,7 +370,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
 
     private void FitColumns()
     {
-        _case.FitBands(Size.X);
+        _case.FitBand(Size.X);
         foreach (var name in new[] { "%PawnGrid", "%CommanderGrid" })
         {
             var grid = GetNode<GridContainer>(name);

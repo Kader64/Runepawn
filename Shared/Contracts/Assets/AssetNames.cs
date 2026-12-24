@@ -111,6 +111,12 @@ public static class UiNames
     /// <summary>Diamond between two opponents, without the letters.</summary>
     public const string Versus = "versus.svg";
 
+    /// <summary>Behind the commander of the loadout, 246 x 216.</summary>
+    public const string CommanderPortrait = "commander_portrait.svg";
+    /// <summary>The gold frame, which goes over the commander.</summary>
+    public const string CommanderPortraitFront = "commander_portrait_front.svg";
+    /// <summary>Runes over the pawn case, 1440 x 768. They repeat sideways.</summary>
+    public const string CaseRunes = "case_runes.svg";
     /// <summary>Recess for a card in the pawn case: a card 224 wide lies in it with a rim of 8, so it is 240 x 316.</summary>
     public const string CardSlot = "card_slot.svg";
 
@@ -213,7 +219,7 @@ public static class ThemeVariations
     /// <summary>Avatars in the colors of the players who wait for a match of four.</summary>
     public const string BlueAvatarPanel = "BlueAvatarPanel";
     public const string CardPanel = "CardPanel";
-    /// <summary>Dark bar in the pawn case, for the status.</summary>
+    /// <summary>Dark glass in the pawn case, under the commander.</summary>
     public const string CaseFeltPanel = "CaseFeltPanel";
     /// <summary>Balance of Crowns, 88 high: a currency icon 64 wide and a <c>BalanceLabel</c>.</summary>
     public const string CrownsPanel = "CrownsPanel";
@@ -221,7 +227,7 @@ public static class ThemeVariations
     public const string CaseSlotChosenPanel = "CaseSlotChosenPanel";
     /// <summary>Tab of a loadout, 132 high. It stands on the pawn case and covers the upper 20 of it.</summary>
     public const string CaseTabButton = "CaseTabButton";
-    /// <summary>Part of the pawn case, from edge to edge.</summary>
+    /// <summary>Body of the pawn case, from edge to edge.</summary>
     public const string CaseTrayPanel = "CaseTrayPanel";
     /// <summary>Bottom of the match screen, from edge to edge.</summary>
     public const string ControlsPanel = "ControlsPanel";

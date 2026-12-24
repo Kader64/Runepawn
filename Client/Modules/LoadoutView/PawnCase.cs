@@ -1,15 +1,15 @@
 using Godot;
 using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
-using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.LoadoutView;
 
 /// <summary>
-/// The case with the open loadout in two parts from edge to edge. The first has the tabs of all loadouts that grow out of it, four places for pawns
-/// and a bar with the status. The second has the card of the commander and what it does.
+/// The case with the open loadout, a band from edge to edge: tabs of all loadouts that grow out of it, four places for pawns, and a bar with the
+/// commander below them. The status stands on the bar: a short one under the name, and a question or a failure in place of the name until it is
+/// answered. The picture of the commander always stays.
 /// It only shows what it is given and reports touches.
 /// </summary>
 internal sealed partial class PawnCase : Control
@@ -17,8 +17,10 @@ internal sealed partial class PawnCase : Control
     /// <summary>Four cards fill the content of a screen.</summary>
     private const int PlaceStep = Place.Width + Spacing.Label;
 
+    /// <summary>Under the name, and in the middle of the bar with room for a cross on the right.</summary>
+    private static readonly Rect2 ShortStatus = new(278, 626, 722, 64), LongStatus = new(278, 554, 650, 120);
+
     private readonly List<Place> _places = [];
-    private readonly RuleText _description = new() { Name = "Text" };
     private Label _status = null!;
 
     public event Action? CommanderPressed;
@@ -30,9 +32,6 @@ internal sealed partial class PawnCase : Control
     public override void _Ready()
     {
         _status = GetNode<Label>("%Status");
-        var rules = GetNode<Control>("%Description");
-        _description.Size = rules.Size;
-        rules.AddChild(_description);
         ButtonSound.Silence(GetNode<Button>("%Lid"));
         GetNode<Button>("%Lid").Pressed += () => CommanderPressed?.Invoke();
         GetNode<Button>("%StatusButton").Pressed += () => StatusPressed?.Invoke();
@@ -47,11 +46,11 @@ internal sealed partial class PawnCase : Control
         }
     }
 
-    /// <summary>The bands reach both edges of the screen, however wide it is.</summary>
-    public void FitBands(float screenWidth)
+    /// <summary>The band reaches both edges of the screen, however wide it is.</summary>
+    public void FitBand(float screenWidth)
     {
-        var bands = GetNode<Control>("%Bands");
-        (bands.OffsetLeft, bands.OffsetRight) = ((CustomMinimumSize.X - screenWidth) / 2, (CustomMinimumSize.X + screenWidth) / 2);
+        var band = GetNode<Control>("%Band");
+        (band.OffsetLeft, band.OffsetRight) = ((CustomMinimumSize.X - screenWidth) / 2, (CustomMinimumSize.X + screenWidth) / 2);
     }
 
     /// <param name="names">Translated.</param>
@@ -89,38 +88,37 @@ internal sealed partial class PawnCase : Control
         }
     }
 
-    /// <param name="commander"><c>null</c> leaves the place empty.</param>
-    public void ShowCommander(CommanderDefinition? commander, ILocalizer texts)
+    /// <param name="commander"><c>null</c> leaves the frame empty.</param>
+    public void ShowCommander(CommanderDefinition? commander)
     {
         GetNode<Button>("%Lid").Disabled = commander is null;
-        var (place, limits) = (GetNode("%Commander"), GetNode("%Limits"));
+        GetNode<Label>("%CommanderName").Text = commander?.NameKey ?? "";
+        var place = GetNode("%Commander");
         Look.Clear(place);
-        Look.Clear(limits);
-        _description.Visible = commander is not null;
-        if (commander is null)
-        {
-            place.AddChild(Place.Recess());
-            return;
-        }
-        place.AddChild(CharacterCard.ForCommander(commander, Place.Width));
-        limits.AddChild(AbilityTags.Of(commander, texts));
-        _description.Show(texts.Translate(commander.DescriptionKey), detailed: false);
+        place.AddChild(new CommanderPortrait(commander));
     }
 
     /// <param name="pawn"><c>null</c> leaves the place empty.</param>
     public void ShowPawn(int slot, PawnDefinition? pawn, PawnSetId? set, bool highlighted) =>
         _places[slot].Show(pawn, set, highlighted);
 
+    /// <summary>Nothing to report: the bar only says who stands on it.</summary>
+    public void HideStatus() => ShowStatus("loadout.commander", ThemeVariations.AccentLabel, takesBar: false);
+
     /// <param name="variation">A label from <see cref="ThemeVariations"/>.</param>
-    /// <param name="canPress">A touch is reported by <see cref="StatusPressed"/>.</param>
+    /// <param name="takesBar">Covers the name of the commander and can be touched, which is reported by <see cref="StatusPressed"/>.</param>
     /// <param name="canCancel">Shows a cross.</param>
-    public void ShowStatus(string text, string variation, bool canPress = false, bool canCancel = false)
+    public void ShowStatus(string text, string variation, bool takesBar, bool canCancel = false)
     {
         _status.Text = text;
         _status.ThemeTypeVariation = variation;
+        _status.HorizontalAlignment = takesBar ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        var place = takesBar ? LongStatus : ShortStatus;
+        (_status.Position, _status.Size) = (place.Position, place.Size);
         Look.Fit(_status, TextSize.Text);
-        GetNode<Button>("%StatusButton").Visible = canPress;
+        GetNode<Button>("%StatusButton").Visible = takesBar;
         GetNode<Control>("%Cancel").Visible = canCancel;
+        GetNode<Control>("%CommanderName").Visible = GetNode<Control>("%Lid").Visible = !takesBar;
     }
 
     /// <summary>A card, or an empty recess in its shape.</summary>
@@ -140,13 +138,11 @@ internal sealed partial class PawnCase : Control
             ButtonSound.Silence(this);
         }
 
-        public static TextureRect Recess() =>
-            Look.Picture(Look.Ui(UiNames.CardSlot), new Rect2(0, 0, Width, CharacterCard.HeightFor(Width)).Grow(Rim));
-
         public override void _Ready()
         {
-            _recess = Recess();
-            (_frame.Position, _frame.Size) = (_recess.Position, _recess.Size);
+            var recess = new Rect2(Vector2.Zero, Size).Grow(Rim);
+            (_frame.Position, _frame.Size) = (recess.Position, recess.Size);
+            _recess = Look.Picture(Look.Ui(UiNames.CardSlot), recess);
             AddChild(_recess);
             AddChild(_frame);
         }

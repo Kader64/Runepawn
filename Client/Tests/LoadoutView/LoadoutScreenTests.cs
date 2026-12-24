@@ -310,7 +310,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Press(_screen.GetNode<Button>("%Case/%StatusButton"));
 
         Equal(PawnTypes.Trapper, _client.Stored.Pawns[0]);
-        Equal("loadout.status.ready", _screen.GetNode<Label>("%Case/%Status").Text);
+        Equal("loadout.commander", _screen.GetNode<Label>("%Case/%Status").Text);
     }
 
     [EngineTest]

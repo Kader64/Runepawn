@@ -17,7 +17,6 @@
   "loadout.action.swap": "Swap in",
   "loadout.action.remove": "Remove",
   "loadout.action.choose": "Choose",
-  "loadout.status.ready": "Ready to play",
   "loadout.status.failed": "Not saved. Tap to try again",
   "loadout.status.swap": "Who should the {0} replace?",
   "loadout.status.missing_pawn": "Add 1 more pawn",
