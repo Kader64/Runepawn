@@ -24,6 +24,9 @@ Rolling and ending the turn score zero. An ability must gain more than its cost,
 | Place trap | when enemies approach the Trapper's tile |
 | Backstab | when it takes the Assassin out of danger or sets up a capture |
 | Charge | when it captures an enemy with something to lose |
+| Rage | when the Berserker is likely to reach its home lane before the rage ends |
+| Snowball | on the enemy that threatens most or has most to lose |
+| Brew | whenever it is ready |
 | Oracle reroll | when no move is worth more than `Reroll` |
 
 The numbers that shape its play are in `BotWeights.cs`. The chances are estimates and not rules: they ignore, for example, the Scent bonus. What is allowed always comes from the list of legal actions.

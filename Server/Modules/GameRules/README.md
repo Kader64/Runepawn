@@ -1,6 +1,6 @@
 # GameRules
 
-The rules engine of a match of 2 to 4 players: a state and an action go in, a new state and events come out. It has no network, database, clock or randomness, so the same actions and rolls always give the same match.
+The rules engine of a match of 2 to 4 players: a state and an action go in, a new state and events come out. It has no network, database, clock or randomness of its own: dice and draws (`Draw`) come from the caller, so the same actions and rolls always give the same match.
 
 ## Contracts
 
@@ -26,7 +26,7 @@ Host finds the module by itself and registers it with `AddGameRules()`.
 | `Abilities/Active/` | parts of abilities that the player activates: `Targets` say whom, an `ActiveEffect` says what happens |
 | `Abilities/Passive/` | parts that work on their own, some under a `Condition` |
 | `Commander` | a commander: reroll, an order to a pawn, passive parts |
-| `Statuses/` | what stays on a pawn, e.g. poison |
+| `Statuses/` | what stays on a pawn, e.g. poison, and `WaitingEffect`: what waits for the next moved pawn. See the [effect dictionary](../../../Docs/effect-dictionary.md) |
 | `BoardObjects/` | what pawns leave on the board, e.g. a trap |
 
 ## Adding a pawn
@@ -44,6 +44,7 @@ A commander is an entry in `Rulebook` too, made of the same parts as pawns:
 - `Passives` work for all pawns of the player.
 - `Order` is an `ActivePart` that the player gives to one of their pawns, with the action `UseCommander`. The pawn acts as if the ability were its own, so it must be on the board, and it must not be stunned or have just left the start base. No commander has an order yet.
 - `CanReroll` repeats a roll.
+- `SureSixAfterTurns` replaces the general number of turns before a guaranteed 6.
 
 ## Adding a thing on the board
 
@@ -57,7 +58,7 @@ A `BoardObject` says what happens to a pawn that stops on its tile, and what is 
 | uses per match | only commanders |
 | cooldown | ready again the given number of the owner's turns later; a capture does not shorten it |
 
-An ability can have uses, a cooldown, both or neither. No character has a cooldown yet.
+An ability can have uses, a cooldown, both or neither.
 
 ## Notes for callers
 
@@ -81,11 +82,14 @@ Agreed with Kader on December 23, 2026:
 8. The Jester cannot end its move on a tile with another pawn.
 9. A start tile protects nobody. A pawn leaving the start base captures an enemy that stands there, and cannot leave while an ally does.
 
-The rules of Inferno, Soul Collector, Cavalry, Famine and Siren are in `Docs/project-description.md`. Details of the engine:
+The rules of the other characters are in `Docs/project-description.md`. Details of the engine:
 
 - A Siren pulls at the start of her owner's turn, so the enemies always have a whole turn after her move. A pulled pawn changes its tile, so its count in the fire starts again.
 - A Siren pulls the nearest pawns first, so they make room for those behind them.
 - A status is removed right after the action that removes its cause, e.g. when Inferno moves away.
+- Speed from a potion is not added when the pawn would overshoot home. Otherwise the last pawn of a player could be blocked for good.
+- A shield counts down after the other statuses, so it still protects from what ends in the same turn.
+- A Phoenix captured on its own start tile is not reborn, because the capturer already stands there.
 - Backstab can still aim at a Jester, because it does nothing to it.
 
 Consequences of the rule of one pawn per tile, inferred by Claude:
