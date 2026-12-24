@@ -26,11 +26,11 @@ The rules for spacing, alignment, colors, text and icons are in [`Docs/ui-style.
 
 ## Showing pawns
 
-Render the real models instead of adding pictures, so that a new pawn needs no graphics here.
+Cards use the drawn characters from `Client/Assets/Cards`. Everything else renders the real models, so that a new pawn needs no graphics here.
 
 | Picture | Camera |
 | --- | --- |
-| One pawn in a card or in the case | Field of view 18°, looking at the height 0.95 from an angle of 0.18 rad, 2.3 units of height visible. `pawn_dent.png` (600x760) uses the same camera, so a pawn rendered at this ratio fits the hollow |
+| One pawn | Field of view 18°, looking at the height 0.95 from an angle of 0.18 rad, 2.3 units of height visible. `pawn_dent.png` (600x760) uses the same camera, so a pawn rendered at this ratio fits the hollow |
 | Pawns on `podium.png` (1080x900) | Field of view 15.6°, at (0, 5.9, 16.6), looking at (0, 0.45, 0). Pawns at scale 1.12 at (∓0.72, 0.75) and (∓1.45, -0.55), turned by ±0.18 and ±0.25 rad towards the middle |
 
 Keep the ratio of the podium picture and fit it to the width. A camera which only keeps its vertical field of view cuts the outer pawns on tall phones.
