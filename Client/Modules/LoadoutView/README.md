@@ -1,6 +1,6 @@
 # LoadoutView
 
-The screen where the player browses pawns and commanders and builds a loadout. It works as a whole screen (`ScreenId.Loadout`) and as a tab of the main menu. In a tab it hides its own Menu button.
+The screen where the player browses pawns and commanders and builds up to three loadouts. It works as a whole screen (`ScreenId.Loadout`) and as a tab of the main menu. In a tab it has no bar with a title and a Menu button, and its list goes on under the camera.
 
 ## Contracts
 
@@ -8,7 +8,7 @@ The screen where the player browses pawns and commanders and builds a loadout. I
 | --- | --- |
 | `IScreen` | Implements, in `LoadoutScreen` |
 | `IBackButtonHandler` | Implements: closes the details, then cancels a swap. The menu has to pass the press on to a tab |
-| `ILoadoutClient` | Reads the catalog, collection and loadout once, when the screen opens. Saves the loadout |
+| `ILoadoutClient` | Reads the catalog, collection and loadout once, when the screen opens. Saves the loadouts |
 | `IEconomyClient` | Reads the balance and the prices of missing pawns and commanders, and buys them. Without an answer the screen works and shows no prices |
 | `IScreenNavigator` | Returns to `Home`. `Current` tells whether the screen is a tab |
 | `ILocalizer` | Texts with numbers |
@@ -18,9 +18,10 @@ The screen where the player browses pawns and commanders and builds a loadout. I
 
 ## Behaviour
 
-- **Case:** the loadout is a case with four recesses for the cards of pawns and a strip with the commander below them. It scrolls together with the collection. The strip also carries the status: what is missing stands next to the commander, and a swap or a failed save takes the whole strip.
+- **Case:** the open loadout is a band over the whole width with four places for the cards of pawns and a strip with the commander below them. It scrolls together with the collection. The strip also carries the status: what is missing stands next to the commander, and a swap or a failed save takes the whole strip.
+- **Tabs:** one for each loadout. The open one plays in the next match, as soon as it is complete. An incomplete one keeps its gap on the screen, and the server keeps the last complete one that was open. A server that sends a single loadout gives no tabs.
 - **Saving:** there is no Save button. Every change that leaves the loadout complete is saved at once. An incomplete loadout is never sent, so the server keeps the last complete one. After an error the choice stays on the screen and a touch of the status line repeats the save.
-- **One request at a time:** changes made during a save are sent after it, only the newest state. A save that is running when the screen closes still finishes.
+- **One request at a time:** changes made during a save are sent after it, only the newest state of each loadout, and the open one last. A save that is running when the screen closes still finishes.
 - **Swapping:** with a full loadout, the player picks a pawn and then points at the place it should take. A touch of the status line or the back button cancels. A pawn already in the loadout trades places, so there are no duplicates.
 - **Not owned:** such pawns and commanders are darkened. One that is for sale shows its price in Crowns, and its window sells it. After the purchase the same window offers to use it. When something is missing, the collection and prices are read again each time the tab appears, so a bought pawn is there at once.
 - **Cards:** every character is a drawn card from `AssetFolders.Cards`: the mountains and the frame of its set, and the character between them. A character without a drawing shows an empty card, and one without a set gets the frame of the Heralds of Doom.
@@ -39,9 +40,9 @@ The module holds only its own `loadout.*` keys. The names and descriptions of pa
 
 | File | Content |
 | --- | --- |
-| `LoadoutEditor.cs` | The edited loadout and saving, without Godot types |
+| `LoadoutEditor.cs` | The edited loadouts and saving, without Godot types |
 | `LoadoutScreen.cs`, `.tscn` | The screen |
-| `PawnCase.cs`, `.tscn` | The case with the commander, places and status |
+| `PawnCase.cs`, `.tscn` | The case with the tabs, commander, places and status |
 | `CollectionCard.cs` | Card of a pawn or commander with its price or state |
 | `AbilityFilter.cs` | Kinds of abilities |
 
@@ -55,4 +56,4 @@ The cards, buttons, the window with details and prices, and the list that spring
 godot --path Client res://Tests/LoadoutView/preview.tscn -- locale=pl
 ```
 
-`locked=1` takes away some pawns, which then have a price. With `shots=/some/folder` it saves pictures of the main states and quits. `insets=130,70` keeps the top and bottom free, like a camera hole and a gesture bar do.
+`tab=1` shows it as a tab of the menu. `locked=1` takes away some pawns, which then have a price. With `shots=/some/folder` it saves pictures of the main states and quits. `insets=130,70` keeps the top and bottom free, like a camera hole and a gesture bar do.

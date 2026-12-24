@@ -11,7 +11,7 @@ using Error = Runepawn.Contracts.Common.Error;
 namespace Runepawn.Client.LoadoutView;
 
 /// <summary>
-/// The case with the loadout and the collection below, which scroll together.
+/// The case with the loadouts of the player and the collection below, which scroll together.
 /// Works as a whole screen and as a tab of the main menu.
 /// </summary>
 internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandler
@@ -58,12 +58,23 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         GetNode<Control>("Background").Visible = !isTab;
         var back = GetNode<Button>("%Back");
         back.Visible = !isTab;
+        GetNode<Control>("%Header").Visible = !isTab;
+        if (isTab)
+        {
+            ItemRectChanged += FillStripAbove;
+            FillStripAbove();
+        }
         back.Pressed += () => _navigator.Show(ScreenId.Home);
 
         GetNode<ScreenMessage>("%Message").RetryPressed += Load;
         _case.CommanderPressed += () => ShowCommander(Commander!);
         _case.PlacePressed += OnPlacePressed;
         _case.StatusPressed += OnStatusPressed;
+        _case.TabPressed += number =>
+        {
+            _incoming = null;
+            _editor.Open(number);
+        };
         AddFilters();
 
         Resized += FitColumns;
@@ -118,8 +129,21 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         RenderCommanders();
     }
 
+    /// <summary>The list has no bar over it in a tab, so its cards slide under the camera instead of ending at a line.</summary>
+    private void FillStripAbove()
+    {
+        var above = Math.Max(0, GlobalPosition.Y);
+        GetNode<Control>("%Content").OffsetTop = -above;
+        var page = GetNode<SpringPage>("%Content/Page");
+        page.Top = Spacing.Parts + above;
+        page.UpdateMinimumSize();
+        page.QueueSort();
+    }
+
     private void RenderCase()
     {
+        // A single loadout, from a server that keeps no more, needs no tabs.
+        _case.ShowTabs([.. Enumerable.Range(1, _editor.Count).Where(_ => _editor.Count > 1).Select(number => _texts.Translate("loadout.tab", number))], _editor.Number);
         _case.ShowCommander(Commander, PictureOf(Commander));
         for (var slot = 0; slot < LoadoutEditor.SlotCount; slot++)
         {
@@ -283,7 +307,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     {
         var scroll = GetNode<ScrollContainer>("%Content");
         var top = target.GlobalPosition.Y - scroll.GlobalPosition.Y + scroll.ScrollVertical;
-        CreateTween().TweenProperty(scroll, "scroll_vertical", (int)top - 16, ScrollSeconds)
+        CreateTween().TweenProperty(scroll, "scroll_vertical", (int)(top - Spacing.Label - Math.Max(0, GlobalPosition.Y - scroll.GlobalPosition.Y)), ScrollSeconds)
             .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
     }
 
@@ -349,6 +373,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
 
     private void FitColumns()
     {
+        _case.FitBand(Size.X);
         foreach (var name in new[] { "%PawnGrid", "%CommanderGrid" })
         {
             var grid = GetNode<GridContainer>(name);

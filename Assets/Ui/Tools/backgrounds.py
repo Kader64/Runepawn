@@ -2,7 +2,7 @@
 import math
 import random
 
-from shapes import polygon, rune, svg
+from shapes import OUTLINE, octagon, polygon, rune, svg
 
 W, H = 1080, 2400
 # Hills reach below the picture, because the whole landscape is moved up.
@@ -110,6 +110,18 @@ CARD_COLORS = {
     "doom": ("#d3dcf2", "#7284b0", "#4a5885", "#7284b0"),
     "commanders": ("#ffe2b0", "#e9784f", "#a8405a", "#d5664f"),
 }
+
+
+def commander_window(width, height):
+    """Behind the commander in the loadout: the colors of its card in a small window with cut corners."""
+    light, dark, shade, lit = CARD_COLORS["commanders"]
+    window = octagon(8, 8, width - 16, height - 16, 18)
+    body = f'<path d="{octagon(3, 3, width - 6, height - 6, 21)}" fill="{OUTLINE}"/><path d="{window}" fill="{dark}"/><g clip-path="url(#window)">'
+    body += "".join(f'<circle cx="{width / 2}" cy="{height * .5}" r="{r}" fill="{light}" fill-opacity="{opacity}"/>' for r, opacity in [(62, .3), (42, .45)])
+    for peak, left, right in [((30, 58), -14, 66), ((width - 26, 50), width - 66, width + 22)]:
+        body += polygon([(left, height), peak, (right, height)], shade) + polygon([peak, (right, height), (peak[0] + 8, height)], lit)
+    body += f'</g><path d="{window}" fill="none" stroke="{dark}" stroke-width="5" stroke-linejoin="round"/>'
+    return svg(width, height, body, f'<clipPath id="window"><path d="{window}"/></clipPath>')
 
 
 def character_card(name):

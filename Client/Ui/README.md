@@ -65,7 +65,7 @@ Each is used in one module, some of them on several screens of it. Move it here 
 | `Menu` | `RuneRing`, `Runes` | The ring that shows the time of the search, and the shapes of the runes |
 | `Menu` | `SearchBlock`, `SearchPlayers` | The time until the player may search again, and the players who wait |
 | `Menu` | `LanguageWindow`, `ModeWindow` | Two `TitledWindow`s with a choice |
-| `LoadoutView` | `CollectionCard`, `PawnCase` | A card with its state or price, and the case with the loadout |
+| `LoadoutView` | `CollectionCard`, `PawnCase` | A card with its state or price, and the case with the loadout and its tabs |
 | `ShopView` | `ShopPage` | The `SpringPage` of the shop |
 | `ShopView` | `Wall`, `NewItems`, `SetWindow` | The wall of the shop, what the player has just bought, and the window of a set |
 | `MatchView` | `OpponentRow`, `EnemyBanner`, `OpponentTile`, `PlayerPlate`, `ResultRow` | Plates of the players |

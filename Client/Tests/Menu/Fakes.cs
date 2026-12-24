@@ -98,7 +98,7 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
     public Task<Result<ShopResponse>> TakeGiftAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<Result<CatalogResponse>> GetCatalogAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<Result<CollectionResponse>> GetCollectionAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
-    public Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, int? number = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<Result> JoinMatchAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<Result> SubmitActionAsync(MatchId match, long actionNumber, GameAction action, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<Result> ConfirmPresenceAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();

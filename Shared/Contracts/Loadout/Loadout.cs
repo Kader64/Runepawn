@@ -43,7 +43,11 @@ public sealed record PawnSetDefinition(
 
 /// <summary>Loadout saved by the player: 4 different pawns and a commander.</summary>
 /// <param name="Pawns">The order determines <c>PawnRef.Slot</c> in the match.</param>
-public sealed record PlayerLoadout(IReadOnlyList<PawnTypeId> Pawns, CommanderId Commander);
+public sealed record PlayerLoadout(IReadOnlyList<PawnTypeId> Pawns, CommanderId Commander)
+{
+    /// <summary>How many loadouts every player has. They are numbered from 1.</summary>
+    public const int SavedCount = 3;
+}
 
 /// <summary>Loadout with full definitions. GameSession passes it to GameRules, so that ability uses have a single source.</summary>
 public sealed record MatchLoadout(IReadOnlyList<PawnDefinition> Pawns, CommanderDefinition Commander);
@@ -58,9 +62,13 @@ public sealed record CollectionResponse(
     IReadOnlyList<PawnTypeId> Pawns,
     IReadOnlyList<CommanderId> Commanders) : Message;
 
-public sealed record LoadoutResponse(PlayerLoadout Loadout) : Message;
+/// <param name="Loadout">The active one, which plays in the next match.</param>
+/// <param name="Number">Number of the active one.</param>
+/// <param name="All">All loadouts in the order of their numbers. <c>null</c> from a server that keeps only one.</param>
+public sealed record LoadoutResponse(PlayerLoadout Loadout, int Number = 1, IReadOnlyList<PlayerLoadout>? All = null) : Message;
 
-public sealed record SaveLoadoutRequest(PlayerLoadout Loadout) : Message;
+/// <param name="Number">The loadout to replace, which also becomes the active one. <c>null</c> replaces the active one.</param>
+public sealed record SaveLoadoutRequest(PlayerLoadout Loadout, int? Number = null) : Message;
 
 /// <summary>Implemented by Loadout. Called by Host, <see cref="GetMatchLoadoutAsync"/> also by Matchmaking and GameSession, and the catalog, the collection and <see cref="GrantAsync"/> by Economy.</summary>
 public interface ILoadoutService

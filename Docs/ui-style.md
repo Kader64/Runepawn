@@ -27,7 +27,9 @@ Sizes are in units of the 1080 wide viewport. In the code they are in [`Client/U
 
 ## Header
 
-Every screen of the menu except Battle starts with `ScreenHeader`: a bar 136 high with the title 96 on the left. The title keeps 41 between its baseline and the gold line. Only the shop shows the balances in it. The loadout shows them when something is for sale in an open window. The list scrolls under the bar.
+Every screen of the menu except Battle and the loadout starts with `ScreenHeader`: a bar 136 high with the title 96 on the left. The title keeps 41 between its baseline and the gold line. Only the shop shows the balances in it. The list scrolls under the bar.
+
+The loadout has no bar and no title, because the tab bar already says where the player is. It starts with the tabs of the loadouts, which scroll away with the list. The balances appear at the top only while something is for sale in an open window.
 
 A section of the loadout has its name on the left and the line with gems after it. Ribbons are only for the sets.
 
@@ -47,7 +49,8 @@ A section of the loadout has its name on the left and the line with gems after i
 - A question, a choice or a message uses one window, `TitledWindow`: the title 84, the line, the content, the main button and below it the other one. Only the color of the title may differ. It has a cross only when the player may leave without choosing.
 - The window of a character is the same on every screen: the mountains of its set, its group on the lower edge of the picture (the set of a pawn, "Commander" for a commander), the name, the ability, and one row of buttons 144 high. A line with an arrow below the description unfolds the exact rules and folds them again. While something is for sale, there is a note above the buttons and both balances stand at the top of the screen.
 - A price on a card is centered in its width, at the bottom of the portrait. It never covers the eyes.
-- An empty place is a plain flat recess in the shape of a card, 8 wider on every side, without a picture or text in it.
+- An empty place is a plain flat recess in the shape of a card, 8 wider on every side, without a picture or text in it. A card covers it completely.
+- The loadout is a violet band from edge to edge between two gold lines. Its four cards fill the content, 246 wide with gaps of 16. The tabs grow out of the band: the chosen one has its color and gold frame without a line between them, the others are `night` and 14 lower.
 - The ribbon of a set is 856 x 128, with its text 72 from both ends. Its color comes from the set.
 - Nothing stands in front of a window in the wall. The shop has one row of three large windows, only at its very top, 72 above the first ribbon.
 - A long list has no floor or other ending. It can be pulled a little past its end and springs back.

@@ -159,6 +159,24 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     }
 
     [EngineTest]
+    public async Task Tab_opens_another_loadout()
+    {
+        await OpenAsync();
+        Equal(3, Tabs.Count);
+
+        Press(Tabs[1]);
+        Press(Cards("%PawnGrid")[4]);
+        Press(Action);
+        Press(Places[0]);
+        Equal(2, _client.Number);
+        Check(HasText(Places[0], "pawn.trapper.name"), "The second loadout has the Trapper.");
+
+        Press(Tabs[0]);
+        Equal(1, _client.Number);
+        Check(HasText(Places[0], "pawn.wolf.name"), "The first loadout keeps the Wolf.");
+    }
+
+    [EngineTest]
     public async Task Incomplete_loadout_is_not_saved_until_it_is_filled()
     {
         await OpenAsync();
@@ -499,6 +517,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Check(!filter._HasPoint(new Vector2(20, -30)), "The filter takes touches meant for something else.");
     }
 
+    private List<Button> Tabs => Cards("%Case/%Tabs");
     private List<Button> SetFilters => Cards("%SetFilters");
 
     private CharacterWindow Details => _screen.GetNode<CharacterWindow>("Details");

@@ -26,6 +26,33 @@ public sealed class LoadoutEditorTests
     }
 
     [Fact]
+    public async Task Open_loadout_is_the_active_one_and_the_others_keep_their_changes()
+    {
+        await _editor.LoadAsync();
+        var gate = new TaskCompletionSource();
+        _client.SaveGate = gate.Task;
+
+        // The second change of the first loadout still waits when the player opens the second one.
+        _editor.Place(PawnTypes.Trapper, 0);
+        _editor.Place(PawnTypes.Assassin, 1);
+        _editor.Open(2);
+        Assert.Equal(FakeLoadoutClient.Default.Pawns, _editor.Slots.Select(slot => slot!.Value));
+        gate.SetResult();
+
+        Assert.Equal(SaveState.Saved, _editor.SaveState);
+        Assert.Equal(2, _client.Number);
+        Assert.Equal([PawnTypes.Trapper, PawnTypes.Assassin], _client.All[0].Pawns.Take(2));
+        Assert.Equal(FakeLoadoutClient.Default.Pawns, _client.All[1].Pawns);
+
+        // An incomplete loadout does not play.
+        _editor.Remove(PawnTypes.Wolf);
+        _editor.Open(3);
+        _editor.Open(2);
+        Assert.Equal(SaveState.Incomplete, _editor.SaveState);
+        Assert.Equal(3, _client.Number);
+    }
+
+    [Fact]
     public async Task Failed_load_reports_the_error_and_can_be_repeated()
     {
         _client.Failure = ErrorCode.NoConnection;

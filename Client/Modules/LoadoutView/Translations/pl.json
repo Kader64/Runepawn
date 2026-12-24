@@ -1,5 +1,6 @@
 {
   "loadout.title": "Zestaw",
+  "loadout.tab": "Zestaw {0}",
   "loadout.back": "Menu",
   "loadout.loading": "Wczytywanie zestawu…",
   "loadout.pawns": "Pionki",

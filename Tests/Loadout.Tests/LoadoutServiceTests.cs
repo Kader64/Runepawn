@@ -214,6 +214,43 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
         }
     }
 
+    [Fact]
+    public async Task Every_loadout_is_kept_and_the_one_saved_last_plays()
+    {
+        await RegisterAsync();
+        var first = await SavedPawnsAsync();
+
+        var saved = (await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other, 2))).Value!;
+        var read = (await Loadouts.GetLoadoutAsync(_player)).Value!;
+
+        Assert.All([saved, read], response =>
+        {
+            Assert.Equal(2, response.Number);
+            Assert.Equal(Other.Pawns, response.Loadout.Pawns);
+            Assert.Equal([first, Other.Pawns, first], response.All!.Select(loadout => loadout.Pawns));
+        });
+        Assert.Equal(Other.Pawns, (await Loadouts.GetMatchLoadoutAsync(_player)).Value!.Pawns.Select(pawn => pawn.Id));
+        Assert.Equal(ErrorCode.InvalidRequest, (await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other, 4))).Error?.Code);
+    }
+
+    [Fact]
+    public async Task Player_from_before_the_loadouts_were_numbered_keeps_theirs()
+    {
+        await RegisterAsync();
+        await Loadouts.SaveLoadoutAsync(_player, new SaveLoadoutRequest(Other));
+        await _services.DisposeAsync();
+        await database.ExecuteAsync("""
+            DELETE FROM loadout.loadouts WHERE NOT active;
+            ALTER TABLE loadout.loadouts DROP CONSTRAINT loadouts_pkey, DROP COLUMN number, DROP COLUMN active, ADD PRIMARY KEY (player_id);
+            """);
+
+        _services = await StartModuleAsync();
+
+        var response = (await Loadouts.GetLoadoutAsync(_player)).Value!;
+        Assert.Equal(1, response.Number);
+        Assert.Equal([Other.Pawns, Other.Pawns, Other.Pawns], response.All!.Select(loadout => loadout.Pawns));
+    }
+
     private Task RegisterAsync() =>
         _services.GetRequiredService<IServerEventHandler<PlayerRegistered>>()
             .HandleAsync(new PlayerRegistered(_player), CancellationToken.None);

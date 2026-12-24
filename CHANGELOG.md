@@ -4,8 +4,10 @@ What players notice in each version, newest first. Every such change adds its li
 
 ## Next version
 
+- You can keep three loadouts and switch between them with the tabs at the top of the loadout. The open one plays in a match. At first all three are your present loadout.
+- The loadout has a new look over the whole width, with larger cards and without the title at the top.
 - The cards of characters in the loadout and the shop no longer make a sound.
-- Buttons sound only when you click them, not when a finger on them starts to scroll, and the click is softer.
+- Buttons sound only when you click them, not when a finger on them starts to scroll, and the click is a little quieter.
 - A finger scrolls either sideways or up and down, never both at once.
 
 ## 0.5.1 (2026-12-24)

@@ -15,18 +15,31 @@ internal enum SaveState
 }
 
 /// <summary>
-/// The loadout being edited, without any Godot types. Every change that leaves the loadout complete is saved
-/// at once. An incomplete loadout is never sent.
+/// The loadouts of the player, one of them being edited, without any Godot types. Every change that leaves a loadout complete is saved
+/// at once. An incomplete loadout is never sent. The complete one that is open plays in the next match.
 /// </summary>
 internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient economy)
 {
     public const int SlotCount = 4;
 
-    private readonly PawnTypeId?[] _slots = new PawnTypeId?[SlotCount];
+    /// <summary>One loadout of the player, as it is on the screen.</summary>
+    private sealed class Draft
+    {
+        public readonly PawnTypeId?[] Slots = new PawnTypeId?[SlotCount];
+        public CommanderId? Commander;
+        /// <summary>What the server has.</summary>
+        public PlayerLoadout? Saved;
+
+        public PlayerLoadout? Complete =>
+            Commander is { } commander && Slots.All(slot => slot is not null) ? new PlayerLoadout([.. Slots.Select(slot => slot!.Value)], commander) : null;
+    }
+
+    private Draft[] _drafts = [new()];
+    /// <summary>Number of the active loadout on the server.</summary>
+    private int _savedNumber = 1;
     private HashSet<PawnTypeId> _ownedPawns = [];
     private HashSet<CommanderId> _ownedCommanders = [];
     private ShopResponse? _shop;
-    private PlayerLoadout? _saved;
     private bool _refreshing;
     private bool _saving;
     /// <summary>Grows with every purchase, so that an answer asked for before it is not used after it.</summary>
@@ -38,14 +51,20 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
     public IReadOnlyList<PawnDefinition> Pawns { get; private set; } = [];
     public IReadOnlyList<CommanderDefinition> Commanders { get; private set; } = [];
     public IReadOnlyList<PawnSetDefinition> Sets { get; private set; } = [];
-    public IReadOnlyList<PawnTypeId?> Slots => _slots;
-    public CommanderId? Commander { get; private set; }
+    public IReadOnlyList<PawnTypeId?> Slots => Current.Slots;
+    public CommanderId? Commander => Current.Commander;
+
+    /// <summary>How many loadouts there are. A server from before they were added keeps one.</summary>
+    public int Count => _drafts.Length;
+    /// <summary>Number of the open loadout, from 1.</summary>
+    public int Number { get; private set; } = 1;
+    private Draft Current => _drafts[Number - 1];
 
     public bool IsLoaded { get; private set; }
     public Error? LoadError { get; private set; }
     public Error? SaveError { get; private set; }
 
-    public int MissingPawns => _slots.Count(slot => slot is null);
+    public int MissingPawns => Current.Slots.Count(slot => slot is null);
     public bool IsComplete => MissingPawns == 0 && Commander is not null;
 
     public SaveState SaveState =>
@@ -58,7 +77,7 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
     public bool Owns(CommanderId commander) => _ownedCommanders.Contains(commander);
 
     /// <summary>Slot that holds the pawn, or -1.</summary>
-    public int SlotOf(PawnTypeId pawn) => Array.IndexOf(_slots, pawn);
+    public int SlotOf(PawnTypeId pawn) => Array.IndexOf(Current.Slots, pawn);
 
     public PawnDefinition? Pawn(PawnTypeId? id) => Pawns.FirstOrDefault(pawn => pawn.Id == id);
 
@@ -92,7 +111,7 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
             var (catalog, collection, loadout) = (await catalogTask, await collectionTask, await loadoutTask);
 
             if (catalog.IsSuccess && collection.IsSuccess && loadout.IsSuccess)
-                Fill(catalog.Value, collection.Value, loadout.Value.Loadout);
+                Fill(catalog.Value, collection.Value, loadout.Value);
             else
                 LoadError = catalog.Error ?? collection.Error ?? loadout.Error;
         }
@@ -184,7 +203,7 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
     /// <summary>Puts the pawn into the first empty slot. Returns <c>false</c> when there is none.</summary>
     public bool Add(PawnTypeId pawn)
     {
-        var empty = Array.IndexOf(_slots, null);
+        var empty = Array.IndexOf(Current.Slots, null);
         return empty >= 0 && SlotOf(pawn) < 0 && Place(pawn, empty);
     }
 
@@ -193,8 +212,8 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
     {
         if (!Owns(pawn) || Pawn(pawn) is null) return false;
         var previous = SlotOf(pawn);
-        if (previous >= 0) _slots[previous] = _slots[slot];
-        _slots[slot] = pawn;
+        if (previous >= 0) Current.Slots[previous] = Current.Slots[slot];
+        Current.Slots[slot] = pawn;
         OnEdited();
         return true;
     }
@@ -203,34 +222,48 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
     {
         var slot = SlotOf(pawn);
         if (slot < 0) return;
-        _slots[slot] = null;
+        Current.Slots[slot] = null;
         OnEdited();
     }
 
     public bool Choose(CommanderId commander)
     {
         if (!Owns(commander) || Commanders.All(c => c.Id != commander)) return false;
-        Commander = commander;
+        Current.Commander = commander;
         OnEdited();
         return true;
     }
 
+    /// <summary>Opens another loadout. It plays in the next match as soon as it is complete.</summary>
+    public void Open(int number)
+    {
+        if (number == Number || number < 1 || number > Count) return;
+        Number = number;
+        OnEdited();
+    }
+
     public void RetrySave() => OnEdited();
 
-    private void Fill(CatalogResponse catalog, CollectionResponse collection, PlayerLoadout loadout)
+    private void Fill(CatalogResponse catalog, CollectionResponse collection, LoadoutResponse loadouts)
     {
         Pawns = catalog.Pawns;
         Commanders = catalog.Commanders;
         Sets = catalog.Sets;
         Fill(collection);
 
-        // Whatever this client cannot show or the player does not own leaves an empty slot to fill.
-        var usable = loadout.Pawns.Distinct().Where(id => Owns(id) && Pawn(id) is not null).Take(SlotCount).ToList();
-        for (var slot = 0; slot < SlotCount; slot++) _slots[slot] = slot < usable.Count ? usable[slot] : null;
-        Commander = Owns(loadout.Commander) && Commanders.Any(c => c.Id == loadout.Commander) ? loadout.Commander : null;
-
-        _saved = loadout;
+        _drafts = [.. (loadouts.All ?? [loadouts.Loadout]).Select(DraftOf)];
+        Number = _savedNumber = loadouts.Number;
         IsLoaded = true;
+    }
+
+    /// <summary>Whatever this client cannot show or the player does not own leaves an empty slot to fill.</summary>
+    private Draft DraftOf(PlayerLoadout loadout)
+    {
+        var draft = new Draft { Saved = loadout };
+        var usable = loadout.Pawns.Distinct().Where(id => Owns(id) && Pawn(id) is not null).Take(SlotCount).ToList();
+        for (var slot = 0; slot < usable.Count; slot++) draft.Slots[slot] = usable[slot];
+        if (Owns(loadout.Commander) && Commanders.Any(c => c.Id == loadout.Commander)) draft.Commander = loadout.Commander;
+        return draft;
     }
 
     private void Fill(CollectionResponse collection)
@@ -246,18 +279,19 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
         Changed?.Invoke();
     }
 
-    /// <summary>One request at a time. Changes made during a request are sent after it, only the newest one.</summary>
+    /// <summary>One request at a time. Changes made during a request are sent after it, only the newest state of each loadout.</summary>
     private async Task SaveAsync()
     {
         _saving = true;
-        while (Snapshot() is { } loadout && !Same(loadout, _saved))
+        while (NextToSave() is { } next)
         {
-            var error = await SendAsync(loadout);
+            var error = await SendAsync(next.Number, next.Loadout);
             if (error is null)
             {
-                _saved = loadout;
+                _drafts[next.Number - 1].Saved = next.Loadout;
+                _savedNumber = next.Number;
             }
-            else if (Snapshot() is not { } newest || Same(newest, loadout))
+            else if (NextToSave() is not { } newest || newest.Number == next.Number && Same(newest.Loadout, next.Loadout))
             {
                 SaveError = error;
                 break;
@@ -267,20 +301,26 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
         Changed?.Invoke();
     }
 
-    private async Task<Error?> SendAsync(PlayerLoadout loadout)
+    /// <summary>The open loadout goes last, because the server plays the one it got last.</summary>
+    private (int Number, PlayerLoadout Loadout)? NextToSave()
+    {
+        foreach (var number in Enumerable.Range(1, Count).OrderBy(number => number == Number))
+            if (_drafts[number - 1].Complete is { } loadout && (!Same(loadout, _drafts[number - 1].Saved) || number == Number && number != _savedNumber))
+                return (number, loadout);
+        return null;
+    }
+
+    private async Task<Error?> SendAsync(int number, PlayerLoadout loadout)
     {
         try
         {
-            return (await client.SaveLoadoutAsync(loadout)).Error;
+            return (await client.SaveLoadoutAsync(loadout, number)).Error;
         }
         catch (Exception exception)
         {
             return new Error(ErrorCode.Unknown, exception.Message);
         }
     }
-
-    private PlayerLoadout? Snapshot() =>
-        IsComplete ? new PlayerLoadout([.. _slots.Select(slot => slot!.Value)], Commander!.Value) : null;
 
     private static bool Same(PlayerLoadout a, PlayerLoadout? b) =>
         b is not null && a.Commander == b.Commander && a.Pawns.SequenceEqual(b.Pawns);

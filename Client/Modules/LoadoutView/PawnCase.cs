@@ -7,15 +7,15 @@ using Runepawn.Contracts.Loadout;
 namespace Runepawn.Client.LoadoutView;
 
 /// <summary>
-/// The case with the loadout: four places for pawns and a strip with the commander below them. The strip also carries the status:
+/// The case with the open loadout, a band from edge to edge: tabs of all loadouts that grow out of it, four places for pawns and a strip
+/// with the commander below them. The strip also carries the status:
 /// a short one stands in place of the caption, and a question or a failure takes the whole strip until it is answered.
 /// It only shows what it is given and reports touches.
 /// </summary>
 internal sealed partial class PawnCase : Control
 {
-    /// <summary>The first card, and the distance to the next one: a card is 224 wide with a gap of 24.</summary>
-    private static readonly Vector2 FirstPlace = new(32, 32);
-    private const int PlaceStep = Place.Width + 24;
+    /// <summary>Four cards fill the content of a screen.</summary>
+    private const int PlaceStep = Place.Width + Spacing.Label;
 
     private readonly List<Place> _places = [];
     private Label _status = null!;
@@ -23,6 +23,8 @@ internal sealed partial class PawnCase : Control
     public event Action? CommanderPressed;
     public event Action<int>? PlacePressed;
     public event Action? StatusPressed;
+    /// <summary>With the number of the loadout, from 1.</summary>
+    public event Action<int>? TabPressed;
 
     public override void _Ready()
     {
@@ -34,10 +36,52 @@ internal sealed partial class PawnCase : Control
         for (var i = 0; i < LoadoutEditor.SlotCount; i++)
         {
             var slot = i;
-            var place = new Place { Name = $"Place{slot}", Position = FirstPlace + new Vector2(slot * PlaceStep, 0) };
+            var place = new Place { Name = $"Place{slot}", Position = new Vector2(slot * PlaceStep, 0) };
             place.Pressed += () => PlacePressed?.Invoke(slot);
             _places.Add(place);
             GetNode("%Places").AddChild(place);
+        }
+    }
+
+    /// <summary>The band reaches both edges of the screen, however wide it is.</summary>
+    public void FitBand(float screenWidth)
+    {
+        var band = GetNode<Control>("%Band");
+        (band.OffsetLeft, band.OffsetRight) = ((CustomMinimumSize.X - screenWidth) / 2, (CustomMinimumSize.X + screenWidth) / 2);
+    }
+
+    /// <param name="names">Translated.</param>
+    /// <param name="open">Number of the open loadout, from 1.</param>
+    public void ShowTabs(IReadOnlyList<string> names, int open)
+    {
+        var row = GetNode<Container>("%Tabs");
+        if (row.GetChildCount() != names.Count) AddTabs(row, names.Count);
+        for (var i = 0; i < names.Count; i++)
+        {
+            var tab = row.GetChild<Button>(i);
+            tab.Text = names[i];
+            tab.SetPressedNoSignal(i + 1 == open);
+        }
+    }
+
+    private void AddTabs(Container row, int count)
+    {
+        Look.Clear(row);
+        var group = new ButtonGroup();
+        for (var i = 1; i <= count; i++)
+        {
+            var number = i;
+            var tab = new TouchButton
+            {
+                ThemeTypeVariation = ThemeVariations.CaseTabButton,
+                AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                ToggleMode = true,
+                ButtonGroup = group,
+                MouseFilter = MouseFilterEnum.Pass,
+            };
+            tab.Pressed += () => TabPressed?.Invoke(number);
+            row.AddChild(tab);
         }
     }
 
@@ -71,20 +115,20 @@ internal sealed partial class PawnCase : Control
         GetNode<Control>("%CommanderCaption").Visible = text == "";
     }
 
-    /// <summary>A recess in the shape of a card, which stays around the card that lies in it.</summary>
+    /// <summary>A card, or an empty recess in its shape.</summary>
     private sealed partial class Place : CardButton
     {
-        public const int Width = 224;
-        private const int Height = 300;
+        public const int Width = 246;
         /// <summary>How far the recess reaches out from under the card.</summary>
         private const int Rim = 8;
 
         private readonly Panel _frame = new() { ThemeTypeVariation = ThemeVariations.CaseSlotChosenPanel, MouseFilter = MouseFilterEnum.Ignore };
+        private TextureRect _recess = null!;
         private CharacterCard? _card;
 
         public Place()
         {
-            Size = new Vector2(Width, Height);
+            Size = new Vector2(Width, CharacterCard.HeightFor(Width));
             ButtonSound.Silence(this);
         }
 
@@ -92,7 +136,8 @@ internal sealed partial class PawnCase : Control
         {
             var recess = new Rect2(Vector2.Zero, Size).Grow(Rim);
             (_frame.Position, _frame.Size) = (recess.Position, recess.Size);
-            AddChild(Look.Picture(Look.Ui(UiNames.CardSlot), recess));
+            _recess = Look.Picture(Look.Ui(UiNames.CardSlot), recess);
+            AddChild(_recess);
             AddChild(_frame);
         }
 
@@ -104,6 +149,7 @@ internal sealed partial class PawnCase : Control
                 RemoveChild(_card);
                 _card.QueueFree();
             }
+            _recess.Visible = pawn is null;
             _card = pawn is null ? null : CharacterCard.ForPawn(pawn, set, Width);
             if (_card is null) return;
             AddChild(_card);
