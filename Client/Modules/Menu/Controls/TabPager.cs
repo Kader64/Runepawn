@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 
 namespace Runepawn.Client.Menu;
 
@@ -8,8 +9,6 @@ namespace Runepawn.Client.Menu;
 /// </summary>
 internal sealed partial class TabPager : Control
 {
-    /// <summary>Movement in pixels after which a touch becomes a swipe or a vertical scroll.</summary>
-    private const float Threshold = 24;
     private const float PageShareToTurn = 0.25f;
     private const float FlickSpeed = 1100;
     private const float SlideSeconds = 0.25f;
@@ -103,8 +102,8 @@ internal sealed partial class TabPager : Control
         var moved = position - _start;
         if (_touch == Touch.Undecided)
         {
-            if (moved.Length() < Threshold) return;
-            if (Math.Abs(moved.X) < Math.Abs(moved.Y) * 1.3f)
+            if (!Swipe.IsDecided(moved)) return;
+            if (!Swipe.IsSideways(moved))
             {
                 _touch = Touch.None;
                 return;

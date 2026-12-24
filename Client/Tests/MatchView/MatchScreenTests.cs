@@ -153,7 +153,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         Check(!sound.Playing, "Nothing was pressed yet.");
 
         // The pawn buttons exist only after the first snapshot.
-        _screen.Hud.Cards.FindChildren("*", nameof(Button), owned: false)[0].EmitSignal(BaseButton.SignalName.ButtonDown);
+        _screen.Hud.Cards.FindChildren("*", nameof(Button), owned: false)[0].EmitSignal(BaseButton.SignalName.Pressed);
 
         Check(sound.Playing, "The press must be heard.");
     }

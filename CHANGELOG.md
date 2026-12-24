@@ -2,6 +2,12 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+- The cards of characters in the loadout and the shop no longer make a sound.
+- Buttons sound only when you click them, not when a finger on them starts to scroll, and the click is softer.
+- A finger scrolls either sideways or up and down, never both at once.
+
 ## 0.5.1 (2026-12-24)
 
 The server of 0.5.0 works with this version.

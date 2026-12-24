@@ -41,6 +41,8 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         tab.AddChild(button);
 
         button.EmitSignal(BaseButton.SignalName.ButtonDown);
+        Check(!tabSound.Playing, "A finger that may still scroll must be silent.");
+        button.EmitSignal(BaseButton.SignalName.Pressed);
 
         Check(tabSound.Playing, "The tab must play the click of its button.");
         Check(!screenSound.Playing, "The screen must not play it again.");

@@ -19,7 +19,11 @@ internal sealed partial class CollectionCard : CardButton
     private static readonly Rect2 PlatePlace = new(48, 232, 232, Plates.Height);
 
     // Godot needs a constructor without parameters.
-    public CollectionCard() => CustomMinimumSize = new Vector2(Width, CharacterCard.HeightFor(Width));
+    public CollectionCard()
+    {
+        CustomMinimumSize = new Vector2(Width, CharacterCard.HeightFor(Width));
+        ButtonSound.Silence(this);
+    }
 
     public static CollectionCard ForPawn(PawnDefinition pawn, PawnSetId? set, CardState state) =>
         Create(CharacterCard.ForPawn(pawn, set, Width, dark: !state.IsOwned, state.IsChosen), state);

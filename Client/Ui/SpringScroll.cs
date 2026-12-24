@@ -4,18 +4,17 @@ namespace Runepawn.Client.Ui;
 
 /// <summary>
 /// A vertical list that ends without an edge: its background goes on, the finger can pull the list a little beyond its first or last row,
-/// and when the finger leaves, the list springs back.
+/// and when the finger leaves, the list springs back. A finger moves either this list or what lies sideways, such as a row in it, never both.
 /// </summary>
 internal sealed partial class SpringScroll : ScrollContainer
 {
-    private const float Threshold = 24;
     /// <summary>The list never moves further than this, however far the finger goes.</summary>
     public const float Reach = 260;
     /// <summary>Part of the first units of a pull that the list follows.</summary>
     private const float Stiffness = 0.55f;
     private const float SpringSeconds = 0.35f;
 
-    private enum Touch { None, Undecided, Dragging }
+    private enum Touch { None, Undecided, Dragging, Sideways }
 
     private Touch _touch;
     private Vector2 _start;
@@ -40,6 +39,11 @@ internal sealed partial class SpringScroll : ScrollContainer
                 _spring?.Kill();
                 (_touch, _start, _startScroll) = (Touch.Undecided, press.Position, ScrollVertical);
                 break;
+            case InputEventScreenDrag drag:
+                // Scrolling itself listens to this event, which comes to it after this method.
+                if (drag.Index == 0 && _touch != Touch.None) Decide(drag.Position - _start);
+                drag.Relative = OneWay(drag);
+                break;
             case InputEventMouseMotion motion when _touch != Touch.None:
                 OnMove(motion.Position - _start);
                 break;
@@ -54,15 +58,24 @@ internal sealed partial class SpringScroll : ScrollContainer
     public static float Follow(float beyond) =>
         Math.Sign(beyond) * Reach * (1 - 1 / (Math.Abs(beyond) * Stiffness / Reach + 1));
 
+    private void Decide(Vector2 moved)
+    {
+        if (_touch == Touch.Undecided && Swipe.IsDecided(moved)) _touch = Swipe.IsSideways(moved) ? Touch.Sideways : Touch.Dragging;
+    }
+
+    /// <summary>What is left of the movement. Only the first finger scrolls.</summary>
+    private Vector2 OneWay(InputEventScreenDrag drag) => (drag.Index, _touch) switch
+    {
+        (not 0, _) => Vector2.Zero,
+        (_, Touch.Dragging) => new Vector2(0, drag.Relative.Y),
+        (_, Touch.Sideways) => new Vector2(drag.Relative.X, 0),
+        _ => drag.Relative,
+    };
+
     private void OnMove(Vector2 moved)
     {
-        if (_touch == Touch.Undecided)
-        {
-            if (moved.Length() < Threshold) return;
-            // A sideways movement changes the tab.
-            _touch = Math.Abs(moved.X) >= Math.Abs(moved.Y) ? Touch.None : Touch.Dragging;
-            if (_touch == Touch.None) return;
-        }
+        Decide(moved);
+        if (_touch != Touch.Dragging) return;
 
         var wanted = _startScroll - moved.Y;
         var beyond = wanted - Math.Clamp(wanted, 0, End);
