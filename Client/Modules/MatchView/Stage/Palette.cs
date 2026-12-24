@@ -32,11 +32,14 @@ internal static class Palette
     public static readonly Color Lavender = new("d5c8ee");
     public static readonly Color Night = new("211633");
 
-    /// <summary>Color of the counter above a pawn.</summary>
+    /// <summary>Color of the counter above a pawn. Every effect has one color everywhere, see <c>Docs/effect-dictionary.md</c>.</summary>
     public static Color Effect(StatusEffectId effect) =>
         effect == StatusEffects.Burning ? new Color("ff9d3b")
-        : effect == StatusEffects.Stunned ? Gold
-        : Poison;
+        : effect == StatusEffects.Stunned ? new Color("e0a010")
+        : effect == StatusEffects.Shield ? new Color("6fd0ff")
+        : effect == StatusEffects.Rage ? new Color("ff3b30")
+        : effect == StatusEffects.Poison ? Poison
+        : Cream;
 
     /// <summary>In a duel.</summary>
     public static Color Player(bool own) => own ? Own : Enemy;

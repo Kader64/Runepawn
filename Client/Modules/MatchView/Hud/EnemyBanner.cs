@@ -14,6 +14,8 @@ internal sealed partial class EnemyBanner(SeatInfo player, ILocalizer localizer)
     private readonly Control _time = new() { CustomMinimumSize = new Vector2(0, 40), MouseFilter = MouseFilterEnum.Ignore };
     private readonly HomeRow _homes = new() { Alignment = BoxContainer.AlignmentMode.End };
 
+    public override WaitingEffects WaitingEffects { get; } = new(60);
+
     protected override void Fill(PanelContainer panel)
     {
         var row = HudStyle.Spaced(new HBoxContainer(), 24);
@@ -27,6 +29,7 @@ internal sealed partial class EnemyBanner(SeatInfo player, ILocalizer localizer)
         _time.AddChild(_timer);
         _time.Resized += PlaceTime;
         row.AddChild(middle);
+        row.AddChild(WaitingEffects);
         row.AddChild(_homes);
         row.AddChild(Space(4));
 

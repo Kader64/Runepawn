@@ -19,6 +19,7 @@ internal abstract partial class OpponentPanel : Control
     }
 
     public SeatInfo Player { get; }
+    public abstract WaitingEffects WaitingEffects { get; }
     public bool IsActive { get; private set; }
 
     public override void _Ready()

@@ -11,8 +11,8 @@ internal sealed partial class EffectsEngineTests : EngineTestCase
 
     internal static readonly IReadOnlyList<string> EffectSceneNames =
     [
-        EffectNames.PawnMove, EffectNames.PawnCapture, EffectNames.PawnLeaveBase, EffectNames.PawnEnterHome, EffectNames.DiceRoll,
-        .. Abilities.All.Select(EffectNames.Ability), .. Commanders.Mvp.Select(EffectNames.Commander),
+        EffectNames.PawnMove, EffectNames.PawnCapture, EffectNames.PawnLeaveBase, EffectNames.PawnEnterHome, EffectNames.DiceRoll, EffectNames.DiceLucky,
+        .. Abilities.All.Select(EffectNames.Ability), .. Commanders.All.Select(EffectNames.Commander),
     ];
 
     [EngineTest]
@@ -33,7 +33,7 @@ internal sealed partial class EffectsEngineTests : EngineTestCase
     [EngineTest]
     public void Ability_and_commander_scenes_describe_themselves()
     {
-        foreach (var name in Abilities.All.Select(EffectNames.Ability).Concat(Commanders.Mvp.Select(EffectNames.Commander)))
+        foreach (var name in Abilities.All.Select(EffectNames.Ability).Concat(Commanders.All.Select(EffectNames.Commander)))
         {
             var effect = Load(name);
             Check(effect.GetMeta("moment", -1.0).AsDouble() is >= 0 and < LongestEffect, $"{name} has no key moment.");
@@ -67,6 +67,19 @@ internal sealed partial class EffectsEngineTests : EngineTestCase
         Check(left.Count == 0, $"Still in the tree after {LongestEffect} s: {string.Join(", ", left)}.");
         expected.ExceptWith(played);
         Check(expected.Count == 0, $"Did not play to the end: {string.Join(", ", expected)}.");
+    }
+
+    [EngineTest]
+    public void Status_loops_need_no_code_and_do_not_end()
+    {
+        foreach (var name in EffectNames.StatusLoops.Select(EffectNames.Status))
+        {
+            var loop = Load(name);
+            Check(Tree(loop).All(node => node.GetScript().VariantType == Variant.Type.Nil), $"{name} has a script.");
+            foreach (var player in Tree(loop).OfType<AnimationPlayer>())
+                Check(player.GetAnimation(player.Autoplay).LoopMode != Animation.LoopModeEnum.None, $"{name} stops.");
+            loop.Free();
+        }
     }
 
     [EngineTest]

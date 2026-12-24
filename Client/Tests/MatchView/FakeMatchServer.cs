@@ -73,9 +73,16 @@ internal sealed class FakeMatchServer : IMatchClient, ILoadoutClient
             Pawn(PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1),
             Pawn(PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive, null),
             Pawn(PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive, null),
+            Pawn(PawnTypes.Berserker, Abilities.Rage, AbilityKind.Active, 1),
+            Pawn(PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active, null, cooldown: 3),
+            Pawn(PawnTypes.Phoenix, Abilities.Rebirth, AbilityKind.Passive, null),
+            Pawn(PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active, null, cooldown: 3),
         ],
-        [new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", 1)]);
+        [
+            new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", null, CooldownTurns: 3),
+            new CommanderDefinition(Commanders.Herald, "commander.herald.name", "commander.herald.description", null),
+        ]);
 
-    private static PawnDefinition Pawn(PawnTypeId pawn, AbilityId ability, AbilityKind kind, int? uses) => new(pawn, $"pawn.{pawn}.name",
-        new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses));
+    private static PawnDefinition Pawn(PawnTypeId pawn, AbilityId ability, AbilityKind kind, int? uses, int? cooldown = null) => new(pawn, $"pawn.{pawn}.name",
+        new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses, cooldown));
 }

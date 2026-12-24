@@ -1,5 +1,6 @@
 using Godot;
 using Runepawn.Contracts.Client;
+using Runepawn.Contracts.Common;
 
 namespace Runepawn.Client.MatchView.Hud;
 
@@ -47,6 +48,11 @@ internal sealed partial class OpponentRow : HBoxContainer
     public void ShowHomes(int seat, int count)
     {
         if (_panels.TryGetValue(seat, out var panel)) panel.ShowHomes(count);
+    }
+
+    public void ShowWaiting(int seat, IReadOnlyList<StatusEffectId> effects)
+    {
+        if (_panels.TryGetValue(seat, out var panel)) panel.WaitingEffects.Show(effects);
     }
 
     public void ShowTime(long leftMs)

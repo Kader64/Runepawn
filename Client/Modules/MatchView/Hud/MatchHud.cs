@@ -26,6 +26,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>Keeps the buttons above the part of the screen that is not safe for them.</summary>
     private readonly Control _unsafe = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly HomeRow _homes = new();
+    private readonly WaitingEffects _waiting = new(68);
     private readonly TurnTimer _timer = new(76);
     private readonly VBoxContainer _turn = HudStyle.Spaced(new VBoxContainer(), 26);
     private readonly CardRow _cards;
@@ -84,6 +85,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     public OpponentRow Opponents => _opponents;
     public CardRow Cards => _cards;
+    public WaitingEffects Waiting => _waiting;
     public PawnCard Card => _card;
     public MessageOverlay Message => _message;
     public ResultOverlay Result => _result;
@@ -116,6 +118,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         status.CustomMinimumSize = new Vector2(0, 80);
         _timer.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         status.AddChild(_homes);
+        status.AddChild(_waiting);
         status.AddChild(_timer);
         _content.AddChild(status);
 
@@ -228,8 +231,14 @@ internal sealed partial class MatchHud : Control, IMatchHud
         foreach (var seat in view.Seats)
         {
             var homes = seat.Pawns.Count(p => p.Location.Zone == PawnZone.Home);
-            if (seat.Seat == view.ViewerSeat) _homes.Show(homes);
-            else _opponents.ShowHomes(seat.Seat, homes);
+            if (seat.Seat == view.ViewerSeat)
+            {
+                _homes.Show(homes);
+                _waiting.Show(seat.WaitingEffects);
+                continue;
+            }
+            _opponents.ShowHomes(seat.Seat, homes);
+            _opponents.ShowWaiting(seat.Seat, seat.WaitingEffects);
         }
         ShowFinished(view);
         Refresh();
@@ -406,7 +415,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
             _turnPanel.ShowInfo(null, Translate(CatalogTexts.CommanderName(view.Seats.First(s => s.Seat == _viewerSeat).Commander)),
                 _localizer.Translate(_input.Ordered is null ? "matchview.turn.order_pawn" : "matchview.hint.target"));
         else if (_input.Roll is not null)
-            _turnPanel.ShowAction(HudStyle.Ui(UiNames.IconBattle), _localizer.Translate("matchview.action.roll"));
+            _turnPanel.ShowAction(HudStyle.Ui(UiNames.IconBattle), _localizer.Translate("matchview.action.roll"), SureSix(view));
         else if (_input.EndTurn is not null)
             _turnPanel.ShowAction(null, _localizer.Translate("matchview.action.end_turn"), view.Phase == TurnPhase.ChooseMove
                 ? _localizer.Translate("matchview.turn.no_move", view.Roll ?? 0)
@@ -416,6 +425,14 @@ internal sealed partial class MatchHud : Control, IMatchHud
         else
             _turnPanel.ShowInfo(null, _localizer.Translate("matchview.turn.own"));
     }
+
+    /// <summary>How far the guaranteed 6 is, while the player waits for a pawn to leave the base.</summary>
+    private string SureSix(GameView view) => view.Seats.First(s => s.Seat == _viewerSeat).TurnsToSureSix switch
+    {
+        null => "",
+        0 => _localizer.Translate("matchview.turn.sure_six"),
+        var turns => _localizer.Translate("matchview.turn.sure_six_in", turns),
+    };
 
     /// <summary>Tall screens get some air around the panels. Short ones give it to the board.</summary>
     private void Arrange()

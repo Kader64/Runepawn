@@ -17,7 +17,8 @@ using Runepawn.Server.GameRules;
 const int TurnMs = 20_000;
 
 var rules = new ServiceCollection().AddGameRules().BuildServiceProvider().GetRequiredService<IGameRules>();
-var oracle = new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", 1);
+var oracle = new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", null, CooldownTurns: 3);
+var herald = new CommanderDefinition(Commanders.Herald, "commander.herald.name", "commander.herald.description", null);
 var wolf = Pawn(PawnTypes.Wolf, Abilities.Scent, AbilityKind.Passive, null);
 var wizard = Pawn(PawnTypes.Wizard, Abilities.Teleport, AbilityKind.ActiveTurn, 2);
 var poisoner = Pawn(PawnTypes.Poisoner, Abilities.ToxicShot, AbilityKind.Active, 1);
@@ -26,10 +27,17 @@ var assassin = Pawn(PawnTypes.Assassin, Abilities.Backstab, AbilityKind.Active, 
 var inferno = Pawn(PawnTypes.Inferno, Abilities.EternalFlame, AbilityKind.Passive, null);
 var chivalry = Pawn(PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1);
 var siren = Pawn(PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive, null);
+var jester = Pawn(PawnTypes.Jester, Abilities.FoolsImmunity, AbilityKind.Passive, null);
+var famine = Pawn(PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive, null);
+var berserker = Pawn(PawnTypes.Berserker, Abilities.Rage, AbilityKind.Active, 1);
+var snowman = Pawn(PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active, null, cooldown: 3);
+var phoenix = Pawn(PawnTypes.Phoenix, Abilities.Rebirth, AbilityKind.Passive, null);
+var alchemist = Pawn(PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active, null, cooldown: 3);
+// The first two play the duel, so together they need every ability with an event of its own.
 MatchLoadout[] allLoadouts =
 [
-    new([wolf, wizard, poisoner, trapper], oracle), new([assassin, inferno, chivalry, siren], oracle),
-    new([wizard, siren, wolf, assassin], oracle), new([chivalry, trapper, inferno, poisoner], oracle),
+    new([wizard, poisoner, berserker, alchemist], oracle), new([assassin, inferno, phoenix, trapper], herald),
+    new([chivalry, siren, wolf, snowman], oracle), new([jester, famine, snowman, alchemist], herald),
 ];
 
 var match = new MatchId(Guid.Parse("0198a000-0000-7000-8000-000000000001"));
@@ -122,8 +130,8 @@ static double Weight(LegalAction action) => action.Action switch
 static List<GameEvent> Visible(IReadOnlyList<EmittedEvent> events, int seat) =>
     [.. events.Where(e => e.OnlyVisibleToSeat is null || e.OnlyVisibleToSeat == seat).Select(e => e.Event)];
 
-static PawnDefinition Pawn(PawnTypeId pawn, AbilityId ability, AbilityKind kind, int? uses) => new(pawn, $"pawn.{pawn}.name",
-    new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses));
+static PawnDefinition Pawn(PawnTypeId pawn, AbilityId ability, AbilityKind kind, int? uses, int? cooldown = null) => new(pawn, $"pawn.{pawn}.name",
+    new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses, cooldown));
 
 static string FindRoot()
 {
