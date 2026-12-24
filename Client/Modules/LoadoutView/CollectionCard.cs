@@ -1,72 +1,44 @@
-using System.Globalization;
 using Godot;
-using Runepawn.Contracts.Assets;
+using Runepawn.Client.Ui;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.LoadoutView;
+
+/// <summary>What the collection says about a character.</summary>
+/// <param name="Price">For one that is for sale.</param>
+/// <param name="CanPay">With Crowns, which are the price on the card.</param>
+internal sealed record CardState(bool IsOwned, bool IsChosen, Price? Price, bool CanPay);
 
 /// <summary>Card of a pawn or commander in the collection.</summary>
 internal sealed partial class CollectionCard : CardButton
 {
     public const int Width = 328;
-    private const int Height = 440;
-    private const int NameSize = 48;
-    private const int PlateTextSize = 44;
     /// <summary>For the price or the state. In the middle of the width, at the bottom of the portrait, so that the face stays visible.</summary>
-    private static readonly Rect2 PlatePlace = new(48, 232, 232, 88);
-    private static readonly NumberFormatInfo PriceFormat = new() { NumberGroupSeparator = "\u00a0" };
+    private static readonly Rect2 PlatePlace = new(48, 232, 232, Plates.Height);
 
     // Godot needs a constructor without parameters.
-    public CollectionCard() => CustomMinimumSize = new Vector2(Width, Height);
+    public CollectionCard() => CustomMinimumSize = new Vector2(Width, CharacterCard.HeightFor(Width));
 
-    /// <param name="set">Id of its set, if it has one.</param>
-    /// <param name="price">In Crowns, for a pawn that the player can buy.</param>
-    public static CollectionCard ForPawn(PawnDefinition pawn, string? set, bool owned, bool chosen, int? price) =>
-        Create(new CharacterCard(pawn.Id.Value, set, pawn.NameKey, NameSize, Width, AbilityFilter.Of(pawn.Ability).Icon, owned, chosen), chosen, price);
+    public static CollectionCard ForPawn(PawnDefinition pawn, PawnSetId? set, CardState state) =>
+        Create(CharacterCard.ForPawn(pawn, set, Width, dark: !state.IsOwned, state.IsChosen), state);
 
-    /// <param name="price">In Crowns, for a commander that the player can buy.</param>
-    public static CollectionCard ForCommander(CommanderDefinition commander, bool owned, bool chosen, int? price) =>
-        Create(new CharacterCard(commander.Id.Value, CharacterCard.CommanderSet, commander.NameKey, NameSize, Width, null, owned, chosen), chosen, price);
+    public static CollectionCard ForCommander(CommanderDefinition commander, CardState state) =>
+        Create(CharacterCard.ForCommander(commander, Width, dark: !state.IsOwned, state.IsChosen), state);
 
-    /// <summary>The icon and the number start at the same place on every card.</summary>
-    private static Panel Price(int crowns)
-    {
-        var plate = Plate("Price", ThemeVariations.PricePanel);
-        plate.AddChild(Look.Picture(Look.Ui(UiNames.IconCrowns), new Rect2(24, 12, 56, 56)));
-        plate.AddChild(new Label
-        {
-            Text = crowns.ToString("N0", PriceFormat),
-            ThemeTypeVariation = ThemeVariations.PriceLabel,
-            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
-            VerticalAlignment = VerticalAlignment.Center,
-            MouseFilter = MouseFilterEnum.Ignore,
-            Position = new Vector2(96, 0),
-            Size = new Vector2(PlatePlace.Size.X - 96 - 16, 80),
-        });
-        return plate;
-    }
-
-    private static Panel ChosenMark()
-    {
-        var plate = Plate("Chosen", ThemeVariations.StatusPanel);
-        // The plate has a thick lower edge, so the text is centered on the face above it.
-        var text = Look.Line("loadout.chosen", ThemeVariations.AccentLabel, PlateTextSize, new Rect2(8, 0, PlatePlace.Size.X - 16, 80));
-        text.Ready += () => Look.Fit(text, PlateTextSize, text.Size.X);
-        plate.AddChild(text);
-        return plate;
-    }
-
-    private static Panel Plate(string name, string variation) => new()
-    {
-        Name = name, ThemeTypeVariation = variation, Position = PlatePlace.Position, Size = PlatePlace.Size, MouseFilter = MouseFilterEnum.Ignore,
-    };
-
-    private static CollectionCard Create(CharacterCard look, bool chosen, int? price)
+    private static CollectionCard Create(CharacterCard look, CardState state)
     {
         var card = new CollectionCard();
         card.AddChild(look);
-        if (chosen) card.AddChild(ChosenMark());
-        else if (price is { } crowns) card.AddChild(Price(crowns));
+        if (state.IsChosen) Add("Chosen", Plates.Status(PlatePlace, "loadout.chosen", PlateStatus.Chosen));
+        else if (state.Price is { } price) Add("Price", Plates.Price(PlatePlace, Currency.Crowns, price.Crowns, null, state.CanPay));
         return card;
+
+        void Add(string name, Control plate)
+        {
+            plate.Name = name;
+            card.AddChild(plate);
+        }
     }
 }

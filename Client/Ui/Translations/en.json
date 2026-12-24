@@ -1,0 +1,17 @@
+{
+  "ui.commander": "Commander",
+  "ui.tag.passive": "Passive",
+  "ui.tag.charges": "Charges: {0} per life",
+  "ui.tag.charges_match": "Charges: {0} per match",
+  "ui.tag.cooldown": "Cooldown: {0} turns",
+  "ui.tag.unlimited": "Unlimited",
+  "ui.tag.ends_turn": "Ends your turn",
+  "ui.action.details": "Details",
+  "ui.action.less": "Less",
+  "ui.buy.choose": "Pay with Crowns or Runes",
+  "ui.buy.owned": "You already own this.",
+  "ui.buy.missing_Crowns": "Missing Crowns: {0}",
+  "ui.buy.missing_Runes": "Missing Runes: {0}",
+  "ui.buy.missing_both": "Missing Crowns: {0} or Runes: {1}",
+  "ui.status.coming": "Soon"
+}

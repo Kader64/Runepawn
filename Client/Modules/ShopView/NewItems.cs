@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Economy;
@@ -70,7 +71,7 @@ internal sealed partial class NewItems : CanvasLayer
     }
 
     /// <summary>One large card, or up to four in rows of two.</summary>
-    private static VBoxContainer Rows(IReadOnlyList<Card> cards, float width)
+    private static VBoxContainer Rows(IReadOnlyList<CharacterCard> cards, float width)
     {
         var rows = new VBoxContainer { Name = "Cards", MouseFilter = Control.MouseFilterEnum.Ignore };
         rows.AddThemeConstantOverride("separation", 24);
@@ -80,7 +81,7 @@ internal sealed partial class NewItems : CanvasLayer
             row.AddThemeConstantOverride("separation", 24);
             foreach (var card in pair)
             {
-                var place = new Control { CustomMinimumSize = new Vector2(width, Card.HeightFor(width)), MouseFilter = Control.MouseFilterEnum.Ignore };
+                var place = new Control { CustomMinimumSize = new Vector2(width, CharacterCard.HeightFor(width)), MouseFilter = Control.MouseFilterEnum.Ignore };
                 place.AddChild(card);
                 row.AddChild(place);
             }
@@ -93,8 +94,8 @@ internal sealed partial class NewItems : CanvasLayer
     {
         var width = bought.Pawns.Count switch { <= 1 => 520f, 2 => 440f, _ => 288f };
         return Rows(bought.Commander is { } commander
-            ? [Card.ForCommander(commander, owned: false, width)]
-            : [.. bought.Pawns.Select(pawn => Card.ForPawn(pawn, _state.ShelfOf(pawn.Id)?.Set.Id, owned: false, width))], width);
+            ? [CharacterCard.ForCommander(commander, width)]
+            : [.. bought.Pawns.Select(pawn => CharacterCard.ForPawn(pawn, _state.ShelfOf(pawn.Id)?.Set.Id, width))], width);
     }
 
     private HBoxContainer Bonus(int runes)

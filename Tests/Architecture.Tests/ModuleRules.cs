@@ -6,10 +6,12 @@ namespace Runepawn.Architecture.Tests;
 /// <summary>
 /// Independence rules from the project description in Docs/. Server modules are separate projects, while client modules may share
 /// one Godot project, so besides references we also check the namespaces used in code.
+/// All client modules may use the shared components in <c>Client/Ui</c>, which know only the contracts.
 /// </summary>
 internal static partial class ModuleRules
 {
     private const string ContractsProject = "Runepawn.Contracts";
+    private const string SharedUi = "Ui";
 
     [GeneratedRegex(@"\bRunepawn\s*\.\s*(Server|Client)\s*\.\s*(\w+)")]
     private static partial Regex ModuleNamespace();
@@ -29,6 +31,9 @@ internal static partial class ModuleRules
                 CheckNamespaces(root, module, side, violations);
             }
         }
+
+        var ui = Path.Combine(root, "Client", SharedUi);
+        if (Directory.Exists(ui)) CheckNamespaces(root, ui, "Client", violations);
 
         var contracts = Path.Combine(root, "Shared", "Contracts");
         CheckReferences(root, contracts, _ => false, violations);
@@ -55,7 +60,7 @@ internal static partial class ModuleRules
         var name = Path.GetFileName(module);
         foreach (var file in Files(module, "*.cs"))
             foreach (Match match in ModuleNamespace().Matches(File.ReadAllText(file)))
-                if (match.Groups[1].Value != side || match.Groups[2].Value != name)
+                if (match.Groups[1].Value != side || match.Groups[2].Value != name && !(side == "Client" && match.Groups[2].Value == SharedUi))
                     violations.Add($"{Relative(root, file)}: module {name} uses {match.Value}");
     }
 

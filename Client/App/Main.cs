@@ -9,6 +9,8 @@ namespace Runepawn.Client.App;
 internal sealed partial class Main : Control
 {
     private const string AppTranslations = "res://App/Translations";
+    /// <summary>Texts of the shared components.</summary>
+    private const string UiTranslations = "res://Ui/Translations";
     private const string ProbeName = "ConnectionProbe";
 
     private ServiceProvider _services = null!;
@@ -28,6 +30,7 @@ internal sealed partial class Main : Control
         var services = new ServiceCollection();
         var registry = new ModuleRegistry(services, _serverUrl);
         registry.AddTranslations(AppTranslations);
+        registry.AddTranslations(UiTranslations);
         ClientModules.AddAll(registry);
 
         _events = new ClientEventBus(e => GD.PushError($"An event handler failed: {e}"));

@@ -161,7 +161,7 @@ Docs/       project description and requirements
 
 ### Independence rules
 
-1. A module references only `Shared/Contracts` and external libraries.
+1. A module references only `Shared/Contracts` and external libraries. Client modules may also use the shared components in `Client/Ui`, which know only the contracts and hold no logic of any module.
 2. A request for a result goes through a contract interface; information about a fact goes through an event.
 3. Only `Server/Host` and `Client/App` know the implementations and connect them.
 4. `Contracts` contains no logic. It is changed in a separate pull request, before the modules change.

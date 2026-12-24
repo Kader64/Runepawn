@@ -1,14 +1,13 @@
-using System.Globalization;
 using Godot;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Economy;
 
-namespace Runepawn.Client.Menu;
+namespace Runepawn.Client.Ui;
 
 /// <summary>How much of a currency the player has. Empty until the server answers.</summary>
 internal sealed partial class BalancePlate : Panel
 {
-    private static readonly NumberFormatInfo Numbers = new() { NumberGroupSeparator = "\u00a0" };
+    public static readonly Vector2 PlateSize = new(328, 88);
 
     private readonly Label _number = new()
     {
@@ -25,6 +24,14 @@ internal sealed partial class BalancePlate : Panel
         MouseFilter = MouseFilterEnum.Ignore,
     };
 
+    // Godot needs a constructor without parameters.
+    public BalancePlate()
+    {
+    }
+
+    public BalancePlate(Currency currency, Vector2 position) =>
+        (Name, Currency, Position, Size) = (currency.ToString(), currency, position, PlateSize);
+
     [Export] public Currency Currency { get; set; }
 
     public string Text => _number.Text;
@@ -34,14 +41,14 @@ internal sealed partial class BalancePlate : Panel
         var isCrowns = Currency == Currency.Crowns;
         MouseFilter = MouseFilterEnum.Ignore;
         ThemeTypeVariation = isCrowns ? ThemeVariations.CrownsPanel : ThemeVariations.RunesPanel;
-        _icon.Texture = GD.Load<Texture2D>(AssetFolders.Ui + (isCrowns ? UiNames.IconCrowns : UiNames.IconRunes));
+        _icon.Texture = Look.Icon(Currency);
         AddChild(_icon);
         AddChild(_number);
         Resized += Arrange;
         Arrange();
     }
 
-    public void Show(int amount) => _number.Text = amount.ToString("N0", Numbers);
+    public void Show(int amount) => _number.Text = Look.Number(amount);
 
     private void Arrange()
     {

@@ -2,6 +2,7 @@ using Godot;
 using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Client.App;
 using Runepawn.Client.Menu;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
@@ -382,7 +383,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
             .Where(part => part.Area.End.X > screen.Position.X + 1 && part.Area.Position.X < screen.End.X - 1)
             .ToList();
         if (parts.Count == 0) yield return "nothing is visible";
-        if (window is not null && (window.Frame.X > area.X || window.Frame.Y > area.Y)) yield return $"the window is too large: {window.Frame}";
+        if (window is not null && (window.Frame.Size.X > area.X || window.Frame.Size.Y > area.Y)) yield return $"the window is too large: {window.Frame.Size}";
 
         foreach (var (part, place) in parts)
         {

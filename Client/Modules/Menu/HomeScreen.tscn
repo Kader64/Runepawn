@@ -23,7 +23,7 @@
 [ext_resource type="Script" path="res://Modules/Menu/Controls/ChoiceCard.cs" id="18"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/SearchBlock.cs" id="22"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/SearchPlayers.cs" id="23"]
-[ext_resource type="Script" path="res://Modules/Menu/Controls/BalancePlate.cs" id="24"]
+[ext_resource type="Script" path="res://Ui/BalancePlate.cs" id="24"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_shop.svg" id="25"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_shop_chosen.svg" id="26"]
 

@@ -55,7 +55,7 @@ internal static class FakeServices
         foreach (var locale in new[] { "pl", "en" })
         {
             var translation = new Translation { Locale = locale };
-            foreach (var folder in new[] { "res://App/Translations", "res://Modules/LoadoutView/Translations" })
+            foreach (var folder in new[] { "res://App/Translations", "res://Ui/Translations", "res://Modules/LoadoutView/Translations" })
             {
                 var texts = Json.ParseString(FileAccess.GetFileAsString($"{folder}/{locale}.json")).AsGodotDictionary<string, string>();
                 foreach (var (key, text) in texts) translation.AddMessage(key, text);

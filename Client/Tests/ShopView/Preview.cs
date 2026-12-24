@@ -1,6 +1,7 @@
 using Godot;
 using Runepawn.Client.App;
 using Runepawn.Client.ShopView;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Client;
 
 namespace Runepawn.Client.Tests.ShopView;
@@ -23,6 +24,7 @@ internal sealed partial class Preview : Control
         _screen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         // The places of the camera and of the tab bar.
         (_screen.OffsetTop, _screen.OffsetBottom) = (80, -250);
+        foreach (var window in _screen.GetChildren().OfType<OfferWindow>()) window.SafeArea = view => view.GetVisibleRect().GrowIndividual(0, -80, 0, 0);
         if (Argument("shots") is { } folder) _ = SaveShotsAsync(folder);
     }
 
@@ -41,15 +43,17 @@ internal sealed partial class Preview : Control
         list.ScrollVertical = 0;
         Press("Pawn_famine");
         await SaveAsync("5-too-poor");
+        Press("Details", "Character");
+        await SaveAsync("5-details");
         _screen.HandleBackButton();
         Press("Pawn_alchemist");
         await SaveAsync("6-buy");
-        Press("Crowns", "Purchase");
+        Press("Crowns", "Character");
         await SaveAsync("7-new-pawn");
         _screen.HandleBackButton();
         Press("Bundle");
         await SaveAsync("8-set");
-        Press("Runes", "Purchase");
+        Press("Runes", "Set");
         await SaveAsync("9-new-set");
         _screen.HandleBackButton();
         Press("Commander_herald");

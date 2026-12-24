@@ -1,25 +1,12 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://Modules/LoadoutView/LoadoutScreen.cs" id="1"]
-[ext_resource type="Script" path="res://Modules/LoadoutView/DetailsSheet.cs" id="2"]
-[ext_resource type="Script" path="res://Modules/LoadoutView/Stage.cs" id="3"]
 [ext_resource type="PackedScene" path="res://Modules/LoadoutView/PawnCase.tscn" id="4"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/background_loadout.svg" id="5"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/ornament.svg" id="6"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/icon_close.svg" id="7"]
-[ext_resource type="Script" path="res://Modules/LoadoutView/TouchButton.cs" id="8"]
-[ext_resource type="Script" path="res://Modules/LoadoutView/RuleText.cs" id="9"]
-
-[sub_resource type="StyleBoxFlat" id="block"]
-content_margin_left = 12.0
-content_margin_top = 28.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-draw_center = false
-border_width_top = 3
-border_color = Color(0.788, 0.69, 0.949, 0.45)
-expand_margin_left = -12.0
-expand_margin_right = -12.0
+[ext_resource type="Script" path="res://Ui/TouchButton.cs" id="8"]
+[ext_resource type="Script" path="res://Ui/SpringScroll.cs" id="9"]
+[ext_resource type="Script" path="res://Ui/SpringPage.cs" id="10"]
 
 [node name="LoadoutScreen" type="Control"]
 layout_mode = 3
@@ -86,19 +73,26 @@ grow_vertical = 2
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 3
 scroll_deadzone = 24
+script = ExtResource("9")
 
-[node name="Column" type="VBoxContainer" parent="Content"]
+[node name="Page" type="Container" parent="Content"]
 layout_mode = 2
-size_flags_horizontal = 6
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("10")
+
+[node name="Column" type="VBoxContainer" parent="Content/Page"]
+unique_name_in_owner = true
+layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 24
 
-[node name="Header" type="Control" parent="Content/Column"]
+[node name="Header" type="Control" parent="Content/Page/Column"]
 layout_mode = 2
 custom_minimum_size = Vector2(1032, 150)
 mouse_filter = 2
 
-[node name="Title" type="Label" parent="Content/Column/Header"]
+[node name="Title" type="Label" parent="Content/Page/Column/Header"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -111,7 +105,7 @@ text = "loadout.title"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Back" type="Button" parent="Content/Column/Header"]
+[node name="Back" type="Button" parent="Content/Page/Column/Header"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 0.0
@@ -122,28 +116,28 @@ mouse_filter = 1
 text = "loadout.back"
 script = ExtResource("8")
 
-[node name="Case" parent="Content/Column" instance=ExtResource("4")]
+[node name="Case" parent="Content/Page/Column" instance=ExtResource("4")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 
-[node name="PawnsGap" type="Control" parent="Content/Column"]
+[node name="PawnsGap" type="Control" parent="Content/Page/Column"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 24)
 mouse_filter = 2
 
-[node name="PawnsTitle" type="HBoxContainer" parent="Content/Column"]
+[node name="PawnsTitle" type="HBoxContainer" parent="Content/Page/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 40
 
-[node name="Text" type="Label" parent="Content/Column/PawnsTitle"]
+[node name="Text" type="Label" parent="Content/Page/Column/PawnsTitle"]
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 text = "loadout.pawns"
 
-[node name="Ornament" type="TextureRect" parent="Content/Column/PawnsTitle"]
+[node name="Ornament" type="TextureRect" parent="Content/Page/Column/PawnsTitle"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -151,19 +145,19 @@ texture = ExtResource("6")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Filters" type="HBoxContainer" parent="Content/Column"]
+[node name="Filters" type="HBoxContainer" parent="Content/Page/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="SetRow" type="Control" parent="Content/Column"]
+[node name="SetRow" type="Control" parent="Content/Page/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 112)
 mouse_filter = 2
 
-[node name="SetScroll" type="ScrollContainer" parent="Content/Column/SetRow"]
+[node name="SetScroll" type="ScrollContainer" parent="Content/Page/Column/SetRow"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -180,7 +174,7 @@ horizontal_scroll_mode = 3
 vertical_scroll_mode = 0
 scroll_deadzone = 24
 
-[node name="Margin" type="MarginContainer" parent="Content/Column/SetRow/SetScroll"]
+[node name="Margin" type="MarginContainer" parent="Content/Page/Column/SetRow/SetScroll"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 24
@@ -188,13 +182,13 @@ theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 16
 
-[node name="SetFilters" type="HBoxContainer" parent="Content/Column/SetRow/SetScroll/Margin"]
+[node name="SetFilters" type="HBoxContainer" parent="Content/Page/Column/SetRow/SetScroll/Margin"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="SetHeader" type="Panel" parent="Content/Column"]
+[node name="SetHeader" type="Panel" parent="Content/Page/Column"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -203,7 +197,7 @@ custom_minimum_size = Vector2(856, 128)
 mouse_filter = 2
 theme_type_variation = &"SetRibbonPanel"
 
-[node name="Trim" type="Panel" parent="Content/Column/SetHeader"]
+[node name="Trim" type="Panel" parent="Content/Page/Column/SetHeader"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -213,7 +207,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"SetRibbonTrimPanel"
 
-[node name="SetName" type="Label" parent="Content/Column/SetHeader"]
+[node name="SetName" type="Label" parent="Content/Page/Column/SetHeader"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 72.0
@@ -224,7 +218,7 @@ mouse_filter = 2
 theme_type_variation = &"SubheadingLabel"
 vertical_alignment = 1
 
-[node name="SetCount" type="Label" parent="Content/Column/SetHeader"]
+[node name="SetCount" type="Label" parent="Content/Page/Column/SetHeader"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 656.0
@@ -236,7 +230,7 @@ theme_type_variation = &"SubheadingLabel"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="NoPawns" type="Label" parent="Content/Column"]
+[node name="NoPawns" type="Label" parent="Content/Page/Column"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -246,7 +240,7 @@ text = "loadout.filter.nothing"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="PawnGrid" type="GridContainer" parent="Content/Column"]
+[node name="PawnGrid" type="GridContainer" parent="Content/Page/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
@@ -254,37 +248,28 @@ theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 24
 columns = 3
 
-[node name="LockedNote" type="Label" parent="Content/Column"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_type_variation = &"NoteLabel"
-text = "loadout.locked"
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="Commanders" type="VBoxContainer" parent="Content/Column"]
+[node name="Commanders" type="VBoxContainer" parent="Content/Page/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 24
 
-[node name="Gap" type="Control" parent="Content/Column/Commanders"]
+[node name="Gap" type="Control" parent="Content/Page/Column/Commanders"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 24)
 mouse_filter = 2
 
-[node name="CommandersTitle" type="HBoxContainer" parent="Content/Column/Commanders"]
+[node name="CommandersTitle" type="HBoxContainer" parent="Content/Page/Column/Commanders"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 40
 
-[node name="Text" type="Label" parent="Content/Column/Commanders/CommandersTitle"]
+[node name="Text" type="Label" parent="Content/Page/Column/Commanders/CommandersTitle"]
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 text = "loadout.commanders"
 
-[node name="Ornament" type="TextureRect" parent="Content/Column/Commanders/CommandersTitle"]
+[node name="Ornament" type="TextureRect" parent="Content/Page/Column/Commanders/CommandersTitle"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -292,7 +277,7 @@ texture = ExtResource("6")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="CommanderGrid" type="GridContainer" parent="Content/Column/Commanders"]
+[node name="CommanderGrid" type="GridContainer" parent="Content/Page/Column/Commanders"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
@@ -300,134 +285,7 @@ theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 24
 columns = 3
 
-[node name="End" type="Control" parent="Content/Column"]
+[node name="End" type="Control" parent="Content/Page/Column"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 60)
 mouse_filter = 2
-
-[node name="Details" type="CanvasLayer" parent="."]
-visible = false
-script = ExtResource("2")
-
-[node name="Shade" type="ColorRect" parent="Details"]
-unique_name_in_owner = true
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.063, 0.031, 0.125, 0.72)
-
-[node name="Center" type="CenterContainer" parent="Details"]
-unique_name_in_owner = true
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Window" type="PanelContainer" parent="Details/Center"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(1000, 0)
-theme_type_variation = &"SheetPanel"
-
-[node name="Rows" type="VBoxContainer" parent="Details/Center/Window"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 24
-
-[node name="Alcove" type="Control" parent="Details/Center/Window/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(908, 440)
-mouse_filter = 2
-script = ExtResource("3")
-HasAlcove = true
-Shadow = Vector2(156, 28)
-ShadowHeight = 48.0
-
-[node name="Picture" type="TextureRect" parent="Details/Center/Window/Rows/Alcove"]
-unique_name_in_owner = true
-layout_mode = 0
-texture_filter = 4
-expand_mode = 1
-stretch_mode = 5
-mouse_filter = 2
-
-[node name="Name" type="Label" parent="Details/Center/Window/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-horizontal_alignment = 1
-
-[node name="Text" type="PanelContainer" parent="Details/Center/Window/Rows"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("block")
-
-[node name="Lines" type="VBoxContainer" parent="Details/Center/Window/Rows/Text"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 18
-
-[node name="Ability" type="Label" parent="Details/Center/Window/Rows/Text/Lines"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"AccentLabel"
-
-[node name="Tags" type="HBoxContainer" parent="Details/Center/Window/Rows/Text/Lines"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 40
-
-[node name="Description" type="VBoxContainer" parent="Details/Center/Window/Rows/Text/Lines"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-script = ExtResource("9")
-
-[node name="Buttons" type="HBoxContainer" parent="Details/Center/Window/Rows"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 28
-alignment = 1
-
-[node name="Rules" type="Button" parent="Details/Center/Window/Rows/Buttons"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(340, 144)
-theme_override_font_sizes/font_size = 54
-text = "loadout.action.details"
-
-[node name="Action" type="Button" parent="Details/Center/Window/Rows/Buttons"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(520, 144)
-theme_type_variation = &"PrimaryButton"
-theme_override_font_sizes/font_size = 54
-text = "loadout.action.add"
-
-[node name="Corner" type="Control" parent="Details/Center/Window"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Close" type="Button" parent="Details/Center/Window/Corner"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -98.0
-offset_top = -50.0
-offset_right = 32.0
-offset_bottom = 80.0
-theme_type_variation = &"CloseButton"
-icon = ExtResource("7")
-theme_override_constants/icon_max_width = 54
-icon_alignment = 1
-script = ExtResource("8")

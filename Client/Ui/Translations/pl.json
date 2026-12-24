@@ -1,0 +1,17 @@
+{
+  "ui.commander": "Dowódca",
+  "ui.tag.passive": "Pasywna",
+  "ui.tag.charges": "Ładunki: {0} na życie",
+  "ui.tag.charges_match": "Ładunki: {0} na mecz",
+  "ui.tag.cooldown": "Odnowienie: {0} tur",
+  "ui.tag.unlimited": "Bez limitu",
+  "ui.tag.ends_turn": "Kończy turę",
+  "ui.action.details": "Szczegóły",
+  "ui.action.less": "Zwiń",
+  "ui.buy.choose": "Zapłać koronami albo runami",
+  "ui.buy.owned": "To już należy do ciebie.",
+  "ui.buy.missing_Crowns": "Brakuje koron: {0}",
+  "ui.buy.missing_Runes": "Brakuje run: {0}",
+  "ui.buy.missing_both": "Brakuje koron: {0} albo run: {1}",
+  "ui.status.coming": "Wkrótce"
+}

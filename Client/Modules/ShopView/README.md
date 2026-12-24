@@ -18,7 +18,7 @@ The shop: today's offers and gift, the sets of pawns and the commanders, on the 
 ## Behaviour
 
 - **The server decides:** the shop shows the prices it was given and sends the price with the purchase. When the server refuses, for example because the price changed at midnight, the shop is read again and the window says why.
-- **Two touches to buy:** a card opens a window with the character and its ability. The two buttons with prices are the confirmation. A price that is too high is grey, and the window says how much is missing.
+- **Two touches to buy:** a card opens a window with the character and its ability. The two buttons with prices are the confirmation. A price that is too high is grey. A touch of it makes the button shake and points at the balance, and the window says how much is missing.
 - **One request at a time:** nothing can be bought while a purchase or the gift is on its way.
 - **Fresh data:** everything is read again each time the tab opens and when the day ends. After a failure the last known shop stays.
 - **Sets:** a set always has four places. Pawns that come later are dark, with a name when it was announced. The button for the whole set appears when the server offers it.
@@ -30,9 +30,10 @@ The shop: today's offers and gift, the sets of pawns and the commanders, on the 
 | --- | --- |
 | `ShopState` | Everything the shop knows and does, without Godot types |
 | `ShopScreen` | The list and the strip with balances |
-| `PurchaseWindow`, `NewItems` | The window with prices and the page after a purchase, both over the whole screen |
-| `Card`, `Plates`, `Look`, `TouchButton` | Parts drawn from the shared graphics |
-| `SpringScroll`, `ShopPage`, `Wall` | The list, its page and the wall behind it |
+| `SetWindow`, `NewItems` | The window that sells a whole set and the page after a purchase, both over the whole screen |
+| `ShopPage`, `Wall` | The page of the list and the wall behind it |
+
+The window of a character, cards, plates, buttons and the list are shared components from [`Client/Ui`](../../Ui/README.md).
 
 The distances are in [`Docs/ui-style.md`](../../../Docs/ui-style.md).
 

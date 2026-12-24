@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Runepawn.Client.ShopView;
+namespace Runepawn.Client.Ui;
 
 /// <summary>A button that is easy to hit with a finger even where it looks small: the area around it reacts too.</summary>
 internal partial class TouchButton : Button
@@ -20,8 +20,8 @@ internal partial class TouchButton : Button
     public override bool _HasPoint(Vector2 point) => TouchArea.HasPoint(point);
 }
 
-/// <summary>A button without a look of its own, for a card together with the plate below it. It gets a little smaller while pressed.</summary>
-internal sealed partial class CardButton : TouchButton
+/// <summary>A button without a look of its own, for a card with what belongs to it. It gets a little smaller while pressed.</summary>
+internal partial class CardButton : TouchButton
 {
     private const float PressedScale = 0.97f;
 

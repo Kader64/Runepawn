@@ -1,6 +1,7 @@
 using Godot;
 using Runepawn.Client.App;
 using Runepawn.Client.ShopView;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Economy;
@@ -19,8 +20,8 @@ internal sealed partial class ShopScreenTests : EngineTestCase
     {
         await OpenAsync();
 
-        Equal("1\u00a0250", _screen.GetNode<Balance>("%Header/Crowns").Text);
-        Equal("400", _screen.GetNode<Balance>("%Header/Runes").Text);
+        Equal("1\u00a0250", _screen.GetNode<BalancePlate>("%Header/Crowns").Text);
+        Equal("400", _screen.GetNode<BalancePlate>("%Header/Runes").Text);
         Equal(7, Column.GetChildCount());
         Equal(3, Cards("Today").Count);
         Equal(4, Cards("Set_mages").Count);
@@ -43,7 +44,7 @@ internal sealed partial class ShopScreenTests : EngineTestCase
 
         Check(!Purchase.Visible && New.Visible, "The new pawn must be shown.");
         Check(_shop.OwnedPawns.Contains(PawnTypes.Alchemist), "The pawn must be bought.");
-        Equal("450", _screen.GetNode<Balance>("%Header/Crowns").Text);
+        Equal("450", _screen.GetNode<BalancePlate>("%Header/Crowns").Text);
 
         Press((Button)New.FindChild("ToLoadout", owned: false));
         Check(!New.Visible, "The page must close.");
@@ -51,14 +52,24 @@ internal sealed partial class ShopScreenTests : EngineTestCase
     }
 
     [EngineTest]
-    public async Task Price_that_is_too_high_cannot_be_pressed()
+    public async Task Price_that_is_too_high_says_why_and_buys_nothing()
     {
         _shop.Wallet = new(700, 400);
         await OpenAsync();
         Press(Cards("Today")[1]);
 
-        Check(Price(Currency.Crowns).Disabled && !Price(Currency.Runes).Disabled, "Only runes are enough.");
+        Check(Price(Currency.Crowns).IsBlocked && !Price(Currency.Runes).IsBlocked, "Only runes are enough.");
         Check(Note.Text.Contains("100"), $"The window must say how much is missing: {Note.Text}.");
+        var plate = Purchase.GetNode<BalancePlate>("Balances/Crowns");
+        Equal("700", plate.Text);
+
+        Press(Price(Currency.Crowns));
+        Check(plate.Modulate != Colors.White, "The balance must show why.");
+        Equal(0, _shop.Purchases);
+        Check(Purchase.Visible, "The window stays open.");
+        var place = Price(Currency.Crowns).Position;
+        await UntilAsync(() => plate.Modulate == Colors.White && plate.Scale == Vector2.One, "The balance must calm down.");
+        Equal(place, Price(Currency.Crowns).Position);
     }
 
     [EngineTest]
@@ -84,7 +95,7 @@ internal sealed partial class ShopScreenTests : EngineTestCase
     {
         await OpenAsync();
         Press(Cards("Set_mythical")[0]);
-        Check(Purchase.Visible && Purchase.FindChild("Prices", owned: false) is null, "An owned pawn is not for sale.");
+        Check(Purchase.Visible && !Purchase.FindChildren("*", "Button", owned: false).OfType<PriceButton>().Any() && !Purchase.GetNode<Control>("Balances").Visible, "An owned pawn is not for sale.");
     }
 
     [EngineTest]
@@ -92,12 +103,12 @@ internal sealed partial class ShopScreenTests : EngineTestCase
     {
         await OpenAsync();
         Press(Bundle("Set_mythical")!);
-        Check(Purchase.FindChild("Crowns", owned: false) is null, "A set costs only runes.");
+        Check(Purchase.FindChild("Buttons", owned: false).GetChildCount() == 1, "A set costs only runes.");
         Press(Price(Currency.Runes));
         await NextFrameAsync();
 
         Check(New.FindChild("Bonus", owned: false) is not null, "The runes for the whole set must be shown.");
-        Equal("130", _screen.GetNode<Balance>("%Header/Runes").Text);
+        Equal("130", _screen.GetNode<BalancePlate>("%Header/Runes").Text);
     }
 
     [EngineTest]
@@ -211,13 +222,14 @@ internal sealed partial class ShopScreenTests : EngineTestCase
 
     private Control Column => _screen.GetNode<Control>("%Column");
     private ScrollContainer List => _screen.GetNode<ScrollContainer>("%List");
-    private PurchaseWindow Purchase => _screen.GetNode<PurchaseWindow>("Purchase");
+    /// <summary>The window that is open, or the one of a character.</summary>
+    private OfferWindow Purchase => _screen.GetNode<OfferWindow>("Set") is { Visible: true } set ? set : _screen.GetNode<OfferWindow>("Character");
     private NewItems New => _screen.GetNode<NewItems>("New");
     private Label Note => (Label)Purchase.FindChild("Note", owned: false);
 
     private List<CardButton> Cards(string section) => [.. Column.GetNode(section).FindChildren("*", "Button", owned: false).OfType<CardButton>()];
     private Button? Bundle(string section) => Column.GetNode(section).FindChild("Bundle", owned: false) as Button;
-    private Button Price(Currency currency) => (Button)Purchase.FindChild(currency.ToString(), owned: false);
+    private PriceButton Price(Currency currency) => Purchase.FindChildren(currency.ToString(), "Button", owned: false).OfType<PriceButton>().Single();
 
     private static void Press(BaseButton button)
     {

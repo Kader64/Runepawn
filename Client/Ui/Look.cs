@@ -4,9 +4,9 @@ using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Loadout;
 
-namespace Runepawn.Client.ShopView;
+namespace Runepawn.Client.Ui;
 
-/// <summary>Small helpers for building the shop from the shared graphics and theme.</summary>
+/// <summary>Small helpers for building screens from the shared graphics and theme.</summary>
 internal static class Look
 {
     private const int SmallestFont = 24;
@@ -76,11 +76,13 @@ internal static class Look
 
     /// <summary>Makes the font smaller until the translated text fits the width of its label, so long names of new pawns are not cut.</summary>
     /// <param name="size">The font size for a text that fits.</param>
-    public static void Fit(Label label, int size)
+    /// <param name="room">When the text has less room than its label.</param>
+    public static void Fit(Label label, int size, float? room = null)
     {
+        var width = room ?? label.Size.X;
         var text = label.AutoTranslateMode == Node.AutoTranslateModeEnum.Disabled ? label.Text : label.Tr(label.Text).ToString();
         var needed = label.GetThemeFont("font").GetStringSize(text, fontSize: size).X + label.GetThemeConstant("outline_size");
-        if (needed > label.Size.X) size = Math.Max(SmallestFont, (int)(size * label.Size.X / needed));
+        if (needed > width) size = Math.Max(SmallestFont, (int)(size * width / needed));
         label.AddThemeFontSizeOverride("font_size", size);
     }
 

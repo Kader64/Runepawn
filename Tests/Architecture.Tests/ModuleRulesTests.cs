@@ -52,6 +52,25 @@ public sealed class ModuleRulesTests : IDisposable
     }
 
     [Fact]
+    public void Client_modules_may_use_the_shared_components()
+    {
+        Write("Client/Modules/ShopView/ShopView.cs", "using Runepawn.Client.Ui;\nnamespace Runepawn.Client.ShopView;");
+
+        Assert.Empty(ModuleRules.FindViolations(_root));
+    }
+
+    [Theory]
+    [InlineData("Client/Ui/Window.cs", "using Runepawn.Client.ShopView;")]
+    [InlineData("Client/Ui/Window.cs", "using Runepawn.Client.App;")]
+    [InlineData("Server/Modules/Bot/Bot.cs", "using Runepawn.Client.Ui;")]
+    public void Shared_components_know_no_module_and_are_only_for_the_client(string file, string code)
+    {
+        Write(file, code);
+
+        Assert.Single(ModuleRules.FindViolations(_root));
+    }
+
+    [Fact]
     public void Contracts_depend_on_nothing()
     {
         Write("Shared/Contracts/Runepawn.Contracts.csproj",

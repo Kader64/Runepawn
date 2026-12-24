@@ -1,5 +1,7 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
+using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.LoadoutView;
@@ -48,7 +50,7 @@ internal sealed partial class PawnCase : Control
     }
 
     /// <param name="pawn"><c>null</c> leaves the place empty.</param>
-    public void ShowPawn(int slot, PawnDefinition? pawn, string? set, bool highlighted) =>
+    public void ShowPawn(int slot, PawnDefinition? pawn, PawnSetId? set, bool highlighted) =>
         _places[slot].Show(pawn, set, highlighted);
 
     /// <summary>Nothing to report: the strip shows only the commander.</summary>
@@ -76,7 +78,6 @@ internal sealed partial class PawnCase : Control
         private const int Height = 300;
         /// <summary>How far the recess reaches out from under the card.</summary>
         private const int Rim = 8;
-        private const int NameSize = 36;
 
         private readonly Panel _frame = new() { ThemeTypeVariation = ThemeVariations.CaseSlotChosenPanel, MouseFilter = MouseFilterEnum.Ignore };
         private CharacterCard? _card;
@@ -91,7 +92,7 @@ internal sealed partial class PawnCase : Control
             AddChild(_frame);
         }
 
-        public void Show(PawnDefinition? pawn, string? set, bool highlighted)
+        public void Show(PawnDefinition? pawn, PawnSetId? set, bool highlighted)
         {
             _frame.Visible = highlighted;
             if (_card is not null)
@@ -99,7 +100,7 @@ internal sealed partial class PawnCase : Control
                 RemoveChild(_card);
                 _card.QueueFree();
             }
-            _card = pawn is null ? null : new CharacterCard(pawn.Id.Value, set, pawn.NameKey, NameSize, Width);
+            _card = pawn is null ? null : CharacterCard.ForPawn(pawn, set, Width);
             if (_card is null) return;
             AddChild(_card);
             MoveChild(_card, 1);

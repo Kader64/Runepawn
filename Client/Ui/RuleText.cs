@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Godot;
 using Runepawn.Contracts.Assets;
 
-namespace Runepawn.Client.LoadoutView;
+namespace Runepawn.Client.Ui;
 
 /// <summary>
 /// Shows a description in the scheme from <c>Shared/Balance/README.md</c>: the first line says what the ability does, lines with

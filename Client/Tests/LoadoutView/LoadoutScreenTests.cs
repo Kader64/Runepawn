@@ -1,7 +1,9 @@
 using Godot;
 using Runepawn.Client.LoadoutView;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.Tests.LoadoutView;
@@ -82,7 +84,6 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         var priced = Cards("%PawnGrid").Where(card => card.HasNode("Price")).ToList();
         Equal(1, priced.Count);
         Check(HasText(priced[0], "pawn.trapper.name") && HasText(priced[0], "1\u00a0500"), "The price belongs to the Trapper.");
-        Check(_screen.GetNode<Control>("%LockedNote").Visible, "The player must learn where to unlock it.");
 
         // Bought in the shop, which is another tab.
         _client.OwnedPawns.Add(PawnTypes.Trapper);
@@ -90,7 +91,6 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         _screen.Visible = true;
         await NextFrameAsync();
         Check(Cards("%PawnGrid").All(card => !card.HasNode("Price")), "The pawn is bought.");
-        Check(!_screen.GetNode<Control>("%LockedNote").Visible, "Nothing is left to unlock.");
     }
 
     [EngineTest]
@@ -139,8 +139,8 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         await OpenAsync();
 
         Press(Cards("%PawnGrid")[5]);
-        Check(_screen.GetNode<CanvasLayer>("Details").Visible, "A card opens its details.");
-        Press(_screen.GetNode<Button>("%Action"));
+        Check(Details.Visible, "A card opens its details.");
+        Press(Action);
         Check(IsSwapping, "A full loadout asks for the slot.");
         Press(Places[1]);
 
@@ -154,12 +154,12 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         await OpenAsync();
 
         Press(Places[0]);
-        Press(_screen.GetNode<Button>("%Action"));
+        Press(Action);
         Equal(0, _client.SaveRequests.Count);
         Equal("ErrorLabel", _screen.GetNode<Label>("%Case/%Status").ThemeTypeVariation.ToString());
 
         Press(Cards("%PawnGrid")[4]);
-        Press(_screen.GetNode<Button>("%Action"));
+        Press(Action);
         Equal(1, _client.SaveRequests.Count);
         Equal(PawnTypes.Trapper, _client.Stored.Pawns[0]);
     }
@@ -184,7 +184,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         var gate = new TaskCompletionSource();
         _client.SaveGate = gate.Task;
         Press(Cards("%PawnGrid")[4]);
-        Press(_screen.GetNode<Button>("%Action"));
+        Press(Action);
         Press(Places[3]);
 
         _screen.Free();
@@ -222,7 +222,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
                 Check(click.Playing, $"The button {button.Name} is silent.");
             }
             Press(Places[slot]);
-            Press(_screen.GetNode<Button>("%Action"));
+            Press(Action);
         }
     }
 
@@ -239,7 +239,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Check(_screen.GetNode<Control>("%Case").GlobalPosition.Y < 0, "The case scrolls with the list.");
 
         Press(Cards("%PawnGrid")[4]);
-        Press(_screen.GetNode<Button>("%Action"));
+        Press(Action);
         await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
 
         Check(_screen.GetNode<Control>("%Case").GlobalPosition.Y >= 0, "The player must see the places to choose from.");
@@ -253,7 +253,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         foreach (var cancel in new Action[] { () => Press(_screen.GetNode<Button>("%Case/%StatusButton")), () => _screen.HandleBackButton() })
         {
             Press(Cards("%PawnGrid")[4]);
-            Press(_screen.GetNode<Button>("%Action"));
+            Press(Action);
             Check(IsSwapping, "The swap must start.");
             cancel();
             Check(!IsSwapping, "The swap must end.");
@@ -268,7 +268,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Press(Cards("%PawnGrid")[4]);
 
         Check(_screen.HandleBackButton(), "The window takes the press.");
-        Check(!_screen.GetNode<CanvasLayer>("Details").Visible, "The window must close.");
+        Check(!Details.Visible, "The window must close.");
         Check(!_screen.HandleBackButton(), "Nothing is left to close.");
     }
 
@@ -278,7 +278,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         await OpenAsync();
         _client.Failure = ErrorCode.NoConnection;
         Press(Cards("%PawnGrid")[4]);
-        Press(_screen.GetNode<Button>("%Action"));
+        Press(Action);
         Press(Places[0]);
         Equal("loadout.status.failed", _screen.GetNode<Label>("%Case/%Status").Text);
 
@@ -298,7 +298,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         await OpenAsync();
 
         Press(Cards("%CommanderGrid")[1]);
-        Press(_screen.GetNode<Button>("%Action"));
+        Press(Action);
 
         Equal(second, _client.Stored.Commander);
     }
@@ -314,6 +314,65 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         var (oracle, herald) = (Cards("%CommanderGrid")[0], Cards("%CommanderGrid")[1]);
         Check(oracle.HasNode("Chosen") && !oracle.HasNode("Price"), "The commander of the loadout is marked.");
         Check(!herald.HasNode("Chosen") && HasText(herald, "1\u00a0000"), "The other one is for sale.");
+    }
+
+    [EngineTest]
+    public async Task Missing_pawn_is_bought_and_added_in_the_same_window()
+    {
+        _client.OwnedPawns.Remove(PawnTypes.Trapper);
+        _economy.Prices[PawnTypes.Trapper] = 500;
+        _economy.Wallet = new Wallet(700, 10);
+        await OpenAsync();
+
+        Press(Cards("%PawnGrid")[4]);
+        Equal("700", Details.GetNode<BalancePlate>("Balances/Crowns").Text);
+        Press(Price(Currency.Runes));
+        Equal(0, _economy.Purchases);
+        Press(Price(Currency.Crowns));
+        await NextFrameAsync();
+
+        Check(Details.Visible && !Details.GetNode<Control>("Balances").Visible, "The window now shows what to do with the pawn.");
+        Check(!Cards("%PawnGrid")[4].HasNode("Price"), "The card in the list is bright.");
+        Press(Action);
+        Check(IsSwapping, "The new pawn can be used at once.");
+    }
+
+    [EngineTest]
+    public async Task Missing_commander_is_bought_and_chosen()
+    {
+        _client.MoreCommanders.Add(new CommanderDefinition(Commanders.Herald, "commander.herald.name", "commander.herald.description", null));
+        _economy.CommanderPrices[Commanders.Herald] = 1000;
+        _economy.Wallet = new Wallet(0, 100);
+        await OpenAsync();
+
+        Press(Cards("%CommanderGrid")[1]);
+        Press(Price(Currency.Runes));
+        await NextFrameAsync();
+        Press(Action);
+
+        Equal(Commanders.Herald, _client.Stored.Commander);
+    }
+
+    [EngineTest]
+    public async Task List_pulled_past_its_end_springs_back()
+    {
+        FakeServices.AddMorePawns(_client);
+        await OpenAsync();
+        var list = _screen.GetNode<SpringScroll>("%Content");
+        list.ScrollVertical = 100_000;
+        await NextFrameAsync();
+        var finger = list.GetGlobalRect().GetCenter();
+
+        Send(new InputEventMouseButton { Position = finger, GlobalPosition = finger, ButtonIndex = MouseButton.Left, Pressed = true });
+        for (var i = 1; i <= 10; i++)
+            Send(new InputEventMouseMotion { Position = finger - new Vector2(0, 40 * i), GlobalPosition = finger - new Vector2(0, 40 * i), ButtonMask = MouseButtonMask.Left });
+        Check(list.Pull is > 0 and < SpringScroll.Reach, $"The list must follow the finger: {list.Pull}.");
+
+        Send(new InputEventMouseButton { Position = finger, GlobalPosition = finger, ButtonIndex = MouseButton.Left, Pressed = false });
+        await ToSignal(GetTree().CreateTimer(0.6), SceneTreeTimer.SignalName.Timeout);
+        Equal(0f, list.Pull);
+
+        void Send(InputEvent input) => _screen.GetViewport().PushInput(input, inLocalCoords: true);
     }
 
     [EngineTest]
@@ -356,12 +415,12 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
                 {
                     Press(Cards("%PawnGrid")[i]);
                     await NextFrameAsync();
-                    var window = _screen.GetNode<Control>("Details/Center/Window").GetGlobalRect().Grow(1);
+                    var window = Details.Frame.GetGlobalRect().Grow(1);
                     // In a tab the window covers the whole screen, which has at least 1720 free.
                     Check(size.Y < 1720 || (window.Position.Y >= 48 && window.End.Y <= size.Y + 1), $"{size} {locale}: details {i} do not fit: {window}.");
                     CheckFits(size, locale);
                     if (!_client.OwnedPawns.Contains(pawns[i]) || _client.Stored.Pawns.Contains(pawns[i])) _screen.HandleBackButton();
-                    else Press(_screen.GetNode<Button>("%Action"));
+                    else Press(Action);
                     CheckFits(size, locale);
                 }
                 _screen.GetParent().Free();
@@ -396,14 +455,14 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     {
         await OpenAsync();
         Press(Cards("%PawnGrid")[0]);
-        var rules = _screen.GetNode<Button>("%Rules");
-        var description = _screen.GetNode("%Description");
+        var rules = Find<Button>("Details");
+        var description = Find<Node>("Description");
         Equal(1, description.GetChildCount());
         Press(rules);
-        Equal("loadout.action.less", rules.Text);
+        Equal("ui.action.less", rules.Text);
         Press(rules);
         Equal(1, description.GetChildCount());
-        Equal("loadout.action.details", rules.Text);
+        Equal("ui.action.details", rules.Text);
     }
 
     [EngineTest]
@@ -415,13 +474,13 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         foreach (var safe in new Rect2[] { new(0, 130, 1080, 1660), new(0, 130, 1080, 1580) })
         foreach (var card in Cards("%PawnGrid"))
         {
-            _screen.GetNode<DetailsSheet>("Details").SafeArea = _ => safe;
+            Details.SafeArea = _ => safe;
             Press(card);
-            Press(_screen.GetNode<Button>("%Rules"));
+            Press(Find<Button>("Details"));
             await NextFrameAsync();
             await NextFrameAsync();
-            Check(safe.Encloses(_screen.GetNode<Control>("%Window").GetGlobalRect()), $"The window is at {_screen.GetNode<Control>("%Window").GetGlobalRect()}.");
-            Check(safe.Encloses(_screen.GetNode<Control>("%Close").GetGlobalRect()), "The close button is outside.");
+            Check(safe.Encloses(Details.Frame.GetGlobalRect()), $"The window is at {Details.Frame.GetGlobalRect()}.");
+            Check(safe.Encloses(Details.GetNode<Control>("Close").GetGlobalRect()), "The close button is outside.");
             _screen.HandleBackButton();
         }
     }
@@ -436,6 +495,11 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     }
 
     private List<Button> SetFilters => Cards("%SetFilters");
+
+    private CharacterWindow Details => _screen.GetNode<CharacterWindow>("Details");
+    private PriceButton Price(Currency currency) => Details.FindChildren(currency.ToString(), "Button", owned: false).OfType<PriceButton>().Single();
+    private Button Action => Find<Button>("Action");
+    private T Find<T>(string name) where T : Node => Details.FindChildren(name, owned: false).OfType<T>().Single();
 
     private bool IsSwapping => _screen.GetNode<Control>("%Case/%Cancel").Visible;
 

@@ -1,9 +1,9 @@
 using Godot;
 
-namespace Runepawn.Client.ShopView;
+namespace Runepawn.Client.Ui;
 
 /// <summary>
-/// A vertical list that ends without an edge: the wall goes on, the finger can pull the list a little beyond its first or last row,
+/// A vertical list that ends without an edge: its background goes on, the finger can pull the list a little beyond its first or last row,
 /// and when the finger leaves, the list springs back.
 /// </summary>
 internal sealed partial class SpringScroll : ScrollContainer
@@ -20,7 +20,7 @@ internal sealed partial class SpringScroll : ScrollContainer
     private Touch _touch;
     private Vector2 _start;
     private int _startScroll;
-    private ShopPage _page = null!;
+    private SpringPage _page = null!;
     private Tween? _spring;
 
     /// <summary>How far the list is pulled now. Positive below the last row.</summary>
@@ -28,7 +28,7 @@ internal sealed partial class SpringScroll : ScrollContainer
 
     private int End => (int)Math.Max(0, GetVScrollBar().MaxValue - GetVScrollBar().Page);
 
-    public override void _Ready() => _page = GetNode<ShopPage>("%Page");
+    public override void _Ready() => _page = GetChild<SpringPage>(0);
 
     // On a phone Godot turns the first finger into mouse events, so one path serves both.
     public override void _Input(InputEvent input)

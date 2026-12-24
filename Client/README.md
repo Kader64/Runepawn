@@ -1,6 +1,6 @@
 # Client
 
-The Godot 4.8 project, C# only. `App/` starts the game and joins the modules. Each module lives in `Modules/<Module>/` and knows only `Shared/Contracts`.
+The Godot 4.8 project, C# only. `App/` starts the game and joins the modules. Each module lives in `Modules/<Module>/` and knows only `Shared/Contracts` and the shared components in [`Ui/`](Ui/README.md).
 
 ## Contracts used by App
 

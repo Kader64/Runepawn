@@ -2,9 +2,19 @@ using Godot;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Economy;
 
-namespace Runepawn.Client.ShopView;
+namespace Runepawn.Client.Ui;
 
-/// <summary>The plates under the cards and the ribbons above them. The distances are from <c>Docs/ui-style.md</c>.</summary>
+/// <summary>What <see cref="Plates.Status"/> says about a character.</summary>
+internal enum PlateStatus
+{
+    Owned,
+    /// <summary>Not for sale yet.</summary>
+    Coming,
+    /// <summary>In the loadout.</summary>
+    Chosen,
+}
+
+/// <summary>The plates of the cards and the ribbons above them. The distances are from <c>Docs/ui-style.md</c>.</summary>
 internal static class Plates
 {
     public const float Height = 88;
@@ -30,20 +40,15 @@ internal static class Plates
         return plate;
     }
 
-    /// <summary>In the place of a price: the thing is owned, or not for sale yet.</summary>
-    public static Control Status(Rect2 place, string text, bool isOwned)
+    /// <summary>In the place of a price.</summary>
+    public static Control Status(Rect2 place, string text, PlateStatus status)
     {
         var plate = Look.Plate(ThemeVariations.StatusPanel, place);
-        if (isOwned) plate.AddChild(Look.Picture(Look.Ui(UiNames.IconCheck), new Rect2(28, 16, 48, 48)));
-        var label = isOwned
-            ? Look.Line(text, ThemeVariations.SuccessLabel, new Rect2(NumberStart - 8, 0, place.Size.X - NumberStart - 8, Face), 44, HorizontalAlignment.Left)
-            : Look.Line(text, ThemeVariations.AccentLabel, new Rect2(8, 0, place.Size.X - 16, Face));
-        if (isOwned)
-        {
-            label.AddThemeConstantOverride("outline_size", 0);
-            label.AddThemeConstantOverride("shadow_outline_size", 0);
-        }
-        else label.AddThemeColorOverride("font_color", Soon);
+        var label = Look.Line(text, status == PlateStatus.Owned ? ThemeVariations.SuccessLabel : ThemeVariations.AccentLabel, new Rect2(16, 0, place.Size.X - 32, Face), 44);
+        // On the dark plate the text needs no outline.
+        label.AddThemeConstantOverride("outline_size", 0);
+        label.AddThemeConstantOverride("shadow_outline_size", 0);
+        if (status == PlateStatus.Coming) label.AddThemeColorOverride("font_color", Soon);
         plate.AddChild(label);
         label.Ready += () => Look.Fit(label, 44);
         return plate;
@@ -98,28 +103,4 @@ internal sealed partial class CrossedNumber : Control
         };
         AddChild(line);
     }
-}
-
-/// <summary>How much of a currency the player has.</summary>
-internal sealed partial class Balance : Panel
-{
-    public static readonly Vector2 PlateSize = new(328, 88);
-    private readonly Label _number = Look.Plain("0", ThemeVariations.BalanceLabel, new Rect2(92, 0, PlateSize.X - 108, PlateSize.Y));
-
-    public Balance()
-    {
-    }
-
-    public Balance(Currency currency, Vector2 position)
-    {
-        Name = currency.ToString();
-        ThemeTypeVariation = currency == Currency.Crowns ? ThemeVariations.CrownsPanel : ThemeVariations.RunesPanel;
-        (Position, Size, MouseFilter) = (position, PlateSize, MouseFilterEnum.Ignore);
-        AddChild(Look.Picture(Look.Icon(currency), new Rect2(12, 12, 64, 64)));
-        AddChild(_number);
-    }
-
-    public string Text => _number.Text;
-
-    public void Show(int amount) => _number.Text = Look.Number(amount);
 }
