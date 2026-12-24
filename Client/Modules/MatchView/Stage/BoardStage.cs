@@ -40,6 +40,9 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 
     public BoardStage(Timeline timeline) => _timeline = timeline;
 
+    /// <summary>The models and effects of the match have been drawn once, so nothing stops the game any more.</summary>
+    public bool IsPrepared => _effects.IsWarm;
+
     public override void _Ready()
     {
         AddChild(new WorldEnvironment

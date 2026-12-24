@@ -13,6 +13,8 @@ internal static class MatchTuning
     public const double PotionSeconds = 0.8;
     public const double TurnSeconds = 0.25;
     public const double IntroBannerSeconds = 1.1;
+    /// <summary>How much longer the players may be shown while the board is still being prepared.</summary>
+    public const double IntroPreparationSeconds = 3;
     public const double IntroDrawSeconds = 1.4;
     public const double IntroResultSeconds = 0.9;
     public const double AnnouncementSeconds = 1.6;

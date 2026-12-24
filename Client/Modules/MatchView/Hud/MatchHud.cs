@@ -57,13 +57,14 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private long? _warningEndsAt;
     private bool _botPlaysForViewer;
 
-    public MatchHud(ILocalizer localizer, Timeline timeline, PortraitStudio portraits, TurnInput input, ISettingsStore? settings, Func<long> now)
+    /// <param name="isBoardPrepared">The draw of the starting player waits for it.</param>
+    public MatchHud(ILocalizer localizer, Timeline timeline, PortraitStudio portraits, TurnInput input, ISettingsStore? settings, Func<long> now, Func<bool> isBoardPrepared)
     {
         (_localizer, _portraits, _input, _now) = (localizer, portraits, input, now);
         _opponents = new OpponentRow(localizer);
         _cards = new CardRow(portraits, localizer);
         _card = new PawnCard(portraits, localizer, Translate);
-        _intro = new IntroOverlay(timeline, localizer);
+        _intro = new IntroOverlay(timeline, localizer, isBoardPrepared);
         _menu = new MenuWindow(settings);
         _finished = new FinishedWindow(localizer);
     }
