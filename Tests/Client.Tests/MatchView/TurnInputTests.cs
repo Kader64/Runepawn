@@ -121,6 +121,22 @@ public sealed class TurnInputTests
     }
 
     [Fact]
+    public void Only_move_leaves_nothing_else_to_choose()
+    {
+        Legal(Move(Wolf));
+        Assert.Equal(new MovePawn(Wolf), _input.OnlyMove);
+
+        LegalAction[] others = [Move(Trapper), Use(Wizard, null), new(new RerollDice(), null, []), new(new CurePawn(Wolf), null, [])];
+        foreach (var other in others)
+        {
+            Legal(Move(Wolf), other);
+            Assert.Null(_input.OnlyMove);
+        }
+        Legal(Roll());
+        Assert.Null(_input.OnlyMove);
+    }
+
+    [Fact]
     public void Card_open_since_the_opponents_turn_closes_when_the_pawn_can_do_nothing()
     {
         Legal();

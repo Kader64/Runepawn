@@ -16,7 +16,7 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
 
             case TurnStarted turn:
                 hud.ShowActiveSeat(turn.Seat);
-                await stage.WaitAsync(MatchTuning.TurnSeconds, cancellation);
+                await stage.WaitAsync(hud.ShowRound(turn.Round) ? MatchTuning.RoundNewsSeconds : MatchTuning.TurnSeconds, cancellation);
                 break;
 
             case DiceRolled rolled:

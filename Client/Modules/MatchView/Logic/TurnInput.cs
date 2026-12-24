@@ -29,6 +29,7 @@ internal sealed class TurnInput
     public GameAction? Roll => Find<RollDice>();
     public GameAction? Reroll => Find<RerollDice>();
     public GameAction? EndTurn => Find<EndTurn>();
+    public MovePawn? OnlyMove => OnlyMoveOf(LegalActions);
     public GameAction? SelectedMove => ForSelected<MovePawn>(a => a.Pawn).FirstOrDefault();
     public GameAction? SelectedCure => ForSelected<CurePawn>(a => a.Pawn).FirstOrDefault();
     public bool CanUseCommander => Reroll is not null || Orders.Any();
@@ -121,6 +122,9 @@ internal sealed class TurnInput
         IsTargeting = true;
         return null;
     }
+
+    /// <summary>The move of a player who has nothing else to choose, not even an ability or a reroll.</summary>
+    public static MovePawn? OnlyMoveOf(IReadOnlyList<LegalAction> actions) => actions is [{ Action: MovePawn move }] ? move : null;
 
     public void ClearSelection() => (Selected, IsTargeting, IsOrdering, Ordered) = (null, false, false, null);
 

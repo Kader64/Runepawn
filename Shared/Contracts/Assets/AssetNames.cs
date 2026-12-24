@@ -255,6 +255,14 @@ public static class ThemeVariations
     public const string RedAvatarPanel = "RedAvatarPanel";
     /// <summary>As <c>CrownsPanel</c>, for Runes.</summary>
     public const string RunesPanel = "RunesPanel";
+    /// <summary>The number of the round in a match, 72 high.</summary>
+    public const string RoundPanel = "RoundPanel";
+    /// <summary>As <c>RoundPanel</c>, when the die counts twice. Its text is dark.</summary>
+    public const string RoundDoublePanel = "RoundDoublePanel";
+    /// <summary>As <c>RoundPanel</c>, when the match ends soon.</summary>
+    public const string RoundEndingPanel = "RoundEndingPanel";
+    /// <summary>As <c>RoundPanel</c>, in the very last rounds.</summary>
+    public const string RoundLastPanel = "RoundLastPanel";
     /// <summary>Ribbon with the name of a set of pawns, 128 high. White: tint it with the color of the set.</summary>
     public const string SetRibbonPanel = "SetRibbonPanel";
     /// <summary>Outline and seams, placed over <c>SetRibbonPanel</c> without a tint.</summary>
