@@ -15,6 +15,8 @@ namespace Runepawn.Client.MatchView.Hud;
 internal sealed partial class MatchHud : Control, IMatchHud
 {
     private const int ControlsHeight = 780;
+    /// <summary>Height that the board needs to be as wide as the screen of a phone.</summary>
+    private const int SmallestBoard = 754;
 
     private readonly ILocalizer _localizer;
     private readonly PortraitStudio _portraits;
@@ -22,6 +24,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly TurnInput _input;
 
     private readonly OpponentRow _opponents;
+    private readonly RoundPlate _round;
     private readonly PanelContainer _controls = new() { ThemeTypeVariation = ThemeVariations.ControlsPanel };
     private readonly VBoxContainer _content = HudStyle.Spaced(new VBoxContainer(), Spacing.Parts);
     /// <summary>Keeps the buttons above the part of the screen that is not safe for them.</summary>
@@ -63,6 +66,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     {
         (_localizer, _portraits, _input, _now) = (localizer, portraits, input, now);
         _opponents = new OpponentRow(localizer);
+        _round = new RoundPlate(localizer);
         _cards = new CardRow(portraits, localizer);
         _card = new PawnCard(portraits, localizer, Translate);
         _intro = new IntroOverlay(timeline, localizer, isBoardPrepared);
@@ -83,9 +87,18 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public event Action? WholeBoardPressed;
 
     /// <summary>The part of the screen that is free for the board, in viewport pixels.</summary>
-    public (float Top, float Bottom) FreeArea => (_opponents.GetGlobalRect().End.Y + 8, _controls.GetGlobalRect().Position.Y - 2);
+    public (float Top, float Bottom) FreeArea
+    {
+        get
+        {
+            var (opponents, bottom) = (_opponents.GetGlobalRect().End.Y + Spacing.Small, _controls.GetGlobalRect().Position.Y - 2);
+            // On the shortest screens the board keeps its size, and the plate lies on its wall.
+            return (Mathf.Max(opponents, Mathf.Min(opponents + RoundPlate.Height + Spacing.Small, bottom - SmallestBoard)), bottom);
+        }
+    }
 
     public OpponentRow Opponents => _opponents;
+    public RoundPlate Round => _round;
     public CardRow Cards => _cards;
     public WaitingEffects Waiting => _waiting;
     public PawnCard Card => _card;
@@ -108,6 +121,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         MouseFilter = MouseFilterEnum.Ignore;
 
         AddChild(_opponents);
+        AddChild(_round);
         AddChild(_controls);
         var column = HudStyle.Spaced(new VBoxContainer(), 0);
         _controls.AddChild(column);
@@ -233,10 +247,24 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _opponents.ShowActiveSeat(seat);
     }
 
+    public bool ShowRound(int round)
+    {
+        // The view of the state before this turn. Its limits are the same during the whole match.
+        if (_view is not { } view || round == _round.Shown.Round) return false;
+        _round.Show(RoundInfo.Of(round, view.DoubleMovesFromRound, view.LastRound));
+        var news = round == view.LastRound ? "matchview.event.last_round"
+            : round == view.DoubleMovesFromRound ? "matchview.event.double_moves"
+            : null;
+        if (news is null) return false;
+        Announce(news, AnnouncementTone.Good);
+        return true;
+    }
+
     public void ShowState(GameView view, IReadOnlyList<LegalAction> legalActions, long turnEndsAt)
     {
         (_view, _turnEndsAt) = (view, turnEndsAt);
         _input.Update(view, legalActions);
+        _round.Show(RoundInfo.Of(view));
         foreach (var seat in view.Seats)
         {
             var homes = seat.Pawns.Count(p => p.Location.Zone == PawnZone.Home);
@@ -321,6 +349,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
         var winner = Info(places[0]).Name;
         // A player who left is last, so the match can end while the player before them still has pawns on the way.
         var text = look != ResultLook.Defeat && Homes(_viewerSeat) == Board.PawnsPerPlayer ? _localizer.Translate("matchview.result.won_text")
+            : reason == MatchEndReason.RoundLimit ? look == ResultLook.Victory
+                ? _localizer.Translate("matchview.result.limit_won_text")
+                : _localizer.Translate("matchview.result.limit_text", winner)
             : look != ResultLook.Defeat && reason == MatchEndReason.PlayersLeft ? _localizer.Translate("matchview.result.won_left_text")
             : duel || look != ResultLook.Defeat ? _localizer.Translate("matchview.result.lost_text", winner)
             : _localizer.Translate("matchview.result.lost_place_text", _localizer.Translate($"matchview.place.{place}"), winner);
@@ -339,7 +370,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
             text,
             _view.Seats.First(s => s.Seat == shown).Pawns.Select(p => p.Type),
             Info(shown).Style.Color,
-            [.. rows.Select(seat => new ResultPlayer(Info(seat), Homes(seat), duel ? null : PlaceOf(places, seat)))]);
+            [.. rows.Select(seat => new ResultPlayer(Info(seat), Homes(seat), duel ? null : PlaceOf(places, seat), reason == MatchEndReason.RoundLimit ? TilesLeft(seat) : null))]);
     }
 
     /// <summary>Closes the window that is open, or opens the menu. A place waits for the player's choice.</summary>
@@ -398,6 +429,14 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private int Homes(int seat) =>
         _view?.Seats.First(s => s.Seat == seat).Pawns.Count(p => p.Location.Zone == PawnZone.Home) ?? 0;
 
+    /// <summary>How far the pawns of a player still are from home, which decides between players with the same number of pawns there.</summary>
+    private string? TilesLeft(int seat)
+    {
+        // A pawn in the start base also has to come out.
+        var tiles = _view!.Seats.First(s => s.Seat == seat).Pawns.Sum(p => Board.HomeSteps - (p.Steps ?? -1));
+        return tiles == 0 ? null : _localizer.Translate(Plurals.Key("matchview.result.tiles", tiles), tiles);
+    }
+
     private string Translate(string key) => CatalogTexts.Readable(key, _localizer.Translate(key));
 
     private void Refresh()
@@ -420,7 +459,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     private void ShowTurn(GameView view)
     {
-        var rolled = view.Roll is { } roll ? _localizer.Translate("matchview.turn.rolled", roll) : "";
+        var rolled = view.Roll is { } roll ? _localizer.Translate(RoundInfo.Of(view).IsDouble ? "matchview.turn.rolled_double" : "matchview.turn.rolled", roll) : "";
         var die = view.Roll is { } value ? _portraits.Die(value) : null;
 
         if (view.FinishedSeats.Contains(_viewerSeat) && view.Phase != TurnPhase.Finished)
@@ -494,7 +533,11 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _controls.OffsetTop = below - (ControlsHeight + extra + below);
         _card.SetExtraHeight(extra);
 
-        var free = top + OpponentRow.Height;
+        _round.SetAnchorsPreset(LayoutPreset.CenterTop);
+        _round.GrowHorizontal = GrowDirection.Both;
+        (_round.OffsetTop, _round.OffsetBottom) = (top + OpponentRow.Height + Spacing.Small, top + OpponentRow.Height + Spacing.Small + RoundPlate.Height);
+
+        var free = _round.OffsetBottom;
         _warning.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         _warning.GrowHorizontal = GrowDirection.Both;
         (_warning.OffsetTop, _warning.OffsetBottom) = (free + 12, free + 192);

@@ -6,6 +6,8 @@ What players notice in each version, newest first. Every such change adds its li
 
 - The time left of an effect stands above the pawn, with the icon of the effect on its left. Other effects of the pawn are small icons next to it.
 - The shield rune is only its sign in a magic circle, both in the color of its owner.
+- A plate above the board counts the rounds. It turns gold when the die starts to count twice, and orange and red before the last round.
+- A match that reaches its last round shows on the result screen how far everyone was from home.
 - When you can only move one pawn, the game makes the move for you.
 
 ## 0.6.0 (2026-12-24)
