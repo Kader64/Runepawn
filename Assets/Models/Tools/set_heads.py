@@ -7,7 +7,6 @@ from heads import BLACK, GOLD, eye, fur_ring, neck, pose
 from meshkit import (METAL, PAINTED, RUNE, WHITE, Builder, ball, band, curve, frame, glyph, lathe, loft, mix, on_ball, polar, shell,
                      srgb, tube, tuft)
 
-
 def _rune(b, index, size, stroke, matrix):
     b.add(*glyph(index, size, stroke, .012), RUNE, WHITE, matrix=matrix, sharp=30)
 
@@ -68,24 +67,11 @@ def head_shaman(mats):
 
 
 def head_chronomancer(mats):
-    """A mage of time, in his prime but white at the temples. He wears an hourglass as a crown."""
+    """A mage of time, in his prime but white at the temples."""
     b = Builder("Head_Chronomancer", mats)
     skin, hair, grey = srgb("#e6ad84"), srgb("#2f2b5c"), srgb("#e9ecf7")
-    robe, robe_dark = srgb("#4a55c8"), srgb("#23276b")
-    glass, sand, sand_dark = srgb("#d5f1ff"), srgb("#ffc93f"), srgb("#f09a28")
     neck(b, skin)
-    upright, tilted = pose()
-    b.transform = upright
-    # The collar stands high behind the head and is open at the front.
-    def opening(a):
-        return max(0, math.cos(a)) ** .6
-
-    v, f = lathe([(.225, .000), (.285, -.005), (.300, .080), (.335, .210), (.375, .340)], 28,
-                 lambda a, i: (1 - .10 * opening(a) * (i > 2), -(0, 0, .02, .15, .27)[i] * opening(a)))
-    b.add(v, f[:-2], PAINTED, lambda p: mix(robe_dark, robe, p.z / .30), solid=.022, sharp=60)
-    edge = [polar(.375 * (1 - .10 * opening(a)), a, .340 - .27 * opening(a)) for a in (2 * math.pi * k / 28 for k in range(28))]
-    b.add(*tube(edge, .017, 6, closed=True), METAL, GOLD, sharp=80)
-
+    _, tilted = pose()
     b.transform = tilted
     c, r = (0, 0, .290), (.232, .220, .245)
     b.add(*ball(c, r, 22, 12), PAINTED, skin, sharp=80)
@@ -98,22 +84,14 @@ def head_chronomancer(mats):
     # Hair parted in the middle, white at the temples.
     v, f, _ = shell((0, .030, .322), (.262, .250, .258), 50)
     b.add(v, f, PAINTED, hair, sharp=75)
-    for root, tip, w, tone in (((-.006, -.165, .545), (.212, -.180, .440), .085, hair), ((.215, -.090, .420), (.262, -.110, .200), .075, grey)):
+    for root, tip, w, tone in (((-.006, -.175, .512), (.215, -.160, .418), .085, hair), ((.215, -.090, .420), (.262, -.110, .200), .075, grey)):
         b.add(*tuft(root, tip, w, .045, (.4, -1, .3), .025), PAINTED, tone, sharp=75, mirror=True)
-
-    # The hourglass.
-    seat = Matrix.Translation((0, .035, .570)) @ Matrix.Diagonal((1.15, 1.15, .84, 1))
-    for z in (0, .330):
-        b.add(*lathe([(.150, -.022), (.162, 0), (.150, .022)], 20), METAL, GOLD, matrix=seat @ Matrix.Translation((0, 0, z)), sharp=50)
-
-    def filling(p):
-        falls = p.z < .085 or .165 < p.z < .225
-        return mix(sand_dark, sand, p.z / .10) if falls else glass
-
-    b.add(*lathe([(.085, .020), (.116, .050), (.116, .080), (.108, .090), (.030, .160), (.030, .170), (.092, .220), (.102, .230), (.116, .255),
-                  (.116, .280), (.085, .310)], 18), PAINTED, filling, matrix=seat, sharp=80)
-    for a in (math.radians(60), math.radians(180), math.radians(300)):
-        b.add(*tube([polar(.132, a, .01), polar(.132, a, .32)], .014, 6), METAL, GOLD, matrix=seat, sharp=80)
+    for i in range(5):
+        a = math.radians(120 + i * 30)
+        b.add(*tuft(polar(.200, a, .300), polar(.290, a, .050), .120, .055, polar(1, a, .3), .03), PAINTED, hair, sharp=75)
+    # A white lock swept up and back over the top, between two dark ones.
+    b.add(*tuft((0, -.165, .490), (0, .120, .770), .100, .075, (0, -.8, .6), .060), PAINTED, grey, sharp=75)
+    b.add(*tuft((.075, -.130, .490), (.120, .130, .690), .085, .065, (.3, -.8, .6), .050), PAINTED, hair, sharp=75, mirror=True)
     return b.finish()
 
 
