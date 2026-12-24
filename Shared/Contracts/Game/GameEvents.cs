@@ -39,7 +39,9 @@ public abstract record GameEvent;
 /// <summary>Start of the match, MatchView shows the draw for turn order.</summary>
 public sealed record GameStarted(int StartingSeat) : GameEvent;
 
-public sealed record TurnStarted(int Seat, int TurnNumber) : GameEvent;
+/// <param name="TurnNumber">Turns of all players so far, with this one.</param>
+/// <param name="Round">As <see cref="GameView.Round"/>, so the counter on the screen changes together with the turn.</param>
+public sealed record TurnStarted(int Seat, int TurnNumber, int Round) : GameEvent;
 
 public sealed record TurnEnded(int Seat) : GameEvent;
 

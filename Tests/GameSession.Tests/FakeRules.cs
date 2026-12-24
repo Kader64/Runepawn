@@ -29,7 +29,7 @@ internal sealed class FakeRules : IGameRules
             })])).ToArray();
         return new RulesOutcome(
             new GameState(setup.StartingSeat, 1, TurnPhase.BeforeRoll, null, false, seats, [], FinishedSeat is { } finished ? [finished] : []),
-            [new(new GameStarted(setup.StartingSeat)), new(new TurnStarted(setup.StartingSeat, 1))]);
+            [new(new GameStarted(setup.StartingSeat)), new(new TurnStarted(setup.StartingSeat, 1, 1))]);
     }
 
     public IReadOnlyList<LegalAction> GetLegalActions(GameState state)
@@ -69,7 +69,7 @@ internal sealed class FakeRules : IGameRules
             .First(other => !state.FinishedSeats.Contains(other));
         return new(
             state with { ActiveSeat = next, TurnNumber = state.TurnNumber + 1, Phase = TurnPhase.BeforeRoll },
-            [new(new TurnEnded(seat)), new(new TurnStarted(next, state.TurnNumber + 1))]);
+            [new(new TurnEnded(seat)), new(new TurnStarted(next, state.TurnNumber + 1, state.Round))]);
     }
 
     public GameView GetView(GameState state, int viewerSeat) =>

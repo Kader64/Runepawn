@@ -32,7 +32,7 @@ public sealed class MatchTests(Database database) : IClassFixture<Database>
         {
             var update = Assert.Single(match.SentTo<MatchUpdate>(player));
             Assert.Equal(1, update.FirstEventNumber);
-            Assert.Equal([new GameStarted(1), new TurnStarted(1, 1)], update.Events);
+            Assert.Equal([new GameStarted(1), new TurnStarted(1, 1, 1)], update.Events);
             Assert.Equal(24_000, update.TurnTimeLeftMs);
         }
         Assert.Null(match.PromptOf(match.A));
