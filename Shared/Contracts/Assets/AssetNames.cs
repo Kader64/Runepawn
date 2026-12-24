@@ -124,6 +124,11 @@ public static class UiNames
     /// <summary>Ability which has to wait after a use.</summary>
     public const string IconCooldown = "icon_cooldown.svg";
 
+    /// <summary>A set of pawns. White, to be tinted with the color of the set.</summary>
+    public const string IconSet = "icon_set.svg";
+    /// <summary>The normal currency.</summary>
+    public const string IconCrowns = "icon_crowns.svg";
+
     public const string IconUseLeft = "icon_use.svg";
     public const string IconUseSpent = "icon_use_spent.svg";
     public const string IconPawnHome = "icon_home.svg";
@@ -199,8 +204,14 @@ public static class ThemeVariations
     public const string PlayerPanel = "PlayerPanel";
     /// <summary>Wide sign with gems. Give it a height close to 180, so that the gems keep their shape.</summary>
     public const string PlaquePanel = "PlaquePanel";
+    /// <summary>Plate for a price, 88 high: a currency icon 56 wide and a <c>PriceLabel</c> 16 after it.</summary>
+    public const string PricePanel = "PricePanel";
     /// <summary>As <c>BlueAvatarPanel</c>.</summary>
     public const string RedAvatarPanel = "RedAvatarPanel";
+    /// <summary>Ribbon with the name of a set of pawns, 128 high. White: tint it with the color of the set.</summary>
+    public const string SetRibbonPanel = "SetRibbonPanel";
+    /// <summary>Outline and seams, placed over <c>SetRibbonPanel</c> without a tint.</summary>
+    public const string SetRibbonTrimPanel = "SetRibbonTrimPanel";
     /// <summary>Panel which slides in from the bottom.</summary>
     public const string SheetPanel = "SheetPanel";
     public const string TabBarPanel = "TabBarPanel";
@@ -216,6 +227,8 @@ public static class ThemeVariations
     /// <summary>Dark text on <c>NamePlatePanel</c>.</summary>
     public const string NamePlateLabel = "NamePlateLabel";
     public const string NoteLabel = "NoteLabel";
+    /// <summary>Dark number on <c>PricePanel</c>, with digits of one height and width.</summary>
+    public const string PriceLabel = "PriceLabel";
     public const string SubheadingLabel = "SubheadingLabel";
     public const string SuccessLabel = "SuccessLabel";
     public const string TitleLabel = "TitleLabel";

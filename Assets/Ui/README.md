@@ -19,6 +19,7 @@ To see everything at once, open `Client/Tests/App/ui_gallery.tscn` in Godot and 
 - Text on buttons and titles has a dark outline from the theme. Do not add another one.
 - Backgrounds are drawn for 1080x2400. Use `StretchMode = KeepAspectCovered`, so that shorter and wider screens cut the edges.
 - Sizes are in units of the 1080 wide viewport. Give buttons at least 110 units of height.
+- `SetRibbonPanel` and `icon_set.svg` are white: tint them with the color of the set. Put `SetRibbonTrimPanel` over the ribbon without a tint.
 - The gems on the sides of two frames keep their shape only at the height they are drawn for: 250 for `PrimaryLargeButton` and 196 for `PlaquePanel`.
 
 ## Showing pawns

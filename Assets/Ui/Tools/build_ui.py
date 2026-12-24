@@ -7,7 +7,7 @@ from fontTools.ttLib import TTFont
 
 import backgrounds
 import icons
-from shapes import CYAN, GOLD, OUTLINE, glow, octagon, polygon, slab, svg, vertical
+from shapes import CYAN, GOLD, GOLD_LIGHT, OUTLINE, glow, octagon, polygon, slab, svg, vertical
 
 CLIENT = Path(__file__).resolve().parents[3] / "Client"
 UI, THEME = CLIENT / "Assets" / "Ui", CLIENT / "App" / "Theme"
@@ -192,6 +192,17 @@ def case():
     save("case_hinge", icons.hinge())
 
 
+def sets():
+    """The ribbon with the name of a pawn set, and the plate with a price."""
+    # The cloth is white with grey ends, so that a screen can tint it with the color of a set. The outline and the seams keep their colors.
+    save("set_ribbon", svg(300, 128, '<path d="M4 34H90V122H4L34 78ZM296 34H210V122H296L266 78Z" fill="#9c9c9c"/><path d="M52 8H248V106H52Z" fill="#fff"/>'))
+    save("set_ribbon_trim", svg(300, 128, f'<g fill="none" stroke="{OUTLINE}" stroke-width="9" stroke-linejoin="round"><path d="M52 34H5L34 78L5 122H90V106"/>'
+         f'<path d="M248 34H295L266 78L295 122H210V106"/><path d="M52 8H248V106H52Z" stroke-width="11"/></g><path d="M58 20H242M58 94H242" stroke="{GOLD_LIGHT}" stroke-width="5"/>'))
+    for variation, name in [("SetRibbonPanel", "set_ribbon"), ("SetRibbonTrimPanel", "set_ribbon_trim")]:
+        panel(variation, texture(name, (100, 0, 100, 0), (72, 8, 72, 22)))
+    panel("PricePanel", slab_texture("price", 88, "cream", 22, 8, pad=24, pad_y=6))
+
+
 def bars():
     save("bar", svg(80, 60, f'<path d="{octagon(4, 4, 72, 52, 18)}" fill="#160c2c" stroke="{OUTLINE}" stroke-width="8" stroke-linejoin="round"/>'))
     save("bar_fill", svg(80, 60, f'<path d="{octagon(11, 11, 58, 38, 13)}" fill="url(#fill)"/>', vertical("fill", "#ffd488", "#fb9f2f")))
@@ -210,6 +221,8 @@ def labels():
     label("AccentLabel", 44, GOLD_TEXT)
     label("NoteLabel", 40, "Color(0.851, 0.796, 0.933, 1)", bold=False)
     label("NamePlateLabel", 40, DARK)
+    label("PriceLabel", 52, DARK, bold=False)
+    items.append('PriceLabel/fonts/font = SubResource("numbers")')
     label("SuccessLabel", 48, "Color(0.553, 1, 0.729, 1)", outline=14)
     label("ErrorLabel", 48, "Color(1, 0.671, 0.58, 1)", outline=14)
 
@@ -275,6 +288,9 @@ def theme():
             "border_color = Color(0.478, 0.349, 0.702, 1)", *(f"corner_radius_{c} = 18" for c in ("top_left", "top_right", "bottom_right", "bottom_left")), "corner_detail = 1"]
     out += ["", '[sub_resource type="StyleBoxFlat" id="focus"]', "draw_center = false", *(f"border_width_{s} = 5" for s in sides), f"border_color = {CREAM}",
             *(f"corner_radius_{c} = 30" for c in ("top_left", "top_right", "bottom_right", "bottom_left")), "corner_detail = 1"]
+    # Digits of one height and width, for prices and balances. The numbers are the OpenType tags lnum and tnum.
+    out += ["", '[sub_resource type="FontVariation" id="numbers"]', 'base_font = ExtResource("bold")',
+            f'opentype_features = {{ {int.from_bytes(b"lnum")}: 1, {int.from_bytes(b"tnum")}: 1 }}']
     faded = CREAM.replace(", 1)", ", 0.55)")
     items.extend([*(f"Button/colors/font_{state}color = {CREAM}" for state in ("", "focus_", "hover_", "pressed_", "hover_pressed_")),
                   f"Button/colors/font_disabled_color = {faded}", f"Button/colors/font_outline_color = {NIGHT}", "Button/constants/outline_size = 14",
@@ -303,6 +319,7 @@ if __name__ == "__main__":
     cards()
     panels()
     case()
+    sets()
     bars()
     labels()
     rich_text()
