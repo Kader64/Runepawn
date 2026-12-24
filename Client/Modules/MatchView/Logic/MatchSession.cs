@@ -313,8 +313,26 @@ internal sealed class MatchSession(
                 _isPlaying = false;
                 stage.SetSpeed(1);
                 ShowState();
+                _ = MakeOnlyMoveAsync(cancellation);
             }
         }
+    }
+
+    /// <summary>Moves for a player who has nothing to choose. A tap in the meantime is faster and wins.</summary>
+    private async Task MakeOnlyMoveAsync(CancellationToken cancellation)
+    {
+        // It must not confirm the presence of a player who was warned.
+        if (!CanAct || _warned || TurnInput.OnlyMoveOf(_prompt!.LegalActions) is not { } move) return;
+        var decision = _prompt.ActionNumber;
+        try
+        {
+            await stage.WaitAsync(MatchTuning.OnlyMoveSeconds, cancellation);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        if (CanAct && !_warned && _prompt!.ActionNumber == decision) await SubmitAsync(move);
     }
 
     private async Task PlayEventAsync(GameEvent gameEvent, CancellationToken cancellation)

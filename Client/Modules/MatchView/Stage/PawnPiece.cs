@@ -6,11 +6,15 @@ using Runepawn.Contracts.Game;
 
 namespace Runepawn.Client.MatchView.Stage;
 
-/// <summary>A pawn on the board with the loops of its effects, the counter of its most urgent effect on the right and what its ability has collected on the left.</summary>
+/// <summary>A pawn on the board with the loops of its effects, the counter of its effects above it and what its ability has collected on the left.</summary>
 internal sealed partial class PawnPiece : Node3D
 {
-    private readonly Label3D _counter = Number(new Vector3(0.42f, 1.55f, 0.2f));
-    private readonly Label3D _stacks = Number(new Vector3(-0.42f, 1.55f, 0.2f));
+    /// <summary>Order among transparent things.</summary>
+    public const int NumberPriority = 10;
+
+    private readonly EffectCounter _counter = new() { Position = new Vector3(0, 1.98f, 0.2f) };
+    /// <summary>Beside the body, so that it is not taken for the time of an effect.</summary>
+    private readonly Label3D _stacks = Number(new Vector3(-0.42f, 0.6f, 0.4f));
     private readonly Dictionary<StatusEffectId, int> _effects = [];
     /// <summary>The scenes around the pawn, only for effects that have one.</summary>
     private readonly Dictionary<StatusEffectId, Node3D> _loops = [];
@@ -47,7 +51,7 @@ internal sealed partial class PawnPiece : Node3D
         if (turnsLeft is { } turns) _effects[effect] = turns;
         else _effects.Remove(effect);
         ShowLoop(effect);
-        ShowCounter();
+        _counter.Show(_effects);
     }
 
     /// <summary>Exactly these effects. A loop that already plays goes on.</summary>
@@ -65,15 +69,8 @@ internal sealed partial class PawnPiece : Node3D
         _stacks.Text = stacks.ToString();
     }
 
-    /// <summary>For <see cref="EffectLibrary.WarmUp"/>. All digits, so that their pictures are ready too.</summary>
-    public static Node3D CreateSampleCounter()
-    {
-        var counter = Number(Vector3.Zero);
-        (counter.Text, counter.Visible) = ("0123456789", true);
-        return counter;
-    }
-
-    private static Label3D Number(Vector3 position) => new()
+    /// <summary>A number that is always in front and faces the camera.</summary>
+    public static Label3D Number(Vector3 position) => new()
     {
         Position = position,
         Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
@@ -82,6 +79,9 @@ internal sealed partial class PawnPiece : Node3D
         PixelSize = 0.006f,
         OutlineSize = 36,
         OutlineModulate = UiColors.Night,
+        // Above the transparent loops of the effects, e.g. the bubble of a shield.
+        RenderPriority = NumberPriority,
+        OutlineRenderPriority = NumberPriority - 1,
         Visible = false,
     };
 
@@ -99,14 +99,5 @@ internal sealed partial class PawnPiece : Node3D
             _loops[effect] = loop;
             AddChild(loop);
         }
-    }
-
-    private void ShowCounter()
-    {
-        _counter.Visible = _effects.Count > 0;
-        if (_effects.Count == 0) return;
-        var (effect, turns) = _effects.MinBy(entry => entry.Value);
-        _counter.Text = turns.ToString();
-        _counter.Modulate = Palette.Effect(effect);
     }
 }

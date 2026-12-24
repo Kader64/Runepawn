@@ -31,7 +31,6 @@ The whole game uses the Compatibility renderer. Kader tried it on a phone and ch
    - after about 8 minutes in 1v1 and 15 in 1v1v1v1: turns of 10 s and leaving the base on 5 or 6, later double movement,
    - 3 pawns to win in 1v1v1v1,
    - one pawn on the board at the start,
-   - an automatic move when only one is possible,
    - a hard time limit, won by the furthest pawns.
 2. **Rewards on the result screen.** It does not show the Crowns and Runes earned in the match yet.
 3. **HTTPS for the server** before any public release.

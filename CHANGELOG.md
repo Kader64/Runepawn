@@ -2,6 +2,12 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+- The time left of an effect stands above the pawn, with the icon of the effect on its left. Other effects of the pawn are small icons next to it.
+- The shield rune is only its sign in a magic circle, both in the color of its owner.
+- When you can only move one pawn, the game makes the move for you.
+
 ## 0.6.0 (2026-12-24)
 
 The app and the server have to be updated together.

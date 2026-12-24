@@ -29,6 +29,9 @@ internal static class MatchTuning
     /// <summary>A pawn vanishes this long before it stands somewhere else.</summary>
     public const double VanishSeconds = 0.1;
 
+    /// <summary>Time to see the marked pawn before the game makes the only possible move.</summary>
+    public const double OnlyMoveSeconds = 0.6;
+
     /// <summary>Playback speed while more messages are waiting.</summary>
     public const float CatchUpSpeed = 3;
 

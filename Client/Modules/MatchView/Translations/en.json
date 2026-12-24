@@ -15,6 +15,7 @@
   "matchview.turn.opponent": "Opponent's turn",
   "matchview.turn.rolled": "You rolled {0}",
   "matchview.turn.choose": "Choose a pawn or its card",
+  "matchview.turn.only_move": "The only possible move",
   "matchview.turn.choose_waiting": "The moved pawn gets: {0}",
   "matchview.turn.given_speed": "speed",
   "matchview.turn.given_shield": "shield",

@@ -46,7 +46,14 @@ public sealed class MatchSessionTests : IDisposable
         {
             _bus.Publish(message);
             Finish();
-            if (message is MatchUpdate update) Assert.Equal(update.Prompt?.LegalActions ?? [], _hud.LegalActions);
+            if (message is not MatchUpdate update) continue;
+            var actions = update.Prompt?.LegalActions ?? [];
+            if (TurnInput.OnlyMoveOf(actions) is { } move)
+            {
+                Assert.Equal((update.Prompt!.ActionNumber, move), _server.Submitted[^1]);
+                Assert.Empty(_hud.LegalActions);
+            }
+            else Assert.Equal(actions, _hud.LegalActions);
         }
 
         Assert.Empty(_stage.Corrections);
@@ -325,6 +332,47 @@ public sealed class MatchSessionTests : IDisposable
         _session.Dispose();
 
         Assert.Equal(0, _bus.Subscriptions);
+    }
+
+    [Fact]
+    public async Task Only_possible_move_is_made_after_a_moment()
+    {
+        await EnterAsync();
+        var move = new MovePawn(Own);
+        _bus.Publish(Update(11, View(2), new ActionPrompt(2, [new(move, null, [])]), new DiceRolled(0, 6, false)));
+        _stage.Timeline.Advance(1);
+        Assert.Empty(_server.Submitted);
+
+        Finish();
+
+        Assert.Equal([(2, move)], _server.Submitted);
+    }
+
+    [Fact]
+    public async Task Tap_before_the_only_move_sends_it_once()
+    {
+        await EnterAsync();
+        var move = new MovePawn(Own);
+        _bus.Publish(Update(11, View(2), new ActionPrompt(2, [new(move, null, [])]), new DiceRolled(0, 6, false)));
+        _stage.Timeline.Advance(1);
+
+        await _session.SubmitAsync(move);
+        Finish();
+
+        Assert.Equal([(2, move)], _server.Submitted);
+    }
+
+    [Fact]
+    public async Task Only_move_does_not_answer_for_a_player_who_was_warned()
+    {
+        await EnterAsync();
+        _bus.Publish(new InactivityWarning(Match, 30_000));
+        _bus.Publish(Update(11, View(2), new ActionPrompt(2, [new(new MovePawn(Own), null, [])]), new DiceRolled(0, 6, false)));
+
+        Finish();
+
+        Assert.Empty(_server.Submitted);
+        Assert.Equal(0, _server.Confirmations);
     }
 
     private async Task EnterAsync()

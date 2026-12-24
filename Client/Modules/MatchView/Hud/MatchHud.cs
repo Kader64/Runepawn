@@ -437,7 +437,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
                 ? _localizer.Translate("matchview.turn.no_move", view.Roll ?? 0)
                 : _localizer.Translate("matchview.turn.after_move"));
         else if (rolled != "")
-            _turnPanel.ShowInfo(die, rolled, _input.LegalActions.Count > 0 ? ChooseText(view) : "");
+            _turnPanel.ShowInfo(die, rolled, _input.OnlyMove is not null ? _localizer.Translate("matchview.turn.only_move") : _input.LegalActions.Count > 0 ? ChooseText(view) : "");
         else
             _turnPanel.ShowInfo(null, _localizer.Translate("matchview.turn.own"));
     }

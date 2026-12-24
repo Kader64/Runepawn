@@ -340,7 +340,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 
         _effects.WarmUp(InsideBoard,
             () => ModelLibrary.CreateObject(BoardObjectKind.Trap, UiColors.Cream), () => ModelLibrary.CreateObject(BoardObjectKind.Rune, UiColors.Cream),
-            PawnPiece.CreateSampleCounter, _marks.CreateSampleRing, _marks.CreateSampleDisc);
+            EffectCounter.CreateSample, _marks.CreateSampleRing, _marks.CreateSampleDisc);
     }
 
     private Color ColorOf(int seat) => Palette.Player(seat, _viewerSeat ?? 0, _players);
