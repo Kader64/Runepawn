@@ -135,50 +135,31 @@ def head_snowman(mats):
 
 
 def head_phoenix(mats):
+    """A golden bird with raised wings. Gold, few parts and the wide shape keep it apart from the Inferno."""
     b = Builder("Head_Phoenix", mats)
-    red, crimson, plum = srgb("#e8362c"), srgb("#a81438"), srgb("#5c1144")
-    orange, gold, pale = srgb("#ff8420"), srgb("#ffc43a"), srgb("#fff0b0")
-    neck(b, crimson)
+    gold, amber, cream = srgb("#ffc933"), srgb("#f59a1c"), srgb("#fff3cf")
+    beak, dark = srgb("#ee6a1f"), srgb("#5a2a1a")
+    neck(b, amber)
     upright, tilted = pose()
     b.transform = upright
-    # Feather collar, three layers from plum to gold.
-    fur_ring(b, 12, .10, .310, .135, -.020, .080, .026, lambda i, a: plum, bend=.03)
-    fur_ring(b, 12, .10, .268, .165, .035, .078, .026, lambda i, a: crimson, .5, .03)
-    fur_ring(b, 10, .09, .222, .185, .090, .074, .026, lambda i, a: gold if i % 2 else orange, bend=.03)
+    fur_ring(b, 10, .10, .275, .150, .000, .092, .030, lambda i, a: cream, bend=.03)
+    # Wings: three broad feathers on each side, from the longest at the top.
+    for (x, z), w, tone in (((.390, .600), .125, gold), ((.415, .390), .110, amber), ((.375, .200), .090, gold)):
+        b.add(*tuft((.130, .090, .130), (x, .120, z), w, .040, (0, -1, .15), -.040), PAINTED,
+              lambda p, t=tone, x=x: mix(t, cream, (p.x - .72 * x) / (.2 * x)), sharp=75, mirror=True)
 
     b.transform = tilted
-    c, r = (0, 0, .315), (.222, .222, .228)
-    b.add(*ball(c, r, 22, 12), PAINTED, lambda p: mix(crimson, red, (p.z - .14) / .20), sharp=80)
-    # Pale feathers around the eyes.
-    for a, tx, tz, w, tone in ((0, .262, .455, .052, gold), (1, .290, .375, .052, orange), (2, .272, .292, .050, gold), (3, .225, .222, .046, orange)):
-        b.add(*tuft((.075, -.200, .335), (tx, -.055, tz), w, .020, (.5, -1, .1), .040), PAINTED, tone, sharp=75, mirror=True)
-    eye(b, c, r, .100, .350, .054, srgb("#ff9a1a"), roll=14)
-    b.add(*tuft((.018, -.240, .385), (.225, -.140, .470), .036, .030, (.3, -1, .5), .022), PAINTED, plum, sharp=75, mirror=True)
-    # Hooked beak, slightly open.
-    b.add(*loft([(-.150, .302, .092, .064, .040), (-.230, .300, .078, .054, .032), (-.310, .284, .054, .040, .030), (-.375, .250, .030, .028, .032),
-                 (-.402, .205, .008, .014, .018)], 14), METAL, lambda p: mix(gold, srgb("#e08a18"), (-.27 - p.y) / .12), subdiv=1, sharp=75)
-    b.add(*loft([(-.150, .232, .072, .026, .034), (-.235, .226, .054, .020, .028), (-.300, .218, .024, .012, .016)], 12), METAL, srgb("#d98216"),
-          subdiv=1, sharp=75)
-    b.add(*ball((.040, -.300, .312), (.010, .012, .008), 6, 4), PAINTED, plum, sharp=80, mirror=True)
-    # Feathers of the head and neck, blown backwards.
-    for row, (z, tz, r1, n) in enumerate(((.42, .47, .345, 7), (.32, .31, .365, 7), (.22, .15, .345, 7))):
-        for i in range(n):
-            a = math.radians(84 + i * 32)
-            b.add(*tuft(polar(.185, a, z), polar(r1, a, tz), .080, .034, polar(1, a, .4), .030), PAINTED,
-                  (red, crimson, plum)[(row + i % 2) % 3], sharp=75)
-    # Crest of flame feathers with eyes at their tips.
-    for x, ty, tz, w, tone, tip in ((0, .100, .930, .078, gold, pale), (.085, .150, .850, .072, orange, gold), (.170, .200, .735, .066, red, orange),
-                                    (.225, .240, .600, .058, crimson, red)):
-        for side in ((1, -1) if x else (1,)):
-            root, end = Vector((side * x * .45, -.03 + x * .3, .505 - x * .3)), Vector((side * x * 1.25, ty, tz))
-            b.add(*tuft(root, end, w, .024, (0, -1, .35), -.060), PAINTED, lambda p, z0=root.z, z1=end.z, a=tone, q=tip:
-                  mix(a, q, (p.z - z0 - .35 * (z1 - z0)) / (.5 * (z1 - z0))), sharp=75)
-    for x, ty, tz, w in ((.045, .250, .800, .062), (.130, .310, .670, .060), (.190, .330, .530, .056)):
-        b.add(*tuft((x * .4, .080, .500), (x * 1.3, ty, tz), w, .024, (0, 1, .5), .045), PAINTED, lambda p: mix(crimson, orange, (p.z - .50) / .22),
-              sharp=75, mirror=True)
-    # Ember on the brow.
-    at, n = on_ball(c, r, 0, .455, .004)
-    b.add(*lathe([(.036, -.01), (.036, .012), (.014, .028)], 6), RUNE, WHITE, sharp=20, matrix=frame(at, n, (0, 0, 1)))
+    c, r = (0, 0, .300), (.226, .220, .240)
+    b.add(*ball(c, r, 22, 12), PAINTED, lambda p: mix(cream, gold, (p.z - .23) / .06), sharp=80)
+    eye(b, c, r, .102, .335, .050, srgb("#e2571b"), roll=14)
+    b.add(*tuft((.018, -.236, .372), (.250, -.120, .480), .036, .032, (.3, -1, .5), .018), PAINTED, amber, sharp=75, mirror=True)
+    # Hooked beak.
+    b.add(*loft([(-.150, .280, .088, .066, .050), (-.240, .276, .072, .056, .042), (-.315, .254, .046, .042, .036), (-.355, .205, .010, .016, .020)], 14),
+          PAINTED, lambda p: mix(beak, dark, (-.31 - p.y) / .04), subdiv=1, sharp=75)
+    # Crest of three broad plumes swept back.
+    for x, y, z, w in ((0, .150, .840, .105), (.150, .170, .700, .085)):
+        b.add(*tuft((x * .4, -.090, .470), (x * 1.25, y, z), w, .040, (0, -1, .45), -.070), PAINTED,
+              lambda p, z=z: mix(amber, beak, (p.z - z + .20) / .16), sharp=75, mirror=x > 0)
     return b.finish()
 
 
