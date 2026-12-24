@@ -4,14 +4,14 @@ Effect scenes and sounds for Runepawn. The game files contain no code. The modul
 
 | Folder in `Client/Assets/` | Contents |
 | --- | --- |
-| `Effects/<name>.tscn` | 17 effect scenes, with their textures in `Textures/` |
-| `Sounds/<name>.wav` | One sound for every effect, under the same name, and `button_press`, which has no scene |
+| `Effects/<name>.tscn` | 26 effect scenes, with their textures in `Textures/` |
+| `Sounds/<name>.wav` | One sound for every effect except the `status_*` loops, under the same name, and `button_press`, which has no scene |
 
 ## Playing an effect
 
 1. Instantiate the scene, set its position to the centre of the tile at the surface (y = 0) and add it to the tree. It starts by itself.
 2. Play the sound with the same name on the `Effects` bus. Scenes contain no sound, so that one event with two scenes, like Teleport, is heard once.
-3. The scene calls `queue_free` at the end. Nothing has to be cleaned up.
+3. The scene calls `queue_free` at the end. Nothing has to be cleaned up, except the lasting effects below.
 
 Scenes look the same from both sides of the board and do not use the player's color. The key moment is the best time to show, hide or move the pawn.
 
@@ -40,7 +40,25 @@ The root node of every `ability_*` and `commander_*` scene describes itself in i
 | `ability_starvation` | The Famine, when it enters home | 2.1 s | 0.55 s, the wheat withers and the pawns disappear |
 | `ability_call_of_the_sea` | The Siren, when it pulls | 1.9 s | 0.3 s, the pulled pawns start moving; the waves run in until 1.3 s |
 | `dice_roll` | Where the die lands, from the start of the roll | 1.5 s | Bounces at 0.18, 0.54 and 0.9 s |
+| `ability_rage` | The Berserker | 1.5 s | 0.3 s, `status_rage` may start |
+| `ability_snowball` | The target; the snowball flies in inside the scene | 1.6 s | 0.35 s, the snowball hits and `status_stunned` may start |
+| `ability_rebirth` | The start tile of the Phoenix | 1.8 s | 0.7 s, the pawn appears |
+| `ability_brew` | The Alchemist | 1.7 s | 0.65 s, the potion is ready |
 | `commander_oracle` | The die, before the second roll | 1.6 s | 0.45 s, the die may start rolling |
+| `commander_herald` | The die, before a guaranteed six | 1.8 s | 0.55 s, the die may start rolling |
+| `dice_lucky` | The die, from the start of a roll that is a guaranteed six, together with `dice_roll` | 2.4 s | 0.9 s, the die lands |
+
+## Lasting effects
+
+A `status_*` scene shows an effect that stays on a pawn. All characters share them, so that players learn one color for each effect. Add the scene as a child of the pawn and free it when the effect ends: it loops and does not free itself. It has no sound and no metadata.
+
+| Effect | Color | Look |
+| --- | --- | --- |
+| `status_stunned` | Gold `#e0a010` | Ring and three stars around the head |
+| `status_shield` | Light blue `#6fd0ff` | Ring and bubble |
+| `status_rage` | Red `#ff3b30` | Jagged ring |
+
+The icons `Client/Assets/Ui/effect_<id>.svg` use the same colors: `stunned`, `shield`, `rage`, `poison`, `burning`, `speed` and `renewal`.
 
 The Menu module has its own click. `button_press` sounds alike and is for buttons on the other screens.
 
