@@ -15,6 +15,11 @@ The app and the server have to be updated together.
 - New commander Herald: always rolls a 6 while you have no pawns on the board.
 - Oracle can be used again after 3 turns instead of once per match.
 
+**Sets and rewards**
+
+- Pawns belong to themed sets of four: Mythical Creatures, Barbarian Clan, Circle of Mages, Royal Court and Heralds of Doom. The loadout has a new filter by set. Some places in the sets wait for new pawns.
+- Finished matches earn Crowns and level points, and every new level gives Crowns and Runes. The shop where you spend them comes later, and everything earned until then stays on your account.
+
 **Match**
 
 - After 3 turns without a pawn on the board, the next roll is a guaranteed 6. The die shines, and the roll button counts the turns.

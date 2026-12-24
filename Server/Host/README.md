@@ -70,7 +70,7 @@ The server also starts when modules are missing. It logs a warning for each miss
 
 | Implements | Calls |
 | --- | --- |
-| `IServerEventBus`, `IPlayerNotifier` | `IIdentityService`, `ILoadoutService`, `IMatchmakingService`, `IGameSessionService` |
+| `IServerEventBus`, `IPlayerNotifier` | `IIdentityService`, `ILoadoutService`, `IMatchmakingService`, `IGameSessionService`, `IEconomyService` |
 
 It also publishes `PlayerDisconnected`, reads `JwtSettings`, and uses `ApiRoutes`, `GameHub` and `ContractsJson`.
 

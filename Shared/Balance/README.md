@@ -14,6 +14,7 @@
 | `words` | Texts for the values that are words, used in descriptions |
 | `rules` | Rules for every player: `sureSixAfterTurns`, the turns without a pawn on the board before a guaranteed 6 |
 | `effects` | Numbers of shared effects, the same for every character: `speedSteps`, the tiles that speed adds. See the [effect dictionary](../../Docs/effect-dictionary.md) |
+| `sets` | Themed sets of 4 pawns, in the order to show them. `color` is the color in the interface, `pawns` are the ones in the game, and `coming` has the names of those that will join later. Places without a name are left out. A pawn is in one set at most, and sets change nothing in a match |
 | `starter` | What a new player owns, and their first loadout |
 
 A description can show a value of its character: write its field in braces, e.g. `{poisonTurns}` or `{usesPerLife}`. Fields of `effects` work in every description. The text then always agrees with the balance.
@@ -51,6 +52,25 @@ Keywords such as `**Line of Sight**` stand between `**` and are shown in gold. N
 | Commander | Value | Meaning |
 | --- | --- | --- |
 | `herald` | `sureSixAfterTurns` | Replaces the number from `rules` for this player. `0`: the first roll is already a 6 |
+
+## Shop and rewards
+
+[`economy.json`](economy.json) has all prices and rewards. The Economy module on the server builds it in, so rebuild the server after a change. The client gets the prices from the server. Crowns are the normal currency and Runes the premium one.
+
+| Field | Meaning |
+| --- | --- |
+| `newPlayer` | What a new account starts with |
+| `prices` | Price of a pawn or commander in each currency. The player pays one of them. An item without a price is not sold |
+| `shop.giftCrowns` | Daily gift |
+| `shop.cheaperPawnsPerDay`, `cheaperPawnPercent` | How many pawns are cheaper each day, and by how much. Only in Crowns |
+| `shop.wholeSetPercent` | How much cheaper the missing pawns of a set are when bought together in Runes |
+| `shop.completeSetRunes` | Runes for a complete set, once |
+| `matches.crownsByPlace` | Crowns for the first, second... place in a match of 2 or 4 players |
+| `matches.winPoints`, `otherPoints` | Level points for the first place and for the others |
+| `matches.firstWinCrowns` | Added for the first win of a day against players |
+| `matches.againstBots` | The same for matches against bots. Only `rewardedPerDay` of them pay each day |
+| `levels.firstLevelPoints`, `morePointsPerLevel` | Points that level 1 takes, and how many more each next level takes |
+| `levels.crowns`, `runes` | Reward for a new level. `crownsForLevel` replaces the Crowns for single levels |
 
 ## Penalty for leaving
 
