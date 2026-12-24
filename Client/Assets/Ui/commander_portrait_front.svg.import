@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cy2hrh8of7l8w"
-path="res://.godot/imported/case_gems.svg-81aab46f4c683e261a2096bb7b850556.ctex"
+uid="uid://bpoaupiv21v34"
+path="res://.godot/imported/commander_portrait_front.svg-bff82765621f238754e0b522ff711cb6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Ui/case_gems.svg"
-dest_files=["res://.godot/imported/case_gems.svg-81aab46f4c683e261a2096bb7b850556.ctex"]
+source_file="res://Assets/Ui/commander_portrait_front.svg"
+dest_files=["res://.godot/imported/commander_portrait_front.svg-bff82765621f238754e0b522ff711cb6.ctex"]
 
 [params]
 

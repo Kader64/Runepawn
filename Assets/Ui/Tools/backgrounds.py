@@ -2,7 +2,7 @@
 import math
 import random
 
-from shapes import GOLD, GOLD_LIGHT, OUTLINE, PALETTES, gem, polygon, rune, svg, vertical
+from shapes import GOLD, GOLD_LIGHT, OUTLINE, PALETTES, polygon, rune, svg, vertical
 
 W, H = 1080, 2400
 # Hills reach below the picture, because the whole landscape is moved up.
@@ -85,14 +85,16 @@ def loadout():
 
 
 def case_runes():
-    """The runes and diamonds of the background once more, over the case of the loadout. The picture repeats sideways."""
-    body, step, line, width, height = "", 180, "#6a48a8", 1440, 768
+    """The runes and diamonds of the background once more, over the case of the loadout. They repeat sideways, are taller than the case and fade out towards the bottom."""
+    body, step, line, width, height = "", 180, "#6a48a8", 1440, 832
     for row in range(-1, 6):
         for column in range(-1, 9):
             x, y = column * step + (row % 2) * step / 2, row * step + 20
-            body += (f'<path d="M{x} {y - step * .86:.0f}L{x + step * .43:.0f} {y}L{x} {y + step * .86:.0f}L{x - step * .43:.0f} {y}Z" fill="{line}" opacity=".16"/>'
-                     + rune((column % 8) * 5 + row * 3, x, y, 26, line, 9, 'opacity=".45"'))
-    return svg(width, height, body)
+            body += f'<path d="M{x} {y - step * .86:.0f}L{x + step * .43:.0f} {y}L{x} {y + step * .86:.0f}L{x - step * .43:.0f} {y}Z" fill="url(#fade)"/>'
+            body += rune((column % 8) * 5 + row * 3, x, y, 26, line, 9, f'opacity="{.45 * min(1, max(0, 1.5 - y / 440)):.2f}"')
+    fade = (f'<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{height}"><stop offset=".35" stop-color="{line}" stop-opacity=".16"/>'
+            f'<stop offset=".9" stop-color="{line}" stop-opacity="0"/></linearGradient>')
+    return svg(width, height, body, fade)
 
 
 def match():
@@ -123,28 +125,30 @@ CARD_COLORS = {
 }
 
 
-def _shield(inset, cut=30):
-    """246 x 340: the upper corners are cut like on every slab, and the lower edge runs to a point."""
-    side = 246 - inset * .3
-    return f'M{inset + cut} {inset}H{246 - inset - cut}L{246 - inset} {inset + cut}V{side:.1f}L123 {336 - inset * 1.25:.1f}L{inset} {side:.1f}V{inset + cut}Z'
+def _portrait(inset, top=60, bottom=30):
+    """246 x 330, the size of a card, with much larger cuts at the top."""
+    low, right = 330 - inset, 246 - inset
+    return (f"M{inset + top} {inset}H{right - top}L{right} {inset + top}V{low - bottom}L{right - bottom} {low}"
+            f"H{inset + bottom}L{inset} {low - bottom}V{inset + top}Z")
 
 
-def commander_shield():
-    """Behind the commander in the loadout: the scenery of its card on a shield with a gold frame."""
+def commander_portrait():
+    """Behind the commander in the loadout: the scenery of its card in a gold frame."""
     light, dark, shade, lit = CARD_COLORS["commanders"]
-    body = (f'<path d="{_shield(0)}" fill="{OUTLINE}"/><path d="{_shield(6)}" fill="url(#rim)"/><path d="{_shield(15, 26)}" fill="{OUTLINE}"/>'
-            '<g clip-path="url(#window)"><rect width="246" height="340" fill="url(#sky)"/>')
-    body += "".join(f'<circle cx="123" cy="120" r="{r}" fill="{light}" fill-opacity="{opacity}"/>' for r, opacity in [(100, .28), (70, .42)])
-    for peak, left, right in [((38, 150), -30, 100), ((206, 142), 110, 270)]:
-        body += polygon([(left, 260), peak, (right, 260)], shade) + polygon([peak, (right, 260), (peak[0] + 12, 260)], lit)
-    return svg(246, 340, body + "</g>", vertical("rim", GOLD_LIGHT, GOLD) + vertical("sky", dark, light) + f'<clipPath id="window"><path d="{_shield(20, 24)}"/></clipPath>')
+    body = (f'<path d="{_portrait(0)}" fill="{OUTLINE}"/><path d="{_portrait(6, 58, 28)}" fill="url(#rim)"/><path d="{_portrait(15, 54, 24)}" fill="{OUTLINE}"/>'
+            '<g clip-path="url(#window)"><rect width="246" height="330" fill="url(#sky)"/>')
+    body += "".join(f'<circle cx="123" cy="132" r="{r}" fill="{light}" fill-opacity="{opacity}"/>' for r, opacity in [(104, .28), (74, .42)])
+    for peak, left, right in [((38, 170), -30, 104), ((206, 160), 106, 276)]:
+        body += polygon([(left, 290), peak, (right, 290)], shade) + polygon([peak, (right, 290), (peak[0] + 12, 290)], lit)
+    return svg(246, 330, body + "</g>", vertical("rim", GOLD_LIGHT, GOLD) + vertical("sky", dark, light) + f'<clipPath id="window"><path d="{_portrait(20, 52, 22)}"/></clipPath>')
 
 
-def commander_shield_front():
-    """Over the commander: the ribbon for the name and the point of the shield with a gem."""
-    body = (f'<path d="M20 214H226V240L123 311L20 240Z" fill="url(#face)"/><path d="M4 208L0 238L4 268H242L246 238L242 208Z" fill="{OUTLINE}"/>'
-            '<path d="M10 214L6 238L10 262H236L240 238L236 214Z" fill="url(#face)"/><path d="M14 218H232" stroke="#fff" stroke-width="3" stroke-opacity=".35"/>')
-    return svg(246, 340, body + gem(123, 290, 14), vertical("face", *PALETTES["ember"][:2]))
+def commander_portrait_front():
+    """Over the commander: the lower edge of the frame and the ribbon for the name."""
+    body = (f'<path d="M20 262H226V288L204 310H42L20 288Z" fill="{PALETTES["ember"][2]}"/>'
+            f'<path d="M4 236L0 268L4 300H242L246 268L242 236Z" fill="{OUTLINE}"/><path d="M10 242L6 268L10 294H236L240 268L236 242Z" fill="url(#face)"/>'
+            '<path d="M14 246H232" stroke="#fff" stroke-width="3" stroke-opacity=".35"/>')
+    return svg(246, 330, body, vertical("face", *PALETTES["ember"][:2]))
 
 
 def character_card(name):

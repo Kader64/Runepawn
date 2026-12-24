@@ -144,7 +144,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     {
         // A single loadout, from a server that keeps no more, needs no tabs.
         _case.ShowTabs([.. Enumerable.Range(1, _editor.Count).Where(_ => _editor.Count > 1).Select(number => _texts.Translate("loadout.tab", number))], _editor.Number);
-        _case.ShowCommander(Commander, _texts);
+        _case.ShowCommander(Commander);
         for (var slot = 0; slot < LoadoutEditor.SlotCount; slot++)
         {
             var pawn = _editor.Pawn(_editor.Slots[slot]);

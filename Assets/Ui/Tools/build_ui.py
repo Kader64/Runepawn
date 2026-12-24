@@ -8,7 +8,7 @@ from fontTools.ttLib import TTFont
 import backgrounds
 import icons
 import shop
-from shapes import CYAN, GOLD, GOLD_LIGHT, OUTLINE, PALETTES, gem, glow, octagon, polygon, slab, svg, vertical
+from shapes import CYAN, GOLD, GOLD_LIGHT, OUTLINE, PALETTES, glow, octagon, polygon, slab, svg, vertical
 
 CLIENT = Path(__file__).resolve().parents[3] / "Client"
 UI, THEME = CLIENT / "Assets" / "Ui", CLIENT / "App" / "Theme"
@@ -175,16 +175,16 @@ def panels():
 
 
 def case():
-    """The case of the loadout screen: a band from edge to edge, and tabs that grow out of it."""
-    gold, face, bottom = (6, 13), "#4b3288", "#2c1c50"
-    band = (f'<rect width="64" height="210" fill="{OUTLINE}"/><rect y="6" width="64" height="192" fill="{GOLD}"/>'
-            f'<rect y="6" width="64" height="3" fill="{GOLD_LIGHT}"/><rect y="13" width="64" height="178" fill="url(#face)"/>'
-            '<rect y="210" width="64" height="30" fill="url(#shadow)"/>')
-    shadow = '<linearGradient id="shadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0720" stop-opacity=".6"/><stop offset="1" stop-color="#0d0720" stop-opacity="0"/></linearGradient>'
-    save("case_tray", svg(64, 240, band, vertical("face", face, bottom) + shadow))
-    panel("CaseTrayPanel", texture("case_tray", (8, 16, 8, 52), (0, 0, 0, 0)))
+    """The case of the loadout screen: a band from edge to edge under a gold line, and tabs that grow out of it."""
+    gold, face = (6, 13), "#4b3288"
+    band = (f'<rect width="64" height="6" fill="{OUTLINE}"/><rect y="6" width="64" height="7" fill="{GOLD}"/><rect y="6" width="64" height="3" fill="{GOLD_LIGHT}"/>'
+            '<rect y="13" width="64" height="755" fill="url(#face)"/>')
+    # It has no lower edge: it fades into the background of the screen.
+    fade = (f'<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{face}"/><stop offset=".45" stop-color="#3d2872" stop-opacity=".92"/>'
+            '<stop offset=".75" stop-color="#33205f" stop-opacity=".5"/><stop offset="1" stop-color="#2a1a48" stop-opacity="0"/></linearGradient>')
+    save("case_tray", svg(64, 768, band, fade))
+    panel("CaseTrayPanel", texture("case_tray", (8, 16, 8, 0), (0, 0, 0, 0)))
     save("case_runes", backgrounds.case_runes())
-    save("case_gems", svg(148, 60, gem(20, 30, 11, GOLD_TEXT_HEX) + gem(74, 30, 24) + gem(128, 30, 11, GOLD_TEXT_HEX)))
 
     # A tab stands on the band and covers its upper line by 20. The gold of the chosen one runs into the gold of the band.
     def tab(low, high, inset, cut=30, width=160):
@@ -205,8 +205,8 @@ def case():
     save("case_felt", svg(200, 136, f'<path d="{octagon(0, 0, 200, 136, 30)}" fill="{OUTLINE}" fill-opacity=".5"/>'
          f'<path d="{octagon(6, 6, 188, 124, 27)}" fill="#1d1038" fill-opacity=".55"/>'))
     panel("CaseFeltPanel", texture("case_felt", (44, 44, 44, 44), (26, 22, 26, 22)))
-    save("commander_shield", backgrounds.commander_shield())
-    save("commander_shield_front", backgrounds.commander_shield_front())
+    save("commander_portrait", backgrounds.commander_portrait())
+    save("commander_portrait_front", backgrounds.commander_portrait_front())
     save("case_slot_chosen", svg(200, 360, f'<path d="{octagon(6, 6, 188, 348, 34)}" fill="#ffc85c" fill-opacity=".16" stroke="#ffc85c" stroke-width="8" stroke-linejoin="round"/>'))
     panel("CaseSlotChosenPanel", texture("case_slot_chosen", (48, 48, 48, 48), (0, 0, 0, 0)))
     save("name_plate", svg(214, 72, f'<path d="{octagon(4, 4, 206, 64, 18)}" fill="url(#face)" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
