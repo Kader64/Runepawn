@@ -1,4 +1,5 @@
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
@@ -19,6 +20,10 @@ internal static class Samples
     private static readonly PawnLocation Tile = new(PawnZone.Track, 17);
     private static readonly PawnLocation Lane = new(PawnZone.HomeLane, 2);
     private static readonly Error SomeError = new(ErrorCode.IllegalAction, "opis");
+
+    private static readonly PawnSetId Mages = new("mages");
+    private static readonly Wallet Wallet = new(1250, 40);
+    private static readonly PlayerLevel Level = new(3, 120, 300);
 
     private static readonly PlayerLoadout Loadout = new(
         [PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Trapper, PawnTypes.Assassin], Commanders.Oracle);
@@ -77,6 +82,7 @@ internal static class Samples
         new InactivityWarning(Match, 30_000), new SeatControlChanged(Match, 1, SeatController.Bot),
         new MatchEnded(Match, [1, 0], MatchEndReason.AllPawnsHome), new MatchEnded(Match, [], MatchEndReason.Aborted),
         new MatchEnded(Match, [0, 1], MatchEndReason.PlayersLeft),
+        new MatchRewarded(Match, [new(RewardReason.Match, 80, 0), new(RewardReason.FirstWin, 100, 0), new(RewardReason.LevelUp, 100, 10)], 100, Wallet, Level),
     ];
 
     public static IReadOnlyList<Message> Messages { get; } =
@@ -85,8 +91,15 @@ internal static class Samples
         new GuestLoginRequest(Guid.Parse("0198a000-0000-7000-8000-000000000004"), "sekret"),
         new RefreshTokenRequest("odswiezanie"), new LogoutRequest("odswiezanie"),
         new AuthResponse(Player, "Gość 1", "dostep", Time, "odswiezanie"),
-        new CatalogResponse([Wizard, Wolf], [Oracle]), new CollectionResponse(PawnTypes.Mvp, Commanders.Mvp),
+        new CatalogResponse([Wizard, Wolf], [Oracle], [new(Mages, "set.mages.name", "#3f86f5", [PawnTypes.Wizard], ["pawn.runemage.name"])]), new CollectionResponse(PawnTypes.Mvp, Commanders.Mvp),
         new LoadoutResponse(Loadout), new SaveLoadoutRequest(Loadout),
+        new WalletResponse(Wallet, Level),
+        new ShopResponse(
+            Wallet, Level, [new(PawnTypes.Jester, new(400, 50), 500), new(PawnTypes.Siren, new(1000, 100))], [new(Commanders.Herald, new(1000, 100))],
+            [new(Mages, [PawnTypes.Alchemist, PawnTypes.Wizard], 160, 200)], [PawnTypes.Jester], 30, 3_600_000),
+        new ShopResponse(Wallet, Level, [], [], [], [], null, 0),
+        new BuyPawnRequest(PawnTypes.Jester, Currency.Crowns, 400), new BuyCommanderRequest(Commanders.Herald, Currency.Runes, 100),
+        new BuySetRequest(Mages, 160), new TakeGiftRequest(),
         new JoinQueueRequest(GameMode.Duel1v1), new JoinQueueRequest(GameMode.BotMatch, 3), new LeaveQueueRequest(),
         new JoinMatchRequest(Match), new ConfirmPresenceRequest(Match), new LeaveMatchRequest(Match),
         new LeavePenaltyResponse(90_000, 600_000),

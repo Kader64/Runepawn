@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using System.Text.RegularExpressions;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Json;
 using Runepawn.Contracts.Loadout;
@@ -12,8 +13,8 @@ internal sealed record StarterContent(
     IReadOnlyList<PawnTypeId> Pawns, IReadOnlyList<CommanderId> Commanders, PlayerLoadout Loadout);
 
 /// <summary>All pawns and commanders in the game, read from <c>Shared/Balance/characters.json</c>.</summary>
-internal sealed record Catalog(
-    IReadOnlyList<PawnDefinition> Pawns, IReadOnlyList<CommanderDefinition> Commanders, StarterContent Starter)
+internal sealed partial record Catalog(
+    IReadOnlyList<PawnDefinition> Pawns, IReadOnlyList<CommanderDefinition> Commanders, IReadOnlyList<PawnSetDefinition> Sets, StarterContent Starter)
 {
     public const string FileName = "characters.json";
 
@@ -43,7 +44,7 @@ internal sealed record Catalog(
         {
             throw Invalid(exception.Message);
         }
-        var catalog = new Catalog([.. file.Pawns.Select(Define)], [.. file.Commanders.Select(Define)], file.Starter);
+        var catalog = new Catalog([.. file.Pawns.Select(Define)], [.. file.Commanders.Select(Define)], [.. file.Sets.Select(Define)], file.Starter);
 
         if (FindDuplicate(catalog.Pawns.Select(p => p.Id)) is { } pawn) throw Invalid($"pawn {pawn} is repeated");
         if (FindDuplicate(catalog.Pawns.Select(p => p.Ability.Id)) is { } ability) throw Invalid($"ability {ability} is repeated");
@@ -52,6 +53,15 @@ internal sealed record Catalog(
         var limits = catalog.Pawns.SelectMany(p => new[] { p.Ability.Uses, p.Ability.CooldownTurns })
             .Concat(catalog.Commanders.SelectMany(c => new[] { c.Uses, c.CooldownTurns }));
         if (limits.Any(limit => limit <= 0)) throw Invalid("uses and cooldowns must be positive, or left out when there is no limit");
+
+        if (FindDuplicate(catalog.Sets.Select(s => s.Id)) is { } set) throw Invalid($"set {set} is repeated");
+        var inSets = catalog.Sets.SelectMany(s => s.Pawns).ToList();
+        if (FindDuplicate(inSets) is { } shared) throw Invalid($"pawn {shared} is in two sets");
+        if (!catalog.Pawns.Select(p => p.Id).ToHashSet().SetEquals(inSets)) throw Invalid("every pawn must be in a set, and every pawn of a set must exist");
+        if (catalog.Sets.Any(s => s.Pawns.Count + s.ComingNameKeys.Count > PawnSetDefinition.Size))
+            throw Invalid($"a set has more than {PawnSetDefinition.Size} pawns");
+        if (file.Sets.SelectMany(s => s.Coming ?? []).Any(coming => inSets.Contains(coming.Id))) throw Invalid("a pawn that is coming is already in the game");
+        if (catalog.Sets.Any(s => !HexColor().IsMatch(s.Color))) throw Invalid("the color of a set must look like #3f86f5");
 
         // Items missing from the catalog are not counted as owned, so this also finds unknown starter items.
         var owned = catalog.OwnedItems(catalog.Starter.Pawns, catalog.Starter.Commanders);
@@ -78,6 +88,12 @@ internal sealed record Catalog(
     private static CommanderDefinition Define(CommanderEntry commander) => new(
         commander.Id, $"commander.{commander.Id}.name", $"commander.{commander.Id}.description", commander.UsesPerMatch, commander.CooldownTurns);
 
+    private static PawnSetDefinition Define(SetEntry set) => new(
+        set.Id, $"set.{set.Id}.name", set.Color, set.Pawns, [.. (set.Coming ?? []).Select(pawn => $"pawn.{pawn.Id}.name")]);
+
+    [GeneratedRegex("^#[0-9a-f]{6}$")]
+    private static partial Regex HexColor();
+
     private static T? FindDuplicate<T>(IEnumerable<T> ids) where T : struct =>
         ids.GroupBy(id => id).FirstOrDefault(g => g.Count() > 1)?.Key;
 
@@ -85,7 +101,7 @@ internal sealed record Catalog(
 
     // The file. The client translates the texts and GameRules reads the values, so they are only checked for their shape here.
     private sealed record CharactersFile(
-        IReadOnlyList<PawnEntry> Pawns, IReadOnlyList<CommanderEntry> Commanders, IReadOnlyDictionary<string, Texts> Words,
+        IReadOnlyList<PawnEntry> Pawns, IReadOnlyList<CommanderEntry> Commanders, IReadOnlyList<SetEntry> Sets, IReadOnlyDictionary<string, Texts> Words,
         RulesEntry Rules, EffectsEntry Effects, StarterContent Starter);
 
     private sealed record RulesEntry(int SureSixAfterTurns);
@@ -101,6 +117,12 @@ internal sealed record Catalog(
     private sealed record CommanderEntry(
         CommanderId Id, Texts Name, Texts Description, AbilityKind? Kind = null,
         int? UsesPerMatch = null, int? CooldownTurns = null, IReadOnlyDictionary<string, JsonElement>? Values = null);
+
+    /// <param name="Coming">Pawns that are announced but not in the game yet.</param>
+    private sealed record SetEntry(
+        PawnSetId Id, Texts Name, string Color, IReadOnlyList<PawnTypeId> Pawns, IReadOnlyList<ComingEntry>? Coming = null);
+
+    private sealed record ComingEntry(PawnTypeId Id, Texts Name);
 
     private sealed record Texts(string En, string Pl);
 }

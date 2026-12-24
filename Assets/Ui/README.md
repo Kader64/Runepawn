@@ -21,18 +21,23 @@ The rules for spacing, alignment, colors, text and icons are in [`Docs/ui-style.
 - Text on buttons and titles has a dark outline from the theme. Do not add another one.
 - Backgrounds are drawn for 1080x2400. Use `StretchMode = KeepAspectCovered`, so that shorter and wider screens cut the edges.
 - Sizes are in units of the 1080 wide viewport. Give buttons at least 110 units of height.
+- `SetRibbonPanel` and `icon_set.svg` are white: tint them with the color of the set. Put `SetRibbonTrimPanel` over the ribbon without a tint.
 - The gems on the sides of two frames keep their shape only at the height they are drawn for: 250 for `PrimaryLargeButton` and 196 for `PlaquePanel`.
 
 ## Showing pawns
 
-Render the real models instead of adding pictures, so that a new pawn needs no graphics here.
+Cards use the drawn characters from `Client/Assets/Cards`. Everything else renders the real models, so that a new pawn needs no graphics here.
 
 | Picture | Camera |
 | --- | --- |
-| One pawn in a card or in the case | Field of view 18°, looking at the height 0.95 from an angle of 0.18 rad, 2.3 units of height visible. `pawn_dent.png` (600x760) uses the same camera, so a pawn rendered at this ratio fits the hollow |
+| One pawn | Field of view 18°, looking at the height 0.95 from an angle of 0.18 rad, 2.3 units of height visible. `pawn_dent.png` (600x760) uses the same camera, so a pawn rendered at this ratio fits the hollow |
 | Pawns on `podium.png` (1080x900) | Field of view 15.6°, at (0, 5.9, 16.6), looking at (0, 0.45, 0). Pawns at scale 1.12 at (∓0.72, 0.75) and (∓1.45, -0.55), turned by ±0.18 and ±0.25 rad towards the middle |
 
 Keep the ratio of the podium picture and fit it to the width. A camera which only keeps its vertical field of view cuts the outer pawns on tall phones.
+
+## Character cards
+
+The layers in `Client/Assets/Cards/` are put on each other in every module that shows a card. `CardNames` in the contracts has their names, sizes and places. Every figure is already placed in the window of the card, so a new character needs one transparent picture of 624 x 678 and no numbers in the code: the figure stays at least 8 card units from the frame, and only its body touches the bottom. A new set needs a background and a line in `CARDS` in `build_ui.py`, which draws the frames.
 
 ## Changing the graphics
 

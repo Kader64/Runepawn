@@ -11,8 +11,9 @@ namespace Runepawn.Client.LoadoutView;
 /// </summary>
 internal sealed partial class PawnCase : Control
 {
-    private const int FirstPlace = 58;
-    private const int PlaceStep = 233;
+    /// <summary>The first card, and the distance to the next one: a card is 224 wide with a gap of 24.</summary>
+    private static readonly Vector2 FirstPlace = new(32, 32);
+    private const int PlaceStep = Place.Width + 24;
     private const int StatusSize = 46;
 
     private readonly List<Place> _places = [];
@@ -31,7 +32,7 @@ internal sealed partial class PawnCase : Control
         for (var i = 0; i < LoadoutEditor.SlotCount; i++)
         {
             var slot = i;
-            var place = new Place { Name = $"Place{slot}", Position = new Vector2(FirstPlace + slot * PlaceStep, 56) };
+            var place = new Place { Name = $"Place{slot}", Position = FirstPlace + new Vector2(slot * PlaceStep, 0) };
             place.Pressed += () => PlacePressed?.Invoke(slot);
             _places.Add(place);
             GetNode("%Places").AddChild(place);
@@ -47,8 +48,8 @@ internal sealed partial class PawnCase : Control
     }
 
     /// <param name="pawn"><c>null</c> leaves the place empty.</param>
-    public void ShowPawn(int slot, PawnDefinition? pawn, Texture2D? picture, bool highlighted) =>
-        _places[slot].Show(pawn, picture, highlighted);
+    public void ShowPawn(int slot, PawnDefinition? pawn, string? set, bool highlighted) =>
+        _places[slot].Show(pawn, set, highlighted);
 
     /// <summary>Nothing to report: the strip shows only the commander.</summary>
     public void HideStatus() => ShowStatus("", ThemeVariations.SuccessLabel, takesStrip: false);
@@ -68,42 +69,50 @@ internal sealed partial class PawnCase : Control
         GetNode<Control>("%CommanderCaption").Visible = text == "";
     }
 
-    /// <summary>A hollow with the pawn that covers it and a name plate.</summary>
+    /// <summary>A recess in the shape of a card, which stays around the card that lies in it.</summary>
     private sealed partial class Place : Button
     {
-        private const int Width = 226;
-        private static readonly Rect2 Figure = new(-32, -78, 290, 367);
+        public const int Width = 224;
+        private const int Height = 300;
+        /// <summary>How far the recess reaches out from under the card.</summary>
+        private const int Rim = 8;
+        private const int NameSize = 36;
 
         private readonly Panel _frame = new() { ThemeTypeVariation = ThemeVariations.CaseSlotChosenPanel, MouseFilter = MouseFilterEnum.Ignore };
-        private readonly TextureRect _pawn = Look.Picture(null, Figure);
-        private readonly Panel _plate = new() { Position = new Vector2(6, 294), Size = new Vector2(Width - 12, 72), MouseFilter = MouseFilterEnum.Ignore };
-        private readonly Label _name = Look.Line("", ThemeVariations.NamePlateLabel, 40, new Rect2(6, 294, Width - 12, 66));
+        private readonly TextureRect _dent = Look.Picture(Look.Ui(UiNames.PawnDent), new Rect2(27, -24, 170, 216));
+        private readonly Label _empty = Look.Line("loadout.slot.empty", ThemeVariations.NoteLabel, NameSize, new Rect2(0, 222, Width, 56));
+        private CharacterCard? _card;
 
         public Place()
         {
-            Size = new Vector2(Width, 366);
+            Size = new Vector2(Width, Height);
             MouseFilter = MouseFilterEnum.Pass;
             foreach (var style in new[] { "normal", "hover", "pressed", "hover_pressed" }) AddThemeStyleboxOverride(style, new StyleBoxEmpty());
         }
 
         public override void _Ready()
         {
-            _frame.Size = Size;
+            var recess = new Rect2(Vector2.Zero, Size).Grow(Rim);
+            (_frame.Position, _frame.Size) = (recess.Position, recess.Size);
+            AddChild(Look.Picture(Look.Ui(UiNames.CardSlot), recess));
+            AddChild(_dent);
+            AddChild(_empty);
             AddChild(_frame);
-            AddChild(Look.Picture(Look.Ui(UiNames.PawnDent), Figure));
-            AddChild(_pawn);
-            AddChild(_plate);
-            AddChild(_name);
         }
 
-        public void Show(PawnDefinition? pawn, Texture2D? picture, bool highlighted)
+        public void Show(PawnDefinition? pawn, string? set, bool highlighted)
         {
             _frame.Visible = highlighted;
-            _pawn.Texture = picture;
-            _plate.ThemeTypeVariation = pawn is null ? ThemeVariations.NamePlateEmptyPanel : ThemeVariations.NamePlatePanel;
-            _name.ThemeTypeVariation = pawn is null ? ThemeVariations.NoteLabel : ThemeVariations.NamePlateLabel;
-            _name.Text = pawn?.NameKey ?? "loadout.slot.empty";
-            Look.Fit(_name, 40, Width - 36);
+            _dent.Visible = _empty.Visible = pawn is null;
+            if (_card is not null)
+            {
+                RemoveChild(_card);
+                _card.QueueFree();
+            }
+            _card = pawn is null ? null : new CharacterCard(pawn.Id.Value, set, pawn.NameKey, NameSize, Width);
+            if (_card is null) return;
+            AddChild(_card);
+            MoveChild(_card, 1);
         }
     }
 }

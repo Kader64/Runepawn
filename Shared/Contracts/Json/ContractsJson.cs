@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
@@ -49,6 +50,12 @@ public static class ContractsJson
 [JsonSerializable(typeof(CollectionResponse))]
 [JsonSerializable(typeof(LoadoutResponse))]
 [JsonSerializable(typeof(SaveLoadoutRequest))]
+[JsonSerializable(typeof(WalletResponse))]
+[JsonSerializable(typeof(ShopResponse))]
+[JsonSerializable(typeof(BuyPawnRequest))]
+[JsonSerializable(typeof(BuyCommanderRequest))]
+[JsonSerializable(typeof(BuySetRequest))]
+[JsonSerializable(typeof(TakeGiftRequest))]
 [JsonSerializable(typeof(JoinQueueRequest))]
 [JsonSerializable(typeof(LeaveQueueRequest))]
 [JsonSerializable(typeof(JoinMatchRequest))]

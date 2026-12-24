@@ -19,6 +19,19 @@ public static class ApiRoutes
     /// <summary>GET → <c>LoadoutResponse</c>, PUT <c>SaveLoadoutRequest</c> → <c>LoadoutResponse</c></summary>
     public const string Loadout = Prefix + "/loadout";
 
+    /// <summary>GET → <c>WalletResponse</c></summary>
+    public const string Wallet = Prefix + "/wallet";
+    /// <summary>GET → <c>ShopResponse</c></summary>
+    public const string Shop = Prefix + "/shop";
+    /// <summary>POST <c>BuyPawnRequest</c> → <c>ShopResponse</c></summary>
+    public const string BuyPawn = Shop + "/pawns";
+    /// <summary>POST <c>BuyCommanderRequest</c> → <c>ShopResponse</c></summary>
+    public const string BuyCommander = Shop + "/commanders";
+    /// <summary>POST <c>BuySetRequest</c> → <c>ShopResponse</c></summary>
+    public const string BuySet = Shop + "/sets";
+    /// <summary>POST <c>TakeGiftRequest</c> → <c>ShopResponse</c></summary>
+    public const string TakeGift = Shop + "/gift";
+
     /// <summary>GET → <c>ActiveMatchResponse</c></summary>
     public const string ActiveMatch = Prefix + "/matches/active";
     /// <summary>GET → <c>LeavePenaltyResponse</c></summary>

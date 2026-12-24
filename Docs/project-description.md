@@ -14,9 +14,10 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 - matchmaking that can be cancelled,
 - online matches with reconnection: 1v1, 1v1v1v1, and one player against 1 to 3 bots,
 - a simple bot that replaces an inactive player,
+- pawn sets, two currencies, player levels and prices on the server, and a set filter in the loadout. The screen of the shop is being designed,
 - settings: volume, language (English by default, Polish), log out.
 
-**After the MVP:** shop and currencies, Google and email login, Fame ranking, full profile, more modes, match modifiers, more pawns and commanders, notifications, iOS.
+**After the MVP:** payments with real money, Google and email login, Fame ranking, full profile, more modes, match modifiers, more pawns and commanders, notifications, iOS.
 
 **Planned later: Windows release.** The game will be released for Windows alongside Android. This needs landscape versions of every screen and mouse input. Until then only portrait phone screens are built.
 
@@ -34,6 +35,8 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 | Capture | `Capture` | The pawn returns to its start base |
 | Loadout | `Loadout` | 4 pawns and a commander |
 | Commander | `Commander` | An effect for the whole player |
+| Set | `PawnSet` | 4 pawns with a common theme. It has no effect in a match |
+| Crowns, Runes | `Currency` | The normal and the premium currency. Both are earned in the game, and nothing is sold for real money |
 
 Effects that pawns and players can have, e.g. stunned or shielded, are in the [effect dictionary](effect-dictionary.md).
 
@@ -126,6 +129,21 @@ The game has 15 pawns and two commanders. The “Clarification” column complet
 
 **Herald (Herold in Polish):** passive. Every first roll of a turn is a guaranteed 6 while the player has no pawns on the board, also at the start of the match.
 
+## Sets, shop and progress
+
+| Set | Pawns | Coming later |
+| --- | --- | --- |
+| Mythical Creatures | Snowman, Siren, Inferno, Phoenix | |
+| Barbarian Clan | Wolf, Trapper, Berserker | Shaman |
+| Circle of Mages | Wizard, Alchemist | Chronomancer, Runemage |
+| Royal Court | Poisoner, Jester, Assassin, Cavalry | |
+| Heralds of Doom | Famine, Soul Collector | two pawns without a name |
+
+- A pawn or commander costs Crowns or Runes, whichever the player chooses. Each day two pawns are cheaper in Crowns and there is a small gift. The missing pawns of a set are cheaper together in Runes, and a complete set gives Runes.
+- Matches give Crowns and level points by place. The first win of the day and every new level give more. Matches against bots give little, and only the first five a day. A player who forfeits a match gets nothing.
+- All numbers are in `Shared/Balance/economy.json`.
+- When the shop opens, a new player starts with Wolf, Wizard, Snowman, Poisoner and Oracle. Accounts made before keep everything they own. Until then everybody owns everything.
+
 ## Architecture and module rules
 
 Modules know only the shared contracts, never each other. The server alone decides rolls, rules and results; the client sends intents and displays events.
@@ -171,7 +189,7 @@ Docs/       project description and requirements
 
 ## Module requirements
 
-The MVP is divided into 15 modules. Contracts and the Host and App skeletons come first, because the rest depends on them. The remaining modules can then be built in parallel.
+The game is divided into 16 modules. Contracts and the Host and App skeletons come first, because the rest depends on them. The remaining modules can then be built in parallel.
 
 Every module is done when it builds without other modules, its tests pass, the architecture test passes, and a short README describes the contracts it uses.
 
@@ -205,7 +223,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 **5. Loadout** (`features/loadout`)
 
-- Catalog of pawns and commanders, owned items, saved loadout.
+- Catalog of pawns, their sets and commanders, owned items, saved loadout.
 - A new player gets all MVP content and a ready loadout. A loadout must have 4 different pawns and a commander.
 - Done when an incomplete loadout, or one with a pawn the player does not own, is rejected.
 
@@ -235,6 +253,11 @@ Every module is done when it builds without other modules, its tests pass, the a
 - Sees only what the player would see.
 - Done when it always returns an allowed action and wins more often than random players over 1,000 matches of 2, 3 and 4 players.
 
+**16. Economy** (`Server/Modules/Economy`)
+
+- Currencies, player levels, offers of the shop, purchases and rewards for matches.
+- Done when nothing can be bought twice or below its price, a paid item always reaches the player, and a match pays once.
+
 ### Client
 
 **10. Network** (`features/client-network`)
@@ -249,7 +272,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 **12. LoadoutView** (`features/client-loadout`)
 
-- Grid of pawns and commanders, filter by ability type, details, building a loadout.
+- Grid of pawns and commanders, filters by ability type and by set, prices of missing pawns, details, building a loadout.
 - Done when an incomplete loadout cannot be saved and the layout works on 16:9 and 20:9 screens.
 
 **13. MatchView** (`features/client-match`)
@@ -276,6 +299,6 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 - Runepawn is a working name until it is checked before release. The repository and folder are still called Ludo.
 - A loadout has 4 different pawns, no duplicates.
-- In the MVP a new player has all pawns and commanders unlocked.
+- A new player has all pawns and commanders unlocked until the shop opens.
 - The server initially runs in Docker on Kader's computer. The final hosting will be chosen later.
 - Documentation is written in English.

@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Runepawn.Client.App;
 
 /// <summary>
-/// Names and descriptions of pawns, abilities and commanders from <c>Shared/Balance/characters.json</c>, under the keys that the
+/// Names and descriptions of pawns, abilities, commanders and sets from <c>Shared/Balance/characters.json</c>, under the keys that the
 /// server's catalog uses. A description may name a value of its
 /// character, e.g. <c>{poisonTurns}</c>, or one that all characters share, e.g. <c>{speedSteps}</c>.
 /// </summary>
@@ -34,6 +34,14 @@ internal static class CharacterTexts
             Add("commander", commander, "name");
             Add("commander", commander, "description");
         }
+
+        if (document.RootElement.TryGetProperty("sets", out var sets))
+            foreach (var set in sets.EnumerateArray())
+            {
+                Add("set", set, "name");
+                if (!set.TryGetProperty("coming", out var coming)) continue;
+                foreach (var pawn in coming.EnumerateArray()) Add("pawn", pawn, "name");
+            }
 
         return texts;
 

@@ -24,6 +24,7 @@ public abstract class StringIdConverter<T>(Func<string, T> create, Func<T, strin
 public sealed class PlayerIdConverter() : GuidIdConverter<PlayerId>(v => new(v), id => id.Value);
 public sealed class MatchIdConverter() : GuidIdConverter<MatchId>(v => new(v), id => id.Value);
 public sealed class PawnTypeIdConverter() : StringIdConverter<PawnTypeId>(v => new(v), id => id.Value);
+public sealed class PawnSetIdConverter() : StringIdConverter<PawnSetId>(v => new(v), id => id.Value);
 public sealed class AbilityIdConverter() : StringIdConverter<AbilityId>(v => new(v), id => id.Value);
 public sealed class CommanderIdConverter() : StringIdConverter<CommanderId>(v => new(v), id => id.Value);
 public sealed class StatusEffectIdConverter() : StringIdConverter<StatusEffectId>(v => new(v), id => id.Value);

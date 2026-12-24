@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
@@ -9,9 +10,10 @@ using Runepawn.Contracts.Matchmaking;
 namespace Runepawn.Server.Host.Tests;
 
 /// <summary>Stands in for all modules. Records the calls as text and answers with <see cref="Error"/> when it is set.</summary>
-internal sealed class FakeModules : IIdentityService, ILoadoutService, IMatchmakingService, IGameSessionService
+internal sealed class FakeModules : IIdentityService, ILoadoutService, IEconomyService, IMatchmakingService, IGameSessionService
 {
     public static readonly PlayerLoadout SavedLoadout = new([.. PawnTypes.Mvp.Take(4)], Commanders.Oracle);
+    public static readonly ShopResponse Shop = new ShopResponse(new Wallet(500, 10), new PlayerLevel(1, 0, 200), [], [], [], [], null, 1000);
     public static readonly MatchId ActiveMatch = MatchId.New();
 
     public ConcurrentQueue<string> Calls { get; } = new();
@@ -23,6 +25,7 @@ internal sealed class FakeModules : IIdentityService, ILoadoutService, IMatchmak
     public void Register(IServiceCollection services) => services
         .AddSingleton<IIdentityService>(this)
         .AddSingleton<ILoadoutService>(this)
+        .AddSingleton<IEconomyService>(this)
         .AddSingleton<IMatchmakingService>(this)
         .AddSingleton<IGameSessionService>(this);
 
@@ -35,7 +38,7 @@ internal sealed class FakeModules : IIdentityService, ILoadoutService, IMatchmak
     public Task<Result> LogoutAsync(PlayerId player, LogoutRequest request, CancellationToken cancellationToken) =>
         Answer($"logout {player} {request.RefreshToken}");
 
-    public Task<CatalogResponse> GetCatalogAsync(CancellationToken cancellationToken) => Task.FromResult(new CatalogResponse([], []));
+    public Task<CatalogResponse> GetCatalogAsync(CancellationToken cancellationToken) => Task.FromResult(new CatalogResponse([], [], []));
 
     public Task<Result<CollectionResponse>> GetCollectionAsync(PlayerId player, CancellationToken cancellationToken) =>
         Answer($"collection {player}", new CollectionResponse(PawnTypes.Mvp, Commanders.Mvp));
@@ -46,10 +49,30 @@ internal sealed class FakeModules : IIdentityService, ILoadoutService, IMatchmak
     public Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerId player, SaveLoadoutRequest request, CancellationToken cancellationToken) =>
         Answer($"save {player}", new LoadoutResponse(request.Loadout));
 
+    public Task GrantAsync(
+        PlayerId player, IReadOnlyList<PawnTypeId> pawns, IReadOnlyList<CommanderId> commanders, CancellationToken cancellationToken) =>
+        throw new NotSupportedException("The Host does not use this.");
+
     public Task<Result<MatchLoadout>> GetMatchLoadoutAsync(PlayerId player, CancellationToken cancellationToken) =>
         throw new NotSupportedException("The Host does not use this.");
 
     public MatchLoadout CreateBotLoadout() => throw new NotSupportedException("The Host does not use this.");
+
+    public Task<Result<WalletResponse>> GetWalletAsync(PlayerId player, CancellationToken cancellationToken) =>
+        Answer($"wallet {player}", new WalletResponse(Shop.Wallet, Shop.Level));
+
+    public Task<Result<ShopResponse>> GetShopAsync(PlayerId player, CancellationToken cancellationToken) => Answer($"shop {player}", Shop);
+
+    public Task<Result<ShopResponse>> BuyPawnAsync(PlayerId player, BuyPawnRequest request, CancellationToken cancellationToken) =>
+        Answer($"buy {player} {request.Pawn} {request.Amount} {request.Currency}", Shop);
+
+    public Task<Result<ShopResponse>> BuyCommanderAsync(PlayerId player, BuyCommanderRequest request, CancellationToken cancellationToken) =>
+        Answer($"buy {player} {request.Commander} {request.Amount} {request.Currency}", Shop);
+
+    public Task<Result<ShopResponse>> BuySetAsync(PlayerId player, BuySetRequest request, CancellationToken cancellationToken) =>
+        Answer($"buy {player} {request.Set} {request.Runes}", Shop);
+
+    public Task<Result<ShopResponse>> TakeGiftAsync(PlayerId player, CancellationToken cancellationToken) => Answer($"gift {player}", Shop);
 
     public async Task<Result> JoinQueueAsync(PlayerId player, JoinQueueRequest request, CancellationToken cancellationToken)
     {

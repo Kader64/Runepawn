@@ -1,5 +1,6 @@
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.LoadoutView;
@@ -17,14 +18,16 @@ internal enum SaveState
 /// The loadout being edited, without any Godot types. Every change that leaves the loadout complete is saved
 /// at once. An incomplete loadout is never sent.
 /// </summary>
-internal sealed class LoadoutEditor(ILoadoutClient client)
+internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient economy)
 {
     public const int SlotCount = 4;
 
     private readonly PawnTypeId?[] _slots = new PawnTypeId?[SlotCount];
     private HashSet<PawnTypeId> _ownedPawns = [];
     private HashSet<CommanderId> _ownedCommanders = [];
+    private Dictionary<PawnTypeId, int> _prices = [];
     private PlayerLoadout? _saved;
+    private bool _refreshing;
     private bool _saving;
 
     /// <summary>Raised after every change of the state below.</summary>
@@ -32,6 +35,7 @@ internal sealed class LoadoutEditor(ILoadoutClient client)
 
     public IReadOnlyList<PawnDefinition> Pawns { get; private set; } = [];
     public IReadOnlyList<CommanderDefinition> Commanders { get; private set; } = [];
+    public IReadOnlyList<PawnSetDefinition> Sets { get; private set; } = [];
     public IReadOnlyList<PawnTypeId?> Slots => _slots;
     public CommanderId? Commander { get; private set; }
 
@@ -56,7 +60,12 @@ internal sealed class LoadoutEditor(ILoadoutClient client)
 
     public PawnDefinition? Pawn(PawnTypeId? id) => Pawns.FirstOrDefault(pawn => pawn.Id == id);
 
-    public IEnumerable<PawnDefinition> PawnsWith(Func<AbilityDefinition, bool> matches) => Pawns.Where(pawn => matches(pawn.Ability));
+    /// <param name="set">In the order of the set. <c>null</c> means all pawns, also those without a set.</param>
+    public IEnumerable<PawnDefinition> PawnsWith(Func<AbilityDefinition, bool> matches, PawnSetDefinition? set = null) =>
+        (set is null ? Pawns : set.Pawns.Select(id => Pawn(id)).OfType<PawnDefinition>()).Where(pawn => matches(pawn.Ability));
+
+    /// <summary>Price in Crowns of a pawn that is for sale now. <c>null</c> for an owned one, and when the shop did not answer.</summary>
+    public int? PriceOf(PawnTypeId pawn) => !Owns(pawn) && _prices.TryGetValue(pawn, out var price) ? price : null;
 
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {
@@ -82,6 +91,35 @@ internal sealed class LoadoutEditor(ILoadoutClient client)
         catch (Exception exception)
         {
             LoadError = new Error(ErrorCode.Unknown, exception.Message);
+        }
+        Changed?.Invoke();
+        await RefreshAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Looks up what was bought since the last time and what the missing pawns cost. Does nothing when nothing is missing.
+    /// The screen works without the answer, so a failure is not reported.
+    /// </summary>
+    public async Task RefreshAsync(CancellationToken cancellationToken = default)
+    {
+        if (!IsLoaded || _refreshing || (Pawns.All(pawn => Owns(pawn.Id)) && Commanders.All(commander => Owns(commander.Id)))) return;
+        _refreshing = true;
+        try
+        {
+            var collectionTask = client.GetCollectionAsync(cancellationToken);
+            var shopTask = economy.GetShopAsync(cancellationToken);
+            await Task.WhenAll(collectionTask, shopTask);
+            if ((await collectionTask).Value is { } collection) Fill(collection);
+            if ((await shopTask).Value is { } shop) _prices = shop.Pawns.ToDictionary(offer => offer.Pawn, offer => offer.Price.Crowns);
+        }
+        catch (Exception)
+        {
+            // Without a price the pawn is only darkened.
+            return;
+        }
+        finally
+        {
+            _refreshing = false;
         }
         Changed?.Invoke();
     }
@@ -126,8 +164,8 @@ internal sealed class LoadoutEditor(ILoadoutClient client)
     {
         Pawns = catalog.Pawns;
         Commanders = catalog.Commanders;
-        _ownedPawns = [.. collection.Pawns];
-        _ownedCommanders = [.. collection.Commanders];
+        Sets = catalog.Sets;
+        Fill(collection);
 
         // Whatever this client cannot show or the player does not own leaves an empty slot to fill.
         var usable = loadout.Pawns.Distinct().Where(id => Owns(id) && Pawn(id) is not null).Take(SlotCount).ToList();
@@ -136,6 +174,12 @@ internal sealed class LoadoutEditor(ILoadoutClient client)
 
         _saved = loadout;
         IsLoaded = true;
+    }
+
+    private void Fill(CollectionResponse collection)
+    {
+        _ownedPawns = [.. collection.Pawns];
+        _ownedCommanders = [.. collection.Commanders];
     }
 
     private void OnEdited()

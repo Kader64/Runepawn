@@ -16,7 +16,7 @@ Runs a match from `MatchFound` to the saved result: whose decision it is, dice r
 - **Disconnection:** has no effect of its own. The turn time and the inactivity rules cover it.
 - **Hidden events:** no rule hides an event now. If one does, the others get no message at all when nothing in it is visible to them, and event numbers are counted for each player separately.
 - **Places:** first those who brought their pawns home, then those who stayed, then those who left earlier, the first of them last. The last ones stay last also when the bot brings their pawns home. A player who has finished has no more turns, so they get no warning.
-- **End:** players get `MatchEnded`, then the result is saved, then `MatchCompleted` is published. If saving fails or takes over 5 s, the result goes to the log and the players are released anyway.
+- **End:** players get `MatchEnded`, then the result is saved, then `MatchCompleted` is published with the places and with those who forfeited: they left, or were away at the end, before bringing their pawns home. If saving fails or takes over 5 s, the result goes to the log and the players are released anyway.
 - **Errors:** an exception in the rules ends the match as `Aborted`, without a winner. When the bot fails, the server plays as for a player whose time ran out.
 
 Matches in progress are kept in memory. A server restart ends them without a result, and `JoinMatch` then returns `MatchNotFound`. A finished match returns `MatchAlreadyEnded` to its players.

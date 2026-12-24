@@ -80,6 +80,14 @@ _EFFECTS = {
     "effect_renewal": _line("M74 27A33 33 0 1 0 84 56", "#a35bff", 30, 16) + f'<path d="M91 6V42L55 37Z" fill="#a35bff" {O}/>',
 }
 
+# The normal currency. With the outline it is 90 x 98, the same box that the premium one has to fill.
+_CROWNS = (
+    f'<path d="M9.5 45.5A40.5 40.5 0 0 1 90.5 45.5V53.5A40.5 40.5 0 0 1 9.5 53.5Z" fill="#a9631a" stroke="{OUTLINE}" stroke-width="9"/>'
+    '<path d="M9.5 45.5A40.5 40.5 0 0 1 90.5 45.5V53.5A40.5 40.5 0 0 1 9.5 53.5Z" fill="#a9631a"/><circle cx="50" cy="45.5" r="40.5" fill="#ffc64d"/>'
+    '<path d="M14 38A37 37 0 0 1 86 38" fill="none" stroke="#ffe9a8" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="45.5" r="30" fill="#a9631a"/>'
+    '<circle cx="50" cy="47.5" r="28" fill="#e2952c"/>'
+    '<path d="M32 60L28.5 36.5L40 45L50 29L60 45L71.5 36.5L68 60Z" fill="#fff0bd" stroke="#8a4f14" stroke-width="5" stroke-linejoin="round"/>')
+
 ICONS = {
     **_EFFECTS,
     "icon_duel": _pawns((-1, 18, 62, _BLUE), (39, 18, 62, _RED)),
@@ -98,6 +106,9 @@ ICONS = {
                      + _line("M16 12H84M16 88H84", "#ffc85c", 18, 9),
     "icon_all": "".join(f'<path d="M{x} {y - 20}L{x + 20} {y}L{x} {y + 20}L{x - 20} {y}Z" fill="{c}" {O}/>'
                         for x, y, c in [(50, 26, "#ffc85c"), (26, 50, "#4fd6a0"), (74, 50, "#8fd4ff"), (50, 74, "#f0744a")]),
+    # White, so that a screen can tint it with the color of a set.
+    "icon_set": f'<path d="M26 9H74V91L50 70L26 91Z" fill="#fff" {O}/>',
+    "icon_crowns": _CROWNS,
     "icon_check": _line("M20 54L42 76L82 28", "#7dffb0", 30, 15),
     "icon_close": _line("M22 22L78 78M78 22L22 78", "#faeed6", 32, 16),
     "icon_menu": _line("M17 17H83M17 50H83M17 83H83", "#faeed6", 24, 12),
@@ -145,7 +156,3 @@ def versus():
     return svg(150, 150, f'<path d="M75 7L143 75L75 143L7 75Z" fill="url(#face)" stroke="{OUTLINE}" stroke-width="12" stroke-linejoin="round"/>'
                '<path d="M75 14.5L135.5 75L75 135.5L14.5 75Z" fill="none" stroke="#ffc85c" stroke-width="6" stroke-linejoin="round"/>',
                vertical("face", "#7a59b3", "#4a3178"))
-
-
-def hinge():
-    return svg(100, 72, f'<path d="M12 4H88V68H12Z" fill="#f2a93b" {O}/><path d="M16 8H84V24H16Z" fill="#ffdc85"/>' + _line("M11 36H89", "#ffc85c", 22, 10))

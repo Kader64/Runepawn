@@ -74,7 +74,7 @@ internal sealed partial class TabPager : Control
         switch (input)
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } press:
-                if (SwipeEnabled && IsVisibleInTree() && GetGlobalRect().HasPoint(press.Position) && !IsOnSlider(this, press.Position))
+                if (SwipeEnabled && IsVisibleInTree() && GetGlobalRect().HasPoint(press.Position) && !IsOnSideways(this, press.Position))
                     (_touch, _start, _speed) = (Touch.Undecided, press.Position, 0);
                 break;
             case InputEventMouseMotion motion when _touch != Touch.None:
@@ -166,13 +166,20 @@ internal sealed partial class TabPager : Control
         _cancellingPress = false;
     }
 
-    private static bool IsOnSlider(Node node, Vector2 point)
+    /// <summary>Whether the control under the finger moves sideways itself: a slider or a row that is wider than its place.</summary>
+    private static bool IsOnSideways(Node node, Vector2 point)
     {
         foreach (var child in node.GetChildren())
         {
             if (child is Control { Visible: false }) continue;
-            if (child is Slider slider && slider.GetGlobalRect().HasPoint(point)) return true;
-            if (IsOnSlider(child, point)) return true;
+            var movesSideways = child switch
+            {
+                Slider => true,
+                ScrollContainer { HorizontalScrollMode: not ScrollContainer.ScrollMode.Disabled } row => row.GetHScrollBar().MaxValue > row.GetHScrollBar().Page,
+                _ => false,
+            };
+            if (movesSideways && ((Control)child).GetGlobalRect().HasPoint(point)) return true;
+            if (IsOnSideways(child, point)) return true;
         }
         return false;
     }

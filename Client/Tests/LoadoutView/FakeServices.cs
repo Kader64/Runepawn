@@ -10,9 +10,10 @@ namespace Runepawn.Client.Tests.LoadoutView;
 /// <summary>What LoadoutView gets from App, without App and Network.</summary>
 internal static class FakeServices
 {
-    public static ServiceProvider Create(ILoadoutClient client, IScreenNavigator navigator) => new ServiceCollection()
+    public static ServiceProvider Create(ILoadoutClient client, IScreenNavigator navigator, IEconomyClient? economy = null) => new ServiceCollection()
         .AddSingleton(client)
         .AddSingleton(navigator)
+        .AddSingleton(economy ?? new FakeEconomyClient())
         .AddSingleton<ILocalizer, FakeLocalizer>()
         .BuildServiceProvider();
 
@@ -33,6 +34,16 @@ internal static class FakeServices
         ]);
         client.OwnedPawns.AddRange(client.MorePawns.Select(pawn => pawn.Id));
     }
+
+    /// <summary>The sets of the game. Call it with <see cref="AddMorePawns"/>, because the sets contain those pawns.</summary>
+    public static void AddSets(FakeLoadoutClient client) => client.Sets.AddRange(
+    [
+        new(new PawnSetId("mythical"), "set.mythical.name", "#3fae6e", [PawnTypes.Snowman, PawnTypes.Siren, PawnTypes.Inferno, PawnTypes.Phoenix], []),
+        new(new PawnSetId("barbarians"), "set.barbarians.name", "#e4505c", [PawnTypes.Wolf, PawnTypes.Trapper, PawnTypes.Berserker], ["pawn.shaman.name"]),
+        new(new PawnSetId("mages"), "set.mages.name", "#3f86f5", [PawnTypes.Wizard, PawnTypes.Alchemist], ["pawn.chronomancer.name", "pawn.runemage.name"]),
+        new(new PawnSetId("court"), "set.court.name", "#f2b04a", [PawnTypes.Poisoner, PawnTypes.Jester, PawnTypes.Assassin, PawnTypes.Chivalry], []),
+        new(new PawnSetId("doom"), "set.doom.name", "#6b7ea8", [PawnTypes.Famine, PawnTypes.SoulCollector], []),
+    ]);
 
     private static bool _textsLoaded;
 

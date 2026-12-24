@@ -9,6 +9,10 @@
     <Project Path="Tests/Bot.Tests/Runepawn.Server.Bot.Tests.csproj" />
     <Project Path="Tests/Bot.Matches.Tests/Runepawn.Server.Bot.Matches.Tests.csproj" />
   </Folder>
+  <Folder Name="/Server/Economy/">
+    <Project Path="Server/Modules/Economy/Runepawn.Server.Economy.csproj" />
+    <Project Path="Tests/Economy.Tests/Runepawn.Server.Economy.Tests.csproj" />
+  </Folder>
   <Folder Name="/Server/GameRules/">
     <Project Path="Server/Modules/GameRules/Runepawn.Server.GameRules.csproj" />
     <Project Path="Tests/GameRules.Tests/Runepawn.Server.GameRules.Tests.csproj" />
