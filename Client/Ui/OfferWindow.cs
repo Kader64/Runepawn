@@ -26,9 +26,11 @@ internal sealed record Payment(Price Price, Wallet Wallet, IReadOnlyList<Currenc
 /// </summary>
 internal abstract partial class OfferWindow : SheetWindow
 {
-    protected const float ButtonHeight = 144, Gap = 24;
+    protected const float ButtonHeight = Spacing.WindowButton, Gap = Spacing.Parts;
+    /// <summary>Of a price. Two of them fill the window.</summary>
+    protected static readonly Vector2 PriceSize = new((Inner - Gap) / 2, ButtonHeight);
     protected static readonly Color Fact = new("e4d9f7");
-    private const float BalanceTop = 24, ContentWidth = 1032;
+    private const float BalanceTop = 24;
 
     private readonly Control _balances = new() { Name = "Balances", MouseFilter = Control.MouseFilterEnum.Ignore };
     private readonly Dictionary<Currency, BalancePlate> _plates = new()
@@ -67,7 +69,7 @@ internal abstract partial class OfferWindow : SheetWindow
         base.Fit();
         if (!Visible) return;
         var safe = SafeArea(GetViewport());
-        _balances.Position = new Vector2(safe.Position.X + (safe.Size.X - ContentWidth) / 2, safe.Position.Y + BalanceTop);
+        _balances.Position = new Vector2(safe.Position.X + (safe.Size.X - Spacing.ScreenContent) / 2, safe.Position.Y + BalanceTop);
     }
 
     /// <summary>Removes everything from the last time.</summary>
@@ -75,6 +77,19 @@ internal abstract partial class OfferWindow : SheetWindow
     {
         Look.Clear(Rows);
         _balances.Visible = false;
+    }
+
+    /// <summary>A row of buttons or cards in the middle of the window.</summary>
+    protected HBoxContainer AddRow(string name)
+    {
+        var row = new HBoxContainer { Name = name, Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", Spacing.Parts);
+        // Together with the distance of the rows it makes the one between two parts.
+        var place = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        place.AddThemeConstantOverride("margin_top", Spacing.Parts - Spacing.Label);
+        place.AddChild(row);
+        Rows.AddChild(place);
+        return row;
     }
 
     protected Label AddTitle(string name)
@@ -85,16 +100,6 @@ internal abstract partial class OfferWindow : SheetWindow
         Rows.AddChild(title);
         Look.Fit(title, 92);
         return title;
-    }
-
-    protected Label AddText(string text, string variation, int size, Color? color = null, HorizontalAlignment align = HorizontalAlignment.Center)
-    {
-        var label = Look.Line(text, variation, default, size, align);
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(Inner, 0);
-        if (color is { } own) label.AddThemeColorOverride("font_color", own);
-        Rows.AddChild(label);
-        return label;
     }
 
     /// <summary>One sentence above the buttons.</summary>
@@ -122,7 +127,7 @@ internal abstract partial class OfferWindow : SheetWindow
     private string MissingText(Currency currency, int amount) => Texts.Translate("ui.buy.missing_" + currency, Look.Number(amount));
 
     /// <summary>The balances above the window and a button for each currency.</summary>
-    protected void AddPayment(Payment payment, Container buttons, Vector2 size)
+    protected void AddPayment(Payment payment, Container buttons)
     {
         _balances.Visible = true;
         _plates[Currency.Crowns].Show(payment.Wallet.Crowns);
@@ -130,7 +135,7 @@ internal abstract partial class OfferWindow : SheetWindow
         var prices = new List<PriceButton>();
         foreach (var currency in payment.Currencies)
         {
-            var button = new PriceButton(currency, payment.Amount(currency), size) { IsBlocked = payment.Missing(currency) > 0 };
+            var button = new PriceButton(currency, payment.Amount(currency), PriceSize) { IsBlocked = payment.Missing(currency) > 0 };
             button.Activated += () => _ = PayAsync(prices, () => payment.Buy(currency));
             button.Refused += () =>
             {
@@ -174,7 +179,7 @@ internal abstract partial class OfferWindow : SheetWindow
 /// <summary>Buys for the price on it.</summary>
 internal sealed partial class PriceButton : ActionButton
 {
-    private const float IconSize = 64, IconGap = 16;
+    private const float IconSize = 64;
     private const int NumberSize = 60;
     private readonly HBoxContainer _content = new() { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _number = null!;
@@ -189,7 +194,7 @@ internal sealed partial class PriceButton : ActionButton
         Name = currency.ToString();
         ThemeTypeVariation = ThemeVariations.PrimaryButton;
         CustomMinimumSize = size;
-        _content.AddThemeConstantOverride("separation", (int)IconGap);
+        _content.AddThemeConstantOverride("separation", Spacing.Label);
         var icon = Look.Picture(Look.Icon(currency), default);
         icon.CustomMinimumSize = Vector2.One * IconSize;
         _content.AddChild(icon);

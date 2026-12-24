@@ -7,10 +7,16 @@ What players notice in each version, newest first. Every such change adds its li
 **Loadout and shop**
 
 - The loadout marks its pawns and commander with a gold frame and a caption, and shows the prices of missing commanders. Its cards react to a touch.
-- Missing pawns and commanders can be bought right in the loadout. The window of a character is now the same in the shop and in the loadout, with its rules under "Details" and your balance above it.
-- A price you cannot pay shakes when you touch it and shows what is missing.
+- Missing pawns and commanders can be bought right in the loadout. The window of a character is now the same in the shop and in the loadout, with the exact rules under the line with an arrow and your balance above it.
+- A price you cannot pay answers a touch and shows what is missing.
 - The loadout can be pulled a little past its end, like the shop.
 - The shop darkens the characters you already have.
+
+**All screens**
+
+- All windows with a title look the same, in the menu and in a match. The window with your place in a match has no cross, because you have to choose.
+- Digits have one height in all texts, and the texts about turns have the right form.
+- The settings use the whole width, like the other screens.
 
 **Match**
 

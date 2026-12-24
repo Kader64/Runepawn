@@ -41,9 +41,9 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 - **Die:** in a duel it rolls in the empty corner of the player. With more players every corner has a start base, so it rolls in the middle of the base.
 - **Effects:** a pawn shows the loop of every effect from `EffectNames.StatusLoops` and the counter of the most urgent one. `WaitingEffects` shows the potions of a player: the viewer's next to their homes, the others' on their panel.
 - **Guaranteed 6:** the roll button says how many turns are left. Such a roll plays `dice_lucky` together with the normal one.
-- **Early finish:** `FinishedWindow` opens once, when the player gets a place and at least two others still play. From then on leaving has no penalty, so the menu does not ask.
+- **Early finish:** `FinishedWindow` opens once, when the player gets a place and at least two others still play. From then on leaving has no penalty, so the menu does not ask. The window has no cross and the back button does not close it, because the player has to choose.
 - **Result:** `ResultOverlay` covers the match when somebody has won. The places come only from `MatchEnded.Places`, because a player who left is last even when the bot brings the pawns home. A match without a winner and problems use the window `MessageOverlay`.
-- **Leaving:** the menu (`MenuWindow`) asks through `LeaveWindow` first. The match goes on behind them. The back button opens and closes the menu, and never leaves by itself. After `LeaveMatchAsync` the player returns to `Home` without a result.
+- **Leaving:** the menu (`MenuWindow`) asks through `LeaveWindow` first. All three windows are a `TitledWindow` from [`Client/Ui`](../../Ui/README.md). The match goes on behind them. The back button opens and closes the menu, and never leaves by itself. After `LeaveMatchAsync` the player returns to `Home` without a result.
 - **Camera:** `CameraFraming` fits the board between the panels, `BoardZoom` enlarges the picture with two fingers or the mouse wheel.
 - **Taps:** a pawn or its card at the bottom do the same. A pawn whose only action is a move goes at once. Otherwise its description opens. An ability always needs the Use button, and then a target if it has one.
 

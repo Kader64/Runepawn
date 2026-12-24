@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Client.App;
 using Runepawn.Client.MatchView;
 using Runepawn.Client.MatchView.Hud;
+using Runepawn.Client.Ui;
 using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.MatchView.Stage;
 using Runepawn.Contracts.Assets;
@@ -338,14 +339,14 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             Check(hud.Message.GetGlobalRect().Encloses(_screen.GetViewportRect()), $"{size}: the message does not cover the screen.");
             hud.ShowProblem(null);
 
-            foreach (var (window, open) in new (MatchWindow, Action)[] { (hud.Menu, hud.Menu.Open), (hud.Leave, () => hud.Leave.Open("Result", penalty: true)), (hud.Finished, () => hud.Finished.Open(2, 2)) })
+            foreach (var (window, open) in new (SheetWindow, Action)[] { (hud.Menu, hud.Menu.Open), (hud.Leave, () => hud.Leave.Open("Result", penalty: true)), (hud.Finished, () => hud.Finished.Open(2, 2)) })
             {
                 open();
                 await NextFrameAsync();
                 await NextFrameAsync();
                 CheckButtons(window.GetType().Name);
-                Check(window.GetGlobalRect().Encloses(_screen.GetViewportRect()), $"{size}: the window does not cover the screen.");
-                window.Visible = false;
+                Check(_screen.GetGlobalRect().Encloses(window.Frame.GetGlobalRect()), $"{size}: the window is at {window.Frame.GetGlobalRect()}.");
+                window.Close();
             }
 
             hud.ShowResult([0, 1], MatchEndReason.AllPawnsHome);
@@ -360,7 +361,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
                 var safe = _screen.GetGlobalRect().Grow(0.5f);
                 foreach (var button in hud.FindChildren("*", nameof(Button), owned: false).Cast<Button>().Where(b => b.IsVisibleInTree()))
                 {
-                    var rect = button.GetGlobalRect();
+                    var rect = button is TouchButton small ? small.GetGlobalTransform() * small.TouchArea : button.GetGlobalRect();
                     Check(safe.Encloses(rect) && rect.Size.X >= smallestButton && rect.Size.Y >= smallestButton,
                         $"{size}, {state}: the button '{button.Text}' is at {rect}, the safe area is {safe}.");
                 }
@@ -415,6 +416,8 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         FourPlayers.Show(hud, viewer: 1, finished: [2, 1]);
         Check(hud.Finished.Visible, "The player has a place, so the choice must be there.");
         _screen.HandleBackButton();
+        Check(hud.Finished.Visible && !hud.Finished.GetNode<Control>("Close").Visible, "The player has to choose.");
+        ((Button)hud.Finished.FindChild("Watch", owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
         FourPlayers.Show(hud, viewer: 1, finished: [2, 1]);
         Check(!hud.Finished.Visible, "The question must not come back.");
 

@@ -373,7 +373,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         const float touch = 144;
         var search = _menu.Screen.GetNodeOrNull<Control>("%SearchOverlay");
         // A window lies over the whole viewport, which here is not a phone, so only its size matters.
-        var window = _menu.Screen.FindChildren("*", nameof(CanvasLayer), owned: false).OfType<MenuWindow>().FirstOrDefault(window => window.Visible);
+        var window = _menu.Screen.FindChildren("*", nameof(CanvasLayer), owned: false).OfType<TitledWindow>().FirstOrDefault(window => window.Visible);
         var screen = window is null ? new Rect2(_menu.GlobalPosition, area).Grow(1) : _menu.GetViewportRect();
         Node root = window ?? (search is { Visible: true } ? search : (Node)_menu.Screen);
         var parts = root.FindChildren("*", "Control", owned: false).Cast<Control>()

@@ -14,19 +14,15 @@ internal sealed record CharacterAction(string TextKey, bool IsMain, Action Run);
 internal sealed record CharacterOptions(CharacterAction? Action = null, Payment? Payment = null, string? Note = null, bool IsGoodNote = false);
 
 /// <summary>
-/// Describes one pawn or commander. It looks the same on every screen, only the buttons differ: "Details" is always there, and next
-/// to it stands an action or the prices.
+/// Describes one pawn or commander. It is the same on every screen. Only its end differs: an action for an owned character, or a
+/// note and the prices.
 /// </summary>
 internal sealed partial class CharacterWindow : OfferWindow
 {
-    private const float AlcoveHeight = 440, SmallestAlcove = 190, ChipHeight = 72, ChipWidth = 440;
-    private static readonly Color Cost = new("ffab94");
+    private const float AlcoveHeight = 440, SmallestAlcove = 190, ChipHeight = 72, ChipWidth = 440, ActionWidth = 520;
+    private static readonly Color Cost = new("ffab94"), CommanderColor = new("cf4524");
 
     private Alcove _alcove = null!;
-    private RuleText _rules = null!;
-    private Button _details = null!;
-    private string _description = "";
-    private bool _isDetailed;
 
     /// <summary>A fact about the ability in a few words.</summary>
     /// <param name="Icon">A name from <see cref="UiNames"/>, or <c>null</c>.</param>
@@ -38,13 +34,13 @@ internal sealed partial class CharacterWindow : OfferWindow
         var ability = pawn.Ability;
         var tags = Limits(ability.Kind == AbilityKind.Passive, "ui.tag.charges", ability.Uses, ability.CooldownTurns);
         if (ability.Kind == AbilityKind.ActiveTurn) tags.Add(new(null, Texts.Translate("ui.tag.ends_turn"), IsCost: true));
-        Fill(Look.CardLayer(CardNames.Figure(pawn.Id)), set is null ? null : Look.CardLayer(CardNames.Background(set.Id)), set,
+        Fill(Look.CardLayer(CardNames.Figure(pawn.Id)), set is null ? null : Look.CardLayer(CardNames.Background(set.Id)), set is null ? null : (set.NameKey, new Color(set.Color)),
             pawn.NameKey, ability.NameKey, tags, ability.DescriptionKey, options);
     }
 
     public void Open(CommanderDefinition commander, CharacterOptions options) =>
         // A commander whom the player uses always has a limit.
-        Fill(Look.CardLayer(CardNames.Figure(commander.Id)), null, null, commander.NameKey, "ui.commander",
+        Fill(Look.CardLayer(CardNames.Figure(commander.Id)), null, ("ui.commander", CommanderColor), commander.NameKey, null,
             Limits(commander is { Uses: null, CooldownTurns: null }, "ui.tag.charges_match", commander.Uses, commander.CooldownTurns), commander.DescriptionKey, options);
 
     private List<Tag> Limits(bool isPassive, string usesKey, int? uses, int? cooldownTurns)
@@ -52,96 +48,91 @@ internal sealed partial class CharacterWindow : OfferWindow
         if (isPassive) return [new(UiNames.IconPassive, Texts.Translate("ui.tag.passive"))];
         var tags = new List<Tag>();
         if (uses is { } count) tags.Add(new(UiNames.IconCharges, Texts.Translate(usesKey, count)));
-        if (cooldownTurns is { } turns) tags.Add(new(UiNames.IconCooldown, Texts.Translate("ui.tag.cooldown", turns)));
+        if (cooldownTurns is { } turns) tags.Add(new(UiNames.IconCooldown, Texts.Translate(Plurals.Key("ui.tag.cooldown", turns), turns)));
         if (tags.Count == 0) tags.Add(new(null, Texts.Translate("ui.tag.unlimited")));
         return tags;
     }
 
     /// <param name="background"><c>null</c> gives the one of the commanders.</param>
-    private void Fill(Texture2D? figure, Texture2D? background, PawnSetDefinition? set, string name, string ability, List<Tag> tags, string descriptionKey, CharacterOptions options)
+    /// <param name="group">Where the character belongs: the set of a pawn, or the commanders.</param>
+    /// <param name="ability"><c>null</c> for a commander, whose ability has no name.</param>
+    private void Fill(Texture2D? figure, Texture2D? background, (string NameKey, Color Color)? group, string name, string? ability, List<Tag> tags, string descriptionKey, CharacterOptions options)
     {
         Empty();
         _alcove = new Alcove(figure, background ?? Look.CardLayer(CardNames.CommanderBackground)) { Name = "Alcove" };
         Rows.AddChild(_alcove);
-        if (set is not null)
+        if (group is { } chip)
         {
-            _alcove.AddChild(Chip(set));
+            _alcove.AddChild(Chip(chip.NameKey, chip.Color));
             // The lower half of the plate and the usual distance below it.
-            Rows.AddChild(new Control { CustomMinimumSize = new Vector2(0, ChipHeight / 2 - 16), MouseFilter = Control.MouseFilterEnum.Ignore });
+            Rows.AddChild(new Control { CustomMinimumSize = new Vector2(0, ChipHeight / 2 - Spacing.Label), MouseFilter = Control.MouseFilterEnum.Ignore });
         }
         AddTitle(name);
 
-        var heading = AddText(ability, ThemeVariations.AccentLabel, 58, align: HorizontalAlignment.Left);
-        heading.Name = "Ability";
+        if (ability is not null) AddText(ability, ThemeVariations.AccentLabel, 58, align: HorizontalAlignment.Left).Name = "Ability";
         var row = new HBoxContainer { Name = "Tags", MouseFilter = Control.MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", 40);
         foreach (var tag in tags) row.AddChild(Sign(tag));
         Rows.AddChild(row);
-        _description = Texts.Translate(descriptionKey);
-        _rules = new RuleText { Name = "Description" };
-        Rows.AddChild(_rules);
+        AddRules(Texts.Translate(descriptionKey));
 
         if (options.Payment is { } payment) AddPaymentNote(payment, options.Note ?? "ui.buy.choose");
         else if (options.Note is { } note) AddNote(note, options.IsGoodNote);
         AddButtons(options);
-        ShowRules(false);
         Appear();
     }
 
-    /// <summary>Always one row. "Details" is the first and has the same width everywhere.</summary>
+    /// <summary>One row: the prices, or what the player can do with the character.</summary>
     private void AddButtons(CharacterOptions options)
     {
-        const float third = (Inner - Gap * 2) / 3;
-        var row = new HBoxContainer { Name = "Buttons", Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", (int)Gap);
-        _details = Button("Details", "", "", third);
-        _details.Pressed += () => ShowRules(!_isDetailed);
-        row.AddChild(_details);
-        if (options.Payment is { } payment) AddPayment(payment, row, new Vector2(third, ButtonHeight));
-        else if (options.Action is { } action)
+        if (options.Payment is { } payment)
         {
-            var button = Button("Action", action.TextKey, action.IsMain ? ThemeVariations.PrimaryButton : "", Inner - Gap - third);
-            button.Pressed += () =>
-            {
-                Close();
-                action.Run();
-            };
-            row.AddChild(button);
+            AddPayment(payment, AddRow("Buttons"));
+            return;
         }
-
-        var place = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        place.AddThemeConstantOverride("margin_top", 8);
-        place.AddChild(row);
-        Rows.AddChild(place);
-    }
-
-    private Button Button(string name, string text, string variation, float width)
-    {
-        var button = new Button { Name = name, Text = text, ThemeTypeVariation = variation, CustomMinimumSize = new Vector2(width, ButtonHeight) };
-        button.AddThemeFontSizeOverride("font_size", 54);
+        if (options.Action is not { } action) return;
+        var button = new Button
+        {
+            Name = "Action", Text = action.TextKey, ThemeTypeVariation = action.IsMain ? ThemeVariations.PrimaryButton : "",
+            CustomMinimumSize = new Vector2(ActionWidth, ButtonHeight),
+        };
+        button.AddThemeFontSizeOverride("font_size", 60);
+        button.Pressed += () =>
+        {
+            Close();
+            action.Run();
+        };
         OnButton(button);
-        return button;
+        AddRow("Buttons").AddChild(button);
     }
 
     /// <summary>The window first says only what the ability does. The exact rules unfold on request.</summary>
-    private void ShowRules(bool isDetailed)
+    private void AddRules(string description)
     {
-        _isDetailed = isDetailed;
-        _rules.Show(_description, isDetailed);
-        _details.Text = isDetailed ? "ui.action.less" : "ui.action.details";
-        Frame.ResetSize();
+        var rules = new RuleText { Name = "Description" };
+        Rows.AddChild(rules);
+        rules.Show(description, detailed: false);
+        if (!description.Contains('\n')) return;
+        var fold = new FoldLine { Name = "Details" };
+        fold.Toggled += isUnfolded =>
+        {
+            rules.Show(description, isUnfolded);
+            Frame.ResetSize();
+        };
+        OnButton(fold);
+        Rows.AddChild(fold);
     }
 
-    /// <summary>The name of the set, on the lower edge of the alcove.</summary>
-    private static ColorPlate Chip(PawnSetDefinition set)
+    /// <summary>The name of the group, on the lower edge of the alcove.</summary>
+    private static ColorPlate Chip(string nameKey, Color color)
     {
-        var chip = new ColorPlate(new Color(set.Color))
+        var chip = new ColorPlate(color)
         {
-            Name = "Set", Size = new Vector2(ChipWidth, ChipHeight),
+            Name = "Group", Size = new Vector2(ChipWidth, ChipHeight),
             AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 1, AnchorBottom = 1,
             OffsetLeft = -ChipWidth / 2, OffsetRight = ChipWidth / 2, OffsetTop = -ChipHeight / 2, OffsetBottom = ChipHeight / 2,
         };
-        var label = Look.Line(set.NameKey, ThemeVariations.SubheadingLabel, new Rect2(16, 0, ChipWidth - 32, ChipHeight), 40);
+        var label = Look.Line(nameKey, ThemeVariations.SubheadingLabel, new Rect2(16, 0, ChipWidth - 32, ChipHeight), 40);
         label.AddThemeConstantOverride("outline_size", 10);
         label.AddThemeConstantOverride("shadow_outline_size", 10);
         label.Ready += () => Look.Fit(label, 40);
@@ -153,7 +144,7 @@ internal sealed partial class CharacterWindow : OfferWindow
     private static HBoxContainer Sign(Tag tag)
     {
         var sign = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        sign.AddThemeConstantOverride("separation", 16);
+        sign.AddThemeConstantOverride("separation", Spacing.Label);
         if (tag.Icon is not null)
         {
             var icon = Look.Picture(Look.Ui(tag.Icon), default);

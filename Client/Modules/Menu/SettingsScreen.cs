@@ -1,5 +1,6 @@
 using Godot;
 using Microsoft.Extensions.DependencyInjection;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Client;
 
 namespace Runepawn.Client.Menu;
@@ -62,6 +63,8 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
         _languages.Chosen += ChooseLanguage;
         _logout.Pressed += () => ScreenTask.Run(LogoutAsync());
         _audio.Attach(this);
+        var margin = GetNode<Control>("%Margin");
+        foreach (var side in new[] { "margin_left", "margin_right" }) margin.AddThemeConstantOverride(side, Spacing.ScreenEdge);
         Resized += FitHeight;
         FitHeight();
     }

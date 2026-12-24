@@ -51,11 +51,11 @@ internal partial class ActionButton : Button
 /// <summary>The common answer to a touch that cannot be fulfilled.</summary>
 internal static class Refusal
 {
-    private const float Distance = 14, StepSeconds = 0.05f, FlashSeconds = 0.45f;
+    private const float Distance = 6, StepSeconds = 0.06f, FadeSeconds = 0.6f;
     private const string Running = "refusal";
-    private static readonly Color Flash = new(1, 0.42f, 0.4f);
+    private static readonly Color Tint = new(1, 0.7f, 0.68f);
 
-    /// <summary>Moves the control quickly left and right. It ends where it was.</summary>
+    /// <summary>Moves the control a little left and right. It ends where it was.</summary>
     public static void Shake(Control control)
     {
         // A second touch must not take the shifted place for the right one.
@@ -63,19 +63,15 @@ internal static class Refusal
         control.SetMeta(Running, true);
         var place = control.Position;
         var tween = control.CreateTween();
-        foreach (var part in new[] { -1f, 1f, -0.6f, 0.6f, 0f })
+        foreach (var part in new[] { -1f, 1f, 0f })
             tween.TweenProperty(control, "position", place + new Vector2(Distance * part, 0), StepSeconds).SetTrans(Tween.TransitionType.Sine);
         tween.TweenCallback(Callable.From(() => control.RemoveMeta(Running)));
     }
 
-    /// <summary>Points at the reason: it turns red for a moment and grows a little.</summary>
+    /// <summary>Points at the reason: a red tint that fades away. Nothing moves or grows.</summary>
     public static void Point(Control reason)
     {
-        reason.PivotOffset = reason.Size / 2;
-        reason.Modulate = Flash;
-        reason.Scale = Vector2.One * 1.08f;
-        var tween = reason.CreateTween().SetParallel();
-        tween.TweenProperty(reason, "modulate", Colors.White, FlashSeconds);
-        tween.TweenProperty(reason, "scale", Vector2.One, FlashSeconds).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        reason.Modulate = Tint;
+        reason.CreateTween().TweenProperty(reason, "modulate", Colors.White, FadeSeconds);
     }
 }

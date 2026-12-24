@@ -6,7 +6,7 @@ The files and theme names are in [`Assets/Ui/README.md`](../Assets/Ui/README.md)
 
 ## Spacing
 
-Sizes are in units of the 1080 wide viewport.
+Sizes are in units of the 1080 wide viewport. In the code they are in [`Client/Ui/Spacing.cs`](../Client/Ui/Spacing.cs). Take them from there and do not write the numbers again in a component or a screen.
 
 | Rule | Value |
 | --- | --- |
@@ -19,6 +19,7 @@ Sizes are in units of the 1080 wide viewport.
 | Parts of one section | 24 |
 | Two sections | 72. In the shop 136, because every section has its own color |
 | Window over the screen | 960 wide, content 48 from its edges |
+| Title of a window and the line below it | 8, and 24 to the next part. The same in every window |
 | Touch area | At least 110 high. A lower label, such as a price, is part of a larger area that reacts |
 
 ## Alignment
@@ -32,8 +33,10 @@ Sizes are in units of the 1080 wide viewport.
 - Behind the figure of a card are a pale sun in two rings and mountains only at the sides, all in the colors of the set. The middle stays bright and far away. No particles.
 - A dark card is one the player can do nothing with here: owned in the shop, not owned in the loadout. A character of the loadout has the gold frame and the plate "Equipped" in the place of a price. No check marks on cards.
 - Every card gets a little smaller under the finger.
-- A button that is blocked, e.g. by a price that is too high, looks switched off but still answers: it shakes, and the reason (the balance and the note) turns red for a moment.
-- The window of a character is the same on every screen: the mountains of its set, the name of the set, the ability, and one row of buttons 144 high with "Details" first. While something is for sale, both balances stand at the top of the screen.
+- A button that is blocked, e.g. by a price that is too high, looks switched off but still answers: it moves a little to the sides, and the reason (the balance and the note) gets a red tint that fades. Nothing jumps or grows.
+- A character card always has the icon that says what limits the ability, on every screen.
+- A question, a choice or a message uses one window, `TitledWindow`: the title 84, the line, the content, the main button and below it the other one. Only the color of the title may differ. It has a cross only when the player may leave without choosing.
+- The window of a character is the same on every screen: the mountains of its set, its group on the lower edge of the picture (the set of a pawn, "Commander" for a commander), the name, the ability, and one row of buttons 144 high. A line with an arrow below the description unfolds the exact rules and folds them again. While something is for sale, there is a note above the buttons and both balances stand at the top of the screen.
 - A price on a card is centered in its width, at the bottom of the portrait. It never covers the eyes.
 - An empty place is a plain flat recess in the shape of a card, 8 wider on every side, without a picture or text in it.
 - The ribbon of a set is 856 x 128, with its text 72 from both ends. Its color comes from the set.
@@ -97,7 +100,8 @@ One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold
 | 36, 38 | Filters, an old price | none |
 
 - Take the size from the theme. Do not make text smaller to fit one long word: choose a size that fits the longest one, in Polish and in English, and use it for the whole group.
-- Prices and balances use lining figures of equal width (`lnum`, `tnum`), so that digits stand on one line and in columns. Grenze has old style figures by default.
+- All digits have one height (`lnum`). In prices, balances and clocks they also have one width (`tnum`), so that they stand in columns. The theme sets both, because Grenze has old style figures by default.
+- A text with a number has the right form of the word, e.g. "3 tury" and "5 tur". See `Plurals` in `Client/Ui`.
 
 ## Icons
 
@@ -117,6 +121,5 @@ One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold
 
 These parts are from before the grid. Bring them to it when their screen is changed next, not in unrelated work.
 
-- The settings use an edge of 40.
 - Frames in the theme have inner margins such as 14, 22 and 36.
 - Some texts in the screens set their own size, for example 50, 42 or 48.

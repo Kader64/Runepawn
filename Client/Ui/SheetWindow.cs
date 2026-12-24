@@ -5,19 +5,18 @@ namespace Runepawn.Client.Ui;
 
 /// <summary>
 /// A window over the whole screen, also over the bar of the menu. The cross, a touch next to it and the back button of the screen
-/// that owns it close it.
+/// that owns it close it, unless the player has to choose something in it.
 /// </summary>
 internal abstract partial class SheetWindow : CanvasLayer
 {
-    public const float Width = 960;
     /// <summary>Width of the content.</summary>
-    public const float Inner = 864;
+    public const float Inner = Spacing.WindowContent;
     /// <summary>Free space above the window, which the cross reaches into, and below it.</summary>
     protected const float Above = 60, Below = 16;
 
     private readonly Control _center = new CenterContainer { Name = "Center", MouseFilter = Control.MouseFilterEnum.Ignore };
-    private readonly PanelContainer _frame = new() { Name = "Frame", ThemeTypeVariation = ThemeVariations.SheetPanel, CustomMinimumSize = new Vector2(Width, 0) };
-    private readonly TouchButton _close = new() { Name = "Close", ThemeTypeVariation = ThemeVariations.CloseButton, Size = new Vector2(126, 126) };
+    private readonly PanelContainer _frame = new() { Name = "Frame", ThemeTypeVariation = ThemeVariations.SheetPanel, CustomMinimumSize = new Vector2(Spacing.WindowWidth, 0) };
+    private readonly TouchButton _close = new() { Name = "Close", ThemeTypeVariation = ThemeVariations.CloseButton, Size = new Vector2(126, 126), FocusMode = Control.FocusModeEnum.None };
 
     /// <summary>The part of the viewport without the camera cut-out and system bars. The window covers the whole screen, so App does not keep it away from them.</summary>
     public Func<Viewport, Rect2> SafeArea { get; set; } = DeviceSafeArea;
@@ -27,6 +26,10 @@ internal abstract partial class SheetWindow : CanvasLayer
 
     protected VBoxContainer Rows { get; } = new() { Name = "Rows", MouseFilter = Control.MouseFilterEnum.Ignore };
 
+    /// <summary><c>false</c> leaves out the cross, so only a button in the window closes it.</summary>
+    protected virtual bool CanDismiss => true;
+    /// <summary>The menu under the window must not take a swipe for a change of tabs. A window with sliders needs the swipes itself.</summary>
+    protected virtual bool TakesSwipes => true;
     /// <summary>What stays free above the window.</summary>
     protected virtual float SpaceAbove => Above;
 
@@ -39,29 +42,29 @@ internal abstract partial class SheetWindow : CanvasLayer
         shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         shade.GuiInput += input =>
         {
-            if (input is InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left }) Close();
+            if (input is InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left } && CanDismiss) Close();
         };
 
         AddChild(_center);
         _center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _center.AddChild(_frame);
-        Rows.AddThemeConstantOverride("separation", 16);
+        Rows.AddThemeConstantOverride("separation", Spacing.Label);
         _frame.AddChild(Rows);
 
+        _close.Visible = CanDismiss;
         AddChild(_close);
         _close.AddChild(Look.Picture(Look.Ui(UiNames.IconClose), new Rect2(37, 34, 52, 52)));
         _close.Pressed += Close;
         // On the corner of the frame.
-        _frame.ItemRectChanged += () => _close.Position = _frame.GlobalPosition + new Vector2(Width - 104, -22);
+        _frame.ItemRectChanged += () => _close.Position = _frame.GlobalPosition + new Vector2(Spacing.WindowWidth - 104, -22);
         // Also when a text gets its final number of lines.
         _frame.MinimumSizeChanged += Fit;
         shade.Resized += Fit;
     }
 
-    /// <summary>The menu under the window must not take a swipe for a change of tabs.</summary>
     public override void _Input(InputEvent input)
     {
-        if (Visible && input is (InputEventScreenDrag or InputEventMouseMotion { ButtonMask: MouseButtonMask.Left }))
+        if (Visible && TakesSwipes && input is (InputEventScreenDrag or InputEventMouseMotion { ButtonMask: MouseButtonMask.Left }))
             GetViewport().SetInputAsHandled();
     }
 
@@ -73,6 +76,17 @@ internal abstract partial class SheetWindow : CanvasLayer
         Fit();
         // A container does not get lower by itself.
         _frame.ResetSize();
+    }
+
+    /// <param name="text">A key, or a text that is already translated.</param>
+    protected Label AddText(string text, string variation, int size, Color? color = null, HorizontalAlignment align = HorizontalAlignment.Center)
+    {
+        var label = Look.Line(text, variation, default, size, align);
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        label.CustomMinimumSize = new Vector2(Inner, 0);
+        if (color is { } own) label.AddThemeColorOverride("font_color", own);
+        Rows.AddChild(label);
+        return label;
     }
 
     /// <summary>Keeps the window in the safe area.</summary>

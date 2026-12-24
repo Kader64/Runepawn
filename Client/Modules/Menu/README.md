@@ -38,7 +38,7 @@ The game uses the OpenGL renderer (Compatibility) on every device, because it is
 
 ## Windows and game modes
 
-`MenuWindow` is a `SheetWindow` from [`Client/Ui`](../../Ui/README.md) with a title. A tap beside it, its cross and the back button close it. `LanguageWindow` and `ModeWindow` are such windows.
+`LanguageWindow` and `ModeWindow` are a `TitledWindow` from [`Client/Ui`](../../Ui/README.md). A tap beside it, its cross and the back button close it.
 
 `ModeOption.All` is the list of game modes. `ModeChoice` adds the number of bots.
 

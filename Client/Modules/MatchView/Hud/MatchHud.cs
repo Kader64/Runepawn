@@ -1,6 +1,7 @@
 using Godot;
 using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.MatchView.Stage;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
@@ -144,6 +145,12 @@ internal sealed partial class MatchHud : Control, IMatchHud
         BuildWarning();
         BuildOffline();
         foreach (var overlay in Overlays) AddChild(overlay);
+        foreach (var window in Windows)
+        {
+            // This control already keeps clear of the camera hole and the system bars.
+            window.SafeArea = _ => GetGlobalRect();
+            AddChild(window);
+        }
 
         Resized += Arrange;
         Arrange();
@@ -288,6 +295,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
                 _message.Visible = false;
                 break;
             case MatchProblem.LoadFailed:
+                CloseWindows();
                 _message.Open("matchview.problem.load", detail, Palette.Cream, "matchview.problem.retry", () => RetryPressed?.Invoke());
                 break;
             case MatchProblem.EndedWhileAway:
@@ -333,21 +341,27 @@ internal sealed partial class MatchHud : Control, IMatchHud
             [.. rows.Select(seat => new ResultPlayer(Info(seat), Homes(seat), duel ? null : PlaceOf(places, seat)))]);
     }
 
-    /// <summary>Closes the window that is open, or opens the menu.</summary>
+    /// <summary>Closes the window that is open, or opens the menu. A place waits for the player's choice.</summary>
     public void PressBack()
     {
-        if (_leave.Visible || _menu.Visible || _finished.Visible) CloseWindows();
+        if (_finished.Visible) return;
+        if (_leave.Visible || _menu.Visible) CloseWindows();
         else if (!_intro.Visible && !_message.Visible && !_result.Visible) _menu.Open();
     }
 
     /// <summary>They cover the whole screen, the later ones on top.</summary>
-    private Control[] Overlays => [_intro, _finished, _menu, _leave, _message, _result];
+    private Control[] Overlays => [_intro, _message, _result];
+    /// <summary>Above the overlays.</summary>
+    private SheetWindow[] Windows => [_finished, _menu, _leave];
 
-    private void CloseWindows() => _menu.Visible = _leave.Visible = _finished.Visible = false;
+    private void CloseWindows()
+    {
+        foreach (var window in Windows) window.Close();
+    }
 
     private void AskToLeave()
     {
-        _menu.Visible = false;
+        _menu.Close();
         if (_view?.FinishedSeats.Contains(_viewerSeat) == true)
         {
             // The player has a place already, so there is nothing to lose.

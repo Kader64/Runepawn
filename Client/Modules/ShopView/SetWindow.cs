@@ -11,7 +11,6 @@ namespace Runepawn.Client.ShopView;
 internal sealed partial class SetWindow : OfferWindow
 {
     private const float LargestCard = 240;
-    private static readonly Vector2 ButtonSize = new(420, ButtonHeight);
 
     public void Open(SetShelf shelf, SetOffer offer, Payment payment)
     {
@@ -19,7 +18,7 @@ internal sealed partial class SetWindow : OfferWindow
         AddTitle(shelf.Set.NameKey);
         var pawns = shelf.Places.Select(place => place.Pawn).OfType<PawnDefinition>().Where(pawn => offer.Pawns.Contains(pawn.Id)).ToList();
         var width = Math.Min(LargestCard, (Inner - Gap * (pawns.Count - 1)) / pawns.Count);
-        var cards = Row("Cards");
+        var cards = AddRow("Cards");
         foreach (var pawn in pawns)
         {
             var place = new Control { CustomMinimumSize = new Vector2(width, CharacterCard.HeightFor(width)), MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -30,18 +29,7 @@ internal sealed partial class SetWindow : OfferWindow
         AddText("shop.buy.set", ThemeVariations.NoteLabel, 46, Fact);
         AddText(Texts.Translate("shop.buy.separately", Look.Number(offer.RegularRunes)), ThemeVariations.AccentLabel, 46);
         AddPaymentNote(payment, null);
-        AddPayment(payment, Row("Buttons"), ButtonSize);
+        AddPayment(payment, AddRow("Buttons"));
         Appear();
-    }
-
-    private HBoxContainer Row(string name)
-    {
-        var row = new HBoxContainer { Name = name, Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", (int)Gap);
-        var place = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        place.AddThemeConstantOverride("margin_top", 8);
-        place.AddChild(row);
-        Rows.AddChild(place);
-        return row;
     }
 }

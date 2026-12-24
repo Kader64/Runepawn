@@ -459,10 +459,9 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         var description = Find<Node>("Description");
         Equal(1, description.GetChildCount());
         Press(rules);
-        Equal("ui.action.less", rules.Text);
+        Check(description.GetChildCount() > 1, "The rules must unfold.");
         Press(rules);
         Equal(1, description.GetChildCount());
-        Equal("ui.action.details", rules.Text);
     }
 
     [EngineTest]
