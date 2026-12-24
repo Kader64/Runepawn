@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Server;
+using Runepawn.Tests;
 using Xunit;
 
 namespace Runepawn.Server.Loadout.Tests;

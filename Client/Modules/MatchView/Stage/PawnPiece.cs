@@ -19,7 +19,7 @@ internal sealed partial class PawnPiece : Node3D
     public PawnPiece(PawnRef pawn, PawnTypeId type, Color owner)
     {
         (Pawn, Type) = (pawn, type);
-        _model = ModelLibrary.CreatePawn(type, owner);
+        _model = Models.CreatePawn(type, owner);
         AddChild(_model);
         AddChild(_counter);
         AddChild(_stacks);

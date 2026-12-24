@@ -15,7 +15,7 @@ public sealed partial class UiStyleTests
 
     /// <summary>Colors of the 3D scenes, the board and the effects, which are no part of the interface, and the shared list itself.</summary>
     private static readonly string[] OwnColors =
-        ["Ui/UiColors.cs", "Modules/MatchView/Stage/", "Modules/Menu/Controls/PawnShowcase.cs", "Modules/Menu/Controls/RuneRing.cs"];
+        ["Ui/UiColors.cs", "Modules/MatchView/Stage/", "Ui/PawnPodium.cs", "Modules/Menu/Controls/RuneRing.cs"];
 
     /// <summary>Colors from before this test. Lower a number when you remove one, and do not raise it.</summary>
     private static readonly Dictionary<string, int> OldColors = new()

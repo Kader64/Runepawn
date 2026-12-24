@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://Modules/Menu/Controls/WelcomePage.cs" id="4"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/logo.svg" id="5"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/ornament.svg" id="6"]
-[ext_resource type="Script" path="res://Modules/Menu/Controls/PawnShowcase.cs" id="7"]
+[ext_resource type="Script" path="res://Ui/PawnPodium.cs" id="7"]
 
 [node name="LoginScreen" type="Control"]
 layout_mode = 3
@@ -54,7 +54,7 @@ autowrap_mode = 2
 text = "menu.login.intro"
 horizontal_alignment = 1
 
-[node name="Showcase" type="Control" parent="Page"]
+[node name="Showcase" type="AspectRatioContainer" parent="Page"]
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("7")

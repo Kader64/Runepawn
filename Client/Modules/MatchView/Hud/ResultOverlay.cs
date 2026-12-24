@@ -31,7 +31,7 @@ internal sealed partial class ResultOverlay : Control
     private readonly Label _title = HudStyle.Outlined(HudStyle.Text(TextSize.Result, HorizontalAlignment.Center), 44);
     private readonly TextureRect _ornament = Look.Picture(null, default);
     private readonly Label _text = HudStyle.Outlined(HudStyle.Text(TextSize.Subheading, HorizontalAlignment.Center), 16);
-    private readonly WinnerPodium _podium = new();
+    private readonly PawnPodium _podium = new();
     private readonly List<ResultRow> _rows = [];
     private readonly Button _menu = new()
     {
