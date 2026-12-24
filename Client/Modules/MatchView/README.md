@@ -57,6 +57,8 @@ No code here changes for a new pawn, ability or commander. The screen takes:
 - the effect scene and sound by the ability's name. The scene says in its metadata when its result is seen and on which pawn it is played, see `Assets/Effects/README.md`,
 - names and descriptions from the catalog.
 
+At the start of a match `EffectLibrary.WarmUp` draws every effect scene once, too small to be seen, so the first use does not stop the game while shaders are prepared. New scenes are found by themselves. Anything else that first appears during a match belongs in the list in `BoardStage.BuildFor`.
+
 A new status (`StatusEffects`) needs the text `matchview.card.<id>` and a color in `Palette.Effect`. A new `CaptureCause` needs the text `matchview.event.captured_<cause>`. A test checks both texts.
 
 ## Looking at it without a server

@@ -18,7 +18,49 @@ internal sealed partial class EffectLibrary : Node3D
 {
     private const double LifetimeSeconds = 3;
 
+    /// <summary>Practically invisible, but still drawn, because only a drawn effect prepares its shaders.</summary>
+    private const float WarmUpScale = 0.01f;
+
     private readonly Dictionary<string, (double Moment, EffectPlace Place)> _descriptions = [];
+    /// <summary>Kept for the whole match, otherwise a scene is read from the disk again each time it is played.</summary>
+    private readonly Dictionary<string, PackedScene?> _scenes = [];
+    private readonly Queue<Func<Node3D?>> _warmUp = [];
+
+    /// <summary>
+    /// Shows every effect once, too small to be seen. Without this the game stops for a moment when an effect is played for
+    /// the first time, because the graphics driver prepares its shaders only then.
+    /// </summary>
+    /// <param name="hidden">A place in view of the camera, inside the board.</param>
+    /// <param name="others">Creates models which also appear for the first time during a match.</param>
+    public void WarmUp(Vector3 hidden, params IEnumerable<Func<Node3D>> others)
+    {
+        var effects = ResourceLoader.ListDirectory(AssetFolders.Effects)
+            .Where(file => file.EndsWith(".tscn"))
+            .Select(file => (Func<Node3D?>)(() => Scene(file.GetBaseName())?.Instantiate<Node3D>()));
+        foreach (var create in effects.Concat(others))
+        {
+            _warmUp.Enqueue(() =>
+            {
+                if (create() is not { } node) return null;
+                (node.Position, node.Scale) = (hidden, Vector3.One * WarmUpScale);
+                return node;
+            });
+        }
+        SetProcess(true);
+    }
+
+    /// <summary>One effect in a frame, so that the preparation itself does not stop the game for long.</summary>
+    public override void _Process(double delta)
+    {
+        if (!_warmUp.TryDequeue(out var create))
+        {
+            SetProcess(false);
+            return;
+        }
+        if (create() is not { } node) return;
+        AddChild(node);
+        FreeLater(node);
+    }
 
     /// <summary>
     /// A scene describes itself in the metadata of its root: <c>moment</c>, the seconds until its result should be seen,
@@ -67,10 +109,11 @@ internal sealed partial class EffectLibrary : Node3D
         }
     }
 
-    private static PackedScene? Scene(string name)
+    private PackedScene? Scene(string name)
     {
+        if (_scenes.TryGetValue(name, out var known)) return known;
         var path = $"{AssetFolders.Effects}{name}.tscn";
-        return ResourceLoader.Exists(path) ? GD.Load<PackedScene>(path) : null;
+        return _scenes[name] = ResourceLoader.Exists(path) ? GD.Load<PackedScene>(path) : null;
     }
 
     private static CpuParticles3D Burst(Color color) => new()

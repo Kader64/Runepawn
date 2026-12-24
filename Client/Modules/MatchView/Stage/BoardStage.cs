@@ -14,6 +14,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     private const float NearPlane = 1;
     /// <summary>Size of a pawn that has vanished. Zero has no inverse, which the engine reports as an error.</summary>
     private const float Hidden = 0.01f;
+    /// <summary>Under the tiles, in view of the camera.</summary>
+    private static readonly Vector3 InsideBoard = new(0, -0.2f, 0);
     private const float HopHeight = 0.45f;
     /// <summary>How far from a pawn a tap still counts, in tiles.</summary>
     private const float TouchRadius = 0.8f;
@@ -315,6 +317,9 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
             _pawns[state.Pawn] = piece;
             AddChild(piece);
         }
+
+        _effects.WarmUp(InsideBoard,
+            () => ModelLibrary.CreateTrap(Palette.Cream), PawnPiece.CreateSampleCounter, _marks.CreateSampleRing, _marks.CreateSampleDisc);
     }
 
     private Color ColorOf(int seat) => Palette.Player(seat, _viewerSeat ?? 0, _players);

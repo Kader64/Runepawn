@@ -26,6 +26,12 @@ internal sealed partial class PortraitStudio : Node
     public Texture2D Commander(CommanderId commander, Color owner) =>
         Get(commander, owner, CommanderShot, () => ModelLibrary.CreateCommander(commander, owner));
 
+    /// <summary>Takes the pictures of all values before the match, because taking the first one stops the game for a moment.</summary>
+    public void PrepareDice()
+    {
+        foreach (var value in Enumerable.Range(1, 6)) Die(value);
+    }
+
     public Texture2D Die(int value) => Get(value, Palette.Cream, DieShot, () =>
     {
         var die = new Node3D { Quaternion = DiceFaces.Rotation(value) };

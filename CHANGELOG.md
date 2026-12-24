@@ -2,6 +2,12 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+**Match**
+
+- The board is lighter for the phone to draw, which should help weaker phones, and the game no longer stops for a moment when an effect is shown for the first time.
+
 ## 0.4.0 (2026-12-24)
 
 The app and the server have to be updated together.

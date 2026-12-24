@@ -35,6 +35,7 @@ theme/custom="res://App/Theme/runepawn_theme.tres"
 
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+mesh_lod/lod_change/threshold_pixels=3.0
 environment/defaults/default_clear_color=Color(0.129, 0.086, 0.2, 1)
 
 [runepawn]
