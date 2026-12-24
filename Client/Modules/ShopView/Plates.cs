@@ -71,7 +71,6 @@ internal static class Plates
         number.Ready += () => number.AddThemeFontOverride("font", number.GetThemeFont("font", ThemeVariations.PriceLabel));
         return ribbon;
     }
-
 }
 
 /// <summary>A price that is no longer valid, with a line through it. It ends at the right edge of its place.</summary>
