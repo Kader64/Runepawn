@@ -64,7 +64,7 @@ internal sealed partial class WinnerPodium : AspectRatioContainer
             {
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
                 AmbientLightColor = new Color("e6def2"),
-                AmbientLightEnergy = 1.1f,
+                AmbientLightEnergy = 2.2f,
             },
         });
     }

@@ -32,7 +32,7 @@ On `MatchReady` Menu only shows the `Match` screen. MatchView finds the match wi
 
 `DesignedPage` places its children by a table with their areas on a 1080x2400 and a 1080x1920 screen and interpolates between them, so a change of the design is a change of the table. `BattlePage`, `WelcomePage` (login and loading) and `SearchPage` are such pages. The podium always keeps the ratio of its picture.
 
-Check the colors of the pawns with the Vulkan renderer, which phones use (`--rendering-method mobile`). The OpenGL one shows them darker.
+The game uses the OpenGL renderer (Compatibility) on every device, because it is faster on phones. The Vulkan one shows the same scene paler, so do not judge colors with `--rendering-method mobile`.
 
 ## Windows and game modes
 

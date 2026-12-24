@@ -31,7 +31,15 @@ internal sealed partial class BoardMarks : Node3D
 
     public void AddRing(Vector3 position, Color color) => AddMark(position, _ring, color);
 
-    public void AddDisc(Vector3 position, Color color) => AddMark(position, _disc, color with { A = 0.85f });
+    public void AddDisc(Vector3 position, Color color) => AddMark(position, _disc, DiscColor(color));
+
+    private static Color DiscColor(Color color) => color with { A = 0.85f };
+
+    /// <summary>For <see cref="EffectLibrary.WarmUp"/>.</summary>
+    public Node3D CreateSampleRing() => Mark(_ring, Vector3.Zero, Palette.Move);
+
+    /// <inheritdoc cref="CreateSampleRing"/>
+    public Node3D CreateSampleDisc() => Mark(_disc, Vector3.Zero, DiscColor(Palette.Move));
 
     /// <param name="owner">Colour of the player whose trap it is, <c>null</c> removes the trap.</param>
     public void SetTrap(int trackIndex, Vector3 position, Color? owner)

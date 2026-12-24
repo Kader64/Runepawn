@@ -70,7 +70,7 @@ internal sealed partial class PawnShowcase : Control
             {
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
                 AmbientLightColor = new Color("e6def2"),
-                AmbientLightEnergy = 1.1f,
+                AmbientLightEnergy = 2.2f,
             },
         });
     }
