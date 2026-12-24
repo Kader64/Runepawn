@@ -7,7 +7,7 @@ namespace Runepawn.Client.Ui;
 internal sealed partial class FoldLine : CardButton
 {
     private const float LineHeight = 56, ArrowSize = 48, LineWidth = 4;
-    private static readonly Color Line = new("ffc85c") { A = 0.6f };
+    private static readonly Color Line = UiColors.Amber with { A = 0.6f };
 
     private readonly TextureRect _arrow = Look.Picture(Look.Ui(UiNames.IconExpand), new Rect2(0, 0, ArrowSize, ArrowSize));
     private bool _isUnfolded;

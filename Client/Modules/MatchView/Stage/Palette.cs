@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Common;
 
 namespace Runepawn.Client.MatchView.Stage;
@@ -19,18 +20,8 @@ internal static class Palette
     public static readonly Color Target = new("ff5a4f");
     public static readonly Color Poison = new("7bd957");
     public static readonly Color Magic = new("b388ff");
-    /// <summary>Titles and results in the panels.</summary>
-    public static readonly Color Amber = new("ffc85c");
-    /// <summary>Things to be careful about, e.g. an ability that uses the turn.</summary>
-    public static readonly Color Coral = new("ffab94");
-    /// <summary>A warning about something that cannot be undone.</summary>
-    public static readonly Color Danger = new("ff7a78");
-    /// <summary>Less important texts.</summary>
-    public static readonly Color Pale = new("e6daf5");
-    public static readonly Color Cream = new("faeed6");
     /// <summary>Title of a lost match.</summary>
     public static readonly Color Lavender = new("d5c8ee");
-    public static readonly Color Night = new("211633");
 
     /// <summary>Color of the counter above a pawn. Every effect has one color everywhere, see <c>Docs/effect-dictionary.md</c>.</summary>
     public static Color Effect(StatusEffectId effect) =>
@@ -39,7 +30,7 @@ internal static class Palette
         : effect == StatusEffects.Shield ? new Color("6fd0ff")
         : effect == StatusEffects.Rage ? new Color("ff3b30")
         : effect == StatusEffects.Poison ? Poison
-        : Cream;
+        : UiColors.Cream;
 
     /// <summary>In a duel.</summary>
     public static Color Player(bool own) => own ? Own : Enemy;

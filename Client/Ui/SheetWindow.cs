@@ -37,7 +37,7 @@ internal abstract partial class SheetWindow : CanvasLayer
     {
         Layer = 10;
         Visible = false;
-        var shade = new ColorRect { Name = "Shade", Color = new Color(0.063f, 0.031f, 0.125f, 0.74f) };
+        var shade = new ColorRect { Name = "Shade", Color = UiColors.Shade };
         AddChild(shade);
         shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         shade.GuiInput += input =>

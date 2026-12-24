@@ -26,7 +26,7 @@ internal sealed partial class SetWindow : OfferWindow
             cards.AddChild(place);
         }
 
-        AddText("shop.buy.set", ThemeVariations.NoteLabel, 46, Fact);
+        AddText("shop.buy.set", ThemeVariations.NoteLabel, 46, UiColors.Pale);
         AddText(Texts.Translate("shop.buy.separately", Look.Number(offer.RegularRunes)), ThemeVariations.AccentLabel, 46);
         AddPaymentNote(payment, null);
         AddPayment(payment, AddRow("Buttons"));

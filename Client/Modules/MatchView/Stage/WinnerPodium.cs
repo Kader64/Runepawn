@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Common;
 
@@ -28,7 +29,7 @@ internal sealed partial class WinnerPodium : AspectRatioContainer
     private readonly Control _shadows = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly GradientTexture2D _shadow = new()
     {
-        Gradient = new Gradient { Colors = [Palette.Night with { A = 0.6f }, Palette.Night with { A = 0 }], Offsets = [0.4f, 1] },
+        Gradient = new Gradient { Colors = [UiColors.Night with { A = 0.6f }, UiColors.Night with { A = 0 }], Offsets = [0.4f, 1] },
         Width = 128,
         Height = 128,
         Fill = GradientTexture2D.FillEnum.Radial,

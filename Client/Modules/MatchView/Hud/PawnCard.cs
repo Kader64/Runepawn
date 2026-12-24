@@ -1,6 +1,7 @@
 using Godot;
 using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.MatchView.Stage;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Game;
@@ -54,14 +55,14 @@ internal sealed partial class PawnCard : PanelContainer
         texts.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         top.AddChild(texts);
         HudStyle.Sized(_title, 64);
-        _title.AddThemeColorOverride("font_color", Palette.Amber);
+        _title.AddThemeColorOverride("font_color", UiColors.Amber);
         // Not ClipText, which also cuts the outline of the first letter.
         _title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         texts.AddChild(_title);
 
         var state = HudStyle.Spaced(new HBoxContainer(), 18);
         state.AddChild(_uses);
-        _details.AddThemeColorOverride("font_color", Palette.Coral);
+        _details.AddThemeColorOverride("font_color", UiColors.Coral);
         _details.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _details.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         state.AddChild(_details);

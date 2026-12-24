@@ -25,7 +25,6 @@ internal static class Plates
     private const float NumberStart = 96;
     private static readonly Color OldPrice = new("8a6a5a");
     private static readonly Color CannotPay = new("ff9c98");
-    private static readonly Color Soon = new("cdbfe6");
 
     /// <param name="regular">The usual price of a pawn that is cheaper today.</param>
     /// <param name="canPay"><c>false</c> gives the grey plate.</param>
@@ -48,7 +47,7 @@ internal static class Plates
         // On the dark plate the text needs no outline.
         label.AddThemeConstantOverride("outline_size", 0);
         label.AddThemeConstantOverride("shadow_outline_size", 0);
-        if (status == PlateStatus.Coming) label.AddThemeColorOverride("font_color", Soon);
+        if (status == PlateStatus.Coming) label.AddThemeColorOverride("font_color", UiColors.Quiet);
         plate.AddChild(label);
         label.Ready += () => Look.Fit(label, 44);
         return plate;

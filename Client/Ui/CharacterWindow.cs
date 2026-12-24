@@ -20,7 +20,7 @@ internal sealed record CharacterOptions(CharacterAction? Action = null, Payment?
 internal sealed partial class CharacterWindow : OfferWindow
 {
     private const float AlcoveHeight = 440, SmallestAlcove = 190, ChipHeight = 72, ChipWidth = 440, ActionWidth = 520;
-    private static readonly Color Cost = new("ffab94"), CommanderColor = new("cf4524");
+    private static readonly Color CommanderColor = new("cf4524");
 
     private Alcove _alcove = null!;
 
@@ -150,7 +150,7 @@ internal sealed partial class CharacterWindow : OfferWindow
             sign.AddChild(icon);
         }
         var text = Look.Plain(tag.Text, ThemeVariations.NoteLabel, default, 44);
-        text.AddThemeColorOverride("font_color", tag.IsCost ? Cost : Fact);
+        text.AddThemeColorOverride("font_color", tag.IsCost ? UiColors.Coral : UiColors.Pale);
         sign.AddChild(text);
         return sign;
     }
@@ -170,7 +170,6 @@ internal sealed partial class CharacterWindow : OfferWindow
 internal sealed partial class Alcove : Control
 {
     private const float Cut = 46;
-    private static readonly Color Outline = new("1b1133");
     private readonly Texture2D? _figure;
     private readonly Texture2D? _background;
 
@@ -202,7 +201,7 @@ internal sealed partial class Alcove : Control
             var width = Size.Y * _figure.GetWidth() / _figure.GetHeight();
             DrawTextureRect(_figure, new Rect2((Size.X - width) / 2, 0, width, Size.Y), tile: false);
         }
-        DrawPolyline([.. shape, shape[0], shape[1]], Outline, 8, antialiased: true);
+        DrawPolyline([.. shape, shape[0], shape[1]], UiColors.Outline, 8, antialiased: true);
     }
 }
 
@@ -225,7 +224,7 @@ internal sealed partial class ColorPlate : Control
     {
         var shape = Shapes.CutCorners(Size, 18);
         DrawColoredPolygon(shape, _color);
-        DrawPolyline([.. shape, shape[0], shape[1]], new Color("1b1133"), 8, antialiased: true);
+        DrawPolyline([.. shape, shape[0], shape[1]], UiColors.Outline, 8, antialiased: true);
     }
 }
 

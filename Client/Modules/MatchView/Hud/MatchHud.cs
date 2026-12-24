@@ -512,8 +512,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _announcement.AddThemeColorOverride("font_color", tone switch
         {
             AnnouncementTone.Good => Palette.Gold,
-            AnnouncementTone.Bad => Palette.Coral,
-            _ => Palette.Cream,
+            AnnouncementTone.Bad => UiColors.Coral,
+            _ => UiColors.Cream,
         });
         _announcement.Modulate = Colors.White;
         _announcementFade?.Kill();

@@ -80,7 +80,7 @@ internal sealed partial class ResultOverlay : Control
         _rays.Visible = look == ResultLook.Victory;
         _title.Text = titleKey;
         HudStyle.Sized(_title, look == ResultLook.Place ? 160 : 200);
-        _title.AddThemeColorOverride("font_color", lost ? Palette.Lavender : Palette.Amber);
+        _title.AddThemeColorOverride("font_color", lost ? Palette.Lavender : UiColors.Amber);
         _ornament.SelfModulate = lost ? Palette.Lavender : Colors.White;
         _text.Text = text;
         _podium.ShowPawns(pawns, pawnColor);

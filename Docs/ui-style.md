@@ -2,6 +2,8 @@
 
 How every screen looks and how its parts are spaced. Read it before you draw, build or change anything a player sees. Nothing is placed by eye: every position, size and gap comes from a rule below. A new need gets a new rule here first.
 
+**Build from shared parts.** The rules and the list of ready parts are in [`Client/Ui/README.md`](../Client/Ui/README.md). Read it before you build anything new.
+
 The files and theme names are in [`Assets/Ui/README.md`](../Assets/Ui/README.md). The colors and shapes are defined in `Assets/Ui/Tools/shapes.py` and the theme in `Assets/Ui/Tools/build_ui.py`. When this page and those files differ, the files show what the game has now and this page shows what to use next.
 
 ## Spacing

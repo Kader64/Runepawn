@@ -41,7 +41,7 @@ internal sealed partial class IntroOverlay : Control
         Visible = false;
         _background.StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered;
         _title.AutoTranslateMode = AutoTranslateModeEnum.Always;
-        _title.AddThemeColorOverride("font_color", Palette.Amber);
+        _title.AddThemeColorOverride("font_color", UiColors.Amber);
         _versusText.AutoTranslateMode = AutoTranslateModeEnum.Always;
         _versusText.Text = "matchview.intro.versus";
         _starts.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;

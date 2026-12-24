@@ -29,7 +29,6 @@ internal abstract partial class OfferWindow : SheetWindow
     protected const float ButtonHeight = Spacing.WindowButton, Gap = Spacing.Parts;
     /// <summary>Of a price. Two of them fill the window.</summary>
     protected static readonly Vector2 PriceSize = new((Inner - Gap) / 2, ButtonHeight);
-    protected static readonly Color Fact = new("e4d9f7");
     private const float BalanceTop = 24;
 
     private readonly Control _balances = new() { Name = "Balances", MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -102,7 +101,7 @@ internal abstract partial class OfferWindow : SheetWindow
     /// <summary>One sentence above the buttons.</summary>
     protected void AddNote(string text, bool isGood = false)
     {
-        _note = AddText(text, isGood ? ThemeVariations.SuccessLabel : ThemeVariations.NoteLabel, 44, isGood ? null : Fact);
+        _note = AddText(text, isGood ? ThemeVariations.SuccessLabel : ThemeVariations.NoteLabel, 44, isGood ? null : UiColors.Pale);
         _note.Name = "Note";
     }
 

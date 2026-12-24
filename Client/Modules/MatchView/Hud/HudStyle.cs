@@ -1,5 +1,6 @@
 using Godot;
 using Runepawn.Client.MatchView.Stage;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.MatchView.Hud;
@@ -30,7 +31,7 @@ internal static class HudStyle
         label.ThemeTypeVariation = ThemeVariations.SubheadingLabel;
         label.AddThemeConstantOverride("outline_size", width);
         label.AddThemeConstantOverride("shadow_outline_size", width);
-        label.AddThemeColorOverride("font_outline_color", Palette.Night);
+        label.AddThemeColorOverride("font_outline_color", UiColors.Night);
         return label;
     }
 

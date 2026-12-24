@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
@@ -22,7 +23,7 @@ internal sealed partial class PawnPiece : Node3D
         AddChild(_model);
         AddChild(_counter);
         AddChild(_stacks);
-        _stacks.Modulate = Palette.Cream;
+        _stacks.Modulate = UiColors.Cream;
     }
 
     public PawnRef Pawn { get; }
@@ -80,7 +81,7 @@ internal sealed partial class PawnPiece : Node3D
         FontSize = 110,
         PixelSize = 0.006f,
         OutlineSize = 36,
-        OutlineModulate = Palette.Night,
+        OutlineModulate = UiColors.Night,
         Visible = false,
     };
 

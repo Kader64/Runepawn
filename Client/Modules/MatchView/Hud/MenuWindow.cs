@@ -37,7 +37,7 @@ internal sealed partial class MenuWindow(ISettingsStore? settings) : TitledWindo
         Rows.AddChild(sliders);
         _music = AddSlider(sliders, "matchview.menu.music");
         _effects = AddSlider(sliders, "matchview.menu.effects");
-        AddText("matchview.menu.not_paused", ThemeVariations.NoteLabel, 44, Palette.Pale);
+        AddText("matchview.menu.not_paused", ThemeVariations.NoteLabel, 44, UiColors.Pale);
         AddMainButton("Back", "matchview.menu.back", Close);
         AddSecondButton("Leave", "matchview.menu.leave", () => LeavePressed?.Invoke());
     }

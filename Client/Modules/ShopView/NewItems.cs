@@ -13,7 +13,7 @@ internal sealed partial class NewItems : CanvasLayer
     private const float RaysSize = 1800;
     private const float AppearSeconds = 0.35f;
 
-    private readonly Control _shade = new ColorRect { Name = "Shade", Color = new Color(0.063f, 0.031f, 0.125f, 0.86f) };
+    private readonly Control _shade = new ColorRect { Name = "Shade", Color = UiColors.Shade with { A = 0.86f } };
     private readonly TextureRect _rays = Look.Picture(null, new Rect2(0, 0, RaysSize, RaysSize));
     private readonly VBoxContainer _rows = new() { Name = "Rows", MouseFilter = Control.MouseFilterEnum.Ignore };
     private ShopState _state = null!;
@@ -51,7 +51,7 @@ internal sealed partial class NewItems : CanvasLayer
         var title = Look.Line(bought.Commander is not null ? "shop.new.commander" : bought.Pawns.Count > 1 ? "shop.new.pawns" : "shop.new.pawn",
             ThemeVariations.TitleLabel, new Rect2(0, 0, ShopPage.ColumnWidth, 140), 124);
         title.CustomMinimumSize = title.Size;
-        title.AddThemeColorOverride("font_color", new Color("ffc85c"));
+        title.AddThemeColorOverride("font_color", UiColors.Amber);
         _rows.AddChild(title);
         Look.Fit(title, 124);
         _rows.AddChild(Cards(bought));

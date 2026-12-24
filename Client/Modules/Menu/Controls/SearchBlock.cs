@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.Menu;
@@ -30,7 +31,7 @@ internal sealed partial class SearchBlock : PanelContainer
         _time.AddThemeFontSizeOverride("font_size", 88);
         // Digits of one width, so the time does not move while it runs.
         _time.AddThemeFontOverride("font", _time.GetThemeFont("font", ThemeVariations.BalanceLabel));
-        _time.AddThemeColorOverride("font_color", new Color("ffc85c"));
+        _time.AddThemeColorOverride("font_color", UiColors.Amber);
         SetProcess(false);
     }
 

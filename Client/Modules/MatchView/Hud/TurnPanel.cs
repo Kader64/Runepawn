@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.MatchView.Hud;
@@ -61,7 +62,7 @@ internal sealed partial class TurnPanel : Control
             (_picture.Texture, _picture.Visible) = (picture, picture is not null);
             HudStyle.Sized(_title, titleSize);
             _title.Text = title;
-            _title.AddThemeColorOverride("font_color", isGold ? Stage.Palette.Amber : Stage.Palette.Cream);
+            _title.AddThemeColorOverride("font_color", isGold ? UiColors.Amber : UiColors.Cream);
             (_text.Text, _text.Visible) = (text, text != "");
             _title.HorizontalAlignment = _text.HorizontalAlignment = picture is null ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         }

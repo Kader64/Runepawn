@@ -26,8 +26,8 @@ internal sealed partial class LeaveWindow : TitledWindow
 
     protected override void Fill()
     {
-        _result = AddText("", ThemeVariations.NoteLabel, 50, Palette.Cream);
-        _penalty = AddText("matchview.leave.penalty", ThemeVariations.SubheadingLabel, 50, Palette.Danger);
+        _result = AddText("", ThemeVariations.NoteLabel, 50, UiColors.Cream);
+        _penalty = AddText("matchview.leave.penalty", ThemeVariations.SubheadingLabel, 50, UiColors.Danger);
         AddMainButton("Stay", "matchview.leave.stay", Close);
         AddSecondButton("Confirm", "matchview.leave.confirm", () =>
         {
