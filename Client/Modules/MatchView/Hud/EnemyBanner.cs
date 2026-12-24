@@ -23,7 +23,7 @@ internal sealed partial class EnemyBanner(SeatInfo player, ILocalizer localizer)
         panel.AddChild(row);
         row.AddChild(Space(Height - 16));
         _name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        var middle = HudStyle.Spaced(new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }, -4);
+        var middle = HudStyle.Spaced(new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }, 0);
         middle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         middle.AddChild(_name);
         middle.AddChild(_time);

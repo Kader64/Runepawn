@@ -19,7 +19,7 @@ internal sealed partial class UseMarks : HBoxContainer
         _size = size;
         _number = HudStyle.Outlined(HudStyle.Text(size), 12);
         Alignment = AlignmentMode.Center;
-        HudStyle.Spaced(this, 6);
+        HudStyle.Spaced(this, Spacing.Small);
         // The digits of the font hang below the middle of the icons.
         _number.AddThemeStyleboxOverride("normal", new StyleBoxEmpty { ContentMarginBottom = size * 0.25f });
         AddChild(_number);

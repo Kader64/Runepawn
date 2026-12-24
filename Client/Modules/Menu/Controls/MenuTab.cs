@@ -9,9 +9,6 @@ internal sealed partial class MenuTab : Button
 {
     private const string OutlineSize = "outline_size", FontSize = "font_size", FontColor = "font_color";
 
-    private static readonly Color ChosenColor = new("ffe3a6");
-    private static readonly Color OtherColor = UiColors.Quiet;
-
     private TextureRect _symbol = null!;
     private Label _name = null!;
 
@@ -48,7 +45,7 @@ internal sealed partial class MenuTab : Button
         _symbol.Texture = chosen ? ChosenSymbol : Symbol;
         _name.ThemeTypeVariation = chosen ? ThemeVariations.SubheadingLabel : ThemeVariations.AccentLabel;
         _name.AddThemeFontSizeOverride(FontSize, TextSize.Text);
-        _name.AddThemeColorOverride(FontColor, chosen ? ChosenColor : OtherColor);
+        _name.AddThemeColorOverride(FontColor, chosen ? UiColors.Amber : UiColors.Quiet);
         _name.AddThemeConstantOverride(OutlineSize, chosen ? 12 : 0);
     }
 

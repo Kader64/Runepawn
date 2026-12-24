@@ -14,11 +14,6 @@ internal sealed partial class RuleText : VBoxContainer
     private const int FirstLineHeight = 50;
     private const int MarkDrop = 12;
 
-    private static readonly Color Keyword = new("ffd070");
-    private static readonly Color Number = new("fff6e3");
-    private static readonly Color Rule = new("f1e9fb");
-    private static readonly Color Note = new("d9cdf0");
-
     public RuleText()
     {
         MouseFilter = MouseFilterEnum.Ignore;
@@ -31,13 +26,13 @@ internal sealed partial class RuleText : VBoxContainer
         Look.Clear(this);
         foreach (var line in description.Split('\n').Take(detailed ? int.MaxValue : 1))
         {
-            if (line.StartsWith("- ")) AddChild(WithMark(Text(line[2..], TextSize.Text, Rule)));
+            if (line.StartsWith("- ")) AddChild(WithMark(Text(line[2..], TextSize.Text, UiColors.Pale)));
             else if (line.StartsWith("> "))
             {
-                AddChild(new ColorRect { Color = new Color("c9b0f2") { A = 0.35f }, CustomMinimumSize = new Vector2(0, 4), MouseFilter = MouseFilterEnum.Ignore });
-                AddChild(Text(line[2..], TextSize.Note, Note));
+                AddChild(new ColorRect { Color = UiColors.Quiet with { A = 0.35f }, CustomMinimumSize = new Vector2(0, 4), MouseFilter = MouseFilterEnum.Ignore });
+                AddChild(Text(line[2..], TextSize.Note, UiColors.Quiet));
             }
-            else AddChild(Text(line, TextSize.Button, Number));
+            else AddChild(Text(line, TextSize.Button, UiColors.Cream));
         }
     }
 
@@ -81,8 +76,8 @@ internal sealed partial class RuleText : VBoxContainer
         for (var i = 0; i < parts.Length; i++)
         {
             parts[i] = i % 2 == 1
-                ? $"[b][color=#{Keyword.ToHtml(false)}]{parts[i]}[/color][/b]"
-                : Numbers().Replace(parts[i], $"[b][color=#{Number.ToHtml(false)}]$0[/color][/b]");
+                ? $"[b][color=#{UiColors.Amber.ToHtml(false)}]{parts[i]}[/color][/b]"
+                : Numbers().Replace(parts[i], $"[b][color=#{UiColors.Cream.ToHtml(false)}]$0[/color][/b]");
         }
         return string.Concat(parts);
     }

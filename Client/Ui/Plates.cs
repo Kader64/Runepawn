@@ -23,8 +23,6 @@ internal static class Plates
     private const float Face = 80;
     private const float Edge = 24;
     private const float NumberStart = 96;
-    private static readonly Color OldPrice = new("8a6a5a");
-    private static readonly Color CannotPay = new("ff9c98");
 
     /// <param name="regular">The usual price of a pawn that is cheaper today.</param>
     /// <param name="canPay"><c>false</c> gives the grey plate.</param>
@@ -33,9 +31,9 @@ internal static class Plates
         var plate = Look.Plate(canPay ? ThemeVariations.PricePanel : ThemeVariations.PriceOffPanel, place);
         plate.AddChild(Look.Picture(Look.Icon(currency), new Rect2(Edge, 12, 56, 56)));
         var number = Look.Plain(Look.Number(amount), ThemeVariations.PriceLabel, new Rect2(NumberStart, 0, place.Size.X - NumberStart - 8, Face));
-        if (!canPay) number.AddThemeColorOverride("font_color", CannotPay);
+        if (!canPay) number.AddThemeColorOverride("font_color", UiColors.Coral);
         plate.AddChild(number);
-        if (regular is { } old) plate.AddChild(new CrossedNumber(Look.Number(old), new Rect2(place.Size.X - Edge - 120, 0, 120, Face), OldPrice));
+        if (regular is { } old) plate.AddChild(new CrossedNumber(Look.Number(old), new Rect2(place.Size.X - Edge - 120, 0, 120, Face), UiColors.Faded));
         return plate;
     }
 

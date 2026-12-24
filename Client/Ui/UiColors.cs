@@ -20,8 +20,16 @@ internal static class UiColors
     public static readonly Color Amber = new("ffc85c");
     /// <summary>Things to be careful about, e.g. an ability that uses the turn.</summary>
     public static readonly Color Coral = new("ffab94");
-    /// <summary>A warning about something that cannot be undone.</summary>
+    /// <summary>A warning: something cannot be undone, or the time is almost up.</summary>
     public static readonly Color Danger = new("ff7a78");
+    /// <summary>The ribbons of what belongs to no set: the offers of the day and the commanders.</summary>
+    public static readonly Color Ember = new("f0744a");
+    /// <summary>On the cream of a price: what is no longer valid.</summary>
+    public static readonly Color Faded = new("8a6a5a");
+    /// <summary>Laid over a picture that cannot be used now.</summary>
+    public static readonly Color Dimmed = new("807a8f");
+    /// <summary>The lower end of the tab bar, for what lies under it.</summary>
+    public static readonly Color BarEnd = new("1f1338");
     /// <summary>The outline of texts over the board.</summary>
     public static readonly Color Night = new("211633");
     /// <summary>Covers the screen behind a window.</summary>

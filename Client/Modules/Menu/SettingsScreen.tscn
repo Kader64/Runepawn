@@ -56,11 +56,11 @@ layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = -20
+theme_override_constants/margin_bottom = -24
 
 [node name="Column" type="VBoxContainer" parent="Margin/Column/Sound/Pad"]
 layout_mode = 2
-theme_override_constants/separation = -28
+theme_override_constants/separation = -24
 
 [node name="Header" type="Label" parent="Margin/Column/Sound/Pad/Column"]
 layout_mode = 2

@@ -20,7 +20,6 @@ internal sealed record CharacterOptions(CharacterAction? Action = null, Payment?
 internal sealed partial class CharacterWindow : OfferWindow
 {
     private const float AlcoveHeight = 440, SmallestAlcove = 190, ChipHeight = 72, ChipWidth = 440, ActionWidth = 520;
-    private static readonly Color CommanderColor = new("cf4524");
 
     private Alcove _alcove = null!;
 
@@ -40,7 +39,7 @@ internal sealed partial class CharacterWindow : OfferWindow
 
     public void Open(CommanderDefinition commander, CharacterOptions options) =>
         // A commander whom the player uses always has a limit.
-        Fill(Look.CardLayer(CardNames.Figure(commander.Id)), null, ("ui.commander", CommanderColor), commander.NameKey, null,
+        Fill(Look.CardLayer(CardNames.Figure(commander.Id)), null, ("ui.commander", UiColors.Ember), commander.NameKey, null,
             Limits(commander is { Uses: null, CooldownTurns: null }, "ui.tag.charges_match", commander.Uses, commander.CooldownTurns), commander.DescriptionKey, options);
 
     private List<Tag> Limits(bool isPassive, string usesKey, int? uses, int? cooldownTurns)

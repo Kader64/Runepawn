@@ -17,37 +17,6 @@ public sealed partial class UiStyleTests
     private static readonly string[] OwnColors =
         ["Ui/UiColors.cs", "Modules/MatchView/Stage/", "Modules/Menu/Controls/PawnShowcase.cs", "Modules/Menu/Controls/RuneRing.cs"];
 
-    /// <summary>Colors from before this test. Lower a number when you remove one, and do not raise it.</summary>
-    private static readonly Dictionary<string, int> OldColors = new()
-    {
-        ["Modules/MatchView/Hud/PortraitCard.cs"] = 1,
-        ["Modules/MatchView/Hud/TurnTimer.cs"] = 1,
-        ["Modules/Menu/Controls/MenuTab.cs"] = 1,
-        ["Modules/Menu/Controls/SearchPlayers.cs"] = 2,
-        ["Modules/Menu/HomeScreen.tscn"] = 1,
-        ["Modules/ShopView/ShopScreen.cs"] = 1,
-        ["Ui/CharacterWindow.cs"] = 1,
-        ["Ui/Plates.cs"] = 2,
-        ["Ui/RuleText.cs"] = 5,
-    };
-
-    /// <summary>Gaps from before this test. Lower a number when you remove one, and do not raise it.</summary>
-    private static readonly Dictionary<string, int> OldGaps = new()
-    {
-        ["Modules/MatchView/Hud/CardRow.cs"] = 1,
-        ["Modules/MatchView/Hud/EnemyBanner.cs"] = 1,
-        ["Modules/MatchView/Hud/MatchHud.cs"] = 2,
-        ["Modules/MatchView/Hud/OpponentTile.cs"] = 2,
-        ["Modules/MatchView/Hud/PawnCard.cs"] = 4,
-        ["Modules/MatchView/Hud/TurnPanel.cs"] = 2,
-        ["Modules/MatchView/Hud/TurnTimer.cs"] = 1,
-        ["Modules/MatchView/Hud/UseMarks.cs"] = 1,
-        ["Modules/MatchView/Hud/WaitingEffects.cs"] = 1,
-        ["Modules/Menu/LoadingScreen.tscn"] = 1,
-        ["Modules/Menu/LoginScreen.tscn"] = 1,
-        ["Modules/Menu/SettingsScreen.tscn"] = 2,
-    };
-
     [Fact]
     public void Scenes_and_the_theme_use_only_the_text_sizes_of_the_list()
     {
@@ -69,7 +38,7 @@ public sealed partial class UiStyleTests
     {
         var shared = SharedColor().Matches(Read("Ui/UiColors.cs")).Select(match => match.Groups[1].Value).ToHashSet();
 
-        Assert.Equal<string>(Sorted(OldColors), Count(file => file.EndsWith(".cs", StringComparison.Ordinal)
+        Assert.Empty(Count(file => file.EndsWith(".cs", StringComparison.Ordinal)
             ? OwnColors.Any(file.StartsWith) ? 0 : CodeColor().Count(Read(file))
             : SceneColor().Matches(Read(file)).Count(match => !shared.Contains(Hex(match)))));
     }
@@ -77,17 +46,14 @@ public sealed partial class UiStyleTests
     /// <summary>In code a gap has a name from <c>Spacing</c>. A scene cannot use the names, so there it is a multiple of 8.</summary>
     [Fact]
     public void Screens_and_shared_parts_take_gaps_from_the_shared_list() =>
-        Assert.Equal<string>(Sorted(OldGaps), Count(file => file.EndsWith(".cs", StringComparison.Ordinal)
+        Assert.Empty(Count(file => file.EndsWith(".cs", StringComparison.Ordinal)
             ? CodeGap().Count(Read(file))
             : SceneGap().Matches(Read(file)).Count(match => int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) % 8 != 0)));
 
-    private static List<string> Count(Func<string, int> count) => Sorted(CodeFiles().Concat(Files("Modules", "*.tscn"))
-        .Select(file => KeyValuePair.Create(file, count(file))).Where(pair => pair.Value > 0));
+    private static IEnumerable<string> Count(Func<string, int> count) => CodeFiles().Concat(Files("Modules", "*.tscn"))
+        .Select(file => (File: file, Count: count(file))).Where(found => found.Count > 0).Select(found => $"{found.File}: {found.Count}");
 
     private static IEnumerable<string> CodeFiles() => Files("Modules", "*.cs").Concat(Files("Ui", "*.cs"));
-
-    private static List<string> Sorted(IEnumerable<KeyValuePair<string, int>> counts) =>
-        [.. counts.Select(pair => $"{pair.Key}: {pair.Value}").Order(StringComparer.Ordinal)];
 
     private static string Hex(Match color) => string.Concat(Enumerable.Range(1, 3)
         .Select(part => (int)Math.Round(double.Parse(color.Groups[part].Value, CultureInfo.InvariantCulture) * 255)).Select(value => value.ToString("x2")));

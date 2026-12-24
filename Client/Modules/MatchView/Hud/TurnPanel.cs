@@ -49,9 +49,9 @@ internal sealed partial class TurnPanel : Control
         public Face()
         {
             Alignment = AlignmentMode.Center;
-            HudStyle.Spaced(this, 30);
+            HudStyle.Spaced(this, Spacing.Parts);
             AddChild(_picture);
-            var texts = HudStyle.Spaced(new VBoxContainer { Alignment = AlignmentMode.Center }, -6);
+            var texts = HudStyle.Spaced(new VBoxContainer { Alignment = AlignmentMode.Center }, 0);
             texts.AddChild(_title);
             texts.AddChild(_text);
             AddChild(texts);

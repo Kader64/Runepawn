@@ -343,7 +343,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
             // The text starts at the same distance from the icon in every button.
             Alignment = HorizontalAlignment.Left,
         };
-        button.AddThemeConstantOverride("h_separation", Spacing.Filters);
+        button.AddThemeConstantOverride("h_separation", Spacing.Small);
         return button;
     }
 
