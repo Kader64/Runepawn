@@ -11,8 +11,8 @@ namespace Runepawn.Client.LoadoutView;
 /// </summary>
 internal sealed partial class PawnCase : Control
 {
-    private const int FirstPlace = 54;
-    private const int PlaceStep = 233;
+    private const int FirstPlace = 64;
+    private const int PlaceStep = 232;
     private const int StatusSize = 46;
 
     private readonly List<Place> _places = [];
@@ -31,7 +31,7 @@ internal sealed partial class PawnCase : Control
         for (var i = 0; i < LoadoutEditor.SlotCount; i++)
         {
             var slot = i;
-            var place = new Place { Name = $"Place{slot}", Position = new Vector2(FirstPlace + slot * PlaceStep, 56) };
+            var place = new Place { Name = $"Place{slot}", Position = new Vector2(FirstPlace + slot * PlaceStep, 60) };
             place.Pressed += () => PlacePressed?.Invoke(slot);
             _places.Add(place);
             GetNode("%Places").AddChild(place);
@@ -47,8 +47,8 @@ internal sealed partial class PawnCase : Control
     }
 
     /// <param name="pawn"><c>null</c> leaves the place empty.</param>
-    public void ShowPawn(int slot, PawnDefinition? pawn, Texture2D? picture, bool highlighted) =>
-        _places[slot].Show(pawn, picture, highlighted);
+    public void ShowPawn(int slot, PawnDefinition? pawn, string? set, bool highlighted) =>
+        _places[slot].Show(pawn, set, highlighted);
 
     /// <summary>Nothing to report: the strip shows only the commander.</summary>
     public void HideStatus() => ShowStatus("", ThemeVariations.SuccessLabel, takesStrip: false);
@@ -68,42 +68,46 @@ internal sealed partial class PawnCase : Control
         GetNode<Control>("%CommanderCaption").Visible = text == "";
     }
 
-    /// <summary>A hollow with the pawn that covers it and a name plate.</summary>
+    /// <summary>The card of a pawn, or a hollow when the place is empty.</summary>
     private sealed partial class Place : Button
     {
-        private const int Width = 226;
-        private static readonly Rect2 Figure = new(-32, -78, 290, 367);
+        public const int Width = 208;
+        private const int Height = 280;
 
         private readonly Panel _frame = new() { ThemeTypeVariation = ThemeVariations.CaseSlotChosenPanel, MouseFilter = MouseFilterEnum.Ignore };
-        private readonly TextureRect _pawn = Look.Picture(null, Figure);
-        private readonly Panel _plate = new() { Position = new Vector2(6, 294), Size = new Vector2(Width - 12, 72), MouseFilter = MouseFilterEnum.Ignore };
-        private readonly Label _name = Look.Line("", ThemeVariations.NamePlateLabel, 40, new Rect2(6, 294, Width - 12, 66));
+        private readonly TextureRect _dent = Look.Picture(Look.Ui(UiNames.PawnDent), new Rect2(0, 0, Width, 224));
+        private readonly Label _empty = Look.Line("loadout.slot.empty", ThemeVariations.NoteLabel, 40, new Rect2(0, 216, Width, 56));
+        private CharacterCard? _card;
 
         public Place()
         {
-            Size = new Vector2(Width, 366);
+            Size = new Vector2(Width, Height);
             MouseFilter = MouseFilterEnum.Pass;
             foreach (var style in new[] { "normal", "hover", "pressed", "hover_pressed" }) AddThemeStyleboxOverride(style, new StyleBoxEmpty());
         }
 
         public override void _Ready()
         {
-            _frame.Size = Size;
+            _frame.Position = Vector2.One * -8;
+            _frame.Size = Size + Vector2.One * 16;
+            AddChild(_dent);
+            AddChild(_empty);
             AddChild(_frame);
-            AddChild(Look.Picture(Look.Ui(UiNames.PawnDent), Figure));
-            AddChild(_pawn);
-            AddChild(_plate);
-            AddChild(_name);
         }
 
-        public void Show(PawnDefinition? pawn, Texture2D? picture, bool highlighted)
+        public void Show(PawnDefinition? pawn, string? set, bool highlighted)
         {
             _frame.Visible = highlighted;
-            _pawn.Texture = picture;
-            _plate.ThemeTypeVariation = pawn is null ? ThemeVariations.NamePlateEmptyPanel : ThemeVariations.NamePlatePanel;
-            _name.ThemeTypeVariation = pawn is null ? ThemeVariations.NoteLabel : ThemeVariations.NamePlateLabel;
-            _name.Text = pawn?.NameKey ?? "loadout.slot.empty";
-            Look.Fit(_name, 40, Width - 36);
+            _dent.Visible = _empty.Visible = pawn is null;
+            if (_card is not null)
+            {
+                RemoveChild(_card);
+                _card.QueueFree();
+            }
+            _card = pawn is null ? null : new CharacterCard(pawn.Id.Value, set, pawn.NameKey, 40, Width);
+            if (_card is null) return;
+            AddChild(_card);
+            MoveChild(_card, 0);
         }
     }
 }

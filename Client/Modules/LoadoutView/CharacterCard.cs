@@ -1,0 +1,78 @@
+using Godot;
+using Runepawn.Contracts.Assets;
+
+namespace Runepawn.Client.LoadoutView;
+
+/// <summary>
+/// A drawn character in the frame of its set: mountains at the back, the character, and the frame with a window over both.
+/// Every drawing has the size of the window, so a new character needs no numbers here.
+/// </summary>
+internal sealed partial class CharacterCard : Control
+{
+    /// <summary>The set of a character that has none.</summary>
+    private const string PlainSet = "doom";
+    public const string CommanderSet = "commanders";
+
+    private const string Folder = "res://Assets/Cards/";
+    /// <summary>The graphics are drawn on 240 x 322 units.</summary>
+    private const float Units = 240;
+    public const float Ratio = 322 / Units;
+
+    private static readonly Rect2 Window = new(16, 16, 208, 226);
+    private static readonly Rect2 LeftIcon = new(18, 206, 36, 36);
+    /// <summary>From the left badge to the right one.</summary>
+    private const float BadgeStep = 168;
+    private static readonly Rect2 NamePlace = new(8, 248, 224, 56);
+
+    private readonly Label? _name;
+    private readonly int _nameSize;
+
+    public CharacterCard() { }
+
+    /// <param name="set">Id of a set, or <see cref="CommanderSet"/>.</param>
+    /// <param name="icon">Kind of the ability, a name from <see cref="UiNames"/>.</param>
+    public CharacterCard(string character, string? set, string name, int nameSize, float width, string? icon = null, bool owned = true, bool chosen = false)
+    {
+        MouseFilter = MouseFilterEnum.Ignore;
+        Size = new Vector2(width, width * Ratio);
+        set = Known(set);
+
+        var all = new Rect2(0, 0, Units, Units * Ratio);
+        Add(Load($"background_{set}.svg"), Window);
+        Add(Drawing(character), Window);
+        Add(Load($"frame_{set}{(chosen ? "_chosen" : "")}.svg"), all);
+        if (icon is not null) AddBadge(icon, 0);
+        if (chosen) AddBadge(UiNames.IconCheck, BadgeStep);
+        if (!owned) foreach (var part in GetChildren().Cast<TextureRect>()) part.Modulate = Look.NotOwned;
+
+        _nameSize = nameSize;
+        _name = Look.Line(name, ThemeVariations.SubheadingLabel, nameSize, Scaled(NamePlace));
+        AddChild(_name);
+
+        void AddBadge(string symbol, float right)
+        {
+            Add(Load("badge.svg"), all with { Position = new Vector2(right, 0) });
+            Add(Look.Ui(symbol), LeftIcon with { Position = LeftIcon.Position + new Vector2(right, 0) });
+        }
+    }
+
+    /// <summary>The character alone, or <c>null</c> when it has no drawing yet.</summary>
+    public static Texture2D? Drawing(string character) =>
+        ResourceLoader.Exists($"{Folder}{character}.png") ? Load($"{character}.png") : null;
+
+    /// <summary>The mountains of a set, in the proportions of the window.</summary>
+    public static Texture2D Background(string? set) => Load($"background_{Known(set)}.svg");
+
+    private static string Known(string? set) => set is not null && ResourceLoader.Exists($"{Folder}background_{set}.svg") ? set : PlainSet;
+
+    public override void _Ready()
+    {
+        if (_name is not null) Look.Fit(_name, _nameSize, _name.Size.X);
+    }
+
+    private static Texture2D Load(string file) => GD.Load<Texture2D>(Folder + file);
+
+    private void Add(Texture2D? texture, Rect2 place) => AddChild(Look.Picture(texture, Scaled(place)));
+
+    private Rect2 Scaled(Rect2 place) => new(place.Position * Size.X / Units, place.Size * Size.X / Units);
+}

@@ -7,10 +7,11 @@ from fontTools.ttLib import TTFont
 
 import backgrounds
 import icons
-from shapes import CYAN, GOLD, GOLD_LIGHT, OUTLINE, glow, octagon, polygon, slab, svg, vertical
+from shapes import CYAN, GOLD, GOLD_LIGHT, OUTLINE, PALETTES, glow, octagon, polygon, slab, svg, vertical
 
 CLIENT = Path(__file__).resolve().parents[3] / "Client"
 UI, THEME = CLIENT / "Assets" / "Ui", CLIENT / "App" / "Theme"
+CARDS_FOLDER = CLIENT / "Assets" / "Cards"
 CREAM = "Color(0.98, 0.933, 0.839, 1)"
 DARK = "Color(0.169, 0.082, 0.2, 1)"
 NIGHT = "Color(0.106, 0.067, 0.2, 1)"
@@ -32,8 +33,8 @@ svg/scale={scale}
 styles, items = {}, []
 
 
-def save(name, content, scale=1.0):
-    path = UI / f"{name}.svg"
+def save(name, content, scale=1.0, folder=None):
+    path = (folder or UI) / f"{name}.svg"
     path.write_text(content)
     settings = path.with_name(path.name + ".import")
     if not settings.exists():
@@ -192,6 +193,35 @@ def case():
     save("case_hinge", icons.hinge())
 
 
+# The frame of a character card for each set.
+CARDS = {"mythical": "green", "barbarians": "red", "mages": "blue", "court": "yellow", "doom": "slate", "commanders": "ember"}
+
+
+def character_cards():
+    """Frames with a window, placed over the background and the character, which have the size of the window. All are 240 x 322 units."""
+    CARDS_FOLDER.mkdir(parents=True, exist_ok=True)
+    window = octagon(16, 16, 208, 226, 20)
+
+    def save_card(name, body, defs=""):
+        save(name, f'<svg xmlns="http://www.w3.org/2000/svg" width="328" height="440" viewBox="0 0 240 322"><defs>{defs}</defs>{body}</svg>\n', scale=1.5, folder=CARDS_FOLDER)
+
+    def hollow(x, y, w, h, cut, fill):
+        return f'<path fill-rule="evenodd" d="{octagon(x, y, w, h, cut)}{window}" fill="{fill}"/>'
+
+    for name, palette in CARDS.items():
+        top, bottom, edge = PALETTES[palette]
+        for chosen in (False, True):
+            rim = 8 if chosen else 0
+            body = f'<path fill-rule="evenodd" d="{octagon(3, 3, 234, 316, 30)}{window}" fill="{OUTLINE}" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
+            body += hollow(6, 14, 228, 302, 28, "#8a4f14" if chosen else edge)
+            if chosen:
+                body += hollow(6, 6, 228, 302, 28, "url(#rim)")
+            body += hollow(6 + rim, 6 + rim, 228 - 2 * rim, 302 - 2 * rim, 28 - rim * .4, "url(#face)")
+            body += f'<path d="{window}" fill="none" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
+            save_card(f"frame_{name}" + ("_chosen" if chosen else ""), body, vertical("face", top, bottom) + vertical("rim", GOLD_LIGHT, GOLD))
+    save_card("badge", f'<path d="{octagon(12, 200, 48, 48, 12)}" fill="#2a1b47" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>')
+
+
 def sets():
     """The ribbon with the name of a pawn set, and the plate with a price."""
     # The cloth is white with grey ends, so that a screen can tint it with the color of a set. The outline and the seams keep their colors.
@@ -319,6 +349,7 @@ if __name__ == "__main__":
     cards()
     panels()
     case()
+    character_cards()
     sets()
     bars()
     labels()
