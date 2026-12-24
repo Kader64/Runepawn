@@ -308,6 +308,91 @@ def commander_oracle():
 
 
 @sound
+def ability_rage():
+    m = Mix(1.45, 19)
+    t = times(1.0)
+    pitch = 105 + 75 * np.exp(-((t - .3) / .2) ** 2) + 5 * np.sin(2 * np.pi * 31 * t)  # a roar
+    voice = np.tanh(4 * np.sin(2 * np.pi * np.cumsum(pitch) / RATE) + 1.5 * np.sin(2 * np.pi * np.cumsum(pitch * 1.51) / RATE))
+    m.add(0, swell(np.convolve(voice, np.ones(22) / 22, "same") * (.7 + .3 * np.sin(2 * np.pi * 38 * t)), .3), .7)
+    m.add(0, swell(m.noise(1.0, 300, 2200), .3), .55)
+    m.add(.27, decay(glide(140, 45, .5, .6), .15), 1.1)
+    for at in (.30, .62, .94):  # a heart
+        m.add(at, decay(glide(85, 48, .16), .05), .8)
+    return room(m.data, .5)
+
+
+@sound
+def ability_snowball():
+    m = Mix(1.35, 20)
+    m.add(0, swell(m.noise(.36, 700, 3200), .8), .4)  # it flies
+    m.add(.35, decay(m.noise(.22, 300, 2600), .035), 1.0)
+    m.add(.35, decay(glide(190, 70, .2), .05), .9)
+    for i in range(9):  # crunching snow
+        m.add(.38 + i * .03 + m.random.uniform(0, .015), decay(m.noise(.03, 1500, 6000), .006), .4 * .85 ** i)
+    for i, step in enumerate((24, 19, 26, 21, 28)):  # ice
+        m.add(.45 + i * .07, bell(note(step), .10), .16)
+    return room(m.data, .45)
+
+
+@sound
+def ability_rebirth():
+    m = Mix(2.0, 21)
+    m.add(0, swell(m.noise(.8, 200, 1600), .85), .7)  # the ashes catch fire
+    for i in range(14):
+        m.add(.1 + m.random.uniform(0, .8), decay(m.noise(.03, 1200, 7000), .004), m.random.uniform(.2, .5))
+    m.add(.7, decay(glide(150, 50, .5, .6), .16, .01), .9)
+    t = times(.55)  # the cry of the bird
+    cry = np.sin(2 * np.pi * np.cumsum(1150 + 650 * np.sin(np.pi * t / .55) + 30 * np.sin(2 * np.pi * 24 * t)) / RATE)
+    m.add(.72, swell(cry, .35), .28)
+    for i, step in enumerate((-5, 0, 4, 7, 12)):
+        m.add(.7 + i * .07, bell(note(step), .32), .42)
+    return room(m.data, .8)
+
+
+@sound
+def ability_brew():
+    m = Mix(1.55, 22)
+    for i in range(3):  # bottles touch each other
+        m.add(.05 + i * .16, modes([1870 + 210 * i, 3120 + 300 * i, 4950], [.09, .06, .03], .4), .35)
+    for i in range(16):  # bubbles
+        start = m.random.uniform(280, 700)
+        m.add(.1 + i * .06 + m.random.uniform(0, .03), decay(glide(start, start * 2.0, .07), .025, .006), .4)
+    m.add(.65, decay(m.noise(.3, 900, 6000), .05), .55)  # they burst
+    m.add(.65, decay(glide(240, 90, .25), .06), .6)
+    for step, at in ((2, .67), (9, .75), (14, .83)):
+        m.add(at, bell(note(step), .2), .34)
+    return room(m.data, .6)
+
+
+@sound
+def commander_herald():
+    m = Mix(1.8, 23)
+    for at, length, step in ((0, .12, -12), (.15, .12, -12), (.30, .20, -5), (.55, .85, 0)):  # a fanfare in two voices
+        t = times(length)
+        for shift, volume in ((0, .24), (-5, .13)):
+            pitch = note(step + shift) / 2
+            phase = 2 * np.pi * pitch * t + .12 * np.sin(2 * np.pi * 5.5 * t) * (t > .2)
+            horn = np.tanh(2.4 * np.sin(phase)) + .35 * np.sin(2 * phase) + .18 * np.sin(3 * phase)
+            m.add(at, horn * np.minimum(t / .02, 1) * np.minimum((length - t) / (length * .45), 1), volume)
+    for step, volume in ((12, .2), (16, .15), (19, .15)):
+        m.add(.58, bell(note(step), .3), volume)
+    return room(m.data, .8)
+
+
+@sound
+def dice_lucky():
+    m = Mix(2.2, 24)
+    m.add(0, swell(m.noise(.9, 900, 6000), .92), .16)
+    for i in range(8):  # rises while the die is in the air
+        m.add(.1 + i * .1, bell(note(i * 2 - 5), .08), .16 + .02 * i)
+    for step, volume in ((-12, .5), (0, .5), (4, .4), (7, .4), (12, .4)):
+        m.add(.9, bell(note(step), .42), volume)
+    for i in range(6):  # one chime for each pip
+        m.add(1.0 + i * .08, bell(note((12, 14, 16, 19, 21, 24)[i]), .14), .22)
+    return room(m.data, .8)
+
+
+@sound
 def button_press():
     """The same character as the click in the Menu module."""
     m = Mix(.12, 13)

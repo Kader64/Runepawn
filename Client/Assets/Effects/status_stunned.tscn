@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Effects/Textures/band.png" id="texture_band"]
+[ext_resource type="Texture2D" path="res://Assets/Effects/Textures/star.png" id="texture_star"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = ExtResource("texture_band")
+cull_mode = 2
+albedo_color = Color(0.8784, 0.6275, 0.06275, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_2"]
+material = SubResource("StandardMaterial3D_1")
+size = Vector2(1, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = ExtResource("texture_star")
+cull_mode = 2
+albedo_color = Color(0.8784, 0.6275, 0.06275, 1)
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_4"]
+material = SubResource("StandardMaterial3D_3")
+
+[sub_resource type="Animation" id="play"]
+length = 2.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Stars:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0.0, 0.0, 0.0), Vector3(0.0, 6.2832, 0.0)]
+}
+
+[sub_resource type="AnimationLibrary" id="library"]
+_data = {
+&"play": SubResource("play")
+}
+
+[node name="StatusStunned" type="Node3D"]
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_2")
+transform = Transform3D(1.36, 0, 0, 0, 1.36, 0, 0, 0, 1.36, 0, 0.05, 0)
+
+[node name="Stars" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.42, 0)
+
+[node name="Star0" type="MeshInstance3D" parent="Stars"]
+cast_shadow = 0
+mesh = SubResource("QuadMesh_4")
+transform = Transform3D(0.36, 0, 0, 0, 0.36, 0, 0, 0, 0.36, 0, -0.05, 0.44)
+
+[node name="Star1" type="MeshInstance3D" parent="Stars"]
+cast_shadow = 0
+mesh = SubResource("QuadMesh_4")
+transform = Transform3D(0.36, 0, 0, 0, 0.36, 0, 0, 0, 0.36, 0.3811, 0, -0.22)
+
+[node name="Star2" type="MeshInstance3D" parent="Stars"]
+cast_shadow = 0
+mesh = SubResource("QuadMesh_4")
+transform = Transform3D(0.36, 0, 0, 0, 0.36, 0, 0, 0, 0.36, -0.3811, 0.05, -0.22)
+
+[node name="Player" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("library")
+}
+autoplay = &"play"

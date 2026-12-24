@@ -260,6 +260,107 @@ def horseshoe():
     return drawn(128, shape)
 
 
+def snowflake():
+    def shape(draw, c, r):
+        for i in range(6):
+            a = math.pi * i / 3
+
+            def at(along, aside=0.0):
+                return c + r * (along * math.sin(a) + aside * math.cos(a)), c - r * (along * math.cos(a) - aside * math.sin(a))
+
+            draw.line((*at(0), *at(.86)), fill=255, width=int(.13 * r))
+            for start, reach in ((.34, .24), (.60, .18)):
+                for side in (-1, 1):
+                    draw.line((*at(start), *at(start + reach, side * reach)), fill=255, width=int(.11 * r))
+
+    return drawn(128, shape)
+
+
+def flask():
+    """An empty bottle with a light band where the potion is, so the tint shows through."""
+    def shape(draw, c, r):
+        draw.ellipse((c - .62 * r, c - .30 * r, c + .62 * r, c + .90 * r), fill=255)
+        draw.rectangle((c - .20 * r, c - .70 * r, c + .20 * r, c), fill=255)
+        draw.rounded_rectangle((c - .32 * r, c - .90 * r, c + .32 * r, c - .68 * r), .08 * r, fill=255)
+
+    return drawn(128, shape)
+
+
+def shield():
+    """A see-through ball with a bright rim and a light pattern of hexagons."""
+    r, _, x, y = field(256)
+    ball = np.sqrt(np.clip(1 - (r / .93) ** 2, 0, 1))
+    u, v = x / (ball + .9) * 4.4, y / (ball + .9) * 4.4
+    # Distance to the border of the nearest hexagon.
+    near = np.full(r.shape, 9.0)
+    second = np.full(r.shape, 9.0)
+    for row in range(-5, 6):
+        for column in range(-5, 6):
+            away = np.hypot(u - (column + .5 * (row % 2)), v - row * .866)
+            second = np.where(away < near, near, np.minimum(second, away))
+            near = np.minimum(near, away)
+    lines = np.clip(1 - (second - near) / .10, 0, 1)
+    rim = np.clip((r - .62) / .30, 0, 1) ** 2.4
+    shine = np.exp(-(((x + .34) / .20) ** 2 + ((y + .48) / .11) ** 2))
+    return from_alpha(np.clip(.12 + rim * .85 + lines * .20 + shine * .8, 0, 1) * np.clip((.93 - r) / .02, 0, 1))
+
+
+def band():
+    """A solid ring with a darker rim, for effects which stay on a pawn."""
+    r, *_ = field(256)
+    body = np.minimum(.97 - r, r - .74)
+    return from_alpha(body / .02, .58 + np.clip((body - .02) / .03, 0, 1) * .42)
+
+
+def rage():
+    """A jagged ring, seen from above."""
+    r, angle, *_ = field(256)
+    teeth = np.abs((angle / (2 * math.pi) * 14) % 1 - .32) / .68
+    edge = .97 - .27 * np.clip(teeth, 0, 1)
+    body = np.minimum(edge - r, r - .56)
+    return from_alpha(body / .02, .62 + np.clip(body / .09, 0, 1) * .38)
+
+
+def firebird():
+    """The Phoenix with spread wings, in its own colours."""
+    size = 256 * DETAIL
+    c = size / 2
+    outside = Image.new("L", (size, size))
+    image = Image.new("RGB", (size, size), "#8e1030")
+
+    def feather(root, tip, width, code):
+        (x0, y0), (x1, y1) = root, tip
+        dx, dy = x1 - x0, y1 - y0
+        long = math.hypot(dx, dy)
+        nx, ny = -dy / long * width, dx / long * width
+        points = [(x0, y0), (x0 + dx * .35 + nx * .8, y0 + dy * .35 + ny * .8), (x0 + dx * .65 + nx, y0 + dy * .65 + ny), (x1, y1),
+                  (x0 + dx * .65 - nx, y0 + dy * .65 - ny), (x0 + dx * .35 - nx * .8, y0 + dy * .35 - ny * .8)]
+        points = [(c + px * c, c + py * c) for px, py in points]
+        ImageDraw.Draw(outside).polygon(points, fill=255)
+        ImageDraw.Draw(image).polygon(points, fill=code)
+
+    for side in (-1, 1):
+        for tip, width, code in (((.20, .90), .06, "#e8362c"), ((.38, .78), .05, "#ff8420")):
+            feather((0, .20), (side * tip[0], tip[1]), width, code)
+        for i, code in enumerate(("#d02a34", "#e8362c", "#f4552a", "#ff7424", "#ff8f22", "#ffab2c", "#ffc43a")):
+            a = math.radians(112 - i * 15)
+            root = (side * (.10 + .045 * i), .10 - .05 * i)
+            feather(root, (side * (.20 + .74 * math.sin(a)), .02 - .84 * math.cos(a) * (1 if i > 1 else .7)), .075, code)
+    feather((0, .15), (0, .95), .07, "#ffc43a")
+    for x, code in ((-.12, "#ff8420"), (.12, "#ff8420"), (0, "#ffe08a")):
+        feather((0, -.36), (x, -.86), .035, code)
+    draw = ImageDraw.Draw(image)
+    for d, code in ((ImageDraw.Draw(outside), 255), (draw, "#e8362c")):
+        d.ellipse((c - .15 * c, c - .28 * c, c + .15 * c, c + .36 * c), fill=code)
+        d.ellipse((c - .13 * c, c - .52 * c, c + .13 * c, c - .22 * c), fill=code)
+    draw.ellipse((c - .08 * c, c - .14 * c, c + .08 * c, c + .24 * c), fill="#ffc43a")
+    draw.polygon([(c - .06 * c, c - .37 * c), (c + .06 * c, c - .37 * c), (c, c - .22 * c)], fill="#ffd75e")
+    for side in (-1, 1):
+        draw.ellipse((c + side * .06 * c - .02 * c, c - .43 * c, c + side * .06 * c + .02 * c, c - .39 * c), fill="#2a0a1c")
+    image.putalpha(outside.filter(ImageFilter.MaxFilter(2 * (size // 90) + 1)))
+    return image.resize((256, 256), Image.LANCZOS)
+
+
 for texture in (glow, ring, sparkle, star, impact, beam, magic_circle, bubble, jester_shield, paw, eye, slash,
-                flame, ear, note, horseshoe):
+                flame, ear, note, horseshoe, snowflake, flask, shield, band, rage, firebird):
     save_texture(texture(), TEXTURES / f"{texture.__name__}.png")

@@ -1,6 +1,6 @@
 """Renders previews from the exported .glb files, i.e. what the game will load.
 
-blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|new|new_game|new_sides|sides|game|home|trap|traps|corner|enemy|dice|commander|hero|turn|parts|board> [samples]
+blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|new|next|next_sides|new_game|new_sides|sides|game|home|trap|traps|corner|enemy|dice|commander|herald|hero|turn|parts|board> [samples]
 """
 import math
 import sys
@@ -15,6 +15,7 @@ from meshkit import PLAYER_BLUE as BLUE, PLAYER_RED as RED, make_materials, srgb
 MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
 
 HEAD_NAMES = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin")
+NEXT_HEADS = ("berserker", "snowman", "phoenix", "alchemist")
 NEW_HEADS = ("inferno", "soul_collector", "chivalry", "famine", "siren")
 
 
@@ -126,6 +127,14 @@ def main():
             turn = col * -10 if shot == "new" else (90, 150, 180, 90, 150)[i]
             pawn(name, blue if i % 2 else red, at=(col * 1.42, 2.4 - 2.4 * row, 0), turn=turn)
         stage((1600, 1500), (0, -7.4, 7.4), (0, 1.15, .55), 76, samples)
+    elif shot == "next":
+        for i, name in enumerate(NEXT_HEADS):
+            pawn(name, blue if i % 2 else red, at=((i % 2 - .5) * 1.6, 2.4 - 2.4 * (i // 2), 0), turn=(.5 - i % 2) * 20)
+        stage((1600, 1600), (0, -7.4, 7.4), (0, 1.2, .62), 92, samples)
+    elif shot == "next_sides":
+        for i, name in enumerate(NEXT_HEADS):
+            pawn(name, blue, at=((i % 2 - .5) * 1.6, 2.4 - 2.4 * (i // 2), 0), turn=(90, 150)[i % 2])
+        stage((1600, 1600), (0, -7.4, 7.4), (0, 1.2, .62), 92, samples)
     elif shot == "sides":
         for i, name in enumerate(HEAD_NAMES):
             pawn(name, blue, at=((i % 3 - 1) * 1.5, 1.7 - 1.7 * (i // 3), 0), turn=90 if i % 2 else 150)
@@ -184,9 +193,9 @@ def main():
                 o.rotation_mode = "XYZ"
                 o.location, o.rotation_euler = (i * 1.6 - 1.6, 0, .53), turn
         stage((1500, 800), (0, -6.0, 4.2), (0, 0, .45), 66, samples)
-    elif shot == "commander":
+    elif shot in ("commander", "herald"):
         for x, turn, mats in ((-.85, 20, blue), (.95, 150, red)):
-            for o in load("commander_oracle", mats):
+            for o in load("commander_oracle" if shot == "commander" else "commander_herald", mats):
                 o.rotation_mode = "XYZ"
                 o.location, o.rotation_euler = (x, 0, 0), (0, 0, math.radians(turn))
         stage((1500, 1300), (0, -7.6, 3.4), (0, 0, 1.02), 80, samples)

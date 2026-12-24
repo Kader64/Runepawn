@@ -10,10 +10,11 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).parent))
 from board import build_board  # noqa: E402
-from commander import build_oracle  # noqa: E402
+from commander import build_herald, build_oracle  # noqa: E402
 from dice import build_dice  # noqa: E402
 from heads import HEADS  # noqa: E402
 from meshkit import make_materials  # noqa: E402
+from more_heads import MORE_HEADS  # noqa: E402
 from pawn_base import build_base  # noqa: E402
 from sides import SIDES  # noqa: E402
 from trap import build_trap  # noqa: E402
@@ -24,7 +25,8 @@ EXPORTS = ROOT / "Client" / "Assets" / "Models"  # must stay inside the Godot pr
 
 # File names follow Runepawn.Contracts.Assets.ModelNames.
 MODELS = {"pawn_base": build_base, "board": build_board, "dice": build_dice, "trap": build_trap, "commander_oracle": build_oracle,
-          **{f"side_{name}": build for name, build in SIDES.items()}, **{f"head_{name}": build for name, build in HEADS.items()}}
+          "commander_herald": build_herald,
+          **{f"side_{name}": build for name, build in SIDES.items()}, **{f"head_{name}": build for name, build in {**HEADS, **MORE_HEADS}.items()}}
 
 
 def save(obj, name):
