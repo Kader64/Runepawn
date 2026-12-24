@@ -111,8 +111,6 @@ public static class UiNames
     /// <summary>Diamond between two opponents, without the letters.</summary>
     public const string Versus = "versus.svg";
 
-    /// <summary>Hollow in the pawn case in the shape of a pawn.</summary>
-    public const string PawnDent = "pawn_dent.png";
     public const string CommanderNiche = "commander_niche.svg";
     /// <summary>Recess for a card in the pawn case: a card 224 wide lies in it with a rim of 8, so it is 240 x 316.</summary>
     public const string CardSlot = "card_slot.svg";
