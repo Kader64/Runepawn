@@ -20,23 +20,22 @@ Read only the README of the module you change. Each module is independent, so th
 
 ## What works
 
-Version 0.4.0 is the last one Kader has: guest login, loadout, matchmaking, 1v1, 1v1v1v1, matches with 1 to 3 bots, leaving with penalties. `develop` also has Berserker, Snowman, Phoenix, Alchemist, Herald and the guaranteed 6. The server runs in Docker on Kader's computer.
+Version 0.4.0 is the last one Kader has: guest login, loadout, matchmaking, 1v1, 1v1v1v1, matches with 1 to 3 bots, leaving with penalties. The server runs in Docker on Kader's computer.
 
-## In progress
+`develop` is ahead of it and has everything under **Next version** in the [CHANGELOG.md](../CHANGELOG.md): five new characters, the guaranteed 6, sets, the shop with two currencies, drawn cards, starting pawns, and faster drawing. No pull request is open.
 
-- **Shop server, sets and character cards:** [PR 98](https://github.com/Kader64/Ludo/pull/98).
-- **Shop screen:** its own pull request after PR 98. When it is in, the starting pawns and locks are switched on in `characters.json` (`starter`).
-- **Speed on weaker phones:** [PR 96](https://github.com/Kader64/Ludo/pull/96) waits for Kader's test on a phone. Version A is the pull request, with the `mobile` renderer. Version B is the same with the second rendering mode, about twice as fast without a graphics card. Its colors are livelier, like on the pictures Kader approved, but pawns in the menu may be a bit darker. There is no separate option for low graphics, unless the test shows that it is needed.
+The whole game uses the Compatibility renderer. Kader tried it on a phone and chose it. A truly weak phone has not been tested, and there is no option for low graphics.
 
 ## Next
 
-1. **Shorter matches.** [Simulated matches](simulation.md) take about 14 minutes in 1v1, 28 with 3 players and 47 in 1v1v1v1, at 5 s a turn. Kader's idea is a timer after which the pace speeds up. Ideas from Claude, not approved and not simulated:
+1. **Version 0.5.0** for Kader's phone and computer, with the steps in [test-release.md](test-release.md). The app and the server have to be updated together.
+2. **Shorter matches.** [Simulated matches](simulation.md) take about 14 minutes in 1v1, 28 with 3 players and 47 in 1v1v1v1, at 5 s a turn. Kader's idea is a timer after which the pace speeds up. Ideas from Claude, not approved and not simulated:
    - after about 8 minutes in 1v1 and 15 in 1v1v1v1: turns of 10 s and leaving the base on 5 or 6, later double movement,
    - 3 pawns to win in 1v1v1v1,
    - one pawn on the board at the start,
    - an automatic move when only one is possible,
    - a hard time limit, won by the furthest pawns.
-2. **Three pawns**, approved by Kader, 1000 Crowns or 100 Runes each. Their numbers are set after a simulation.
+3. **Three pawns**, approved by Kader, 1000 Crowns or 100 Runes each. Their numbers are set after a simulation.
 
    | Pawn | Set | Ability |
    | --- | --- | --- |
@@ -45,7 +44,7 @@ Version 0.4.0 is the last one Kader has: guest login, loadout, matchmaking, 1v1,
    | Runemage | Circle of Mages | Rune of Protection, `ACTIVE`, 2 uses: leaves a rune on its tile. Your pawn that ends a move there gets a shield for 1 turn, and the rune disappears |
 
    The English names of the abilities are translations and may change. A new pawn needs its rules, a model, a card, an icon, an effect and texts in both languages.
-3. **HTTPS for the server** before any public release.
+4. **HTTPS for the server** before any public release.
 
 Later, without a date: a test server for friends over Cloudflare Tunnel, as a separate folder that is easy to remove, only for test versions. The game already lets a tester type the address, so the unknown is only HTTPS on Android. Also two more pawns for Heralds of Doom, daily tasks, pawns from challenges, base skins for sets, real-money packs, and a Windows release with landscape screens.
 
