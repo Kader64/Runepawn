@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.MatchView.Stage;
 using Runepawn.Contracts.Client;
@@ -19,7 +20,7 @@ internal sealed partial class CardRow : HBoxContainer
     public event Action<PawnRef>? PawnPressed;
     public event Action? CommanderPressed;
 
-    public override void _Ready() => HudStyle.Spaced(this, 13);
+    public override void _Ready() => HudStyle.Spaced(this, Spacing.Small);
 
     public PortraitCard? Commander => _commander;
     public PortraitCard Of(PawnRef pawn) => _cards[pawn];

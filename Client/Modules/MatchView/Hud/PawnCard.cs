@@ -12,7 +12,9 @@ namespace Runepawn.Client.MatchView.Hud;
 /// <summary>What a pawn can do, with buttons for its legal actions. Replaces the cards and the big button while a pawn is selected.</summary>
 internal sealed partial class PawnCard : PanelContainer
 {
-    private const int TextWidth = 720;
+    private const int PictureWidth = 210, FrameEdge = 48;
+    /// <summary>What the picture leaves, so that the card is as wide as the other panels.</summary>
+    private const int TextWidth = Spacing.ScreenContent - 2 * FrameEdge - PictureWidth - Spacing.Parts;
     /// <summary>On the shortest screen.</summary>
     private const int DescriptionHeight = 162;
     private const int LineSpacing = -8;
@@ -22,7 +24,7 @@ internal sealed partial class PawnCard : PanelContainer
     private readonly ILocalizer _localizer;
     private readonly Func<string, string> _translate;
 
-    private readonly Portrait _picture = new(1.35f) { CustomMinimumSize = new Vector2(210, 290) };
+    private readonly Portrait _picture = new(1.35f) { CustomMinimumSize = new Vector2(PictureWidth, 290) };
     private readonly Label _title = new() { ThemeTypeVariation = ThemeVariations.HeadingLabel, AutoTranslateMode = AutoTranslateModeEnum.Disabled };
     private readonly UseMarks _uses = new(TextSize.Text);
     private readonly Label _details = HudStyle.Text(TextSize.Note);
@@ -44,10 +46,10 @@ internal sealed partial class PawnCard : PanelContainer
     public override void _Ready()
     {
         ThemeTypeVariation = ThemeVariations.SheetPanel;
-        var column = HudStyle.Spaced(new VBoxContainer(), 6);
+        var column = HudStyle.Spaced(new VBoxContainer(), Spacing.Small);
         AddChild(column);
 
-        var top = HudStyle.Spaced(new HBoxContainer(), 26);
+        var top = HudStyle.Spaced(new HBoxContainer(), Spacing.Parts);
         column.AddChild(top);
         top.AddChild(_picture);
 
@@ -60,7 +62,7 @@ internal sealed partial class PawnCard : PanelContainer
         _title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         texts.AddChild(_title);
 
-        var state = HudStyle.Spaced(new HBoxContainer(), 18);
+        var state = HudStyle.Spaced(new HBoxContainer(), Spacing.Label);
         state.AddChild(_uses);
         _details.AddThemeColorOverride("font_color", UiColors.Coral);
         _details.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -74,7 +76,7 @@ internal sealed partial class PawnCard : PanelContainer
         _description.AddThemeConstantOverride("line_spacing", LineSpacing);
         texts.AddChild(_description);
 
-        var buttons = HudStyle.Spaced(new HBoxContainer(), 18);
+        var buttons = HudStyle.Spaced(new HBoxContainer(), Spacing.Parts);
         buttons.SizeFlagsVertical = SizeFlags.ExpandFill;
         column.AddChild(buttons);
         foreach (var button in new[] { _use, _move, _cure, _close }) buttons.AddChild(button);

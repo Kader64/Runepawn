@@ -61,7 +61,7 @@ script = ExtResource("7")
 
 [node name="Below" type="VBoxContainer" parent="Page"]
 layout_mode = 2
-theme_override_constants/separation = 28
+theme_override_constants/separation = 24
 
 [node name="Guest" type="Button" parent="Page"]
 unique_name_in_owner = true

@@ -32,7 +32,7 @@ internal sealed partial class PortraitCard : Button
         _isCommander = isCommander;
         _picture = new Portrait(1.5f) { Texture = picture };
         ThemeTypeVariation = ThemeVariations.MatchCard;
-        CustomMinimumSize = new Vector2(196, 292);
+        CustomMinimumSize = new Vector2(200, 292);
         FocusMode = FocusModeEnum.None;
     }
 
@@ -68,7 +68,7 @@ internal sealed partial class PortraitCard : Button
             if (look == CardLook.Off) AddThemeStyleboxOverride(state, GetThemeStylebox("disabled", ThemeVariations.MatchCard));
             else RemoveThemeStyleboxOverride(state);
         }
-        _picture.Modulate = look == CardLook.Off ? new Color(0.5f, 0.48f, 0.56f) : Colors.White;
+        _picture.Modulate = look == CardLook.Off ? UiColors.Dimmed : Colors.White;
     }
 
     public void ShowUses(int? left, int? limit, bool hasCooldown, int cooldownLeft)

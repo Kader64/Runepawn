@@ -19,6 +19,7 @@ What players notice in each version, newest first. Every such change adds its li
 - The shop, the loadout and the settings have the same bar with the title at the top.
 - The settings use the whole width, like the other screens.
 - All buttons have the same click, and similar texts have the same size on every screen.
+- Colors and gaps are the same on every screen, also in the panel of a match. The card of a chosen pawn is as wide as the other panels.
 
 **Match**
 

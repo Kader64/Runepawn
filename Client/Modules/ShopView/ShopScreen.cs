@@ -21,7 +21,6 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
     private static readonly Vector2 WindowsSize = new(1080, 398);
     /// <summary>Between the windows and the first ribbon.</summary>
     private const float WindowsGap = 72;
-    private static readonly Color Ember = new("f0744a");
 
     private readonly CancellationTokenSource _closed = new();
     private readonly CharacterWindow _character = new() { Name = "Character" };
@@ -136,7 +135,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
     private Control TodaySection()
     {
         const float chipTop = Plates.RibbonHeight + 8, chipHeight = 76, chipWidth = 450;
-        var section = Section("Today", Plates.Ribbon("shop.today", Ember, null, NarrowRibbon));
+        var section = Section("Today", Plates.Ribbon("shop.today", UiColors.Ember, null, NarrowRibbon));
         var ribbon = section.GetChild<Control>(0);
         ribbon.CustomMinimumSize = new Vector2(Spacing.ScreenContent, chipTop + chipHeight);
 
@@ -186,7 +185,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
 
     private Control CommandersSection()
     {
-        var section = Section("Commanders", Plates.Ribbon("shop.commanders", Ember, null, NarrowRibbon));
+        var section = Section("Commanders", Plates.Ribbon("shop.commanders", UiColors.Ember, null, NarrowRibbon));
         section.AddChild(Row([.. _state.Commanders.Select(CommanderCard)]));
         return section;
     }

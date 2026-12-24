@@ -57,9 +57,9 @@ internal sealed partial class SearchPlayers : Control
                 new(end - cut, end), new(inset + cut, end), new(inset, end - cut), new(inset, inset + cut),
             ];
             for (var c = 0; c < corners.Length; c++) corners[c] += new Vector2(LeftOf(i), 0);
-            DrawColoredPolygon(corners, new Color("2a1b47b3"));
+            DrawColoredPolygon(corners, UiColors.Shade);
             for (var c = 0; c < corners.Length; c++)
-                DrawDashedLine(corners[c], corners[(c + 1) % corners.Length], new Color("a98bdc"), 6, 13);
+                DrawDashedLine(corners[c], corners[(c + 1) % corners.Length], UiColors.Quiet, 6, 13);
         }
     }
 

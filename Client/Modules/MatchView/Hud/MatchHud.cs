@@ -23,13 +23,13 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     private readonly OpponentRow _opponents;
     private readonly PanelContainer _controls = new() { ThemeTypeVariation = ThemeVariations.ControlsPanel };
-    private readonly VBoxContainer _content = HudStyle.Spaced(new VBoxContainer(), 22);
+    private readonly VBoxContainer _content = HudStyle.Spaced(new VBoxContainer(), Spacing.Parts);
     /// <summary>Keeps the buttons above the part of the screen that is not safe for them.</summary>
     private readonly Control _unsafe = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly HomeRow _homes = new();
     private readonly WaitingEffects _waiting = new(68);
     private readonly TurnTimer _timer = new(TextSize.Heading);
-    private readonly VBoxContainer _turn = HudStyle.Spaced(new VBoxContainer(), 26);
+    private readonly VBoxContainer _turn = HudStyle.Spaced(new VBoxContainer(), Spacing.Parts);
     private readonly CardRow _cards;
     private readonly TurnPanel _turnPanel = new();
     private readonly PawnCard _card;

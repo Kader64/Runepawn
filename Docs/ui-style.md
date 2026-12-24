@@ -16,7 +16,7 @@ Sizes are in units of the 1080 wide viewport. In the code they are in [`Client/U
 | Edge of the screen | 24 on the left and right, so the content is 1032 wide |
 | Grid | 12 columns of 64 with gaps of 24 |
 | Two, three or four things in a row | 504, 328 or 240 wide, always with gaps of 24 |
-| Filters and chips in a row | Gaps of 8 |
+| Small things of one kind in a row: filters, gems, the five cards of a match | Gaps of 8 |
 | A thing and its own label or price | 16 |
 | Parts of one section | 24 |
 | Things in a row that do not belong together, e.g. two tags | 40 |
@@ -91,6 +91,8 @@ Round corners, thin lines and drop shadows are not used.
 | Accent text | `#ffc85c` | Names of abilities, small headings |
 | Good, bad | `#8dffba`, `#ffab94` | Success, an error or something missing |
 
+The names of these colors in the code are in [`Client/Ui/UiColors.cs`](../Client/Ui/UiColors.cs). `UiStyleTests` finds text sizes, colors and gaps written by hand in the screens and in `Client/Ui`, and allows none. A new color gets its name and meaning there first.
+
 Most of the interface is violet. A new area that needs another color uses wood `#8a4d2b`, green stone `#2f6468` or sand `#c9a878`. The shop uses all three: the wall is stone, the frames of the windows are sand and their bars are wood.
 
 ## Text
@@ -135,6 +137,3 @@ One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold
 These parts are from before the grid. Bring them to it when their screen is changed next, not in unrelated work.
 
 - Frames in the theme have inner margins such as 14, 22 and 36.
-- The match sets some gaps by hand, for example 6, 13 and 26, and a few screens have their own colors.
-
-`UiStyleTests` finds text sizes, colors and gaps written by hand in the screens and in `Client/Ui`. The ones from before the test are counted there: lower the number when you remove one, and do not raise it.

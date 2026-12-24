@@ -6,8 +6,8 @@ namespace Runepawn.Client.Ui;
 /// </summary>
 internal static class Spacing
 {
-    /// <summary>Between the filters of one row.</summary>
-    public const int Filters = 8;
+    /// <summary>Between small things of one kind, e.g. filters, the gems of an ability or the cards of a match.</summary>
+    public const int Small = 8;
     /// <summary>Between a thing and what belongs to it, e.g. an icon and its text, or a card and its price.</summary>
     public const int Label = 16;
     /// <summary>Between the parts of one section, and between things in a row.</summary>
