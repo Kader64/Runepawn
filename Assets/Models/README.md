@@ -14,7 +14,7 @@
 | `side_grove` | Side where nobody plays, with a stone circle for the die | 6.7k |
 | `dice` | Die | 4.7k |
 | `trap` | Trapper's open bear trap | 1.3k |
-| `rune` | Runemage's rune, a shield in a magic circle | 1.5k |
+| `rune` | Runemage's rune, a stone slab with a shield | 0.8k |
 | `commander_oracle` | Oracle | 11.9k |
 | `commander_herald` | Herald | 12.2k |
 
@@ -58,7 +58,7 @@ There are no textures. Surface colors and soft shadows are stored in vertex colo
 | --- | --- |
 | `Painted` | Stone, leather, fur, cloth |
 | `Metal` | Gold and steel |
-| `PlayerColor` | Set the albedo color to the player's color (pawn base, commander, Chivalry's plume, the plate of the trap, the whole rune) |
+| `PlayerColor` | Set the albedo color to the player's color (pawn base, commander, Chivalry's plume, the plate of the trap, the ring of the rune) |
 | `Rune` | Turquoise glow, the same for both players |
 
 The signs are original. Do not replace them with historical runes, because some of those are used as hate symbols.
