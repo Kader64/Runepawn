@@ -47,9 +47,17 @@ public static class EffectNames
     public const string PawnEnterHome = "pawn_enter_home";
     /// <summary>Played where the die lands, from the start of the roll.</summary>
     public const string DiceRoll = "dice_roll";
+    /// <summary>Played on the die when its 6 was guaranteed.</summary>
+    public const string DiceLucky = "dice_lucky";
 
     public static string Ability(AbilityId ability) => "ability_" + ability.Value;
     public static string Commander(CommanderId commander) => "commander_" + commander.Value;
+
+    /// <summary>Statuses with a loop that stays on the pawn as long as they last. The others show only their counter.</summary>
+    public static readonly IReadOnlyList<StatusEffectId> StatusLoops = [StatusEffects.Stunned, StatusEffects.Shield, StatusEffects.Rage];
+
+    /// <summary>Loop around the pawn, the same for every character that causes the status.</summary>
+    public static string Status(StatusEffectId status) => "status_" + status.Value;
 }
 
 /// <summary>Names of sounds that have no effect scene.</summary>
@@ -122,6 +130,17 @@ public static class UiNames
     /// <summary><c>IconPawnHome</c> on a yellow panel.</summary>
     public const string IconPawnHomeLight = "icon_home_light.svg";
     public const string IconPawnNotHome = "icon_home_empty.svg";
+
+    /// <summary>Icons of the statuses, see <see cref="Effect"/>.</summary>
+    public const string EffectPoison = "effect_poison.svg";
+    public const string EffectBurning = "effect_burning.svg";
+    public const string EffectStunned = "effect_stunned.svg";
+    public const string EffectShield = "effect_shield.svg";
+    public const string EffectRage = "effect_rage.svg";
+    public const string EffectSpeed = "effect_speed.svg";
+    public const string EffectRenewal = "effect_renewal.svg";
+
+    public static string Effect(StatusEffectId effect) => $"effect_{effect.Value}.svg";
 }
 
 /// <summary>
