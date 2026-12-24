@@ -1,0 +1,110 @@
+# Interface style
+
+How every screen looks and how its parts are spaced. Read it before you draw, build or change anything a player sees. Nothing is placed by eye: every position, size and gap comes from a rule below. A new need gets a new rule here first.
+
+The files and theme names are in [`Assets/Ui/README.md`](../Assets/Ui/README.md). The colors and shapes are defined in `Assets/Ui/Tools/shapes.py` and the theme in `Assets/Ui/Tools/build_ui.py`. When this page and those files differ, the files show what the game has now and this page shows what to use next.
+
+## Spacing
+
+Sizes are in units of the 1080 wide viewport.
+
+| Rule | Value |
+| --- | --- |
+| Distances | Multiples of 8. Use 8, 16, 24, 32, 40, 48, 56 or 72 |
+| Edge of the screen | 24 on the left and right, so the content is 1032 wide |
+| Grid | 12 columns of 64 with gaps of 24 |
+| Two, three or four things in a row | 504, 328 or 240 wide, always with gaps of 24 |
+| Filters and chips in a row | Gaps of 8 |
+| A thing and its own label or price | 16 |
+| Parts of one section | 24 |
+| Two sections | 72 |
+| Window over the screen | 960 wide, content 48 from its edges |
+| Touch area | At least 110 high. A lower label, such as a price, is part of a larger area that reacts |
+
+## Alignment
+
+- Things in one row have the same height, and things in one column start at the same place.
+- An icon and a number form two fixed columns. Do not center them together, because then every price starts somewhere else.
+- In a price: the icon is 56 wide and starts 24 from the edge, the number starts 16 after the icon, and the old price ends 24 from the right edge.
+- Center an icon and its text on the face of a button, without the thick edge below it.
+- Icons of one group fill the same box. Both currencies are 90 x 98 on a field of 100 x 100, with the outline.
+- A symbol inside an icon is centered by its real edges, not by its drawing field.
+- Check the result by measuring pixels on a screenshot, not by looking.
+
+## Shapes
+
+Every button, card and panel is the same slab with cut corners, `slab()` in `shapes.py`.
+
+| Part | Look |
+| --- | --- |
+| Outline | 6, dark, around everything |
+| Corners | Cut at 45 degrees. 22 to 26 on small parts, 30 to 40 on cards and rows, 46 to 60 on large buttons and windows |
+| Lower edge | 6 to 8 on small parts, 9 to 14 on large ones |
+| Gold frame | 7 to 13, only for the main action, a chosen thing or a window |
+| Light | A bright line on the upper edge, and a soft shine on buttons |
+
+Round corners, thin lines and drop shadows are not used.
+
+## Colors
+
+| Name | Top, bottom, edge | Meaning |
+| --- | --- | --- |
+| `ember` | `#f0744a` `#cf4524` `#7d2413` | The most important action |
+| `violet` | `#7a59b3` `#553a84` `#2c1d47` | Other actions, cards and windows |
+| `night` | `#3d2a66` `#2a1b47` `#150c28` | Quiet panels |
+| `cream` | `#fff6e3` `#ecd9b4` `#a08455` | A chosen filter, prices |
+| `gold` | `#ffc766` `#f0a83f` `#9a5a12` | Names of pawns, chosen or ready |
+| `off` | `#5b4d7a` `#483c66` `#2a2040` | Not available |
+| `blue` `red` `green` `yellow` | see `shapes.py` | The four players |
+
+| Single color | Value | Use |
+| --- | --- | --- |
+| Outline | `#1b1133` | Every outline, also around text |
+| Cyan | `#5ff3ea` | Small gems, runes and the premium currency |
+| Text | `#faeed6` | On dark parts. On cream and gold use `#2b1533` |
+| Quiet text | `#d9cbee` | Notes |
+| Accent text | `#ffc85c` | Names of abilities, small headings |
+| Good, bad | `#8dffba`, `#ffab94` | Success, an error or something missing |
+
+Most of the interface is violet. A new area that needs another color uses wood `#8a4d2b`, stone `#2f6468` or sand `#c9a878`, which come from the design of the shop. That design is still waiting for approval.
+
+## Text
+
+One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold for sentences.
+
+| Size | Use | Dark outline |
+| --- | --- | --- |
+| 112 | Title of a screen | 30 |
+| 104 | Play | 28 |
+| 76 | Heading of a window | 22 |
+| 60 | Main button | 18 |
+| 52, 54 | Button, subheading | 14, 16 |
+| 44 | Normal text | none |
+| 40 | Notes, names on plates | none |
+| 36, 38 | Filters, an old price | none |
+
+- Take the size from the theme. Do not make text smaller to fit one long word: choose a size that fits the longest one, in Polish and in English, and use it for the whole group.
+- Prices and balances use lining figures of equal width (`lnum`, `tnum`), so that digits stand on one line and in columns. Grenze has old style figures by default.
+
+## Icons
+
+- Drawn on a field of 100 x 100 with an outline of 7, two or three flat tones, light from the upper left.
+- One idea per icon, readable at 48 units.
+- Icons in the tab bar are violet, and gold when chosen.
+- Crowns are a round gold coin with a crown. Runes are a cyan crystal with a flat front face and one rune. The two differ in shape, not only in color.
+- Runes come from `RUNES` in `shapes.py`. Do not use runes known today as signs of extremist groups, such as Othala, Algiz, Tiwaz and Sowilo.
+
+## Pictures and 3D
+
+- Pawns, commanders, the podium and larger objects are 3D models or pictures made from them, with soft rounded shapes and no outline. Flat drawings with an outline are for icons, frames and backgrounds.
+- The light is the one in `FigurePictures.cs`: a warm lamp `#fff1dc` from the upper left and violet light `#d8ccf0` around.
+- Backgrounds are flat shapes: sunset sky, mountains and stones with glowing runes. A view through a window is the menu background, not a new picture.
+
+## Older screens
+
+These parts are from before the grid. Bring them to it when their screen is changed next, not in unrelated work.
+
+- The loadout uses gaps of 28 and 22, and a screen edge of 12 with its own offsets.
+- The settings use an edge of 40.
+- Frames in the theme have inner margins such as 14, 22 and 36.
+- Some texts in the screens set their own size, for example 50, 42 or 48.
