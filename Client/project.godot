@@ -8,7 +8,7 @@ config_version=5
 
 config/name="Runepawn"
 run/main_scene="res://App/Main.tscn"
-config/features=PackedStringArray("4.8", "C#", "Mobile")
+config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
 config/quit_on_go_back=false
 boot_splash/bg_color=Color(0.129, 0.086, 0.2, 1)
 config/icon="res://icon.svg"
@@ -33,8 +33,10 @@ theme/custom="res://App/Theme/runepawn_theme.tres"
 
 [rendering]
 
-renderer/rendering_method="mobile"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+mesh_lod/lod_change/threshold_pixels=3.0
 environment/defaults/default_clear_color=Color(0.129, 0.086, 0.2, 1)
 
 [runepawn]

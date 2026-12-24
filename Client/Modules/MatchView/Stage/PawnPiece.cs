@@ -64,6 +64,14 @@ internal sealed partial class PawnPiece : Node3D
         _stacks.Text = stacks.ToString();
     }
 
+    /// <summary>For <see cref="EffectLibrary.WarmUp"/>. All digits, so that their pictures are ready too.</summary>
+    public static Node3D CreateSampleCounter()
+    {
+        var counter = Number(Vector3.Zero);
+        (counter.Text, counter.Visible) = ("0123456789", true);
+        return counter;
+    }
+
     private static Label3D Number(Vector3 position) => new()
     {
         Position = position,

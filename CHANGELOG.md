@@ -29,6 +29,8 @@ The app and the server have to be updated together.
 
 **Match**
 
+- Matches run more smoothly on phones, and the game no longer stops for a moment when an effect is shown for the first time.
+- The colors of the board and the pawns are more vivid.
 - After 3 turns without a pawn on the board, the next roll is a guaranteed 6. The die shines, and the roll button counts the turns.
 - Stunned, shielded and raging pawns have an effect around them, with one color for each: gold, light blue and red.
 
