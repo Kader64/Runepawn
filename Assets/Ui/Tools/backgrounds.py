@@ -2,7 +2,7 @@
 import math
 import random
 
-from shapes import OUTLINE, octagon, polygon, rune, svg
+from shapes import GOLD, GOLD_LIGHT, OUTLINE, PALETTES, gem, polygon, rune, svg, vertical
 
 W, H = 1080, 2400
 # Hills reach below the picture, because the whole landscape is moved up.
@@ -84,6 +84,17 @@ def loadout():
     return svg(W, H, body + f'<rect width="{W}" height="1100" fill="url(#light)" opacity=".75"/>', defs)
 
 
+def case_runes():
+    """The runes and diamonds of the background once more, over the case of the loadout. The picture repeats sideways."""
+    body, step, line, width, height = "", 180, "#6a48a8", 1440, 768
+    for row in range(-1, 6):
+        for column in range(-1, 9):
+            x, y = column * step + (row % 2) * step / 2, row * step + 20
+            body += (f'<path d="M{x} {y - step * .86:.0f}L{x + step * .43:.0f} {y}L{x} {y + step * .86:.0f}L{x - step * .43:.0f} {y}Z" fill="{line}" opacity=".16"/>'
+                     + rune((column % 8) * 5 + row * 3, x, y, 26, line, 9, 'opacity=".45"'))
+    return svg(width, height, body)
+
+
 def match():
     rnd = random.Random(3)
     defs = ('<radialGradient id="base" cx=".5" cy=".37" r=".62"><stop offset="0" stop-color="#7a4a8c"/><stop offset=".55" stop-color="#432a66"/>'
@@ -112,16 +123,28 @@ CARD_COLORS = {
 }
 
 
-def commander_window(width, height):
-    """Behind the commander in the loadout: the colors of its card in a small window with cut corners."""
+def _shield(inset, cut=30):
+    """246 x 340: the upper corners are cut like on every slab, and the lower edge runs to a point."""
+    side = 246 - inset * .3
+    return f'M{inset + cut} {inset}H{246 - inset - cut}L{246 - inset} {inset + cut}V{side:.1f}L123 {336 - inset * 1.25:.1f}L{inset} {side:.1f}V{inset + cut}Z'
+
+
+def commander_shield():
+    """Behind the commander in the loadout: the scenery of its card on a shield with a gold frame."""
     light, dark, shade, lit = CARD_COLORS["commanders"]
-    window = octagon(8, 8, width - 16, height - 16, 18)
-    body = f'<path d="{octagon(3, 3, width - 6, height - 6, 21)}" fill="{OUTLINE}"/><path d="{window}" fill="{dark}"/><g clip-path="url(#window)">'
-    body += "".join(f'<circle cx="{width / 2}" cy="{height * .5}" r="{r}" fill="{light}" fill-opacity="{opacity}"/>' for r, opacity in [(62, .3), (42, .45)])
-    for peak, left, right in [((30, 58), -14, 66), ((width - 26, 50), width - 66, width + 22)]:
-        body += polygon([(left, height), peak, (right, height)], shade) + polygon([peak, (right, height), (peak[0] + 8, height)], lit)
-    body += f'</g><path d="{window}" fill="none" stroke="{dark}" stroke-width="5" stroke-linejoin="round"/>'
-    return svg(width, height, body, f'<clipPath id="window"><path d="{window}"/></clipPath>')
+    body = (f'<path d="{_shield(0)}" fill="{OUTLINE}"/><path d="{_shield(6)}" fill="url(#rim)"/><path d="{_shield(15, 26)}" fill="{OUTLINE}"/>'
+            '<g clip-path="url(#window)"><rect width="246" height="340" fill="url(#sky)"/>')
+    body += "".join(f'<circle cx="123" cy="120" r="{r}" fill="{light}" fill-opacity="{opacity}"/>' for r, opacity in [(100, .28), (70, .42)])
+    for peak, left, right in [((38, 150), -30, 100), ((206, 142), 110, 270)]:
+        body += polygon([(left, 260), peak, (right, 260)], shade) + polygon([peak, (right, 260), (peak[0] + 12, 260)], lit)
+    return svg(246, 340, body + "</g>", vertical("rim", GOLD_LIGHT, GOLD) + vertical("sky", dark, light) + f'<clipPath id="window"><path d="{_shield(20, 24)}"/></clipPath>')
+
+
+def commander_shield_front():
+    """Over the commander: the ribbon for the name and the point of the shield with a gem."""
+    body = (f'<path d="M20 214H226V240L123 311L20 240Z" fill="url(#face)"/><path d="M4 208L0 238L4 268H242L246 238L242 208Z" fill="{OUTLINE}"/>'
+            '<path d="M10 214L6 238L10 262H236L240 238L236 214Z" fill="url(#face)"/><path d="M14 218H232" stroke="#fff" stroke-width="3" stroke-opacity=".35"/>')
+    return svg(246, 340, body + gem(123, 290, 14), vertical("face", *PALETTES["ember"][:2]))
 
 
 def character_card(name):

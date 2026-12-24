@@ -47,6 +47,11 @@ def rune(index, x, y, size, color, width, extra="", rotation=0):
             f'stroke-width="{width}" stroke-linejoin="round" stroke-linecap="round" {extra}/>')
 
 
+def gem(x, y, size, color=CYAN):
+    return (f'<path d="M{x} {y - size}L{x + size * 1.25} {y}L{x} {y + size}L{x - size * 1.25} {y}Z" fill="{color}" '
+            f'stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>')
+
+
 def octagon(x, y, w, h, cut):
     return (f"M{x + cut} {y}H{x + w - cut}L{x + w} {y + cut}V{y + h - cut}L{x + w - cut} {y + h}"
             f"H{x + cut}L{x} {y + h - cut}V{y + cut}Z")

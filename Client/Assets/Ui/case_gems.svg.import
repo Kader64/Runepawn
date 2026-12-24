@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3x8wxki7u20g"
-path="res://.godot/imported/commander_niche.svg-b1456f1dce825463e47780c01b4bae49.ctex"
+uid="uid://cy2hrh8of7l8w"
+path="res://.godot/imported/case_gems.svg-81aab46f4c683e261a2096bb7b850556.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Ui/commander_niche.svg"
-dest_files=["res://.godot/imported/commander_niche.svg-b1456f1dce825463e47780c01b4bae49.ctex"]
+source_file="res://Assets/Ui/case_gems.svg"
+dest_files=["res://.godot/imported/case_gems.svg-81aab46f4c683e261a2096bb7b850556.ctex"]
 
 [params]
 

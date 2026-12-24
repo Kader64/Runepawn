@@ -1,15 +1,16 @@
 using Godot;
 using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
+using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.LoadoutView;
 
 /// <summary>
-/// The case with the open loadout, a band from edge to edge: tabs of all loadouts that grow out of it, four places for pawns and a strip
-/// with the commander below them. The strip also carries the status:
-/// a short one stands in place of the caption, and a question or a failure takes the whole strip until it is answered.
+/// The case with the open loadout, a band from edge to edge: tabs of all loadouts that grow out of it, four places for pawns, and
+/// below them the commander on a shield with what it does on a dark glass next to it. The glass also carries the status:
+/// a short one stands in its corner, and a question or a failure takes the whole glass until it is answered.
 /// It only shows what it is given and reports touches.
 /// </summary>
 internal sealed partial class PawnCase : Control
@@ -17,7 +18,11 @@ internal sealed partial class PawnCase : Control
     /// <summary>Four cards fill the content of a screen.</summary>
     private const int PlaceStep = Place.Width + Spacing.Label;
 
+    /// <summary>Next to the caption, and in the middle of the glass with room for a cross on the right.</summary>
+    private static readonly Rect2 ShortStatus = new(600, 532, 400, 80), LongStatus = new(294, 606, 610, 120);
+
     private readonly List<Place> _places = [];
+    private readonly RuleText _description = new() { Name = "Description", Position = new Vector2(0, 152), Size = new Vector2(706, 124) };
     private Label _status = null!;
 
     public event Action? CommanderPressed;
@@ -29,6 +34,7 @@ internal sealed partial class PawnCase : Control
     public override void _Ready()
     {
         _status = GetNode<Label>("%Status");
+        GetNode("%About").AddChild(_description);
         ButtonSound.Silence(GetNode<Button>("%Lid"));
         GetNode<Button>("%Lid").Pressed += () => CommanderPressed?.Invoke();
         GetNode<Button>("%StatusButton").Pressed += () => StatusPressed?.Invoke();
@@ -85,34 +91,42 @@ internal sealed partial class PawnCase : Control
         }
     }
 
-    public void ShowCommander(CommanderDefinition? commander, Texture2D? picture)
+    /// <param name="commander"><c>null</c> leaves an empty shield.</param>
+    public void ShowCommander(CommanderDefinition? commander, ILocalizer texts)
     {
         GetNode<Button>("%Lid").Disabled = commander is null;
-        GetNode<TextureRect>("%Commander").Texture = picture;
-        GetNode<Label>("%CommanderName").Text = commander?.NameKey ?? "loadout.commander.none";
-        Look.Fit(GetNode<Label>("%CommanderName"), TextSize.Strong, 420);
+        GetNode<Label>("%Caption").Text = commander is null ? "loadout.commander.none" : "loadout.commander";
+        var (shield, limits) = (GetNode("%Commander"), GetNode("%Limits"));
+        Look.Clear(shield);
+        Look.Clear(limits);
+        shield.AddChild(new CommanderShield(commander));
+        _description.Visible = commander is not null;
+        if (commander is null) return;
+        limits.AddChild(AbilityTags.Of(commander, texts));
+        _description.Show(texts.Translate(commander.DescriptionKey), detailed: false);
     }
 
     /// <param name="pawn"><c>null</c> leaves the place empty.</param>
     public void ShowPawn(int slot, PawnDefinition? pawn, PawnSetId? set, bool highlighted) =>
         _places[slot].Show(pawn, set, highlighted);
 
-    /// <summary>Nothing to report: the strip shows only the commander.</summary>
-    public void HideStatus() => ShowStatus("", ThemeVariations.SuccessLabel, takesStrip: false);
+    /// <summary>Nothing to report: the glass shows only the commander.</summary>
+    public void HideStatus() => ShowStatus("", ThemeVariations.SuccessLabel, takesGlass: false);
 
     /// <param name="variation">A label from <see cref="ThemeVariations"/>.</param>
-    /// <param name="takesStrip">Covers the commander and can be touched, which is reported by <see cref="StatusPressed"/>.</param>
+    /// <param name="takesGlass">Covers the commander and can be touched, which is reported by <see cref="StatusPressed"/>.</param>
     /// <param name="canCancel">Shows a cross.</param>
-    public void ShowStatus(string text, string variation, bool takesStrip, bool canCancel = false)
+    public void ShowStatus(string text, string variation, bool takesGlass, bool canCancel = false)
     {
         _status.Text = text;
         _status.ThemeTypeVariation = variation;
-        _status.HorizontalAlignment = takesStrip ? HorizontalAlignment.Center : HorizontalAlignment.Right;
-        Look.Fit(_status, TextSize.Text, takesStrip ? 760 : 420);
-        GetNode<Button>("%StatusButton").Visible = takesStrip;
+        _status.HorizontalAlignment = takesGlass ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+        var place = takesGlass ? LongStatus : ShortStatus;
+        (_status.Position, _status.Size) = (place.Position, place.Size);
+        Look.Fit(_status, TextSize.Text);
+        GetNode<Button>("%StatusButton").Visible = takesGlass;
         GetNode<Control>("%Cancel").Visible = canCancel;
-        foreach (var name in new[] { "%Niche", "%CommanderClip", "%CommanderName", "%Lid" }) GetNode<Control>(name).Visible = !takesStrip;
-        GetNode<Control>("%CommanderCaption").Visible = text == "";
+        GetNode<Control>("%About").Visible = GetNode<Control>("%Lid").Visible = !takesGlass;
     }
 
     /// <summary>A card, or an empty recess in its shape.</summary>

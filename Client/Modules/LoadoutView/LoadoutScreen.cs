@@ -144,7 +144,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     {
         // A single loadout, from a server that keeps no more, needs no tabs.
         _case.ShowTabs([.. Enumerable.Range(1, _editor.Count).Where(_ => _editor.Count > 1).Select(number => _texts.Translate("loadout.tab", number))], _editor.Number);
-        _case.ShowCommander(Commander, PictureOf(Commander));
+        _case.ShowCommander(Commander, _texts);
         for (var slot = 0; slot < LoadoutEditor.SlotCount; slot++)
         {
             var pawn = _editor.Pawn(_editor.Slots[slot]);
@@ -154,7 +154,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         if (_incoming is { } incoming)
         {
             var name = _texts.Translate(_editor.Pawn(incoming)!.NameKey);
-            _case.ShowStatus(_texts.Translate("loadout.status.swap", name), ThemeVariations.AccentLabel, takesStrip: true, canCancel: true);
+            _case.ShowStatus(_texts.Translate("loadout.status.swap", name), ThemeVariations.AccentLabel, takesGlass: true, canCancel: true);
             return;
         }
 
@@ -165,7 +165,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
                 _case.HideStatus();
                 break;
             case SaveState.Failed:
-                _case.ShowStatus("loadout.status.failed", ThemeVariations.ErrorLabel, takesStrip: true);
+                _case.ShowStatus("loadout.status.failed", ThemeVariations.ErrorLabel, takesGlass: true);
                 break;
             default:
                 var missing = _editor.MissingPawns;
@@ -173,7 +173,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
                     missing == 0 ? "loadout.status.missing_commander"
                     : missing == 1 ? "loadout.status.missing_pawn"
                     : _texts.Translate("loadout.status.missing_pawns", missing),
-                    ThemeVariations.ErrorLabel, takesStrip: false);
+                    ThemeVariations.ErrorLabel, takesGlass: false);
                 break;
         }
     }
@@ -220,9 +220,6 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         new(isOwned, isChosen, price, price is not null && _editor.Wallet is { } wallet && wallet.Crowns >= price.Crowns);
 
     private PawnSetDefinition? SetOf(PawnDefinition pawn) => _editor.Sets.FirstOrDefault(set => set.Pawns.Contains(pawn.Id));
-
-    private static Texture2D? PictureOf(CommanderDefinition? commander) =>
-        commander is null ? null : Look.CardLayer(CardNames.Figure(commander.Id));
 
     private void OnPlacePressed(int slot)
     {

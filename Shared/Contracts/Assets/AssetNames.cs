@@ -111,8 +111,14 @@ public static class UiNames
     /// <summary>Diamond between two opponents, without the letters.</summary>
     public const string Versus = "versus.svg";
 
-    /// <summary>Window behind the commander in the pawn case, 160 x 112.</summary>
-    public const string CommanderNiche = "commander_niche.svg";
+    /// <summary>Shield behind a commander, 246 x 340.</summary>
+    public const string CommanderShield = "commander_shield.svg";
+    /// <summary>Goes over the commander: a ribbon for the name and the point of the shield.</summary>
+    public const string CommanderShieldFront = "commander_shield_front.svg";
+    /// <summary>Runes over the pawn case, 1440 x 768. They repeat sideways.</summary>
+    public const string CaseRunes = "case_runes.svg";
+    /// <summary>Three gems on the lower line of the pawn case, 148 x 60.</summary>
+    public const string CaseGems = "case_gems.svg";
     /// <summary>Recess for a card in the pawn case: a card 224 wide lies in it with a rim of 8, so it is 240 x 316.</summary>
     public const string CardSlot = "card_slot.svg";
 
@@ -215,7 +221,7 @@ public static class ThemeVariations
     /// <summary>Avatars in the colors of the players who wait for a match of four.</summary>
     public const string BlueAvatarPanel = "BlueAvatarPanel";
     public const string CardPanel = "CardPanel";
-    /// <summary>Dark strip in the pawn case, under the commander.</summary>
+    /// <summary>Dark glass in the pawn case, under the texts about the commander.</summary>
     public const string CaseFeltPanel = "CaseFeltPanel";
     /// <summary>Balance of Crowns, 88 high: a currency icon 64 wide and a <c>BalanceLabel</c>.</summary>
     public const string CrownsPanel = "CrownsPanel";
