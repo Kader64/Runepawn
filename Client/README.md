@@ -15,7 +15,7 @@ The Godot 4.8 project, C# only. `App/` starts the game and joins the modules. Ea
 | `SessionExpired` | Shows `Login`. |
 | `AudioBuses` | Creates the `Music` and `Effects` buses. |
 
-App shows `Loading` first. After that the modules move between screens themselves. The Android back button first goes to the current screen if it implements `IBackButtonHandler`. When the screen does not handle it, App closes the app on `Loading`, `Login` and `Home`, returns to `Home` from `Loadout` and `Settings`, and does nothing during a match.
+App shows `Loading` first. After that the modules move between screens themselves. The Android back button first goes to the current screen if it implements `IBackButtonHandler`. When the screen does not handle it, App closes the app on `Loading`, `Login` and `Home`, returns to `Home` from `Loadout`, `Shop` and `Settings`, and does nothing during a match.
 
 ## Adding a module
 
@@ -45,7 +45,7 @@ internal static partial class ClientModules
 }
 ```
 
-`App/ClientModules.cs` already lists the four MVP modules: `Network`, `Menu`, `LoadoutView` and `MatchView`. The compiler skips the ones without a registration file. Network gets the server address from `registry.ServerUrl`. A module after the MVP adds two lines to that list.
+`App/ClientModules.cs` lists the modules: `Network`, `Menu`, `LoadoutView`, `MatchView` and `ShopView`. The compiler skips the ones without a registration file. Network gets the server address from `registry.ServerUrl`. A new module adds two lines to that list.
 
 Until a screen exists, App shows a placeholder. In debug builds it has buttons to every other screen. A screen that throws while starting is also replaced by the placeholder, and the error goes to the log.
 

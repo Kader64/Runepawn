@@ -36,6 +36,7 @@ internal sealed partial class MenuHarness : Control
             .AddSingleton<ILocalizer>(localizer)
             .AddSingleton<ISessionClient>(Server)
             .AddSingleton<ILoadoutClient>(Server)
+            .AddSingleton<IEconomyClient>(Server)
             .AddSingleton<IMatchmakingClient>(Server)
             .AddSingleton<IMatchClient>(Server)
             .AddSingleton<TimeProvider>(Time)

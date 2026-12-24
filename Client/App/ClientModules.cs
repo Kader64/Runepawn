@@ -13,10 +13,12 @@ internal static partial class ClientModules
         AddMenu(registry);
         AddLoadoutView(registry);
         AddMatchView(registry);
+        AddShopView(registry);
     }
 
     static partial void AddNetwork(ModuleRegistry registry);
     static partial void AddMenu(ModuleRegistry registry);
     static partial void AddLoadoutView(ModuleRegistry registry);
     static partial void AddMatchView(ModuleRegistry registry);
+    static partial void AddShopView(ModuleRegistry registry);
 }

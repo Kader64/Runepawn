@@ -10,6 +10,8 @@ internal sealed partial class BattlePage : DesignedPage
     protected override IReadOnlyDictionary<string, Place> Places { get; } = new Dictionary<string, Place>
     {
         ["Player"] = new(new(40, 96, 600, 132), new(40, 40, 600, 132), 0),
+        ["Crowns"] = new(new(728, 64, 328, 88), new(728, 24, 328, 72), 0),
+        ["Runes"] = new(new(728, 168, 328, 88), new(728, 108, 328, 72), 0),
         ["Logo"] = new(new(42, 256, 996, 290), new(170, 186, 740, 215), 0.3f),
         ["Ornament"] = new(new(250, 552, 580, 34), new(250, 408, 580, 34), 0.3f),
         ["Showcase"] = new(new(40, 610, 1000, 1000 / 1.2f), new(150, 410, 780, 650), 0.6f),

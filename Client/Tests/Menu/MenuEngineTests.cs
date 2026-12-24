@@ -117,7 +117,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         Check(_menu.Find<Button>("FixLoadout").Visible, "Expected the button to the loadout.");
 
         Press("FixLoadout");
-        Equal(0, _menu.Find<TabPager>("Pager").Page);
+        Equal(1, _menu.Find<TabPager>("Pager").Page);
         Equal("", _menu.Find<Label>("Error").Text);
     }
 
@@ -173,12 +173,12 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         var start = _menu.Find<Button>("Play").GetGlobalRect().GetCenter();
 
         Swipe(start, new Vector2(-600, 10));
-        Equal(2, pager.Page);
+        Equal(3, pager.Page);
         Equal(0, _menu.Server.Joins);
 
         await UntilAsync(() => !_menu.Find<Button>("Play").IsVisibleInTree(), "The old page must be hidden.");
         Swipe(new Vector2(200, 1500), new Vector2(600, 10));
-        Equal(1, pager.Page);
+        Equal(2, pager.Page);
     }
 
     [EngineTest]
@@ -201,11 +201,11 @@ internal sealed partial class MenuEngineTests : EngineTestCase
     {
         await ShowHomeAsync();
         var pager = _menu.Find<TabPager>("Pager");
-        foreach (var tab in new[] { 0, 2 })
+        foreach (var tab in new[] { 0, 1, 3 })
         {
             pager.GoTo(tab, animate: false);
             Check(((IBackButtonHandler)_menu.Screen).HandleBackButton(), "Back must be handled.");
-            Equal(1, pager.Page);
+            Equal(2, pager.Page);
         }
     }
 
@@ -216,12 +216,37 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         var page = new PageWithWindow();
         _menu.Find<Control>("LoadoutMount").AddChild(page);
         var pager = _menu.Find<TabPager>("Pager");
-        pager.GoTo(0, animate: false);
+        pager.GoTo(1, animate: false);
         var home = (IBackButtonHandler)_menu.Screen;
 
         Check(home.HandleBackButton() && !page.IsOpen, "The window of the page must be closed first.");
-        Equal(0, pager.Page);
+        Equal(1, pager.Page);
         Check(home.HandleBackButton(), "Back must be handled.");
+        Equal(2, pager.Page);
+    }
+
+    [EngineTest]
+    public async Task Battle_tab_shows_the_balances_after_every_visit_to_another_tab()
+    {
+        await ShowHomeAsync();
+        await NextFrameAsync();
+        Equal(("1\u00a0250", "40"), (_menu.Find<BalancePlate>("Crowns").Text, _menu.Find<BalancePlate>("Runes").Text));
+
+        var pager = _menu.Find<TabPager>("Pager");
+        pager.GoTo(0, animate: false);
+        _menu.Server.Wallet = new(250, 0);
+        pager.GoTo(2, animate: false);
+        await NextFrameAsync();
+        Equal(("250", "0"), (_menu.Find<BalancePlate>("Crowns").Text, _menu.Find<BalancePlate>("Runes").Text));
+    }
+
+    [EngineTest]
+    public async Task A_tab_can_ask_for_another_one()
+    {
+        await ShowHomeAsync();
+        var pager = _menu.Find<TabPager>("Pager");
+        pager.GoTo(0, animate: false);
+        _menu.Events.Publish(new TabRequested(ScreenId.Loadout));
         Equal(1, pager.Page);
     }
 
@@ -229,7 +254,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
     public async Task Battle_tab_fits_on_every_screen()
     {
         await ShowHomeAsync();
-        string[] parts = ["Player", "Logo", "Ornament", "Showcase", "Mode", "Play"];
+        string[] parts = ["Player", "Crowns", "Runes", "Logo", "Ornament", "Showcase", "Mode", "Play"];
         foreach (var size in new Vector2[] { new(1080, 1820), new(1080, 1920), new(1080, 2300), new(1080, 2400), new(1080, 2640), new(1440, 1920), new(3413, 1920) })
         {
             _menu.Size = size;
@@ -242,6 +267,8 @@ internal sealed partial class MenuEngineTests : EngineTestCase
             Check(areas["Play"].End.Y <= page.Size.Y, $"Play is under the tab bar on {size}: {areas["Play"]} on a page of {page.Size}.");
             Check(areas["Mode"].End.Y <= areas["Play"].Position.Y, $"Mode covers Play on {size}.");
             Check(areas["Player"].End.Y <= areas["Logo"].Position.Y + 1, $"The logo covers the player on {size}.");
+            Check(areas["Player"].End.X <= areas["Crowns"].Position.X && areas["Crowns"].End.Y <= areas["Runes"].Position.Y && areas["Runes"].End.Y <= areas["Logo"].Position.Y + 1,
+                $"The balances cover something on {size}.");
             Check(Mathf.Abs(areas["Showcase"].Size.Aspect() - 1.2f) < 0.01f, $"The podium lost its ratio on {size}.");
         }
     }
@@ -286,13 +313,13 @@ internal sealed partial class MenuEngineTests : EngineTestCase
             var pager = _menu.Find<TabPager>("Pager");
             await CheckPhonesAsync("Battle tab");
             ShowSettingsError(_menu.Find<Control>("SettingsPage"));
-            pager.GoTo(2, animate: false);
+            pager.GoTo(3, animate: false);
             await CheckPhonesAsync("Settings tab");
             var languages = (LanguageWindow)_menu.Find<Control>("SettingsPage").FindChild("Languages", owned: false);
             languages.Open(language);
             await CheckPhonesAsync("Languages");
             languages.Close();
-            pager.GoTo(1, animate: false);
+            pager.GoTo(2, animate: false);
 
             Press("Mode");
             await CheckPhonesAsync("Modes");
@@ -380,7 +407,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         var pager = _menu.Find<TabPager>("Pager");
 
         Swipe(new Vector2(500, 600), new Vector2(200, 700));
-        Equal(1, pager.Page);
+        Equal(2, pager.Page);
 
         Swipe(_menu.Find<Button>("Play").GetGlobalRect().GetCenter(), new Vector2(6, 0));
         await NextFrameAsync();
@@ -392,14 +419,14 @@ internal sealed partial class MenuEngineTests : EngineTestCase
     {
         await ShowHomeAsync();
         var pager = _menu.Find<TabPager>("Pager");
-        pager.GoTo(2, animate: false);
+        pager.GoTo(3, animate: false);
         await NextFrameAsync();
         var settings = _menu.Screen.FindChild("TabSettings", owned: false);
         var music = settings.GetNode<Slider>("%Music");
 
         Swipe(music.GetGlobalRect().GetCenter(), new Vector2(200, 0));
 
-        Equal(2, pager.Page);
+        Equal(3, pager.Page);
         var saved = new MenuStorage(SettingsPath).Settings.MusicVolume;
         Check(saved > 0.6f && Mathf.IsEqualApprox(saved, (float)music.Value), $"The volume was not saved: {saved}.");
         Check(Mathf.IsEqualApprox(saved, AudioServer.GetBusVolumeLinear(AudioServer.GetBusIndex(AudioBuses.Music))), "The volume was not applied.");
@@ -445,7 +472,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         Check(modes.Visible, "The window must be open.");
 
         Swipe(new Vector2(800, 900), new Vector2(-600, 10));
-        Equal(1, _menu.Find<TabPager>("Pager").Page);
+        Equal(2, _menu.Find<TabPager>("Pager").Page);
 
         Check(((IBackButtonHandler)_menu.Screen).HandleBackButton() && !modes.Visible, "Back must close the window first.");
         Press("Mode");

@@ -72,6 +72,7 @@ godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8
 | `--mode=bots` | Opens the list of modes with this one marked (`duel`, `four`, `bots`). With `--search-for` the search is for this mode |
 | `--press=Mode` | Presses the button with this name after a second, for example to open a window |
 | `--blocked-for=107` | The player left a match and must wait this many seconds |
+| `--screenshot=/tmp/menu.png` | Saves a picture after three seconds and quits |
 | `--search-for=65` | Starts a search at once, as if it had already lasted this long |
 
 ## Sounds

@@ -1,5 +1,6 @@
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
@@ -9,7 +10,7 @@ using Runepawn.Contracts.Matchmaking;
 namespace Runepawn.Client.Tests.Menu;
 
 /// <summary>Stands in for Network and the server. Set the errors to see how the menu reacts.</summary>
-internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoadoutClient, IMatchmakingClient, IMatchClient
+internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoadoutClient, IEconomyClient, IMatchmakingClient, IMatchClient
 {
     public static readonly PlayerSummary Player = new(PlayerId.New(), "Raven Rider");
 
@@ -85,6 +86,16 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
             new PlayerLoadout([PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Jester, PawnTypes.Assassin], Commanders.Oracle)));
     }
 
+    public Wallet Wallet { get; set; } = new(1250, 40);
+
+    public Task<Result<WalletResponse>> GetWalletAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(Result<WalletResponse>.Ok(new WalletResponse(Wallet, new PlayerLevel(1, 0, 200))));
+
+    public Task<Result<ShopResponse>> GetShopAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result<ShopResponse>> BuyPawnAsync(PawnTypeId pawn, Currency currency, int amount, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result<ShopResponse>> BuyCommanderAsync(CommanderId commander, Currency currency, int amount, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result<ShopResponse>> BuySetAsync(PawnSetId set, int runes, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result<ShopResponse>> TakeGiftAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<Result<CatalogResponse>> GetCatalogAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<Result<CollectionResponse>> GetCollectionAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, CancellationToken cancellationToken = default) => throw new NotSupportedException();
