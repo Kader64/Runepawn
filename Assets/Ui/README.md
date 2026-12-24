@@ -35,6 +35,10 @@ Render the real models instead of adding pictures, so that a new pawn needs no g
 
 Keep the ratio of the podium picture and fit it to the width. A camera which only keeps its vertical field of view cuts the outer pawns on tall phones.
 
+## Character cards
+
+The layers in `Client/Assets/Cards/` are put on each other in every module that shows a card. `CardNames` in the contracts has their names, sizes and places. Every figure is already placed in the window of the card, so a new character needs one transparent picture of 624 x 678 and no numbers in the code: the figure stays at least 8 card units from the frame, and only its body touches the bottom. A new set needs a background and a line in `CARDS` in `build_ui.py`, which draws the frames.
+
 ## Changing the graphics
 
 The SVG files and the theme are generated, so do not edit them by hand.

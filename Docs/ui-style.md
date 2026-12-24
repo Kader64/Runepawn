@@ -99,7 +99,7 @@ One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold
 
 ## Pictures and 3D
 
-- Pawns, commanders, the podium and larger objects are 3D models or pictures made from them, with soft rounded shapes and no outline. Flat drawings with an outline are for icons, frames and backgrounds.
+- Pawns, commanders, the podium and larger objects are 3D models or pictures made from them, with soft rounded shapes and no outline. Flat drawings with an outline are for icons, frames, backgrounds and character cards.
 - The light is the one in `FigurePictures.cs`: a warm lamp `#fff1dc` from the upper left and violet light `#d8ccf0` around.
 - Backgrounds are flat shapes: sunset sky, mountains and stones with glowing runes. A view through a window is the menu background, not a new picture.
 

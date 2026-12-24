@@ -13,6 +13,8 @@ public static class AssetFolders
     public const string Sounds = "res://Assets/Sounds/";
     /// <summary>Backgrounds, frames, symbols and other graphics of the interface. The names are in <see cref="UiNames"/>.</summary>
     public const string Ui = "res://Assets/Ui/";
+    /// <summary>Layers of the cards with drawn characters. The names are in <see cref="CardNames"/>.</summary>
+    public const string Cards = "res://Assets/Cards/";
 }
 
 /// <summary>Names of <c>.glb</c> files without the extension.</summary>
@@ -64,6 +66,27 @@ public static class EffectNames
 public static class SoundNames
 {
     public const string ButtonPress = "button_press";
+}
+
+/// <summary>
+/// File names, with the extension, of the layers of a character card, from the back: background, figure, frame, badges. A card is
+/// 240 x 322 units. The frame and the badge cover all of it. The background and the figure fill the window of the frame, 208 x 226 at (16, 16).
+/// The name goes below the window, 224 x 56 at (8, 248).
+/// </summary>
+public static class CardNames
+{
+    /// <summary>Plate for an icon in the lower left corner of the window. The icon is 36 x 36 at (18, 206). For the right corner move both by 168.</summary>
+    public const string Badge = "badge.svg";
+    public const string CommanderBackground = "background_commanders.svg";
+    public const string CommanderFrame = "frame_commanders.svg";
+    public const string CommanderFrameChosen = "frame_commanders_chosen.svg";
+
+    public static string Figure(PawnTypeId pawn) => $"{pawn.Value}.png";
+    public static string Figure(CommanderId commander) => $"{commander.Value}.png";
+    /// <summary>Mountains in the color of the set.</summary>
+    public static string Background(PawnSetId set) => $"background_{set.Value}.svg";
+    /// <param name="chosen">With a gold rim.</param>
+    public static string Frame(PawnSetId set, bool chosen = false) => $"frame_{set.Value}{(chosen ? "_chosen" : "")}.svg";
 }
 
 /// <summary>
