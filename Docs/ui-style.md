@@ -26,6 +26,8 @@ Sizes are in units of the 1080 wide viewport.
 - Things in one row have the same height, and things in one column start at the same place.
 - An icon and a number form two fixed columns. Do not center them together, because then every price starts somewhere else.
 - In a price: the icon is 56 wide and starts 24 from the edge, the number starts 16 after the icon, and the old price ends 24 from the right edge.
+- In a row of filters the text starts right after the icon, so every button of the row reads the same way.
+- The ribbon of a set is 856 x 128, with its text 72 from both ends. Its color comes from the set.
 - Center an icon and its text on the face of a button, without the thick edge below it.
 - Icons of one group fill the same box. Both currencies are 90 x 98 on a field of 100 x 100, with the outline.
 - A symbol inside an icon is centered by its real edges, not by its drawing field.
@@ -104,7 +106,7 @@ One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold
 
 These parts are from before the grid. Bring them to it when their screen is changed next, not in unrelated work.
 
-- The loadout uses gaps of 28 and 22, and a screen edge of 12 with its own offsets.
+- The details window of the loadout is 1000 wide instead of 960, and the inside of the case has its own offsets.
 - The settings use an edge of 40.
 - Frames in the theme have inner margins such as 14, 22 and 36.
 - Some texts in the screens set their own size, for example 50, 42 or 48.
