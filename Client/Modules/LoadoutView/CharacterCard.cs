@@ -19,9 +19,9 @@ internal sealed partial class CharacterCard : Control
     public const float Ratio = 322 / Units;
 
     private static readonly Rect2 Window = new(16, 16, 208, 226);
-    private static readonly Rect2 LeftIcon = new(18, 206, 36, 36);
-    /// <summary>From the left badge to the right one.</summary>
-    private const float BadgeStep = 168;
+    /// <summary>In the upper corners of the window, the same distance from both sides.</summary>
+    private static readonly Rect2 LeftIcon = new(22, 22, 44, 44);
+    private static readonly Rect2 RightIcon = new(174, 22, 44, 44);
     private static readonly Rect2 NamePlace = new(8, 248, 224, 56);
 
     private readonly Label? _name;
@@ -41,19 +41,13 @@ internal sealed partial class CharacterCard : Control
         Add(Load($"background_{set}.svg"), Window);
         Add(Drawing(character), Window);
         Add(Load($"frame_{set}{(chosen ? "_chosen" : "")}.svg"), all);
-        if (icon is not null) AddBadge(icon, 0);
-        if (chosen) AddBadge(UiNames.IconCheck, BadgeStep);
         if (!owned) foreach (var part in GetChildren().Cast<TextureRect>()) part.Modulate = Look.NotOwned;
+        if (icon is not null) Add(Look.Ui(icon), LeftIcon);
+        if (chosen) Add(Look.Ui(UiNames.IconCheck), RightIcon);
 
         _nameSize = nameSize;
         _name = Look.Line(name, ThemeVariations.SubheadingLabel, nameSize, Scaled(NamePlace));
         AddChild(_name);
-
-        void AddBadge(string symbol, float right)
-        {
-            Add(Load("badge.svg"), all with { Position = new Vector2(right, 0) });
-            Add(Look.Ui(symbol), LeftIcon with { Position = LeftIcon.Position + new Vector2(right, 0) });
-        }
     }
 
     /// <summary>The character alone, or <c>null</c> when it has no drawing yet.</summary>
