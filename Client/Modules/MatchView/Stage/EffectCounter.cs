@@ -7,22 +7,23 @@ namespace Runepawn.Client.MatchView.Stage;
 
 /// <summary>
 /// A row above a pawn for each effect: its icon and the turns left. The effect that ends first is at the bottom, right above the pawn.
-/// More rows are smaller, so that the pawn on the next tile stays visible, and there are never more than <see cref="MaxRows"/>.
+/// More rows are smaller, so that the pawns around stay visible. From the fourth effect on there is a second column on the right.
 /// </summary>
 internal sealed partial class EffectCounter : Node3D
 {
-    public const int MaxRows = 3;
+    public const int RowsInColumn = 3;
 
     private const float IconSize = 0.46f;
     private const float Gap = 0.02f;
+    private const float ColumnGap = 0.05f;
 
-    /// <summary>Size of a row when there are one, two and three of them.</summary>
-    private static readonly float[] RowScales = [1, 0.8f, 0.68f];
+    /// <summary>Size of a row by the number of effects. The last one is for all bigger numbers.</summary>
+    private static readonly float[] RowScales = [1, 0.8f, 0.68f, 0.6f];
 
     private static readonly StatusEffectId[] EffectsOnPawns =
         [StatusEffects.Stunned, StatusEffects.Shield, StatusEffects.Rage, StatusEffects.Poison, StatusEffects.Burning];
 
-    /// <summary>Rows from the bottom.</summary>
+    /// <summary>From the bottom of the first column to the top of the last one.</summary>
     public IReadOnlyList<(StatusEffectId Effect, string Turns)> Shown { get; private set; } = [];
 
     /// <summary>Width in tiles.</summary>
@@ -40,24 +41,27 @@ internal sealed partial class EffectCounter : Node3D
         }
         // The same order every time, also for effects that end together.
         Shown = [.. effects.OrderBy(effect => effect.Value).ThenBy(effect => effect.Key.Value, StringComparer.Ordinal)
-            .Take(MaxRows).Select(effect => (effect.Key, effect.Value.ToString()))];
+            .Select(effect => (effect.Key, effect.Value.ToString()))];
         Visible = Shown.Count > 0;
         if (!Visible) return;
 
-        var scale = RowScales[Shown.Count - 1];
+        var scale = RowScales[Mathf.Min(Shown.Count, RowScales.Length) - 1];
         var numbers = Shown.Select(row => Turns(row.Effect, row.Turns, scale)).ToList();
         var icon = IconSize * scale;
         var gap = Gap * scale;
         var numberWidth = numbers.Max(WidthOf);
-        Width = icon + gap + numberWidth;
+        var column = icon + gap + numberWidth;
+        var columns = (Shown.Count + RowsInColumn - 1) / RowsInColumn;
+        Width = columns * column + (columns - 1) * ColumnGap;
         RowHeight = icon + gap;
 
-        for (var row = 0; row < numbers.Count; row++)
+        for (var i = 0; i < numbers.Count; i++)
         {
+            var left = -Width / 2 + i / RowsInColumn * (column + ColumnGap);
             // The bottom of the lowest row stays where it is with a single effect.
-            var middle = (icon - IconSize) / 2 + row * RowHeight;
-            Add(Icon(Shown[row].Effect, icon), new Vector2((icon - Width) / 2, middle));
-            Add(numbers[row], new Vector2((Width - numberWidth) / 2, middle));
+            var middle = (icon - IconSize) / 2 + i % RowsInColumn * RowHeight;
+            Add(Icon(Shown[i].Effect, icon), new Vector2(left + icon / 2, middle));
+            Add(numbers[i], new Vector2(left + column - numberWidth / 2, middle));
         }
     }
 

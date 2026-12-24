@@ -63,9 +63,24 @@ def _star(x, y, radius, fill, width=7):
     return ('<path d="M' + "L".join(f"{a:.1f} {b:.1f}" for a, b in points) + f'Z" fill="{fill}" stroke="{OUTLINE}" stroke-width="{width}" stroke-linejoin="round"/>')
 
 
+def _spinning_stars(star, trail):
+    """Two stars that chase each other around the middle, each with a trail that gets thinner behind it."""
+    def at(degrees, radius):
+        turn = math.radians(degrees)
+        return 50 + radius * math.sin(turn), 50 - radius * math.cos(turn)
+
+    def tail(start):
+        steps = [i / 12 for i in range(13)]
+        edge = [at(start - 128 * t, 31 + 11 * (1 - t)) for t in steps] + [at(start - 128 * t, 31 - 9 * (1 - t)) for t in reversed(steps)]
+        shape = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in edge) + "Z"
+        return "".join(f'<path d="{shape}" fill="{color}" stroke="{color}" stroke-width="{width}" stroke-linejoin="round"/>' for color, width in ((OUTLINE, 16), (trail, 4)))
+
+    return "".join(tail(a) for a in (45, 225)) + "".join(_star(*at(a, 29), 31, star, 6) for a in (45, 225))
+
+
 # Shared effects. All are as high as the field, so that they look equally big. Each has one colour everywhere: on the board, on the cards and here. The dictionary is in Docs/project-description.md.
 _EFFECTS = {
-    "effect_stunned": _star(17, 80, 18, "#c98c0c", 6) + _star(83, 80, 18, "#c98c0c", 6) + _star(50, 50, 45, "#f0b21c"),
+    "effect_stunned": _spinning_stars("#f0b21c", "#c98c0c"),
     "effect_shield": f'<path d="M50 6L88 20V50C88 74 70 88 50 95C30 88 12 74 12 50V20Z" fill="#6fd0ff" {O}/>'
                      '<path d="M50 15L79 26V50C79 67 66 78 50 85Z" fill="#fff" fill-opacity=".38"/>'
                      f'<path d="M50 30L64 49L50 68L36 49Z" fill="#fff" {O}/>',
@@ -75,8 +90,8 @@ _EFFECTS = {
     "effect_burning": f'<path d="M54 5C58 24 84 38 84 64A34 31 0 0 1 16 64C16 50 24 44 28 32C34 36 36 40 37 46C46 36 52 22 54 5Z" fill="#ff9d3b" {O}/>'
                       '<path d="M53 44C56 54 68 60 68 72A18 16 0 0 1 32 72C32 62 38 60 41 54C44 58 45 60 46 62C50 56 52 50 53 44Z" fill="#fff0a8"/>',
     "effect_rage": f'<path d="M50 5L60 24L80 14L77 36L96 42L81 56L92 76L70 74L64 95L50 80L36 95L30 74L8 76L19 56L4 42L23 36L20 14L40 24Z" fill="#ff3b30" {O}/>'
-                   f'<path d="M27 40L45 50M73 40L55 50" stroke="{OUTLINE}" stroke-width="8" stroke-linecap="round"/><path d="M38 68H62" stroke="{OUTLINE}" stroke-width="8" stroke-linecap="round"/>',
-    "effect_speed": f'<path d="M7 10H38L66 50L38 90H7L32 50Z" fill="#ffffff" {O}/><path d="M49 10H66L94 50L66 90H49L77 50Z" fill="#dcd6ee" {O}/>',
+                   f'<path d="M34 42L46 49M66 42L54 49M42 63H58" stroke="{OUTLINE}" stroke-width="6.5" stroke-linecap="round"/>',
+    "effect_speed": f'<path d="M6 10H30L53 50L30 90H6L27 50Z" fill="#ffffff" {O}/><path d="M47 10H71L94 50L71 90H47L68 50Z" fill="#ffffff" {O}/>',
     "effect_renewal": _line("M74 27A33 33 0 1 0 84 56", "#a35bff", 30, 16) + f'<path d="M91 6V42L55 37Z" fill="#a35bff" {O}/>',
 }
 
