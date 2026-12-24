@@ -7,6 +7,7 @@ What players notice in each version, newest first. Every such change adds its li
 **Match**
 
 - The game no longer stutters while the starting player is drawn.
+- In 1v1 the player banners no longer flicker before the match. The player who starts is lit at once.
 
 ## 0.5.0 (2026-12-24)
 

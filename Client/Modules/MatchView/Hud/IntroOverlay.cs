@@ -7,7 +7,7 @@ using Runepawn.Contracts.Client;
 namespace Runepawn.Client.MatchView.Hud;
 
 /// <summary>
-/// The whole screen before a match: all players, then the draw of who starts. A tap skips it.
+/// The whole screen before a match: all players, then who starts. More than two players see a draw first. A tap skips it.
 /// The design exists for a tall and for a short screen, and heights between them are interpolated.
 /// </summary>
 internal sealed partial class IntroOverlay : Control
@@ -79,14 +79,10 @@ internal sealed partial class IntroOverlay : Control
             // Preparing the board holds up single frames. Nothing moves here yet, so the player does not see it.
             await _timeline.WaitUntilAsync(_isBoardPrepared, MatchTuning.IntroPreparationSeconds, skip.Token);
 
-            _starts.Text = _localizer.Translate("matchview.intro.draw");
-            await _timeline.PlayAsync(MatchTuning.IntroDrawSeconds, t =>
-            {
-                // Slows down and stops on the player drawn by the server.
-                var jump = Mathf.Min(Jumps, Mathf.FloorToInt((1 - (1 - t) * (1 - t)) * (Jumps + 1)));
-                Light(((starting + jump - Jumps) % players.Count + players.Count) % players.Count);
-            }, skip.Token);
+            // Between two players the jumping light would only make both plates flicker.
+            if (players.Count > 2) await DrawAsync(players.Count, starting, skip.Token);
 
+            Light(starting);
             _starts.Text = starting == 0
                 ? _localizer.Translate("matchview.intro.you_start")
                 : _localizer.Translate("matchview.intro.opponent_starts", players[starting].Name);
@@ -101,6 +97,17 @@ internal sealed partial class IntroOverlay : Control
             _skip = null;
             if (IsInstanceValid(this)) Visible = false;
         }
+    }
+
+    private Task DrawAsync(int players, int starting, CancellationToken cancellation)
+    {
+        _starts.Text = _localizer.Translate("matchview.intro.draw");
+        return _timeline.PlayAsync(MatchTuning.IntroDrawSeconds, t =>
+        {
+            // Slows down and stops on the player drawn by the server.
+            var jump = Mathf.Min(Jumps, Mathf.FloorToInt((1 - (1 - t) * (1 - t)) * (Jumps + 1)));
+            Light(((starting + jump - Jumps) % players + players) % players);
+        }, cancellation);
     }
 
     private void ShowPlayers(IReadOnlyList<SeatInfo> players)
