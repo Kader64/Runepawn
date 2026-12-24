@@ -138,9 +138,9 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         const float chipTop = Plates.RibbonHeight + 8, chipHeight = 76, chipWidth = 450;
         var section = Section("Today", Plates.Ribbon("shop.today", Ember, null, NarrowRibbon));
         var ribbon = section.GetChild<Control>(0);
-        ribbon.CustomMinimumSize = new Vector2(ShopPage.ColumnWidth, chipTop + chipHeight);
+        ribbon.CustomMinimumSize = new Vector2(Spacing.ScreenContent, chipTop + chipHeight);
 
-        var chip = Look.Plate(ThemeVariations.StatusPanel, new Rect2((ShopPage.ColumnWidth - chipWidth) / 2, chipTop, chipWidth, chipHeight + 12));
+        var chip = Look.Plate(ThemeVariations.StatusPanel, new Rect2((Spacing.ScreenContent - chipWidth) / 2, chipTop, chipWidth, chipHeight + 12));
         chip.AddChild(Look.Picture(Look.Ui(UiNames.IconCooldown), new Rect2(24, 16, 48, 48)));
         _timer = Look.Plain("", ThemeVariations.AccentLabel, new Rect2(88, 0, chipWidth - 104, 80));
         _timer.Name = "Timer";
@@ -162,7 +162,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         section.AddChild(Row([.. shelf.Places.Select(place => PawnCard(place, SmallCard, shelf.Set.Id))]));
         if (shelf.Offer is not { } offer) return section;
 
-        var place = new Control { CustomMinimumSize = new Vector2(ShopPage.ColumnWidth, BundleHeight), MouseFilter = MouseFilterEnum.Ignore };
+        var place = new Control { CustomMinimumSize = new Vector2(Spacing.ScreenContent, BundleHeight), MouseFilter = MouseFilterEnum.Ignore };
         // The column of the sections keeps 16 between its parts. The button needs 24.
         var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         margin.AddThemeConstantOverride("margin_top", (int)(Gap - LabelGap));
@@ -172,7 +172,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         var button = new TouchButton
         {
             Name = "Bundle", ThemeTypeVariation = ThemeVariations.PrimaryButton, MouseFilter = MouseFilterEnum.Pass,
-            Position = new Vector2((ShopPage.ColumnWidth - BundleWidth) / 2, 0), Size = new Vector2(BundleWidth, BundleHeight),
+            Position = new Vector2((Spacing.ScreenContent - BundleWidth) / 2, 0), Size = new Vector2(BundleWidth, BundleHeight),
         };
         button.AddChild(Look.Line("shop.whole_set", ThemeVariations.SubheadingLabel, new Rect2(48, 0, 370, 124), align: HorizontalAlignment.Left));
         button.AddChild(Look.Picture(Look.Icon(Currency.Runes), new Rect2(BundleWidth - 248, 30, 64, 64)));
@@ -197,8 +197,8 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         var section = new VBoxContainer { Name = name, MouseFilter = MouseFilterEnum.Ignore };
         section.AddThemeConstantOverride("separation", (int)LabelGap);
         // The ribbon keeps its width in the middle of a holder, which can also carry something below it.
-        var holder = new Control { Name = "Head", CustomMinimumSize = new Vector2(ShopPage.ColumnWidth, Plates.RibbonHeight), MouseFilter = MouseFilterEnum.Ignore };
-        ribbon.Position = new Vector2((ShopPage.ColumnWidth - ribbon.Size.X) / 2, 0);
+        var holder = new Control { Name = "Head", CustomMinimumSize = new Vector2(Spacing.ScreenContent, Plates.RibbonHeight), MouseFilter = MouseFilterEnum.Ignore };
+        ribbon.Position = new Vector2((Spacing.ScreenContent - ribbon.Size.X) / 2, 0);
         holder.AddChild(ribbon);
         section.AddChild(holder);
         return section;
@@ -215,8 +215,8 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
     /// <summary>The large windows, only at the very top of the shop. They are as wide as a phone, so wider than the column.</summary>
     private static Control Windows()
     {
-        var place = new Control { Name = "Windows", CustomMinimumSize = new Vector2(ShopPage.ColumnWidth, WindowsSize.Y + WindowsGap - LabelGap), MouseFilter = MouseFilterEnum.Ignore };
-        place.AddChild(Look.Picture(Look.Ui(UiNames.ShopWindows), new Rect2(new Vector2((ShopPage.ColumnWidth - WindowsSize.X) / 2, 0), WindowsSize)));
+        var place = new Control { Name = "Windows", CustomMinimumSize = new Vector2(Spacing.ScreenContent, WindowsSize.Y + WindowsGap - LabelGap), MouseFilter = MouseFilterEnum.Ignore };
+        place.AddChild(Look.Picture(Look.Ui(UiNames.ShopWindows), new Rect2(new Vector2((Spacing.ScreenContent - WindowsSize.X) / 2, 0), WindowsSize)));
         return place;
     }
 

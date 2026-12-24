@@ -114,7 +114,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         column.AddChild(_content);
         column.AddChild(_unsafe);
         _content.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        _content.CustomMinimumSize = new Vector2(HudStyle.ContentWidth, 0);
+        _content.CustomMinimumSize = new Vector2(Spacing.ScreenContent, 0);
 
         var status = HudStyle.Spaced(new HBoxContainer(), Spacing.Parts);
         status.CustomMinimumSize = new Vector2(0, 80);
@@ -132,13 +132,13 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
         AddChild(_announcement);
         AddChild(_wholeBoard);
-        var icon = HudStyle.Picture(Look.Ui(UiNames.IconWholeBoard));
+        var icon = Look.Picture(Look.Ui(UiNames.IconWholeBoard), default);
         _wholeBoard.AddChild(icon);
         icon.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         (icon.OffsetLeft, icon.OffsetTop, icon.OffsetRight, icon.OffsetBottom) = (40, 34, -40, -48);
 
         AddChild(_openMenu);
-        var lines = HudStyle.Picture(Look.Ui(UiNames.IconMenu));
+        var lines = Look.Picture(Look.Ui(UiNames.IconMenu), default);
         _openMenu.AddChild(lines);
         (lines.Position, lines.Size) = (new Vector2(35, 30), new Vector2(90, 90));
 
@@ -476,7 +476,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         }
 
         var top = Mathf.Lerp(16, 60, air);
-        const float half = HudStyle.ContentWidth / 2f;
+        const float half = Spacing.ScreenContent / 2f;
         foreach (var part in new Control[] { _opponents, _openMenu })
         {
             part.SetAnchorsPreset(LayoutPreset.CenterTop);
@@ -525,7 +525,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private void BuildWarning()
     {
         AddChild(_warning);
-        _warning.CustomMinimumSize = new Vector2(HudStyle.ContentWidth, 180);
+        _warning.CustomMinimumSize = new Vector2(Spacing.ScreenContent, 180);
         _warningText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _warning.AddChild(_warningText);
     }

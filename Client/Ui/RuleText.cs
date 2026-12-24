@@ -22,7 +22,7 @@ internal sealed partial class RuleText : VBoxContainer
     public RuleText()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeConstantOverride("separation", 16);
+        AddThemeConstantOverride("separation", Spacing.Label);
     }
 
     /// <param name="detailed"><c>false</c> shows only what the ability does.</param>
@@ -44,7 +44,7 @@ internal sealed partial class RuleText : VBoxContainer
     private static HBoxContainer WithMark(RichTextLabel text)
     {
         var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", 18);
+        row.AddThemeConstantOverride("separation", Spacing.Label);
         var mark = Look.Picture(Look.Ui(UiNames.IconUseLeft), default);
         // Level with the small letters of the first line.
         var place = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkBegin };

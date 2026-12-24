@@ -19,6 +19,7 @@ Sizes are in units of the 1080 wide viewport. In the code they are in [`Client/U
 | Filters and chips in a row | Gaps of 8 |
 | A thing and its own label or price | 16 |
 | Parts of one section | 24 |
+| Things in a row that do not belong together, e.g. two tags | 40 |
 | Two sections | 72. In the shop 136, because every section has its own color |
 | Window over the screen | 960 wide, content 48 from its edges |
 | Title of a window and the line below it | 8, and 24 to the next part. The same in every window |
@@ -136,4 +137,4 @@ These parts are from before the grid. Bring them to it when their screen is chan
 - Frames in the theme have inner margins such as 14, 22 and 36.
 - The match sets some gaps by hand, for example 6, 13 and 26, and a few screens have their own colors.
 
-`UiStyleTests` finds text sizes, colors and gaps written by hand in the screens. The ones from before the test are counted there: lower the number when you remove one, and do not raise it.
+`UiStyleTests` finds text sizes, colors and gaps written by hand in the screens and in `Client/Ui`. The ones from before the test are counted there: lower the number when you remove one, and do not raise it.

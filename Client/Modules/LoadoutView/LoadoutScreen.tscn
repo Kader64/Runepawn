@@ -130,47 +130,11 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="SetHeader" type="Panel" parent="Content/Page/Column"]
+[node name="SetHeader" type="CenterContainer" parent="Content/Page/Column"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-size_flags_horizontal = 4
-custom_minimum_size = Vector2(856, 128)
 mouse_filter = 2
-theme_type_variation = &"SetRibbonPanel"
-
-[node name="Trim" type="Panel" parent="Content/Page/Column/SetHeader"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"SetRibbonTrimPanel"
-
-[node name="SetName" type="Label" parent="Content/Page/Column/SetHeader"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 72.0
-offset_top = 8.0
-offset_right = 640.0
-offset_bottom = 106.0
-mouse_filter = 2
-theme_type_variation = &"SubheadingLabel"
-vertical_alignment = 1
-
-[node name="SetCount" type="Label" parent="Content/Page/Column/SetHeader"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 656.0
-offset_top = 8.0
-offset_right = 784.0
-offset_bottom = 106.0
-mouse_filter = 2
-theme_type_variation = &"SubheadingLabel"
-horizontal_alignment = 2
-vertical_alignment = 1
 
 [node name="NoPawns" type="Label" parent="Content/Page/Column"]
 unique_name_in_owner = true

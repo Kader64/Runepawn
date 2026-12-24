@@ -29,7 +29,7 @@ internal sealed partial class ScreenMessage : VBoxContainer
     {
         MouseFilter = MouseFilterEnum.Ignore;
         Alignment = AlignmentMode.Center;
-        AddThemeConstantOverride("separation", 32);
+        AddThemeConstantOverride("separation", Spacing.Parts);
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         (OffsetLeft, OffsetRight) = (SideEdge, -SideEdge);
         _text.Text = LoadingText;

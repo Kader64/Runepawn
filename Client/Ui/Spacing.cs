@@ -12,6 +12,8 @@ internal static class Spacing
     public const int Label = 16;
     /// <summary>Between the parts of one section, and between things in a row.</summary>
     public const int Parts = 24;
+    /// <summary>Between things in a row that do not belong together, e.g. two tags, or the name of a section and its line.</summary>
+    public const int Loose = 40;
 
     /// <summary>From the side of the screen to its content.</summary>
     public const int ScreenEdge = 24;

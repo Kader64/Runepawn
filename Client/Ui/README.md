@@ -10,7 +10,7 @@ Approved by Kader. They apply to every change that a player sees.
 2. When something almost fits, give it an option instead of making a copy. Do not add an option for the logic of a single screen.
 3. When nothing fits, look at the [parts that stayed in the modules](#parts-in-the-modules). If one of them fits, move it here and use it in both places. Do not search the code of other modules, the list is enough.
 4. When still nothing fits, build a new part. Buttons, cards, windows, headers and animations of the interface go here from the start. A part of only one screen goes to its module.
-5. Take distances from `Spacing`, colors from the theme and `UiColors`, fonts from the theme, and sizes of text from the theme or `TextSize`. Do not write them by hand: `UiStyleTests` finds it.
+5. Take distances from `Spacing`, colors from the theme and `UiColors`, fonts from the theme, and sizes of text from the theme or `TextSize`. Do not write them by hand: `UiStyleTests` finds it, here and in the modules.
 6. Everything graphic that is used more than once is shared: fonts, colors, icons, pictures, frames, sounds of the interface and animations, not only components. Files are in [`Assets/Ui`](../../Assets/Ui/README.md), and the fonts and the theme in `Client/App/Theme`.
 7. Only looks, animations and touch are here. No requests to the server, no purchases, no rules of the game and no knowledge about a module: a component gets its data and reports what the player did. It uses `Shared/Contracts` and nothing else of the game, and the architecture test checks it.
 8. Whoever adds, changes or moves a part corrects the lists in the same pull request, one line for each part.
@@ -51,17 +51,20 @@ Texts used by several screens are in `Translations`, under keys that start with 
 
 ## Parts in the modules
 
-Each is used on one screen. Move it here when a second screen needs it.
+Each is used in one module, some of them on several screens of it. Move it here when another module needs it.
 
 | Module | Part | What it is |
 | --- | --- | --- |
 | `Menu` | `TabPager`, `MenuTab` | Pages that change with a swipe, and a button of the tab bar |
 | `Menu` | `ScreenBackground`, `WholeScreen` | A picture behind a whole page, also next to the camera |
+| `Menu` | `WelcomePage`, `BattlePage`, `SearchPage` | `DesignedPage`s: loading and login, the Battle tab, and the search |
+| `Menu` | `SearchOverlay` | Covers the menu during a search and shows its time |
 | `Menu` | `PawnShowcase` | The four pawns on the stone podium |
 | `Menu` | `RuneRing`, `Runes` | The ring that shows the time of the search, and the shapes of the runes |
 | `Menu` | `SearchBlock`, `SearchPlayers` | The time until the player may search again, and the players who wait |
 | `Menu` | `LanguageWindow`, `ModeWindow` | Two `TitledWindow`s with a choice |
 | `LoadoutView` | `CollectionCard`, `PawnCase` | A card with its state or price, and the case with the loadout |
+| `ShopView` | `ShopPage` | The `SpringPage` of the shop |
 | `ShopView` | `Wall`, `NewItems`, `SetWindow` | The wall of the shop, what the player has just bought, and the window of a set |
 | `MatchView` | `OpponentRow`, `EnemyBanner`, `OpponentTile`, `PlayerPlate`, `ResultRow` | Plates of the players |
 | `MatchView` | `CardRow`, `PortraitCard`, `Portrait`, `PawnCard` | The pawns of the player during a match |

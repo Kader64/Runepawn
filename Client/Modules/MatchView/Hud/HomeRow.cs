@@ -9,7 +9,7 @@ namespace Runepawn.Client.MatchView.Hud;
 internal sealed partial class HomeRow : HBoxContainer
 {
     private readonly TextureRect[] _pawns =
-        [.. Enumerable.Range(0, Board.PawnsPerPlayer).Select(_ => HudStyle.Picture(null, new Vector2(58, 70)))];
+        [.. Enumerable.Range(0, Board.PawnsPerPlayer).Select(_ => Look.Symbol(null, new Vector2(58, 70)))];
 
     /// <summary>One of <see cref="UiNames"/>.</summary>
     public string HomeIcon { get; init; } = UiNames.IconPawnHome;

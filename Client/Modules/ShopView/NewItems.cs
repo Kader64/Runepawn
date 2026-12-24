@@ -40,7 +40,7 @@ internal sealed partial class NewItems : WindowLayer
     {
         Look.Clear(_rows);
         var title = Look.Line(bought.Commander is not null ? "shop.new.commander" : bought.Pawns.Count > 1 ? "shop.new.pawns" : "shop.new.pawn",
-            ThemeVariations.TitleLabel, new Rect2(0, 0, ShopPage.ColumnWidth, 140));
+            ThemeVariations.TitleLabel, new Rect2(0, 0, Spacing.ScreenContent, 140));
         title.CustomMinimumSize = title.Size;
         title.AddThemeColorOverride("font_color", UiColors.Amber);
         _rows.AddChild(title);

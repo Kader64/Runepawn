@@ -42,7 +42,7 @@ internal sealed partial class UseMarks : HBoxContainer
 
         while (_icons.Count < icons.Count)
         {
-            var icon = HudStyle.Picture(null, new Vector2(_size, _size));
+            var icon = Look.Symbol(null, new Vector2(_size, _size));
             _icons.Add(icon);
             AddChild(icon);
             // The number stays behind the icons.

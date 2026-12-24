@@ -30,7 +30,7 @@ internal sealed partial class WaitingEffects : HBoxContainer
             RemoveChild(icon);
             icon.QueueFree();
         }
-        foreach (var effect in effects) AddChild(HudStyle.Picture(Look.Ui(UiNames.Effect(effect)), new Vector2(_size, _size)));
+        foreach (var effect in effects) AddChild(Look.Symbol(Look.Ui(UiNames.Effect(effect)), new Vector2(_size, _size)));
         Visible = effects.Count > 0;
     }
 }

@@ -32,16 +32,24 @@ internal static class Look
         commander is { Uses: null, CooldownTurns: null } ? UiNames.IconPassive : Icon(commander.Uses, commander.CooldownTurns);
 
     /// <summary>A picture at a fixed place, which lets touches through.</summary>
-    public static TextureRect Picture(Texture2D? texture, Rect2 place) => new()
+    public static TextureRect Picture(Texture2D? texture, Rect2 place, TextureRect.StretchModeEnum stretch = TextureRect.StretchModeEnum.KeepAspectCentered) => new()
     {
         Texture = texture,
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        StretchMode = stretch,
         TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps,
         MouseFilter = Control.MouseFilterEnum.Ignore,
         Position = place.Position,
         Size = place.Size,
     };
+
+    /// <summary>A picture in a row or a column, which keeps this size there.</summary>
+    public static TextureRect Symbol(Texture2D? texture, Vector2 size)
+    {
+        var picture = Picture(texture, default);
+        picture.CustomMinimumSize = size;
+        return picture;
+    }
 
     public static Panel Plate(string variation, Rect2 place) => new()
     {

@@ -22,6 +22,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
 
     private const float ScrollSeconds = 0.3f;
     private const int SmallestFilterFont = 28;
+    private const float SetRibbonWidth = 856;
 
     private readonly CancellationTokenSource _closed = new();
     private LoadoutEditor _editor = null!;
@@ -64,8 +65,6 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         _case.PlacePressed += OnPlacePressed;
         _case.StatusPressed += OnStatusPressed;
         AddFilters();
-        var count = GetNode<Label>("%SetCount");
-        count.AddThemeFontOverride("font", count.GetThemeFont("font", ThemeVariations.PriceLabel));
 
         Resized += FitColumns;
         FitColumns();
@@ -174,11 +173,8 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         var header = GetNode<Control>("%SetHeader");
         header.Visible = _set is not null;
         if (_set is not { } set) return;
-        header.SelfModulate = new Color(set.Color);
-        var name = GetNode<Label>("%SetName");
-        name.Text = set.NameKey;
-        Look.Fit(name, TextSize.Subheading);
-        GetNode<Label>("%SetCount").Text = $"{set.Pawns.Count(_editor.Owns)}/{PawnSetDefinition.Size}";
+        Look.Clear(header);
+        header.AddChild(Plates.Ribbon(set.NameKey, new Color(set.Color), $"{set.Pawns.Count(_editor.Owns)}/{PawnSetDefinition.Size}", SetRibbonWidth));
     }
 
     /// <summary>With a single commander, already in the case, there is nothing to choose.</summary>

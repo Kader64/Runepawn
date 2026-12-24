@@ -6,43 +6,46 @@ using Xunit;
 namespace Runepawn.Client.Tests.App;
 
 /// <summary>
-/// Finds text sizes, colors and gaps that a screen sets by hand instead of taking them from <c>Client/Ui</c>, as <c>Docs/ui-style.md</c> asks.
+/// Finds text sizes, colors and gaps that a screen or a shared part sets by hand instead of taking them from <c>Client/Ui</c>, as <c>Docs/ui-style.md</c> asks.
 /// It reads the files as text, without starting Godot.
 /// </summary>
 public sealed partial class UiStyleTests
 {
     private static readonly string Client = FindClient();
 
-    /// <summary>Colors of the 3D scenes, the board and the effects, which are no part of the interface.</summary>
+    /// <summary>Colors of the 3D scenes, the board and the effects, which are no part of the interface, and the shared list itself.</summary>
     private static readonly string[] OwnColors =
-        ["Modules/MatchView/Stage/", "Modules/Menu/Controls/PawnShowcase.cs", "Modules/Menu/Controls/RuneRing.cs"];
+        ["Ui/UiColors.cs", "Modules/MatchView/Stage/", "Modules/Menu/Controls/PawnShowcase.cs", "Modules/Menu/Controls/RuneRing.cs"];
 
     /// <summary>Colors from before this test. Lower a number when you remove one, and do not raise it.</summary>
     private static readonly Dictionary<string, int> OldColors = new()
     {
-        ["MatchView/Hud/PortraitCard.cs"] = 1,
-        ["MatchView/Hud/TurnTimer.cs"] = 1,
-        ["Menu/Controls/MenuTab.cs"] = 1,
-        ["Menu/Controls/SearchPlayers.cs"] = 2,
-        ["Menu/HomeScreen.tscn"] = 1,
-        ["ShopView/ShopScreen.cs"] = 1,
+        ["Modules/MatchView/Hud/PortraitCard.cs"] = 1,
+        ["Modules/MatchView/Hud/TurnTimer.cs"] = 1,
+        ["Modules/Menu/Controls/MenuTab.cs"] = 1,
+        ["Modules/Menu/Controls/SearchPlayers.cs"] = 2,
+        ["Modules/Menu/HomeScreen.tscn"] = 1,
+        ["Modules/ShopView/ShopScreen.cs"] = 1,
+        ["Ui/CharacterWindow.cs"] = 1,
+        ["Ui/Plates.cs"] = 2,
+        ["Ui/RuleText.cs"] = 5,
     };
 
     /// <summary>Gaps from before this test. Lower a number when you remove one, and do not raise it.</summary>
     private static readonly Dictionary<string, int> OldGaps = new()
     {
-        ["MatchView/Hud/CardRow.cs"] = 1,
-        ["MatchView/Hud/EnemyBanner.cs"] = 1,
-        ["MatchView/Hud/MatchHud.cs"] = 2,
-        ["MatchView/Hud/OpponentTile.cs"] = 2,
-        ["MatchView/Hud/PawnCard.cs"] = 4,
-        ["MatchView/Hud/TurnPanel.cs"] = 2,
-        ["MatchView/Hud/TurnTimer.cs"] = 1,
-        ["MatchView/Hud/UseMarks.cs"] = 1,
-        ["MatchView/Hud/WaitingEffects.cs"] = 1,
-        ["Menu/LoadingScreen.tscn"] = 1,
-        ["Menu/LoginScreen.tscn"] = 1,
-        ["Menu/SettingsScreen.tscn"] = 2,
+        ["Modules/MatchView/Hud/CardRow.cs"] = 1,
+        ["Modules/MatchView/Hud/EnemyBanner.cs"] = 1,
+        ["Modules/MatchView/Hud/MatchHud.cs"] = 2,
+        ["Modules/MatchView/Hud/OpponentTile.cs"] = 2,
+        ["Modules/MatchView/Hud/PawnCard.cs"] = 4,
+        ["Modules/MatchView/Hud/TurnPanel.cs"] = 2,
+        ["Modules/MatchView/Hud/TurnTimer.cs"] = 1,
+        ["Modules/MatchView/Hud/UseMarks.cs"] = 1,
+        ["Modules/MatchView/Hud/WaitingEffects.cs"] = 1,
+        ["Modules/Menu/LoadingScreen.tscn"] = 1,
+        ["Modules/Menu/LoginScreen.tscn"] = 1,
+        ["Modules/Menu/SettingsScreen.tscn"] = 2,
     };
 
     [Fact]
@@ -58,11 +61,11 @@ public sealed partial class UiStyleTests
 
     [Fact]
     public void Code_takes_text_sizes_from_the_list() =>
-        Assert.Empty(Files("Modules", "*.cs").Concat(Files("Ui", "*.cs")).SelectMany(file => File.ReadLines(Path.Combine(Client, file))
+        Assert.Empty(CodeFiles().SelectMany(file => File.ReadLines(Path.Combine(Client, file))
             .Where(line => CodeTextSize().IsMatch(Place().Replace(line, ""))).Select(line => $"{file}: {line.Trim()}")));
 
     [Fact]
-    public void Screens_take_colors_from_the_shared_list()
+    public void Screens_and_shared_parts_take_colors_from_the_shared_list()
     {
         var shared = SharedColor().Matches(Read("Ui/UiColors.cs")).Select(match => match.Groups[1].Value).ToHashSet();
 
@@ -73,13 +76,15 @@ public sealed partial class UiStyleTests
 
     /// <summary>In code a gap has a name from <c>Spacing</c>. A scene cannot use the names, so there it is a multiple of 8.</summary>
     [Fact]
-    public void Screens_take_gaps_from_the_shared_list() =>
+    public void Screens_and_shared_parts_take_gaps_from_the_shared_list() =>
         Assert.Equal<string>(Sorted(OldGaps), Count(file => file.EndsWith(".cs", StringComparison.Ordinal)
             ? CodeGap().Count(Read(file))
             : SceneGap().Matches(Read(file)).Count(match => int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) % 8 != 0)));
 
-    private static List<string> Count(Func<string, int> count) => Sorted(Files("Modules", "*.cs").Concat(Files("Modules", "*.tscn"))
-        .Select(file => file["Modules/".Length..]).Select(file => KeyValuePair.Create(file, count("Modules/" + file))).Where(pair => pair.Value > 0));
+    private static List<string> Count(Func<string, int> count) => Sorted(CodeFiles().Concat(Files("Modules", "*.tscn"))
+        .Select(file => KeyValuePair.Create(file, count(file))).Where(pair => pair.Value > 0));
+
+    private static IEnumerable<string> CodeFiles() => Files("Modules", "*.cs").Concat(Files("Ui", "*.cs"));
 
     private static List<string> Sorted(IEnumerable<KeyValuePair<string, int>> counts) =>
         [.. counts.Select(pair => $"{pair.Key}: {pair.Value}").Order(StringComparer.Ordinal)];
@@ -120,9 +125,9 @@ public sealed partial class UiStyleTests
     [GeneratedRegex(@"olor = Color\((?!1, 1, 1,)([\d.]+), ([\d.]+), ([\d.]+),")]
     private static partial Regex SceneColor();
 
-    [GeneratedRegex(@"(?:ConstantOverride\(""(?:\w*separation|margin_\w+)"", |HudStyle\.Spaced\(.*, )-?[1-9]\d*\)")]
+    [GeneratedRegex(@"(?:ConstantOverride\(""(?:(?:[hv]_)?separation|margin_\w+)"", |HudStyle\.Spaced\(.*, )-?[1-9]\d*\)")]
     private static partial Regex CodeGap();
 
-    [GeneratedRegex(@"theme_override_constants/(?:\w*separation|margin_\w+) = (-?\d+)")]
+    [GeneratedRegex(@"theme_override_constants/(?:(?:[hv]_)?separation|margin_\w+) = (-?\d+)")]
     private static partial Regex SceneGap();
 }

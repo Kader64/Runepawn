@@ -6,7 +6,6 @@ namespace Runepawn.Client.ShopView;
 /// <summary>The sections of the shop, with the wall over the whole width behind them.</summary>
 internal sealed partial class ShopPage : SpringPage
 {
-    public const float ColumnWidth = 1032;
 
     private readonly Wall _wall = new() { Name = "Wall" };
 

@@ -16,7 +16,7 @@ internal sealed partial class TurnPanel : Control
 
     public override void _Ready()
     {
-        CustomMinimumSize = new Vector2(HudStyle.ContentWidth, 248);
+        CustomMinimumSize = new Vector2(Spacing.ScreenContent, 248);
         MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_info);
         AddChild(_button);
@@ -42,7 +42,7 @@ internal sealed partial class TurnPanel : Control
     /// <summary>A picture, a title and a line of text under it.</summary>
     private sealed partial class Face : HBoxContainer
     {
-        private readonly TextureRect _picture = HudStyle.Picture(null, new Vector2(210, 180));
+        private readonly TextureRect _picture = Look.Symbol(null, new Vector2(210, 180));
         private readonly Label _title = new() { ThemeTypeVariation = ThemeVariations.HeadingLabel, AutoTranslateMode = AutoTranslateModeEnum.Disabled };
         private readonly Label _text = HudStyle.Outlined(HudStyle.Text(TextSize.Text), 12);
 

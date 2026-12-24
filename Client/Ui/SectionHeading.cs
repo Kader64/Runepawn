@@ -12,7 +12,7 @@ internal sealed partial class SectionHeading : HBoxContainer
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeConstantOverride("separation", 40);
+        AddThemeConstantOverride("separation", Spacing.Loose);
         AddChild(new Label { Text = Text, ThemeTypeVariation = ThemeVariations.HeadingLabel, MouseFilter = MouseFilterEnum.Ignore });
         var line = Look.Picture(Look.Ui(UiNames.Ornament), default);
         line.SizeFlagsHorizontal = SizeFlags.ExpandFill;

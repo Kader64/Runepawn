@@ -18,8 +18,8 @@ internal sealed partial class OpponentTile(SeatInfo player) : OpponentPanel(play
     private readonly HBoxContainer _title = HudStyle.Spaced(new HBoxContainer(), 6);
     private readonly HBoxContainer _homes = HudStyle.Spaced(new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }, 6);
     private readonly TextureRect[] _pawns =
-        [.. Enumerable.Range(0, Board.PawnsPerPlayer).Select(_ => HudStyle.Picture(null, new Vector2(34, 40)))];
-    private readonly TextureRect _bot = HudStyle.Picture(Look.Ui(UiNames.IconBot), new Vector2(40, 40));
+        [.. Enumerable.Range(0, Board.PawnsPerPlayer).Select(_ => Look.Symbol(null, new Vector2(34, 40)))];
+    private readonly TextureRect _bot = Look.Symbol(Look.Ui(UiNames.IconBot), new Vector2(40, 40));
     private readonly ProgressBar _time = new()
     {
         ShowPercentage = false,

@@ -61,8 +61,8 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Press(SetFilters[2]);
         Equal(3, Cards("%PawnGrid").Count);
         Check(_screen.GetNode<Control>("%SetHeader").Visible, "The ribbon names the set.");
-        Equal("set.barbarians.name", _screen.GetNode<Label>("%SetName").Text);
-        Equal("2/4", _screen.GetNode<Label>("%SetCount").Text);
+        Equal("set.barbarians.name", _screen.GetNode<Label>("%SetHeader/Ribbon/Name").Text);
+        Equal("2/4", _screen.GetNode<Label>("%SetHeader/Ribbon/Count").Text);
 
         // Both filters count: of the three only the Wolf is passive.
         Press(_screen.GetNode("%Filters").GetChild<Button>(1));

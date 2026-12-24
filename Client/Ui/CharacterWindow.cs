@@ -71,7 +71,7 @@ internal sealed partial class CharacterWindow : OfferWindow
 
         if (ability is not null) AddText(ability, ThemeVariations.AccentLabel, TextSize.Strong, align: HorizontalAlignment.Left).Name = "Ability";
         var row = new HBoxContainer { Name = "Tags", MouseFilter = Control.MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", 40);
+        row.AddThemeConstantOverride("separation", Spacing.Loose);
         foreach (var tag in tags) row.AddChild(Sign(tag));
         Rows.AddChild(row);
         AddRules(Texts.Translate(descriptionKey));

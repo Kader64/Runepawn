@@ -8,21 +8,10 @@ namespace Runepawn.Client.MatchView.Hud;
 /// <summary>Small helpers for panels that the shared theme does not have.</summary>
 internal static class HudStyle
 {
-    /// <summary>Panels are at most this wide, also on a wide screen.</summary>
-    public const int ContentWidth = 1032;
     /// <summary>The square button which opens the menu, next to the opponent.</summary>
     public const int MenuButtonSize = 160;
     /// <summary>What the menu button leaves for the opponent.</summary>
-    public const int OpponentWidth = ContentWidth - MenuButtonSize - 16;
-
-    public static TextureRect Picture(Texture2D? texture, Vector2 size = default) => new()
-    {
-        Texture = texture,
-        CustomMinimumSize = size,
-        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-        MouseFilter = Control.MouseFilterEnum.Ignore,
-    };
+    public const int OpponentWidth = Spacing.ScreenContent - MenuButtonSize - Spacing.Label;
 
     /// <summary>Bold letters with a dark edge, readable on any background.</summary>
     public static Label Outlined(Label label, int width)

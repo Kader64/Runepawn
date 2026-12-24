@@ -58,18 +58,20 @@ internal static class Plates
     {
         const float textEdge = 72, countWidth = 110;
         var place = new Rect2(0, 0, width, RibbonHeight);
-        var ribbon = new Control { CustomMinimumSize = place.Size, Size = place.Size, MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        var ribbon = new Control { Name = "Ribbon", CustomMinimumSize = place.Size, Size = place.Size, MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         var cloth = Look.Plate(ThemeVariations.SetRibbonPanel, place);
         cloth.SelfModulate = color;
         ribbon.AddChild(cloth);
         ribbon.AddChild(Look.Plate(ThemeVariations.SetRibbonTrimPanel, place));
         var label = Look.Line(name, ThemeVariations.SubheadingLabel, new Rect2(textEdge, 8, width - textEdge * 2 - (count is null ? 0 : countWidth), 98),
             align: count is null ? HorizontalAlignment.Center : HorizontalAlignment.Left);
+        label.Name = "Name";
         ribbon.AddChild(label);
         label.Ready += () => Look.Fit(label, TextSize.Subheading);
         if (count is null) return ribbon;
 
         var number = Look.Plain(count, ThemeVariations.SubheadingLabel, new Rect2(width - textEdge - countWidth, 8, countWidth, 98), align: HorizontalAlignment.Right);
+        number.Name = "Count";
         ribbon.AddChild(number);
         // The digits of the prices, with the outline of a heading.
         number.Ready += () => number.AddThemeFontOverride("font", number.GetThemeFont("font", ThemeVariations.PriceLabel));
