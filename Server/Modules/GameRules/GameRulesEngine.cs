@@ -17,9 +17,9 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             throw new ArgumentException($"Unknown starting seat {setup.StartingSeat}.", nameof(setup));
 
         var seats = setup.Seats.Select((loadout, seat) => CreateSeat(seat, loadout)).ToArray();
-        var state = new GameState(setup.StartingSeat, 1, TurnPhase.BeforeRoll, null, false, seats, [], []);
+        var state = new GameState(setup.StartingSeat, 1, TurnPhase.BeforeRoll, null, false, seats, [], []) { StartingSeat = setup.StartingSeat };
         return new RulesOutcome(state,
-            [new EmittedEvent(new GameStarted(setup.StartingSeat)), new EmittedEvent(new TurnStarted(setup.StartingSeat, 1))]);
+            [new EmittedEvent(new GameStarted(setup.StartingSeat)), new EmittedEvent(new TurnStarted(setup.StartingSeat, state.TurnNumber, state.Round))]);
     }
 
     public IReadOnlyList<LegalAction> GetLegalActions(GameState state) => GetLegalActions(new Play(state, rules));
@@ -79,7 +79,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         state.Seats,
         state.Traps,
         state.FinishedSeats,
-        state.RollOnlyFor) { Runes = state.Runes };
+        state.RollOnlyFor) { Runes = state.Runes, Round = state.Round };
 
     private SeatState CreateSeat(int seat, MatchLoadout loadout)
     {
@@ -322,9 +322,11 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             play.Update(pawn with { LeftBaseThisTurn = false });
         play.Emit(new TurnEnded(seat));
 
+        var next = NextSeat(play.State);
         play.State = play.State with
         {
-            ActiveSeat = NextSeat(play.State),
+            ActiveSeat = next,
+            Round = play.State.Round + (OrderInRound(play.State, next) <= OrderInRound(play.State, seat) ? 1 : 0),
             TurnNumber = play.State.TurnNumber + 1,
             Phase = TurnPhase.BeforeRoll,
             Roll = null,
@@ -332,7 +334,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             RollOnlyFor = null,
         };
         TickCooldowns(play, play.State.ActiveSeat);
-        play.Emit(new TurnStarted(play.State.ActiveSeat, play.State.TurnNumber));
+        play.Emit(new TurnStarted(play.State.ActiveSeat, play.State.TurnNumber, play.State.Round));
         play.ForPassivesOnTrack((passive, pawn) => passive.MovePawnsAtTurnStart(play, pawn));
         play.ForPassivesOnTrack((passive, pawn) => passive.OnTurnStarted(play, pawn));
     }
@@ -341,6 +343,9 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     private static int NextSeat(GameState state) => Enumerable.Range(1, state.Seats.Count)
         .Select(i => (state.ActiveSeat + i) % state.Seats.Count)
         .First(seat => !state.FinishedSeats.Contains(seat));
+
+    /// <summary>0 for the seat that began the match. It keeps its place in the order also after it has finished.</summary>
+    private static int OrderInRound(GameState state, int seat) => (seat - state.StartingSeat + state.Seats.Count) % state.Seats.Count;
 
     private static void EndStatusesWithoutCause(Play play)
     {

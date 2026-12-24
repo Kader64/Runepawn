@@ -23,7 +23,7 @@ public sealed class TurnTests
         Assert.All(game.State.Seats.SelectMany(s => s.Pawns), p => Assert.Equal(PawnZone.StartBase, p.Location.Zone));
         Assert.Equal([null, null, 2, 3], game.State.Seats[0].Pawns.Select(p => p.AbilityUsesLeft));
         Assert.Equal(1, game.State.Seats[0].CommanderUsesLeft);
-        Assert.Equal([new GameStarted(1), new TurnStarted(1, 1)], game.Events.Select(e => e.Event));
+        Assert.Equal([new GameStarted(1), new TurnStarted(1, 1, 1)], game.Events.Select(e => e.Event));
     }
 
     [Fact]
@@ -70,9 +70,37 @@ public sealed class TurnTests
     {
         var game = new Scenario().Roll(3);
 
-        Assert.Equal([new DiceRolled(0, 3, false), new TurnEnded(0), new TurnStarted(1, 2)], game.Events);
+        Assert.Equal([new DiceRolled(0, 3, false), new TurnEnded(0), new TurnStarted(1, 2, 1)], game.Events);
         Assert.Equal(TurnPhase.BeforeRoll, game.State.Phase);
         Assert.Null(game.State.Roll);
+    }
+
+    [Fact]
+    public void Round_grows_when_everyone_has_had_a_turn()
+    {
+        var game = new Scenario(players: 3);
+        // The match was started by the last seat, so a round ends with seat 1.
+        game.State = game.State with { ActiveSeat = 2, StartingSeat = 2 };
+
+        game.PassTurn().PassTurn();
+        Assert.Equal((1, 1), (game.State.ActiveSeat, game.State.Round));
+        game.PassTurn();
+        Assert.Equal((2, 2), (game.State.ActiveSeat, game.State.Round));
+        Assert.Equal(new TurnStarted(2, 4, 2), game.Events[^1]);
+        Assert.Equal(2, new GameRulesEngine(Scenario.Rulebook).GetView(game.State, 0).Round);
+    }
+
+    [Fact]
+    public void Round_grows_also_after_the_player_who_began_has_finished()
+    {
+        var game = new Scenario(players: 3);
+        foreach (var pawn in game.State.Seats[0].Pawns) game.At(pawn.Pawn, Board.HomeSteps);
+        game.State = game.State with { ActiveSeat = 1, FinishedSeats = [0] };
+
+        game.PassTurn();
+        Assert.Equal((2, 1), (game.State.ActiveSeat, game.State.Round));
+        game.PassTurn();
+        Assert.Equal((1, 2), (game.State.ActiveSeat, game.State.Round));
     }
 
     [Fact]
