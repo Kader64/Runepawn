@@ -2,7 +2,9 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
-## Next version
+## 0.5.1 (2026-12-24)
+
+The server of 0.5.0 works with this version.
 
 **Loadout and shop**
 
