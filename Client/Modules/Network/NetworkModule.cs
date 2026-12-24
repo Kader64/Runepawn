@@ -45,6 +45,7 @@ internal static class NetworkModule
 
         services.AddSingleton<ISessionClient>(s => s.GetRequiredService<SessionClient>());
         services.AddSingleton<ILoadoutClient, LoadoutClient>();
+        services.AddSingleton<IEconomyClient, EconomyClient>();
         services.AddSingleton<IMatchmakingClient>(s => s.GetRequiredService<GameConnection>());
         services.AddSingleton<IMatchClient>(s => s.GetRequiredService<GameConnection>());
         return services;

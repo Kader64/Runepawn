@@ -81,7 +81,8 @@ internal sealed class FakeMatchServer : IMatchClient, ILoadoutClient
         [
             new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", null, CooldownTurns: 3),
             new CommanderDefinition(Commanders.Herald, "commander.herald.name", "commander.herald.description", null),
-        ]);
+        ],
+        []);
 
     private static PawnDefinition Pawn(PawnTypeId pawn, AbilityId ability, AbilityKind kind, int? uses, int? cooldown = null) => new(pawn, $"pawn.{pawn}.name",
         new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses, cooldown));

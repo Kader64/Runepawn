@@ -16,6 +16,8 @@ public sealed class CharacterTextsTests
         Assert.All(polish.Values.Concat(english.Values), text => Assert.Matches("^[^{}]+$", text));
         Assert.All(PawnTypes.All, pawn => Assert.Contains($"pawn.{pawn}.name", polish.Keys));
         Assert.All(Abilities.All, ability => Assert.Contains($"ability.{ability}.description", polish.Keys));
+        Assert.Contains("set.mages.name", polish.Keys);
+        Assert.Contains("pawn.shaman.name", polish.Keys);
         Assert.All(Commanders.All, commander => Assert.Contains($"commander.{commander}.description", polish.Keys));
     }
 

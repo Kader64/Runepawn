@@ -36,7 +36,8 @@ internal sealed class FakeLoadoutClient : ILoadoutClient
                 Pawn(PawnTypes.Assassin, Abilities.Backstab, AbilityKind.Active, 1),
                 .. MorePawns,
             ],
-            [new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", 1), .. MoreCommanders]));
+            [new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", 1), .. MoreCommanders],
+            []));
 
     public Task<Result<CollectionResponse>> GetCollectionAsync(CancellationToken cancellationToken = default) =>
         Reply(new CollectionResponse(OwnedPawns, OwnedCommanders));

@@ -93,7 +93,7 @@ internal sealed class FakeServer : IAsyncDisposable
             Calls.Enqueue($"logout {request.RefreshToken}");
             return Results.NoContent();
         });
-        app.MapGet(ApiRoutes.Catalog, () => new CatalogResponse([], []));
+        app.MapGet(ApiRoutes.Catalog, () => new CatalogResponse([], [], []));
         app.MapGet(ApiRoutes.Collection, () => new CollectionResponse(PawnTypes.Mvp, Commanders.Mvp));
         app.MapGet(ApiRoutes.Loadout, () => new LoadoutResponse(new([.. PawnTypes.Mvp.Take(4)], Commanders.Oracle)));
         app.MapPut(ApiRoutes.Loadout, (SaveLoadoutRequest request) => request.Loadout.Pawns.Count == 4
