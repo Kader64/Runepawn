@@ -15,6 +15,10 @@ internal sealed partial class CollectionCard : Button
     /// <summary>From the edges of the card to the middle of an icon, the same in both directions.</summary>
     private const int IconInset = 62;
 
+    /// <summary>Places of the pictures. Both kinds of figures stand on the same line, 348 from the top.</summary>
+    private static readonly Rect2 PawnPlace = new(-8, -68, 344, 436);
+    /// <summary>Smaller, because a commander fills the whole picture: the highest one ends 32 below the edge of the card.</summary>
+    private static readonly Rect2 CommanderPlace = new(22, -3, 284, 360);
     private static readonly Rect2 PricePlace = new(44, 232, 240, 88);
     private static readonly NumberFormatInfo PriceFormat = new() { NumberGroupSeparator = "\u00a0" };
 
@@ -31,13 +35,13 @@ internal sealed partial class CollectionCard : Button
     /// <param name="price">In Crowns, for a pawn that the player can buy.</param>
     public static CollectionCard ForPawn(PawnDefinition pawn, Texture2D? picture, bool owned, bool chosen, int? price)
     {
-        var card = Create(pawn.NameKey, picture, AbilityFilter.Of(pawn.Ability).Icon, owned, chosen);
+        var card = Create(pawn.NameKey, picture, PawnPlace, AbilityFilter.Of(pawn.Ability).Icon, owned, chosen);
         if (price is { } crowns) card.AddChild(Price(crowns));
         return card;
     }
 
     public static CollectionCard ForCommander(CommanderDefinition commander, Texture2D? picture, bool owned, bool chosen) =>
-        Create(commander.NameKey, picture, null, owned, chosen);
+        Create(commander.NameKey, picture, CommanderPlace, null, owned, chosen);
 
     public override void _Ready() => Look.Fit(_name, NameSize, Width - 44);
 
@@ -68,11 +72,11 @@ internal sealed partial class CollectionCard : Button
         return plate;
     }
 
-    private static CollectionCard Create(string name, Texture2D? picture, string? icon, bool owned, bool chosen)
+    private static CollectionCard Create(string name, Texture2D? picture, Rect2 place, string? icon, bool owned, bool chosen)
     {
         var card = new CollectionCard { ThemeTypeVariation = chosen ? ThemeVariations.PawnCardChosen : ThemeVariations.PawnCard };
         card.AddChild(new Stage { Size = new Vector2(Width, Height), Shadow = new Vector2(98, 20), ShadowHeight = 138 });
-        var figure = Look.Picture(picture, new Rect2(Width / 2 - 172, -68, 344, 436));
+        var figure = Look.Picture(picture, place);
         if (!owned) figure.Modulate = Look.NotOwned;
         card.AddChild(figure);
         if (icon is not null) card.AddChild(Look.Picture(Look.Ui(icon), IconPlace(isLeft: true)));

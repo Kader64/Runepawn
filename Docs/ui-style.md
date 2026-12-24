@@ -27,6 +27,7 @@ Sizes are in units of the 1080 wide viewport.
 - An icon and a number form two fixed columns. Do not center them together, because then every price starts somewhere else.
 - In a price: the icon is 56 wide and starts 24 from the edge, the number starts 16 after the icon, and the old price ends 24 from the right edge.
 - In a row of filters the text starts right after the icon, so every button of the row reads the same way.
+- A figure stays inside the frame of its card with everything it holds or wears, and does not reach the icons in the corners. Its top is at least 24 below the edge of the card.
 - The ribbon of a set is 856 x 128, with its text 72 from both ends. Its color comes from the set.
 - Center an icon and its text on the face of a button, without the thick edge below it.
 - Icons of one group fill the same box. Both currencies are 90 x 98 on a field of 100 x 100, with the outline.
