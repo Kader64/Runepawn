@@ -74,7 +74,7 @@ internal sealed partial class UiGallery : Control
     }
 
     private static bool IsPicture(string file) =>
-        file.EndsWith(".png") || file is "logo.svg" or "ornament.svg" or "commander_niche.svg" or "case_hinge.svg";
+        file.EndsWith(".png") || file is "logo.svg" or "ornament.svg" or "commander_niche.svg" or "card_slot.svg";
 
     private async void SaveAndQuit()
     {

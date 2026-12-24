@@ -10,7 +10,7 @@ internal sealed partial class CollectionCard : Button
 {
     public const int Width = 328;
     private const int Height = 440;
-    private const int NameSize = 50;
+    private const int NameSize = 48;
     /// <summary>In the middle of the width, at the bottom of the portrait, so that the face stays visible.</summary>
     private static readonly Rect2 PricePlace = new(48, 232, 232, 88);
     private static readonly NumberFormatInfo PriceFormat = new() { NumberGroupSeparator = "\u00a0" };

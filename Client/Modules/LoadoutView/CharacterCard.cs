@@ -19,10 +19,13 @@ internal sealed partial class CharacterCard : Control
     public const float Ratio = 322 / Units;
 
     private static readonly Rect2 Window = new(16, 16, 208, 226);
-    /// <summary>In the upper corners of the window, the same distance from both sides.</summary>
-    private static readonly Rect2 LeftIcon = new(22, 22, 44, 44);
-    private static readonly Rect2 RightIcon = new(174, 22, 44, 44);
-    private static readonly Rect2 NamePlace = new(8, 248, 224, 56);
+    /// <summary>In the upper corners of the window, the same distance from its top and its side, and clear of the cut corner.</summary>
+    private static readonly Rect2 LeftIcon = new(28, 28, 40, 40);
+    private static readonly Rect2 RightIcon = new(172, 28, 40, 40);
+    /// <summary>Between the window and the lower edge of the frame.</summary>
+    private static readonly Rect2 NamePlace = new(8, 246, 224, 56);
+    /// <summary>The letters stand this much below the middle of their line, as a part of the font size.</summary>
+    private const float LetterDrop = 0.2f;
 
     private readonly Label? _name;
     private readonly int _nameSize;
@@ -47,6 +50,8 @@ internal sealed partial class CharacterCard : Control
 
         _nameSize = nameSize;
         _name = Look.Line(name, ThemeVariations.SubheadingLabel, nameSize, Scaled(NamePlace));
+        _name.Position += new Vector2(0, -nameSize * LetterDrop);
+        _name.AddThemeConstantOverride("outline_size", nameSize * 3 / 10);
         AddChild(_name);
     }
 

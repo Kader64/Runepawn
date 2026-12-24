@@ -71,8 +71,8 @@ public static class SoundNames
 /// <summary>
 /// File names, with the extension, of the layers of a character card, from the back: background, figure, frame, icons. A card is
 /// 240 x 322 units. The frame covers all of it. The background and the figure fill the window of the frame, 208 x 226 at (16, 16).
-/// The name goes below the window, 224 x 56 at (8, 248). The icons are 44 x 44 in the upper corners of the window: the kind of the ability
-/// at (22, 22), the check mark of a chosen card at (174, 22).
+/// The name goes below the window, with its letters centered on y = 274. The icons are 40 x 40 in the upper corners of the window: the kind of the ability
+/// at (28, 28), the check mark of a chosen card at (172, 28).
 /// </summary>
 public static class CardNames
 {
@@ -114,7 +114,8 @@ public static class UiNames
     /// <summary>Hollow in the pawn case in the shape of a pawn.</summary>
     public const string PawnDent = "pawn_dent.png";
     public const string CommanderNiche = "commander_niche.svg";
-    public const string CaseHinge = "case_hinge.svg";
+    /// <summary>Recess for a card in the pawn case: a card 224 wide lies in it with a rim of 8, so it is 240 x 316.</summary>
+    public const string CardSlot = "card_slot.svg";
 
     /// <summary>The die.</summary>
     public const string IconBattle = "icon_battle.png";

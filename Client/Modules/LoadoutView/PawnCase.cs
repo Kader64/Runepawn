@@ -11,8 +11,9 @@ namespace Runepawn.Client.LoadoutView;
 /// </summary>
 internal sealed partial class PawnCase : Control
 {
-    private const int FirstPlace = 64;
-    private const int PlaceStep = 232;
+    /// <summary>The first card, and the distance to the next one: a card is 224 wide with a gap of 24.</summary>
+    private static readonly Vector2 FirstPlace = new(32, 32);
+    private const int PlaceStep = Place.Width + 24;
     private const int StatusSize = 46;
 
     private readonly List<Place> _places = [];
@@ -31,7 +32,7 @@ internal sealed partial class PawnCase : Control
         for (var i = 0; i < LoadoutEditor.SlotCount; i++)
         {
             var slot = i;
-            var place = new Place { Name = $"Place{slot}", Position = new Vector2(FirstPlace + slot * PlaceStep, 60) };
+            var place = new Place { Name = $"Place{slot}", Position = FirstPlace + new Vector2(slot * PlaceStep, 0) };
             place.Pressed += () => PlacePressed?.Invoke(slot);
             _places.Add(place);
             GetNode("%Places").AddChild(place);
@@ -68,15 +69,18 @@ internal sealed partial class PawnCase : Control
         GetNode<Control>("%CommanderCaption").Visible = text == "";
     }
 
-    /// <summary>The card of a pawn, or a hollow when the place is empty.</summary>
+    /// <summary>A recess in the shape of a card, which stays around the card that lies in it.</summary>
     private sealed partial class Place : Button
     {
-        public const int Width = 208;
-        private const int Height = 280;
+        public const int Width = 224;
+        private const int Height = 300;
+        /// <summary>How far the recess reaches out from under the card.</summary>
+        private const int Rim = 8;
+        private const int NameSize = 36;
 
         private readonly Panel _frame = new() { ThemeTypeVariation = ThemeVariations.CaseSlotChosenPanel, MouseFilter = MouseFilterEnum.Ignore };
-        private readonly TextureRect _dent = Look.Picture(Look.Ui(UiNames.PawnDent), new Rect2(0, 0, Width, 224));
-        private readonly Label _empty = Look.Line("loadout.slot.empty", ThemeVariations.NoteLabel, 40, new Rect2(0, 216, Width, 56));
+        private readonly TextureRect _dent = Look.Picture(Look.Ui(UiNames.PawnDent), new Rect2(27, -24, 170, 216));
+        private readonly Label _empty = Look.Line("loadout.slot.empty", ThemeVariations.NoteLabel, NameSize, new Rect2(0, 222, Width, 56));
         private CharacterCard? _card;
 
         public Place()
@@ -88,8 +92,9 @@ internal sealed partial class PawnCase : Control
 
         public override void _Ready()
         {
-            _frame.Position = Vector2.One * -8;
-            _frame.Size = Size + Vector2.One * 16;
+            var recess = new Rect2(Vector2.Zero, Size).Grow(Rim);
+            (_frame.Position, _frame.Size) = (recess.Position, recess.Size);
+            AddChild(Look.Picture(Look.Ui(UiNames.CardSlot), recess));
             AddChild(_dent);
             AddChild(_empty);
             AddChild(_frame);
@@ -104,10 +109,10 @@ internal sealed partial class PawnCase : Control
                 RemoveChild(_card);
                 _card.QueueFree();
             }
-            _card = pawn is null ? null : new CharacterCard(pawn.Id.Value, set, pawn.NameKey, 40, Width);
+            _card = pawn is null ? null : new CharacterCard(pawn.Id.Value, set, pawn.NameKey, NameSize, Width);
             if (_card is null) return;
             AddChild(_card);
-            MoveChild(_card, 0);
+            MoveChild(_card, 1);
         }
     }
 }

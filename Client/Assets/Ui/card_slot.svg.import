@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://j2r72ou0ibfb"
-path="res://.godot/imported/case_hinge.svg-93a9979c7aea7dca8892089a5065ba97.ctex"
+uid="uid://dymcxnylukrex"
+path="res://.godot/imported/card_slot.svg-872b8b4f28a277363148e8ec19bc0671.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Ui/case_hinge.svg"
-dest_files=["res://.godot/imported/case_hinge.svg-93a9979c7aea7dca8892089a5065ba97.ctex"]
+source_file="res://Assets/Ui/card_slot.svg"
+dest_files=["res://.godot/imported/card_slot.svg-872b8b4f28a277363148e8ec19bc0671.ctex"]
 
 [params]
 
