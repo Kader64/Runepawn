@@ -19,6 +19,8 @@ internal sealed partial class UseMarks : HBoxContainer
         _number = HudStyle.Outlined(HudStyle.Text(size), 12);
         Alignment = AlignmentMode.Center;
         HudStyle.Spaced(this, 6);
+        // The digits of the font hang below the middle of the icons.
+        _number.AddThemeStyleboxOverride("normal", new StyleBoxEmpty { ContentMarginBottom = size * 0.25f });
         AddChild(_number);
     }
 
@@ -42,6 +44,8 @@ internal sealed partial class UseMarks : HBoxContainer
             var icon = HudStyle.Picture(null, new Vector2(_size, _size));
             _icons.Add(icon);
             AddChild(icon);
+            // The number stays behind the icons.
+            MoveChild(icon, _icons.Count - 1);
         }
         for (var i = 0; i < _icons.Count; i++)
         {

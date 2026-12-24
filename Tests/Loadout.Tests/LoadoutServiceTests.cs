@@ -40,7 +40,7 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
         var match = (await Loadouts.GetMatchLoadoutAsync(_player)).Value!;
 
         Assert.Equal(PawnTypes.All, collection.Pawns);
-        Assert.Equal(Commanders.Mvp, collection.Commanders);
+        Assert.Equal(Commanders.All, collection.Commanders);
         Assert.Equal(4, match.Pawns.Distinct().Count());
         Assert.Equal(Commanders.Oracle, match.Commander.Id);
     }

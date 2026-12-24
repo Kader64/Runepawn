@@ -11,7 +11,8 @@ from mathutils import Matrix, Vector
 
 MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
 HEADS = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin", "inferno", "soul_collector", "chivalry", "famine",
-         "siren")
+         "siren", "berserker", "snowman", "phoenix", "alchemist")
+COMMANDERS = ("oracle", "herald")
 COLLAR_RADIUS, NECK_DEPTH = 0.124, 0.021
 SIDES = ("blue", "red", "green", "yellow")
 SIGNS = {"SignBase": Vector((-4, -4)), "SignStart": Vector((-1, -5))}
@@ -48,8 +49,9 @@ expect(all(abs(d - 1) < .01 for d in mesh.dimensions), "dice: side is not 1")
 mesh, mats, _ = load("trap")
 expect("PlayerColor" in mats, "trap: no PlayerColor material")
 expect(max(mesh.dimensions[:2]) <= 1, "trap: wider than a tile")
-_, mats, _ = load("commander_oracle")
-expect("PlayerColor" in mats, "commander_oracle: no PlayerColor material")
+for commander in COMMANDERS:
+    _, mats, _ = load(f"commander_{commander}")
+    expect("PlayerColor" in mats, f"commander_{commander}: no PlayerColor material")
 
 
 def expect_tray(mesh, name, at, radius):

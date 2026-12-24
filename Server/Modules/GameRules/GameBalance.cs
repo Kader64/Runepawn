@@ -20,7 +20,12 @@ internal sealed class GameBalance
     {
         _abilities = file.Pawns.ToDictionary(pawn => new AbilityId(pawn.Ability.Id), pawn => pawn.Ability);
         _commanders = file.Commanders.ToDictionary(commander => new CommanderId(commander.Id));
+        Rules = file.Rules;
+        Effects = file.Effects;
     }
+
+    public RulesEntry Rules { get; }
+    public EffectsEntry Effects { get; }
 
     public static GameBalance Load()
     {
@@ -42,9 +47,15 @@ internal sealed class GameBalance
     public BalanceEntry Of(CommanderId commander) =>
         _commanders.TryGetValue(commander, out var entry) ? entry : throw new InvalidDataException($"{FileName}: commander {commander} is missing.");
 
-    private sealed record BalanceFile(IReadOnlyList<PawnEntry> Pawns, IReadOnlyList<BalanceEntry> Commanders);
+    private sealed record BalanceFile(IReadOnlyList<PawnEntry> Pawns, IReadOnlyList<BalanceEntry> Commanders, RulesEntry Rules, EffectsEntry Effects);
     private sealed record PawnEntry(BalanceEntry Ability);
 }
+
+/// <summary>Settings of the game that belong to no character.</summary>
+internal sealed record RulesEntry(int SureSixAfterTurns);
+
+/// <summary>Numbers of the effects that are the same for every character that gives them.</summary>
+internal sealed record EffectsEntry(int SpeedSteps);
 
 /// <summary>Settings of one ability or commander.</summary>
 /// <param name="Kind">For a commander only when it gives orders.</param>

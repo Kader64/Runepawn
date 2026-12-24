@@ -58,7 +58,7 @@ internal sealed partial class PortraitStudio : Node
             {
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
                 AmbientLightColor = Colors.White,
-                AmbientLightEnergy = 0.7f,
+                AmbientLightEnergy = 1.4f,
             },
         });
         viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-40, 30, 0), LightEnergy = 1.2f });

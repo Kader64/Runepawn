@@ -57,7 +57,7 @@ internal sealed partial class FigurePictures : Node
             {
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
                 AmbientLightColor = new Color("d8ccf0"),
-                AmbientLightEnergy = 1.2f,
+                AmbientLightEnergy = 2.4f,
             },
         });
         AddChild(_studio);

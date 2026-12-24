@@ -13,12 +13,12 @@ public sealed class EffectFilesTests
 {
     private static readonly string[] Effects =
     [
-        EffectNames.PawnMove, EffectNames.PawnCapture, EffectNames.PawnLeaveBase, EffectNames.PawnEnterHome, EffectNames.DiceRoll,
-        .. Abilities.All.Select(EffectNames.Ability), .. Commanders.Mvp.Select(EffectNames.Commander),
+        EffectNames.PawnMove, EffectNames.PawnCapture, EffectNames.PawnLeaveBase, EffectNames.PawnEnterHome, EffectNames.DiceRoll, EffectNames.DiceLucky,
+        .. Abilities.All.Select(EffectNames.Ability), .. Commanders.All.Select(EffectNames.Commander),
     ];
 
     [Fact]
-    public void Effect_scenes_match_the_contracts() => AssertNames(Effects, AssetFolders.Effects, ".tscn");
+    public void Effect_scenes_match_the_contracts() => AssertNames(Effects.Concat(EffectNames.StatusLoops.Select(EffectNames.Status)), AssetFolders.Effects, ".tscn");
 
     [Fact]
     public void Sounds_match_the_contracts() => AssertNames(Effects.Append(SoundNames.ButtonPress), AssetFolders.Sounds, ".wav");

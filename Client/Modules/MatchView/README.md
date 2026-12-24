@@ -39,6 +39,8 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 - **Colors:** the viewer is always blue and at the bottom, whichever seat they have. The others are red, green and yellow in turn order. `SeatStyle` gives every seat its panel and color. Each color has its own side of the board (`Palette.Side`), and a grove fills the sides where nobody plays.
 - **Opponents:** `OpponentRow` shows one wide banner in a duel and a tile for each opponent otherwise. Those who wait are darker, and the active one shows the time left. The places are not shown before the end, because a player can still leave and lose theirs.
 - **Die:** in a duel it rolls in the empty corner of the player. With more players every corner has a start base, so it rolls in the middle of the base.
+- **Effects:** a pawn shows the loop of every effect from `EffectNames.StatusLoops` and the counter of the most urgent one. `WaitingEffects` shows the potions of a player: the viewer's next to their homes, the others' on their panel.
+- **Guaranteed 6:** the roll button says how many turns are left. Such a roll plays `dice_lucky` together with the normal one.
 - **Early finish:** `FinishedWindow` opens once, when the player gets a place and at least two others still play. From then on leaving has no penalty, so the menu does not ask.
 - **Result:** `ResultOverlay` covers the match when somebody has won. The places come only from `MatchEnded.Places`, because a player who left is last even when the bot brings the pawns home. A match without a winner and problems use the window `MessageOverlay`.
 - **Leaving:** the menu (`MenuWindow`) asks through `LeaveWindow` first. The match goes on behind them. The back button opens and closes the menu, and never leaves by itself. After `LeaveMatchAsync` the player returns to `Home` without a result.
@@ -59,7 +61,7 @@ No code here changes for a new pawn, ability or commander. The screen takes:
 
 At the start of a match `EffectLibrary.WarmUp` draws every effect scene once, too small to be seen, so the first use does not stop the game while shaders are prepared. New scenes are found by themselves. Anything else that first appears during a match belongs in the list in `BoardStage.BuildFor`.
 
-A new status (`StatusEffects`) needs the text `matchview.card.<id>` and a color in `Palette.Effect`. A new `CaptureCause` needs the text `matchview.event.captured_<cause>`. A test checks both texts.
+A new effect starts in the [effect dictionary](../../../Docs/effect-dictionary.md). A status (`StatusEffects`) needs the text `matchview.card.<id>` and a color in `Palette.Effect`. A new `CaptureCause` needs the text `matchview.event.captured_<cause>`. A test checks both texts.
 
 ## Looking at it without a server
 

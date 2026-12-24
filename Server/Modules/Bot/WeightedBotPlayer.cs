@@ -61,7 +61,7 @@ internal sealed class WeightedBotPlayer(BotWeights weights, BotBalance balance, 
 
         bool TryUse(AbilityUse ability, UseAbility use)
         {
-            cost = weights.AbilityUse + ability.TurnsLost(after, legal) * weights.LostTurn;
+            cost = (after[use.Pawn].ComesBack ? weights.CooldownUse : weights.AbilityUse) + ability.TurnsLost(after, legal) * weights.LostTurn;
             return ability.IsGoodMoment(view.Phase) && ability.TryPreview(after, use, legal);
         }
     }

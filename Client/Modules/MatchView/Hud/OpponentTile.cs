@@ -28,6 +28,8 @@ internal sealed partial class OpponentTile(SeatInfo player) : OpponentPanel(play
         Scale = Vector2.One * TimeScale,
     };
 
+    public override WaitingEffects WaitingEffects { get; } = new(40);
+
     protected override void Fill(PanelContainer panel)
     {
         var name = HudStyle.Outlined(HudStyle.Text(40, HorizontalAlignment.Center), 12);
@@ -38,6 +40,7 @@ internal sealed partial class OpponentTile(SeatInfo player) : OpponentPanel(play
         _title.AddChild(_bot);
         _bot.Visible = false;
         foreach (var pawn in _pawns) _homes.AddChild(pawn);
+        _homes.AddChild(WaitingEffects);
         foreach (var part in new Control[] { _title, _homes, _time }) AddChild(part);
         Resized += PlaceTime;
         PlaceTime();

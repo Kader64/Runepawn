@@ -15,7 +15,10 @@ internal enum CardLook
 /// <summary>A button with a portrait. Below it are the uses of the ability, or a word.</summary>
 internal sealed partial class PortraitCard : Button
 {
-    private const int FooterHeight = 82;
+    /// <summary>The row of uses, which the portrait never covers.</summary>
+    private const int FooterHeight = 58;
+    /// <summary>Between the row and the frame of the card.</summary>
+    private const int FooterMargin = 26;
     private static readonly string[] States = ["normal", "hover", "pressed", "hover_pressed"];
 
     private readonly bool _isCommander;
@@ -28,7 +31,7 @@ internal sealed partial class PortraitCard : Button
         _isCommander = isCommander;
         _picture = new Portrait(1.5f) { Texture = picture };
         ThemeTypeVariation = ThemeVariations.MatchCard;
-        CustomMinimumSize = new Vector2(196, 290);
+        CustomMinimumSize = new Vector2(196, 292);
         FocusMode = FocusModeEnum.None;
     }
 
@@ -38,14 +41,18 @@ internal sealed partial class PortraitCard : Button
     {
         AddChild(_picture);
         _picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (_picture.OffsetLeft, _picture.OffsetTop, _picture.OffsetRight, _picture.OffsetBottom) = (12, 12, -12, -FooterHeight);
+        (_picture.OffsetLeft, _picture.OffsetTop, _picture.OffsetRight, _picture.OffsetBottom) = (12, 12, -12, -FooterMargin - FooterHeight);
 
         foreach (var footer in new Control[] { _uses, _text })
         {
             AddChild(footer);
             footer.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
-            (footer.OffsetTop, footer.OffsetBottom) = (-FooterHeight - 16, -28);
+            (footer.OffsetTop, footer.OffsetBottom) = (-FooterMargin - FooterHeight, -FooterMargin);
         }
+        // A number is higher than the row, and must not push the icons down.
+        _uses.GrowVertical = GrowDirection.Both;
+        // Letters reach lower than the icons.
+        (_text.OffsetTop, _text.OffsetBottom) = (_text.OffsetTop - 6, _text.OffsetBottom - 6);
         HudStyle.Outlined(_text, 14);
     }
 

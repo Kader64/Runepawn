@@ -1,6 +1,6 @@
 # Runepawn: project description and module requirements
 
-As of December 23, 2026. This file is the only current version of the description.
+As of December 24, 2026. This file is the only current version of the description.
 
 ## Goal and MVP scope
 
@@ -20,7 +20,7 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 
 **Planned later: Windows release.** The game will be released for Windows alongside Android. This needs landscape versions of every screen and mouse input. Until then only portrait phone screens are built.
 
-**Style:** colorful 3D fantasy, portrait screen, angled camera. Characters, icons, layout and colors are original. Copying Clash Royale assets or its look is not allowed.
+**Style:** colorful 3D fantasy, portrait screen, angled camera. Characters, icons, layout and colors are original. Copying Clash Royale assets or its look is not allowed. The rules for spacing, colors, text and icons are in [ui-style.md](ui-style.md).
 
 ## Glossary
 
@@ -34,6 +34,8 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 | Capture | `Capture` | The pawn returns to its start base |
 | Loadout | `Loadout` | 4 pawns and a commander |
 | Commander | `Commander` | An effect for the whole player |
+
+Effects that pawns and players can have, e.g. stunned or shielded, are in the [effect dictionary](effect-dictionary.md).
 
 ## Game rules
 
@@ -55,6 +57,10 @@ The first player to bring all 4 pawns home wins. With 3 or 4 players the match g
 5. A pawn that has just left the base cannot use an active ability until the end of the turn. Its passive ability works at once.
 6. After moving, or after a roll that allows no move, the player may still use `ACTIVE` abilities, then ends the turn. `ACTIVE_TURN` abilities can only be used before a roll.
 7. The turn passes automatically only when the player can neither move a pawn nor use an ability.
+
+### Guaranteed 6
+
+A player without a pawn on the board, which means on the track or the home lane, rolls a sure 6 after 3 turns in which no pawn left the start base. The count starts at the beginning of the match and again every time the last pawn leaves the board. The die has a special effect, and the roll button says how many turns are left. A guaranteed 6 cannot be repeated by a commander. The number of turns is `rules.sureSixAfterTurns` in the balance file.
 
 ### Capturing
 
@@ -80,13 +86,17 @@ The first player to bring all 4 pawns home wins. With 3 or 4 players the match g
 - Leaving blocks the search for the next match: 2 minutes for the first time, 10 for the second, 30 for the third and 2 hours for every further one, counting the leaves of the last 24 hours.
 - There is no penalty for leaving after bringing all pawns home, or for leaving a match against bots. A disconnected player gets none if they return before the end of the match.
 
+### Targets of abilities
+
+A player can aim an ability only at pawns on the track. Pawns in the start base, on the home lane and in home cannot be chosen. This holds for every ability, also the future ones.
+
 ### Effect duration
 
-An effect is counted in turns of the owner of the affected pawn. The counter decreases at the end of that player's turn.
+An effect is counted in turns of the owner of the affected pawn. The counter decreases at the end of that player's turn. Effects are shared: any character can use any of them, and each works, looks and is colored the same everywhere. The [effect dictionary](effect-dictionary.md) lists them all.
 
-## Pawns and commander
+## Pawns and commanders
 
-The game has 11 pawns and one commander. The “Clarification” column completes the original ability descriptions.
+The game has 15 pawns and two commanders. The “Clarification” column completes the original ability descriptions.
 
 | Pawn | Ability | Type | Uses per life | Effect | Clarification |
 | --- | --- | --- | --- | --- | --- |
@@ -98,9 +108,13 @@ The game has 11 pawns and one commander. The “Clarification” column complete
 | Assassin | Backstab | ACTIVE | 1 | When the Assassin is in an enemy's line of sight within 3 tiles, it can teleport to the tile directly behind that enemy | The enemy's line of sight counts, not the Assassin's. The tile 1 behind the enemy must be free, otherwise the ability cannot be used. It also cannot be used if the Assassin would land before its own start tile. Does not consume the turn. The teleport itself does not capture |
 | Inferno | Eternal Flame | PASSIVE | unlimited | Burns the track 2 tiles ahead of it and behind it. An enemy that does not move for 3 turns in the fire is captured, and the fire grows by 1 tile | Counted in turns of the threatened pawn's owner, from the first turn that it starts in the fire. Any change of its tile starts the count again. The growth has no limit and is lost when Inferno is captured |
 | Soul Collector | Soul Harvest | PASSIVE | unlimited | Every captured pawn gives a soul. With 3, 5 or 7 souls in a match of 2, 3 or 4 players, its move gives an extra roll | Counts pawns of all players, while the Soul Collector is on the track. The extra roll can be used only by the Soul Collector, once per turn, and not traded for an `ACTIVE_TURN` ability. The move must end on the track. Souls stay until it is captured |
-| Cavalry (`chivalry` in code) | Charge! | ACTIVE_TURN | 1 | Runs to the nearest pawn or the next corner of the track. It captures an enemy and stops on its tile. At a corner it is stunned: it cannot move or use its ability in its owner's next turn | Stops right before an ally or a Jester, without a stun. Cannot be used when such a pawn stands directly ahead. The last track tile before the home lane works like a corner. Only a trap on the final tile works |
+| Cavalry (`chivalry` in code) | Charge! | ACTIVE_TURN | 1 | Runs to the nearest pawn or the next corner of the track. It captures an enemy and stops on its tile. At a corner it is **stunned** for 1 turn | Stops right before an ally or a Jester, without a stun. Cannot be used when such a pawn stands directly ahead. The last track tile before the home lane works like a corner. Only a trap on the final tile works |
 | Famine | Starvation | PASSIVE | unlimited | When it enters its own home, it captures half of the enemy pawns on the track, rounded up, starting with the most advanced | The Jester is not counted. The balance file can change half to a number or to all |
 | Siren | Call of the Sea | PASSIVE | unlimited | At the start of its owner's turn pulls enemy pawns within 5 tiles by 1 tile towards itself, also backwards. A pawn that reaches the Siren is captured | So after the Siren moves, the enemy has a whole turn to get away. A pawn stays when the next tile is taken or when it would leave its path. Traps work on pulled pawns |
+| Berserker | Rage | ACTIVE | 1 | Falls into a **rage** for 3 turns: its move gives an extra roll. It is captured when the rage ends on the track | The current turn counts. The extra roll comes once per turn, only for the Berserker, also after a move on the home lane. The home lane and home save it (confirmed by Kader) |
+| Snowman | Snowball | ACTIVE | cooldown 3 | **Stuns** any enemy pawn on the track for 1 turn | No distance limit. Cannot target a Jester |
+| Phoenix | Rebirth | PASSIVE | unlimited | When captured, has a 25% chance to return at once to its own start tile. Every enemy it captured in this life adds 25%, up to 100% | Drawn right after the capture. A taken start tile means no return, also when the capturer stands there. Every capture of the Phoenix clears its stacks |
+| Alchemist | Brew | ACTIVE | cooldown 3 | Draws one of three potions for the next pawn that its owner moves: **speed**, **shield** for 1 turn or **renewal** | Works on any own pawn. Leaving the start base does not use a potion up. Potions wait as long as needed, and the next move uses all of them |
 
 **Common rules:** every ability also works on a pawn that stands on a start tile. Passive abilities work only on the track. Abilities of pawns in the start base or home are inactive. Line of sight runs forward along the track from the pawn that is looking and ends at the first pawn in range. A pawn standing in between hides those behind it.
 
@@ -108,9 +122,9 @@ The game has 11 pawns and one commander. The “Clarification” column complete
 
 **Balance and texts:** numbers, names and descriptions of all characters are in one file, `Shared/Balance/characters.json`.
 
-**Commander (working name: Oracle):** once per match, lets the player repeat a dice roll before choosing a move. The second result is final. After a roll with no possible move, using an `ACTIVE` ability closes that roll, so it can no longer be repeated (not confirmed by Kader).
+**Oracle:** lets the player repeat a dice roll before choosing a move, with a cooldown of 3 turns. The second result is final. After a roll with no possible move, using an `ACTIVE` ability closes that roll, so it can no longer be repeated (not confirmed by Kader).
 
-**Later:** more pawns and commanders.
+**Herald (Herold in Polish):** passive. Every first roll of a turn is a guaranteed 6 while the player has no pawns on the board, also at the start of the match.
 
 ## Architecture and module rules
 
@@ -262,6 +276,6 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 - Runepawn is a working name until it is checked before release. The repository and folder are still called Ludo.
 - A loadout has 4 different pawns, no duplicates.
-- In the MVP a new player has all pawns and the commander unlocked.
+- In the MVP a new player has all pawns and commanders unlocked.
 - The server initially runs in Docker on Kader's computer. The final hosting will be chosen later.
 - Documentation is written in English.

@@ -1,15 +1,18 @@
 using Godot;
+using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 
 namespace Runepawn.Client.MatchView.Stage;
 
-/// <summary>A pawn on the board with the counter of its most urgent effect on the right and what its ability has collected on the left.</summary>
+/// <summary>A pawn on the board with the loops of its effects, the counter of its most urgent effect on the right and what its ability has collected on the left.</summary>
 internal sealed partial class PawnPiece : Node3D
 {
     private readonly Label3D _counter = Number(new Vector3(0.42f, 1.55f, 0.2f));
     private readonly Label3D _stacks = Number(new Vector3(-0.42f, 1.55f, 0.2f));
     private readonly Dictionary<StatusEffectId, int> _effects = [];
+    /// <summary>The scenes around the pawn, only for effects that have one.</summary>
+    private readonly Dictionary<StatusEffectId, Node3D> _loops = [];
     private readonly Node3D _model;
 
     public PawnPiece(PawnRef pawn, PawnTypeId type, Color owner)
@@ -42,14 +45,18 @@ internal sealed partial class PawnPiece : Node3D
     {
         if (turnsLeft is { } turns) _effects[effect] = turns;
         else _effects.Remove(effect);
+        ShowLoop(effect);
         ShowCounter();
     }
 
-    public void ClearEffects()
+    /// <summary>Exactly these effects. A loop that already plays goes on.</summary>
+    public void ShowEffects(IReadOnlyList<StatusEffect> effects)
     {
-        _effects.Clear();
-        ShowCounter();
+        foreach (var gone in _effects.Keys.Except(effects.Select(effect => effect.Id)).ToList()) SetEffect(gone, null);
+        foreach (var effect in effects) SetEffect(effect.Id, effect.TurnsLeft);
     }
+
+    public void ClearEffects() => ShowEffects([]);
 
     public void SetStacks(int stacks)
     {
@@ -76,6 +83,22 @@ internal sealed partial class PawnPiece : Node3D
         OutlineModulate = Palette.Night,
         Visible = false,
     };
+
+    private void ShowLoop(StatusEffectId effect)
+    {
+        var isOn = _effects.ContainsKey(effect);
+        if (isOn == _loops.ContainsKey(effect)) return;
+        if (!isOn)
+        {
+            _loops.Remove(effect, out var ended);
+            ended!.QueueFree();
+        }
+        else if (EffectNames.StatusLoops.Contains(effect) && EffectLibrary.CreateLoop(EffectNames.Status(effect)) is { } loop)
+        {
+            _loops[effect] = loop;
+            AddChild(loop);
+        }
+    }
 
     private void ShowCounter()
     {

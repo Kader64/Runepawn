@@ -4,8 +4,8 @@ using Runepawn.Contracts.Game;
 namespace Runepawn.Server.GameRules.Abilities.Active;
 
 /// <summary>
-/// Runs along the track to the nearest pawn or the next corner. An enemy is captured. The pawn stops right before an ally or an
-/// immune pawn. At a corner it is stunned. It does not turn into its home lane: its last track tile works like a corner.
+/// Runs along the track to the nearest pawn or the next corner. An enemy is captured. The pawn stops right before an ally, an
+/// immune or a shielded pawn. At a corner it is stunned. It does not turn into its home lane: its last track tile works like a corner.
 /// </summary>
 /// <param name="stunTurns">The owner's next turns that the pawn loses.</param>
 internal sealed class ChargeForward(int stunTurns) : ActiveEffect
@@ -42,7 +42,7 @@ internal sealed class ChargeForward(int stunTurns) : ActiveEffect
             var tile = play.Locate(user.Pawn.Seat, steps).Index;
             if (play.PawnOnTrack(tile) is { } occupant)
             {
-                if (occupant.Pawn.Seat != user.Pawn.Seat && !play.IsImmune(occupant)) return new Route(steps, occupant.Pawn, false);
+                if (occupant.Pawn.Seat != user.Pawn.Seat && !play.IsImmune(occupant) && !play.IsShielded(occupant)) return new Route(steps, occupant.Pawn, false);
                 return steps - 1 > user.Steps ? new Route(steps - 1, null, false) : null;
             }
             if (Board.TrackCorners.Contains(tile) || steps == Board.TrackTilesPerPawn - 1) return new Route(steps, null, true);

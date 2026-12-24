@@ -9,6 +9,9 @@ namespace Runepawn.Client.Tests.MatchView;
 
 public sealed class TextsTests
 {
+    /// <summary>What a potion can give.</summary>
+    private static readonly StatusEffectId[] WaitingEffects = [StatusEffects.Speed, StatusEffects.Shield, StatusEffects.Renewal];
+
     /// <summary>These keys are put together from values of the contracts, so a new value would show its key to the player.</summary>
     [Theory]
     [InlineData("en")]
@@ -27,6 +30,9 @@ public sealed class TextsTests
             .. Enum.GetValues<CaptureCause>().Select(EventPlayer.CaptureText),
             .. Enum.GetValues<AbilityKind>().Select(kind => $"matchview.kind.{kind}"),
             .. effects.Select(effect => $"matchview.card.{effect}"),
+            .. WaitingEffects.Select(EventPlayer.WaitingText),
+            .. WaitingEffects.Select(EventPlayer.EffectText),
+            .. WaitingEffects.Select(EventPlayer.GivenText),
         ];
         Assert.All(keys, key => Assert.Contains(key, texts.Keys));
     }

@@ -84,7 +84,11 @@ internal sealed partial class DetailsSheet : CanvasLayer
     public void Open(CommanderDefinition commander, Texture2D? picture, ILocalizer texts, DetailsAction? action)
     {
         _figureScale = CommanderScale;
-        Fill(picture, commander.NameKey, "loadout.commander", Limits("loadout.tag.charges_match", commander.Uses, commander.CooldownTurns, texts),
+        // A commander whom the player uses always has a limit.
+        List<Tag> tags = commander is { Uses: null, CooldownTurns: null }
+            ? [new(UiNames.IconPassive, texts.Translate("loadout.tag.passive"))]
+            : Limits("loadout.tag.charges_match", commander.Uses, commander.CooldownTurns, texts);
+        Fill(picture, commander.NameKey, "loadout.commander", tags,
             texts.Translate(commander.DescriptionKey), action);
     }
 

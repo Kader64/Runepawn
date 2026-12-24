@@ -1,0 +1,43 @@
+# Effect dictionary
+
+Keywords for everything that a character can put on a pawn or a player. An effect belongs to nobody: any character may use it, and it always means the same, has the same color and plays the same scene. Write it as a keyword, e.g. `**Stunned**`, in descriptions.
+
+## Effects on a pawn
+
+Counted in turns of the pawn's owner. They end when the pawn is captured or enters home.
+
+| Effect | Id | Color | Meaning | Used by |
+| --- | --- | --- | --- | --- |
+| Stunned (ogłuszenie) | `stunned` | Dark gold `#e0a010` | The pawn cannot move or use its ability. It can still be captured | Cavalry, Snowman |
+| Shield (osłona) | `shield` | Light blue `#6fd0ff` | The pawn cannot be captured in any way: by a move, a trap, poison, fire, a charge, a Siren, a Famine or the end of a rage. An enemy cannot end a move on its tile | Alchemist |
+| Rage (szał) | `rage` | Red `#ff3b30` | A move of the pawn gives it an extra roll, once per turn. The pawn is captured when the rage ends on the track | Berserker |
+| Poison (trucizna) | `poison` | Green `#7bd957` | The pawn is captured when the counter ends. The home lane and a cure with a 6 remove it | Poisoner |
+| Burning (ogień) | `burning` | Orange `#ff9d3b` | The pawn is captured when the counter ends. Any change of its tile removes it | Inferno |
+
+## Effects that wait for a move
+
+They belong to the player and work on the next pawn moved by a roll. A pawn leaving the start base does not use them up.
+
+| Effect | Id | Color | Meaning | Used by |
+| --- | --- | --- | --- | --- |
+| Speed (szybkość) | `speed` | Icon only | The pawn goes 2 tiles further. Not added when the pawn would overshoot home | Alchemist |
+| Shield (osłona) | `shield` | As above | The pawn gets a shield until the end of its owner's next turn | Alchemist |
+| Renewal (odnowienie) | `renewal` | Violet icon | The pawn gets back 1 use of its ability, never above its limit, or its cooldown ends | Alchemist |
+
+Speed is the same number for every character: `effects.speedSteps` in [`characters.json`](../Shared/Balance/README.md). The Wolf's Scent is its own ability and not this effect.
+
+## Rules for all effects
+
+- **Colors have one meaning.** Gold is stun, light blue is protection, red is rage, green is poison, orange is fire. A new effect gets a color that no other has.
+- **Same effect, same look.** The loop around the pawn is `status_<id>.tscn` and the icon is `effect_<id>.svg`. A character has a scene only for its ability, never for the effect that follows.
+- **Only the track.** Abilities can be aimed only at pawns on the track.
+- **The same effect again** replaces the old one, so times do not add up.
+- **Immunity:** the Jester cannot be aimed at by enemy abilities, so it cannot be stunned or poisoned by them.
+
+## Adding an effect
+
+1. Add a row here, with a color and both names.
+2. Add the id to `StatusEffects` in the contracts, and to `EffectNames.StatusLoops` when it has a loop.
+3. Add a `Status` or a `WaitingEffect` in GameRules and its entry in `Rulebook`.
+4. Add the icon and the loop, the color in `Palette.Effect`, and the texts `matchview.card.<id>`. An effect that waits also needs `matchview.event.waiting_<id>`, `matchview.event.effect_<id>` and `matchview.turn.given_<id>`.
+5. Tell the bot what the effect is worth.

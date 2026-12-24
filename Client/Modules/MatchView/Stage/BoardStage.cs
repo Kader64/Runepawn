@@ -155,8 +155,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         {
             var piece = _pawns[state.Pawn];
             Put(piece, state.Location);
-            piece.ClearEffects();
-            foreach (var effect in state.Effects) piece.SetEffect(effect.Id, effect.TurnsLeft);
+            piece.ShowEffects(state.Effects);
             piece.SetStacks(state.Stacks);
         }
 
@@ -167,7 +166,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         else if (!_dice.Visible) PlaceDice(view.ActiveSeat, 6);
     }
 
-    public async Task RollDiceAsync(int seat, int value, CancellationToken cancellation)
+    public async Task RollDiceAsync(int seat, int value, bool isSure, CancellationToken cancellation)
     {
         var target = _layout.DiceTray(seat);
         // Falls in from the middle of the board, where no tree stands in the way.
@@ -176,6 +175,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         var axis = new Vector3(_random.RandfRange(-1, 1), _random.RandfRange(-0.3f, 0.3f), 1).Normalized();
         _dice.Visible = true;
         _effects.Play(EffectNames.DiceRoll, target, Palette.Cream);
+        if (isSure) _effects.Play(EffectNames.DiceLucky, target, Palette.Gold);
 
         await _timeline.PlayAsync(MatchTuning.DiceSeconds, t =>
         {
@@ -234,6 +234,17 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         await ScaleAsync([piece], Hidden, 1, MatchTuning.AppearSeconds, cancellation);
     }
 
+    public async Task RebornAsync(PawnRef pawn, PawnLocation to, CancellationToken cancellation)
+    {
+        var piece = _pawns[pawn];
+        var name = EffectNames.Ability(Abilities.Rebirth);
+        _effects.Play(name, PositionOf(pawn, to), Palette.Gold);
+        await ScaleAsync([piece], 1, Hidden, MatchTuning.VanishSeconds, cancellation);
+        Put(piece, to, Hidden);
+        await _timeline.WaitAsync(Math.Max(0, _effects.Describe(name).Moment - MatchTuning.VanishSeconds), cancellation);
+        await ScaleAsync([piece], Hidden, 1, MatchTuning.AppearSeconds, cancellation);
+    }
+
     public Task ReachHomeAsync(PawnRef pawn, CancellationToken cancellation)
     {
         var piece = _pawns[pawn];
@@ -245,11 +256,13 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     public Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation) =>
         ShowOnPawnsAsync(EffectNames.Ability(ability), pawn, target, cancellation);
 
-    public Task UseCommanderAsync(CommanderId commander, PawnRef? pawn, PawnRef? target, CancellationToken cancellation)
+    public Task UseCommanderAsync(int seat, CommanderId commander, PawnRef? pawn, PawnRef? target, CancellationToken cancellation)
     {
         var name = EffectNames.Commander(commander);
         if (pawn is { } ordered) return ShowOnPawnsAsync(name, ordered, target, cancellation);
-        _effects.Play(name, _dice.Position with { Y = 0 }, Palette.Magic);
+        // Before the first roll of a turn the die still lies at the previous player.
+        PlaceDice(seat, DiceValue);
+        _effects.Play(name, _layout.DiceTray(seat), Palette.Magic);
         return _timeline.WaitAsync(_effects.Describe(name).Moment, cancellation);
     }
 

@@ -1,6 +1,8 @@
 using Godot;
 using Runepawn.Client.LoadoutView;
 using Runepawn.Contracts.Client;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.Tests.LoadoutView;
 
@@ -20,6 +22,8 @@ internal sealed partial class Preview : Control
         _screen = GD.Load<PackedScene>("res://Modules/LoadoutView/LoadoutScreen.tscn").Instantiate<LoadoutScreen>();
         var client = new FakeLoadoutClient();
         FakeServices.AddMorePawns(client);
+        client.MoreCommanders.Add(new CommanderDefinition(Commanders.Herald, "commander.herald.name", "commander.herald.description", null));
+        client.OwnedCommanders.Add(Commanders.Herald);
         _screen.Initialize(FakeServices.Create(client, new FakeNavigator(ScreenId.Loadout)));
         AddChild(_screen);
         if (Argument("insets")?.Split(',').Select(int.Parse).ToArray() is [var top, var bottom])
@@ -66,6 +70,10 @@ internal sealed partial class Preview : Control
             await SaveAsync("short-commander");
             Press(_screen.GetNode("%Rules"));
             await SaveAsync("pawn-commander");
+            _screen.HandleBackButton();
+            Press(_screen.GetNode("%CommanderGrid").GetChild(1));
+            Press(_screen.GetNode("%Rules"));
+            await SaveAsync("pawn-commander-2");
         }
 
         async Task SaveAsync(string name)

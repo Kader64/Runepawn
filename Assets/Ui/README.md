@@ -13,6 +13,8 @@ To see everything at once, open `Client/Tests/App/ui_gallery.tscn` in Godot and 
 
 ## Style
 
+The rules for spacing, alignment, colors, text and icons are in [`Docs/ui-style.md`](../../Docs/ui-style.md). In short:
+
 - Every frame is a slab with cut corners: a dark outline, an optional gold rim, a thick bottom edge and a light top.
 - Orange is for the most important action of a screen, violet for the other ones, gold for what is chosen or ready, grey for what is not available.
 - Cyan is only for small gems and runes.

@@ -21,6 +21,7 @@ internal sealed partial class EffectPreview : Node3D
         [EffectNames.PawnEnterHome] = (0.42, true),
         [EffectNames.Ability(Abilities.Teleport)] = (0.52, true),
         [EffectNames.Ability(Abilities.Backstab)] = (0.1, true),
+        [EffectNames.Ability(Abilities.Rebirth)] = (0.7, true),
     };
 
     private static readonly Dictionary<string, PawnTypeId> Pawns = new()
@@ -34,6 +35,9 @@ internal sealed partial class EffectPreview : Node3D
         [EffectNames.Ability(Abilities.Charge)] = PawnTypes.Chivalry,
         [EffectNames.Ability(Abilities.Starvation)] = PawnTypes.Famine,
         [EffectNames.Ability(Abilities.CallOfTheSea)] = PawnTypes.Siren,
+        [EffectNames.Ability(Abilities.Rage)] = PawnTypes.Berserker,
+        [EffectNames.Ability(Abilities.Rebirth)] = PawnTypes.Phoenix,
+        [EffectNames.Ability(Abilities.Brew)] = PawnTypes.Alchemist,
     };
 
     private readonly Label _name = new() { Position = new(24, 16), ThemeTypeVariation = "TitleLabel" };
@@ -81,7 +85,7 @@ internal sealed partial class EffectPreview : Node3D
         var only = OS.GetCmdlineUserArgs().FirstOrDefault(argument => argument.StartsWith("--effect="))?["--effect=".Length..];
         foreach (var name in EffectsEngineTests.EffectSceneNames.Where(name => only is null || name == only))
         {
-            var withDie = name == EffectNames.DiceRoll || name.StartsWith("commander_");
+            var withDie = name.StartsWith("dice_") || name.StartsWith("commander_");
             var pawn = withDie ? CreateDie() : CreatePawn(Pawns.GetValueOrDefault(name, PawnTypes.Wolf));
             _name.Text = name;
             if (PawnChanges.TryGetValue(name, out var change))
@@ -93,7 +97,7 @@ internal sealed partial class EffectPreview : Node3D
 
             var effect = GD.Load<PackedScene>($"{AssetFolders.Effects}{name}.tscn").Instantiate<Node3D>();
             effect.Position = Tile;
-            if (name == EffectNames.DiceRoll) CreateTween().TweenMethod(Callable.From<float>(t => Roll(pawn, t)), 0f, 1f, 0.9);
+            if (name.StartsWith("dice_")) CreateTween().TweenMethod(Callable.From<float>(t => Roll(pawn, t)), 0f, 1f, 0.9);
             _sound.Stream = GD.Load<AudioStream>($"{AssetFolders.Sounds}{name}.wav");
             _sound.Play();
             AddChild(effect);

@@ -109,11 +109,16 @@ internal sealed partial class EffectLibrary : Node3D
         }
     }
 
-    private PackedScene? Scene(string name)
+    /// <summary>A scene that repeats until it is freed, <c>null</c> when it is missing.</summary>
+    public static Node3D? CreateLoop(string name) => LoadScene(name)?.Instantiate<Node3D>();
+
+    private PackedScene? Scene(string name) =>
+        _scenes.TryGetValue(name, out var known) ? known : _scenes[name] = LoadScene(name);
+
+    private static PackedScene? LoadScene(string name)
     {
-        if (_scenes.TryGetValue(name, out var known)) return known;
         var path = $"{AssetFolders.Effects}{name}.tscn";
-        return _scenes[name] = ResourceLoader.Exists(path) ? GD.Load<PackedScene>(path) : null;
+        return ResourceLoader.Exists(path) ? GD.Load<PackedScene>(path) : null;
     }
 
     private static CpuParticles3D Burst(Color color) => new()
