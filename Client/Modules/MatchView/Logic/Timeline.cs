@@ -23,6 +23,16 @@ internal sealed class Timeline
 
     public Task WaitAsync(double seconds, CancellationToken cancellation = default) => PlayAsync(seconds, _ => { }, cancellation);
 
+    /// <summary>Waits for something that takes an unknown number of frames, but never longer than <paramref name="atMost"/> seconds.</summary>
+    public Task WaitUntilAsync(Func<bool> isDone, double atMost, CancellationToken cancellation = default)
+    {
+        if (cancellation.IsCancellationRequested) return Task.FromCanceled(cancellation);
+        if (isDone()) return Task.CompletedTask;
+        var animation = new Animation(atMost, _ => { }, cancellation) { IsDone = isDone };
+        _animations.Add(animation);
+        return animation.Done.Task;
+    }
+
     public void Advance(double delta)
     {
         foreach (var animation in _animations.ToArray())
@@ -35,7 +45,7 @@ internal sealed class Timeline
             }
 
             animation.Elapsed += delta * Speed;
-            var progress = animation.Seconds <= 0 ? 1 : Math.Min(1, animation.Elapsed / animation.Seconds);
+            var progress = animation.Seconds <= 0 || animation.IsDone?.Invoke() == true ? 1 : Math.Min(1, animation.Elapsed / animation.Seconds);
             if (progress >= 1) _animations.Remove(animation);
             try
             {
@@ -56,6 +66,8 @@ internal sealed class Timeline
         public double Seconds { get; } = seconds;
         public Action<float> Step { get; } = step;
         public CancellationToken Cancellation { get; } = cancellation;
+        /// <summary>Ends the animation before its time.</summary>
+        public Func<bool>? IsDone { get; init; }
         public TaskCompletionSource Done { get; } = new();
         public double Elapsed { get; set; }
     }

@@ -25,6 +25,10 @@ internal sealed partial class EffectLibrary : Node3D
     /// <summary>Kept for the whole match, otherwise a scene is read from the disk again each time it is played.</summary>
     private readonly Dictionary<string, PackedScene?> _scenes = [];
     private readonly Queue<Func<Node3D?>> _warmUp = [];
+    private bool _isWarmingUp;
+
+    /// <summary>Everything given to <see cref="WarmUp"/> has been drawn.</summary>
+    public bool IsWarm { get; private set; }
 
     /// <summary>
     /// Shows every effect once, too small to be seen. Without this the game stops for a moment when an effect is played for
@@ -46,6 +50,7 @@ internal sealed partial class EffectLibrary : Node3D
                 return node;
             });
         }
+        _isWarmingUp = true;
         SetProcess(true);
     }
 
@@ -54,6 +59,8 @@ internal sealed partial class EffectLibrary : Node3D
     {
         if (!_warmUp.TryDequeue(out var create))
         {
+            // The last effect was added in the frame before, so it has been drawn by now.
+            IsWarm = _isWarmingUp;
             SetProcess(false);
             return;
         }
