@@ -14,8 +14,6 @@ public sealed class CatalogTests
 
         Assert.Equal(PawnTypes.All, catalog.Pawns.Select(p => p.Id));
         Assert.Equal(Commanders.All, catalog.Commanders.Select(c => c.Id));
-        Assert.Equal(PawnTypes.All, catalog.Starter.Pawns);
-        Assert.Equal(Commanders.All, catalog.Starter.Commanders);
     }
 
     [Fact]

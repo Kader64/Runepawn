@@ -20,11 +20,19 @@ Read only the README of the module you change. Each module is independent, so th
 
 ## What works
 
+<<<<<<< HEAD
 Version 0.4.0 is the last one Kader has: guest login, loadout, matchmaking, 1v1, 1v1v1v1, matches with 1 to 3 bots, leaving with penalties. The server runs in Docker on Kader's computer.
+=======
+Version 0.4.0 is the last one Kader has: guest login, loadout, matchmaking, 1v1, 1v1v1v1, matches with 1 to 3 bots, leaving with penalties. `develop` also has Berserker, Snowman, Phoenix, Alchemist, Herald, the guaranteed 6, the shop with Crowns and Runes, themed sets, and character cards in the loadout. New accounts start with four pawns and the Oracle. The server runs in Docker on Kader's computer.
+>>>>>>> origin/develop
 
-`develop` is ahead of it and has everything under **Next version** in the [CHANGELOG.md](../CHANGELOG.md): five new characters, the guaranteed 6, sets, the shop with two currencies, drawn cards, starting pawns, and faster drawing. No pull request is open.
+`develop` is ahead of it and has everything under **Next version** in the [CHANGELOG.md](../CHANGELOG.md): five new characters, the guaranteed 6, sets, the shop with two currencies, drawn cards, five starting characters instead of all of them, and faster drawing. No pull request is open.
 
+<<<<<<< HEAD
 The whole game uses the Compatibility renderer. Kader tried it on a phone and chose it. A truly weak phone has not been tested, and there is no option for low graphics.
+=======
+- **Speed on weaker phones:** [PR 96](https://github.com/Kader64/Ludo/pull/96) waits for Kader's test on a phone. Version A is the pull request, with the `mobile` renderer. Version B is the same with the second rendering mode, about twice as fast without a graphics card. Its colors are livelier, like on the pictures Kader approved, but pawns in the menu may be a bit darker. There is no separate option for low graphics, unless the test shows that it is needed.
+>>>>>>> origin/develop
 
 ## Next
 
@@ -44,7 +52,8 @@ The whole game uses the Compatibility renderer. Kader tried it on a phone and ch
    | Runemage | Circle of Mages | Rune of Protection, `ACTIVE`, 2 uses: leaves a rune on its tile. Your pawn that ends a move there gets a shield for 1 turn, and the rune disappears |
 
    The English names of the abilities are translations and may change. A new pawn needs its rules, a model, a card, an icon, an effect and texts in both languages.
-4. **HTTPS for the server** before any public release.
+4. **Rewards on the result screen.** It does not show the Crowns and Runes earned in the match yet.
+5. **HTTPS for the server** before any public release.
 
 Later, without a date: a test server for friends over Cloudflare Tunnel, as a separate folder that is easy to remove, only for test versions. The game already lets a tester type the address, so the unknown is only HTTPS on Android. Also two more pawns for Heralds of Doom, daily tasks, pawns from challenges, base skins for sets, real-money packs, and a Windows release with landscape screens.
 

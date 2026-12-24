@@ -144,8 +144,9 @@ internal sealed partial class AutoPlayer : Control
         }
         else
         {
-            var choices = Enumerable.Range(0, pawns.Count).Where(i => editor.SlotOf(pawns[i].Id) < 0).ToList();
-            await PutAsync(screen, editor, choices[_random.RandiRange(0, choices.Count - 1)], _random.RandiRange(0, LoadoutEditor.SlotCount - 1));
+            var choices = Enumerable.Range(0, pawns.Count).Where(i => editor.Owns(pawns[i].Id) && editor.SlotOf(pawns[i].Id) < 0).ToList();
+            // A new account owns only the pawns of its loadout.
+            if (choices.Count > 0) await PutAsync(screen, editor, choices[_random.RandiRange(0, choices.Count - 1)], _random.RandiRange(0, LoadoutEditor.SlotCount - 1));
         }
         Log($"loadout {string.Join(", ", editor.Slots)}");
         await ShotAsync("loadout-saved");
