@@ -39,7 +39,7 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 4. The client calls `JoinMatch` and receives `MatchSnapshot`. It returns after a disconnection the same way.
 5. The active player receives an `ActionPrompt` with a number and the list of legal actions, and answers with `SubmitAction` carrying that number.
 6. All players receive `MatchUpdate`: the events to play and the state after them.
-7. A player with all pawns home gets a place (`PlayerFinished`) and has no more turns. When only one player is left, GameSession sends `MatchEnded` and publishes `MatchCompleted`.
+7. A player with all pawns home gets a place (`PlayerFinished`) and has no more turns. When only one player is left, or the last round is over, GameSession sends `MatchEnded` and publishes `MatchCompleted`.
 8. Economy pays the players and sends each of them `MatchRewarded`.
 
 A player who calls `LeaveMatch` is out at once. GameSession publishes `PlayerLeftMatch`, and Matchmaking lets the player search again or blocks the search for a while: `JoinQueue` then returns `SearchBlocked` with `RetryAfterMs`.

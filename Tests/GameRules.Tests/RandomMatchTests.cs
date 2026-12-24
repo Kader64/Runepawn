@@ -61,6 +61,7 @@ public sealed class RandomMatchTests
         for (var i = 0; state.Phase != TurnPhase.Finished; i++)
         {
             Assert.True(i < MaxActions, $"Match {seed} does not end.");
+            Assert.True(state.Round <= rules.GetView(state, 0).LastRound);
             Assert.DoesNotContain(state.ActiveSeat, state.FinishedSeats);
             var legal = rules.GetLegalActions(state);
             Assert.NotEmpty(legal);
@@ -84,8 +85,10 @@ public sealed class RandomMatchTests
         }
 
         Assert.Empty(rules.GetLegalActions(state));
-        // Everyone has a place except the last player.
-        Assert.Equal(players - 1, state.FinishedSeats.Distinct().Count());
+        Assert.Equal(Enumerable.Range(0, players), state.Places.Order());
+        Assert.Equal(state.FinishedSeats, state.Places.Take(state.FinishedSeats.Count));
+        // Everyone brings their pawns home except the last player, unless the turns run out first.
+        Assert.True(state.FinishedSeats.Count == players - 1 || state.Round == rules.GetView(state, 0).LastRound);
         Assert.All(state.Seats, seat => Assert.Equal(
             state.FinishedSeats.Contains(seat.Seat), seat.Pawns.All(pawn => pawn.Location.Zone == PawnZone.Home)));
         return state;

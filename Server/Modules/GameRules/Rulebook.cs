@@ -21,10 +21,10 @@ internal sealed record Rulebook(
     IReadOnlyDictionary<StatusEffectId, Status> Statuses,
     IReadOnlyDictionary<StatusEffectId, WaitingEffect> WaitingEffects,
     IReadOnlyList<BoardObject> Objects,
-    int SureSixAfterTurns)
+    RulesEntry Rules)
 {
     /// <summary>Turns without an exit after which a player with no pawn on the board gets a 6.</summary>
-    public int SureSixAfter(CommanderId commander) => Commanders[commander].SureSixAfterTurns ?? SureSixAfterTurns;
+    public int SureSixAfter(CommanderId commander) => Commanders[commander].SureSixAfterTurns ?? Rules.SureSixAfterTurns;
 
     public static Rulebook Create(GameBalance balance)
     {
@@ -87,7 +87,7 @@ internal sealed record Rulebook(
             [StatusEffects.Shield] = new Shield(),
             [StatusEffects.Rage] = new Rage(),
         };
-        return new Rulebook(abilities, commanders, statuses, waiting, [trap, rune], balance.Rules.SureSixAfterTurns);
+        return new Rulebook(abilities, commanders, statuses, waiting, [trap, rune], balance.Rules);
 
         Ability Passive(AbilityId id, params IReadOnlyList<PassivePart> parts) => new(id, balance.Of(id).Kind, null, parts);
         Ability Active(AbilityId id, Targeting targets, ActiveEffect effect, params IReadOnlyList<PassivePart> parts) =>

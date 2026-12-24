@@ -101,6 +101,9 @@ public sealed record SeatState(
     /// that a pawn is on the board, so nothing is guaranteed.
     /// </summary>
     public int? TurnsToSureSix { get; init; }
+
+    /// <summary>Enemy pawns that the player has captured in the match, by a move or by an ability.</summary>
+    public int Captures { get; init; }
 }
 
 public sealed record TrapState(PawnRef Owner, int TrackIndex);
@@ -146,6 +149,12 @@ public sealed record GameState(
 
     /// <inheritdoc cref="GameView.Round"/>
     public int Round { get; init; } = 1;
+
+    /// <summary>
+    /// All seats from the first place to the last, empty until the match is over. After the last round it also has places for
+    /// those who are not in <see cref="FinishedSeats"/>.
+    /// </summary>
+    public IReadOnlyList<int> Places { get; init; } = [];
 }
 
 /// <summary>State as seen by one player.</summary>

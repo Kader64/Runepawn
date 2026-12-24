@@ -319,6 +319,22 @@ public sealed class WeightedBotPlayerTests
     }
 
     [Fact]
+    public void Bot_expects_double_moves_of_everyone()
+    {
+        // Pawn 0 stops 8 tiles ahead of an enemy, which takes a double 4, and pawn 1 stops 5 tiles ahead, which takes a single 5.
+        GameView View(bool isDouble) => new BoardBuilder(hasDoubleMoves: isDouble).With(0, 0, EnemyStart + 5).With(0, 1, 2)
+            .With(1, 0, 6).With(1, 1, Board.TrackLength - EnemyStart + 6).View(TurnPhase.ChooseMove, 4);
+        var (first, second) = (Move(0, EnemyStart + 14), Move(1, 11));
+        AlwaysChooses(first, View(false), second);
+        AlwaysChooses(second, View(true), first);
+
+        // The rage lasts long enough only when the Berserker runs twice as fast.
+        LegalAction[] others = [Roll];
+        AlwaysChooses(Roll, new BoardBuilder().With(0, 0, Lane - 26, PawnTypes.Berserker).View(TurnPhase.BeforeRoll), Ability(0));
+        AlwaysChooses(Ability(0), new BoardBuilder(hasDoubleMoves: true).With(0, 0, Lane - 26, PawnTypes.Berserker).View(TurnPhase.BeforeRoll), others);
+    }
+
+    [Fact]
     public void Snowball_hits_the_enemy_that_threatens_a_pawn()
     {
         // One enemy stands 3 tiles behind the bot's advanced pawn, the other is far away.

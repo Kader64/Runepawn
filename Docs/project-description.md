@@ -43,14 +43,14 @@ Effects that pawns and players can have, e.g. stunned or shielded, are in the [e
 
 ## Game rules
 
-The first player to bring all 4 pawns home wins. With 3 or 4 players the match goes on for the other places and ends when only one player still has pawns on the way. A player who has finished has no more turns and may leave without waiting for the end.
+The first player to bring all 4 pawns home wins. With 3 or 4 players the match goes on for the other places and ends when only one player still has pawns on the way. Every match also has a [turn limit](#pace-and-turn-limit). A player who has finished has no more turns and may leave without waiting for the end.
 
 ### Board
 
 - Cross-shaped board: 48 track tiles indexed 0–47, movement is clockwise. The four corner cells of the middle 3x3 square belong to the track, so pawns turn through them instead of moving diagonally.
 - In 1v1 the start tiles are 0 and 24, so the players sit opposite each other. Four players start on 0, 12, 24 and 36. Three players, which is one against two bots, start on 0, 12 and 24, and one side stays empty.
 - A pawn travels 47 track tiles, counting its start tile, then 4 home lane tiles, then enters home.
-- Entering home requires an exact roll. A move that overshoots home is not allowed.
+- Entering home requires an exact roll. A move that overshoots home is not allowed, until [double moves](#pace-and-turn-limit) start.
 
 ### Turn flow
 
@@ -65,6 +65,18 @@ The first player to bring all 4 pawns home wins. With 3 or 4 players the match g
 ### Guaranteed 6
 
 A player without a pawn on the board, which means on the track or the home lane, rolls a sure 6 after 3 turns in which no pawn left the start base. The count starts at the beginning of the match and again every time the last pawn leaves the board. The die has a special effect, and the roll button says how many turns are left. A guaranteed 6 cannot be repeated by a commander. The number of turns is `rules.sureSixAfterTurns` in the balance file.
+
+### Pace and turn limit
+
+- A round is one turn of every player who has not finished. A turn lost to a stun counts too, and an extra roll belongs to the same turn.
+- **Double moves:** after 30 rounds the die counts twice until the end of the match, and a pawn that would overshoot home simply enters it. Bonuses of abilities, such as Scent and speed, are not doubled. Leaving the start base still needs a 6.
+- **Turn limit:** the match ends after 60 rounds in 1v1 and after 75 with 3 or 4 players, when everyone has had the last turn. Players who have finished keep their places. The others are placed by:
+  1. more pawns in home,
+  2. fewer tiles left for the other pawns together, where a pawn in the start base counts as 52,
+  3. more captured enemy pawns,
+  4. the later place in the order of turns, because the first turn is an advantage.
+- A player who left the match is still last.
+- The three numbers are under `rules` in [`characters.json`](../Shared/Balance/README.md#pace-of-a-match). The client gets them from the server.
 
 ### Capturing
 
@@ -104,7 +116,7 @@ The game has 18 pawns and two commanders. The “Clarification” column complet
 
 | Pawn | Ability | Type | Uses per life | Effect | Clarification |
 | --- | --- | --- | --- | --- | --- |
-| Wolf | Scent | PASSIVE | unlimited | +1 movement when the nearest pawn ahead of it is an enemy | Line of sight has no distance limit and covers the whole lap, also past the turn to its own home lane. The bonus always applies: if it would make the pawn overshoot home, the pawn cannot move |
+| Wolf | Scent | PASSIVE | unlimited | +1 movement when the nearest pawn ahead of it is an enemy | Line of sight has no distance limit and covers the whole lap, also past the turn to its own home lane. The bonus always applies: if it would make the pawn overshoot home, the pawn cannot move, except during double moves |
 | Jester | Fool's Immunity | PASSIVE | unlimited | Immune to all enemy abilities, cannot capture | Can be captured by a normal move, but not by a charge. Cannot move onto a tile with an enemy, also when leaving the start base. Traps do not trigger on it and stay on the board. Toxic Shot cannot target it |
 | Wizard | Teleport | ACTIVE_TURN | 2 | Swaps places with an allied pawn | Both pawns must be on the track. The swap is allowed even though the target tile is taken by the ally (not confirmed by Kader) |
 | Poisoner | Toxic Shot | ACTIVE | 1 | Poisons an enemy pawn; after 6 turns it is captured | The target must be on the track and cannot be a Jester. After rolling a 6, its owner may cure the pawn instead of moving, which ends the turn. Entering the home lane removes the poison |
