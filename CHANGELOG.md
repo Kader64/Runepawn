@@ -4,7 +4,7 @@ What players notice in each version, newest first. Every such change adds its li
 
 ## Next version
 
-- The time left of an effect stands above the pawn, with the icon of the effect on its left. More effects stand one above the other, the shortest at the bottom, and from the fourth on in a second column.
+- The time left of an effect stands above the pawn, with the icon of the effect on its left. More effects stand one above the other, the shortest at the bottom, in columns of three, up to nine.
 - The icons of all effects are equally big, with new ones for stun, poison and speed.
 - The shield rune is only its sign in a magic circle, both in the color of its owner.
 - A plate above the board counts the rounds. It turns gold when the die starts to count twice, and orange and red before the last round.

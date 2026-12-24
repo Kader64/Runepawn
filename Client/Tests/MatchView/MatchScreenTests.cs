@@ -96,6 +96,17 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         Equal(5, counter.GetChildren().OfType<Sprite3D>().Count());
         Check(counter.RowHeight < single, "More rows must be smaller.");
         Check(counter.Width < 1.2f, $"The counter is {counter.Width} wide and covers the next pawn.");
+
+        var many = Enumerable.Range(1, EffectCounter.MaxShown).ToDictionary(i => new StatusEffectId($"future{i}"), i => i + 1);
+        counter.Show(many);
+        Check(counter.Width < 1.45f, $"The counter is {counter.Width} wide and covers the next pawns.");
+        many[StatusEffects.Shield] = 1;
+        counter.Show(many);
+        Equal(EffectCounter.MaxShown, counter.Shown.Count);
+        Check(counter.Shown.All(row => row.Effect != StatusEffects.Shield), "An effect without a place must wait.");
+        many.Remove(new StatusEffectId("future5"));
+        counter.Show(many);
+        Equal(StatusEffects.Shield, counter.Shown[0].Effect);
         counter.Show(new Dictionary<StatusEffectId, int>());
         Check(!counter.Visible, "Without effects there is nothing to show.");
         counter.QueueFree();
