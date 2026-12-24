@@ -321,40 +321,6 @@ def rage():
     return from_alpha(body / .02, .62 + np.clip(body / .09, 0, 1) * .38)
 
 
-def firebird():
-    """The Phoenix with spread wings, in its own colours. A few large shapes, because it is seen for half a second."""
-    size = 256 * DETAIL
-    c = size / 2
-    outside = Image.new("L", (size, size))
-    image = Image.new("RGB", (size, size), "#a8541a")
-
-    def feather(root, tip, width, code):
-        (x0, y0), (x1, y1) = root, tip
-        dx, dy = x1 - x0, y1 - y0
-        long = math.hypot(dx, dy)
-        nx, ny = -dy / long * width, dx / long * width
-        points = [(x0, y0), (x0 + dx * .35 + nx * .8, y0 + dy * .35 + ny * .8), (x0 + dx * .65 + nx, y0 + dy * .65 + ny), (x1, y1),
-                  (x0 + dx * .65 - nx, y0 + dy * .65 - ny), (x0 + dx * .35 - nx * .8, y0 + dy * .35 - ny * .8)]
-        points = [(c + px * c, c + py * c) for px, py in points]
-        ImageDraw.Draw(outside).polygon(points, fill=255)
-        ImageDraw.Draw(image).polygon(points, fill=code)
-
-    for side in (-1, 1):
-        feather((0, .20), (side * .26, .84), .07, "#ee6a1f")
-        for i, code in enumerate(("#f59a1c", "#ffb52a", "#ffc933", "#ffe08a")):
-            a = math.radians(118 - i * 24)
-            feather((side * .06, .16 - .10 * i), (side * (.16 + .76 * math.sin(a)), .06 - .84 * math.cos(a) * (1 if i > 1 else .8)), .115, code)
-    feather((0, .15), (0, .94), .08, "#ffc933")
-    feather((0, -.36), (0, -.88), .06, "#ee6a1f")
-    draw = ImageDraw.Draw(image)
-    for d, code in ((ImageDraw.Draw(outside), 255), (draw, "#ffc933")):
-        d.ellipse((c - .16 * c, c - .28 * c, c + .16 * c, c + .36 * c), fill=code)
-        d.ellipse((c - .14 * c, c - .54 * c, c + .14 * c, c - .22 * c), fill=code)
-    draw.polygon([(c - .07 * c, c - .38 * c), (c + .07 * c, c - .38 * c), (c, c - .20 * c)], fill="#ee6a1f")
-    image.putalpha(outside.filter(ImageFilter.MaxFilter(2 * (size // 90) + 1)))
-    return image.resize((256, 256), Image.LANCZOS)
-
-
 for texture in (glow, ring, sparkle, star, impact, beam, magic_circle, bubble, jester_shield, paw, eye, slash,
-                flame, ear, note, horseshoe, snowflake, flask, shield, band, rage, firebird):
+                flame, ear, note, horseshoe, snowflake, flask, shield, band, rage):
     save_texture(texture(), TEXTURES / f"{texture.__name__}.png")

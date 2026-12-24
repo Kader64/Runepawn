@@ -42,7 +42,7 @@ The root node of every `ability_*` and `commander_*` scene describes itself in i
 | `dice_roll` | Where the die lands, from the start of the roll | 1.5 s | Bounces at 0.18, 0.54 and 0.9 s |
 | `ability_rage` | The Berserker | 1.5 s | 0.3 s, `status_rage` may start |
 | `ability_snowball` | The target; the snowball flies in inside the scene | 1.6 s | 0.35 s, the snowball hits and `status_stunned` may start |
-| `ability_rebirth` | The start tile of the Phoenix | 1.8 s | 0.7 s, the pawn appears |
+| `ability_rebirth` | The start tile of the Phoenix | 1.3 s | 0.7 s, the pawn appears in the flames |
 | `ability_brew` | The Alchemist | 1.7 s | 0.65 s, the potion is ready |
 | `commander_oracle` | The die, before the second roll | 1.6 s | 0.45 s, the die may start rolling |
 | `commander_herald` | The die, before a guaranteed six | 1.8 s | 0.55 s, the die may start rolling |
