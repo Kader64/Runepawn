@@ -17,7 +17,7 @@ Sizes are in units of the 1080 wide viewport.
 | Filters and chips in a row | Gaps of 8 |
 | A thing and its own label or price | 16 |
 | Parts of one section | 24 |
-| Two sections | 72 |
+| Two sections | 72. In the shop 136, because every section has its own color |
 | Window over the screen | 960 wide, content 48 from its edges |
 | Touch area | At least 110 high. A lower label, such as a price, is part of a larger area that reacts |
 
@@ -32,8 +32,10 @@ Sizes are in units of the 1080 wide viewport.
 - A price on a card is centered in its width, at the bottom of the portrait. It never covers the eyes.
 - An empty place shows the shape of what belongs there: a recess that reaches 8 out from under the card, with a dashed window and the hollow of a pawn.
 - The ribbon of a set is 856 x 128, with its text 72 from both ends. Its color comes from the set.
+- Nothing stands in front of a window in the wall. The shop has one row of three large windows, only at its very top, 72 above the first ribbon.
+- A long list has no floor or other ending. It can be pulled a little past its end and springs back.
 - Center an icon and its text on the face of a button, without the thick edge below it.
-- Icons of one group fill the same box. Both currencies are 90 x 98 on a field of 100 x 100, with the outline.
+- Icons of one group fill the same box. The coin is 90 x 94 and the crystal 90 x 98 on a field of 100 x 100, with the outline and with the same middle.
 - A symbol inside an icon is centered by its real edges, not by its drawing field.
 - Check the result by measuring pixels on a screenshot, not by looking.
 
@@ -72,7 +74,7 @@ Round corners, thin lines and drop shadows are not used.
 | Accent text | `#ffc85c` | Names of abilities, small headings |
 | Good, bad | `#8dffba`, `#ffab94` | Success, an error or something missing |
 
-Most of the interface is violet. A new area that needs another color uses wood `#8a4d2b`, stone `#2f6468` or sand `#c9a878`, which come from the design of the shop. That design is still waiting for approval.
+Most of the interface is violet. A new area that needs another color uses wood `#8a4d2b`, green stone `#2f6468` or sand `#c9a878`. The shop uses all three: the wall is stone, the frames of the windows are sand and their bars are wood.
 
 ## Text
 
@@ -97,12 +99,12 @@ One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold
 - Drawn on a field of 100 x 100 with an outline of 7, two or three flat tones, light from the upper left.
 - One idea per icon, readable at 48 units.
 - Icons in the tab bar are violet, and gold when chosen.
-- Crowns are a round gold coin with a crown. Runes are a cyan crystal with a flat front face and one rune. The two differ in shape, not only in color.
+- Crowns are a round gold coin with a crown. Runes are a cyan crystal with a flat front face and the rune Mannaz, with the same round ends as the runes in the backgrounds. The two differ in shape, not only in color.
 - Runes come from `RUNES` in `shapes.py`. Do not use runes known today as signs of extremist groups, such as Othala, Algiz, Tiwaz and Sowilo.
 
 ## Pictures and 3D
 
-- Pawns, commanders, the podium and larger objects are 3D models or pictures made from them, with soft rounded shapes and no outline. Flat drawings with an outline are for icons, frames, backgrounds and character cards.
+- Pawns, commanders, the podium and larger objects are 3D models or pictures made from them, with soft rounded shapes and no outline. Flat drawings with an outline are for icons, frames, backgrounds and character cards. Lists of characters, as in the loadout and the shop, show cards and not models.
 - The light is the one in `PawnShowcase.cs`: a warm lamp `#fff1dc` from the upper left and violet light `#d8ccf0` around.
 - Backgrounds are flat shapes: sunset sky, mountains and stones with glowing runes. A view through a window is the menu background, not a new picture.
 
