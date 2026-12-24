@@ -72,7 +72,7 @@ public sealed class RandomMatchTests
             var events = result.Value.Events;
 
             CheckState(characters.Balance, result.Value.State);
-            CheckPreview(choice, events);
+            CheckPreview(choice, state.ActiveSeat, events);
             // The rules have no secrets now.
             Assert.All(events, e => Assert.Null(e.OnlyVisibleToSeat));
             replay.Play(events);
@@ -114,6 +114,7 @@ public sealed class RandomMatchTests
             balance.Of(Abilities.Snowball).Value("stunTurns"),
             balance.Of(Abilities.Brew).Value("shieldTurns") + 1,
             balance.Of(Abilities.Rage).Value("rageTurns"),
+            balance.Of(Abilities.RuneOfProtection).Value("shieldTurns") + 1,
         }.Max();
         var rebirth = balance.Of(Abilities.Rebirth);
         var stacksOfPhoenix = Math.Ceiling((100.0 - rebirth.Value("chance")) / rebirth.Value("chancePerStack"));
@@ -140,14 +141,16 @@ public sealed class RandomMatchTests
             Assert.True(seat.TurnsToSureSix is null or >= 0);
         }
 
-        foreach (var traps in state.Traps.GroupBy(trap => trap.Owner))
+        var objects = state.Traps.Select(trap => (trap.Owner, trap.TrackIndex, Type: Trapper))
+            .Concat(state.Runes.Select(rune => (rune.Owner, rune.TrackIndex, Type: Runemage))).ToArray();
+        foreach (var (ownerRef, trackIndex, type) in objects)
         {
-            var owner = state.Seats[traps.Key.Seat].Pawns[traps.Key.Slot];
-            Assert.Equal(Trapper, owner.Type);
+            var owner = state.Seats[ownerRef.Seat].Pawns[ownerRef.Slot];
+            Assert.Equal(type, owner.Type);
             Assert.True(owner.Location.Zone is PawnZone.Track or PawnZone.HomeLane);
-            Assert.DoesNotContain(traps, trap => Board.StartTiles[state.Seats.Count].Contains(trap.TrackIndex));
+            Assert.DoesNotContain(trackIndex, Board.StartTiles[state.Seats.Count]);
         }
-        Assert.Equal(state.Traps.Count, state.Traps.DistinctBy(trap => trap.TrackIndex).Count());
+        Assert.Equal(objects.Length, objects.DistinctBy(thing => thing.TrackIndex).Count());
 
         var places = pawns.Where(pawn => pawn.Location.Zone is PawnZone.Track or PawnZone.HomeLane)
             .Select(pawn => (pawn.Location, Lane: pawn.Location.Zone == PawnZone.HomeLane ? pawn.Pawn.Seat : -1)).ToArray();
@@ -155,14 +158,15 @@ public sealed class RandomMatchTests
     }
 
     /// <summary>The preview shown to the player comes true, also when a trap works.</summary>
-    private static void CheckPreview(LegalAction choice, IReadOnlyList<EmittedEvent> events)
+    private static void CheckPreview(LegalAction choice, int seat, IReadOnlyList<EmittedEvent> events)
     {
         PawnLocation? destination = null;
         // A Siren can pull pawns once the action has ended the turn.
         foreach (var e in events.TakeWhile(e => e.Event is not TurnStarted))
             destination = e.Event switch
             {
-                PawnMoved moved => moved.To,
+                // A Chronomancer moves an enemy, not itself.
+                PawnMoved moved when moved.Pawn.Seat == seat => moved.To,
                 PawnLeftBase left => left.To,
                 PawnTeleported teleported => teleported.To,
                 PawnsSwapped swapped => swapped.FirstTo,
@@ -180,6 +184,7 @@ public sealed class RandomMatchTests
         private readonly Dictionary<(PawnRef, StatusEffectId), int> _effects = [];
         private readonly Dictionary<PawnRef, int> _stacks = [];
         private readonly HashSet<(PawnRef, int)> _traps = [];
+        private readonly HashSet<(PawnRef, int)> _runes = [];
         private readonly HashSet<(int, StatusEffectId)> _waiting = [];
         private int _activeSeat = start.ActiveSeat;
 
@@ -203,6 +208,9 @@ public sealed class RandomMatchTests
                     case TrapPlaced e: Assert.True(_traps.Add((e.Owner, e.TrackIndex))); break;
                     case TrapTriggered e: Assert.True(_traps.Remove((e.Owner, e.TrackIndex))); break;
                     case TrapRemoved e: Assert.True(_traps.Remove((e.Owner, e.TrackIndex))); break;
+                    case RunePlaced e: Assert.True(_runes.Add((e.Owner, e.TrackIndex))); break;
+                    case RuneUsed e: Assert.True(_runes.Remove((e.Owner, e.TrackIndex))); break;
+                    case RuneRemoved e: Assert.True(_runes.Remove((e.Owner, e.TrackIndex))); break;
                     case TurnStarted e: _activeSeat = e.Seat; break;
                 }
         }
@@ -217,6 +225,7 @@ public sealed class RandomMatchTests
             }
             Assert.Equal(state.Seats.SelectMany(seat => seat.Pawns).Sum(pawn => pawn.Effects.Count), _effects.Count);
             Assert.True(_traps.SetEquals(state.Traps.Select(trap => (trap.Owner, trap.TrackIndex))));
+            Assert.True(_runes.SetEquals(state.Runes.Select(rune => (rune.Owner, rune.TrackIndex))));
             Assert.True(_waiting.SetEquals(state.Seats.SelectMany(seat => seat.WaitingEffects.Select(effect => (seat.Seat, effect)))));
             Assert.Equal(state.ActiveSeat, _activeSeat);
         }

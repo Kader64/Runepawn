@@ -214,6 +214,49 @@
         "cooldownTurns": 3,
         "values": { "shieldTurns": 1 }
       }
+    },
+    {
+      "id": "shaman",
+      "name": { "en": "Shaman", "pl": "Szaman" },
+      "ability": {
+        "id": "ancestral_spirits",
+        "kind": "Passive",
+        "name": { "en": "Ancestral Spirits", "pl": "Duchy przodków" },
+        "description": {
+          "en": "When an opponent captures another of your pawns, the next pawn you move gets **Speed**.\n- Only while the Shaman is on the track.\n- Leaving the start base does not use it up.\n- It does not add up.\n> **Speed:** moves {speedSteps} tiles further.",
+          "pl": "Gdy przeciwnik zbije inny twój pionek, następny pionek, którym się ruszysz, dostaje **szybkość**.\n- Tylko gdy Szaman stoi na trasie.\n- Wyjście z bazy startowej jej nie zużywa.\n- Nie sumuje się.\n> **Szybkość:** idzie o {speedSteps} pola dalej."
+        }
+      }
+    },
+    {
+      "id": "chronomancer",
+      "name": { "en": "Chronomancer", "pl": "Chronomanta" },
+      "ability": {
+        "id": "turn_back_time",
+        "kind": "Active",
+        "name": { "en": "Turn Back Time", "pl": "Cofnięcie czasu" },
+        "description": {
+          "en": "Moves any enemy pawn on the track back {steps} tiles.\n- The tile must be free and not before that pawn's start tile.\n- Does not capture, but can push into a trap or fire.",
+          "pl": "Cofa dowolny pionek przeciwnika na trasie o {steps} pola.\n- Pole musi być wolne i nie może leżeć przed startem tego pionka.\n- Nie zbija, ale może wepchnąć w pułapkę lub ogień."
+        },
+        "usesPerLife": 1,
+        "values": { "steps": 3 }
+      }
+    },
+    {
+      "id": "runemage",
+      "name": { "en": "Runemage", "pl": "Runista" },
+      "ability": {
+        "id": "rune_of_protection",
+        "kind": "Active",
+        "name": { "en": "Rune of Protection", "pl": "Runa ochronna" },
+        "description": {
+          "en": "Leaves a **Rune** that gives a **Shield** to your pawn that stops on it.\n- The Shield lasts {shieldTurns} turn, and the Rune disappears.\n- Not on start tiles.\n- Runes vanish when the Runemage is captured or enters home.\n> **Shield:** the pawn cannot be captured.",
+          "pl": "Zostawia **runę**, która daje **osłonę** twojemu pionkowi, gdy na niej stanie.\n- Osłona trwa {shieldTurns} turę, a runa znika.\n- Nie na polach startowych.\n- Runy znikają, gdy Runista zostanie zbity lub wejdzie do bazy.\n> **Osłona:** pionka nie można zbić."
+        },
+        "usesPerLife": 2,
+        "values": { "shieldTurns": 1 }
+      }
     }
   ],
   "commanders": [
@@ -247,18 +290,13 @@
       "id": "barbarians",
       "name": { "en": "Barbarian Clan", "pl": "Klan barbarzyńców" },
       "color": "#e4505c",
-      "pawns": ["wolf", "trapper", "berserker"],
-      "coming": [{ "id": "shaman", "name": { "en": "Shaman", "pl": "Szaman" } }]
+      "pawns": ["wolf", "trapper", "berserker", "shaman"]
     },
     {
       "id": "mages",
       "name": { "en": "Circle of Mages", "pl": "Krąg magów" },
       "color": "#3f86f5",
-      "pawns": ["wizard", "alchemist"],
-      "coming": [
-        { "id": "chronomancer", "name": { "en": "Chronomancer", "pl": "Chronomanta" } },
-        { "id": "runemage", "name": { "en": "Runemage", "pl": "Runista" } }
-      ]
+      "pawns": ["wizard", "alchemist", "chronomancer", "runemage"]
     },
     {
       "id": "court",

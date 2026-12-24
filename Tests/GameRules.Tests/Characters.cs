@@ -73,6 +73,10 @@ internal sealed class Characters
         Value(Contracts.Common.Abilities.Rebirth, "chancePerStack", 25);
         Cooldown(Contracts.Common.Abilities.Brew, turns: 3);
         Value(Contracts.Common.Abilities.Brew, "shieldTurns", 1);
+        Limit(Contracts.Common.Abilities.TurnBackTime, uses: 1);
+        Value(Contracts.Common.Abilities.TurnBackTime, "steps", 3);
+        Limit(Contracts.Common.Abilities.RuneOfProtection, uses: 2);
+        Value(Contracts.Common.Abilities.RuneOfProtection, "shieldTurns", 1);
         file["effects"]!["speedSteps"] = 2;
         file["rules"]!["sureSixAfterTurns"] = 3;
         file["commanders"]!.AsArray().Single(commander => (string)commander!["id"]! == "herald")!["values"]!["sureSixAfterTurns"] = 0;

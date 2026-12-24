@@ -79,7 +79,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         state.Seats,
         state.Traps,
         state.FinishedSeats,
-        state.RollOnlyFor);
+        state.RollOnlyFor) { Runes = state.Runes };
 
     private SeatState CreateSeat(int seat, MatchLoadout loadout)
     {

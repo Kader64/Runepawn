@@ -18,11 +18,15 @@ internal sealed class Situation
     private readonly int _players;
     private readonly Dictionary<PawnRef, BotPawn> _pawns;
     private readonly List<TrapState> _traps;
+    private readonly List<RuneState> _runes;
+    private readonly int _runeShieldTurns;
     private double _worth;
     private readonly bool _ownMoveAhead;
 
     public Situation(GameView view, BotWeights weights, Playbook playbook)
     {
+        _runeShieldTurns = playbook.RuneShieldTurns;
+        _runes = [.. view.Runes];
         (_weights, _playbook, _seat, _players) = (weights, playbook, view.ViewerSeat, view.Seats.Count);
         _ownMoveAhead = view.Phase == TurnPhase.BeforeRoll;
         var startTiles = Board.StartTiles[_players];
@@ -42,6 +46,8 @@ internal sealed class Situation
     public bool IsOwn(BotPawn pawn) => pawn.Ref.Seat == _seat;
 
     public IEnumerable<BotPawn> EnemiesOf(BotPawn pawn) => _pawns.Values.Where(other => other.Ref.Seat != pawn.Ref.Seat);
+
+    public IEnumerable<BotPawn> AlliesOf(BotPawn pawn) => _pawns.Values.Where(other => other.Ref.Seat == pawn.Ref.Seat && other.Ref != pawn.Ref);
 
     public BotPawn? PawnOn(int tile) => _pawns.Values.FirstOrDefault(pawn => pawn.IsOnTrack && pawn.Tile == tile);
 
@@ -69,6 +75,12 @@ internal sealed class Situation
         EnterTile(pawn);
     }
 
+    public void MoveBack(PawnRef pawn, int steps)
+    {
+        SetSteps(pawn, _pawns[pawn].Steps - steps);
+        EnterTile(pawn);
+    }
+
     public void Swap(PawnRef first, PawnRef second)
     {
         var (a, b) = (_pawns[first].Steps, _pawns[second].Steps);
@@ -82,6 +94,7 @@ internal sealed class Situation
     {
         _pawns[pawn] = _pawns[pawn] with { Steps = null, Stacks = 0, Effects = ImmutableDictionary<StatusEffectId, int>.Empty };
         _traps.RemoveAll(trap => trap.Owner == pawn);
+        _runes.RemoveAll(rune => rune.Owner == pawn);
         foreach (var other in _pawns.Values.Where(other => other.IsOnTrack && other.Stacks < other.Traits.CollectsStacks?[_players]).ToList())
             _pawns[other.Ref] = other with { Stacks = other.Stacks + 1 };
     }
@@ -135,7 +148,11 @@ internal sealed class Situation
 
     private void EnterTile(PawnRef pawn)
     {
-        if (_pawns[pawn] is not { IsOnTrack: true } entered || !IsTrapped(entered, entered.Tile)) return;
+        if (_pawns[pawn] is not { IsOnTrack: true } entered) return;
+        // The turn of the bot's own move also counts at its end. An enemy moved in the bot's turn has it still ahead.
+        if (_runes.RemoveAll(rune => rune.TrackIndex == entered.Tile && rune.Owner.Seat == pawn.Seat) > 0)
+            SetEffect(pawn, StatusEffects.Shield, _runeShieldTurns + (IsOwn(entered) ? 1 : 0));
+        if (!IsTrapped(entered, entered.Tile)) return;
         _traps.RemoveAll(trap => trap.TrackIndex == entered.Tile);
         Capture(pawn);
     }

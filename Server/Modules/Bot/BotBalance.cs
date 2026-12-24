@@ -17,10 +17,12 @@ namespace Runepawn.Server.Bot;
 /// <param name="SnowballStunTurns">Turns that a pawn hit by a snowball loses.</param>
 /// <param name="RageTurns">Turns in which a Berserker has to reach home.</param>
 /// <param name="RebirthChance">Chance that a captured Phoenix returns, from 0 to 1, by its stacks.</param>
+/// <param name="PushSteps">Tiles that a Chronomancer sends an enemy back.</param>
+/// <param name="RuneShieldTurns">Rounds that the shield from a rune lasts.</param>
 /// <param name="StarvationCaptures">How many of the given number of pawns a Famine captures.</param>
 internal sealed record BotBalance(
     int PoisonTurns, int FireRadius, int BurningTurns, int PullRange, IReadOnlyDictionary<int, int> Souls, int StunTurns,
-    int SnowballStunTurns, int RageTurns, Func<int, double> RebirthChance,
+    int SnowballStunTurns, int RageTurns, Func<int, double> RebirthChance, int PushSteps, int RuneShieldTurns,
     Func<int, int> StarvationCaptures)
 {
     private const string FileName = "characters.json";
@@ -50,6 +52,8 @@ internal sealed record BotBalance(
             Number(Abilities.Snowball, "stunTurns"),
             Number(Abilities.Rage, "rageTurns"),
             Rebirth(Number(Abilities.Rebirth, "chance"), Number(Abilities.Rebirth, "chancePerStack")),
+            Number(Abilities.TurnBackTime, "steps"),
+            Number(Abilities.RuneOfProtection, "shieldTurns"),
             Amount(Value(Abilities.Starvation, "captures")));
 
         JsonElement Value(AbilityId ability, string name) => abilities[ability].GetProperty("values").GetProperty(name);
