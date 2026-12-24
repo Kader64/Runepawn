@@ -22,7 +22,7 @@ internal sealed partial class PortraitStudio : Node
 
     private readonly Dictionary<(object Model, Color Owner), Texture2D> _portraits = [];
 
-    public Texture2D Pawn(PawnTypeId type, Color owner) => Get(type, owner, PawnShot, () => ModelLibrary.CreatePawn(type, owner));
+    public Texture2D Pawn(PawnTypeId type, Color owner) => Get(type, owner, PawnShot, () => Models.CreatePawn(type, owner));
 
     public Texture2D Commander(CommanderId commander, Color owner) =>
         Get(commander, owner, CommanderShot, () => ModelLibrary.CreateCommander(commander, owner));

@@ -1,11 +1,15 @@
 using Godot;
 using Runepawn.Client.Ui;
+using Runepawn.Contracts.Common;
 
 namespace Runepawn.Client.Menu;
 
 /// <summary>Places the parts of the loading and login screens, which differ only in what lies below the podium.</summary>
 internal sealed partial class WelcomePage : DesignedPage
 {
+    /// <summary>Pawns shown before the player has a loadout.</summary>
+    private static readonly PawnTypeId[] Pawns = [PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Jester, PawnTypes.Assassin];
+
     protected override (float Tall, float Short) Heights => (2400, 1720);
 
     protected override IReadOnlyDictionary<string, Place> Places { get; } = new Dictionary<string, Place>
@@ -19,5 +23,5 @@ internal sealed partial class WelcomePage : DesignedPage
         ["Below"] = new(new(90, 2070, 900, 200), new(90, 1526, 900, 180), 0.9f),
     };
 
-    public override void _Ready() => GetNode<PawnShowcase>("Showcase").ShowPawns(PawnShowcase.Welcome);
+    public override void _Ready() => GetNode<PawnPodium>("Showcase").ShowPawns(Pawns);
 }

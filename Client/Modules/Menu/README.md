@@ -26,7 +26,7 @@ Everything between launching the game and entering a match: loading, guest entry
 | `IScreenNavigator` | Changes screens and mounts `Shop`, `Loadout` and `Settings` as tabs. |
 | `IBackButtonHandler` | On `Home`, back cancels a search, lets the mounted Shop or Loadout tab close what it has open, or returns to the Battle tab. On the Battle tab App closes the game. |
 | `ConnectionStateChanged` | Shows that the connection is being restored. |
-| `AssetFolders`, `ModelNames`, `UiNames`, `ThemeVariations` | The look of the main screen and the 3D pawns on its podium. |
+| `AssetFolders`, `UiNames`, `ThemeVariations` | The look of the main screen. The podium with the pawns is `PawnPodium` from [`Client/Ui`](../../Ui/README.md). |
 
 On `MatchReady` Menu only shows the `Match` screen. MatchView finds the match with `GetActiveMatchAsync` and joins it.
 

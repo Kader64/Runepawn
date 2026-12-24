@@ -3,8 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
-using Testcontainers.PostgreSql;
+using Runepawn.Tests;
 using Xunit;
 
 namespace Runepawn.Server.GameSession.Matches.Tests;
@@ -12,44 +11,16 @@ namespace Runepawn.Server.GameSession.Matches.Tests;
 /// <summary>The whole server with all its modules, on a free local port and an empty database.</summary>
 public sealed class GameServer : IAsyncLifetime
 {
-    private readonly string _database = $"match_test_{Guid.NewGuid():N}";
-    private PostgreSqlContainer? _container;
-    private string _postgres = "";
+    private readonly Database _database = new();
 
-    public string ConnectionString { get; private set; } = "";
+    public string ConnectionString => _database.ConnectionString;
 
-    public async Task InitializeAsync()
-    {
-        if (Environment.GetEnvironmentVariable("RUNEPAWN_TEST_POSTGRES") is { Length: > 0 } server)
-        {
-            _postgres = server;
-        }
-        else
-        {
-            _container = new PostgreSqlBuilder("postgres:18").Build();
-            await _container.StartAsync();
-            _postgres = _container.GetConnectionString();
-        }
+    public Task InitializeAsync() => _database.InitializeAsync();
 
-        await ExecuteAsync($"CREATE DATABASE {_database}");
-        ConnectionString = new NpgsqlConnectionStringBuilder(_postgres) { Database = _database }.ConnectionString;
-    }
-
-    public async Task DisposeAsync()
-    {
-        if (_container is not null) await _container.DisposeAsync();
-        else await ExecuteAsync($"DROP DATABASE {_database} WITH (FORCE)");
-    }
+    public Task DisposeAsync() => _database.DisposeAsync();
 
     /// <param name="clock">Replaces the real clock.</param>
     public Running Start(TimeProvider? clock = null) => new(ConnectionString, clock);
-
-    private async Task ExecuteAsync(string sql)
-    {
-        await using var source = NpgsqlDataSource.Create(_postgres);
-        await using var command = source.CreateCommand(sql);
-        await command.ExecuteNonQueryAsync();
-    }
 
     public sealed class Running : IAsyncDisposable
     {

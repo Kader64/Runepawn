@@ -2,12 +2,15 @@ using Npgsql;
 using Testcontainers.PostgreSql;
 using Xunit;
 
-namespace Runepawn.Server.Identity.Tests;
+namespace Runepawn.Tests;
 
-/// <summary>An empty PostgreSQL database shared by the tests of one class.</summary>
-public sealed class TestDatabase : IAsyncLifetime
+/// <summary>
+/// An empty PostgreSQL database for the tests of one class, in Docker or on the server from <c>RUNEPAWN_TEST_POSTGRES</c>.
+/// It knows no module: a module creates its own schema in it.
+/// </summary>
+public sealed class Database : IAsyncLifetime
 {
-    private readonly string _name = $"identity_test_{Guid.NewGuid():N}";
+    private readonly string _name = $"runepawn_test_{Guid.NewGuid():N}";
     private PostgreSqlContainer? _container;
     private string _server = "";
 
@@ -33,8 +36,10 @@ public sealed class TestDatabase : IAsyncLifetime
     public async Task DisposeAsync()
     {
         if (_container is not null) await _container.DisposeAsync();
-        else await ExecuteAsync(_server, $"DROP DATABASE {_name} WITH (FORCE)");
+        else await ExecuteAsync(_server, $"DROP DATABASE IF EXISTS {_name} WITH (FORCE)");
     }
+
+    public Task ExecuteAsync(string sql) => ExecuteAsync(ConnectionString, sql);
 
     /// <summary>All rows of a table as text, to check what is really stored.</summary>
     public async Task<string> DumpAsync(string table)

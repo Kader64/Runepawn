@@ -36,6 +36,8 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `VolumeSliders` | The volume of the music and of the effects |
 | `ChoiceCard` | A wide button with an icon, a name, a line of explanation and a mark |
 | `Avatar` | The first letter of a player's name, or a robot, in a frame |
+| `PawnPodium` | Four pawns on the stone podium, in the color of a player or of the model |
+| `Models` | Loads 3D models and builds a pawn from its base and head |
 | `DesignedPage` | A page that places its parts by a design for a tall and for a short screen |
 | `ButtonSound` | The only click of the game, for all buttons of a screen, also of the ones added later. Every screen adds one |
 | `CardButton`, `TouchButton` | A card that reacts to the finger, and a button with a touch area larger than its look |
@@ -59,7 +61,6 @@ Each is used in one module, some of them on several screens of it. Move it here 
 | `Menu` | `ScreenBackground`, `WholeScreen` | A picture behind a whole page, also next to the camera |
 | `Menu` | `WelcomePage`, `BattlePage`, `SearchPage` | `DesignedPage`s: loading and login, the Battle tab, and the search |
 | `Menu` | `SearchOverlay` | Covers the menu during a search and shows its time |
-| `Menu` | `PawnShowcase` | The four pawns on the stone podium |
 | `Menu` | `RuneRing`, `Runes` | The ring that shows the time of the search, and the shapes of the runes |
 | `Menu` | `SearchBlock`, `SearchPlayers` | The time until the player may search again, and the players who wait |
 | `Menu` | `LanguageWindow`, `ModeWindow` | Two `TitledWindow`s with a choice |
