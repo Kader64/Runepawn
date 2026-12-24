@@ -1,51 +1,57 @@
 name: Tests
 
+# As few minutes as possible: nothing after a merge or for documents and sources of graphics, and otherwise only the tests that the
+# change needs, see Tests/README.md.
 on:
   pull_request:
     branches: [develop]
-  push:
-    branches: [develop]
+    paths-ignore: ['**.md', 'Docs/**', 'Assets/**']
+
+# A new push to a pull request stops the run of the previous one.
+concurrency:
+  group: tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  # One job, because GitHub rounds the time of each job up to a full minute.
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: 10.0.x
-      - run: dotnet test Runepawn.slnx
-
-  # The screens and everything else that needs the engine, see Client/README.md.
-  engine-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       GODOT: Godot_v4.8-stable_mono_linux_x86_64
       GODOT_SHA512: 1f1c74707951bb597000bdeaabf5b2ce3df30db558abb5c6a8acd626893bd2cce17b53bca544e1f5ef7431e24670195220e77c236cf4c6eb84e07b0dd337ca6c
     steps:
+      # The commit of a pull request is its merge into develop, so its first parent is what the change is compared with.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+      - id: changed
+        run: Tests/run-changed.sh HEAD^1
+
+      # The screens and everything else that needs the engine, see Client/README.md.
       - uses: actions/cache@v6
+        if: steps.changed.outputs.engine == 'true'
         id: godot
         with:
           path: ~/godot
           key: ${{ env.GODOT }}
       - name: Download Godot
-        if: steps.godot.outputs.cache-hit != 'true'
+        if: steps.changed.outputs.engine == 'true' && steps.godot.outputs.cache-hit != 'true'
         run: |
           curl --fail --location --silent --show-error --output godot.zip \
             "https://github.com/godotengine/godot/releases/download/4.8-stable/$GODOT.zip"
           echo "$GODOT_SHA512  godot.zip" | sha512sum --check
           unzip -q godot.zip -d ~/godot
-      - run: dotnet build Client/Runepawn.Client.csproj
+      - if: steps.changed.outputs.engine == 'true'
+        run: dotnet build Client/Runepawn.Client.csproj
       - name: Run the engine tests
+        if: steps.changed.outputs.engine == 'true'
         run: |
           godot=~/godot/$GODOT/${GODOT/linux_/linux.}
           "$godot" --headless --path Client --import

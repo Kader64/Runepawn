@@ -10,6 +10,7 @@ namespace Runepawn.Server.GameRules.Tests;
 using Abilities = Runepawn.Contracts.Common.Abilities;
 
 /// <summary>Plays whole matches with random loadouts, rolls and actions, and checks every state on the way.</summary>
+[Trait("Category", "Long")]
 public sealed class RandomMatchTests
 {
     private const int Matches = 10_000;
