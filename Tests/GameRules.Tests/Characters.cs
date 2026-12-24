@@ -79,6 +79,9 @@ internal sealed class Characters
         Value(Contracts.Common.Abilities.RuneOfProtection, "shieldTurns", 1);
         file["effects"]!["speedSteps"] = 2;
         file["rules"]!["sureSixAfterTurns"] = 3;
+        file["rules"]!["doubleMovesAfterTurns"] = 30;
+        file["rules"]!["turnLimitFor2Players"] = 60;
+        file["rules"]!["turnLimitForMorePlayers"] = 75;
         file["commanders"]!.AsArray().Single(commander => (string)commander!["id"]! == "herald")!["values"]!["sureSixAfterTurns"] = 0;
         return file.ToJsonString();
 

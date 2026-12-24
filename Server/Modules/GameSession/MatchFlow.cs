@@ -213,10 +213,13 @@ internal sealed class MatchFlow
 
     private bool HasFinished(Seat seat) => _state.FinishedSeats.Contains(seat.Index);
 
-    /// <summary>First those who brought their pawns home, then those who stayed, then those who forfeited, the first of them last.</summary>
+    /// <summary>The last round has been played and more than one player still had pawns on the way.</summary>
+    private bool IsOverByLimit => _state.Phase == TurnPhase.Finished && _state.FinishedSeats.Count < _state.Seats.Count - 1;
+
+    /// <summary>First those who brought their pawns home, then those who stayed, by their pawns when the rules have placed them, then those who forfeited, the first of them last.</summary>
     private IReadOnlyList<int> Places()
     {
-        var places = _state.FinishedSeats.Union(_seats.Select(seat => seat.Index)).Except(_forfeited);
+        var places = _state.Places.Union(_state.FinishedSeats).Union(_seats.Select(seat => seat.Index)).Except(_forfeited);
         return [.. places, .. _forfeited.AsEnumerable().Reverse()];
     }
 
@@ -319,7 +322,7 @@ internal sealed class MatchFlow
         if (IsDecided())
         {
             SendUpdates(outcome.Events, now);
-            End(MatchEndReason.AllPawnsHome);
+            End(IsOverByLimit ? MatchEndReason.RoundLimit : MatchEndReason.AllPawnsHome);
             return false;
         }
 
@@ -356,7 +359,7 @@ internal sealed class MatchFlow
         SendToAll(Ending);
 
         // Staying away until the end is the same as leaving. When the others left first, the player could still have returned.
-        if (reason != MatchEndReason.AllPawnsHome) return;
+        if (reason is not (MatchEndReason.AllPawnsHome or MatchEndReason.RoundLimit)) return;
         foreach (var seat in _seats)
             if (seat is { IsBot: false, HasLeft: false, Controller: SeatController.Bot } && !HasFinished(seat)) AddLeaver(seat);
     }

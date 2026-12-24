@@ -62,7 +62,7 @@ public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
         }
 
         Assert.Equal(TurnPhase.Finished, state.Phase);
-        return state.FinishedSeats[0] == botSeat;
+        return state.Places[0] == botSeat;
     }
 
     /// <summary>
@@ -82,6 +82,8 @@ public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
         var turns = results.Select(result => result.Turns).Order().ToList();
         output.WriteLine($"{players} players, {matches} matches. Turns: average {turns.Average():F0}, "
             + $"shortest tenth up to {turns[matches / 10]}, longest tenth from {turns[matches * 9 / 10]}. At 5 s a turn: {turns.Average() * 5 / 60:F1} min.");
+        output.WriteLine($"Longest: {turns[^1] * 5 / 60.0:F1} min. The turn limit ended {results.Average(result => result.ReachedLimit ? 100.0 : 0):F1}% of matches "
+            + $"and chose the winner of {results.Average(result => result.LimitChoseWinner ? 100.0 : 0):F1}%.");
         output.WriteLine("Wins with each pawn in the loadout, in %, and the standard error:");
         var played = results.SelectMany(result => result.Loadouts.SelectMany(
             (loadout, seat) => loadout.Pawns.Select(pawn => (Pawn: pawn.Id.Value, Won: seat == result.Winner))));
@@ -93,7 +95,7 @@ public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
         }
     }
 
-    private (int Turns, int Winner, MatchLoadout[] Loadouts) PlayBots(int match, int players)
+    private (int Turns, int Winner, bool ReachedLimit, bool LimitChoseWinner, MatchLoadout[] Loadouts) PlayBots(int match, int players)
     {
         var rules = _services.GetRequiredService<IGameRules>();
         var bot = _services.GetRequiredService<IBotPlayer>();
@@ -109,7 +111,7 @@ public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
         }
 
         Assert.Equal(TurnPhase.Finished, state.Phase);
-        return (state.TurnNumber, state.FinishedSeats[0], loadouts);
+        return (state.TurnNumber, state.Places[0], state.FinishedSeats.Count < players - 1, state.FinishedSeats.Count == 0, loadouts);
     }
 
     /// <summary>

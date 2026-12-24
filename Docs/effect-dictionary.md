@@ -20,7 +20,7 @@ They belong to the player and work on the next pawn moved by a roll. A pawn leav
 
 | Effect | Id | Color | Meaning | Used by |
 | --- | --- | --- | --- | --- |
-| Speed (szybkość) | `speed` | Icon only | The pawn goes 2 tiles further. Not added when the pawn would overshoot home | Alchemist, Shaman |
+| Speed (szybkość) | `speed` | Icon only | The pawn goes 2 tiles further. Not added when the pawn would overshoot home, except during double moves, when the pawn enters it | Alchemist, Shaman |
 | Shield (osłona) | `shield` | As above | The pawn gets a shield until the end of its owner's next turn | Alchemist |
 | Renewal (odnowienie) | `renewal` | Violet icon | The pawn gets back 1 use of its ability, never above its limit, or its cooldown ends | Alchemist |
 

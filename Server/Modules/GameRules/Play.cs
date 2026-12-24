@@ -111,6 +111,9 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         return null;
     }
 
+    /// <summary>The die counts twice, and a pawn that would overshoot home enters it.</summary>
+    private bool HasDoubleMoves => State.Round >= rules.Rules.DoubleMovesFromRound;
+
     /// <summary>Checks a dice move. Returns <c>null</c> when the pawn cannot make it.</summary>
     public MovePlan? PlanMove(PawnState pawn, int roll)
     {
@@ -121,11 +124,22 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
 
         // The bonus is not optional: a pawn that would overshoot home because of it cannot move.
         var bonus = pawn.Location.Zone == PawnZone.Track ? PassivesOf(pawn).Sum(passive => passive.BonusSteps(this, pawn)) : 0;
-        var target = pawn.Steps is { } steps ? steps + roll + bonus : 0;
-        // A potion that waits for a move must not keep the last pawn out of home for good, so it does not work past it.
         var waiting = WaitingEffectsOf(pawn).Sum(effect => effect.BonusSteps);
-        if (target + waiting <= Board.HomeSteps) target += waiting;
-        if (target > Board.HomeSteps) return null;
+        var target = 0;
+        if (pawn.Steps is { } steps)
+        {
+            var rolled = steps + (HasDoubleMoves ? 2 * roll : roll);
+            target = rolled + bonus;
+            // A potion that waits for a move must not keep the last pawn out of home for good, so it does not work past it.
+            if (HasDoubleMoves || target + waiting <= Board.HomeSteps) target += waiting;
+            if (target > Board.HomeSteps)
+            {
+                // Double moves need no exact roll.
+                if (!HasDoubleMoves) return null;
+                target = Board.HomeSteps;
+                bonus = Math.Clamp(target - rolled, 0, bonus);
+            }
+        }
 
         var destination = Locate(pawn.Pawn.Seat, target);
         if (OccupantFor(pawn.Pawn.Seat, destination) is not { } occupant) return new MovePlan(target, bonus, destination, null);
@@ -162,6 +176,7 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
 
         Update(pawn with { Location = Track.StartBase, Steps = null, LeftBaseThisTurn = false, Effects = [], AbilityUsesLeft = pawn.AbilityUses, Stacks = 0 });
         CountPawnsOnBoard(victim.Seat);
+        if (capturedBy.Seat != victim.Seat) Update(State.Seats[capturedBy.Seat] with { Captures = State.Seats[capturedBy.Seat].Captures + 1 });
         Emit(new PawnCaptured(victim, pawn.Location, capturedBy, cause));
         foreach (var effect in pawn.Effects) Emit(new EffectRemoved(victim, effect.Id, EffectRemovalReason.Captured));
         LeaveObjects(victim);

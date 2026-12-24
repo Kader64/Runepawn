@@ -11,7 +11,7 @@ using Runepawn.Server.GameRules;
 
 // Records the matches that MatchView's tests play back. Run it after a change to the rules or the board:
 //   dotnet run -c Release --project Tests/Client.MatchRecorder
-// It plays many random matches and keeps the shortest one with the most kinds of events.
+// It plays many random matches and keeps the shortest one that ends before the turn limit, with the most kinds of events.
 // The matches of 3 and 4 players are there for their boards, so fewer are enough.
 
 const int TurnMs = 20_000;
@@ -58,8 +58,12 @@ void Record(int players, int matches)
 {
     var best = Enumerable.Range(0, matches).AsParallel()
         .Select(seed => (Seed: seed, Recording: Play(seed, players)))
-        .Select(x => (x.Seed, x.Recording.Kinds, Length: x.Recording.Messages.Sum(m => m.Count)))
-        .OrderByDescending(x => x.Kinds.Count).ThenBy(x => x.Length).ThenBy(x => x.Seed)
+        .Select(x => (x.Seed, x.Recording.Kinds, Length: x.Recording.Messages.Sum(m => m.Count),
+            IsComplete: ((MatchEnded)x.Recording.Messages[0][^1]).Reason == MatchEndReason.AllPawnsHome))
+        .OrderByDescending(x => x.IsComplete)
+        // Rare, but the playback test looks for a fire that has grown and for a reborn Phoenix.
+        .ThenByDescending(x => x.Kinds.Count(kind => kind is "PawnCapturedFire" or "PawnReborn"))
+        .ThenByDescending(x => x.Kinds.Count).ThenBy(x => x.Length).ThenBy(x => x.Seed)
         .First();
 
     var folder = Path.Combine(FindRoot(), "Client", "Tests", "MatchView");
@@ -110,7 +114,7 @@ void Record(int players, int matches)
         }
     }
 
-    foreach (var list in messages) list.Add(new MatchEnded(match, [.. state.FinishedSeats.Union(Enumerable.Range(0, players))], MatchEndReason.AllPawnsHome));
+    foreach (var list in messages) list.Add(new MatchEnded(match, state.Places, state.FinishedSeats.Count == players - 1 ? MatchEndReason.AllPawnsHome : MatchEndReason.RoundLimit));
     return (messages, kinds);
 
     ActionPrompt? Prompt(int seat) => state.Phase != TurnPhase.Finished && state.ActiveSeat == seat
