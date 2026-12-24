@@ -9,18 +9,18 @@ internal enum SaveState
 {
     Saved,
     Saving,
-    /// <summary>A slot is empty. The server keeps the last complete loadout.</summary>
+    /// <summary>A pawn or the commander is missing, so the player cannot start a match.</summary>
     Incomplete,
     Failed,
 }
 
 /// <summary>
-/// The loadouts of the player, one of them being edited, without any Godot types. Every change that leaves a loadout complete is saved
-/// at once. An incomplete loadout is never sent. The complete one that is open plays in the next match.
+/// The loadouts of the player, one of them being edited, without any Godot types. Every change is saved at once. The open loadout plays in
+/// the next match, and an incomplete one blocks its start.
 /// </summary>
 internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient economy)
 {
-    public const int SlotCount = 4;
+    public const int SlotCount = PlayerLoadout.PawnCount;
 
     /// <summary>One loadout of the player, as it is on the screen.</summary>
     private sealed class Draft
@@ -30,8 +30,8 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
         /// <summary>What the server has.</summary>
         public PlayerLoadout? Saved;
 
-        public PlayerLoadout? Complete =>
-            Commander is { } commander && Slots.All(slot => slot is not null) ? new PlayerLoadout([.. Slots.Select(slot => slot!.Value)], commander) : null;
+        /// <summary>The server does not keep the places of the gaps.</summary>
+        public PlayerLoadout Loadout => new([.. Slots.OfType<PawnTypeId>()], Commander);
     }
 
     private Draft[] _drafts = [new()];
@@ -47,6 +47,9 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
 
     /// <summary>Raised after every change of the state below.</summary>
     public event Action? Changed;
+
+    /// <summary>Raised when the server has saved the open loadout.</summary>
+    public event Action<PlayerLoadout>? Saved;
 
     public IReadOnlyList<PawnDefinition> Pawns { get; private set; } = [];
     public IReadOnlyList<CommanderDefinition> Commanders { get; private set; } = [];
@@ -68,9 +71,9 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
     public bool IsComplete => MissingPawns == 0 && Commander is not null;
 
     public SaveState SaveState =>
-        !IsComplete ? SaveState.Incomplete
+        SaveError is not null ? SaveState.Failed
+        : !IsComplete ? SaveState.Incomplete
         : _saving ? SaveState.Saving
-        : SaveError is not null ? SaveState.Failed
         : SaveState.Saved;
 
     public bool Owns(PawnTypeId pawn) => _ownedPawns.Contains(pawn);
@@ -237,7 +240,14 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
         return true;
     }
 
-    /// <summary>Opens another loadout. It plays in the next match as soon as it is complete.</summary>
+    public void RemoveCommander()
+    {
+        if (Commander is null) return;
+        Current.Commander = null;
+        OnEdited();
+    }
+
+    /// <summary>Opens another loadout, which then plays in the next match.</summary>
     public void Open(int number)
     {
         if (number == Number || number < 1 || number > Count) return;
@@ -262,10 +272,12 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
     /// <summary>Whatever this client cannot show or the player does not own leaves an empty slot to fill.</summary>
     private Draft DraftOf(PlayerLoadout loadout)
     {
-        var draft = new Draft { Saved = loadout };
+        var draft = new Draft();
         var usable = loadout.Pawns.Distinct().Where(id => Owns(id) && Pawn(id) is not null).Take(SlotCount).ToList();
         for (var slot = 0; slot < usable.Count; slot++) draft.Slots[slot] = usable[slot];
-        if (Owns(loadout.Commander) && Commanders.Any(c => c.Id == loadout.Commander)) draft.Commander = loadout.Commander;
+        if (loadout.Commander is { } commander && Owns(commander) && Commanders.Any(c => c.Id == commander)) draft.Commander = commander;
+        // What was left out is not a change of the player, so it is not saved until they edit this loadout.
+        draft.Saved = draft.Loadout;
         return draft;
     }
 
@@ -293,6 +305,7 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
             {
                 _drafts[next.Number - 1].Saved = next.Loadout;
                 _savedNumber = next.Number;
+                if (next.Number == Number) Saved?.Invoke(next.Loadout);
             }
             else if (NextToSave() is not { } newest || newest.Number == next.Number && Same(newest.Loadout, next.Loadout))
             {
@@ -308,8 +321,8 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
     private (int Number, PlayerLoadout Loadout)? NextToSave()
     {
         foreach (var number in Enumerable.Range(1, Count).OrderBy(number => number == Number))
-            if (_drafts[number - 1].Complete is { } loadout && (!Same(loadout, _drafts[number - 1].Saved) || number == Number && number != _savedNumber))
-                return (number, loadout);
+            if (!Same(_drafts[number - 1].Loadout, _drafts[number - 1].Saved) || number == Number && number != _savedNumber)
+                return (number, _drafts[number - 1].Loadout);
         return null;
     }
 

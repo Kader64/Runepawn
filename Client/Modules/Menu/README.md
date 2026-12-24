@@ -20,7 +20,8 @@ Everything between launching the game and entering a match: loading, guest entry
 | `IMatchmakingClient` | Joins and leaves the queue. `GetLeavePenaltyAsync` and the error `SearchBlocked` say how long a player who left a match has to wait: a countdown (`SearchBlock`) then takes the place of the Play button. |
 | `SearchProgress` | Shows who waits in a search for four players. |
 | `SearchStarted`, `SearchCancelled`, `SearchFailed`, `MatchReady` | Follow the search. Network also reports a connection lost during a search as `SearchFailed`. |
-| `ILoadoutClient` | Only `GetLoadoutAsync`, to show the player's pawns on the Battle tab. |
+| `ILoadoutClient` | Only `GetLoadoutAsync`, to show the player's pawns on the Battle tab. While a pawn or the commander is missing, Play is blocked, the line below it says what is missing, and a touch opens the loadout. |
+| `LoadoutSaved` | Updates the pawns and the Play button at once after a change in the loadout tab. |
 | `IEconomyClient` | Only `GetWalletAsync`, to show both balances each time the Battle tab opens. Without an answer the last ones stay. |
 | `TabRequested` | A tab asks for another one, for example the shop for the loadout. Ignored during a search. |
 | `IScreenNavigator` | Changes screens and mounts `Shop`, `Loadout` and `Settings` as tabs. |
@@ -68,6 +69,7 @@ godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8
 | `--screen=Home` | Starts on another screen |
 | `--language=pl` | Sets the language |
 | `--login-error=NoConnection`, `--join-error=LoadoutIncomplete` | The fake server refuses with this `ErrorCode` |
+| `--pawns=2`, `--no-commander=1` | The loadout is incomplete |
 | `--opponent-after=8` | Seconds until an opponent is found |
 | `--top-inset=100` | Leaves a strip free at the top, as on a phone with a camera hole |
 | `--bottom-inset=60` | Leaves a strip free at the bottom, as on a phone with a navigation bar |

@@ -39,7 +39,7 @@ internal sealed class LoadoutDatabase(IConfiguration configuration, Catalog cata
             CREATE TABLE IF NOT EXISTS loadout.loadouts (
                 player_id uuid NOT NULL,
                 pawns text[] NOT NULL,
-                commander text NOT NULL,
+                commander text,
                 number int NOT NULL,
                 active boolean NOT NULL,
                 PRIMARY KEY (player_id, number));
@@ -59,6 +59,8 @@ internal sealed class LoadoutDatabase(IConfiguration configuration, Catalog cata
                         FROM loadout.loadouts, generate_series(2, {PlayerLoadout.SavedCount}) AS copy;
                 END IF;
             END $$;
+            -- Up to version 0.6.0 only complete loadouts were saved.
+            ALTER TABLE loadout.loadouts ALTER COLUMN commander DROP NOT NULL;
             COMMIT;
             """);
         await command.ExecuteNonQueryAsync(cancellationToken);
@@ -99,7 +101,7 @@ internal sealed class LoadoutDatabase(IConfiguration configuration, Catalog cata
         var active = 1;
         do
         {
-            loadouts.Add(new PlayerLoadout(Pawns(reader.GetFieldValue<string[]>(2)), new CommanderId(reader.GetString(3))));
+            loadouts.Add(new PlayerLoadout(Pawns(reader.GetFieldValue<string[]>(2)), reader.IsDBNull(3) ? null : new CommanderId(reader.GetString(3))));
             if (reader.GetBoolean(5)) active = reader.GetInt32(4);
         }
         while (await reader.ReadAsync(cancellationToken));
@@ -117,7 +119,7 @@ internal sealed class LoadoutDatabase(IConfiguration configuration, Catalog cata
         batch.BatchCommands.Add(Command(
             "INSERT INTO loadout.loadouts (player_id, pawns, commander, number, active) "
             + "SELECT $1, $2, $3, number, number = 1 FROM generate_series(1, $4) AS number ON CONFLICT DO NOTHING",
-            player.Value, Ids(starter.Loadout.Pawns), starter.Loadout.Commander.Value, PlayerLoadout.SavedCount));
+            player.Value, Ids(starter.Loadout.Pawns), (object?)starter.Loadout.Commander?.Value ?? DBNull.Value, PlayerLoadout.SavedCount));
         await batch.ExecuteNonQueryAsync(cancellationToken);
     }
 
@@ -142,7 +144,7 @@ internal sealed class LoadoutDatabase(IConfiguration configuration, Catalog cata
             """);
         command.Parameters.Add(new() { Value = player.Value });
         command.Parameters.Add(new() { Value = Ids(loadout.Pawns) });
-        command.Parameters.Add(new() { Value = loadout.Commander.Value });
+        command.Parameters.Add(new() { Value = (object?)loadout.Commander?.Value ?? DBNull.Value });
         command.Parameters.Add(new() { Value = number });
         await command.ExecuteNonQueryAsync(cancellationToken);
     }

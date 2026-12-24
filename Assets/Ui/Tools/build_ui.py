@@ -213,8 +213,8 @@ def case():
     save("name_plate_empty", svg(214, 72, f'<path d="{octagon(4, 4, 206, 64, 18)}" fill="#241540" stroke="#7a59b3" stroke-width="6" stroke-linejoin="round" stroke-dasharray="14 10"/>'))
     panel("NamePlatePanel", texture("name_plate", (28, 34, 28, 26), (10, 4, 10, 6)))
     panel("NamePlateEmptyPanel", texture("name_plate_empty", (28, 26, 28, 26), (10, 4, 10, 6)))
-    # A plain recess in the shape of a character card.
-    save("card_slot", svg(240, 316, f'<path d="{octagon(3, 3, 234, 310, 34)}" fill="#2b1b4e" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'))
+    # A plain recess in the shape and size of a character card.
+    save("card_slot", svg(240, 322, f'<path d="{octagon(3, 3, 234, 316, 34)}" fill="#2b1b4e" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'))
 
 
 # The frame of a character card for each set.

@@ -72,6 +72,9 @@ public interface IScreenNavigator
 /// <summary>Published by a screen that is a tab, to open another tab of the main menu, e.g. Loadout after a purchase. Handled by Menu.</summary>
 public sealed record TabRequested(ScreenId Tab) : IClientEvent;
 
+/// <summary>The server has saved the loadout that plays in the next match. It may be incomplete. Published by LoadoutView, so that Menu knows at once.</summary>
+public sealed record LoadoutSaved(PlayerLoadout Loadout) : IClientEvent;
+
 /// <summary>PL/EN texts. Implemented by App.</summary>
 public interface ILocalizer
 {

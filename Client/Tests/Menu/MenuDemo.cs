@@ -33,6 +33,9 @@ internal sealed partial class MenuDemo : Control
         if (Enum.TryParse<ErrorCode>(CommandLine.Value("login-error"), out var login)) server.LoginError = login;
         if (Enum.TryParse<ErrorCode>(CommandLine.Value("join-error"), out var join)) server.JoinError = join;
 
+        if (int.TryParse(CommandLine.Value("pawns"), out var pawns)) server.Loadout = server.Loadout with { Pawns = [.. server.Loadout.Pawns.Take(pawns)] };
+        if (CommandLine.Value("no-commander") is not null) server.Loadout = server.Loadout with { Commander = null };
+
         if (CommandLine.Value("language") is { } language)
         {
             var settings = _harness.Services.GetRequiredService<ISettingsStore>();

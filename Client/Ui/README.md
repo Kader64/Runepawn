@@ -30,7 +30,7 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `WindowButtons` | The main and the second button at the bottom of a window |
 | `FoldLine` | A line with an arrow that unfolds and folds the text above it |
 | `CharacterCard` | Drawn card of a character. Dark when nothing can be done with it on this screen |
-| `CommanderPortrait` | Oblong picture of the commander of a loadout in a gold frame |
+| `CommanderPortrait` | Oblong picture of the commander of a loadout in a gold frame, or an empty recess of the same size |
 | `ScreenHeader` | The bar at the top of a screen: the title, and the balances where something is for sale |
 | `ScreenMessage` | What a screen shows until its content is loaded, and the button to try again after an error |
 | `SectionHeading` | The name of a section with the ornament line after it |

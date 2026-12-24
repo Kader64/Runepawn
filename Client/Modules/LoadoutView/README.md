@@ -10,6 +10,7 @@ The screen where the player browses pawns and commanders and builds up to three 
 | `IBackButtonHandler` | Implements: closes the details, then cancels a swap. The menu has to pass the press on to a tab |
 | `ILoadoutClient` | Reads the catalog, collection and loadout once, when the screen opens. Saves the loadouts |
 | `IEconomyClient` | Reads the balance and the prices of missing pawns and commanders, and buys them. Without an answer the screen works and shows no prices |
+| `IClientEventBus`, `LoadoutSaved` | Publishes the open loadout after every save, so that Menu knows whether a match can start |
 | `IScreenNavigator` | Returns to `Home`. `Current` tells whether the screen is a tab |
 | `ILocalizer` | Texts with numbers |
 | `AssetFolders`, `UiNames` | Interface graphics and the drawn cards of the characters |
@@ -19,10 +20,11 @@ The screen where the player browses pawns and commanders and builds up to three 
 ## Behaviour
 
 - **Case:** the open loadout is a band over the whole width with four places for the cards of pawns and, below them, a bar with the commander. It scrolls together with the collection. The status stands on that bar: what is missing under the name, and a swap or a failed save in place of the name.
-- **Tabs:** one for each loadout. The open one plays in the next match, as soon as it is complete. An incomplete one keeps its gap on the screen, and the server keeps the last complete one that was open. A server that sends a single loadout gives no tabs.
-- **Saving:** there is no Save button. Every change that leaves the loadout complete is saved at once. An incomplete loadout is never sent, so the server keeps the last complete one. After an error the choice stays on the screen and a touch of the status line repeats the save.
+- **Tabs:** one for each loadout. The open one plays in the next match. A server that sends a single loadout gives no tabs.
+- **Saving:** there is no Save button. Every change is saved at once, also when it leaves the loadout incomplete, which blocks the start of a match. A gap keeps its place while the screen is open. The server keeps only the order of the pawns, so after the next launch the gaps are at the end. After an error the choice stays on the screen and a touch of the status line repeats the save.
 - **One request at a time:** changes made during a save are sent after it, only the newest state of each loadout, and the open one last. A save that is running when the screen closes still finishes.
 - **Swapping:** with a full loadout, the player picks a pawn and then points at the place it should take. A touch of the status line or the back button cancels. A pawn already in the loadout trades places, so there are no duplicates.
+- **Removing:** the window of a pawn or the commander of the loadout has a Remove button. A touch of the empty place scrolls to the list.
 - **Not owned:** such pawns and commanders are darkened. One that is for sale shows its price in Crowns, and its window sells it. After the purchase the same window offers to use it. When something is missing, the collection and prices are read again each time the tab appears, so a bought pawn is there at once.
 - **Cards:** every character is a drawn card from `AssetFolders.Cards`: the mountains and the frame of its set, and the character between them. A character without a drawing shows an empty card, and one without a set gets the frame of the Heralds of Doom.
 - **Filters:** by what limits an ability. A new kind is one line in `AbilityFilter.Kinds`. It also gives the icon on the cards. The second row chooses a set of pawns. The sets come from the catalog, so a new one needs no change here. Both filters count together, and a chosen set shows its ribbon with the number of owned pawns.

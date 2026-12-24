@@ -82,9 +82,10 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
     public async Task<Result<LoadoutResponse>> GetLoadoutAsync(CancellationToken cancellationToken = default)
     {
         await SilenceAsync(cancellationToken);
-        return Result<LoadoutResponse>.Ok(new LoadoutResponse(
-            new PlayerLoadout([PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Jester, PawnTypes.Assassin], Commanders.Oracle)));
+        return Result<LoadoutResponse>.Ok(new LoadoutResponse(Loadout));
     }
+
+    public PlayerLoadout Loadout { get; set; } = new([PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Jester, PawnTypes.Assassin], Commanders.Oracle);
 
     public Wallet Wallet { get; set; } = new(1250, 40);
 

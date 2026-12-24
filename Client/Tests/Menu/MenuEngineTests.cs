@@ -154,6 +154,36 @@ internal sealed partial class MenuEngineTests : EngineTestCase
     }
 
     [EngineTest]
+    public async Task Play_is_blocked_until_the_loadout_is_complete()
+    {
+        var complete = _menu.Server.Loadout;
+        _menu.Server.Loadout = complete with { Pawns = [.. complete.Pawns.Take(2)], Commander = null };
+        _menu.Server.BlockedForMs = 60_000;
+        await ShowHomeAsync();
+        await NextFrameAsync();
+        var (play, note) = (_menu.Find<ActionButton>("Play"), _menu.Find<Label>("PlayNote"));
+        Equal("menu.home.blocked", note.Text);
+
+        _menu.Find<SearchBlock>("Block").Start(1);
+        await UntilAsync(() => play.Visible, "Expected the button after the block.");
+        Check(play.IsBlocked && note.Visible, "The missing pawns and commander must block the button.");
+        Check(note.Text.Contains('2') && !note.Text.StartsWith("menu."), $"Expected what is missing: {note.Text}.");
+        Press("Play");
+        Equal(0, _menu.Server.Joins);
+        Equal(1, _menu.Find<TabPager>("Pager").Page);
+
+        _menu.Events.Publish(new LoadoutSaved(complete with { Commander = null }));
+        await NextFrameAsync();
+        Check(play.IsBlocked, "The commander is still missing.");
+        _menu.Events.Publish(new LoadoutSaved(complete));
+        await NextFrameAsync();
+        Check(!play.IsBlocked && !note.Visible, "The loadout is complete.");
+        Press("Play");
+        await NextFrameAsync();
+        Equal(1, _menu.Server.Joins);
+    }
+
+    [EngineTest]
     public async Task Player_who_left_a_match_sees_a_countdown_instead_of_play()
     {
         _menu.Server.BlockedForMs = 107_000;

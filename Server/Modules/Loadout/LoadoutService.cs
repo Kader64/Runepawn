@@ -56,9 +56,9 @@ internal sealed class LoadoutService(Catalog catalog, LoadoutDatabase database)
     public async Task<Result<MatchLoadout>> GetMatchLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default)
     {
         var record = await GetRecordAsync(player, cancellationToken);
-        // A saved loadout can stop being valid when an item leaves the catalog.
-        if (LoadoutRules.Validate(record.Loadout, Owned(record)) is { } error)
-            return Result<MatchLoadout>.Fail(ErrorCode.LoadoutIncomplete, $"The saved loadout is not valid: {error.Code}.");
+        // It may be incomplete, and it can stop being valid when an item leaves the catalog.
+        if (LoadoutRules.ValidateForMatch(record.Loadout, Owned(record)) is { } error)
+            return Result<MatchLoadout>.Fail(ErrorCode.LoadoutIncomplete, $"The saved loadout cannot play: {error.Code}.");
 
         return Result<MatchLoadout>.Ok(new MatchLoadout(
             [.. record.Loadout.Pawns.Select(id => catalog.Pawns.Single(p => p.Id == id))],
@@ -66,7 +66,7 @@ internal sealed class LoadoutService(Catalog catalog, LoadoutDatabase database)
     }
 
     public MatchLoadout CreateBotLoadout() => new(
-        [.. catalog.Pawns.OrderBy(_ => Random.Shared.Next()).Take(LoadoutRules.PawnCount)],
+        [.. catalog.Pawns.OrderBy(_ => Random.Shared.Next()).Take(PlayerLoadout.PawnCount)],
         catalog.Commanders[Random.Shared.Next(catalog.Commanders.Count)]);
 
     /// <summary>

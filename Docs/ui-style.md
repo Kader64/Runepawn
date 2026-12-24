@@ -27,7 +27,7 @@ Sizes are in units of the 1080 wide viewport. In the code they are in [`Client/U
 
 ## Header
 
-Every screen of the menu except Battle and the loadout starts with `ScreenHeader`: a bar 136 high with the title 96 on the left. The title keeps 41 between its baseline and the gold line. Only the shop shows the balances in it. The list scrolls under the bar.
+Every screen of the menu except Battle and the loadout starts with `ScreenHeader`: a bar 136 high with the title 96 on the left. The content starts 72 below the bar, and at least 40 on a short screen, unless the screen scrolls. The title keeps 41 between its baseline and the gold line. Only the shop shows the balances in it. The list scrolls under the bar.
 
 The loadout has no bar and no title, because the tab bar already says where the player is. It starts with the tabs of the loadouts, which scroll away with the list. The balances appear at the top only while something is for sale in an open window.
 
@@ -44,13 +44,13 @@ A section of the loadout has its name on the left and the line with gems after i
 - Behind the figure of a card are a pale sun in two rings and mountains only at the sides, all in the colors of the set. The middle stays bright and far away. No particles.
 - A dark card is one the player can do nothing with here: owned in the shop, not owned in the loadout. A character of the loadout has only the plate "Equipped" in the place of a price, and its pawns come first in the list. No check marks on cards.
 - Every card gets a little smaller under the finger.
-- A button that is blocked, e.g. by a price that is too high, looks switched off but still answers: it moves a little to the sides, and the reason (the balance and the note) gets a red tint that fades. Nothing jumps or grows.
+- A button that is blocked, e.g. by a price that is too high, looks switched off but still answers: it moves a little to the sides, and the reason (the balance and the note) gets a red tint that fades. Nothing jumps or grows. When the reason is on another screen, it is written below the button and the touch opens that screen.
 - A character card always has the icon that says what limits the ability, on every screen.
 - A question, a choice or a message uses one window, `TitledWindow`: the title 84, the line, the content, the main button and below it the other one. Only the color of the title may differ. It has a cross only when the player may leave without choosing.
 - The window of a character is the same on every screen: the mountains of its set, its group on the lower edge of the picture (the set of a pawn, "Commander" for a commander), the name, the ability, and one row of buttons 144 high. A line with an arrow below the description unfolds the exact rules and folds them again. While something is for sale, there is a note above the buttons and both balances stand at the top of the screen.
 - A price on a card is centered in its width, at the bottom of the portrait. It never covers the eyes.
-- An empty place is a plain flat recess in the shape of a card, 8 wider on every side, without a picture or text in it. A card covers it completely.
-- The loadout is a band from edge to edge between two gold lines, in the violet and with the runes of the background, only lighter. The commander has an oblong bar of dark glass under the cards: a picture as wide as a card in a gold frame, and the name next to it, without a description. The four cards fill the content, 246 wide with gaps of 16. The tabs grow out of the band: the chosen one has its color and gold frame without a line between them, the others are darker and 14 lower.
+- An empty place is a plain flat recess, exactly in the shape and size of the card or picture that belongs there, without a picture or text in it.
+- The loadout is a band from edge to edge between two gold lines, in the violet and with the runes of the background, only lighter. The commander has an oblong bar of dark glass under the cards: a picture as wide as a card in a gold frame, and the name next to it, without a description. Without a commander the same place says so, and a touch scrolls to the list of commanders. The four cards fill the content, 246 wide with gaps of 16. The tabs grow out of the band: the chosen one has its color and gold frame without a line between them, the others are darker and 14 lower.
 - The ribbon of a set is 856 x 128, with its text 72 from both ends. Its color comes from the set.
 - Nothing stands in front of a window in the wall. The shop has one row of three large windows, only at its very top, 72 above the first ribbon.
 - A long list has no floor or other ending. It can be pulled a little past its end and springs back.

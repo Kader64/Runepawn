@@ -10,11 +10,12 @@ namespace Runepawn.Client.Tests.LoadoutView;
 /// <summary>What LoadoutView gets from App, without App and Network.</summary>
 internal static class FakeServices
 {
-    public static ServiceProvider Create(ILoadoutClient client, IScreenNavigator navigator, IEconomyClient? economy = null) => new ServiceCollection()
+    public static ServiceProvider Create(ILoadoutClient client, IScreenNavigator navigator, IEconomyClient? economy = null, IClientEventBus? events = null) => new ServiceCollection()
         .AddSingleton(client)
         .AddSingleton(navigator)
         .AddSingleton(economy ?? new FakeEconomyClient())
         .AddSingleton<ILocalizer, FakeLocalizer>()
+        .AddSingleton<IClientEventBus>(events ?? new ClientEventBus(e => GD.PushError(e.ToString())))
         .BuildServiceProvider();
 
     /// <summary>The pawns added after the MVP, which make the list longer.</summary>
