@@ -13,6 +13,7 @@
   "loadout.filter.cooldown": "Odnowienie",
   "loadout.filter.all_sets": "Wszystkie zestawy",
   "loadout.filter.nothing": "Nie ma jeszcze takich pionków.",
+  "loadout.chosen": "W zestawie",
   "loadout.locked": "Ściemniony pionek odblokujesz w sklepie.",
   "loadout.tag.passive": "Pasywna",
   "loadout.tag.charges": "Ładunki: {0} na życie",

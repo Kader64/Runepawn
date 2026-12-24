@@ -70,7 +70,7 @@ internal sealed partial class PawnCase : Control
     }
 
     /// <summary>A recess in the shape of a card, which stays around the card that lies in it.</summary>
-    private sealed partial class Place : Button
+    private sealed partial class Place : CardButton
     {
         public const int Width = 224;
         private const int Height = 300;
@@ -81,12 +81,7 @@ internal sealed partial class PawnCase : Control
         private readonly Panel _frame = new() { ThemeTypeVariation = ThemeVariations.CaseSlotChosenPanel, MouseFilter = MouseFilterEnum.Ignore };
         private CharacterCard? _card;
 
-        public Place()
-        {
-            Size = new Vector2(Width, Height);
-            MouseFilter = MouseFilterEnum.Pass;
-            foreach (var style in new[] { "normal", "hover", "pressed", "hover_pressed" }) AddThemeStyleboxOverride(style, new StyleBoxEmpty());
-        }
+        public Place() => Size = new Vector2(Width, Height);
 
         public override void _Ready()
         {

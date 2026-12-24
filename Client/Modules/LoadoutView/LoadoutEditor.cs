@@ -25,10 +25,12 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
     private readonly PawnTypeId?[] _slots = new PawnTypeId?[SlotCount];
     private HashSet<PawnTypeId> _ownedPawns = [];
     private HashSet<CommanderId> _ownedCommanders = [];
-    private Dictionary<PawnTypeId, int> _prices = [];
+    private ShopResponse? _shop;
     private PlayerLoadout? _saved;
     private bool _refreshing;
     private bool _saving;
+    /// <summary>Grows with every purchase, so that an answer asked for before it is not used after it.</summary>
+    private int _purchases;
 
     /// <summary>Raised after every change of the state below.</summary>
     public event Action? Changed;
@@ -64,8 +66,18 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
     public IEnumerable<PawnDefinition> PawnsWith(Func<AbilityDefinition, bool> matches, PawnSetDefinition? set = null) =>
         (set is null ? Pawns : set.Pawns.Select(id => Pawn(id)).OfType<PawnDefinition>()).Where(pawn => matches(pawn.Ability));
 
-    /// <summary>Price in Crowns of a pawn that is for sale now. <c>null</c> for an owned one, and when the shop did not answer.</summary>
-    public int? PriceOf(PawnTypeId pawn) => !Owns(pawn) && _prices.TryGetValue(pawn, out var price) ? price : null;
+    /// <summary>A purchase is on its way to the server.</summary>
+    public bool IsBuying { get; private set; }
+
+    /// <summary>What the player can spend. <c>null</c> until the shop answers.</summary>
+    public Wallet? Wallet => _shop?.Wallet;
+
+    /// <summary>Price of a pawn that is for sale now. <c>null</c> for an owned one, and when the shop did not answer.</summary>
+    public Price? PriceOf(PawnTypeId pawn) => Owns(pawn) ? null : _shop?.Pawns.FirstOrDefault(offer => offer.Pawn == pawn)?.Price;
+
+    /// <summary>As for a pawn.</summary>
+    public Price? PriceOf(CommanderId commander) =>
+        Owns(commander) ? null : _shop?.Commanders.FirstOrDefault(offer => offer.Commander == commander)?.Price;
 
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {
@@ -102,15 +114,22 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
     /// </summary>
     public async Task RefreshAsync(CancellationToken cancellationToken = default)
     {
-        if (!IsLoaded || _refreshing || (Pawns.All(pawn => Owns(pawn.Id)) && Commanders.All(commander => Owns(commander.Id)))) return;
+        if (!IsLoaded || _refreshing || IsBuying || (Pawns.All(pawn => Owns(pawn.Id)) && Commanders.All(commander => Owns(commander.Id)))) return;
+        await ReadAsync(cancellationToken);
+    }
+
+    private async Task ReadAsync(CancellationToken cancellationToken)
+    {
         _refreshing = true;
+        var purchases = _purchases;
         try
         {
             var collectionTask = client.GetCollectionAsync(cancellationToken);
             var shopTask = economy.GetShopAsync(cancellationToken);
             await Task.WhenAll(collectionTask, shopTask);
+            if (purchases != _purchases) return;
             if ((await collectionTask).Value is { } collection) Fill(collection);
-            if ((await shopTask).Value is { } shop) _prices = shop.Pawns.ToDictionary(offer => offer.Pawn, offer => offer.Price.Crowns);
+            if ((await shopTask).Value is { } shop) _shop = shop;
         }
         catch (Exception)
         {
@@ -122,6 +141,44 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
             _refreshing = false;
         }
         Changed?.Invoke();
+    }
+
+    /// <summary>Buys a pawn at the price from <see cref="PriceOf(PawnTypeId)"/>. The server decides whether it succeeds.</summary>
+    /// <returns><c>null</c> on success, and when there was nothing to buy.</returns>
+    public Task<Error?> BuyAsync(PawnTypeId pawn, Currency currency, CancellationToken cancellationToken = default) =>
+        BuyAsync(PriceOf(pawn), currency, amount => economy.BuyPawnAsync(pawn, currency, amount, cancellationToken), () => _ownedPawns.Add(pawn), cancellationToken);
+
+    /// <inheritdoc cref="BuyAsync(PawnTypeId, Currency, CancellationToken)"/>
+    public Task<Error?> BuyAsync(CommanderId commander, Currency currency, CancellationToken cancellationToken = default) =>
+        BuyAsync(PriceOf(commander), currency, amount => economy.BuyCommanderAsync(commander, currency, amount, cancellationToken), () => _ownedCommanders.Add(commander), cancellationToken);
+
+    private async Task<Error?> BuyAsync(
+        Price? price, Currency currency, Func<int, Task<Result<ShopResponse>>> request, Action addToCollection, CancellationToken cancellationToken)
+    {
+        if (IsBuying || price is null) return null;
+        IsBuying = true;
+        _purchases++;
+        Changed?.Invoke();
+        Result<ShopResponse> result;
+        try
+        {
+            result = await request(currency == Currency.Crowns ? price.Crowns : price.Runes);
+        }
+        catch (Exception exception)
+        {
+            result = Result<ShopResponse>.Fail(ErrorCode.Unknown, exception.Message);
+        }
+
+        if (result.IsSuccess)
+        {
+            addToCollection();
+            _shop = result.Value;
+        }
+        // The prices are out of date, or it is not known whether the request arrived.
+        else await ReadAsync(cancellationToken);
+        IsBuying = false;
+        Changed?.Invoke();
+        return result.Error;
     }
 
     /// <summary>Puts the pawn into the first empty slot. Returns <c>false</c> when there is none.</summary>

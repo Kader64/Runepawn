@@ -13,6 +13,7 @@
   "loadout.filter.cooldown": "Cooldown",
   "loadout.filter.all_sets": "All sets",
   "loadout.filter.nothing": "No pawns of this kind yet.",
+  "loadout.chosen": "In loadout",
   "loadout.locked": "Unlock the darkened pawns in the shop.",
   "loadout.tag.passive": "Passive",
   "loadout.tag.charges": "Charges: {0} per life",

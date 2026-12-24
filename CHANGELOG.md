@@ -2,6 +2,11 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+- The loadout marks its pawns and commander with a gold frame and a caption, and shows the prices of missing commanders. Its cards react to a touch.
+- The shop darkens the characters you already have.
+
 ## 0.5.0 (2026-12-24)
 
 The app and the server have to be updated together.

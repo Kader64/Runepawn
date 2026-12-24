@@ -9,7 +9,7 @@ The screen where the player browses pawns and commanders and builds a loadout. I
 | `IScreen` | Implements, in `LoadoutScreen` |
 | `IBackButtonHandler` | Implements: closes the details, then cancels a swap. The menu has to pass the press on to a tab |
 | `ILoadoutClient` | Reads the catalog, collection and loadout once, when the screen opens. Saves the loadout |
-| `IEconomyClient` | Reads the prices of missing pawns. Without an answer the screen works and shows no prices |
+| `IEconomyClient` | Reads the prices of missing pawns and commanders. Without an answer the screen works and shows no prices |
 | `IScreenNavigator` | Returns to `Home`. `Current` tells whether the screen is a tab |
 | `ILocalizer` | Texts with numbers |
 | `AssetFolders`, `UiNames` | Interface graphics and the drawn cards of the characters |
@@ -22,7 +22,7 @@ The screen where the player browses pawns and commanders and builds a loadout. I
 - **Saving:** there is no Save button. Every change that leaves the loadout complete is saved at once. An incomplete loadout is never sent, so the server keeps the last complete one. After an error the choice stays on the screen and a touch of the status line repeats the save.
 - **One request at a time:** changes made during a save are sent after it, only the newest state. A save that is running when the screen closes still finishes.
 - **Swapping:** with a full loadout, the player picks a pawn and then points at the place it should take. A touch of the status line or the back button cancels. A pawn already in the loadout trades places, so there are no duplicates.
-- **Not owned:** such pawns and commanders are darkened and can only be viewed. A pawn that is for sale shows its price in Crowns, and a note says that the shop unlocks it. When something is missing, the collection and prices are read again each time the tab appears, so a bought pawn is there at once.
+- **Not owned:** such pawns and commanders are darkened and can only be viewed. One that is for sale shows its price in Crowns, and a note says that the shop unlocks it. When something is missing, the collection and prices are read again each time the tab appears, so a bought pawn is there at once.
 - **Cards:** every character is a drawn card from `AssetFolders.Cards`: the mountains and the frame of its set, and the character between them. The layers and their places are described at `CardNames`. A character without a drawing shows an empty card, and one without a set gets the frame of the Heralds of Doom.
 - **Filters:** by what limits an ability. A new kind is one line in `AbilityFilter.Kinds`. It also gives the icon on the cards. The second row chooses a set of pawns. The sets come from the catalog, so a new one needs no change here. Both filters count together, and a chosen set shows its ribbon with the number of owned pawns.
 - **Commanders:** their list appears only when there is more than one to choose from.

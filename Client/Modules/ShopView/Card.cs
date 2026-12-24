@@ -14,9 +14,10 @@ internal sealed partial class Card : Control
     private static readonly Vector2 Field = new(240, 322);
     private static readonly Rect2 Window = new(16, 16, 208, 226);
     private static readonly Rect2 GiftPlace = new(42, 54, 156, 156);
-    private static readonly Rect2 LeftIcon = new(28, 28, 40, 40);
-    private static readonly Rect2 RightIcon = new(172, 28, 40, 40);
+    private static readonly Rect2 IconPlace = new(28, 28, 40, 40);
     private const int NameSize = 36;
+    /// <summary>The player has it, so there is nothing to buy. The bright cards are the ones for sale.</summary>
+    private static readonly Color Owned = new(0.52f, 0.48f, 0.62f);
     /// <summary>For a pawn which is not in the game yet.</summary>
     private static readonly Color Unknown = new(0.45f, 0.4f, 0.62f);
     private static readonly Color Silhouette = new(0, 0, 0, 0.55f);
@@ -31,16 +32,16 @@ internal sealed partial class Card : Control
     public static Card ForPawn(PawnDefinition pawn, PawnSetId? set, bool owned, float width)
     {
         var card = Create(width, set, Look.CardLayer(CardNames.Figure(pawn.Id)), Window, pawn.NameKey);
-        card.AddIcon(Look.Icon(pawn.Ability), LeftIcon);
-        if (owned) card.AddIcon(UiNames.IconCheck, RightIcon);
+        if (owned) card.Tint(Owned);
+        card.AddIcon(Look.Icon(pawn.Ability));
         return card;
     }
 
     public static Card ForCommander(CommanderDefinition commander, bool owned, float width)
     {
         var card = Create(width, null, Look.CardLayer(CardNames.Figure(commander.Id)), Window, commander.NameKey);
-        card.AddIcon(Look.Icon(commander), LeftIcon);
-        if (owned) card.AddIcon(UiNames.IconCheck, RightIcon);
+        if (owned) card.Tint(Owned);
+        card.AddIcon(Look.Icon(commander));
         return card;
     }
 
@@ -48,7 +49,7 @@ internal sealed partial class Card : Control
     public static Card ForComing(PawnSetId set, string? name, float width)
     {
         var card = Create(width, set, Look.CardLayer(CardNames.Figure(PawnTypes.Poisoner)), Window, name ?? "???");
-        foreach (var layer in card.GetChildren().OfType<TextureRect>()) layer.Modulate = Unknown;
+        card.Tint(Unknown);
         card.GetChild<TextureRect>(1).Modulate = Silhouette;
         card.AddChild(Look.Plain("?", ThemeVariations.TitleLabel, new Rect2(16, 50, 208, 150), align: HorizontalAlignment.Center));
         return card;
@@ -75,5 +76,11 @@ internal sealed partial class Card : Control
         return card;
     }
 
-    private void AddIcon(string icon, Rect2 place) => AddChild(Look.Picture(Look.Ui(icon), place));
+    /// <summary>Colors the layers that the card has so far. The name stays readable.</summary>
+    private void Tint(Color color)
+    {
+        foreach (var layer in GetChildren().OfType<TextureRect>()) layer.Modulate = color;
+    }
+
+    private void AddIcon(string icon) => AddChild(Look.Picture(Look.Ui(icon), IconPlace));
 }

@@ -3,7 +3,7 @@ using Godot;
 namespace Runepawn.Client.LoadoutView;
 
 /// <summary>A button that is easy to hit with a finger even where it looks small: the area around it reacts too.</summary>
-internal sealed partial class TouchButton : Button
+internal partial class TouchButton : Button
 {
     /// <summary>48 dp on a phone 360 dp wide.</summary>
     public const int SmallestTouch = 144;
@@ -18,4 +18,26 @@ internal sealed partial class TouchButton : Button
     }
 
     public override bool _HasPoint(Vector2 point) => TouchArea.HasPoint(point);
+}
+
+/// <summary>A button without a look of its own, for a card. It gets a little smaller while pressed.</summary>
+internal partial class CardButton : TouchButton
+{
+    private const float PressedScale = 0.97f;
+
+    public CardButton()
+    {
+        // Pass lets a finger that starts on a card scroll the screen.
+        MouseFilter = MouseFilterEnum.Pass;
+        foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
+            AddThemeStyleboxOverride(state, new StyleBoxEmpty());
+        ButtonDown += () => Resize(PressedScale);
+        ButtonUp += () => Resize(1);
+    }
+
+    private void Resize(float scale)
+    {
+        PivotOffset = Size / 2;
+        Scale = Vector2.One * scale;
+    }
 }

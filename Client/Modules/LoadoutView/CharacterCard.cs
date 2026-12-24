@@ -19,9 +19,8 @@ internal sealed partial class CharacterCard : Control
     public const float Ratio = 322 / Units;
 
     private static readonly Rect2 Window = new(16, 16, 208, 226);
-    /// <summary>In the upper corners of the window, the same distance from its top and its side, and clear of the cut corner.</summary>
-    private static readonly Rect2 LeftIcon = new(28, 28, 40, 40);
-    private static readonly Rect2 RightIcon = new(172, 28, 40, 40);
+    /// <summary>In the upper corner of the window, the same distance from its top and its side, and clear of the cut corner.</summary>
+    private static readonly Rect2 IconPlace = new(28, 28, 40, 40);
     /// <summary>Between the window and the lower edge of the frame.</summary>
     private static readonly Rect2 NamePlace = new(8, 246, 224, 56);
     /// <summary>The letters stand this much below the middle of their line, as a part of the font size.</summary>
@@ -45,8 +44,7 @@ internal sealed partial class CharacterCard : Control
         Add(Drawing(character), Window);
         Add(Load($"frame_{set}{(chosen ? "_chosen" : "")}.svg"), all);
         if (!owned) foreach (var part in GetChildren().Cast<TextureRect>()) part.Modulate = Look.NotOwned;
-        if (icon is not null) Add(Look.Ui(icon), LeftIcon);
-        if (chosen) Add(Look.Ui(UiNames.IconCheck), RightIcon);
+        if (icon is not null) Add(Look.Ui(icon), IconPlace);
 
         _nameSize = nameSize;
         _name = Look.Line(name, ThemeVariations.SubheadingLabel, nameSize, Scaled(NamePlace));

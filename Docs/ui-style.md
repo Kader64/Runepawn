@@ -28,8 +28,10 @@ Sizes are in units of the 1080 wide viewport.
 - In a price: the icon is 56 wide and starts 24 from the edge, the number starts 16 after the icon, and the old price ends 24 from the right edge.
 - In a row of filters the text starts right after the icon, so every button of the row reads the same way.
 - A figure stays inside the window of its card with everything it holds or wears.
-- A character card is drawn on 240 x 322 units. Icons are 40 x 40 at (28, 28) and (172, 28), the same distance from the top and the side of the window and clear of its cut corner. The letters of the name are centered on y = 274.
+- A character card is drawn on 240 x 322 units. The icon of the ability is 40 x 40 at (28, 28), the same distance from the top and the side of the window and clear of its cut corner. The letters of the name are centered on y = 274.
 - Behind the figure of a card are a pale sun in two rings and mountains only at the sides, all in the colors of the set. The middle stays bright and far away. No particles.
+- A dark card is one the player can do nothing with here: owned in the shop, not owned in the loadout. A character of the loadout has the gold frame and the plate "In loadout" in the place of a price. No check marks on cards.
+- Every card gets a little smaller under the finger.
 - A price on a card is centered in its width, at the bottom of the portrait. It never covers the eyes.
 - An empty place is a plain flat recess in the shape of a card, 8 wider on every side, without a picture or text in it.
 - The ribbon of a set is 856 x 128, with its text 72 from both ends. Its color comes from the set.

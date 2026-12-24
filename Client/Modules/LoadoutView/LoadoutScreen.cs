@@ -164,7 +164,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         var anyPrice = false;
         foreach (var pawn in _editor.PawnsWith(_filter.Matches, _set))
         {
-            var price = _editor.PriceOf(pawn.Id);
+            var price = _editor.PriceOf(pawn.Id)?.Crowns;
             anyPrice |= price is not null;
             var card = CollectionCard.ForPawn(pawn, SetOf(pawn), _editor.Owns(pawn.Id), _editor.SlotOf(pawn.Id) >= 0, price);
             card.Pressed += () => ShowPawn(pawn);
@@ -197,7 +197,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         foreach (var commander in _editor.Commanders)
         {
             var card = CollectionCard.ForCommander(
-                commander, _editor.Owns(commander.Id), _editor.Commander == commander.Id);
+                commander, _editor.Owns(commander.Id), _editor.Commander == commander.Id, _editor.PriceOf(commander.Id)?.Crowns);
             card.Pressed += () => ShowCommander(commander);
             AddClick(card);
             grid.AddChild(card);

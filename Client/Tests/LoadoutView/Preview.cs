@@ -2,6 +2,7 @@ using Godot;
 using Runepawn.Client.LoadoutView;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.Tests.LoadoutView;
@@ -9,7 +10,7 @@ namespace Runepawn.Client.Tests.LoadoutView;
 /// <summary>
 /// The screen on fake data, without a server: <c>godot --path Client res://Tests/LoadoutView/preview.tscn</c>.
 /// <c>-- shots=/folder all=1</c> also saves every description, and <c>-- shots=/folder</c> saves pictures of the main states and quits. <c>locale=pl</c> changes the language.
-/// <c>locked=1</c> takes away some pawns, which then have a price.
+/// <c>locked=1</c> takes away some pawns and a commander, which then have a price.
 /// <c>insets=130,70</c> keeps the top and bottom free, like a camera hole and a gesture bar do.
 /// </summary>
 internal sealed partial class Preview : Control
@@ -32,7 +33,9 @@ internal sealed partial class Preview : Control
                 economy.Prices[pawn] = price;
             }
         client.MoreCommanders.Add(new CommanderDefinition(Commanders.Herald, "commander.herald.name", "commander.herald.description", null));
-        client.OwnedCommanders.Add(Commanders.Herald);
+        if (Argument("locked") is null) client.OwnedCommanders.Add(Commanders.Herald);
+        else economy.CommanderPrices[Commanders.Herald] = 1000;
+        economy.Wallet = new Wallet(1250, 40);
         _screen.Initialize(FakeServices.Create(client, new FakeNavigator(ScreenId.Loadout), economy));
         AddChild(_screen);
         if (Argument("insets")?.Split(',').Select(int.Parse).ToArray() is [var top, var bottom])

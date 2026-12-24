@@ -303,6 +303,33 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Equal(second, _client.Stored.Commander);
     }
 
+    [EngineTest]
+    public async Task Missing_commander_shows_its_price_and_the_chosen_ones_are_marked()
+    {
+        _client.MoreCommanders.Add(new CommanderDefinition(Commanders.Herald, "commander.herald.name", "commander.herald.description", null));
+        _economy.CommanderPrices[Commanders.Herald] = 1000;
+        await OpenAsync();
+
+        Equal(4, Cards("%PawnGrid").Count(card => card.HasNode("Chosen")));
+        var (oracle, herald) = (Cards("%CommanderGrid")[0], Cards("%CommanderGrid")[1]);
+        Check(oracle.HasNode("Chosen") && !oracle.HasNode("Price"), "The commander of the loadout is marked.");
+        Check(!herald.HasNode("Chosen") && HasText(herald, "1\u00a0000"), "The other one is for sale.");
+    }
+
+    [EngineTest]
+    public async Task Cards_react_to_a_finger()
+    {
+        await OpenAsync();
+
+        foreach (var card in new[] { Places[0], Cards("%PawnGrid")[0], Cards("%CommanderGrid")[0] })
+        {
+            card.EmitSignal(BaseButton.SignalName.ButtonDown);
+            Check(card.Scale.X < 1, $"{card.Name} does not react.");
+            card.EmitSignal(BaseButton.SignalName.ButtonUp);
+            Equal(Vector2.One, card.Scale);
+        }
+    }
+
     /// <summary>From 16:9 with a camera hole and gesture bar to 23:9, as a whole screen and as a tab above the menu's bar, an unfolded phone, a tablet and a window on a computer.</summary>
     [EngineTest]
     public async Task Layout_fits_every_screen_and_language()
