@@ -11,8 +11,8 @@ internal sealed partial class CollectionCard : Button
     public const int Width = 328;
     private const int Height = 440;
     private const int NameSize = 50;
-    /// <summary>Next to the badge with the kind of the ability.</summary>
-    private static readonly Rect2 PricePlace = new(88, 256, 224, 88);
+    /// <summary>In the middle of the portrait, whose window has its middle at (164, 176).</summary>
+    private static readonly Rect2 PricePlace = new(48, 132, 232, 88);
     private static readonly NumberFormatInfo PriceFormat = new() { NumberGroupSeparator = "\u00a0" };
 
     // Godot needs a constructor without parameters.
