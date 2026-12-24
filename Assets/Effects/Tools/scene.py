@@ -1,5 +1,5 @@
 """Writes effect scenes in Godot's text format. A scene has no script: its AnimationPlayer starts by itself,
-switches on the delayed parts and frees the scene at the end."""
+switches on the delayed parts and frees the scene at the end. A loop goes on until somebody frees it."""
 import json
 
 from paths import EFFECTS
@@ -25,10 +25,11 @@ def color(code, alpha=1.0):
 
 
 class Effect:
-    def __init__(self, name, length, moment=None, place="pawn"):
+    def __init__(self, name, length, moment=None, place="pawn", loop=False):
         """length: seconds after which the scene frees itself.
-        moment, place: metadata of ability and commander effects, explained in the README."""
-        self.name, self.length = name, length
+        moment, place: metadata of ability and commander effects, explained in the README.
+        loop: the length is one round, and the scene is never freed by itself."""
+        self.name, self.length, self.loop = name, length, loop
         self.metadata = "" if moment is None else f'\nmetadata/moment = {text(float(moment))}\nmetadata/place = "{place}"'
         self.textures, self.resources, self.nodes, self.tracks = {}, {}, [], []
 
@@ -57,10 +58,12 @@ class Effect:
         return self.resource("Gradient", offsets=f"PackedFloat32Array({', '.join(f'{c[0]:.4g}' for c in colors)})",
                              colors=f"PackedColorArray({', '.join(color(*c[1:]) for c in colors)})")
 
-    def picture(self, texture, facing, add, on_top):
-        """A textured quad, one unit wide."""
+    def picture(self, texture, facing, add, on_top, tint=None):
+        """A textured quad, one unit wide. tint: colour and alpha, only for a mesh that no particle colours."""
         values = dict(transparency=1, shading_mode=0, vertex_color_use_as_albedo=True, vertex_color_is_srgb=True,
                       albedo_texture=self.texture(texture), cull_mode=2)
+        if tint:
+            values["albedo_color"] = f"Color({color(*tint)})"
         if add:
             values["blend_mode"] = 1
         if on_top:
@@ -140,6 +143,11 @@ tracks/#/keys = {{
 }}''')
 
     def save(self):
+        if not self.loop:
+            self._free_at_the_end()
+        self._write()
+
+    def _free_at_the_end(self):
         self.tracks.append(f'''tracks/#/type = "method"
 tracks/#/imported = false
 tracks/#/enabled = true
@@ -154,12 +162,15 @@ tracks/#/keys = {{
 "method": &"queue_free"
 }}]
 }}''')
+
+    def _write(self):
         parts = ["[gd_scene format=3]"]
         parts.append("\n".join(f'[ext_resource type="Texture2D" path="res://Assets/Effects/Textures/{name}.png" id="{key}"]'
                                for name, key in self.textures.items()))
         parts += [f'[sub_resource type="{kind}" id="{key}"]\n{body}' for (kind, body), key in self.resources.items()]
         # One frame longer than the last key, so that the player never skips it.
-        parts.append(f'[sub_resource type="Animation" id="play"]\nlength = {self.length + .05:.4g}\n' +
+        length = f"{self.length:.4g}\nloop_mode = 1" if self.loop else f"{self.length + .05:.4g}"
+        parts.append(f'[sub_resource type="Animation" id="play"]\nlength = {length}\n' +
                      "\n".join(track.replace("#", str(i)) for i, track in enumerate(self.tracks)))
         parts.append('[sub_resource type="AnimationLibrary" id="library"]\n_data = {\n&"play": SubResource("play")\n}')
         parts.append(f'[node name="{self.name.title().replace("_", "")}" type="Node3D"]{self.metadata}')

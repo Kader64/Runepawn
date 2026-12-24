@@ -91,7 +91,17 @@ public sealed record SeatState(
     int? CommanderUsesLeft,
     IReadOnlyList<PawnState> Pawns,
     int? CommanderCooldownTurns = null,
-    int CommanderCooldownLeft = 0);
+    int CommanderCooldownLeft = 0)
+{
+    /// <summary>Effects that wait for the next pawn that the player moves by a roll. Each kind is there at most once.</summary>
+    public IReadOnlyList<StatusEffectId> WaitingEffects { get; init; } = [];
+
+    /// <summary>
+    /// Rolls of the player's next turns that are still left to chance. 0 means that the next one is a guaranteed 6, <c>null</c>
+    /// that a pawn is on the board, so nothing is guaranteed.
+    /// </summary>
+    public int? TurnsToSureSix { get; init; }
+}
 
 public sealed record TrapState(PawnRef Owner, int TrackIndex);
 

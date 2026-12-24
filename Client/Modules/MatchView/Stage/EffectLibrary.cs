@@ -67,6 +67,9 @@ internal sealed partial class EffectLibrary : Node3D
         }
     }
 
+    /// <summary>A scene that repeats until it is freed, <c>null</c> when it is missing.</summary>
+    public static Node3D? CreateLoop(string name) => Scene(name)?.Instantiate<Node3D>();
+
     private static PackedScene? Scene(string name)
     {
         var path = $"{AssetFolders.Effects}{name}.tscn";

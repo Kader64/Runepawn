@@ -2,7 +2,7 @@ using Runepawn.Contracts.Game;
 
 namespace Runepawn.Server.GameRules.Abilities.Active;
 
-/// <summary>Pawns the ability can be aimed at. A single <c>null</c> means that it needs no target.</summary>
+/// <summary>Pawns the ability can be aimed at, which are always on the track: neither in a base nor on a home lane. A single <c>null</c> means that it needs no target.</summary>
 internal delegate IEnumerable<PawnState?> Targeting(Play play, PawnState user);
 
 internal static class Targets

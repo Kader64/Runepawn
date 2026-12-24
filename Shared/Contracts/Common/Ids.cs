@@ -62,8 +62,13 @@ public static class PawnTypes
     public static readonly PawnTypeId Famine = new("famine");
     public static readonly PawnTypeId Siren = new("siren");
 
+    public static readonly PawnTypeId Berserker = new("berserker");
+    public static readonly PawnTypeId Snowman = new("snowman");
+    public static readonly PawnTypeId Phoenix = new("phoenix");
+    public static readonly PawnTypeId Alchemist = new("alchemist");
+
     public static readonly IReadOnlyList<PawnTypeId> Mvp = [Wolf, Jester, Wizard, Poisoner, Trapper, Assassin];
-    public static readonly IReadOnlyList<PawnTypeId> All = [.. Mvp, Inferno, SoulCollector, Chivalry, Famine, Siren];
+    public static readonly IReadOnlyList<PawnTypeId> All = [.. Mvp, Inferno, SoulCollector, Chivalry, Famine, Siren, Berserker, Snowman, Phoenix, Alchemist];
 }
 
 public static class Abilities
@@ -81,17 +86,27 @@ public static class Abilities
     public static readonly AbilityId Starvation = new("starvation");
     public static readonly AbilityId CallOfTheSea = new("call_of_the_sea");
 
+    public static readonly AbilityId Rage = new("rage");
+    public static readonly AbilityId Snowball = new("snowball");
+    public static readonly AbilityId Rebirth = new("rebirth");
+    public static readonly AbilityId Brew = new("brew");
+
     public static readonly IReadOnlyList<AbilityId> Mvp = [Scent, FoolsImmunity, Teleport, ToxicShot, PlaceTrap, Backstab];
-    public static readonly IReadOnlyList<AbilityId> All = [.. Mvp, EternalFlame, SoulHarvest, Charge, Starvation, CallOfTheSea];
+    public static readonly IReadOnlyList<AbilityId> All = [.. Mvp, EternalFlame, SoulHarvest, Charge, Starvation, CallOfTheSea, Rage, Snowball, Rebirth, Brew];
 }
 
 public static class Commanders
 {
     public static readonly CommanderId Oracle = new("oracle");
 
+    /// <summary>Shown to the player as Herold in Polish.</summary>
+    public static readonly CommanderId Herald = new("herald");
+
     public static readonly IReadOnlyList<CommanderId> Mvp = [Oracle];
+    public static readonly IReadOnlyList<CommanderId> All = [.. Mvp, Herald];
 }
 
+/// <summary>Keywords shared by all characters. Their meaning and colors are in <c>Docs/effect-dictionary.md</c>.</summary>
 public static class StatusEffects
 {
     public static readonly StatusEffectId Poison = new("poison");
@@ -99,4 +114,14 @@ public static class StatusEffects
     public static readonly StatusEffectId Burning = new("burning");
     /// <summary>The pawn cannot move or use its ability.</summary>
     public static readonly StatusEffectId Stunned = new("stunned");
+    /// <summary>The pawn cannot be captured in any way.</summary>
+    public static readonly StatusEffectId Shield = new("shield");
+    /// <summary>The pawn gets extra rolls, and is captured at the end if it is still on the track.</summary>
+    public static readonly StatusEffectId Rage = new("rage");
+    /// <summary>The next move is longer. Only as a waiting effect of a player, see <c>SeatState.WaitingEffects</c>.</summary>
+    public static readonly StatusEffectId Speed = new("speed");
+    /// <summary>The next moved pawn gets its ability back. Only as a waiting effect of a player.</summary>
+    public static readonly StatusEffectId Renewal = new("renewal");
+
+    public static readonly IReadOnlyList<StatusEffectId> All = [Poison, Burning, Stunned, Shield, Rage, Speed, Renewal];
 }

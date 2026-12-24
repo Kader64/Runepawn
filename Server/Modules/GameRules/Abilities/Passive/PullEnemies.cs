@@ -5,7 +5,8 @@ namespace Runepawn.Server.GameRules.Abilities.Passive;
 
 /// <summary>
 /// At the start of its owner's turn pulls enemy pawns near it, forward or back, and captures those that reach it. So after the pawn
-/// moves, the enemies have a whole turn to get away. An enemy stays when the next tile is taken or not on its path.
+/// moves, the enemies have a whole turn to get away. An enemy stays when the next tile is taken or not on its path, and
+/// a shielded one stops next to the pawn.
 /// </summary>
 /// <param name="ability">Announced to the players when it pulls someone.</param>
 internal sealed class PullEnemies(AbilityId ability, int range, int steps) : PassivePart
@@ -34,7 +35,7 @@ internal sealed class PullEnemies(AbilityId ability, int range, int steps) : Pas
             var next = position + direction;
             if (next is < 0 or >= Board.TrackTilesPerPawn) break;
             var occupant = play.PawnOnTrack(play.Locate(enemy.Seat, next).Index);
-            if (occupant is not null && occupant.Pawn != siren.Pawn) break;
+            if (occupant is not null && (occupant.Pawn != siren.Pawn || play.IsShielded(start))) break;
             reached = occupant is not null;
             if (!reached) position = next;
         }

@@ -26,6 +26,10 @@ internal static class FakeServices
             FakeLoadoutClient.Pawn(PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1),
             FakeLoadoutClient.Pawn(PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive, null),
             FakeLoadoutClient.Pawn(PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive, null),
+            FakeLoadoutClient.Pawn(PawnTypes.Berserker, Abilities.Rage, AbilityKind.Active, 1),
+            FakeLoadoutClient.Pawn(PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active, null, 3),
+            FakeLoadoutClient.Pawn(PawnTypes.Phoenix, Abilities.Rebirth, AbilityKind.Passive, null),
+            FakeLoadoutClient.Pawn(PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active, null, 3),
         ]);
         client.OwnedPawns.AddRange(client.MorePawns.Select(pawn => pawn.Id));
     }

@@ -19,11 +19,22 @@ internal sealed record Rulebook(
     IReadOnlyDictionary<PawnTypeId, Ability> Abilities,
     IReadOnlyDictionary<CommanderId, Commander> Commanders,
     IReadOnlyDictionary<StatusEffectId, Status> Statuses,
-    IReadOnlyList<BoardObject> Objects)
+    IReadOnlyDictionary<StatusEffectId, WaitingEffect> WaitingEffects,
+    IReadOnlyList<BoardObject> Objects,
+    int SureSixAfterTurns)
 {
+    /// <summary>Turns without an exit after which a player with no pawn on the board gets a 6.</summary>
+    public int SureSixAfter(CommanderId commander) => Commanders[commander].SureSixAfterTurns ?? SureSixAfterTurns;
+
     public static Rulebook Create(GameBalance balance)
     {
         var fireRadius = balance.Of(AbilityIds.EternalFlame).Value("radius");
+        var waiting = new Dictionary<StatusEffectId, WaitingEffect>
+        {
+            [StatusEffects.Speed] = new LongerMove(balance.Effects.SpeedSteps),
+            [StatusEffects.Shield] = new ShieldMovedPawn(balance.Of(AbilityIds.Brew).Value("shieldTurns")),
+            [StatusEffects.Renewal] = new RenewAbility(),
+        };
         var abilities = new Dictionary<PawnTypeId, Ability>
         {
             [PawnTypes.Wolf] = Passive(AbilityIds.Scent,
@@ -49,18 +60,28 @@ internal sealed record Rulebook(
                 new CaptureOnReachingHome(AbilityIds.Starvation, balance.Of(AbilityIds.Starvation).Amount("captures"))),
             [PawnTypes.Siren] = Passive(AbilityIds.CallOfTheSea, new PullEnemies(AbilityIds.CallOfTheSea,
                 balance.Of(AbilityIds.CallOfTheSea).Value("range"), balance.Of(AbilityIds.CallOfTheSea).Value("pullSteps"))),
+            [PawnTypes.Berserker] = Active(AbilityIds.Rage, Targets.None,
+                new ApplyStatusToSelf(StatusEffects.Rage, balance.Of(AbilityIds.Rage).Value("rageTurns"))),
+            [PawnTypes.Snowman] = Active(AbilityIds.Snowball, Targets.EnemiesOnTrack,
+                new ApplyStatus(StatusEffects.Stunned, balance.Of(AbilityIds.Snowball).Value("stunTurns"))),
+            [PawnTypes.Phoenix] = Passive(AbilityIds.Rebirth, new RiseAgain(
+                balance.Of(AbilityIds.Rebirth).Value("chance"), balance.Of(AbilityIds.Rebirth).Value("chancePerStack"))),
+            [PawnTypes.Alchemist] = Active(AbilityIds.Brew, Targets.None, new DrawWaitingEffect([.. waiting.Keys])),
         };
         var commanders = new Dictionary<CommanderId, Commander>
         {
             [CommanderIds.Oracle] = new(CommanderIds.Oracle) { CanReroll = true },
+            [CommanderIds.Herald] = new(CommanderIds.Herald) { SureSixAfterTurns = balance.Of(CommanderIds.Herald).Value("sureSixAfterTurns") },
         };
         var statuses = new Dictionary<StatusEffectId, Status>
         {
             [StatusEffects.Poison] = new Poison(),
             [StatusEffects.Burning] = new Burning(fireRadius),
             [StatusEffects.Stunned] = new Stunned(),
+            [StatusEffects.Shield] = new Shield(),
+            [StatusEffects.Rage] = new Rage(),
         };
-        return new Rulebook(abilities, commanders, statuses, [new Trap()]);
+        return new Rulebook(abilities, commanders, statuses, waiting, [new Trap()], balance.Rules.SureSixAfterTurns);
 
         Ability Passive(AbilityId id, params IReadOnlyList<PassivePart> parts) => new(id, balance.Of(id).Kind, null, parts);
         Ability Active(AbilityId id, Targeting targets, ActiveEffect effect, params IReadOnlyList<PassivePart> parts) =>

@@ -12,9 +12,11 @@
 | `cooldownTurns` | The ability is ready again this many of the owner's turns later. Leave out when there is no cooldown |
 | `values` | Settings that belong only to this ability, listed below |
 | `words` | Texts for the values that are words, used in descriptions |
+| `rules` | Rules for every player: `sureSixAfterTurns`, the turns without a pawn on the board before a guaranteed 6 |
+| `effects` | Numbers of shared effects, the same for every character: `speedSteps`, the tiles that speed adds. See the [effect dictionary](../../Docs/effect-dictionary.md) |
 | `starter` | What a new player owns, and their first loadout |
 
-A description can show a value of its character: write its field in braces, e.g. `{poisonTurns}` or `{usesPerLife}`. The text then always agrees with the balance.
+A description can show a value of its character: write its field in braces, e.g. `{poisonTurns}` or `{usesPerLife}`. Fields of `effects` work in every description. The text then always agrees with the balance.
 
 ## Descriptions
 
@@ -40,6 +42,15 @@ Keywords such as `**Line of Sight**` stand between `**` and are shown in gold. N
 | `starvation` | `captures` | How many enemy pawns are captured: `"half"` (rounded up), `"all"`, or a number, e.g. `2` |
 | `call_of_the_sea` | `range` | How far the Siren reaches in each direction, in tiles |
 | `call_of_the_sea` | `pullSteps` | Tiles that a pawn is pulled each turn |
+| `rage` | `rageTurns` | Turns of the rage, with the one in which it starts |
+| `snowball` | `stunTurns` | Turns that the hit pawn loses |
+| `rebirth` | `chance` | Chance to be reborn without stacks, in percent |
+| `rebirth` | `chancePerStack` | What every captured enemy adds, in percent |
+| `brew` | `shieldTurns` | Rounds that the shield from a potion lasts |
+
+| Commander | Value | Meaning |
+| --- | --- | --- |
+| `herald` | `sureSixAfterTurns` | Replaces the number from `rules` for this player. `0`: the first roll is already a 6 |
 
 ## Penalty for leaving
 

@@ -2,6 +2,7 @@ using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Server.GameRules.Abilities.Active;
+using Runepawn.Server.GameRules.Statuses;
 
 namespace Runepawn.Server.GameRules;
 
@@ -23,11 +24,11 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 
     public IReadOnlyList<LegalAction> GetLegalActions(GameState state) => GetLegalActions(new Play(state, rules));
 
-    public Result<RulesOutcome> Apply(GameState state, int seat, GameAction action, int? dice)
+    public Result<RulesOutcome> Apply(GameState state, int seat, GameAction action, int? dice, Draw draw)
     {
         if (state.Phase != TurnPhase.Finished && seat != state.ActiveSeat) return Result<RulesOutcome>.Fail(ErrorCode.NotYourTurn);
 
-        var play = new Play(state, rules);
+        var play = new Play(state, rules, draw);
         if (GetLegalActions(play).All(legal => legal.Action != action))
             return Result<RulesOutcome>.Fail(ErrorCode.IllegalAction, $"{action} in phase {state.Phase}");
 
@@ -89,7 +90,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 
         return new SeatState(seat, loadout.Commander.Id, loadout.Commander.Uses,
             [.. loadout.Pawns.Select((pawn, slot) => CreatePawn(new PawnRef(seat, slot), pawn))],
-            loadout.Commander.CooldownTurns);
+            loadout.Commander.CooldownTurns) { TurnsToSureSix = rules.SureSixAfter(loadout.Commander.Id) };
     }
 
     private PawnState CreatePawn(PawnRef pawn, PawnDefinition definition)
@@ -122,7 +123,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
                 var pawns = seat.Pawns.Where(pawn => state.RollOnlyFor is null || pawn.Pawn == state.RollOnlyFor).ToList();
                 foreach (var pawn in pawns)
                     if (play.PlanMove(pawn, state.Roll!.Value) is { } plan)
-                        actions.Add(new LegalAction(new MovePawn(pawn.Pawn), plan.Destination, Captures(play, pawn, plan.Destination, plan.Capture is { } victim ? [victim] : [])));
+                        actions.Add(new LegalAction(new MovePawn(pawn.Pawn), plan.Destination, Captures(play, WithWaitingStatuses(play, pawn), plan.Destination, plan.Capture is { } victim ? [victim] : [])));
                 var canMove = actions.Count > 0;
 
                 if (state.Roll == 6)
@@ -170,15 +171,28 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     private static IReadOnlyList<PawnRef> Captures(Play play, PawnState pawn, PawnLocation? destination, IReadOnlyList<PawnRef> captures) =>
         destination is { Zone: PawnZone.Track } tile && play.IsTrapped(pawn, tile.Index) ? [] : captures;
 
+    /// <summary>The pawn as it will be when it stops on its new tile.</summary>
+    private static PawnState WithWaitingStatuses(Play play, PawnState pawn) =>
+        pawn with { Effects = [.. pawn.Effects, .. play.WaitingEffectsOf(pawn).Select(effect => effect.StatusFor(pawn.Pawn)).OfType<StatusEffect>()] };
+
     private static bool IsReady(int? usesLeft, int cooldownLeft) => usesLeft is null or > 0 && cooldownLeft == 0;
 
-    private static void Roll(Play play, int value, bool isReroll)
+    private void Roll(Play play, int value, bool isReroll)
     {
-        play.State = play.State with { Phase = TurnPhase.ChooseMove, Roll = value, RollIsFinal = isReroll };
-        play.Emit(new DiceRolled(play.State.ActiveSeat, value, isReroll));
+        var seat = play.State.Seats[play.State.ActiveSeat];
+        // A guaranteed 6 cannot be repeated, so a reroll always follows a roll that was left to chance.
+        var isSure = !isReroll && seat.TurnsToSureSix == 0;
+        if (isSure)
+        {
+            value = 6;
+            if (rules.Commanders[seat.Commander].SureSixAfterTurns is not null) play.Emit(new CommanderUsed(seat.Seat, seat.Commander));
+        }
+        else if (!isReroll && seat.TurnsToSureSix is { } turns) play.Update(seat with { TurnsToSureSix = turns - 1 });
+        play.State = play.State with { Phase = TurnPhase.ChooseMove, Roll = value, RollIsFinal = isReroll || isSure };
+        play.Emit(new DiceRolled(play.State.ActiveSeat, value, isReroll, isSure));
     }
 
-    private static void Reroll(Play play, int value)
+    private void Reroll(Play play, int value)
     {
         var seat = SpendCommander(play);
         play.Emit(new CommanderUsed(seat.Seat, seat.Commander));
@@ -207,7 +221,9 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 
         var wasExtraRollForPawn = play.State.RollOnlyFor is not null;
         CloseRoll(play);
+        var waiting = TakeWaitingEffects(play, pawn);
         play.Walk(pawn.Pawn, plan.Steps, plan.BonusSteps);
+        foreach (var effect in waiting) effect.Apply(play, pawn.Pawn);
 
         if (plan.Destination.Zone == PawnZone.Track)
         {
@@ -215,7 +231,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             if (play.EnterTile(pawn.Pawn)) return;
             CaptureOccupant(play, pawn.Pawn, plan);
             var moved = play.Pawn(pawn.Pawn);
-            if (!wasExtraRollForPawn && play.PassivesOf(moved).Any(passive => passive.GivesExtraRoll(play, moved)))
+            if (!wasExtraRollForPawn && (GivesStatusExtraRoll() || play.PassivesOf(moved).Any(passive => passive.GivesExtraRoll(play, moved))))
                 GrantExtraRoll(play, onlyFor: pawn.Pawn);
             return;
         }
@@ -223,6 +239,19 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         foreach (var effect in play.Pawn(pawn.Pawn).Effects.Where(effect => play.StatusOf(effect).EndsOnHomeLane))
             play.RemoveEffect(pawn.Pawn, effect.Id, EffectRemovalReason.EnteredHomeLane);
         if (plan.Destination.Zone == PawnZone.Home) ReachHome(play, pawn.Pawn);
+        else if (!wasExtraRollForPawn && GivesStatusExtraRoll()) GrantExtraRoll(play, onlyFor: pawn.Pawn);
+
+        bool GivesStatusExtraRoll() => play.Pawn(pawn.Pawn).Effects.Any(effect => play.StatusOf(effect).GivesExtraRoll);
+    }
+
+    /// <summary>The next move uses up everything that waited for it, whether it helps this pawn or not.</summary>
+    private static IReadOnlyList<WaitingEffect> TakeWaitingEffects(Play play, PawnState pawn)
+    {
+        var seat = play.State.Seats[pawn.Pawn.Seat];
+        IReadOnlyList<WaitingEffect> effects = [.. play.WaitingEffectsOf(pawn)];
+        foreach (var effect in seat.WaitingEffects) play.Emit(new WaitingEffectUsed(seat.Seat, effect, pawn.Pawn));
+        play.Update(seat with { WaitingEffects = [] });
+        return effects;
     }
 
     private static void GrantExtraRoll(Play play, PawnRef? onlyFor)
@@ -239,6 +268,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     private static void ReachHome(Play play, PawnRef pawn)
     {
         play.Emit(new PawnReachedHome(pawn));
+        foreach (var effect in play.Pawn(pawn).Effects) play.RemoveEffect(pawn, effect.Id, EffectRemovalReason.ReachedHome);
         play.LeaveObjects(pawn);
         if (play.State.Seats[pawn.Seat].Pawns.All(p => p.Location.Zone == PawnZone.Home) && FinishPlayer(play, pawn.Seat)) return;
 
@@ -331,7 +361,8 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 
     private static void TickEffects(Play play, PawnRef pawn)
     {
-        foreach (var effect in play.Pawn(pawn).Effects)
+        // A shield still protects from what ends in the same turn, so it goes last.
+        foreach (var effect in play.Pawn(pawn).Effects.OrderBy(effect => play.StatusOf(effect).PreventsCapture))
         {
             // An earlier effect may have captured the pawn.
             if (!play.Pawn(pawn).Effects.Contains(effect)) return;

@@ -21,7 +21,11 @@ internal abstract class PassivePart
     public virtual void OnTurnStarted(Play play, PawnState pawn) { }
 
     /// <summary>Called for a pawn on the track after another pawn of any player was captured.</summary>
-    public virtual void OnPawnCaptured(Play play, PawnState pawn, PawnRef captured) { }
+    public virtual void OnPawnCaptured(Play play, PawnState pawn, PawnRef captured, PawnRef capturedBy) { }
+
+    /// <summary>Called when the pawn itself was captured and everything else about it is done.</summary>
+    /// <param name="before">The pawn as it was right before the capture.</param>
+    public virtual void OnCaptured(Play play, PawnState before) { }
 
     /// <summary>Called when the pawn enters home and the match goes on.</summary>
     public virtual void OnReachedHome(Play play, PawnState pawn) { }

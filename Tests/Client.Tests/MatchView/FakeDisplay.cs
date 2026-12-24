@@ -42,7 +42,7 @@ internal sealed class FakeStage : IMatchStage
         Traps.UnionWith(traps);
     }
 
-    public Task RollDiceAsync(int seat, int value, CancellationToken cancellation) => Play($"roll {value}", cancellation);
+    public Task RollDiceAsync(int seat, int value, bool isSure, CancellationToken cancellation) => Play($"roll {value}{(isSure ? " for sure" : "")}", cancellation);
 
     public async Task MovePawnAsync(PawnRef pawn, PawnLocation from, PawnLocation to, CancellationToken cancellation)
     {
@@ -68,12 +68,18 @@ internal sealed class FakeStage : IMatchStage
         Pawns[pawn] = new PawnLocation(PawnZone.StartBase, 0);
     }
 
+    public async Task RebornAsync(PawnRef pawn, PawnLocation to, CancellationToken cancellation)
+    {
+        await Play("reborn", cancellation);
+        Pawns[pawn] = to;
+    }
+
     public Task ReachHomeAsync(PawnRef pawn, CancellationToken cancellation) => Play("home", cancellation);
 
     public Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation) =>
         Play($"ability {ability}", cancellation);
 
-    public Task UseCommanderAsync(CommanderId commander, PawnRef? pawn, PawnRef? target, CancellationToken cancellation) => Play($"commander {commander}", cancellation);
+    public Task UseCommanderAsync(int seat, CommanderId commander, PawnRef? pawn, PawnRef? target, CancellationToken cancellation) => Play($"commander {commander}", cancellation);
 
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft)
     {

@@ -34,6 +34,18 @@ internal sealed record BotWeights
     /// <summary>Gain that using an ability must exceed, so that limited uses are not wasted.</summary>
     public double AbilityUse { get; init; } = 3;
 
+    /// <summary>The same for an ability with only a cooldown, which comes back by itself.</summary>
+    public double CooldownUse { get; init; } = 0.6;
+
+    /// <summary>What a turn lost by a stunned pawn costs its owner.</summary>
+    public double StunnedTurn { get; init; } = 1;
+
+    /// <summary>What a potion of the Alchemist is worth.</summary>
+    public double Potion { get; init; } = 2;
+
+    /// <summary>What the chance of an extra roll is worth to a raging Berserker, for each turn.</summary>
+    public double RageTurn { get; init; } = 1.5;
+
     /// <summary>Extra cost of an ability that takes the place of the roll.</summary>
     public double LostTurn { get; init; } = 6;
 

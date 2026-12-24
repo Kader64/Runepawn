@@ -46,7 +46,7 @@ internal sealed class FakeRules : IGameRules
         return [.. actions.Select(action => new LegalAction(action, null, []))];
     }
 
-    public Result<RulesOutcome> Apply(GameState state, int seat, GameAction action, int? dice)
+    public Result<RulesOutcome> Apply(GameState state, int seat, GameAction action, int? dice, Draw draw)
     {
         if (IsBroken) throw new InvalidOperationException("Broken on purpose.");
         if (seat != state.ActiveSeat) return Result<RulesOutcome>.Fail(ErrorCode.NotYourTurn);

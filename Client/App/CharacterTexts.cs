@@ -4,7 +4,8 @@ namespace Runepawn.Client.App;
 
 /// <summary>
 /// Names and descriptions of pawns, abilities and commanders from <c>Shared/Balance/characters.json</c>, under the keys that the
-/// server's catalog uses. A description may name a value of its character, e.g. <c>{poisonTurns}</c>.
+/// server's catalog uses. A description may name a value of its
+/// character, e.g. <c>{poisonTurns}</c>, or one that all characters share, e.g. <c>{speedSteps}</c>.
 /// </summary>
 internal static class CharacterTexts
 {
@@ -44,6 +45,7 @@ internal static class CharacterTexts
         {
             IEnumerable<JsonProperty> values = item.EnumerateObject().Where(property => property.Value.ValueKind == JsonValueKind.Number);
             if (item.TryGetProperty("values", out var own)) values = values.Concat(own.EnumerateObject());
+            if (document.RootElement.TryGetProperty("effects", out var shared)) values = values.Concat(shared.EnumerateObject());
             foreach (var value in values)
                 text = text.Replace($"{{{value.Name}}}", value.Value.ValueKind == JsonValueKind.String
                     ? document.RootElement.GetProperty("words").GetProperty(value.Value.GetString()!).GetProperty(locale).GetString()

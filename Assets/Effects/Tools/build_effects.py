@@ -10,6 +10,8 @@ WHITE, CREAM, GOLD, ORANGE = "#ffffff", "#fff1c9", "#ffc933", "#ff7a1f"
 RUNE, RUNE_DARK = "#4ff2dc", "#0f9fa8"
 VIOLET, VIOLET_DARK = "#a35bff", "#4d1fb0"
 TOXIC, TOXIC_DARK = "#a6f02e", "#2f9a2a"
+# Shared effects have one colour each, whoever causes them. The dictionary is in Docs/project-description.md.
+STUN, SHIELD, RAGE, SPEED, RENEWAL = "#e0a010", "#6fd0ff", "#ff3b30", "#ffffff", "#a35bff"
 
 POP = ((0, 0), (.18, 1), (.55, .9), (1, 0))  # appears quickly, then shrinks away
 SWELL = ((0, .35), (.3, .85), (1, 1))  # keeps growing
@@ -320,8 +322,153 @@ def commander_oracle():
     e.save()
 
 
+
+def part(e, name, mesh, parent=".", at=(0.0, 0.0, 0.0), size=1.0):
+    e.add(name, "MeshInstance3D", parent, cast_shadow=0, mesh=mesh,
+          transform=f"Transform3D({size:.4g}, 0, 0, 0, {size:.4g}, 0, 0, 0, {size:.4g}, {at[0]:.4g}, {at[1]:.4g}, {at[2]:.4g})")
+
+
+def pulse(e, node, low, high):
+    """Breathes once in a round of a loop."""
+    e.track(node, "scale", [(0, (low,) * 3), (e.length / 2, (high,) * 3), (e.length, (low,) * 3)])
+
+
+# Loops are plain meshes moved by one animation, because several of them can be on the board at once.
+
+def status_stunned():
+    e = Effect("status_stunned", 2.4, loop=True)
+    part(e, "Ring", e.picture("band", FLAT, False, False, (STUN, 1)), at=(0.0, .05, 0.0), size=1.36)
+    e.add("Stars", "Node3D", transform="Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.42, 0)")
+    star = e.picture("star", SPRITE, False, False, (STUN, 1))
+    for i in range(3):
+        a = 2 * math.pi * i / 3
+        part(e, f"Star{i}", star, "Stars", (.44 * math.sin(a), .05 * (i - 1), .44 * math.cos(a)), .36)
+    e.track("Stars", "rotation", [(0, (0.0, 0.0, 0.0)), (2.4, (0.0, 2 * math.pi, 0.0))])
+    e.save()
+
+
+def status_shield():
+    e = Effect("status_shield", 2.0, loop=True)
+    part(e, "Ring", e.picture("band", FLAT, False, False, (SHIELD, 1)), at=(0.0, .05, 0.0), size=1.36)
+    part(e, "Ball", e.picture("shield", SPRITE, False, True, (SHIELD, .9)), at=(0.0, .68, 0.0), size=1.62)
+    pulse(e, "Ball", 1.58, 1.68)
+    e.save()
+
+
+def status_rage():
+    e = Effect("status_rage", 1.2, loop=True)
+    part(e, "Ring", e.picture("rage", FLAT, False, False, (RAGE, 1)), at=(0.0, .05, 0.0), size=1.42)
+    e.track("Ring", "rotation", [(0, (0.0, 0.0, 0.0)), (1.2, (0.0, -2 * math.pi / 14 * 3, 0.0))])
+    pulse(e, "Ring", 1.36, 1.52)
+    part(e, "Beam", e.picture("beam", BEAM, True, False, (RAGE, .55)), at=(0.0, .02, 0.0), size=1.6)
+    pulse(e, "Beam", 1.45, 1.8)
+    e.save()
+
+
+def ability_rage():
+    e = Effect("ability_rage", 1.5, .3)
+    e.particles("Burst", e.picture("rage", FLAT, False, False), [(0, WHITE, 1), (.3, RAGE, 1), (.8, "#a3122a", 1), (1, "#a3122a", 0)], .7, size=(3.2, 3.2),
+                grow=((0, .2), (.35, 1), (1, 1.1)), at=(0.0, .05, 0.0), start=.25, spin=70, flat=True)
+    e.particles("Beam", e.picture("beam", BEAM, True, False), [(0, RAGE, 0), (.25, RAGE, .8), (.7, RAGE, .5), (1, RAGE, 0)], 1.1, size=(2.6, 2.6),
+                grow=((0, .4), (.3, 1), (1, 1)), at=(0.0, .02, 0.0))
+    flash(e, RAGE, 3.0, .35, start=.27, height=.9)
+    e.particles("Impact", e.picture("impact", SPRITE, False, False), [(0, WHITE, 1), (.35, "#ff9d3b", 1), (1, RAGE, 1)], .4, size=(2.5, 2.5),
+                grow=((0, .3), (.3, 1), (.6, .95), (1, 0)), at=(0.0, .85, 0.0), start=.27, turn=(-15, 15))
+    e.particles("Embers", e.picture("sparkle", SPRITE, True, True), FADE(CREAM, RAGE), .8, 16, (.25, .45), POP, (0.0, .15, 0.0), .1, spread_out=.4,
+                spread=12, speed=(1.8, 3.0), area=("ring", .6, .45, .1), uneven=.3)
+    smoke(e, "Smoke", ("#c22b36", "#6d1a30", "#33132a"), 10, (.2, .38), .8, (1.0, 1.7), start=.3, area=("ring", .5, .4, .1))
+    e.save()
+
+
+def ability_snowball():
+    e = Effect("ability_snowball", 1.6, .35, "target")
+    # The snowball flies in along a low arc and bursts on the pawn.
+    snow, ice = "#ffffff", "#9adcff"
+    ball = e.solid("SphereMesh", "#f4faff", radius=.21, height=.42, radial_segments=12, rings=7)
+    part(e, "Ball", ball)
+    path = [(t * .35, (-2.6 * (1 - t), .8 + 1.0 * math.sin(math.pi * (.35 + .65 * t)), 1.2 * (1 - t))) for t in (i / 6 for i in range(7))]
+    e.track("Ball", "position", path)
+    e.track("Ball", "visible", [(0, "true"), (.35, "false")], steps=True)
+    e.particles("Splash", e.picture("impact", SPRITE, False, True), [(0, snow, 1), (.5, ice, 1), (1, "#58b4ef", 1)], .35, size=(1.8, 1.8),
+                grow=((0, .3), (.3, 1), (.6, .9), (1, 0)), at=(0.0, .85, 0.0), start=.35, turn=(-30, 30))
+    ground_ring(e, "Ring", ice, 2.6, .5, start=.37)
+    e.particles("Lumps", e.ball(), [(0, snow, 1), (1, "#c5e6fb", 1)], .75, 14, (.10, .22), ((0, 1), (.7, 1), (1, 0)), (0.0, .85, 0.0), .35, spread=80,
+                speed=(1.8, 3.2), gravity=-7.5, uneven=.2)
+    smoke(e, "Powder", (snow, "#d8effd", "#a7d3f0"), 9, (.24, .42), .8, (.5, 1.0), start=.37, area=("ball", .3), rise=.2, at=(0.0, .7, 0.0))
+    e.particles("Flakes", e.picture("snowflake", SPRITE, False, True), [(0, snow, 1), (.7, ice, 1), (1, ice, 0)], 1.1, 8, (.22, .38),
+                ((0, .2), (.2, 1), (1, .9)), (0.0, 1.2, 0.0), .4, spread=180, speed=(1.2, 2.0), gravity=-.8, damping=1.4, spin=60, turn=(0, 60), uneven=.0)
+    e.save()
+
+
+def ability_rebirth():
+    e = Effect("ability_rebirth", 1.3, .7)
+    fire = [(0, WHITE, 1), (.6, WHITE, 1), (1, "#d86a5a", 1)]
+    # Flames on the start tile. The pawn appears in them, just before they go out, and a ring spreads under it.
+    e.particles("Flames", e.picture("flame", SPRITE, False, False), fire, .8, 8, (.75, 1.05), POP, (0.0, .38, 0.0), .1, spread_out=.5, spread=6,
+                speed=(.5, 1.0), area=("ring", .55, .4, .05), uneven=.2, turn=(-8, 8))
+    ground_ring(e, "Ring", GOLD, 3.0, .55, start=.7)
+    e.save()
+
+
+def ability_brew():
+    e = Effect("ability_brew", 1.7, .65)
+    ground_ring(e, "RingStart", RENEWAL, 2.0, .45)
+    # One of three potions is drawn: three bottles circle over the pawn and burst together.
+    e.add("Bottles", "Node3D")
+    for i, code in enumerate((SPEED, SHIELD, RENEWAL)):
+        a = 2 * math.pi * i / 3
+        part(e, f"Bottle{i}", e.picture("flask", SPRITE, False, True, (code, 1)), "Bottles", (.62 * math.sin(a), 0.0, .62 * math.cos(a)), .62)
+    e.track("Bottles", "rotation", [(0, (0.0, 0.0, 0.0)), (.65, (0.0, 7.4, 0.0))])
+    e.track("Bottles", "position", [(0, (0.0, .9, 0.0)), (.3, (0.0, 1.75, 0.0)), (.65, (0.0, 1.8, 0.0))])
+    e.track("Bottles", "scale", [(0, (.2, .2, .2)), (.2, (1.0, 1.0, 1.0)), (.5, (.9, .9, .9)), (.65, (.1, .1, .1))])
+    e.track("Bottles", "visible", [(0, "true"), (.65, "false")], steps=True)
+    flash(e, "#d9c6ff", 2.8, .35, start=.62, height=1.75)
+    for name, code in (("BubblesWhite", SPEED), ("BubblesBlue", SHIELD), ("BubblesViolet", RENEWAL)):
+        e.particles(name, e.picture("bubble", SPRITE, False, True), [(0, WHITE, 1), (.3, code, 1), (.85, code, 1), (1, code, 0)], .85, 5, (.2, .4),
+                    ((0, .2), (.4, .9), (1, 1)), (0.0, 1.6, 0.0), .65, spread=110, speed=(1.0, 2.0), damping=1.2, uneven=.0)
+    ground_ring(e, "Ring", "#d9c6ff", 3.0, .5, start=.68)
+    e.particles("Sparkles", e.picture("sparkle", SPRITE, True, True), FADE(WHITE, "#c9b0ff"), .7, 12, (.3, .5), POP, (0.0, 1.5, 0.0), .66, spread=180,
+                speed=(1.2, 2.2), damping=1.5, uneven=.2)
+    e.save()
+
+
+def commander_herald():
+    e = Effect("commander_herald", 1.8, .55)
+    # Three waves of the horn, then the light in which the next die falls.
+    for i in range(3):
+        ground_ring(e, f"Wave{i}", (GOLD, "#ffe39a", ORANGE)[i], 3.4 + .8 * i, .6, start=.05 + .22 * i, height=.04 + .01 * i)
+    e.particles("Notes", e.picture("note", SPRITE, False, True), [(0, WHITE, 1), (.25, GOLD, 1), (.8, ORANGE, 1), (1, ORANGE, 0)], 1.0, 6, (.4, .58),
+                ((0, 0), (.2, 1.1), (.3, 1), (1, .9)), (0.0, 1.1, 0.0), .1, spread_out=.5, spread=40, speed=(1.0, 1.6), area=("ring", .8, .6, .3), turn=(-14, 14))
+    e.particles("Beam", e.picture("beam", BEAM, True, False), [(0, GOLD, 0), (.3, GOLD, .7), (.7, GOLD, .5), (1, GOLD, 0)], 1.2, size=(3.4, 3.4),
+                grow=((0, .5), (.35, 1), (1, 1)), at=(0.0, .02, 0.0), start=.4)
+    flash(e, GOLD, 3.2, .4, start=.53, height=1.3)
+    e.particles("Stars", e.picture("star", SPRITE, False, True), [(0, CREAM, 1), (1, GOLD, 1)], .85, 8, (.22, .36), POP, (0.0, 1.3, 0.0), .55, spread=70,
+                speed=(2.0, 3.2), gravity=-3, spin=220, turn=(0, 360))
+    e.save()
+
+
+def dice_lucky():
+    e = Effect("dice_lucky", 2.4)
+    # Starts together with dice_roll: the die lands at 0.9 s.
+    e.particles("Circle", e.picture("magic_circle", FLAT, False, False), [(0, GOLD, 0), (.15, GOLD, 1), (.8, GOLD, 1), (1, ORANGE, 0)], 2.2, size=(3.0, 3.0),
+                grow=((0, .3), (.2, 1), (1, 1)), at=(0.0, .04, 0.0), spin=100, flat=True)
+    e.particles("Rising", e.picture("sparkle", SPRITE, True, True), FADE(WHITE, GOLD), .8, 20, (.3, .5), POP, (0.0, .1, 0.0), spread_out=.1, spread=5,
+                speed=(1.6, 2.8), area=("ring", 1.0, .8, .1), uneven=.2)
+    e.particles("Beam", e.picture("beam", BEAM, True, False), [(0, GOLD, 0), (.15, GOLD, .9), (.7, GOLD, .6), (1, ORANGE, 0)], 1.4, size=(3.6, 3.6),
+                grow=((0, .3), (.2, 1), (1, .95)), at=(0.0, .02, 0.0), start=.88)
+    flash(e, GOLD, 3.6, .4, start=.88, height=.7)
+    e.particles("Impact", e.picture("impact", FLAT, False, False), [(0, WHITE, 1), (.4, GOLD, 1), (1, ORANGE, 1)], .5, size=(3.6, 3.6),
+                grow=((0, .3), (.3, 1), (.6, .95), (1, 0)), at=(0.0, .07, 0.0), start=.88)
+    ground_ring(e, "Ring", GOLD, 4.2, .6, start=.92, height=.06)
+    # Six stars, one for each pip.
+    e.particles("Stars", e.picture("star", SPRITE, False, True), [(0, CREAM, 1), (.4, GOLD, 1), (1, ORANGE, 1)], 1.2, 6, (.38, .5), POP, (0.0, 1.0, 0.0), .9,
+                spread=55, speed=(2.8, 3.8), gravity=-4, spin=220, turn=(0, 360))
+    e.save()
+
+
 for build in (pawn_move, pawn_capture, pawn_leave_base, pawn_enter_home, ability_scent, ability_fools_immunity,
               ability_teleport, ability_toxic_shot, ability_place_trap, ability_backstab,
               ability_eternal_flame, ability_soul_harvest, ability_charge, ability_starvation, ability_call_of_the_sea,
-              dice_roll, commander_oracle):
+              dice_roll, commander_oracle, status_stunned, status_shield, status_rage, ability_rage, ability_snowball, ability_rebirth, ability_brew,
+              commander_herald, dice_lucky):
     build()

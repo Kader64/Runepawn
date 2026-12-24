@@ -260,6 +260,67 @@ def horseshoe():
     return drawn(128, shape)
 
 
+def snowflake():
+    def shape(draw, c, r):
+        for i in range(6):
+            a = math.pi * i / 3
+
+            def at(along, aside=0.0):
+                return c + r * (along * math.sin(a) + aside * math.cos(a)), c - r * (along * math.cos(a) - aside * math.sin(a))
+
+            draw.line((*at(0), *at(.86)), fill=255, width=int(.13 * r))
+            for start, reach in ((.34, .24), (.60, .18)):
+                for side in (-1, 1):
+                    draw.line((*at(start), *at(start + reach, side * reach)), fill=255, width=int(.11 * r))
+
+    return drawn(128, shape)
+
+
+def flask():
+    """An empty bottle with a light band where the potion is, so the tint shows through."""
+    def shape(draw, c, r):
+        draw.ellipse((c - .62 * r, c - .30 * r, c + .62 * r, c + .90 * r), fill=255)
+        draw.rectangle((c - .20 * r, c - .70 * r, c + .20 * r, c), fill=255)
+        draw.rounded_rectangle((c - .32 * r, c - .90 * r, c + .32 * r, c - .68 * r), .08 * r, fill=255)
+
+    return drawn(128, shape)
+
+
+def shield():
+    """A see-through ball with a bright rim and a light pattern of hexagons."""
+    r, _, x, y = field(256)
+    ball = np.sqrt(np.clip(1 - (r / .93) ** 2, 0, 1))
+    u, v = x / (ball + .9) * 4.4, y / (ball + .9) * 4.4
+    # Distance to the border of the nearest hexagon.
+    near = np.full(r.shape, 9.0)
+    second = np.full(r.shape, 9.0)
+    for row in range(-5, 6):
+        for column in range(-5, 6):
+            away = np.hypot(u - (column + .5 * (row % 2)), v - row * .866)
+            second = np.where(away < near, near, np.minimum(second, away))
+            near = np.minimum(near, away)
+    lines = np.clip(1 - (second - near) / .10, 0, 1)
+    rim = np.clip((r - .62) / .30, 0, 1) ** 2.4
+    shine = np.exp(-(((x + .34) / .20) ** 2 + ((y + .48) / .11) ** 2))
+    return from_alpha(np.clip(.12 + rim * .85 + lines * .20 + shine * .8, 0, 1) * np.clip((.93 - r) / .02, 0, 1))
+
+
+def band():
+    """A solid ring with a darker rim, for effects which stay on a pawn."""
+    r, *_ = field(256)
+    body = np.minimum(.97 - r, r - .74)
+    return from_alpha(body / .02, .58 + np.clip((body - .02) / .03, 0, 1) * .42)
+
+
+def rage():
+    """A jagged ring, seen from above."""
+    r, angle, *_ = field(256)
+    teeth = np.abs((angle / (2 * math.pi) * 14) % 1 - .32) / .68
+    edge = .97 - .27 * np.clip(teeth, 0, 1)
+    body = np.minimum(edge - r, r - .56)
+    return from_alpha(body / .02, .62 + np.clip(body / .09, 0, 1) * .38)
+
+
 for texture in (glow, ring, sparkle, star, impact, beam, magic_circle, bubble, jester_shield, paw, eye, slash,
-                flame, ear, note, horseshoe):
+                flame, ear, note, horseshoe, snowflake, flask, shield, band, rage):
     save_texture(texture(), TEXTURES / f"{texture.__name__}.png")

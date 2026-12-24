@@ -7,6 +7,7 @@ namespace Runepawn.Server.Bot;
 /// <summary>A pawn in the bot's working copy of the board.</summary>
 /// <param name="StartTile">Tile where the path of the pawn begins.</param>
 /// <param name="Steps">As <see cref="PawnState.Steps"/>.</param>
+/// <param name="ComesBack">The ability has only a cooldown, so a use is not lost for good.</param>
 /// <param name="Effects">Turns left of each status.</param>
 internal sealed record BotPawn(
     PawnRef Ref,
@@ -15,6 +16,7 @@ internal sealed record BotPawn(
     int? Steps,
     int Stacks,
     bool AbilityReady,
+    bool ComesBack,
     ImmutableDictionary<StatusEffectId, int> Effects)
 {
     public bool IsOnTrack => Steps < Board.TrackTilesPerPawn;

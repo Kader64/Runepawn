@@ -2,6 +2,24 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+The app and the server have to be updated together.
+
+**Characters**
+
+- Berserker: rages for 3 turns and gets an extra roll for each of its moves, but is captured if the rage ends on the track.
+- Snowman: stuns any enemy pawn on the track with a snowball.
+- Phoenix: may return to your start tile right after a capture. Every enemy it captures raises the chance.
+- Alchemist: brews a random potion of speed, shield or renewal for the next pawn you move.
+- New commander Herald: always rolls a 6 while you have no pawns on the board.
+- Oracle can be used again after 3 turns instead of once per match.
+
+**Match**
+
+- After 3 turns without a pawn on the board, the next roll is a guaranteed 6. The die shines, and the roll button counts the turns.
+- Stunned, shielded and raging pawns have an effect around them, with one color for each: gold, light blue and red.
+
 ## 0.4.0 (2026-12-24)
 
 The app and the server have to be updated together.
