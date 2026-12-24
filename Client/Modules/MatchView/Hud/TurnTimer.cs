@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Client.MatchView.Logic;
 using Runepawn.Contracts.Assets;
 
@@ -26,7 +27,7 @@ internal sealed partial class TurnTimer : HBoxContainer
         _fontSize = fontSize;
         _seconds = HudStyle.Outlined(HudStyle.Text(fontSize, HorizontalAlignment.Center), fontSize / 5);
         _seconds.CustomMinimumSize = new Vector2(fontSize * 1.6f, 0);
-        HudStyle.Spaced(this, 20);
+        HudStyle.Spaced(this, Spacing.Parts);
         AddChild(_bar);
         AddChild(_seconds);
     }
@@ -46,7 +47,7 @@ internal sealed partial class TurnTimer : HBoxContainer
     {
         var left = Math.Max(0, leftMs);
         _bar.Value = left;
-        _bar.Modulate = left < HurryMs ? new Color("ff8a70") : Colors.White;
+        _bar.Modulate = left < HurryMs ? UiColors.Danger : Colors.White;
         _seconds.Text = ((left + 999) / 1000).ToString();
     }
 }

@@ -16,7 +16,7 @@ internal sealed partial class WaitingEffects : HBoxContainer
         _size = size;
         Visible = false;
         SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        HudStyle.Spaced(this, 4);
+        HudStyle.Spaced(this, Spacing.Small);
     }
 
     public IReadOnlyList<StatusEffectId> Shown => _shown;
