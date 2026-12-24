@@ -21,7 +21,7 @@ Read only the README of the module you change. Each module is independent, so th
 
 ## What works
 
-Version 0.5.1 is the last test release: guest login, loadout with sets, the shop with two currencies, matchmaking, 1v1, 1v1v1v1, matches with 1 to 3 bots, leaving with penalties. The [CHANGELOG.md](../CHANGELOG.md) lists what is new in each version. The server runs in Docker on Kader's computer.
+Version 0.6.0 is the last test release: guest login, three loadouts, sets of pawns, the shop with two currencies, matchmaking, 1v1, 1v1v1v1, matches with 1 to 3 bots, leaving with penalties. The [CHANGELOG.md](../CHANGELOG.md) lists what is new in each version. The server runs in Docker on Kader's computer.
 
 The whole game uses the Compatibility renderer. Kader tried it on a phone and chose it. A truly weak phone has not been tested, and there is no option for low graphics.
 
