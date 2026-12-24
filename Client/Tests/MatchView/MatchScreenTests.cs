@@ -79,6 +79,40 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task Effects_of_a_pawn_are_stacked_above_it_with_the_shortest_at_the_bottom()
+    {
+        await OpenAsync(0, 0);
+        var counter = new EffectCounter();
+        AddChild(counter);
+
+        counter.Show(new Dictionary<StatusEffectId, int> { [StatusEffects.Poison] = 3 });
+        Equal((StatusEffects.Poison, "3"), counter.Shown.Single());
+        var single = counter.RowHeight;
+        counter.Show(new Dictionary<StatusEffectId, int>
+        {
+            [StatusEffects.Poison] = 3, [StatusEffects.Shield] = 1, [StatusEffects.Burning] = 2, [StatusEffects.Stunned] = 4, [StatusEffects.Rage] = 5,
+        });
+        Check(counter.Shown.SequenceEqual([(StatusEffects.Shield, "1"), (StatusEffects.Burning, "2"), (StatusEffects.Poison, "3"), (StatusEffects.Stunned, "4"), (StatusEffects.Rage, "5")]), "The effects that end first come first.");
+        Equal(5, counter.GetChildren().OfType<Sprite3D>().Count());
+        Check(counter.RowHeight < single, "More rows must be smaller.");
+        Check(counter.Width < 1.2f, $"The counter is {counter.Width} wide and covers the next pawn.");
+
+        var many = Enumerable.Range(1, EffectCounter.MaxShown).ToDictionary(i => new StatusEffectId($"future{i}"), i => i + 1);
+        counter.Show(many);
+        Check(counter.Width < 1.45f, $"The counter is {counter.Width} wide and covers the next pawns.");
+        many[StatusEffects.Shield] = 1;
+        counter.Show(many);
+        Equal(EffectCounter.MaxShown, counter.Shown.Count);
+        Check(counter.Shown.All(row => row.Effect != StatusEffects.Shield), "An effect without a place must wait.");
+        many.Remove(new StatusEffectId("future5"));
+        counter.Show(many);
+        Equal(StatusEffects.Shield, counter.Shown[0].Effect);
+        counter.Show(new Dictionary<StatusEffectId, int>());
+        Check(!counter.Visible, "Without effects there is nothing to show.");
+        counter.QueueFree();
+    }
+
+    [EngineTest]
     public async Task Rounds_are_counted_and_new_rules_are_announced_once()
     {
         var update = await OpenAsync(0, m => m.Prompt is not null);
