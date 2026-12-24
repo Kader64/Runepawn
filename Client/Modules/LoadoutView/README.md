@@ -14,7 +14,7 @@ The screen where the player browses pawns and commanders and builds a loadout. I
 | `ILocalizer` | Texts with numbers |
 | `AssetFolders`, `UiNames` | Interface graphics and the drawn cards of the characters |
 | `ThemeVariations` | Looks of all buttons, panels and labels |
-| `SoundNames`, `AudioBuses` | Click of every button and card, also in a tab |
+| `SoundNames`, `AudioBuses` | Click of every button, also in a tab. The cards of characters are silent |
 
 ## Behaviour
 

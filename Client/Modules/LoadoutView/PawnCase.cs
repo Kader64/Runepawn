@@ -27,6 +27,7 @@ internal sealed partial class PawnCase : Control
     public override void _Ready()
     {
         _status = GetNode<Label>("%Status");
+        ButtonSound.Silence(GetNode<Button>("%Lid"));
         GetNode<Button>("%Lid").Pressed += () => CommanderPressed?.Invoke();
         GetNode<Button>("%StatusButton").Pressed += () => StatusPressed?.Invoke();
 
@@ -81,7 +82,11 @@ internal sealed partial class PawnCase : Control
         private readonly Panel _frame = new() { ThemeTypeVariation = ThemeVariations.CaseSlotChosenPanel, MouseFilter = MouseFilterEnum.Ignore };
         private CharacterCard? _card;
 
-        public Place() => Size = new Vector2(Width, Height);
+        public Place()
+        {
+            Size = new Vector2(Width, Height);
+            ButtonSound.Silence(this);
+        }
 
         public override void _Ready()
         {

@@ -13,7 +13,7 @@ The shop: today's offers and gift, the sets of pawns and the commanders, on the 
 | `TabRequested` | Publishes, to open the loadout after a purchase |
 | `ILocalizer` | Texts with numbers |
 | `AssetFolders`, `CardNames`, `UiNames`, `ThemeVariations` | The wall, windows, cards, icons and the looks of all plates and buttons |
-| `SoundNames`, `AudioBuses` | Click of every button and card |
+| `SoundNames`, `AudioBuses` | Click of every button. The cards of characters are silent |
 
 ## Behaviour
 

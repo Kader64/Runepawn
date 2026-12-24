@@ -265,6 +265,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         }
 
         var card = CardWithPlate("Pawn_" + pawn.Id, CharacterCard.ForPawn(pawn, set, width, dark: place.IsOwned), width, out var plate);
+        ButtonSound.Silence(card);
         AddPrice(card, plate, place.IsOwned, place.Offer?.Price, width == LargeCard ? place.Offer?.RegularCrowns : null);
         card.Pressed += () => _character.Open(pawn, _state.ShelfOf(pawn.Id)?.Set,
             Options(place.IsOwned, place.Offer?.Price, currency => _state.BuyAsync(place.Offer!, currency, _closed.Token)));
@@ -274,6 +275,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
     private CardButton CommanderCard(CommanderPlace place)
     {
         var card = CardWithPlate("Commander_" + place.Commander.Id, CharacterCard.ForCommander(place.Commander, LargeCard, dark: place.IsOwned), LargeCard, out var plate);
+        ButtonSound.Silence(card);
         AddPrice(card, plate, place.IsOwned, place.Offer?.Price, null);
         card.Pressed += () => _character.Open(place.Commander,
             Options(place.IsOwned, place.Offer?.Price, currency => _state.BuyAsync(place.Offer!, currency, _closed.Token)));

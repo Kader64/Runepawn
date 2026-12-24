@@ -112,6 +112,16 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Check(page.ScrollVertical > 100, $"The page did not follow the finger: {page.ScrollVertical}.");
         Check(!_screen.GetNode<Control>("%SetHeader").Visible, "A swipe is not a tap.");
 
+        // Slanted movements go one way only.
+        var (across, down) = (row.ScrollHorizontal, page.ScrollVertical);
+        await DragAsync(row.GetGlobalRect().GetCenter(), new Vector2(-200, 120));
+        Check(row.ScrollHorizontal > across, "The row did not follow the finger.");
+        Equal(down, page.ScrollVertical);
+        across = row.ScrollHorizontal;
+        await DragAsync(row.GetGlobalRect().GetCenter(), new Vector2(-120, -200));
+        Check(page.ScrollVertical > down, "The page did not follow the finger.");
+        Equal(across, row.ScrollHorizontal);
+
         async Task DragAsync(Vector2 from, Vector2 by)
         {
             const int Steps = 10;
@@ -207,23 +217,19 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     }
 
     [EngineTest]
-    public async Task Every_button_and_card_clicks()
+    public async Task Buttons_click_and_characters_are_silent()
     {
         await OpenAsync();
         var click = _screen.GetNode<AudioStreamPlayer>("Click");
 
-        // Runs again after a change, because the cards are then new.
-        for (var slot = 0; slot < 2; slot++)
+        foreach (var card in new[] { Places[0], Cards("%PawnGrid")[0], _screen.GetNode<Button>("%Case/%Lid") })
         {
-            foreach (var button in _screen.FindChildren("*", nameof(BaseButton), owned: false).Cast<BaseButton>())
-            {
-                click.Stop();
-                button.EmitSignal(BaseButton.SignalName.ButtonDown);
-                Check(click.Playing, $"The button {button.Name} is silent.");
-            }
-            Press(Places[slot]);
-            Press(Action);
+            Press(card);
+            Check(!click.Playing, $"The card {card.Name} must be silent.");
+            _screen.HandleBackButton();
         }
+        Press(_screen.GetNode("%Filters").GetChild<Button>(1));
+        Check(click.Playing, "The filter is silent.");
     }
 
     [EngineTest]
