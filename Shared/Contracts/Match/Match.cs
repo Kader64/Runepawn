@@ -88,6 +88,8 @@ public enum MatchEndReason
     AllPawnsHome,
     /// <summary>So many players left that nothing remained to be decided.</summary>
     PlayersLeft,
+    /// <summary>The last round has been played, see <c>GameView.LastRound</c>. Those who had not finished are placed by their pawns.</summary>
+    RoundLimit,
     /// <summary>Server error, no winner.</summary>
     Aborted,
 }
