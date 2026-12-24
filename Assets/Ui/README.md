@@ -30,7 +30,7 @@ Cards use the drawn characters from `Client/Assets/Cards`. Everything else rende
 
 | Picture | Camera |
 | --- | --- |
-| One pawn | Field of view 18°, looking at the height 0.95 from an angle of 0.18 rad, 2.3 units of height visible. `pawn_dent.png` (600x760) uses the same camera, so a pawn rendered at this ratio fits the hollow |
+| One pawn | Field of view 18°, looking at the height 0.95 from an angle of 0.18 rad, 2.3 units of height visible |
 | Pawns on `podium.png` (1080x900) | Field of view 15.6°, at (0, 5.9, 16.6), looking at (0, 0.45, 0). Pawns at scale 1.12 at (∓0.72, 0.75) and (∓1.45, -0.55), turned by ±0.18 and ±0.25 rad towards the middle |
 
 Keep the ratio of the podium picture and fit it to the width. A camera which only keeps its vertical field of view cuts the outer pawns on tall phones.
@@ -53,6 +53,6 @@ godot --headless --path Client --import
 | `shapes.py` | Colors, the slab and the runes |
 | `icons.py`, `backgrounds.py` | Symbols, ornaments and backgrounds |
 | `build_ui.py` | All frames, the logo and `Client/App/Theme/runepawn_theme.tres`. Needs `fonttools` |
-| `build_pictures.py` | The podium, the die and the hollow for a pawn, rendered from the 3D models. Needs Pillow, Node and `npm install` in `pictures/` |
+| `build_pictures.py` | The podium and the die, rendered from the 3D models. Needs Pillow, Node and `npm install` in `pictures/` |
 
 A new file or variation also needs its name in the contracts. `Tests/Client.Tests/App/UiFilesTests.cs` compares them. Commit the `.import` files.

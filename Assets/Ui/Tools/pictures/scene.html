@@ -1,4 +1,4 @@
-<!-- Scenes for render.js: the podium of the main screen, the die of the Battle tab and the outline of a pawn. -->
+<!-- Scenes for render.js: the podium of the main screen and the die of the Battle tab. -->
 <script type="importmap">{"imports":{"three":"/Assets/Ui/Tools/pictures/node_modules/three/build/three.module.js","three/addons/":"/Assets/Ui/Tools/pictures/node_modules/three/examples/jsm/"}}</script>
 <script type="module">
 import * as T from 'three';
@@ -51,16 +51,6 @@ function figureCamera(aspect, visible, centerY, pitch) {
   return camera;
 }
 
-window.pawnOutline = async () => {
-  const scene = newScene(2.6);
-  const pawn = await model('pawn_base');
-  const head = new T.Mesh(new T.SphereGeometry(0.34, 32, 24));
-  head.position.y = 0.27;
-  pawn.getObjectByName('HeadSocket').add(head);
-  scene.add(pawn);
-  scene.overrideMaterial = new T.MeshBasicMaterial({color: '#fff'});
-  return render(scene, figureCamera(600 / 760, 2.3, 0.95, 0.18), 600, 760);
-};
 
 window.die = async () => {
   const scene = newScene(2.6);

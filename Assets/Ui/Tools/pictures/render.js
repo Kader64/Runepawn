@@ -22,7 +22,7 @@ const types = {'.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/gl
   page.on('pageerror', error => console.error(error.message));
   await page.goto(`http://127.0.0.1:${server.address().port}/Assets/Ui/Tools/pictures/scene.html`);
   await page.waitForFunction('window.ready');
-  for (const [scene, file] of [['podium', 'podium.png'], ['die', 'icon_battle.png'], ['pawnOutline', 'pawn_outline.png']]) {
+  for (const [scene, file] of [['podium', 'podium.png'], ['die', 'icon_battle.png']]) {
     const image = await page.evaluate(name => window[name](), scene);
     fs.writeFileSync(path.join(output, file), Buffer.from(image.split(',')[1], 'base64'));
   }
