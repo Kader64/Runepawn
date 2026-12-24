@@ -95,7 +95,7 @@ internal static class Samples
         new RefreshTokenRequest("odswiezanie"), new LogoutRequest("odswiezanie"),
         new AuthResponse(Player, "Gość 1", "dostep", Time, "odswiezanie"),
         new CatalogResponse([Wizard, Wolf], [Oracle], [new(Mages, "set.mages.name", "#3f86f5", [PawnTypes.Wizard], ["pawn.runemage.name"])]), new CollectionResponse(PawnTypes.Mvp, Commanders.Mvp),
-        new LoadoutResponse(Loadout), new SaveLoadoutRequest(Loadout),
+        new LoadoutResponse(Loadout, 2, [Loadout, Loadout]), new SaveLoadoutRequest(Loadout, 2), new SaveLoadoutRequest(Loadout),
         new WalletResponse(Wallet, Level),
         new ShopResponse(
             Wallet, Level, [new(PawnTypes.Jester, new(400, 50), 500), new(PawnTypes.Siren, new(1000, 100))], [new(Commanders.Herald, new(1000, 100))],

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://exognnpi0qa8"
-path="res://.godot/imported/frame_barbarians_chosen.svg-26fcfd083c64ee7bbd20ccbfb2143095.ctex"
+uid="uid://cf34msl4lhq0t"
+path="res://.godot/imported/case_tab.svg-3418bc0881e118e3f335ed3b045c7333.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Cards/frame_barbarians_chosen.svg"
-dest_files=["res://.godot/imported/frame_barbarians_chosen.svg-26fcfd083c64ee7bbd20ccbfb2143095.ctex"]
+source_file="res://Assets/Ui/case_tab.svg"
+dest_files=["res://.godot/imported/case_tab.svg-3418bc0881e118e3f335ed3b045c7333.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -41,6 +41,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=0
-svg/scale=1.5
+svg/scale=1.0
 editor/scale_with_editor_scale=false
 editor/convert_colors_with_editor_theme=false

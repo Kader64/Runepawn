@@ -16,6 +16,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/button_pressed.svg" id="button_pressed"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/case_felt.svg" id="case_felt"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/case_slot_chosen.svg" id="case_slot_chosen"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/case_tab.svg" id="case_tab"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/case_tab_chosen.svg" id="case_tab_chosen"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/case_tray.svg" id="case_tray"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/choice.svg" id="choice"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/choice_chosen.svg" id="choice_chosen"]
@@ -572,15 +574,49 @@ texture_margin_right = 8.0
 texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="case_tray"]
-content_margin_left = 14.0
-content_margin_top = 34.0
-content_margin_right = 14.0
-content_margin_bottom = 48.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
 texture = ExtResource("case_tray")
-texture_margin_left = 74.0
-texture_margin_top = 74.0
-texture_margin_right = 74.0
-texture_margin_bottom = 88.0
+texture_margin_left = 8.0
+texture_margin_top = 16.0
+texture_margin_right = 8.0
+texture_margin_bottom = 52.0
+
+[sub_resource type="StyleBoxTexture" id="case_tab_chosen"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 20.0
+texture = ExtResource("case_tab_chosen")
+texture_margin_left = 44.0
+texture_margin_top = 48.0
+texture_margin_right = 44.0
+texture_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxTexture" id="case_tab_bright"]
+content_margin_left = 16.0
+content_margin_top = 20.0
+content_margin_right = 16.0
+content_margin_bottom = 20.0
+texture = ExtResource("case_tab")
+texture_margin_left = 44.0
+texture_margin_top = 54.0
+texture_margin_right = 44.0
+texture_margin_bottom = 24.0
+modulate_color = Color(1.12, 1.12, 1.12, 1)
+
+[sub_resource type="StyleBoxTexture" id="case_tab"]
+content_margin_left = 16.0
+content_margin_top = 20.0
+content_margin_right = 16.0
+content_margin_bottom = 20.0
+texture = ExtResource("case_tab")
+texture_margin_left = 44.0
+texture_margin_top = 54.0
+texture_margin_right = 44.0
+texture_margin_bottom = 24.0
 
 [sub_resource type="StyleBoxTexture" id="case_felt"]
 content_margin_left = 26.0
@@ -588,10 +624,10 @@ content_margin_top = 22.0
 content_margin_right = 26.0
 content_margin_bottom = 22.0
 texture = ExtResource("case_felt")
-texture_margin_left = 56.0
-texture_margin_top = 60.0
-texture_margin_right = 56.0
-texture_margin_bottom = 56.0
+texture_margin_left = 44.0
+texture_margin_top = 44.0
+texture_margin_right = 44.0
+texture_margin_bottom = 44.0
 
 [sub_resource type="StyleBoxTexture" id="case_slot_chosen"]
 content_margin_left = 0.0
@@ -829,6 +865,16 @@ CaseFeltPanel/base_type = &"PanelContainer"
 CaseFeltPanel/styles/panel = SubResource("case_felt")
 CaseSlotChosenPanel/base_type = &"PanelContainer"
 CaseSlotChosenPanel/styles/panel = SubResource("case_slot_chosen")
+CaseTabButton/base_type = &"Button"
+CaseTabButton/colors/font_color = Color(0.804, 0.749, 0.902, 1)
+CaseTabButton/colors/font_hover_pressed_color = Color(1, 0.784, 0.361, 1)
+CaseTabButton/colors/font_pressed_color = Color(1, 0.784, 0.361, 1)
+CaseTabButton/font_sizes/font_size = 52
+CaseTabButton/styles/disabled = SubResource("case_tab")
+CaseTabButton/styles/hover = SubResource("case_tab_bright")
+CaseTabButton/styles/hover_pressed = SubResource("case_tab_chosen")
+CaseTabButton/styles/normal = SubResource("case_tab")
+CaseTabButton/styles/pressed = SubResource("case_tab_chosen")
 CaseTrayPanel/base_type = &"PanelContainer"
 CaseTrayPanel/styles/panel = SubResource("case_tray")
 ChoiceButton/base_type = &"Button"

@@ -93,7 +93,7 @@ internal sealed class FakeShop : ILoadoutClient, IEconomyClient
     }
 
     public Task<Result<LoadoutResponse>> GetLoadoutAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
-    public Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, int? number = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
     private int Price(PawnTypeId pawn) => Today.Contains(pawn) ? Crowns[pawn] * 8 / 10 : Crowns[pawn];
 

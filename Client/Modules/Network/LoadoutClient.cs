@@ -15,8 +15,8 @@ internal sealed class LoadoutClient(SessionClient session) : ILoadoutClient
     public Task<Result<LoadoutResponse>> GetLoadoutAsync(CancellationToken cancellationToken = default) =>
         SendAsync<LoadoutResponse>(HttpMethod.Get, ApiRoutes.Loadout, null, cancellationToken);
 
-    public Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, CancellationToken cancellationToken = default) =>
-        SendAsync<LoadoutResponse>(HttpMethod.Put, ApiRoutes.Loadout, new SaveLoadoutRequest(loadout), cancellationToken);
+    public Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, int? number = null, CancellationToken cancellationToken = default) =>
+        SendAsync<LoadoutResponse>(HttpMethod.Put, ApiRoutes.Loadout, new SaveLoadoutRequest(loadout, number), cancellationToken);
 
     private Task<Result<T>> SendAsync<T>(HttpMethod method, string route, Message? body, CancellationToken cancellationToken)
         where T : class =>

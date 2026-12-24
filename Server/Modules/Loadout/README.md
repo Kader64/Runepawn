@@ -1,6 +1,6 @@
 # Loadout
 
-The catalog of pawns, their sets and commanders, the items each player owns, and the loadout they saved.
+The catalog of pawns, their sets and commanders, the items each player owns, and the loadouts they saved.
 
 ## Contracts used
 
@@ -21,6 +21,7 @@ The text keys are `pawn.<id>.name`, `ability.<id>.name`, `ability.<id>.descripti
 - `GrantAsync` gives a player more pawns and commanders, e.g. bought ones. A repeat changes nothing.
 - `PlayerRegistered` can arrive more than once. A repeat changes nothing, also when the player has saved another loadout.
 - A player without data, e.g. because the event was lost, receives the starter content on their first request.
+- Every player has 3 loadouts, numbered from 1. They all start as the same one. The one saved last is active and plays in a match, so switching to another loadout is saving it again.
 - The order of pawns in a loadout is kept, because it sets the pawn slots in a match.
 
 | A loadout with | Error |

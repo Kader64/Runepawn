@@ -133,7 +133,8 @@ public interface ILoadoutClient
     Task<Result<CatalogResponse>> GetCatalogAsync(CancellationToken cancellationToken = default);
     Task<Result<CollectionResponse>> GetCollectionAsync(CancellationToken cancellationToken = default);
     Task<Result<LoadoutResponse>> GetLoadoutAsync(CancellationToken cancellationToken = default);
-    Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, CancellationToken cancellationToken = default);
+    /// <param name="number">As in <see cref="SaveLoadoutRequest"/>.</param>
+    Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, int? number = null, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Implemented by Network. The rewards of a match arrive on the bus as <see cref="MatchRewarded"/>.</summary>

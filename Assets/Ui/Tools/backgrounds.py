@@ -2,7 +2,7 @@
 import math
 import random
 
-from shapes import polygon, rune, svg
+from shapes import GOLD, GOLD_LIGHT, OUTLINE, octagon, polygon, rune, svg, vertical
 
 W, H = 1080, 2400
 # Hills reach below the picture, because the whole landscape is moved up.
@@ -84,6 +84,17 @@ def loadout():
     return svg(W, H, body + f'<rect width="{W}" height="1100" fill="url(#light)" opacity=".75"/>', defs)
 
 
+def case_runes():
+    """The runes and diamonds of the background once more, over the case of the loadout. The picture repeats sideways."""
+    body, step, line, width, height = "", 180, "#6a48a8", 1440, 768
+    for row in range(-1, 6):
+        for column in range(-1, 9):
+            x, y = column * step + (row % 2) * step / 2, row * step + 20
+            body += (f'<path d="M{x} {y - step * .86:.0f}L{x + step * .43:.0f} {y}L{x} {y + step * .86:.0f}L{x - step * .43:.0f} {y}Z" fill="{line}" opacity=".16"/>'
+                     + rune((column % 8) * 5 + row * 3, x, y, 26, line, 9, 'opacity=".45"'))
+    return svg(width, height, body)
+
+
 def match():
     rnd = random.Random(3)
     defs = ('<radialGradient id="base" cx=".5" cy=".37" r=".62"><stop offset="0" stop-color="#7a4a8c"/><stop offset=".55" stop-color="#432a66"/>'
@@ -110,6 +121,30 @@ CARD_COLORS = {
     "doom": ("#d3dcf2", "#7284b0", "#4a5885", "#7284b0"),
     "commanders": ("#ffe2b0", "#e9784f", "#a8405a", "#d5664f"),
 }
+
+
+PORTRAIT = (246, 216)
+
+
+def _portrait(inset, cut):
+    return octagon(inset, inset, PORTRAIT[0] - 2 * inset, PORTRAIT[1] - 2 * inset, cut)
+
+
+def commander_portrait():
+    """Behind the commander in the loadout: the scenery of its card, but oblong."""
+    light, dark, shade, lit = CARD_COLORS["commanders"]
+    body = '<g clip-path="url(#window)"><rect width="246" height="216" fill="url(#sky)"/>'
+    body += "".join(f'<circle cx="123" cy="104" r="{r}" fill="{light}" fill-opacity="{opacity}"/>' for r, opacity in [(110, .28), (78, .42)])
+    for peak, left, right in [((38, 100), -40, 116), ((208, 88), 100, 290)]:
+        body += polygon([(left, 216), peak, (right, 216)], shade) + polygon([peak, (right, 216), (peak[0] + 14, 216)], lit)
+    return svg(*PORTRAIT, body + "</g>", vertical("sky", dark, light) + f'<clipPath id="window"><path d="{_portrait(10, 26)}"/></clipPath>')
+
+
+def commander_portrait_front():
+    """The gold frame, which goes over the commander."""
+    body = (f'<path d="{_portrait(0, 34)}{_portrait(20, 22)}" fill="{OUTLINE}" fill-rule="evenodd"/>'
+            f'<path d="{_portrait(6, 31)}{_portrait(15, 25)}" fill="url(#rim)" fill-rule="evenodd"/>')
+    return svg(*PORTRAIT, body, vertical("rim", GOLD_LIGHT, GOLD))
 
 
 def character_card(name):

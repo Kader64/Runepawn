@@ -31,19 +31,18 @@ internal sealed partial class CharacterCard : Control
     public static float HeightFor(float width) => Mathf.Round(width * Field.Y / Field.X);
 
     /// <param name="dark">The player can do nothing with it here: in the shop it is owned, in the loadout it is not.</param>
-    /// <param name="chosen">With a gold frame.</param>
-    public static CharacterCard ForPawn(PawnDefinition pawn, PawnSetId? set, float width, bool dark = false, bool chosen = false)
+    public static CharacterCard ForPawn(PawnDefinition pawn, PawnSetId? set, float width, bool dark = false)
     {
-        var card = Create(width, set, Look.CardLayer(CardNames.Figure(pawn.Id)), Window, pawn.NameKey, chosen);
+        var card = Create(width, set, Look.CardLayer(CardNames.Figure(pawn.Id)), Window, pawn.NameKey);
         if (dark) card.Tint(Dark);
         card.AddIcon(Look.Icon(pawn.Ability));
         return card;
     }
 
     /// <inheritdoc cref="ForPawn"/>
-    public static CharacterCard ForCommander(CommanderDefinition commander, float width, bool dark = false, bool chosen = false)
+    public static CharacterCard ForCommander(CommanderDefinition commander, float width, bool dark = false)
     {
-        var card = Create(width, null, Look.CardLayer(CardNames.Figure(commander.Id)), Window, commander.NameKey, chosen);
+        var card = Create(width, null, Look.CardLayer(CardNames.Figure(commander.Id)), Window, commander.NameKey);
         if (dark) card.Tint(Dark);
         card.AddIcon(Look.Icon(commander));
         return card;
@@ -70,14 +69,14 @@ internal sealed partial class CharacterCard : Control
     }
 
     /// <param name="set"><c>null</c> gives the orange card of the commanders.</param>
-    private static CharacterCard Create(float width, PawnSetId? set, Texture2D? figure, Rect2 figurePlace, string name, bool chosen = false)
+    private static CharacterCard Create(float width, PawnSetId? set, Texture2D? figure, Rect2 figurePlace, string name)
     {
         var background = set is { } id ? Look.CardLayer(CardNames.Background(id)) : null;
-        var frame = set is { } other ? Look.CardLayer(CardNames.Frame(other, chosen)) : null;
+        var frame = set is { } other ? Look.CardLayer(CardNames.Frame(other)) : null;
         var card = new CharacterCard { Size = Field, Scale = Vector2.One * width / Field.X };
         card.AddChild(Look.Picture(background ?? Look.CardLayer(CardNames.CommanderBackground), Window));
         card.AddChild(Look.Picture(figure, figurePlace));
-        card.AddChild(Look.Picture(frame ?? Look.CardLayer(chosen ? CardNames.CommanderFrameChosen : CardNames.CommanderFrame), new Rect2(Vector2.Zero, Field)));
+        card.AddChild(Look.Picture(frame ?? Look.CardLayer(CardNames.CommanderFrame), new Rect2(Vector2.Zero, Field)));
         card._name = Look.Line(name, ThemeVariations.SubheadingLabel, NamePlace, NameSize);
         // The outline of the theme is for a larger text.
         card._name.AddThemeConstantOverride("outline_size", 10);

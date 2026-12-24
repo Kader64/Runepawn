@@ -1,11 +1,11 @@
 {
   "loadout.title": "Zestaw",
+  "loadout.tab": "Zestaw {0}",
   "loadout.back": "Menu",
   "loadout.loading": "Wczytywanie zestawu…",
   "loadout.pawns": "Pionki",
   "loadout.commanders": "Dowódcy",
   "loadout.commander": "Dowódca",
-  "loadout.commander.none": "Wybierz dowódcę",
   "loadout.filter.all": "Wszystkie",
   "loadout.filter.passive": "Pasywne",
   "loadout.filter.charges": "Ładunki",

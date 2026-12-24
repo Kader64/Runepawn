@@ -34,18 +34,23 @@ internal sealed class LoadoutService(Catalog catalog, LoadoutDatabase database)
     public async Task<Result<LoadoutResponse>> GetLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default)
     {
         var record = await GetRecordAsync(player, cancellationToken);
-        return Result<LoadoutResponse>.Ok(new LoadoutResponse(record.Loadout));
+        return Result<LoadoutResponse>.Ok(ResponseOf(record));
     }
 
     public async Task<Result<LoadoutResponse>> SaveLoadoutAsync(
         PlayerId player, SaveLoadoutRequest request, CancellationToken cancellationToken = default)
     {
         var record = await GetRecordAsync(player, cancellationToken);
+        var number = request.Number ?? record.Active;
+        if (number is < 1 or > PlayerLoadout.SavedCount)
+            return Result<LoadoutResponse>.Fail(ErrorCode.InvalidRequest, $"There is no loadout {number}.");
         if (LoadoutRules.Validate(request.Loadout, Owned(record)) is { } error)
             return Result<LoadoutResponse>.Fail(error.Code, error.Detail);
 
-        await database.SaveAsync(player, request.Loadout, cancellationToken);
-        return Result<LoadoutResponse>.Ok(new LoadoutResponse(request.Loadout));
+        await database.SaveAsync(player, number, request.Loadout, cancellationToken);
+        var loadouts = record.Loadouts.ToArray();
+        loadouts[number - 1] = request.Loadout;
+        return Result<LoadoutResponse>.Ok(ResponseOf(record with { Loadouts = loadouts, Active = number }));
     }
 
     public async Task<Result<MatchLoadout>> GetMatchLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default)
@@ -76,6 +81,8 @@ internal sealed class LoadoutService(Catalog catalog, LoadoutDatabase database)
         return await database.FindAsync(player, cancellationToken)
             ?? throw new InvalidOperationException($"Player {player} has no loadout after the grant.");
     }
+
+    private static LoadoutResponse ResponseOf(PlayerRecord record) => new(record.Loadout, record.Active, record.Loadouts);
 
     private OwnedItems Owned(PlayerRecord record) => catalog.OwnedItems(record.Pawns, record.Commanders);
 }

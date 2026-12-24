@@ -29,7 +29,8 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `CharacterWindow` | An `OfferWindow` about one pawn or commander. The same on every screen, only its end differs: an action, or a note and the prices |
 | `WindowButtons` | The main and the second button at the bottom of a window |
 | `FoldLine` | A line with an arrow that unfolds and folds the text above it |
-| `CharacterCard` | Drawn card of a character. Dark when nothing can be done with it on this screen, with a gold frame when chosen |
+| `CharacterCard` | Drawn card of a character. Dark when nothing can be done with it on this screen |
+| `CommanderPortrait` | Oblong picture of the commander of a loadout in a gold frame |
 | `ScreenHeader` | The bar at the top of a screen: the title, and the balances where something is for sale |
 | `ScreenMessage` | What a screen shows until its content is loaded, and the button to try again after an error |
 | `SectionHeading` | The name of a section with the ornament line after it |
@@ -65,7 +66,7 @@ Each is used in one module, some of them on several screens of it. Move it here 
 | `Menu` | `RuneRing`, `Runes` | The ring that shows the time of the search, and the shapes of the runes |
 | `Menu` | `SearchBlock`, `SearchPlayers` | The time until the player may search again, and the players who wait |
 | `Menu` | `LanguageWindow`, `ModeWindow` | Two `TitledWindow`s with a choice |
-| `LoadoutView` | `CollectionCard`, `PawnCase` | A card with its state or price, and the case with the loadout |
+| `LoadoutView` | `CollectionCard`, `PawnCase` | A card with its state or price, and the case with the loadout and its tabs |
 | `ShopView` | `ShopPage` | The `SpringPage` of the shop |
 | `ShopView` | `Wall`, `NewItems`, `SetWindow` | The wall of the shop, what the player has just bought, and the window of a set |
 | `MatchView` | `OpponentRow`, `EnemyBanner`, `OpponentTile`, `PlayerPlate`, `ResultRow` | Plates of the players |

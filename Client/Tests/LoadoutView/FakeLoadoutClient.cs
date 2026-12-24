@@ -23,7 +23,10 @@ internal sealed class FakeLoadoutClient : ILoadoutClient
 
     public List<PawnTypeId> OwnedPawns { get; } = [.. PawnTypes.Mvp];
     public List<CommanderId> OwnedCommanders { get; } = [.. Commanders.Mvp];
-    public PlayerLoadout Stored { get; set; } = Default;
+    public PlayerLoadout[] All { get; } = [Default, Default, Default];
+    public int Number { get; private set; } = 1;
+    /// <summary>The active loadout.</summary>
+    public PlayerLoadout Stored { get => All[Number - 1]; set => All[Number - 1] = value; }
     public List<PlayerLoadout> SaveRequests { get; } = [];
 
     public Task<Result<CatalogResponse>> GetCatalogAsync(CancellationToken cancellationToken = default) =>
@@ -44,15 +47,17 @@ internal sealed class FakeLoadoutClient : ILoadoutClient
         Reply(new CollectionResponse(OwnedPawns, OwnedCommanders));
 
     public Task<Result<LoadoutResponse>> GetLoadoutAsync(CancellationToken cancellationToken = default) =>
-        Reply(new LoadoutResponse(Stored));
+        Reply(Response);
 
-    public async Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, CancellationToken cancellationToken = default)
+    public async Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, int? number = null, CancellationToken cancellationToken = default)
     {
         SaveRequests.Add(loadout);
         if (SaveGate is { } gate) await gate;
-        if (Failure is null) Stored = loadout;
-        return await Reply(new LoadoutResponse(loadout));
+        if (Failure is null) (Number, Stored) = (number ?? Number, loadout);
+        return await Reply(Response);
     }
+
+    private LoadoutResponse Response => new(Stored, Number, [.. All]);
 
     private Task<Result<T>> Reply<T>(T value) where T : class =>
         Task.FromResult(Failure is { } code ? Result<T>.Fail(code) : Result<T>.Ok(value));

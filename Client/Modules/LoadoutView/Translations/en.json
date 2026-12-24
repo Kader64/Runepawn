@@ -1,11 +1,11 @@
 {
   "loadout.title": "Loadout",
+  "loadout.tab": "Loadout {0}",
   "loadout.back": "Menu",
   "loadout.loading": "Loading your loadout…",
   "loadout.pawns": "Pawns",
   "loadout.commanders": "Commanders",
   "loadout.commander": "Commander",
-  "loadout.commander.none": "Choose a commander",
   "loadout.filter.all": "All",
   "loadout.filter.passive": "Passive",
   "loadout.filter.charges": "Charges",

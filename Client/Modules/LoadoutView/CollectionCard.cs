@@ -26,10 +26,10 @@ internal sealed partial class CollectionCard : CardButton
     }
 
     public static CollectionCard ForPawn(PawnDefinition pawn, PawnSetId? set, CardState state) =>
-        Create(CharacterCard.ForPawn(pawn, set, Width, dark: !state.IsOwned, state.IsChosen), state);
+        Create(CharacterCard.ForPawn(pawn, set, Width, dark: !state.IsOwned), state);
 
     public static CollectionCard ForCommander(CommanderDefinition commander, CardState state) =>
-        Create(CharacterCard.ForCommander(commander, Width, dark: !state.IsOwned, state.IsChosen), state);
+        Create(CharacterCard.ForCommander(commander, Width, dark: !state.IsOwned), state);
 
     private static CollectionCard Create(CharacterCard look, CardState state)
     {
