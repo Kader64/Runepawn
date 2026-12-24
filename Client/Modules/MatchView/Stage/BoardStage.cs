@@ -163,8 +163,9 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
             piece.SetStacks(state.Stacks);
         }
 
-        foreach (var index in _marks.Traps.Except(view.Traps.Select(trap => trap.TrackIndex))) SetTrap(index, null);
-        foreach (var trap in view.Traps) SetTrap(trap.TrackIndex, trap.Owner.Seat);
+        var objects = BoardObject.In(view).ToList();
+        foreach (var index in _marks.Objects.Except(objects.Select(thing => thing.TrackIndex))) RemoveObject(index);
+        foreach (var (kind, index, owner) in objects) PutObject(kind, index, owner);
 
         if (view.Roll is { } roll) PlaceDice(view.ActiveSeat, roll);
         else if (!_dice.Visible) PlaceDice(view.ActiveSeat, 6);
@@ -287,13 +288,15 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft) =>
         _pawns[pawn].SetEffect(effect, turnsLeft);
 
-    public void SetTrap(int trackIndex, int? ownerSeat) =>
-        _marks.SetTrap(trackIndex, TrackPosition(trackIndex), ownerSeat is { } seat ? ColorOf(seat) : null);
+    public void PutObject(BoardObjectKind kind, int trackIndex, int ownerSeat) =>
+        _marks.PutObject(kind, trackIndex, TrackPosition(trackIndex), ColorOf(ownerSeat));
 
-    public async Task TriggerTrapAsync(int trackIndex, CancellationToken cancellation)
+    public void RemoveObject(int trackIndex) => _marks.RemoveObject(trackIndex);
+
+    public async Task UseObjectAsync(int trackIndex, CancellationToken cancellation)
     {
-        await _timeline.WaitAsync(MatchTuning.TrapSeconds, cancellation);
-        SetTrap(trackIndex, null);
+        await _timeline.WaitAsync(MatchTuning.ObjectSeconds, cancellation);
+        RemoveObject(trackIndex);
     }
 
     public Task WaitAsync(double seconds, CancellationToken cancellation) => _timeline.WaitAsync(seconds, cancellation);
@@ -336,7 +339,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         }
 
         _effects.WarmUp(InsideBoard,
-            () => ModelLibrary.CreateTrap(UiColors.Cream), PawnPiece.CreateSampleCounter, _marks.CreateSampleRing, _marks.CreateSampleDisc);
+            () => ModelLibrary.CreateObject(BoardObjectKind.Trap, UiColors.Cream), () => ModelLibrary.CreateObject(BoardObjectKind.Rune, UiColors.Cream),
+            PawnPiece.CreateSampleCounter, _marks.CreateSampleRing, _marks.CreateSampleDisc);
     }
 
     private Color ColorOf(int seat) => Palette.Player(seat, _viewerSeat ?? 0, _players);

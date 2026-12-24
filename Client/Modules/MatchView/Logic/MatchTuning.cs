@@ -7,7 +7,7 @@ internal static class MatchTuning
     public const double DiceSeconds = 0.9;
     public const double DiceRestSeconds = 0.35;
     public const double AppearSeconds = 0.25;
-    public const double TrapSeconds = 0.5;
+    public const double ObjectSeconds = 0.5;
     public const double EffectSeconds = 0.4;
     /// <summary>Time to read which potion was drawn.</summary>
     public const double PotionSeconds = 0.8;

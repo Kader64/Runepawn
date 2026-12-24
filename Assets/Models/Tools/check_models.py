@@ -11,7 +11,7 @@ from mathutils import Matrix, Vector
 
 MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
 HEADS = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin", "inferno", "soul_collector", "chivalry", "famine",
-         "siren", "berserker", "snowman", "phoenix", "alchemist")
+         "siren", "berserker", "snowman", "phoenix", "alchemist", "shaman", "chronomancer", "runemage")
 COMMANDERS = ("oracle", "herald")
 COLLAR_RADIUS, NECK_DEPTH = 0.124, 0.021
 SIDES = ("blue", "red", "green", "yellow")
@@ -46,9 +46,10 @@ for head in HEADS:
     expect(any(p.z < 0 and p.xy.length > .11 for p in neck), f"head_{head}: no neck ring")
 mesh, mats, _ = load("dice")
 expect(all(abs(d - 1) < .01 for d in mesh.dimensions), "dice: side is not 1")
-mesh, mats, _ = load("trap")
-expect("PlayerColor" in mats, "trap: no PlayerColor material")
-expect(max(mesh.dimensions[:2]) <= 1, "trap: wider than a tile")
+for thing in ("trap", "rune"):
+    mesh, mats, _ = load(thing)
+    expect("PlayerColor" in mats, f"{thing}: no PlayerColor material")
+    expect(max(mesh.dimensions[:2]) <= 1, f"{thing}: wider than a tile")
 for commander in COMMANDERS:
     _, mats, _ = load(f"commander_{commander}")
     expect("PlayerColor" in mats, f"commander_{commander}: no PlayerColor material")

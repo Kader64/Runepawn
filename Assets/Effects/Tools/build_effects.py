@@ -432,6 +432,59 @@ def ability_brew():
     e.save()
 
 
+def ability_ancestral_spirits():
+    e = Effect("ability_ancestral_spirits", 1.6, .55)
+    # Spirits rise around the Shaman, wind together above him and leave speed behind.
+    ground_ring(e, "RingStart", RUNE, 2.2, .5)
+    e.add("Spirits", "Node3D")
+    ghost = e.solid("SphereMesh", "#c9fff6", radius=.13, height=.34, radial_segments=10, rings=6)
+    for i in range(3):
+        a = 2 * math.pi * i / 3
+        part(e, f"Spirit{i}", ghost, "Spirits", (.66 * math.sin(a), 0.0, .66 * math.cos(a)))
+    e.track("Spirits", "rotation", [(0, (0.0, 0.0, 0.0)), (.55, (0.0, 5.6, 0.0))])
+    e.track("Spirits", "position", [(0, (0.0, .1, 0.0)), (.55, (0.0, 1.75, 0.0))])
+    e.track("Spirits", "scale", [(0, (.3, .3, .3)), (.15, (1.0, 1.0, 1.0)), (.4, (.9, .9, .9)), (.55, (.1, .4, .1))])
+    e.track("Spirits", "visible", [(0, "true"), (.55, "false")], steps=True)
+    flash(e, RUNE, 2.8, .35, start=.52, height=1.75)
+    ground_ring(e, "Ring", SPEED, 3.0, .5, start=.58)
+    e.particles("Sparkles", e.picture("sparkle", SPRITE, True, True), FADE(WHITE, RUNE), .8, 14, (.3, .5), POP, (0.0, 1.6, 0.0), .55, spread=180,
+                speed=(1.2, 2.4), damping=1.5, uneven=.2)
+    e.save()
+
+
+def ability_turn_back_time():
+    e = Effect("ability_turn_back_time", 1.6, .6, "target")
+    # A dial opens under the pawn, and its hands run backwards before the pawn does.
+    part(e, "Dial", e.picture("clock", FLAT, False, False, (GOLD, 1)), at=(0.0, .05, 0.0), size=2.3)
+    e.track("Dial", "scale", [(0, (.2, .2, .2)), (.18, (2.45,) * 3), (.26, (2.3,) * 3), (.95, (2.3,) * 3), (1.2, (.1, .1, .1))])
+    for name, length, width, turn in (("Minutes", .92, .12, 4 * math.pi), ("Hours", .70, .16, math.pi)):
+        e.add(name, "Node3D")
+        hand = e.solid("BoxMesh", VIOLET_DARK, size=(width, .03, length))
+        e.add("Hand", "MeshInstance3D", name, cast_shadow=0, mesh=hand, transform=f"Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, {-length / 2:.4g})")
+        e.track(name, "rotation", [(0, (0.0, 0.0, 0.0)), (.95, (0.0, turn, 0.0), .7)])
+        e.track(name, "scale", [(0, (.1, 1.0, .1)), (.18, (1.0, 1.0, 1.0)), (.95, (1.0, 1.0, 1.0)), (1.2, (.1, 1.0, .1))])
+        e.track(name, "visible", [(0, "true"), (1.2, "false")], steps=True)
+    e.track("Dial", "visible", [(0, "true"), (1.2, "false")], steps=True)
+    flash(e, "#c9b0ff", 2.8, .4, start=.55)
+    e.particles("Sparkles", e.picture("sparkle", SPRITE, True, True), FADE(WHITE, GOLD), .8, 14, (.3, .5), POP, (0.0, .15, 0.0), .3, spread_out=.5,
+                spread=10, speed=(1.0, 1.9), area=("ring", 1.0, .8, .1), uneven=.2)
+    e.save()
+
+
+def ability_rune_of_protection():
+    e = Effect("ability_rune_of_protection", 1.5, .45)
+    # Signs gather over the tile and are burnt into it.
+    e.particles("Circle", e.picture("magic_circle", FLAT, False, False), [(0, WHITE, 0), (.2, SHIELD, 1), (.7, SHIELD, 1), (1, RUNE_DARK, 0)], 1.1, size=(2.4, 2.4),
+                grow=((0, 1.3), (.4, .8), (1, .45)), at=(0.0, .07, 0.0), spin=-140, flat=True)
+    e.particles("Beam", e.picture("beam", BEAM, True, False), [(0, SHIELD, 0), (.3, SHIELD, .8), (.7, SHIELD, .5), (1, SHIELD, 0)], .9, size=(2.4, 2.4),
+                grow=((0, .5), (.35, 1), (1, .9)), at=(0.0, .02, 0.0), start=.4)
+    flash(e, SHIELD, 2.4, .35, start=.42, height=.3)
+    ground_ring(e, "Ring", SHIELD, 2.8, .5, start=.45)
+    e.particles("Sparkles", e.picture("sparkle", SPRITE, True, True), FADE(WHITE, SHIELD), .8, 12, (.28, .45), POP, (0.0, .1, 0.0), .45, spread_out=.8,
+                spread=12, speed=(1.4, 2.4), area=("ring", .55, .4, .05), uneven=.2)
+    e.save()
+
+
 def commander_herald():
     e = Effect("commander_herald", 1.8, .55)
     # Three waves of the horn, then the light in which the next die falls.
@@ -470,5 +523,5 @@ for build in (pawn_move, pawn_capture, pawn_leave_base, pawn_enter_home, ability
               ability_teleport, ability_toxic_shot, ability_place_trap, ability_backstab,
               ability_eternal_flame, ability_soul_harvest, ability_charge, ability_starvation, ability_call_of_the_sea,
               dice_roll, commander_oracle, status_stunned, status_shield, status_rage, ability_rage, ability_snowball, ability_rebirth, ability_brew,
-              commander_herald, dice_lucky):
+              ability_ancestral_spirits, ability_turn_back_time, ability_rune_of_protection, commander_herald, dice_lucky):
     build()

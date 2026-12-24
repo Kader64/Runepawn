@@ -28,16 +28,18 @@ var inferno = Pawn(PawnTypes.Inferno, Abilities.EternalFlame, AbilityKind.Passiv
 var chivalry = Pawn(PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1);
 var siren = Pawn(PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive, null);
 var jester = Pawn(PawnTypes.Jester, Abilities.FoolsImmunity, AbilityKind.Passive, null);
-var famine = Pawn(PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive, null);
 var berserker = Pawn(PawnTypes.Berserker, Abilities.Rage, AbilityKind.Active, 1);
 var snowman = Pawn(PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active, null, cooldown: 3);
 var phoenix = Pawn(PawnTypes.Phoenix, Abilities.Rebirth, AbilityKind.Passive, null);
 var alchemist = Pawn(PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active, null, cooldown: 3);
+var shaman = Pawn(PawnTypes.Shaman, Abilities.AncestralSpirits, AbilityKind.Passive, null);
+var chronomancer = Pawn(PawnTypes.Chronomancer, Abilities.TurnBackTime, AbilityKind.Active, 1);
+var runemage = Pawn(PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active, 2);
 // The first two play the duel, so together they need every ability with an event of its own.
 MatchLoadout[] allLoadouts =
 [
-    new([wizard, poisoner, berserker, alchemist], oracle), new([assassin, inferno, phoenix, trapper], herald),
-    new([chivalry, siren, wolf, snowman], oracle), new([jester, famine, snowman, alchemist], herald),
+    new([wizard, poisoner, runemage, alchemist], oracle), new([assassin, inferno, phoenix, trapper], herald),
+    new([chivalry, siren, wolf, shaman], oracle), new([jester, chronomancer, snowman, berserker], herald),
 ];
 
 var match = new MatchId(Guid.Parse("0198a000-0000-7000-8000-000000000001"));

@@ -13,7 +13,7 @@ internal sealed class FakeStage : IMatchStage
     public Timeline Timeline { get; } = new();
     public Dictionary<PawnRef, PawnLocation> Pawns { get; } = [];
     public Dictionary<(PawnRef Pawn, StatusEffectId Effect), int> Effects { get; } = [];
-    public HashSet<int> Traps { get; } = [];
+    public HashSet<(BoardObjectKind Kind, int TrackIndex)> Objects { get; } = [];
     public List<string> Played { get; } = [];
     public float Speed { get; private set; } = 1;
 
@@ -36,10 +36,10 @@ internal sealed class FakeStage : IMatchStage
             foreach (var (effect, turns) in effects) SetEffect(pawn.Pawn, effect, turns);
         }
 
-        var traps = view.Traps.Select(t => t.TrackIndex).ToHashSet();
-        if (Played.Count > 0 && !traps.SetEquals(Traps)) Corrections.Add($"turn {view.TurnNumber}: wrong traps");
-        Traps.Clear();
-        Traps.UnionWith(traps);
+        var objects = BoardObject.In(view).Select(thing => (thing.Kind, thing.TrackIndex)).ToHashSet();
+        if (Played.Count > 0 && !objects.SetEquals(Objects)) Corrections.Add($"turn {view.TurnNumber}: wrong things on the board");
+        Objects.Clear();
+        Objects.UnionWith(objects);
     }
 
     public Task RollDiceAsync(int seat, int value, bool isSure, CancellationToken cancellation) => Play($"roll {value}{(isSure ? " for sure" : "")}", cancellation);
@@ -89,16 +89,14 @@ internal sealed class FakeStage : IMatchStage
 
     public void SetStacks(PawnRef pawn, int stacks) => Played.Add($"stacks {stacks}");
 
-    public void SetTrap(int trackIndex, int? ownerSeat)
-    {
-        if (ownerSeat is not null) Traps.Add(trackIndex);
-        else Traps.Remove(trackIndex);
-    }
+    public void PutObject(BoardObjectKind kind, int trackIndex, int ownerSeat) => Objects.Add((kind, trackIndex));
 
-    public async Task TriggerTrapAsync(int trackIndex, CancellationToken cancellation)
+    public void RemoveObject(int trackIndex) => Objects.RemoveWhere(thing => thing.TrackIndex == trackIndex);
+
+    public async Task UseObjectAsync(int trackIndex, CancellationToken cancellation)
     {
-        await Play("trap", cancellation);
-        Traps.Remove(trackIndex);
+        await Play("object", cancellation);
+        RemoveObject(trackIndex);
     }
 
     public Task WaitAsync(double seconds, CancellationToken cancellation) => Timeline.WaitAsync(seconds, cancellation);

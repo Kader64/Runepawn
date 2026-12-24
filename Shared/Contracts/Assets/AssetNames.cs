@@ -26,6 +26,8 @@ public static class ModelNames
     public const string PawnBase = "pawn_base";
     /// <summary>A trap on a tile. Its plate has the color of the owner.</summary>
     public const string Trap = "trap";
+    /// <summary>A protective rune on a tile. Its ring has the color of the owner.</summary>
+    public const string Rune = "rune";
 
     /// <summary>Node in the base model to which the head is attached.</summary>
     public const string HeadSocket = "HeadSocket";

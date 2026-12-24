@@ -38,6 +38,8 @@ internal sealed partial class EffectPreview : Node3D
         [EffectNames.Ability(Abilities.Rage)] = PawnTypes.Berserker,
         [EffectNames.Ability(Abilities.Rebirth)] = PawnTypes.Phoenix,
         [EffectNames.Ability(Abilities.Brew)] = PawnTypes.Alchemist,
+        [EffectNames.Ability(Abilities.AncestralSpirits)] = PawnTypes.Shaman,
+        [EffectNames.Ability(Abilities.RuneOfProtection)] = PawnTypes.Runemage,
     };
 
     private readonly Label _name = new() { Position = new(24, 16), ThemeTypeVariation = "TitleLabel" };
