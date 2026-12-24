@@ -44,7 +44,7 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
         portraits.PrepareDice();
         Stage = new BoardStage(_timeline);
         AddChild(Stage);
-        Hud = new MatchHud(_services.GetRequiredService<ILocalizer>(), _timeline, portraits, _input, _services.GetService<ISettingsStore>(), Now);
+        Hud = new MatchHud(_services.GetRequiredService<ILocalizer>(), _timeline, portraits, _input, _services.GetService<ISettingsStore>(), Now, () => Stage.IsPrepared);
         AddChild(Hud);
         Hud.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 

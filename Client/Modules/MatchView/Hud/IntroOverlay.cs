@@ -19,6 +19,7 @@ internal sealed partial class IntroOverlay : Control
 
     private readonly Timeline _timeline;
     private readonly ILocalizer _localizer;
+    private readonly Func<bool> _isBoardPrepared;
     private readonly TextureRect _background = HudStyle.Picture(HudStyle.Ui(UiNames.BackgroundMatch));
     /// <summary>Everything that has to stay in the safe area, in the size of the design.</summary>
     private readonly Control _content = new() { MouseFilter = MouseFilterEnum.Ignore };
@@ -31,7 +32,8 @@ internal sealed partial class IntroOverlay : Control
     private readonly Label _starts = HudStyle.Outlined(HudStyle.Text(64, HorizontalAlignment.Center), 20);
     private CancellationTokenSource? _skip;
 
-    public IntroOverlay(Timeline timeline, ILocalizer localizer) => (_timeline, _localizer) = (timeline, localizer);
+    public IntroOverlay(Timeline timeline, ILocalizer localizer, Func<bool> isBoardPrepared) =>
+        (_timeline, _localizer, _isBoardPrepared) = (timeline, localizer, isBoardPrepared);
 
     public override void _Ready()
     {
@@ -74,6 +76,8 @@ internal sealed partial class IntroOverlay : Control
         {
             await _timeline.PlayAsync(MatchTuning.IntroBannerSeconds, t =>
                 Modulate = Colors.White with { A = Mathf.Min(1, t * 5) }, skip.Token);
+            // Preparing the board holds up single frames. Nothing moves here yet, so the player does not see it.
+            await _timeline.WaitUntilAsync(_isBoardPrepared, MatchTuning.IntroPreparationSeconds, skip.Token);
 
             _starts.Text = _localizer.Translate("matchview.intro.draw");
             await _timeline.PlayAsync(MatchTuning.IntroDrawSeconds, t =>
