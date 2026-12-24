@@ -9,6 +9,7 @@ namespace Runepawn.Client.Tests.LoadoutView;
 /// <summary>
 /// The screen on fake data, without a server: <c>godot --path Client res://Tests/LoadoutView/preview.tscn</c>.
 /// <c>-- shots=/folder all=1</c> also saves every description, and <c>-- shots=/folder</c> saves pictures of the main states and quits. <c>locale=pl</c> changes the language.
+/// <c>locked=1</c> takes away some pawns, which then have a price.
 /// <c>insets=130,70</c> keeps the top and bottom free, like a camera hole and a gesture bar do.
 /// </summary>
 internal sealed partial class Preview : Control
@@ -21,10 +22,18 @@ internal sealed partial class Preview : Control
         TranslationServer.SetLocale(Argument("locale") ?? "en");
         _screen = GD.Load<PackedScene>("res://Modules/LoadoutView/LoadoutScreen.tscn").Instantiate<LoadoutScreen>();
         var client = new FakeLoadoutClient();
+        var economy = new FakeEconomyClient();
         FakeServices.AddMorePawns(client);
+        FakeServices.AddSets(client);
+        if (Argument("locked") is not null)
+            foreach (var (pawn, price) in new[] { (PawnTypes.Trapper, 500), (PawnTypes.Siren, 1000), (PawnTypes.Inferno, 1500), (PawnTypes.Phoenix, 1500), (PawnTypes.Alchemist, 800) })
+            {
+                client.OwnedPawns.Remove(pawn);
+                economy.Prices[pawn] = price;
+            }
         client.MoreCommanders.Add(new CommanderDefinition(Commanders.Herald, "commander.herald.name", "commander.herald.description", null));
         client.OwnedCommanders.Add(Commanders.Herald);
-        _screen.Initialize(FakeServices.Create(client, new FakeNavigator(ScreenId.Loadout)));
+        _screen.Initialize(FakeServices.Create(client, new FakeNavigator(ScreenId.Loadout), economy));
         AddChild(_screen);
         if (Argument("insets")?.Split(',').Select(int.Parse).ToArray() is [var top, var bottom])
         {
@@ -42,6 +51,10 @@ internal sealed partial class Preview : Control
         await SaveAsync("1-loadout");
         _screen.GetNode<ScrollContainer>("%Content").ScrollVertical = 10000;
         await SaveAsync("2-collection");
+        Press(_screen.GetNode("%SetFilters").GetChild(1));
+        _screen.GetNode<ScrollContainer>("%Content").ScrollVertical = 700;
+        await SaveAsync("2-set");
+        Press(_screen.GetNode("%SetFilters").GetChild(0));
         Press(_screen.GetNode("%PawnGrid").GetChild(5));
         await SaveAsync("3-details");
         Press(_screen.GetNode("%Action"));
@@ -84,7 +97,11 @@ internal sealed partial class Preview : Control
         }
     }
 
-    private static void Press(Node button) => button.EmitSignal(BaseButton.SignalName.Pressed);
+    private static void Press(Node button)
+    {
+        if (button is BaseButton { ToggleMode: true } toggle) toggle.ButtonPressed = true;
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+    }
 
     private static string? Argument(string name) =>
         OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];

@@ -1,0 +1,19 @@
+{
+  "wolf": {"height": 0.954, "visible": 1.55, "turn": -0.35},
+  "wizard": {"height": 1.005, "visible": 1.55, "turn": 0.3},
+  "phoenix": {"height": 1.009, "visible": 1.55, "turn": -0.25},
+  "snowman": {"height": 1.02, "visible": 1.55, "turn": 0.3},
+  "siren": {"height": 1.007, "visible": 1.55, "turn": -0.25},
+  "inferno": {"height": 1.02, "visible": 1.55, "turn": 0.25},
+  "trapper": {"height": 1.02, "visible": 1.55, "turn": -0.3},
+  "berserker": {"height": 0.968, "visible": 1.55, "turn": 0.3},
+  "alchemist": {"height": 1.02, "visible": 1.55, "turn": -0.25},
+  "poisoner": {"height": 0.971, "visible": 1.55, "turn": 0.3},
+  "jester": {"height": 0.8, "visible": 1.75, "turn": -0.25},
+  "assassin": {"height": 1.0, "visible": 1.55, "turn": 0.35},
+  "chivalry": {"height": 1.02, "visible": 1.55, "turn": -0.4},
+  "famine": {"height": 1.02, "visible": 1.55, "turn": 0.25},
+  "soul_collector": {"height": 1.014, "visible": 1.55, "turn": -0.25},
+  "oracle": {"height": 1.3, "visible": 1.95, "turn": -0.2, "commander": true},
+  "herald": {"height": 1.304, "visible": 2.15, "turn": 0.2, "commander": true}
+}

@@ -1,6 +1,6 @@
 # Loadout
 
-The catalog of pawns and commanders, the items each player owns, and the loadout they saved.
+The catalog of pawns, their sets and commanders, the items each player owns, and the loadout they saved.
 
 ## Contracts used
 
@@ -14,10 +14,11 @@ The catalog of pawns and commanders, the items each player owns, and the loadout
 
 In the MVP the starter content is the whole catalog, and the ready loadout is Wolf, Wizard, Trapper, Assassin with Oracle. An item added to the starter content also goes to existing players when the server starts.
 
-The text keys are `pawn.<id>.name`, `ability.<id>.name`, `ability.<id>.description`, `commander.<id>.name` and `commander.<id>.description`. The client translates them.
+The text keys are `pawn.<id>.name`, `ability.<id>.name`, `ability.<id>.description`, `commander.<id>.name`, `commander.<id>.description` and `set.<id>.name`. The client translates them.
 
 ## Behavior
 
+- `GrantAsync` gives a player more pawns and commanders, e.g. bought ones. A repeat changes nothing.
 - `PlayerRegistered` can arrive more than once. A repeat changes nothing, also when the player has saved another loadout.
 - A player without data, e.g. because the event was lost, receives the starter content on their first request.
 - The order of pawns in a loadout is kept, because it sets the pawn slots in a match.

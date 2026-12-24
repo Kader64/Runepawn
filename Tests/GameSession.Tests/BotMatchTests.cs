@@ -74,6 +74,8 @@ public sealed class BotMatchTests(Database database) : IClassFixture<Database>
         var completed = await module.WaitForAsync<MatchCompleted>();
         Assert.Null(completed.Winner);
         Assert.Equal([match.A], completed.Players);
+        Assert.Equal([null, match.A], completed.Places);
+        Assert.Empty(completed.Forfeited);
         Assert.Empty(module.Published.OfType<PlayerLeftMatch>());
     }
 

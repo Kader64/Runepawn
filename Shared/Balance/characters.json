@@ -236,6 +236,43 @@
       "values": { "sureSixAfterTurns": 0 }
     }
   ],
+  "sets": [
+    {
+      "id": "mythical",
+      "name": { "en": "Mythical Creatures", "pl": "Mistyczne stworzenia" },
+      "color": "#3fae6e",
+      "pawns": ["snowman", "siren", "inferno", "phoenix"]
+    },
+    {
+      "id": "barbarians",
+      "name": { "en": "Barbarian Clan", "pl": "Klan barbarzyńców" },
+      "color": "#e4505c",
+      "pawns": ["wolf", "trapper", "berserker"],
+      "coming": [{ "id": "shaman", "name": { "en": "Shaman", "pl": "Szaman" } }]
+    },
+    {
+      "id": "mages",
+      "name": { "en": "Circle of Mages", "pl": "Krąg magów" },
+      "color": "#3f86f5",
+      "pawns": ["wizard", "alchemist"],
+      "coming": [
+        { "id": "chronomancer", "name": { "en": "Chronomancer", "pl": "Chronomanta" } },
+        { "id": "runemage", "name": { "en": "Runemage", "pl": "Runista" } }
+      ]
+    },
+    {
+      "id": "court",
+      "name": { "en": "Royal Court", "pl": "Królewski dwór" },
+      "color": "#f2b04a",
+      "pawns": ["poisoner", "jester", "assassin", "chivalry"]
+    },
+    {
+      "id": "doom",
+      "name": { "en": "Heralds of Doom", "pl": "Zwiastuny zagłady" },
+      "color": "#6b7ea8",
+      "pawns": ["famine", "soul_collector"]
+    }
+  ],
   "rules": { "sureSixAfterTurns": 3 },
   "effects": { "speedSteps": 2 },
   "words": {

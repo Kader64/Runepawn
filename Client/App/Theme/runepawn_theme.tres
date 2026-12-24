@@ -38,12 +38,15 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/pawn_card_chosen.svg" id="pawn_card_chosen"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/plaque.svg" id="plaque"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/player.svg" id="player"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/price.svg" id="price"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/primary.svg" id="primary"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/primary_disabled.svg" id="primary_disabled"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/primary_large.svg" id="primary_large"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/primary_large_disabled.svg" id="primary_large_disabled"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/primary_large_pressed.svg" id="primary_large_pressed"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/primary_pressed.svg" id="primary_pressed"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/set_ribbon.svg" id="set_ribbon"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/set_ribbon_trim.svg" id="set_ribbon_trim"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/sheet.svg" id="sheet"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/slider_knob.svg" id="slider_knob"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/tab_bar.svg" id="tab_bar"]
@@ -618,6 +621,39 @@ texture_margin_top = 26.0
 texture_margin_right = 28.0
 texture_margin_bottom = 26.0
 
+[sub_resource type="StyleBoxTexture" id="set_ribbon"]
+content_margin_left = 72.0
+content_margin_top = 8.0
+content_margin_right = 72.0
+content_margin_bottom = 22.0
+texture = ExtResource("set_ribbon")
+texture_margin_left = 100.0
+texture_margin_top = 0.0
+texture_margin_right = 100.0
+texture_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="set_ribbon_trim"]
+content_margin_left = 72.0
+content_margin_top = 8.0
+content_margin_right = 72.0
+content_margin_bottom = 22.0
+texture = ExtResource("set_ribbon_trim")
+texture_margin_left = 100.0
+texture_margin_top = 0.0
+texture_margin_right = 100.0
+texture_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="price"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+texture = ExtResource("price")
+texture_margin_left = 36.0
+texture_margin_top = 36.0
+texture_margin_right = 36.0
+texture_margin_bottom = 44.0
+
 [sub_resource type="StyleBoxTexture" id="bar"]
 content_margin_left = 0.0
 content_margin_top = 30.0
@@ -682,6 +718,10 @@ corner_radius_top_right = 30
 corner_radius_bottom_right = 30
 corner_radius_bottom_left = 30
 corner_detail = 1
+
+[sub_resource type="FontVariation" id="numbers"]
+base_font = ExtResource("bold")
+opentype_features = { 1819178349: 1, 1953396077: 1 }
 
 [resource]
 default_font = ExtResource("regular")
@@ -835,6 +875,12 @@ PlaquePanel/base_type = &"PanelContainer"
 PlaquePanel/styles/panel = SubResource("plaque")
 PlayerPanel/base_type = &"PanelContainer"
 PlayerPanel/styles/panel = SubResource("player")
+PriceLabel/base_type = &"Label"
+PriceLabel/colors/font_color = Color(0.169, 0.082, 0.2, 1)
+PriceLabel/font_sizes/font_size = 52
+PriceLabel/fonts/font = SubResource("numbers")
+PricePanel/base_type = &"PanelContainer"
+PricePanel/styles/panel = SubResource("price")
 PrimaryButton/base_type = &"Button"
 PrimaryButton/constants/outline_size = 18
 PrimaryButton/font_sizes/font_size = 60
@@ -857,6 +903,10 @@ RedAvatarPanel/base_type = &"PanelContainer"
 RedAvatarPanel/styles/panel = SubResource("avatar_red")
 RichTextLabel/fonts/bold_font = ExtResource("bold")
 RichTextLabel/fonts/normal_font = ExtResource("regular")
+SetRibbonPanel/base_type = &"PanelContainer"
+SetRibbonPanel/styles/panel = SubResource("set_ribbon")
+SetRibbonTrimPanel/base_type = &"PanelContainer"
+SetRibbonTrimPanel/styles/panel = SubResource("set_ribbon_trim")
 SheetPanel/base_type = &"PanelContainer"
 SheetPanel/styles/panel = SubResource("sheet")
 SubheadingLabel/base_type = &"Label"

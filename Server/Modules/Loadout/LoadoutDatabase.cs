@@ -80,15 +80,19 @@ internal sealed class LoadoutDatabase(IConfiguration configuration, Catalog cata
     {
         // A batch runs in one transaction, so a player never has only a part of the content.
         await using var batch = _source.CreateBatch();
-        batch.BatchCommands.Add(Command(
-            "INSERT INTO loadout.owned_pawns SELECT $1, unnest($2) ON CONFLICT DO NOTHING",
-            player.Value, Ids(starter.Pawns)));
-        batch.BatchCommands.Add(Command(
-            "INSERT INTO loadout.owned_commanders SELECT $1, unnest($2) ON CONFLICT DO NOTHING",
-            player.Value, starter.Commanders.Select(c => c.Value).ToArray()));
+        AddItems(batch, player, starter.Pawns, starter.Commanders);
         batch.BatchCommands.Add(Command(
             "INSERT INTO loadout.loadouts VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
             player.Value, Ids(starter.Loadout.Pawns), starter.Loadout.Commander.Value));
+        await batch.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    /// <summary>Adds the items that the player does not own yet.</summary>
+    public async Task AddAsync(
+        PlayerId player, IReadOnlyList<PawnTypeId> pawns, IReadOnlyList<CommanderId> commanders, CancellationToken cancellationToken)
+    {
+        await using var batch = _source.CreateBatch();
+        AddItems(batch, player, pawns, commanders);
         await batch.ExecuteNonQueryAsync(cancellationToken);
     }
 
@@ -103,6 +107,16 @@ internal sealed class LoadoutDatabase(IConfiguration configuration, Catalog cata
     }
 
     public ValueTask DisposeAsync() => _source.DisposeAsync();
+
+    private static void AddItems(
+        NpgsqlBatch batch, PlayerId player, IReadOnlyList<PawnTypeId> pawns, IReadOnlyList<CommanderId> commanders)
+    {
+        batch.BatchCommands.Add(Command(
+            "INSERT INTO loadout.owned_pawns SELECT $1, unnest($2) ON CONFLICT DO NOTHING", player.Value, Ids(pawns)));
+        batch.BatchCommands.Add(Command(
+            "INSERT INTO loadout.owned_commanders SELECT $1, unnest($2) ON CONFLICT DO NOTHING",
+            player.Value, commanders.Select(c => c.Value).ToArray()));
+    }
 
     private static string[] Ids(IEnumerable<PawnTypeId> pawns) => [.. pawns.Select(p => p.Value)];
 

@@ -7,10 +7,11 @@ from fontTools.ttLib import TTFont
 
 import backgrounds
 import icons
-from shapes import CYAN, GOLD, OUTLINE, glow, octagon, polygon, slab, svg, vertical
+from shapes import CYAN, GOLD, GOLD_LIGHT, OUTLINE, PALETTES, glow, octagon, polygon, slab, svg, vertical
 
 CLIENT = Path(__file__).resolve().parents[3] / "Client"
 UI, THEME = CLIENT / "Assets" / "Ui", CLIENT / "App" / "Theme"
+CARDS_FOLDER = CLIENT / "Assets" / "Cards"
 CREAM = "Color(0.98, 0.933, 0.839, 1)"
 DARK = "Color(0.169, 0.082, 0.2, 1)"
 NIGHT = "Color(0.106, 0.067, 0.2, 1)"
@@ -32,8 +33,8 @@ svg/scale={scale}
 styles, items = {}, []
 
 
-def save(name, content, scale=1.0):
-    path = UI / f"{name}.svg"
+def save(name, content, scale=1.0, folder=None):
+    path = (folder or UI) / f"{name}.svg"
     path.write_text(content)
     settings = path.with_name(path.name + ".import")
     if not settings.exists():
@@ -189,7 +190,49 @@ def case():
     save("name_plate_empty", svg(214, 72, f'<path d="{octagon(4, 4, 206, 64, 18)}" fill="#241540" stroke="#7a59b3" stroke-width="6" stroke-linejoin="round" stroke-dasharray="14 10"/>'))
     panel("NamePlatePanel", texture("name_plate", (28, 34, 28, 26), (10, 4, 10, 6)))
     panel("NamePlateEmptyPanel", texture("name_plate_empty", (28, 26, 28, 26), (10, 4, 10, 6)))
-    save("case_hinge", icons.hinge())
+    # A recess in the shape of a character card, with the window and the place for the name marked at the bottom of it.
+    save("card_slot", svg(240, 316, f'<path d="{octagon(3, 3, 234, 310, 34)}" fill="url(#felt)" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
+         f'<path d="{octagon(23, 23, 194, 211, 19)}" fill="#2b1b4e" stroke="#a98bdc" stroke-width="5" stroke-linejoin="round" stroke-dasharray="16 10"/>',
+         vertical("felt", "#1c1036", "#38246a")))
+
+
+# The frame of a character card for each set.
+CARDS = {"mythical": "green", "barbarians": "red", "mages": "blue", "court": "yellow", "doom": "slate", "commanders": "ember"}
+
+
+def character_cards():
+    """Frames with a window, placed over the background and the character, which have the size of the window. All are 240 x 322 units."""
+    CARDS_FOLDER.mkdir(parents=True, exist_ok=True)
+    window = octagon(16, 16, 208, 226, 20)
+
+    def save_card(name, body, defs=""):
+        save(name, f'<svg xmlns="http://www.w3.org/2000/svg" width="328" height="440" viewBox="0 0 240 322"><defs>{defs}</defs>{body}</svg>\n', scale=1.5, folder=CARDS_FOLDER)
+
+    def hollow(x, y, w, h, cut, fill):
+        return f'<path fill-rule="evenodd" d="{octagon(x, y, w, h, cut)}{window}" fill="{fill}"/>'
+
+    for name, palette in CARDS.items():
+        top, bottom, edge = PALETTES[palette]
+        for chosen in (False, True):
+            rim = 8 if chosen else 0
+            body = f'<path fill-rule="evenodd" d="{octagon(3, 3, 234, 316, 30)}{window}" fill="{OUTLINE}" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
+            body += hollow(6, 14, 228, 302, 28, "#8a4f14" if chosen else edge)
+            if chosen:
+                body += hollow(6, 6, 228, 302, 28, "url(#rim)")
+            body += hollow(6 + rim, 6 + rim, 228 - 2 * rim, 302 - 2 * rim, 28 - rim * .4, "url(#face)")
+            body += f'<path d="{window}" fill="none" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
+            save_card(f"frame_{name}" + ("_chosen" if chosen else ""), body, vertical("face", top, bottom) + vertical("rim", GOLD_LIGHT, GOLD))
+
+
+def sets():
+    """The ribbon with the name of a pawn set, and the plate with a price."""
+    # The cloth is white with grey ends, so that a screen can tint it with the color of a set. The outline and the seams keep their colors.
+    save("set_ribbon", svg(300, 128, '<path d="M4 34H90V122H4L34 78ZM296 34H210V122H296L266 78Z" fill="#9c9c9c"/><path d="M52 8H248V106H52Z" fill="#fff"/>'))
+    save("set_ribbon_trim", svg(300, 128, f'<g fill="none" stroke="{OUTLINE}" stroke-width="9" stroke-linejoin="round"><path d="M52 34H5L34 78L5 122H90V106"/>'
+         f'<path d="M248 34H295L266 78L295 122H210V106"/><path d="M52 8H248V106H52Z" stroke-width="11"/></g><path d="M58 20H242M58 94H242" stroke="{GOLD_LIGHT}" stroke-width="5"/>'))
+    for variation, name in [("SetRibbonPanel", "set_ribbon"), ("SetRibbonTrimPanel", "set_ribbon_trim")]:
+        panel(variation, texture(name, (100, 0, 100, 0), (72, 8, 72, 22)))
+    panel("PricePanel", slab_texture("price", 88, "cream", 22, 8, pad=24, pad_y=6))
 
 
 def bars():
@@ -210,6 +253,8 @@ def labels():
     label("AccentLabel", 44, GOLD_TEXT)
     label("NoteLabel", 40, "Color(0.851, 0.796, 0.933, 1)", bold=False)
     label("NamePlateLabel", 40, DARK)
+    label("PriceLabel", 52, DARK, bold=False)
+    items.append('PriceLabel/fonts/font = SubResource("numbers")')
     label("SuccessLabel", 48, "Color(0.553, 1, 0.729, 1)", outline=14)
     label("ErrorLabel", 48, "Color(1, 0.671, 0.58, 1)", outline=14)
 
@@ -275,6 +320,9 @@ def theme():
             "border_color = Color(0.478, 0.349, 0.702, 1)", *(f"corner_radius_{c} = 18" for c in ("top_left", "top_right", "bottom_right", "bottom_left")), "corner_detail = 1"]
     out += ["", '[sub_resource type="StyleBoxFlat" id="focus"]', "draw_center = false", *(f"border_width_{s} = 5" for s in sides), f"border_color = {CREAM}",
             *(f"corner_radius_{c} = 30" for c in ("top_left", "top_right", "bottom_right", "bottom_left")), "corner_detail = 1"]
+    # Digits of one height and width, for prices and balances. The numbers are the OpenType tags lnum and tnum.
+    out += ["", '[sub_resource type="FontVariation" id="numbers"]', 'base_font = ExtResource("bold")',
+            f'opentype_features = {{ {int.from_bytes(b"lnum")}: 1, {int.from_bytes(b"tnum")}: 1 }}']
     faded = CREAM.replace(", 1)", ", 0.55)")
     items.extend([*(f"Button/colors/font_{state}color = {CREAM}" for state in ("", "focus_", "hover_", "pressed_", "hover_pressed_")),
                   f"Button/colors/font_disabled_color = {faded}", f"Button/colors/font_outline_color = {NIGHT}", "Button/constants/outline_size = 14",
@@ -303,6 +351,8 @@ if __name__ == "__main__":
     cards()
     panels()
     case()
+    character_cards()
+    sets()
     bars()
     labels()
     rich_text()

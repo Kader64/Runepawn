@@ -20,9 +20,9 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     private const float ScrollSeconds = 0.3f;
     private const int FilterFont = 38;
     private const int SmallestFilterFont = 28;
+    private const int SetNameFont = 54;
 
     private readonly CancellationTokenSource _closed = new();
-    private readonly FigurePictures _pictures = new();
     private readonly AudioStreamPlayer _click = new() { Name = "Click", Bus = AudioBuses.Effects };
     private LoadoutEditor _editor = null!;
     private ILocalizer _texts = null!;
@@ -31,12 +31,14 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     private PawnCase _case = null!;
 
     private AbilityFilter _filter = AbilityFilter.All;
+    /// <summary><c>null</c> shows all sets.</summary>
+    private PawnSetDefinition? _set;
     /// <summary>Pawn waiting for the player to point at the slot it should take.</summary>
     private PawnTypeId? _incoming;
 
     public void Initialize(IServiceProvider services)
     {
-        _editor = new LoadoutEditor(services.GetRequiredService<ILoadoutClient>());
+        _editor = new LoadoutEditor(services.GetRequiredService<ILoadoutClient>(), services.GetRequiredService<IEconomyClient>());
         _texts = services.GetRequiredService<ILocalizer>();
         _navigator = services.GetRequiredService<IScreenNavigator>();
     }
@@ -46,7 +48,6 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         _details = GetNode<DetailsSheet>("Details");
         _case = GetNode<PawnCase>("%Case");
 
-        AddChild(_pictures);
         _click.Stream = GD.Load<AudioStream>($"{AssetFolders.Sounds}{SoundNames.ButtonPress}.wav");
         AddChild(_click);
 
@@ -62,11 +63,15 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         _case.PlacePressed += OnPlacePressed;
         _case.StatusPressed += OnStatusPressed;
         AddFilters();
+        var count = GetNode<Label>("%SetCount");
+        count.AddThemeFontOverride("font", count.GetThemeFont("font", ThemeVariations.PriceLabel));
         foreach (var button in FindChildren("*", nameof(BaseButton), owned: false)) AddClick((BaseButton)button);
 
         Resized += FitColumns;
         FitColumns();
         _editor.Changed += Render;
+        // The player may come back from the shop with a new pawn.
+        VisibilityChanged += OnVisibilityChanged;
         Load();
     }
 
@@ -74,6 +79,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     {
         // A save that is still running finishes without the screen.
         _editor.Changed -= Render;
+        VisibilityChanged -= OnVisibilityChanged;
         _closed.Cancel();
     }
 
@@ -95,6 +101,11 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
 
     private void Load() => _ = _editor.LoadAsync(_closed.Token);
 
+    private void OnVisibilityChanged()
+    {
+        if (IsVisibleInTree()) _ = _editor.RefreshAsync(_closed.Token);
+    }
+
     private void Render()
     {
         GetNode<Control>("%Content").Visible = _editor.IsLoaded;
@@ -103,6 +114,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         GetNode<Button>("%RetryLoad").Visible = _editor.LoadError is not null;
         if (!_editor.IsLoaded) return;
 
+        if (GetNode("%SetFilters").GetChildCount() == 0) AddSetFilters();
         FitFilters();
         RenderCase();
         RenderPawns();
@@ -115,7 +127,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         for (var slot = 0; slot < LoadoutEditor.SlotCount; slot++)
         {
             var pawn = _editor.Pawn(_editor.Slots[slot]);
-            _case.ShowPawn(slot, pawn, PictureOf(pawn), highlighted: _incoming is not null);
+            _case.ShowPawn(slot, pawn, pawn is null ? null : SetOf(pawn), highlighted: _incoming is not null);
         }
 
         if (_incoming is { } incoming)
@@ -149,14 +161,31 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     {
         var grid = GetNode<Container>("%PawnGrid");
         Look.Clear(grid);
-        foreach (var pawn in _editor.PawnsWith(_filter.Matches))
+        var anyPrice = false;
+        foreach (var pawn in _editor.PawnsWith(_filter.Matches, _set))
         {
-            var card = CollectionCard.ForPawn(pawn, PictureOf(pawn), _editor.Owns(pawn.Id), _editor.SlotOf(pawn.Id) >= 0);
+            var price = _editor.PriceOf(pawn.Id);
+            anyPrice |= price is not null;
+            var card = CollectionCard.ForPawn(pawn, SetOf(pawn), _editor.Owns(pawn.Id), _editor.SlotOf(pawn.Id) >= 0, price);
             card.Pressed += () => ShowPawn(pawn);
             AddClick(card);
             grid.AddChild(card);
         }
         GetNode<Control>("%NoPawns").Visible = grid.GetChildCount() == 0;
+        GetNode<Control>("%LockedNote").Visible = anyPrice;
+        RenderSetHeader();
+    }
+
+    private void RenderSetHeader()
+    {
+        var header = GetNode<Control>("%SetHeader");
+        header.Visible = _set is not null;
+        if (_set is not { } set) return;
+        header.SelfModulate = new Color(set.Color);
+        var name = GetNode<Label>("%SetName");
+        name.Text = set.NameKey;
+        Look.Fit(name, SetNameFont, name.Size.X);
+        GetNode<Label>("%SetCount").Text = $"{set.Pawns.Count(_editor.Owns)}/{PawnSetDefinition.Size}";
     }
 
     /// <summary>With a single commander, already in the case, there is nothing to choose.</summary>
@@ -168,17 +197,19 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         foreach (var commander in _editor.Commanders)
         {
             var card = CollectionCard.ForCommander(
-                commander, PictureOf(commander), _editor.Owns(commander.Id), _editor.Commander == commander.Id);
+                commander, _editor.Owns(commander.Id), _editor.Commander == commander.Id);
             card.Pressed += () => ShowCommander(commander);
             AddClick(card);
             grid.AddChild(card);
         }
     }
 
-    private Texture2D? PictureOf(PawnDefinition? pawn) => pawn is null ? null : _pictures.Pawn(pawn.Id);
+    private Texture2D? PictureOf(PawnDefinition? pawn) => pawn is null ? null : CharacterCard.Drawing(pawn.Id.Value);
+
+    private string? SetOf(PawnDefinition pawn) => _editor.Sets.FirstOrDefault(set => set.Pawns.Contains(pawn.Id))?.Id.Value;
 
     private Texture2D? PictureOf(CommanderDefinition? commander) =>
-        commander is null ? null : _pictures.Commander(commander.Id);
+        commander is null ? null : CharacterCard.Drawing(commander.Id.Value);
 
     private void OnPlacePressed(int slot)
     {
@@ -211,7 +242,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
             : _editor.SlotOf(pawn.Id) >= 0 ? new("loadout.action.remove", false, () => _editor.Remove(pawn.Id))
             : _editor.MissingPawns > 0 ? new("loadout.action.add", true, () => _editor.Add(pawn.Id))
             : new("loadout.action.swap", true, () => StartSwap(pawn.Id));
-        _details.Open(pawn, PictureOf(pawn), _texts, action);
+        _details.Open(pawn, SetOf(pawn), PictureOf(pawn), _texts, action);
     }
 
     private void ShowCommander(CommanderDefinition commander)
@@ -250,19 +281,8 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         var group = new ButtonGroup();
         foreach (var filter in AbilityFilter.Kinds.Prepend(AbilityFilter.All))
         {
-            var button = new TouchButton
-            {
-                Text = filter.NameKey,
-                Icon = Look.Ui(filter.Icon),
-                ThemeTypeVariation = ThemeVariations.FilterButton,
-                CustomMinimumSize = new Vector2(0, 112),
-                ToggleMode = true,
-                ButtonGroup = group,
-                ButtonPressed = filter == _filter,
-                MouseFilter = MouseFilterEnum.Pass,
-                SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            };
-            button.AddThemeConstantOverride("h_separation", 8);
+            var button = Filter(filter.NameKey, filter.Icon, group, filter == _filter);
+            button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             button.Pressed += () =>
             {
                 _filter = filter;
@@ -272,6 +292,50 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         }
     }
 
+    /// <summary>The sets come from the server, so their row is made after the first load.</summary>
+    private void AddSetFilters()
+    {
+        GetNode<Control>("%SetRow").Visible = _editor.Sets.Count > 0;
+        var group = new ButtonGroup();
+        Add(null);
+        foreach (var set in _editor.Sets) Add(set);
+
+        void Add(PawnSetDefinition? set)
+        {
+            var button = Filter(set?.NameKey ?? "loadout.filter.all_sets", set is null ? null : UiNames.IconSet, group, set == _set);
+            if (set is not null)
+                foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "focus" })
+                    button.AddThemeColorOverride($"icon_{state}_color", new Color(set.Color));
+            button.Pressed += () =>
+            {
+                _set = set;
+                RenderPawns();
+                GetNode<ScrollContainer>("%SetScroll").EnsureControlVisible(button);
+            };
+            AddClick(button);
+            GetNode("%SetFilters").AddChild(button);
+        }
+    }
+
+    private static TouchButton Filter(string text, string? icon, ButtonGroup group, bool chosen)
+    {
+        var button = new TouchButton
+        {
+            Text = text,
+            Icon = icon is null ? null : Look.Ui(icon),
+            ThemeTypeVariation = ThemeVariations.FilterButton,
+            CustomMinimumSize = new Vector2(0, 112),
+            ToggleMode = true,
+            ButtonGroup = group,
+            ButtonPressed = chosen,
+            MouseFilter = MouseFilterEnum.Pass,
+            // The text starts at the same distance from the icon in every button.
+            Alignment = HorizontalAlignment.Left,
+        };
+        button.AddThemeConstantOverride("h_separation", 8);
+        return button;
+    }
+
     private void FitColumns()
     {
         foreach (var name in new[] { "%PawnGrid", "%CommanderGrid" })
@@ -279,14 +343,16 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
             var grid = GetNode<GridContainer>(name);
             var gap = grid.GetThemeConstant("h_separation");
             grid.Columns = Math.Clamp((int)(Size.X + gap) / (CollectionCard.Width + gap), Columns, MostColumns);
+            // The page keeps its width when a filter leaves fewer cards than one row.
+            grid.CustomMinimumSize = new Vector2(grid.Columns * (CollectionCard.Width + gap) - gap, 0);
         }
     }
 
-    /// <summary>One size for the whole row, the largest at which it is not wider than the case.</summary>
+    /// <summary>One size for both rows, the largest at which the first one is not wider than the case.</summary>
     private void FitFilters()
     {
         var row = GetNode<Container>("%Filters");
-        var buttons = row.GetChildren().Cast<Button>().ToList();
+        var buttons = row.GetChildren().Concat(GetNode("%SetFilters").GetChildren()).Cast<Button>().ToList();
         for (var size = FilterFont; size >= SmallestFilterFont; size--)
         {
             foreach (var button in buttons) button.AddThemeFontSizeOverride("font_size", size);

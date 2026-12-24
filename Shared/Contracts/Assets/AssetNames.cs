@@ -13,6 +13,8 @@ public static class AssetFolders
     public const string Sounds = "res://Assets/Sounds/";
     /// <summary>Backgrounds, frames, symbols and other graphics of the interface. The names are in <see cref="UiNames"/>.</summary>
     public const string Ui = "res://Assets/Ui/";
+    /// <summary>Layers of the cards with drawn characters. The names are in <see cref="CardNames"/>.</summary>
+    public const string Cards = "res://Assets/Cards/";
 }
 
 /// <summary>Names of <c>.glb</c> files without the extension.</summary>
@@ -67,6 +69,26 @@ public static class SoundNames
 }
 
 /// <summary>
+/// File names, with the extension, of the layers of a character card, from the back: background, figure, frame, icons. A card is
+/// 240 x 322 units. The frame covers all of it. The background and the figure fill the window of the frame, 208 x 226 at (16, 16).
+/// The name goes below the window, with its letters centered on y = 274. The icons are 40 x 40 in the upper corners of the window: the kind of the ability
+/// at (28, 28), the check mark of a chosen card at (172, 28).
+/// </summary>
+public static class CardNames
+{
+    public const string CommanderBackground = "background_commanders.svg";
+    public const string CommanderFrame = "frame_commanders.svg";
+    public const string CommanderFrameChosen = "frame_commanders_chosen.svg";
+
+    public static string Figure(PawnTypeId pawn) => $"{pawn.Value}.png";
+    public static string Figure(CommanderId commander) => $"{commander.Value}.png";
+    /// <summary>Mountains in the color of the set.</summary>
+    public static string Background(PawnSetId set) => $"background_{set.Value}.svg";
+    /// <param name="chosen">With a gold rim.</param>
+    public static string Frame(PawnSetId set, bool chosen = false) => $"frame_{set.Value}{(chosen ? "_chosen" : "")}.svg";
+}
+
+/// <summary>
 /// File names, with the extension, of the interface graphics in <see cref="AssetFolders.Ui"/> which screens place themselves.
 /// The other files there are the frames used by the theme, see <see cref="ThemeVariations"/>.
 /// </summary>
@@ -92,7 +114,8 @@ public static class UiNames
     /// <summary>Hollow in the pawn case in the shape of a pawn.</summary>
     public const string PawnDent = "pawn_dent.png";
     public const string CommanderNiche = "commander_niche.svg";
-    public const string CaseHinge = "case_hinge.svg";
+    /// <summary>Recess for a card in the pawn case: a card 224 wide lies in it with a rim of 8, so it is 240 x 316.</summary>
+    public const string CardSlot = "card_slot.svg";
 
     /// <summary>The die.</summary>
     public const string IconBattle = "icon_battle.png";
@@ -123,6 +146,11 @@ public static class UiNames
     public const string IconCharges = "icon_charges.svg";
     /// <summary>Ability which has to wait after a use.</summary>
     public const string IconCooldown = "icon_cooldown.svg";
+
+    /// <summary>A set of pawns. White, to be tinted with the color of the set.</summary>
+    public const string IconSet = "icon_set.svg";
+    /// <summary>The normal currency.</summary>
+    public const string IconCrowns = "icon_crowns.svg";
 
     public const string IconUseLeft = "icon_use.svg";
     public const string IconUseSpent = "icon_use_spent.svg";
@@ -199,8 +227,14 @@ public static class ThemeVariations
     public const string PlayerPanel = "PlayerPanel";
     /// <summary>Wide sign with gems. Give it a height close to 180, so that the gems keep their shape.</summary>
     public const string PlaquePanel = "PlaquePanel";
+    /// <summary>Plate for a price, 88 high: a currency icon 56 wide and a <c>PriceLabel</c> 16 after it.</summary>
+    public const string PricePanel = "PricePanel";
     /// <summary>As <c>BlueAvatarPanel</c>.</summary>
     public const string RedAvatarPanel = "RedAvatarPanel";
+    /// <summary>Ribbon with the name of a set of pawns, 128 high. White: tint it with the color of the set.</summary>
+    public const string SetRibbonPanel = "SetRibbonPanel";
+    /// <summary>Outline and seams, placed over <c>SetRibbonPanel</c> without a tint.</summary>
+    public const string SetRibbonTrimPanel = "SetRibbonTrimPanel";
     /// <summary>Panel which slides in from the bottom.</summary>
     public const string SheetPanel = "SheetPanel";
     public const string TabBarPanel = "TabBarPanel";
@@ -216,6 +250,8 @@ public static class ThemeVariations
     /// <summary>Dark text on <c>NamePlatePanel</c>.</summary>
     public const string NamePlateLabel = "NamePlateLabel";
     public const string NoteLabel = "NoteLabel";
+    /// <summary>Dark number on <c>PricePanel</c>, with digits of one height and width.</summary>
+    public const string PriceLabel = "PriceLabel";
     public const string SubheadingLabel = "SubheadingLabel";
     public const string SuccessLabel = "SuccessLabel";
     public const string TitleLabel = "TitleLabel";

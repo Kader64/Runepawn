@@ -104,6 +104,24 @@ public sealed class LoadoutServiceTests(Database database) : IClassFixture<Datab
     }
 
     [Fact]
+    public async Task Granted_items_are_owned_and_a_repeat_changes_nothing()
+    {
+        await RegisterAsync();
+        await database.ExecuteAsync($"DELETE FROM loadout.owned_pawns WHERE player_id = '{_player}' AND pawn IN ('siren', 'jester')");
+        await database.ExecuteAsync($"DELETE FROM loadout.owned_commanders WHERE player_id = '{_player}' AND commander = 'herald'");
+
+        for (var i = 0; i < 2; i++) await Loadouts.GrantAsync(_player, [PawnTypes.Siren, PawnTypes.Wolf], [Commanders.Herald]);
+
+        var collection = (await Loadouts.GetCollectionAsync(_player)).Value!;
+        Assert.Equal(PawnTypes.All.Except([PawnTypes.Jester]), collection.Pawns);
+        Assert.Equal(Commanders.All, collection.Commanders);
+    }
+
+    [Fact]
+    public async Task Unknown_item_is_not_granted() =>
+        await Assert.ThrowsAsync<ArgumentException>(() => Loadouts.GrantAsync(_player, [new PawnTypeId("dragon")], []));
+
+    [Fact]
     public async Task Players_do_not_share_loadouts()
     {
         await RegisterAsync();

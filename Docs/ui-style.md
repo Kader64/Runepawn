@@ -26,6 +26,12 @@ Sizes are in units of the 1080 wide viewport.
 - Things in one row have the same height, and things in one column start at the same place.
 - An icon and a number form two fixed columns. Do not center them together, because then every price starts somewhere else.
 - In a price: the icon is 56 wide and starts 24 from the edge, the number starts 16 after the icon, and the old price ends 24 from the right edge.
+- In a row of filters the text starts right after the icon, so every button of the row reads the same way.
+- A figure stays inside the window of its card with everything it holds or wears.
+- A character card is drawn on 240 x 322 units. Icons are 40 x 40 at (28, 28) and (172, 28), the same distance from the top and the side of the window and clear of its cut corner. The letters of the name are centered on y = 274.
+- A price on a card is centered in its width, at the bottom of the portrait. It never covers the eyes.
+- An empty place shows the shape of what belongs there: a recess that reaches 8 out from under the card, with a dashed window and the hollow of a pawn.
+- The ribbon of a set is 856 x 128, with its text 72 from both ends. Its color comes from the set.
 - Center an icon and its text on the face of a button, without the thick edge below it.
 - Icons of one group fill the same box. Both currencies are 90 x 98 on a field of 100 x 100, with the outline.
 - A symbol inside an icon is centered by its real edges, not by its drawing field.
@@ -96,15 +102,15 @@ One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold
 
 ## Pictures and 3D
 
-- Pawns, commanders, the podium and larger objects are 3D models or pictures made from them, with soft rounded shapes and no outline. Flat drawings with an outline are for icons, frames and backgrounds.
-- The light is the one in `FigurePictures.cs`: a warm lamp `#fff1dc` from the upper left and violet light `#d8ccf0` around.
+- Pawns, commanders, the podium and larger objects are 3D models or pictures made from them, with soft rounded shapes and no outline. Flat drawings with an outline are for icons, frames, backgrounds and character cards.
+- The light is the one in `PawnShowcase.cs`: a warm lamp `#fff1dc` from the upper left and violet light `#d8ccf0` around.
 - Backgrounds are flat shapes: sunset sky, mountains and stones with glowing runes. A view through a window is the menu background, not a new picture.
 
 ## Older screens
 
 These parts are from before the grid. Bring them to it when their screen is changed next, not in unrelated work.
 
-- The loadout uses gaps of 28 and 22, and a screen edge of 12 with its own offsets.
+- The details window of the loadout is 1000 wide instead of 960.
 - The settings use an edge of 40.
 - Frames in the theme have inner margins such as 14, 22 and 36.
 - Some texts in the screens set their own size, for example 50, 42 or 48.

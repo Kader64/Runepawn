@@ -48,6 +48,7 @@ internal sealed partial class DetailsSheet : CanvasLayer
         // Also when the text gets its final number of lines.
         _window.MinimumSizeChanged += FitHeight;
         GetNode<Control>("%Center").Resized += FitHeight;
+        GetNode<Control>("%Picture").Draw += DrawAlcoveEdge;
         _action = GetNode<Button>("%Action");
         _action.Pressed += () =>
         {
@@ -70,8 +71,9 @@ internal sealed partial class DetailsSheet : CanvasLayer
             GetViewport().SetInputAsHandled();
     }
 
-    public void Open(PawnDefinition pawn, Texture2D? picture, ILocalizer texts, DetailsAction? action)
+    public void Open(PawnDefinition pawn, string? set, Texture2D? picture, ILocalizer texts, DetailsAction? action)
     {
+        _alcove.Backdrop = CharacterCard.Background(set);
         var ability = pawn.Ability;
         var tags = new List<Tag>();
         if (ability.Kind == AbilityKind.Passive) tags.Add(new(UiNames.IconPassive, texts.Translate("loadout.tag.passive")));
@@ -83,6 +85,7 @@ internal sealed partial class DetailsSheet : CanvasLayer
 
     public void Open(CommanderDefinition commander, Texture2D? picture, ILocalizer texts, DetailsAction? action)
     {
+        _alcove.Backdrop = CharacterCard.Background(CharacterCard.CommanderSet);
         _figureScale = CommanderScale;
         // A commander whom the player uses always has a limit.
         List<Tag> tags = commander is { Uses: null, CooldownTurns: null }
@@ -119,6 +122,7 @@ internal sealed partial class DetailsSheet : CanvasLayer
         _action.Text = action?.TextKey ?? "";
         _action.ThemeTypeVariation = action is { IsMain: true } ? ThemeVariations.PrimaryButton : "";
         Visible = true;
+        _alcove.QueueRedraw();
         FitHeight();
         Look.Fit(GetNode<Label>("%Name"), 92, 880);
         Look.Fit(GetNode<Label>("%Ability"), 60, 800);
@@ -169,13 +173,25 @@ internal sealed partial class DetailsSheet : CanvasLayer
         var height = Mathf.Clamp(safe.Size.Y - Above - Below - rest, SmallestAlcove, AlcoveHeight);
         var scale = height / AlcoveHeight;
         _alcove.CustomMinimumSize = new Vector2(_alcove.CustomMinimumSize.X, height);
-        _alcove.Shadow = _shadow * scale * _figureScale;
+        _alcove.Shadow = Vector2.Zero;
         _alcove.ShadowHeight = _shadowHeight * scale;
 
-        // The figure stands a little in front of the alcove.
+        // The drawing ends at the waist, on the lower edge of the alcove.
         var picture = GetNode<Control>("%Picture");
-        picture.Size = new Vector2(470, 595) * scale * _figureScale;
-        picture.Position = new Vector2((_alcove.CustomMinimumSize.X - picture.Size.X) / 2, height + 30 * scale - picture.Size.Y);
+        picture.Size = new Vector2(624, 678) / 678 * height;
+        picture.Position = new Vector2((_alcove.CustomMinimumSize.X - picture.Size.X) / 2, 0);
+        picture.QueueRedraw();
+    }
+
+    /// <summary>The edge of the alcove, over the drawing.</summary>
+    private void DrawAlcoveEdge()
+    {
+        const float Corner = Stage.Corner;
+        var picture = GetNode<Control>("%Picture");
+        var (size, at) = (_alcove.Size, -picture.Position);
+        Vector2[] edge = [new(Corner, 0), new(size.X - Corner, 0), new(size.X, Corner), new(size.X, size.Y - Corner),
+            new(size.X - Corner, size.Y), new(Corner, size.Y), new(0, size.Y - Corner), new(0, Corner), new(Corner, 0), new(size.X - Corner, 0)];
+        picture.DrawPolyline([.. edge.Select(point => point + at)], new Color("1b1133"), 8, antialiased: true);
     }
 
     private static Rect2 DeviceSafeArea(Viewport viewport)

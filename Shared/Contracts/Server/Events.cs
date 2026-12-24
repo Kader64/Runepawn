@@ -58,9 +58,13 @@ public sealed record PlayerLeftMatch(
 /// <summary>Published by GameSession after saving the result. From then on the players can search for another match.</summary>
 /// <param name="Players">Without the bots.</param>
 /// <param name="Winner"><c>null</c> when a bot won or the match was aborted.</param>
+/// <param name="Places">All seats from the first place to the last, <c>null</c> for a bot. Empty when the match was aborted.</param>
+/// <param name="Forfeited">Players who left, or were away at the end, before bringing their pawns home.</param>
 public sealed record MatchCompleted(
     MatchId Match,
     IReadOnlyList<PlayerId> Players,
     PlayerId? Winner,
     MatchEndReason Reason,
-    DateTimeOffset EndedAt) : IServerEvent;
+    DateTimeOffset EndedAt,
+    IReadOnlyList<PlayerId?> Places,
+    IReadOnlyList<PlayerId> Forfeited) : IServerEvent;

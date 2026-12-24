@@ -11,12 +11,24 @@ internal sealed class LoadoutService(Catalog catalog, LoadoutDatabase database)
         database.GrantAsync(serverEvent.Player, catalog.Starter, cancellationToken);
 
     public Task<CatalogResponse> GetCatalogAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult(new CatalogResponse(catalog.Pawns, catalog.Commanders));
+        Task.FromResult(new CatalogResponse(catalog.Pawns, catalog.Commanders, catalog.Sets));
 
     public async Task<Result<CollectionResponse>> GetCollectionAsync(PlayerId player, CancellationToken cancellationToken = default)
     {
         var owned = Owned(await GetRecordAsync(player, cancellationToken));
         return Result<CollectionResponse>.Ok(new CollectionResponse(owned.Pawns, owned.Commanders));
+    }
+
+    public async Task GrantAsync(
+        PlayerId player, IReadOnlyList<PawnTypeId> pawns, IReadOnlyList<CommanderId> commanders, CancellationToken cancellationToken = default)
+    {
+        // Checked first, because an unknown item would be stored and paid for, but never shown.
+        var known = catalog.OwnedItems(pawns, commanders);
+        if (known.Pawns.Count != pawns.Distinct().Count() || known.Commanders.Count != commanders.Distinct().Count())
+            throw new ArgumentException("An item is not in the catalog.");
+
+        await GetRecordAsync(player, cancellationToken);
+        await database.AddAsync(player, pawns, commanders, cancellationToken);
     }
 
     public async Task<Result<LoadoutResponse>> GetLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default)

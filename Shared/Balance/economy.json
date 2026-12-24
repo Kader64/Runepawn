@@ -1,0 +1,42 @@
+{
+  "newPlayer": { "crowns": 0, "runes": 0 },
+  "prices": {
+    "pawns": {
+      "trapper": { "crowns": 500, "runes": 50 },
+      "jester": { "crowns": 500, "runes": 50 },
+      "berserker": { "crowns": 1000, "runes": 100 },
+      "alchemist": { "crowns": 1000, "runes": 100 },
+      "assassin": { "crowns": 1000, "runes": 100 },
+      "chivalry": { "crowns": 1000, "runes": 100 },
+      "siren": { "crowns": 1000, "runes": 100 },
+      "inferno": { "crowns": 1500, "runes": 150 },
+      "phoenix": { "crowns": 1500, "runes": 150 },
+      "famine": { "crowns": 1500, "runes": 150 },
+      "soul_collector": { "crowns": 1500, "runes": 150 }
+    },
+    "commanders": {
+      "herald": { "crowns": 1000, "runes": 100 }
+    }
+  },
+  "shop": {
+    "giftCrowns": 30,
+    "cheaperPawnsPerDay": 2,
+    "cheaperPawnPercent": 20,
+    "wholeSetPercent": 20,
+    "completeSetRunes": 50
+  },
+  "matches": {
+    "crownsByPlace": { "2": [80, 40], "4": [200, 130, 90, 60] },
+    "winPoints": 100,
+    "otherPoints": 60,
+    "firstWinCrowns": 100,
+    "againstBots": { "winCrowns": 20, "otherCrowns": 10, "winPoints": 25, "otherPoints": 15, "rewardedPerDay": 5 }
+  },
+  "levels": {
+    "firstLevelPoints": 200,
+    "morePointsPerLevel": 50,
+    "crowns": 100,
+    "runes": 10,
+    "crownsForLevel": { "2": 300 }
+  }
+}

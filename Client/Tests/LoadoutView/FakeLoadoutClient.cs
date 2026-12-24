@@ -19,6 +19,7 @@ internal sealed class FakeLoadoutClient : ILoadoutClient
     /// <summary>Added to the catalog after the MVP pawns, to test a longer list.</summary>
     public List<PawnDefinition> MorePawns { get; } = [];
     public List<CommanderDefinition> MoreCommanders { get; } = [];
+    public List<PawnSetDefinition> Sets { get; } = [];
 
     public List<PawnTypeId> OwnedPawns { get; } = [.. PawnTypes.Mvp];
     public List<CommanderId> OwnedCommanders { get; } = [.. Commanders.Mvp];
@@ -36,7 +37,8 @@ internal sealed class FakeLoadoutClient : ILoadoutClient
                 Pawn(PawnTypes.Assassin, Abilities.Backstab, AbilityKind.Active, 1),
                 .. MorePawns,
             ],
-            [new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", 1), .. MoreCommanders]));
+            [new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", 1), .. MoreCommanders],
+            Sets));
 
     public Task<Result<CollectionResponse>> GetCollectionAsync(CancellationToken cancellationToken = default) =>
         Reply(new CollectionResponse(OwnedPawns, OwnedCommanders));

@@ -52,7 +52,7 @@ The view is at least 1080x1920, and App takes the safe area off it. Screens keep
 
 - It gets the area from the top of the safe area to the tab bar, and the background is already behind it.
 - The chosen tab is marked inside the bar, so nothing covers the page.
-- `TabPager` reads horizontal swipes before the controls do, and cancels the press, so a swipe never clicks. A swipe that starts on a `Slider` moves the slider.
+- `TabPager` reads horizontal swipes before the controls do, and cancels the press, so a swipe never clicks. A swipe that starts on a `Slider`, or on a `ScrollContainer` that has something to scroll sideways, moves that control instead.
 
 ## Trying it without a server
 

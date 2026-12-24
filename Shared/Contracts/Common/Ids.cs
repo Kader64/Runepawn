@@ -25,6 +25,13 @@ public readonly record struct PawnTypeId(string Value)
     public override string ToString() => Value;
 }
 
+/// <summary>Themed set of pawns, e.g. <c>mages</c>. The sets are in the catalog.</summary>
+[JsonConverter(typeof(PawnSetIdConverter))]
+public readonly record struct PawnSetId(string Value)
+{
+    public override string ToString() => Value;
+}
+
 /// <summary>Ability type. Known values: <see cref="Abilities"/>.</summary>
 [JsonConverter(typeof(AbilityIdConverter))]
 public readonly record struct AbilityId(string Value)

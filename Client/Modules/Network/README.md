@@ -6,7 +6,7 @@ Connects the client to the server: REST, SignalR, tokens and reconnection. It kn
 
 | Contract | How Network uses it |
 | --- | --- |
-| `ISessionClient`, `ILoadoutClient`, `IMatchmakingClient`, `IMatchClient` | Implements |
+| `ISessionClient`, `ILoadoutClient`, `IEconomyClient`, `IMatchmakingClient`, `IMatchClient` | Implements |
 | `IClientEventBus` | Publishes only |
 | `ServerMessage` | Publishes every message from the server unchanged, under its own type |
 | `ConnectionStateChanged`, `SessionExpired` | Publishes |
