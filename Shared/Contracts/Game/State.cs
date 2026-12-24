@@ -140,6 +140,12 @@ public sealed record GameState(
     PawnRef? RollOnlyFor = null)
 {
     public IReadOnlyList<RuneState> Runes { get; init; } = [];
+
+    /// <summary>Every round begins with this seat, or with the next one still playing.</summary>
+    public int StartingSeat { get; init; }
+
+    /// <inheritdoc cref="GameView.Round"/>
+    public int Round { get; init; } = 1;
 }
 
 /// <summary>State as seen by one player.</summary>
@@ -160,6 +166,18 @@ public sealed record GameView(
 {
     /// <summary>Runes of all players.</summary>
     public IReadOnlyList<RuneState> Runes { get; init; } = [];
+
+    /// <summary>
+    /// Number of the current round, from 1, the same for everyone. In a round every player who has not finished has one turn, also
+    /// one lost to a stun. An extra roll belongs to the same turn.
+    /// </summary>
+    public int Round { get; init; } = 1;
+
+    /// <summary>The first round in which the die counts twice, until the end of the match. <c>null</c> when it never does.</summary>
+    public int? DoubleMovesFromRound { get; init; }
+
+    /// <summary>The match ends after this round. <c>null</c> when it has no limit.</summary>
+    public int? LastRound { get; init; }
 }
 
 /// <summary>Data needed to create a match.</summary>

@@ -32,6 +32,7 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 | Track | `Track` | The 48 shared board tiles |
 | Home lane | `HomeLane` | Tiles for one player only, before the finish |
 | Home | `Home` | The pawn's finish |
+| Round | `Round` | One turn of every player who has not finished |
 | Capture | `Capture` | The pawn returns to its start base |
 | Loadout | `Loadout` | 4 pawns and a commander |
 | Commander | `Commander` | An effect for the whole player |
