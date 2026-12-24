@@ -39,5 +39,5 @@ Speed is the same number for every character: `effects.speedSteps` in [`characte
 1. Add a row here, with a color and both names.
 2. Add the id to `StatusEffects` in the contracts, and to `EffectNames.StatusLoops` when it has a loop.
 3. Add a `Status` or a `WaitingEffect` in GameRules and its entry in `Rulebook`.
-4. Add the icon and the loop, the color in `Palette.Effect`, and the texts `matchview.card.<id>`. An effect that waits also needs `matchview.event.waiting_<id>` and `matchview.event.effect_<id>`.
+4. Add the icon and the loop, the color in `Palette.Effect`, and the texts `matchview.card.<id>`. An effect that waits also needs `matchview.event.waiting_<id>`, `matchview.event.effect_<id>` and `matchview.turn.given_<id>`.
 5. Tell the bot what the effect is worth.

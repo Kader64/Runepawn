@@ -32,6 +32,7 @@ public sealed class TextsTests
             .. effects.Select(effect => $"matchview.card.{effect}"),
             .. WaitingEffects.Select(EventPlayer.WaitingText),
             .. WaitingEffects.Select(EventPlayer.EffectText),
+            .. WaitingEffects.Select(EventPlayer.GivenText),
         ];
         Assert.All(keys, key => Assert.Contains(key, texts.Keys));
     }

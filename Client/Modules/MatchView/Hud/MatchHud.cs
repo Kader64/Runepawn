@@ -421,9 +421,18 @@ internal sealed partial class MatchHud : Control, IMatchHud
                 ? _localizer.Translate("matchview.turn.no_move", view.Roll ?? 0)
                 : _localizer.Translate("matchview.turn.after_move"));
         else if (rolled != "")
-            _turnPanel.ShowInfo(die, rolled, _input.LegalActions.Count > 0 ? _localizer.Translate("matchview.turn.choose") : "");
+            _turnPanel.ShowInfo(die, rolled, _input.LegalActions.Count > 0 ? ChooseText(view) : "");
         else
             _turnPanel.ShowInfo(null, _localizer.Translate("matchview.turn.own"));
+    }
+
+    /// <summary>Potions that wait say what the chosen pawn gets.</summary>
+    private string ChooseText(GameView view)
+    {
+        var waiting = view.Seats.First(s => s.Seat == _viewerSeat).WaitingEffects;
+        return waiting.Count == 0
+            ? _localizer.Translate("matchview.turn.choose")
+            : _localizer.Translate("matchview.turn.choose_waiting", string.Join(", ", waiting.Distinct().Select(effect => _localizer.Translate(EventPlayer.GivenText(effect)))));
     }
 
     /// <summary>How far the guaranteed 6 is, while the player waits for a pawn to leave the base.</summary>

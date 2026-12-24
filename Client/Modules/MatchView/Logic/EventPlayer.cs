@@ -151,5 +151,8 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
     /// <summary>The effect that waited works now.</summary>
     public static string EffectText(StatusEffectId effect) => $"matchview.event.effect_{effect}";
 
+    /// <summary>The effect inside a sentence about who gets it.</summary>
+    public static string GivenText(StatusEffectId effect) => $"matchview.turn.given_{effect}";
+
     private static AnnouncementTone Tone(bool goodForViewer) => goodForViewer ? AnnouncementTone.Good : AnnouncementTone.Bad;
 }
