@@ -43,19 +43,16 @@ internal abstract partial class OfferWindow : SheetWindow
     private bool _isBusy;
 
     protected ILocalizer Texts { get; private set; } = null!;
-    /// <summary>Called for every new button, so that the screen can add its sound.</summary>
-    protected Action<BaseButton> OnButton { get; private set; } = _ => { };
 
     protected override float SpaceAbove => _balances.Visible ? BalanceTop + BalancePlate.PlateSize.Y + 40 : base.SpaceAbove;
 
-    public void Setup(ILocalizer texts, Action<BaseButton> onButton) => (Texts, OnButton) = (texts, onButton);
+    public void Setup(ILocalizer texts) => Texts = texts;
 
     public override void _Ready()
     {
         base._Ready();
         AddChild(_balances);
         foreach (var plate in _plates.Values) _balances.AddChild(plate);
-        OnButton(GetNode<BaseButton>("Close"));
     }
 
     /// <summary>Stays open until the answer to a purchase, so that the player sees it.</summary>
@@ -143,7 +140,6 @@ internal abstract partial class OfferWindow : SheetWindow
                 Refusal.Point(_plates[currency]);
                 Refusal.Point(_note);
             };
-            OnButton(button);
             prices.Add(button);
             buttons.AddChild(button);
         }

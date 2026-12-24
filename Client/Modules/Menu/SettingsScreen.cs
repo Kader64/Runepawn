@@ -47,7 +47,7 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
 
         var name = _session.CurrentPlayer?.DisplayName ?? "";
         GetNode<Label>("%Account").Text = name;
-        GetNode<Label>("%Initial").Text = name.Length > 0 ? name[..1].ToUpperInvariant() : "";
+        GetNode<Avatar>("%Avatar").Show(name);
 
         var current = _settings.Current;
         _music.Value = current.MusicVolume;
@@ -76,19 +76,18 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
         return true;
     }
 
-    /// <summary>A short screen gets smaller spaces, a tall one more air above the title.</summary>
+    /// <summary>A short screen gets smaller spaces, a tall one more air below the header.</summary>
     private void FitHeight()
     {
-        const float tight = 1470, loose = 1660, backButton = 140;
-        var height = Size.Y - (GetNode<Control>("%Back").Visible ? backButton : 0);
+        const float tight = 1346, loose = 1536, backButton = 140;
+        var height = Size.Y - ScreenHeader.Height - (GetNode<Control>("%Back").Visible ? backButton : 0);
         var air = Mathf.Clamp((height - tight) / (loose - tight), 0, 1);
         int Space(float onShort, float onTall) => Mathf.RoundToInt(Mathf.Lerp(onShort, onTall, air));
 
         var margin = GetNode<Control>("%Margin");
-        margin.AddThemeConstantOverride("margin_top", (int)Mathf.Clamp((height - loose) / 6, 0, 84));
+        margin.AddThemeConstantOverride("margin_top", (int)Mathf.Clamp((height - loose) / 6, Spacing.Label, 84));
         var column = margin.GetNode<Control>("Column");
         column.AddThemeConstantOverride("separation", Space(8, 28));
-        column.GetNode<Control>("Title").AddThemeFontSizeOverride("font_size", Space(92, 112));
         foreach (var (block, below) in new[] { ("Sound", -28), ("Language", 0), ("AccountCard", 0) })
         {
             var pad = column.GetNode<Control>(block + "/Pad");

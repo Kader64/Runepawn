@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 
 namespace Runepawn.Client.MatchView.Hud;
 
@@ -39,7 +40,7 @@ internal sealed partial class ResultRow(ResultPlayer player) : Control
         row.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0), MouseFilter = MouseFilterEnum.Ignore });
 
         AddChild(_avatar);
-        _avatar.ShowPlayer(player.Info);
+        _avatar.Show(player.Info.Name, player.Info.IsBot, player.Info.Style.Avatar);
         Resized += Arrange;
         Arrange();
     }

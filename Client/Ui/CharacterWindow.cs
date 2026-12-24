@@ -102,7 +102,6 @@ internal sealed partial class CharacterWindow : OfferWindow
             Close();
             action.Run();
         };
-        OnButton(button);
         AddRow("Buttons").AddChild(button);
     }
 
@@ -119,7 +118,6 @@ internal sealed partial class CharacterWindow : OfferWindow
             rules.Show(description, isUnfolded);
             Frame.ResetSize();
         };
-        OnButton(fold);
         Rows.AddChild(fold);
     }
 

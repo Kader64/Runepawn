@@ -26,7 +26,7 @@ internal sealed partial class ModeWindow : TitledWindow
         {
             var card = new ChoiceCard { Name = option.NameKey.Split('.')[^1], ToggleMode = true, ButtonGroup = group };
             Rows.AddChild(card);
-            card.ShowMode(option);
+            card.Show(option.Icon, option.NameKey, option.InfoKey);
             card.Pressed += () => Mark(_marked with { Option = option });
             _cards.Add((option, card));
             if (option.Mode == GameMode.BotMatch) card.AddChild(_bots);

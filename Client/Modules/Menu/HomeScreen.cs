@@ -85,7 +85,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
 
         var name = _session.CurrentPlayer?.DisplayName ?? "";
         GetNode<Label>("%PlayerName").Text = name;
-        GetNode<Label>("%Initial").Text = name.Length > 0 ? name[..1].ToUpperInvariant() : "";
+        GetNode<Avatar>("%Avatar").Show(name);
 
         // Before mounting: buttons of other modules make their own sounds.
         _audio.Attach(this);
@@ -200,7 +200,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private void ShowMode(ModeChoice mode)
     {
         _mode = mode;
-        _modeCard.ShowMode(mode.Option, mode.InfoKey);
+        _modeCard.Show(mode.Option.Icon, mode.Option.NameKey, mode.InfoKey ?? mode.Option.InfoKey);
         RefreshBlock();
     }
 

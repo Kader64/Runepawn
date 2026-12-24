@@ -1,5 +1,6 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=26 format=3]
 
+[ext_resource type="Script" path="res://Ui/Avatar.cs" id="avatar"]
 [ext_resource type="Script" path="res://Modules/Menu/HomeScreen.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/background_menu.svg" id="2"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/ScreenBackground.cs" id="3"]
@@ -20,7 +21,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_swords_chosen.svg" id="20"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_settings_chosen.svg" id="21"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/ModeWindow.cs" id="17"]
-[ext_resource type="Script" path="res://Modules/Menu/Controls/ChoiceCard.cs" id="18"]
+[ext_resource type="Script" path="res://Ui/ChoiceCard.cs" id="18"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/SearchBlock.cs" id="22"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/SearchPlayers.cs" id="23"]
 [ext_resource type="Script" path="res://Ui/BalancePlate.cs" id="24"]
@@ -94,20 +95,12 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"PlayerPanel"
 
-[node name="Avatar" type="PanelContainer" parent="Pager/BattlePage/Player"]
+[node name="Avatar" type="Control" parent="Pager/BattlePage/Player"]
+unique_name_in_owner = true
 layout_mode = 0
 offset_right = 132.0
 offset_bottom = 132.0
-theme_type_variation = &"AvatarPanel"
-
-[node name="Initial" type="Label" parent="Pager/BattlePage/Player/Avatar"]
-unique_name_in_owner = true
-layout_mode = 2
-auto_translate_mode = 2
-theme_type_variation = &"SubheadingLabel"
-theme_override_font_sizes/font_size = 64
-horizontal_alignment = 1
-vertical_alignment = 1
+script = ExtResource("avatar")
 
 [node name="PlayerName" type="Label" parent="Pager/BattlePage/Player"]
 unique_name_in_owner = true

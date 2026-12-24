@@ -20,8 +20,8 @@ internal sealed partial class ShopScreenTests : EngineTestCase
     {
         await OpenAsync();
 
-        Equal("1\u00a0250", _screen.GetNode<BalancePlate>("%Header/Crowns").Text);
-        Equal("400", _screen.GetNode<BalancePlate>("%Header/Runes").Text);
+        Equal("1\u00a0250", _screen.GetNode<BalancePlate>("%Header/Content/Crowns").Text);
+        Equal("400", _screen.GetNode<BalancePlate>("%Header/Content/Runes").Text);
         Equal(7, Column.GetChildCount());
         Equal(3, Cards("Today").Count);
         Equal(4, Cards("Set_mages").Count);
@@ -44,7 +44,7 @@ internal sealed partial class ShopScreenTests : EngineTestCase
 
         Check(!Purchase.Visible && New.Visible, "The new pawn must be shown.");
         Check(_shop.OwnedPawns.Contains(PawnTypes.Alchemist), "The pawn must be bought.");
-        Equal("450", _screen.GetNode<BalancePlate>("%Header/Crowns").Text);
+        Equal("450", _screen.GetNode<BalancePlate>("%Header/Content/Crowns").Text);
 
         Press((Button)New.FindChild("ToLoadout", owned: false));
         Check(!New.Visible, "The page must close.");
@@ -108,7 +108,7 @@ internal sealed partial class ShopScreenTests : EngineTestCase
         await NextFrameAsync();
 
         Check(New.FindChild("Bonus", owned: false) is not null, "The runes for the whole set must be shown.");
-        Equal("130", _screen.GetNode<BalancePlate>("%Header/Runes").Text);
+        Equal("130", _screen.GetNode<BalancePlate>("%Header/Content/Runes").Text);
     }
 
     [EngineTest]

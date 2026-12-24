@@ -1,7 +1,7 @@
 using Godot;
 using Runepawn.Contracts.Assets;
 
-namespace Runepawn.Client.Menu;
+namespace Runepawn.Client.Ui;
 
 /// <summary>
 /// Places its children by a design made for a tall and for a short screen, 1080 wide. Heights between them are interpolated.

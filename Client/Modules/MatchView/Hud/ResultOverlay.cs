@@ -1,5 +1,6 @@
 using Godot;
 using Runepawn.Client.MatchView.Stage;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Common;
 
@@ -52,8 +53,8 @@ internal sealed partial class ResultOverlay : Control
         Visible = false;
         _title.AutoTranslateMode = AutoTranslateModeEnum.Always;
         _text.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        _rays.Texture = HudStyle.Ui(UiNames.Rays);
-        _ornament.Texture = HudStyle.Ui(UiNames.Ornament);
+        _rays.Texture = Look.Ui(UiNames.Rays);
+        _ornament.Texture = Look.Ui(UiNames.Ornament);
         HudStyle.Sized(_menu, 95);
 
         AddChild(_background);
@@ -75,7 +76,7 @@ internal sealed partial class ResultOverlay : Control
     {
         IsWon = look == ResultLook.Victory;
         var lost = look == ResultLook.Defeat;
-        _background.Texture = HudStyle.Ui(lost ? UiNames.BackgroundMenu : UiNames.BackgroundMatch);
+        _background.Texture = Look.Ui(lost ? UiNames.BackgroundMenu : UiNames.BackgroundMatch);
         _rays.Visible = look == ResultLook.Victory;
         _title.Text = titleKey;
         HudStyle.Sized(_title, look == ResultLook.Place ? 160 : 200);

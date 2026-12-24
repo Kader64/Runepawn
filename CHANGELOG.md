@@ -16,6 +16,7 @@ What players notice in each version, newest first. Every such change adds its li
 
 - All windows with a title look the same, in the menu and in a match. The window with your place in a match has no cross, because you have to choose.
 - Digits have one height in all texts, and the texts about turns have the right form.
+- The shop, the loadout and the settings have the same bar with the title at the top.
 - The settings use the whole width, like the other screens.
 
 **Match**

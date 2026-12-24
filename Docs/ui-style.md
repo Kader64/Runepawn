@@ -22,6 +22,12 @@ Sizes are in units of the 1080 wide viewport. In the code they are in [`Client/U
 | Title of a window and the line below it | 8, and 24 to the next part. The same in every window |
 | Touch area | At least 110 high. A lower label, such as a price, is part of a larger area that reacts |
 
+## Header
+
+Every screen of the menu except Battle starts with `ScreenHeader`: a bar 136 high with the title 96 on the left. The title keeps 41 between its baseline and the gold line. Only the shop shows the balances in it. The loadout shows them when something is for sale in an open window. The list scrolls under the bar.
+
+A section of the loadout has its name on the left and the line with gems after it. Ribbons are only for the sets.
+
 ## Alignment
 
 - Things in one row have the same height, and things in one column start at the same place.

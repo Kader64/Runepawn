@@ -16,7 +16,11 @@ internal abstract partial class TitledWindow : SheetWindow
 
     /// <summary>Key of the title. A window can also set the text of <see cref="Title"/> itself.</summary>
     protected virtual string TitleKey => "";
-    protected Label Title { get; } = new() { Name = "Title", ThemeTypeVariation = ThemeVariations.HeadingLabel, HorizontalAlignment = HorizontalAlignment.Center };
+    protected Label Title { get; } = new()
+    {
+        Name = "Title", ThemeTypeVariation = ThemeVariations.HeadingLabel, HorizontalAlignment = HorizontalAlignment.Center,
+        AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(Inner, 0),
+    };
 
     public override void _Ready()
     {
@@ -40,21 +44,23 @@ internal abstract partial class TitledWindow : SheetWindow
     protected abstract void Fill();
 
     /// <summary>The large orange button, for what the player most likely wants.</summary>
-    protected void AddMainButton(string name, string textKey, Action onPressed)
+    protected Button AddMainButton(string name, string textKey, Action onPressed)
     {
         var place = new Control { CustomMinimumSize = MainButton, SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter, MouseFilter = Control.MouseFilterEnum.Ignore };
         var button = AddButton(place, name, textKey, 95, onPressed);
         button.ThemeTypeVariation = ThemeVariations.PrimaryLargeButton;
         (button.Size, button.Scale) = (MainButton / MainButtonScale, Vector2.One * MainButtonScale);
         Rows.AddChild(place);
+        return button;
     }
 
     /// <summary>The other choice, below the main button.</summary>
-    protected void AddSecondButton(string name, string textKey, Action onPressed)
+    protected Button AddSecondButton(string name, string textKey, Action onPressed)
     {
         var button = AddButton(Rows, name, textKey, 60, onPressed);
         button.CustomMinimumSize = new Vector2(520, Spacing.WindowButton);
         button.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        return button;
     }
 
     private static Button AddButton(Node parent, string name, string textKey, int size, Action onPressed)

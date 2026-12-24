@@ -18,11 +18,10 @@ internal sealed partial class NewItems : CanvasLayer
     private readonly VBoxContainer _rows = new() { Name = "Rows", MouseFilter = Control.MouseFilterEnum.Ignore };
     private ShopState _state = null!;
     private ILocalizer _texts = null!;
-    private Action<BaseButton> _addClick = null!;
 
     public event Action? LoadoutPressed;
 
-    public void Setup(ShopState state, ILocalizer texts, Action<BaseButton> addClick) => (_state, _texts, _addClick) = (state, texts, addClick);
+    public void Setup(ShopState state, ILocalizer texts) => (_state, _texts) = (state, texts);
 
     public override void _Ready()
     {
@@ -118,7 +117,6 @@ internal sealed partial class NewItems : CanvasLayer
             Close();
             action?.Invoke();
         };
-        _addClick(button);
         _rows.AddChild(button);
     }
 

@@ -15,10 +15,6 @@ namespace Runepawn.Client.ShopView;
 /// </summary>
 internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
 {
-    /// <summary>The strip with the title and the balances.</summary>
-    private const float BarHeight = 136;
-    /// <summary>The picture of the strip reaches this much below its line.</summary>
-    private const float BarEdge = 20;
     private const float LargeCard = 328, SmallCard = 240, Gap = 24, LabelGap = 16;
     private const float WideRibbon = 856, NarrowRibbon = 504;
     private const float BundleWidth = 680, BundleHeight = 136;
@@ -28,12 +24,9 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
     private static readonly Color Ember = new("f0744a");
 
     private readonly CancellationTokenSource _closed = new();
-    private readonly AudioStreamPlayer _click = new() { Name = "Click", Bus = AudioBuses.Effects };
     private readonly CharacterWindow _character = new() { Name = "Character" };
     private readonly SetWindow _set = new() { Name = "Set" };
     private readonly NewItems _new = new() { Name = "New" };
-    private readonly BalancePlate _crowns = new(Currency.Crowns, new Vector2(352, 24));
-    private readonly BalancePlate _runes = new(Currency.Runes, new Vector2(704, 24));
     private ShopState _state = null!;
     private ILocalizer _texts = null!;
     private IClientEventBus _events = null!;
@@ -46,31 +39,28 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         _events = services.GetRequiredService<IClientEventBus>();
     }
 
+    /// <summary>The menu does not add its own click to the buttons of a mounted tab.</summary>
+    public override void _EnterTree() => AddChild(new ButtonSound(this));
+
     public override void _Ready()
     {
-        _click.Stream = GD.Load<AudioStream>($"{AssetFolders.Sounds}{SoundNames.ButtonPress}.wav");
-        AddChild(_click);
-        var header = GetNode<Control>("%Header");
-        header.AddChild(_crowns);
-        header.AddChild(_runes);
         foreach (var window in new OfferWindow[] { _character, _set })
         {
-            window.Setup(_texts, AddClick);
+            window.Setup(_texts);
             AddChild(window);
         }
-        _new.Setup(_state, _texts, AddClick);
+        _new.Setup(_state, _texts);
         AddChild(_new);
         _new.LoadoutPressed += () => _events.Publish(new TabRequested(ScreenId.Loadout));
 
         var retry = GetNode<Button>("%Retry");
         retry.Pressed += Load;
-        AddClick(retry);
         var clock = new Godot.Timer { WaitTime = 1, Autostart = true };
         clock.Timeout += OnSecond;
         AddChild(clock);
 
-        ItemRectChanged += FitBar;
-        FitBar();
+        ItemRectChanged += FitBackdrop;
+        FitBackdrop();
         _state.Changed += Render;
         // The balance changes with every match.
         VisibilityChanged += OnVisibilityChanged;
@@ -122,13 +112,10 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
             : _texts.Translate("shop.today.minutes", Math.Max(1, (int)Math.Ceiling(left.TotalMinutes)));
     }
 
-    /// <summary>The strip and the wall also cover the place next to the camera, which App leaves free.</summary>
-    private void FitBar()
+    /// <summary>The wall also covers the place next to the camera, which App leaves free.</summary>
+    private void FitBackdrop()
     {
         var above = Math.Max(0, GlobalPosition.Y);
-        var bar = GetNode<Control>("%Bar");
-        bar.Position = new Vector2(0, -above);
-        bar.Size = new Vector2(Size.X, above + BarHeight + BarEdge);
         var backdrop = GetNode<Control>("%Backdrop");
         backdrop.Position = new Vector2(0, -above);
         backdrop.Size = new Vector2(Size.X, above + Size.Y);
@@ -140,9 +127,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         GetNode<Control>("%Message").Visible = !_state.IsLoaded;
         GetNode<Label>("%MessageText").Text = _state.LoadError is { } error ? "error." + error.Code : "shop.loading";
         GetNode<Button>("%Retry").Visible = _state.LoadError is not null;
-        _crowns.Visible = _runes.Visible = _state.IsLoaded;
-        _crowns.Show(_state.Wallet.Crowns);
-        _runes.Show(_state.Wallet.Runes);
+        GetNode<ScreenHeader>("%Header").Show(_state.IsLoaded ? _state.Wallet : null);
         if (!_state.IsLoaded) return;
 
         var column = GetNode<Container>("%Column");
@@ -199,7 +184,6 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         button.AddChild(number);
         number.Ready += () => number.AddThemeFontOverride("font", number.GetThemeFont("font", ThemeVariations.PriceLabel));
         button.Pressed += () => _set.Open(shelf, offer, Payment(new Price(0, offer.Runes), [Currency.Runes], _set, _ => _state.BuyAsync(offer, _closed.Token)));
-        AddClick(button);
         place.AddChild(button);
         return section;
     }
@@ -332,10 +316,6 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         plate = new Rect2(0, height + LabelGap, width, Plates.Height);
         var button = new CardButton { Name = name, CustomMinimumSize = new Vector2(width, plate.End.Y) };
         button.AddChild(card);
-        AddClick(button);
         return button;
     }
-
-    /// <summary>The menu does not add its own click to the buttons of a mounted tab.</summary>
-    private void AddClick(BaseButton button) => button.ButtonDown += () => _click.Play();
 }

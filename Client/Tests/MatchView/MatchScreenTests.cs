@@ -336,7 +336,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             await NextFrameAsync();
             await NextFrameAsync();
             CheckButtons("message");
-            Check(hud.Message.GetGlobalRect().Encloses(_screen.GetViewportRect()), $"{size}: the message does not cover the screen.");
+            Check(_screen.GetGlobalRect().Encloses(hud.Message.Frame.GetGlobalRect()), $"{size}: the message is at {hud.Message.Frame.GetGlobalRect()}.");
             hud.ShowProblem(null);
 
             foreach (var (window, open) in new (SheetWindow, Action)[] { (hud.Menu, hud.Menu.Open), (hud.Leave, () => hud.Leave.Open("Result", penalty: true)), (hud.Finished, () => hud.Finished.Open(2, 2)) })

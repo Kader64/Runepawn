@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Game;
 
@@ -23,6 +24,6 @@ internal sealed partial class HomeRow : HBoxContainer
     public void Show(int count)
     {
         for (var i = 0; i < _pawns.Length; i++)
-            _pawns[i].Texture = HudStyle.Ui(i < count ? HomeIcon : UiNames.IconPawnNotHome);
+            _pawns[i].Texture = Look.Ui(i < count ? HomeIcon : UiNames.IconPawnNotHome);
     }
 }

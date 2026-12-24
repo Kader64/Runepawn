@@ -519,7 +519,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         await NextFrameAsync();
         Equal("RB", Letters());
 
-        string Letters() => string.Concat(players.GetChildren().OfType<PanelContainer>().Select(p => p.GetChild<Label>(0).Text));
+        string Letters() => string.Concat(players.GetChildren().OfType<Avatar>().Where(p => !p.IsQueuedForDeletion()).Select(p => p.GetChildren().OfType<Label>().Single().Text));
     }
 
     [EngineTest]

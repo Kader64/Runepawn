@@ -26,7 +26,6 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     private const int SetNameFont = 54;
 
     private readonly CancellationTokenSource _closed = new();
-    private readonly AudioStreamPlayer _click = new() { Name = "Click", Bus = AudioBuses.Effects };
     private LoadoutEditor _editor = null!;
     private ILocalizer _texts = null!;
     private IScreenNavigator _navigator = null!;
@@ -46,13 +45,14 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         _navigator = services.GetRequiredService<IScreenNavigator>();
     }
 
+    /// <summary>The menu does not add its own click to the buttons of a mounted tab.</summary>
+    public override void _EnterTree() => AddChild(new ButtonSound(this));
+
     public override void _Ready()
     {
         _case = GetNode<PawnCase>("%Case");
 
-        _click.Stream = GD.Load<AudioStream>($"{AssetFolders.Sounds}{SoundNames.ButtonPress}.wav");
-        AddChild(_click);
-        _details.Setup(_texts, AddClick);
+        _details.Setup(_texts);
         AddChild(_details);
 
         // As a tab, the menu draws the background and its own bar is the way out.
@@ -69,8 +69,6 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         AddFilters();
         var count = GetNode<Label>("%SetCount");
         count.AddThemeFontOverride("font", count.GetThemeFont("font", ThemeVariations.PriceLabel));
-        // The window adds the sound to its buttons itself.
-        foreach (var button in FindChildren("*", nameof(BaseButton), owned: false).Where(button => !_details.IsAncestorOf(button))) AddClick((BaseButton)button);
 
         Resized += FitColumns;
         FitColumns();
@@ -170,7 +168,6 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         {
             var card = CollectionCard.ForPawn(pawn, SetOf(pawn)?.Id, StateOf(_editor.Owns(pawn.Id), _editor.SlotOf(pawn.Id) >= 0, _editor.PriceOf(pawn.Id)));
             card.Pressed += () => ShowPawn(pawn);
-            AddClick(card);
             grid.AddChild(card);
         }
         GetNode<Control>("%NoPawns").Visible = grid.GetChildCount() == 0;
@@ -200,7 +197,6 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
             var card = CollectionCard.ForCommander(
                 commander, StateOf(_editor.Owns(commander.Id), _editor.Commander == commander.Id, _editor.PriceOf(commander.Id)));
             card.Pressed += () => ShowCommander(commander);
-            AddClick(card);
             grid.AddChild(card);
         }
     }
@@ -337,7 +333,6 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
                 RenderPawns();
                 GetNode<ScrollContainer>("%SetScroll").EnsureControlVisible(button);
             };
-            AddClick(button);
             GetNode("%SetFilters").AddChild(button);
         }
     }
@@ -384,7 +379,4 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
             if (row.GetCombinedMinimumSize().X <= _case.CustomMinimumSize.X) return;
         }
     }
-
-    /// <summary>The menu does not add its own click to the buttons of a mounted tab.</summary>
-    private void AddClick(BaseButton button) => button.ButtonDown += () => _click.Play();
 }

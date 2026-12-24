@@ -1,5 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
+[ext_resource type="Script" path="res://Ui/ScreenHeader.cs" id="header"]
 [ext_resource type="Script" path="res://Modules/ShopView/ShopScreen.cs" id="1"]
 [ext_resource type="Script" path="res://Ui/SpringScroll.cs" id="2"]
 [ext_resource type="Script" path="res://Modules/ShopView/ShopPage.cs" id="3"]
@@ -79,29 +80,13 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 136
 
-[node name="Bar" type="PanelContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 0
-theme_type_variation = &"TopBarPanel"
-
 [node name="Header" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -516.0
-offset_right = 516.0
+anchors_preset = 10
+anchor_right = 1.0
 offset_bottom = 136.0
 grow_horizontal = 2
 mouse_filter = 2
-
-[node name="Title" type="Label" parent="Header"]
-layout_mode = 0
-offset_top = -14.0
-offset_right = 340.0
-offset_bottom = 122.0
-theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 96
-text = "shop.title"
-vertical_alignment = 1
+script = ExtResource("header")
+Title = "shop.title"

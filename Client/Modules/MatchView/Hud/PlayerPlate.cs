@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 
 namespace Runepawn.Client.MatchView.Hud;
 
@@ -31,7 +32,7 @@ internal sealed partial class PlayerPlate(SeatInfo player, bool large, bool mirr
         _texts.AddChild(role);
         AddChild(_panel);
         AddChild(_avatar);
-        _avatar.ShowPlayer(player);
+        _avatar.Show(player.Name, player.IsBot, player.Style.Avatar);
         AddChild(_texts);
         Resized += Arrange;
         Arrange();

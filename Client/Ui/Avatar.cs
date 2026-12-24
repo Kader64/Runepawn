@@ -1,7 +1,8 @@
+using System.Globalization;
 using Godot;
 using Runepawn.Contracts.Assets;
 
-namespace Runepawn.Client.MatchView.Hud;
+namespace Runepawn.Client.Ui;
 
 /// <summary>The first letter of a player's name, or a robot for a bot, in a gold frame that keeps its shape in every size.</summary>
 internal sealed partial class Avatar : Control
@@ -10,8 +11,8 @@ internal sealed partial class Avatar : Control
     private const float Drawn = 132;
 
     private readonly PanelContainer _frame = new() { MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Label _letter = HudStyle.Outlined(HudStyle.Text(80, HorizontalAlignment.Center), 18);
-    private readonly TextureRect _robot = HudStyle.Picture(HudStyle.Ui(UiNames.IconBot));
+    private readonly Label _letter = Look.Plain("", ThemeVariations.SubheadingLabel, default, align: HorizontalAlignment.Center);
+    private readonly TextureRect _robot = Look.Picture(Look.Ui(UiNames.IconBot), default);
 
     public override void _Ready()
     {
@@ -22,18 +23,19 @@ internal sealed partial class Avatar : Control
         Arrange();
     }
 
-    public void ShowPlayer(SeatInfo player)
+    /// <param name="frame">One of the avatar panels in <see cref="ThemeVariations"/>.</param>
+    public void Show(string name, bool isBot = false, string frame = ThemeVariations.AvatarPanel)
     {
-        _frame.ThemeTypeVariation = player.Style.Avatar;
-        _letter.Text = HudStyle.FirstLetter(player.Name);
-        (_letter.Visible, _robot.Visible) = (!player.IsBot, player.IsBot);
+        _frame.ThemeTypeVariation = frame;
+        _letter.Text = name.Length == 0 ? "" : StringInfo.GetNextTextElement(name).ToUpperInvariant();
+        (_letter.Visible, _robot.Visible) = (!isBot, isBot);
     }
 
     private void Arrange()
     {
         var side = Size.Y;
         (_frame.Scale, _frame.Size) = (Vector2.One * side / Drawn, Vector2.One * Drawn);
-        HudStyle.Sized(_letter, Mathf.RoundToInt(side * 0.55f));
+        _letter.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(side * 0.55f));
         var outline = Mathf.RoundToInt(side * 0.12f);
         _letter.AddThemeConstantOverride("outline_size", outline);
         _letter.AddThemeConstantOverride("shadow_outline_size", outline);

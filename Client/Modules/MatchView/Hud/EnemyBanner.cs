@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Client;
 
 namespace Runepawn.Client.MatchView.Hud;
@@ -36,7 +37,7 @@ internal sealed partial class EnemyBanner(SeatInfo player, ILocalizer localizer)
         // From edge to edge, over the frame of the banner.
         var avatar = new Avatar { Size = new Vector2(Height, Height) };
         AddChild(avatar);
-        avatar.ShowPlayer(Player);
+        avatar.Show(Player.Name, Player.IsBot, Player.Style.Avatar);
         ShowBot(false);
     }
 

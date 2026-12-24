@@ -1,6 +1,7 @@
 using Godot;
 using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.MatchView.Stage;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 
@@ -20,14 +21,14 @@ internal sealed partial class IntroOverlay : Control
     private readonly Timeline _timeline;
     private readonly ILocalizer _localizer;
     private readonly Func<bool> _isBoardPrepared;
-    private readonly TextureRect _background = HudStyle.Picture(HudStyle.Ui(UiNames.BackgroundMatch));
+    private readonly TextureRect _background = HudStyle.Picture(Look.Ui(UiNames.BackgroundMatch));
     /// <summary>Everything that has to stay in the safe area, in the size of the design.</summary>
     private readonly Control _content = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _title = HudStyle.Outlined(HudStyle.Text(108, HorizontalAlignment.Center), 30);
-    private readonly TextureRect _ornament = HudStyle.Picture(HudStyle.Ui(UiNames.Ornament));
+    private readonly TextureRect _ornament = HudStyle.Picture(Look.Ui(UiNames.Ornament));
     /// <summary>From the top to the bottom.</summary>
     private readonly List<PlayerPlate> _plates = [];
-    private readonly TextureRect _versus = HudStyle.Picture(HudStyle.Ui(UiNames.Versus));
+    private readonly TextureRect _versus = HudStyle.Picture(Look.Ui(UiNames.Versus));
     private readonly Label _versusText = HudStyle.Outlined(HudStyle.Text(70, HorizontalAlignment.Center), 24);
     private readonly Label _starts = HudStyle.Outlined(HudStyle.Text(64, HorizontalAlignment.Center), 20);
     private CancellationTokenSource? _skip;
