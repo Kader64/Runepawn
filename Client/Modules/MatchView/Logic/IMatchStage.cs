@@ -3,6 +3,24 @@ using Runepawn.Contracts.Game;
 
 namespace Runepawn.Client.MatchView.Logic;
 
+/// <summary>What a pawn can leave on a track tile.</summary>
+internal enum BoardObjectKind
+{
+    Trap,
+    Rune,
+}
+
+/// <summary>One thing on the board, as the state has it.</summary>
+internal readonly record struct BoardObject(BoardObjectKind Kind, int TrackIndex, int OwnerSeat)
+{
+    /// <summary>Everything that lies on the board. A new kind needs only a line here.</summary>
+    public static IEnumerable<BoardObject> In(GameView view) =>
+    [
+        .. view.Traps.Select(trap => new BoardObject(BoardObjectKind.Trap, trap.TrackIndex, trap.Owner.Seat)),
+        .. view.Runes.Select(rune => new BoardObject(BoardObjectKind.Rune, rune.TrackIndex, rune.Owner.Seat)),
+    ];
+}
+
 /// <summary>The board. Every task ends when its animation does and is cancelled when a new snapshot arrives.</summary>
 internal interface IMatchStage
 {
@@ -32,9 +50,11 @@ internal interface IMatchStage
     /// <param name="turnsLeft"><c>null</c> removes the effect.</param>
     void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft);
 
-    /// <param name="ownerSeat"><c>null</c> removes the trap.</param>
-    void SetTrap(int trackIndex, int? ownerSeat);
-    Task TriggerTrapAsync(int trackIndex, CancellationToken cancellation);
+    /// <summary>A tile has room for one thing.</summary>
+    void PutObject(BoardObjectKind kind, int trackIndex, int ownerSeat);
+    void RemoveObject(int trackIndex);
+    /// <summary>The thing works on the pawn that stopped on it and disappears.</summary>
+    Task UseObjectAsync(int trackIndex, CancellationToken cancellation);
 
     Task WaitAsync(double seconds, CancellationToken cancellation);
 

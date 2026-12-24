@@ -79,6 +79,29 @@ internal sealed class SetTrap : AbilityUse
     }
 }
 
+/// <summary>Leaves a rune, which is worth as much as there are allied pawns to use it.</summary>
+internal sealed class SetRune(BotWeights weights) : AbilityUse
+{
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        if (after[use.Pawn] is not { IsOnTrack: true } pawn) return false;
+        after.AddWorth(weights.Rune * after.AlliesOf(pawn)
+            .Count(ally => ally.DistanceTo(pawn.Tile) is { } distance && distance <= weights.RuneRange));
+        return true;
+    }
+}
+
+/// <summary>Moves an enemy back.</summary>
+internal sealed class SendBack(int steps) : AbilityUse
+{
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        if (use.Target is not { } enemy) return false;
+        after.MoveBack(enemy, steps);
+        return true;
+    }
+}
+
 /// <summary>Takes the pawn to another tile without using the turn.</summary>
 internal sealed class Reposition : AbilityUse
 {

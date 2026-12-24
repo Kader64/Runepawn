@@ -43,6 +43,12 @@ internal sealed record BotWeights
     /// <summary>What a potion of the Alchemist is worth.</summary>
     public double Potion { get; init; } = 2;
 
+    /// <summary>What a rune is worth for each allied pawn that approaches it.</summary>
+    public double Rune { get; init; } = 4;
+
+    /// <summary>How far behind a rune an allied pawn counts as approaching it.</summary>
+    public int RuneRange { get; init; } = 12;
+
     /// <summary>What the chance of an extra roll is worth to a raging Berserker, for each turn.</summary>
     public double RageTurn { get; init; } = 1.5;
 

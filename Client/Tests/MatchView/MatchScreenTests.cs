@@ -57,20 +57,23 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
-    public async Task Traps_show_the_colour_of_their_owner()
+    public async Task Things_on_the_board_show_the_colour_of_their_owner()
     {
         await OpenAsync(1, m => m.View.Traps.Count == 0);
-        // Seat 1 is watching, so seat 0 is the enemy.
-        _screen.Stage.SetTrap(3, 0);
-        Equal(Palette.Player(false), PlateColor());
-        _screen.Stage.SetTrap(3, 1);
-        await NextFrameAsync();
-        Equal(Palette.Player(true), PlateColor());
-
-        Color PlateColor()
+        foreach (var kind in Enum.GetValues<BoardObjectKind>())
         {
-            var trap = _screen.Stage.FindChildren("Trap", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>().Last();
-            return Enumerable.Range(0, trap.Mesh.GetSurfaceCount()).Select(trap.GetActiveMaterial)
+            // Seat 1 is watching, so seat 0 is the enemy.
+            _screen.Stage.PutObject(kind, 3, 0);
+            Equal(Palette.Player(false), OwnerColor(kind));
+            _screen.Stage.PutObject(kind, 3, 1);
+            await NextFrameAsync();
+            Equal(Palette.Player(true), OwnerColor(kind));
+        }
+
+        Color OwnerColor(BoardObjectKind kind)
+        {
+            var shape = _screen.Stage.FindChildren(kind.ToString(), nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>().Last();
+            return Enumerable.Range(0, shape.Mesh.GetSurfaceCount()).Select(shape.GetActiveMaterial)
                 .OfType<BaseMaterial3D>().First(m => m.ResourceName == ModelNames.PlayerColorMaterial).AlbedoColor;
         }
     }

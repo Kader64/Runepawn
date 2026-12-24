@@ -42,7 +42,7 @@ A section of the loadout has its name on the left and the line with gems after i
 - A figure stays inside the window of its card with everything it holds or wears.
 - A character card is drawn on 240 x 322 units. The icon of the ability is 40 x 40 at (28, 28), the same distance from the top and the side of the window and clear of its cut corner. The letters of the name are centered on y = 274.
 - Behind the figure of a card are a pale sun in two rings and mountains only at the sides, all in the colors of the set. The middle stays bright and far away. No particles.
-- A dark card is one the player can do nothing with here: owned in the shop, not owned in the loadout. A character of the loadout has the gold frame and the plate "Equipped" in the place of a price. No check marks on cards.
+- A dark card is one the player can do nothing with here: owned in the shop, not owned in the loadout. A character of the loadout has only the plate "Equipped" in the place of a price, and its pawns come first in the list. No check marks on cards.
 - Every card gets a little smaller under the finger.
 - A button that is blocked, e.g. by a price that is too high, looks switched off but still answers: it moves a little to the sides, and the reason (the balance and the note) gets a red tint that fades. Nothing jumps or grows.
 - A character card always has the icon that says what limits the ability, on every screen.

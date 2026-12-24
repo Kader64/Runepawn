@@ -29,7 +29,7 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `CharacterWindow` | An `OfferWindow` about one pawn or commander. The same on every screen, only its end differs: an action, or a note and the prices |
 | `WindowButtons` | The main and the second button at the bottom of a window |
 | `FoldLine` | A line with an arrow that unfolds and folds the text above it |
-| `CharacterCard` | Drawn card of a character. Dark when nothing can be done with it on this screen, with a gold frame when chosen |
+| `CharacterCard` | Drawn card of a character. Dark when nothing can be done with it on this screen |
 | `CommanderPortrait` | Oblong picture of the commander of a loadout in a gold frame |
 | `ScreenHeader` | The bar at the top of a screen: the title, and the balances where something is for sale |
 | `ScreenMessage` | What a screen shows until its content is loaded, and the button to try again after an error |

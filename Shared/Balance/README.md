@@ -48,6 +48,8 @@ Keywords such as `**Line of Sight**` stand between `**` and are shown in gold. N
 | `rebirth` | `chance` | Chance to be reborn without stacks, in percent |
 | `rebirth` | `chancePerStack` | What every captured enemy adds, in percent |
 | `brew` | `shieldTurns` | Rounds that the shield from a potion lasts |
+| `turn_back_time` | `steps` | Tiles that the enemy is moved back |
+| `rune_of_protection` | `shieldTurns` | Rounds that the shield from a rune lasts |
 
 | Commander | Value | Meaning |
 | --- | --- | --- |

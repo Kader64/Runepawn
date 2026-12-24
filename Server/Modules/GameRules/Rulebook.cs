@@ -35,6 +35,8 @@ internal sealed record Rulebook(
             [StatusEffects.Shield] = new ShieldMovedPawn(balance.Of(AbilityIds.Brew).Value("shieldTurns")),
             [StatusEffects.Renewal] = new RenewAbility(),
         };
+        var trap = new Trap();
+        var rune = new Rune(balance.Of(AbilityIds.RuneOfProtection).Value("shieldTurns"));
         var abilities = new Dictionary<PawnTypeId, Ability>
         {
             [PawnTypes.Wolf] = Passive(AbilityIds.Scent,
@@ -43,7 +45,7 @@ internal sealed record Rulebook(
             [PawnTypes.Wizard] = Active(AbilityIds.Teleport, Targets.AlliesOnTrack, new SwapPlaces()),
             [PawnTypes.Poisoner] = Active(AbilityIds.ToxicShot, Targets.EnemiesOnTrack,
                 new ApplyStatus(StatusEffects.Poison, balance.Of(AbilityIds.ToxicShot).Value("poisonTurns"))),
-            [PawnTypes.Trapper] = Active(AbilityIds.PlaceTrap, Targets.None, new LayTrap()),
+            [PawnTypes.Trapper] = Active(AbilityIds.PlaceTrap, Targets.None, new LeaveOnTile(trap)),
             [PawnTypes.Assassin] = Active(AbilityIds.Backstab, Targets.EnemiesOnTrack,
                 new JumpBehind(balance.Of(AbilityIds.Backstab).Value("sightRange"))),
             [PawnTypes.Inferno] = Passive(AbilityIds.EternalFlame,
@@ -67,6 +69,10 @@ internal sealed record Rulebook(
             [PawnTypes.Phoenix] = Passive(AbilityIds.Rebirth, new RiseAgain(
                 balance.Of(AbilityIds.Rebirth).Value("chance"), balance.Of(AbilityIds.Rebirth).Value("chancePerStack"))),
             [PawnTypes.Alchemist] = Active(AbilityIds.Brew, Targets.None, new DrawWaitingEffect([.. waiting.Keys])),
+            [PawnTypes.Shaman] = Passive(AbilityIds.AncestralSpirits, new SpeedAfterLoss(AbilityIds.AncestralSpirits)),
+            [PawnTypes.Chronomancer] = Active(AbilityIds.TurnBackTime, Targets.EnemiesOnTrack,
+                new PushBack(balance.Of(AbilityIds.TurnBackTime).Value("steps"))),
+            [PawnTypes.Runemage] = Active(AbilityIds.RuneOfProtection, Targets.None, new LeaveOnTile(rune)),
         };
         var commanders = new Dictionary<CommanderId, Commander>
         {
@@ -81,7 +87,7 @@ internal sealed record Rulebook(
             [StatusEffects.Shield] = new Shield(),
             [StatusEffects.Rage] = new Rage(),
         };
-        return new Rulebook(abilities, commanders, statuses, waiting, [new Trap()], balance.Rules.SureSixAfterTurns);
+        return new Rulebook(abilities, commanders, statuses, waiting, [trap, rune], balance.Rules.SureSixAfterTurns);
 
         Ability Passive(AbilityId id, params IReadOnlyList<PassivePart> parts) => new(id, balance.Of(id).Kind, null, parts);
         Ability Active(AbilityId id, Targeting targets, ActiveEffect effect, params IReadOnlyList<PassivePart> parts) =>

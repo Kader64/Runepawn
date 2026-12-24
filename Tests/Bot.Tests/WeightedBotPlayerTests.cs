@@ -18,7 +18,8 @@ public sealed class WeightedBotPlayerTests
     /// <summary>Fixed here, so that a change of the balance file does not break the tests.</summary>
     private static readonly BotBalance Balance = new(
         PoisonTurns: 6, FireRadius: 2, BurningTurns: 3, PullRange: 5, Souls: new Dictionary<int, int> { [2] = 3, [3] = 5, [4] = 7 }, StunTurns: 1,
-        SnowballStunTurns: 1, RageTurns: 3, RebirthChance: stacks => Math.Min(1, 0.25 + stacks * 0.25), StarvationCaptures: total => (total + 1) / 2);
+        SnowballStunTurns: 1, RageTurns: 3, RebirthChance: stacks => Math.Min(1, 0.25 + stacks * 0.25), PushSteps: 3, RuneShieldTurns: 1,
+        StarvationCaptures: total => (total + 1) / 2);
 
     private static readonly LegalAction Roll = Simple(new RollDice());
     private static readonly LegalAction Reroll = Simple(new RerollDice());
@@ -333,6 +334,25 @@ public sealed class WeightedBotPlayerTests
         var view = new BoardBuilder().With(0, 0, 5, PawnTypes.Alchemist).WithCooldownAbility(0, 0).View(TurnPhase.BeforeRoll);
 
         AlwaysChooses(Ability(0), view, Roll);
+    }
+
+    [Fact]
+    public void Chronomancer_sends_back_the_enemy_that_threatens_a_pawn()
+    {
+        // The first enemy is 4 tiles behind the Chronomancer, the second one has already passed it.
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 8, PawnTypes.Chronomancer).With(1, 0, 4).With(1, 1, 12).View(TurnPhase.AfterMove);
+
+        AlwaysChooses(Ability(0, Enemy(0)), view, Ability(0, Enemy(1)), End);
+    }
+
+    [Fact]
+    public void Runemage_sets_a_rune_only_when_its_pawns_can_use_it()
+    {
+        var alone = new BoardBuilder().With(0, 0, 20, PawnTypes.Runemage);
+        var followed = new BoardBuilder().With(0, 0, 20, PawnTypes.Runemage).With(0, 1, 15);
+
+        AlwaysChooses(End, alone.View(TurnPhase.AfterMove), Ability(0));
+        AlwaysChooses(Ability(0), followed.View(TurnPhase.AfterMove), End);
     }
 
     [Fact]

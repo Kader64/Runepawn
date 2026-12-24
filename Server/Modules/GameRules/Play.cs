@@ -177,6 +177,9 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         Emit(new StacksChanged(pawn, stacks));
     }
 
+    /// <summary>Something already lies on the tile.</summary>
+    public bool HasObject(int trackIndex) => rules.Objects.Any(kind => kind.IsOn(this, trackIndex));
+
     /// <summary>Lets the things on the board work on a pawn that has just stopped on a new tile.</summary>
     /// <returns><c>true</c> when the pawn was captured, which ends its move.</returns>
     public bool EnterTile(PawnRef pawn) =>

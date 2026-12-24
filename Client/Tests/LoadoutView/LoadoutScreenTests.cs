@@ -59,18 +59,18 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Check(!_screen.GetNode<Control>("%SetHeader").Visible, "All sets have no common ribbon.");
 
         Press(SetFilters[2]);
-        Equal(3, Cards("%PawnGrid").Count);
+        Equal(4, Cards("%PawnGrid").Count);
         Check(_screen.GetNode<Control>("%SetHeader").Visible, "The ribbon names the set.");
         Equal("set.barbarians.name", _screen.GetNode<Label>("%SetHeader/Ribbon/Name").Text);
-        Equal("2/4", _screen.GetNode<Label>("%SetHeader/Ribbon/Count").Text);
+        Equal("3/4", _screen.GetNode<Label>("%SetHeader/Ribbon/Count").Text);
 
-        // Both filters count: of the three only the Wolf is passive.
+        // Both filters count: only the Wolf and the Shaman are passive.
         Press(_screen.GetNode("%Filters").GetChild<Button>(1));
-        Equal(1, Cards("%PawnGrid").Count);
+        Equal(2, Cards("%PawnGrid").Count);
 
         Press(SetFilters[0]);
         Press(_screen.GetNode("%Filters").GetChild<Button>(0));
-        Equal(15, Cards("%PawnGrid").Count);
+        Equal(18, Cards("%PawnGrid").Count);
         Check(!_screen.GetNode<Control>("%SetHeader").Visible, "The ribbon leaves with the set.");
     }
 

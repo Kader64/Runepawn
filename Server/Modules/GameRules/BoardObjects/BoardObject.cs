@@ -8,6 +8,13 @@ namespace Runepawn.Server.GameRules.BoardObjects;
 /// </summary>
 internal abstract class BoardObject
 {
+    /// <summary>One of these lies on the track tile, whoever left it there.</summary>
+    public virtual bool IsOn(Play play, int trackIndex) => false;
+
+    /// <summary>Leaves a new one on a tile where nothing lies yet.</summary>
+    public virtual void Place(Play play, PawnRef owner, int trackIndex) =>
+        throw new NotSupportedException($"No pawn can leave a {GetType().Name}.");
+
     /// <summary>Called for a pawn that ended its move on a new track tile, before it captures anyone there.</summary>
     /// <returns><c>true</c> when the pawn was captured, which ends its move.</returns>
     public virtual bool OnPawnEntered(Play play, PawnState pawn) => false;

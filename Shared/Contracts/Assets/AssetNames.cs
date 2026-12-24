@@ -26,6 +26,8 @@ public static class ModelNames
     public const string PawnBase = "pawn_base";
     /// <summary>A trap on a tile. Its plate has the color of the owner.</summary>
     public const string Trap = "trap";
+    /// <summary>A protective rune on a tile. Its ring has the color of the owner.</summary>
+    public const string Rune = "rune";
 
     /// <summary>Node in the base model to which the head is attached.</summary>
     public const string HeadSocket = "HeadSocket";
@@ -78,14 +80,12 @@ public static class CardNames
 {
     public const string CommanderBackground = "background_commanders.svg";
     public const string CommanderFrame = "frame_commanders.svg";
-    public const string CommanderFrameChosen = "frame_commanders_chosen.svg";
 
     public static string Figure(PawnTypeId pawn) => $"{pawn.Value}.png";
     public static string Figure(CommanderId commander) => $"{commander.Value}.png";
     /// <summary>Mountains in the color of the set.</summary>
     public static string Background(PawnSetId set) => $"background_{set.Value}.svg";
-    /// <param name="chosen">With a gold rim.</param>
-    public static string Frame(PawnSetId set, bool chosen = false) => $"frame_{set.Value}{(chosen ? "_chosen" : "")}.svg";
+    public static string Frame(PawnSetId set) => $"frame_{set.Value}.svg";
 }
 
 /// <summary>

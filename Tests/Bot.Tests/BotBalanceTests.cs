@@ -9,7 +9,7 @@ public sealed class BotBalanceTests
     {
         var balance = BotBalance.Load();
 
-        Assert.All([balance.PoisonTurns, balance.FireRadius, balance.BurningTurns, balance.PullRange, balance.StunTurns, balance.SnowballStunTurns, balance.RageTurns, .. balance.Souls.Values],
+        Assert.All([balance.PoisonTurns, balance.FireRadius, balance.BurningTurns, balance.PullRange, balance.StunTurns, balance.SnowballStunTurns, balance.RageTurns, balance.PushSteps, balance.RuneShieldTurns, .. balance.Souls.Values],
             number => Assert.True(number > 0));
         Assert.InRange(balance.StarvationCaptures(3), 1, 3);
     }
@@ -32,7 +32,9 @@ public sealed class BotBalanceTests
                 { "ability": { "id": "snowball", "values": { "stunTurns": 17 } } },
                 { "ability": { "id": "rage", "values": { "rageTurns": 18 } } },
                 { "ability": { "id": "rebirth", "values": { "chance": 20, "chancePerStack": 30 } } },
-                { "ability": { "id": "starvation", "values": { "captures": {{captures}} } } }
+                { "ability": { "id": "starvation", "values": { "captures": {{captures}} } } },
+                { "ability": { "id": "turn_back_time", "values": { "steps": 21 } } },
+                { "ability": { "id": "rune_of_protection", "values": { "shieldTurns": 22 } } }
               ]
             }
             """);
@@ -40,6 +42,7 @@ public sealed class BotBalanceTests
         Assert.Equal((11, 12, 13, 14, 15, 16),
             (balance.PoisonTurns, balance.FireRadius, balance.BurningTurns, balance.PullRange, balance.Souls[2], balance.StunTurns));
         Assert.Equal((17, 18, 0.2, 0.8, 1), (balance.SnowballStunTurns, balance.RageTurns, balance.RebirthChance(0), balance.RebirthChance(2), balance.RebirthChance(3)));
+        Assert.Equal((21, 22), (balance.PushSteps, balance.RuneShieldTurns));
         Assert.Equal((25, 35), (balance.Souls[3], balance.Souls[4]));
         Assert.Equal(captured, balance.StarvationCaptures(pawns));
     }

@@ -235,15 +235,10 @@ def character_cards():
     for name, palette in CARDS.items():
         save(f"background_{name}", backgrounds.character_card(name), folder=CARDS_FOLDER)
         top, bottom, edge = PALETTES[palette]
-        for chosen in (False, True):
-            rim = 8 if chosen else 0
-            body = f'<path fill-rule="evenodd" d="{octagon(3, 3, 234, 316, 30)}{window}" fill="{OUTLINE}" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
-            body += hollow(6, 14, 228, 302, 28, "#8a4f14" if chosen else edge)
-            if chosen:
-                body += hollow(6, 6, 228, 302, 28, "url(#rim)")
-            body += hollow(6 + rim, 6 + rim, 228 - 2 * rim, 302 - 2 * rim, 28 - rim * .4, "url(#face)")
-            body += f'<path d="{window}" fill="none" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
-            save_card(f"frame_{name}" + ("_chosen" if chosen else ""), body, vertical("face", top, bottom) + vertical("rim", GOLD_LIGHT, GOLD))
+        body = f'<path fill-rule="evenodd" d="{octagon(3, 3, 234, 316, 30)}{window}" fill="{OUTLINE}" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
+        body += hollow(6, 14, 228, 302, 28, edge) + hollow(6, 6, 228, 302, 28, "url(#face)")
+        body += f'<path d="{window}" fill="none" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
+        save_card(f"frame_{name}", body, vertical("face", top, bottom))
 
 
 def sets():

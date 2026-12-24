@@ -17,10 +17,10 @@ public sealed class CardFilesTests
 
         string[] expected =
         [
-            CardNames.CommanderBackground, CardNames.CommanderFrame, CardNames.CommanderFrameChosen,
+            CardNames.CommanderBackground, CardNames.CommanderFrame,
             .. Ids("pawns").Select(id => CardNames.Figure(new PawnTypeId(id))),
             .. Ids("commanders").Select(id => CardNames.Figure(new CommanderId(id))),
-            .. Ids("sets").Select(id => new PawnSetId(id)).SelectMany(set => new[] { CardNames.Background(set), CardNames.Frame(set), CardNames.Frame(set, chosen: true) }),
+            .. Ids("sets").Select(id => new PawnSetId(id)).SelectMany(set => new[] { CardNames.Background(set), CardNames.Frame(set) }),
         ];
         var folder = PathOf("../../../Client/" + AssetFolders.Cards["res://".Length..]);
         var files = Directory.GetFiles(folder).Select(file => Path.GetFileName(file)!).ToList();

@@ -30,6 +30,9 @@ namespace Runepawn.Contracts.Game;
 [JsonDerivedType(typeof(TrapPlaced), "trapPlaced")]
 [JsonDerivedType(typeof(TrapTriggered), "trapTriggered")]
 [JsonDerivedType(typeof(TrapRemoved), "trapRemoved")]
+[JsonDerivedType(typeof(RunePlaced), "runePlaced")]
+[JsonDerivedType(typeof(RuneUsed), "runeUsed")]
+[JsonDerivedType(typeof(RuneRemoved), "runeRemoved")]
 [JsonDerivedType(typeof(PlayerFinished), "playerFinished")]
 public abstract record GameEvent;
 
@@ -49,8 +52,8 @@ public sealed record ExtraRollGranted(int Seat, PawnRef? OnlyFor = null) : GameE
 
 public sealed record PawnLeftBase(PawnRef Pawn, PawnLocation To) : GameEvent;
 
-/// <summary>A pawn walked along the track: by a roll, a charge, or pulled by a Siren.</summary>
-/// <param name="Steps">All tiles travelled, including every bonus. Negative when the pawn was pulled back.</param>
+/// <summary>A pawn walked along the track: by a roll, a charge, pulled by a Siren, or sent back by a Chronomancer.</summary>
+/// <param name="Steps">All tiles travelled, including every bonus. Negative when the pawn went back.</param>
 /// <param name="BonusSteps">The part that comes from the pawn's own ability, e.g. Scent. The one from a potion has its own <see cref="WaitingEffectUsed"/>.</param>
 public sealed record PawnMoved(PawnRef Pawn, PawnLocation From, PawnLocation To, int Steps, int BonusSteps) : GameEvent;
 
@@ -135,6 +138,15 @@ public sealed record TrapTriggered(PawnRef Owner, int TrackIndex, PawnRef Victim
 
 /// <summary>The trap disappeared without triggering.</summary>
 public sealed record TrapRemoved(PawnRef Owner, int TrackIndex) : GameEvent;
+
+/// <summary>A new rune, visible to everyone.</summary>
+public sealed record RunePlaced(PawnRef Owner, int TrackIndex) : GameEvent;
+
+/// <summary>An allied pawn stopped on the rune, which is gone now. Followed by the <see cref="EffectApplied"/> of its shield.</summary>
+public sealed record RuneUsed(PawnRef Owner, int TrackIndex, PawnRef Pawn) : GameEvent;
+
+/// <summary>The rune disappeared without being used.</summary>
+public sealed record RuneRemoved(PawnRef Owner, int TrackIndex) : GameEvent;
 
 /// <summary>The player brought all pawns to Home and has no more turns.</summary>
 /// <param name="Place">1 is the winner. The match goes on until only one player has not finished.</param>

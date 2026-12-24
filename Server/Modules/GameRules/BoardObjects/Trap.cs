@@ -9,10 +9,9 @@ namespace Runepawn.Server.GameRules.BoardObjects;
 /// </summary>
 internal sealed class Trap : BoardObject
 {
-    /// <summary>A tile has room for one trap.</summary>
-    public static bool Exists(Play play, int trackIndex) => play.State.Traps.Any(trap => trap.TrackIndex == trackIndex);
+    public override bool IsOn(Play play, int trackIndex) => play.State.Traps.Any(trap => trap.TrackIndex == trackIndex);
 
-    public static void Place(Play play, PawnRef owner, int trackIndex)
+    public override void Place(Play play, PawnRef owner, int trackIndex)
     {
         play.State = play.State with { Traps = [.. play.State.Traps, new TrapState(owner, trackIndex)] };
         play.Emit(new TrapPlaced(owner, trackIndex));
@@ -48,7 +47,7 @@ internal sealed class Trap : BoardObject
     /// </summary>
     private static void ReturnUse(Play play, PawnState owner)
     {
-        if (play.AbilityOf(owner).Active?.Effect is LayTrap && owner.AbilityUsesLeft is { } left)
+        if (play.AbilityOf(owner).Active?.Effect is LeaveOnTile { Thing: Trap } && owner.AbilityUsesLeft is { } left)
             play.Update(owner with { AbilityUsesLeft = Math.Min(left + 1, owner.AbilityUses ?? left + 1) });
     }
 }

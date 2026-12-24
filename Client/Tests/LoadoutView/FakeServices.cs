@@ -31,6 +31,9 @@ internal static class FakeServices
             FakeLoadoutClient.Pawn(PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active, null, 3),
             FakeLoadoutClient.Pawn(PawnTypes.Phoenix, Abilities.Rebirth, AbilityKind.Passive, null),
             FakeLoadoutClient.Pawn(PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active, null, 3),
+            FakeLoadoutClient.Pawn(PawnTypes.Shaman, Abilities.AncestralSpirits, AbilityKind.Passive, null),
+            FakeLoadoutClient.Pawn(PawnTypes.Chronomancer, Abilities.TurnBackTime, AbilityKind.Active, 1),
+            FakeLoadoutClient.Pawn(PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active, 2),
         ]);
         client.OwnedPawns.AddRange(client.MorePawns.Select(pawn => pawn.Id));
     }
@@ -39,8 +42,8 @@ internal static class FakeServices
     public static void AddSets(FakeLoadoutClient client) => client.Sets.AddRange(
     [
         new(new PawnSetId("mythical"), "set.mythical.name", "#3fae6e", [PawnTypes.Snowman, PawnTypes.Siren, PawnTypes.Inferno, PawnTypes.Phoenix], []),
-        new(new PawnSetId("barbarians"), "set.barbarians.name", "#e4505c", [PawnTypes.Wolf, PawnTypes.Trapper, PawnTypes.Berserker], ["pawn.shaman.name"]),
-        new(new PawnSetId("mages"), "set.mages.name", "#3f86f5", [PawnTypes.Wizard, PawnTypes.Alchemist], ["pawn.chronomancer.name", "pawn.runemage.name"]),
+        new(new PawnSetId("barbarians"), "set.barbarians.name", "#e4505c", [PawnTypes.Wolf, PawnTypes.Trapper, PawnTypes.Berserker, PawnTypes.Shaman], []),
+        new(new PawnSetId("mages"), "set.mages.name", "#3f86f5", [PawnTypes.Wizard, PawnTypes.Alchemist, PawnTypes.Chronomancer, PawnTypes.Runemage], []),
         new(new PawnSetId("court"), "set.court.name", "#f2b04a", [PawnTypes.Poisoner, PawnTypes.Jester, PawnTypes.Assassin, PawnTypes.Chivalry], []),
         new(new PawnSetId("doom"), "set.doom.name", "#6b7ea8", [PawnTypes.Famine, PawnTypes.SoulCollector], []),
     ]);

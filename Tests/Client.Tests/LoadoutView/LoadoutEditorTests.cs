@@ -277,6 +277,17 @@ public sealed class LoadoutEditorTests
     }
 
     [Fact]
+    public async Task Pawns_of_the_loadout_come_first()
+    {
+        await _editor.LoadAsync();
+        _editor.Place(PawnTypes.Assassin, 0);
+
+        var pawns = _editor.PawnsWith(AbilityFilter.All.Matches).Select(pawn => pawn.Id).ToList();
+        Assert.Equal(_client.Stored.Pawns, pawns.Take(4));
+        Assert.Equal(6, pawns.Count);
+    }
+
+    [Fact]
     public async Task Filter_returns_pawns_of_one_kind()
     {
         await _editor.LoadAsync();

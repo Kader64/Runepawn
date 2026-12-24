@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Common;
@@ -23,11 +24,18 @@ internal static class ModelLibrary
         return side;
     }
 
-    public static Node3D CreateTrap(Color owner)
+    /// <summary>A thing that a pawn left on a tile, with a part in the color of its owner.</summary>
+    public static Node3D CreateObject(BoardObjectKind kind, Color owner)
     {
-        var trap = Models.Load(ModelNames.Trap) ?? Models.Shape(new TorusMesh { InnerRadius = 0.26f, OuterRadius = 0.36f }, 0.04f, owner);
-        Models.SetPlayerColor(trap, owner);
-        return trap;
+        var name = kind switch
+        {
+            BoardObjectKind.Trap => ModelNames.Trap,
+            BoardObjectKind.Rune => ModelNames.Rune,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+        };
+        var shape = Models.Load(name) ?? Models.Shape(new TorusMesh { InnerRadius = 0.26f, OuterRadius = 0.36f }, 0.04f, owner);
+        Models.SetPlayerColor(shape, owner);
+        return shape;
     }
 
     public static Node3D CreateDice() => Models.Load(ModelNames.Dice) ?? Models.Shape(new BoxMesh(), 0, UiColors.Cream);

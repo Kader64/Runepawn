@@ -81,9 +81,12 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
 
     public PawnDefinition? Pawn(PawnTypeId? id) => Pawns.FirstOrDefault(pawn => pawn.Id == id);
 
+    /// <summary>The pawns of the open loadout come first, in the order of their slots.</summary>
     /// <param name="set">In the order of the set. <c>null</c> means all pawns, also those without a set.</param>
     public IEnumerable<PawnDefinition> PawnsWith(Func<AbilityDefinition, bool> matches, PawnSetDefinition? set = null) =>
-        (set is null ? Pawns : set.Pawns.Select(id => Pawn(id)).OfType<PawnDefinition>()).Where(pawn => matches(pawn.Ability));
+        (set is null ? Pawns : set.Pawns.Select(id => Pawn(id)).OfType<PawnDefinition>())
+            .Where(pawn => matches(pawn.Ability))
+            .OrderBy(pawn => SlotOf(pawn.Id) is >= 0 and var slot ? slot : SlotCount);
 
     /// <summary>A purchase is on its way to the server.</summary>
     public bool IsBuying { get; private set; }
