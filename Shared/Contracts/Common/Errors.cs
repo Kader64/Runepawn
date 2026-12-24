@@ -23,6 +23,15 @@ public enum ErrorCode
     PawnNotOwned,
     CommanderNotOwned,
 
+    // Economy
+    /// <summary>Unknown, not sold, or not offered to this player.</summary>
+    NotForSale,
+    AlreadyOwned,
+    NotEnoughCurrency,
+    /// <summary>The price is no longer the one the player saw, e.g. because a new day has started.</summary>
+    PriceChanged,
+    GiftAlreadyTaken,
+
     // Matchmaking
     AlreadyInQueue,
     NotInQueue,

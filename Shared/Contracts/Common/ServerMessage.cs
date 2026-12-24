@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Runepawn.Contracts.Client;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
 
@@ -19,6 +20,7 @@ namespace Runepawn.Contracts.Common;
 [JsonDerivedType(typeof(InactivityWarning), "inactivityWarning")]
 [JsonDerivedType(typeof(SeatControlChanged), "seatControlChanged")]
 [JsonDerivedType(typeof(MatchEnded), "matchEnded")]
+[JsonDerivedType(typeof(MatchRewarded), "matchRewarded")]
 public abstract record ServerMessage : IClientEvent;
 
 /// <summary>

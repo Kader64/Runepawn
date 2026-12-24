@@ -31,6 +31,16 @@ public sealed record PawnDefinition(PawnTypeId Id, string NameKey, AbilityDefini
 public sealed record CommanderDefinition(
     CommanderId Id, string NameKey, string DescriptionKey, int? Uses, int? CooldownTurns = null);
 
+/// <summary>A themed set of pawns. It has no effect in a match.</summary>
+/// <param name="Color">Color of the set in the interface, as <c>#rrggbb</c>.</param>
+/// <param name="Pawns">At most <see cref="Size"/>. A pawn belongs to one set at most.</param>
+/// <param name="ComingNameKeys">Names of pawns that will join later. The other missing places have no name yet.</param>
+public sealed record PawnSetDefinition(
+    PawnSetId Id, string NameKey, string Color, IReadOnlyList<PawnTypeId> Pawns, IReadOnlyList<string> ComingNameKeys)
+{
+    public const int Size = 4;
+}
+
 /// <summary>Loadout saved by the player: 4 different pawns and a commander.</summary>
 /// <param name="Pawns">The order determines <c>PawnRef.Slot</c> in the match.</param>
 public sealed record PlayerLoadout(IReadOnlyList<PawnTypeId> Pawns, CommanderId Commander);
@@ -40,7 +50,8 @@ public sealed record MatchLoadout(IReadOnlyList<PawnDefinition> Pawns, Commander
 
 public sealed record CatalogResponse(
     IReadOnlyList<PawnDefinition> Pawns,
-    IReadOnlyList<CommanderDefinition> Commanders) : Message;
+    IReadOnlyList<CommanderDefinition> Commanders,
+    IReadOnlyList<PawnSetDefinition> Sets) : Message;
 
 /// <summary>Items owned by the player.</summary>
 public sealed record CollectionResponse(
@@ -51,13 +62,17 @@ public sealed record LoadoutResponse(PlayerLoadout Loadout) : Message;
 
 public sealed record SaveLoadoutRequest(PlayerLoadout Loadout) : Message;
 
-/// <summary>Implemented by Loadout. Called by Host, and <see cref="GetMatchLoadoutAsync"/> also by Matchmaking and GameSession.</summary>
+/// <summary>Implemented by Loadout. Called by Host, <see cref="GetMatchLoadoutAsync"/> also by Matchmaking and GameSession, and the catalog, the collection and <see cref="GrantAsync"/> by Economy.</summary>
 public interface ILoadoutService
 {
     Task<CatalogResponse> GetCatalogAsync(CancellationToken cancellationToken = default);
     Task<Result<CollectionResponse>> GetCollectionAsync(PlayerId player, CancellationToken cancellationToken = default);
     Task<Result<LoadoutResponse>> GetLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default);
     Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerId player, SaveLoadoutRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>Gives the player items for good. Items that they already own are skipped, so a repeat is safe.</summary>
+    Task GrantAsync(
+        PlayerId player, IReadOnlyList<PawnTypeId> pawns, IReadOnlyList<CommanderId> commanders, CancellationToken cancellationToken = default);
 
     /// <summary>Returns a loadout ready to play or <see cref="ErrorCode.LoadoutIncomplete"/>.</summary>
     Task<Result<MatchLoadout>> GetMatchLoadoutAsync(PlayerId player, CancellationToken cancellationToken = default);

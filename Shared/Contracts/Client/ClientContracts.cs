@@ -1,4 +1,5 @@
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
@@ -129,6 +130,20 @@ public interface ILoadoutClient
     Task<Result<CollectionResponse>> GetCollectionAsync(CancellationToken cancellationToken = default);
     Task<Result<LoadoutResponse>> GetLoadoutAsync(CancellationToken cancellationToken = default);
     Task<Result<LoadoutResponse>> SaveLoadoutAsync(PlayerLoadout loadout, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Implemented by Network. The rewards of a match arrive on the bus as <see cref="MatchRewarded"/>.</summary>
+public interface IEconomyClient
+{
+    Task<Result<WalletResponse>> GetWalletAsync(CancellationToken cancellationToken = default);
+    Task<Result<ShopResponse>> GetShopAsync(CancellationToken cancellationToken = default);
+    /// <param name="amount">The price shown to the player.</param>
+    Task<Result<ShopResponse>> BuyPawnAsync(PawnTypeId pawn, Currency currency, int amount, CancellationToken cancellationToken = default);
+    /// <param name="amount">The price shown to the player.</param>
+    Task<Result<ShopResponse>> BuyCommanderAsync(CommanderId commander, Currency currency, int amount, CancellationToken cancellationToken = default);
+    /// <param name="runes">The price shown to the player.</param>
+    Task<Result<ShopResponse>> BuySetAsync(PawnSetId set, int runes, CancellationToken cancellationToken = default);
+    Task<Result<ShopResponse>> TakeGiftAsync(CancellationToken cancellationToken = default);
 }
 
 /// <summary>Implemented by Network. Search progress arrives on the bus as <see cref="ServerMessage"/>.</summary>
