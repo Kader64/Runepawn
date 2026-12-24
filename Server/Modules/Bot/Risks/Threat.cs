@@ -70,10 +70,12 @@ internal sealed class CaptureOnReachingHome(BotWeights weights, BotBalance balan
 {
     public override double For(Situation situation, BotPawn source, BotPawn victim)
     {
-        if (source.Steps is not { } steps || Board.HomeSteps - steps is < 1 or > Situation.DiceSides || !situation.CanActNextTurn(source)) return 0;
-        // Home needs an exact roll.
+        if (source.Steps is not { } steps || Board.HomeSteps - steps is var left && (left < 1 || left > Situation.DiceSides * situation.TilesPerDot)
+            || !situation.CanActNextTurn(source)) return 0;
+        // Home needs an exact roll, but with double moves a higher one is good too.
+        var rolls = situation.TilesPerDot == 1 ? 1 : Situation.DiceSides - (left - 1) / situation.TilesPerDot;
         return CapturesOnReachingHome(situation, source).Contains(victim.Ref)
-            ? weights.Attack(situation.IsOwn(victim)) / Situation.DiceSides
+            ? weights.Attack(situation.IsOwn(victim)) * rolls / Situation.DiceSides
             : 0;
     }
 

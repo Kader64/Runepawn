@@ -114,7 +114,7 @@ internal static class Samples
     /// <summary>Not messages, but GameSession may persist them to be able to replay a match.</summary>
     public static IReadOnlyList<object> Persisted { get; } =
     [
-        new GameState(0, 9, TurnPhase.ChooseMove, 6, true, Seats, Traps, [1], Mine) { Runes = Runes, StartingSeat = 1, Round = 5 },
+        new GameState(0, 9, TurnPhase.ChooseMove, 6, true, Seats, Traps, [1], Mine) { Runes = Runes, StartingSeat = 1, Round = 5, Places = [1, 0] },
         new MatchSetup([new MatchLoadout([Wizard, Wolf], Oracle)], 0),
     ];
 }

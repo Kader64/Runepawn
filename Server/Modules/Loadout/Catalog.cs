@@ -104,7 +104,8 @@ internal sealed partial record Catalog(
         IReadOnlyList<PawnEntry> Pawns, IReadOnlyList<CommanderEntry> Commanders, IReadOnlyList<SetEntry> Sets, IReadOnlyDictionary<string, Texts> Words,
         RulesEntry Rules, EffectsEntry Effects, StarterContent Starter);
 
-    private sealed record RulesEntry(int SureSixAfterTurns);
+    private sealed record RulesEntry(
+        int SureSixAfterTurns, int? DoubleMovesAfterTurns = null, int? TurnLimitFor2Players = null, int? TurnLimitForMorePlayers = null);
 
     private sealed record EffectsEntry(int SpeedSteps);
 

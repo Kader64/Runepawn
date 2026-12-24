@@ -311,7 +311,12 @@
       "pawns": ["famine", "soul_collector"]
     }
   ],
-  "rules": { "sureSixAfterTurns": 3 },
+  "rules": {
+    "sureSixAfterTurns": 3,
+    "doubleMovesAfterTurns": 30,
+    "turnLimitFor2Players": 60,
+    "turnLimitForMorePlayers": 75
+  },
   "effects": { "speedSteps": 2 },
   "words": {
     "half": { "en": "half of them, rounded up", "pl": "połowę, zaokrągloną w górę" },

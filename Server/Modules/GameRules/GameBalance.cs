@@ -21,6 +21,8 @@ internal sealed class GameBalance
         _abilities = file.Pawns.ToDictionary(pawn => new AbilityId(pawn.Ability.Id), pawn => pawn.Ability);
         _commanders = file.Commanders.ToDictionary(commander => new CommanderId(commander.Id));
         Rules = file.Rules;
+        if (Rules is { DoubleMovesAfterTurns: < 0 } or { TurnLimitFor2Players: < 1 } or { TurnLimitForMorePlayers: < 1 })
+            throw new InvalidDataException($"{FileName}: doubleMovesAfterTurns cannot be negative, and a turn limit must be above zero.");
         Effects = file.Effects;
     }
 
@@ -52,7 +54,16 @@ internal sealed class GameBalance
 }
 
 /// <summary>Settings of the game that belong to no character.</summary>
-internal sealed record RulesEntry(int SureSixAfterTurns);
+/// <param name="DoubleMovesAfterTurns">Turns of each player after which the die counts twice. <c>null</c> when it never does.</param>
+/// <param name="TurnLimitFor2Players">Turns of each player after which the match ends. <c>null</c> when there is no limit.</param>
+/// <param name="TurnLimitForMorePlayers">The same with 3 or 4 players.</param>
+internal sealed record RulesEntry(
+    int SureSixAfterTurns, int? DoubleMovesAfterTurns = null, int? TurnLimitFor2Players = null, int? TurnLimitForMorePlayers = null)
+{
+    public int? DoubleMovesFromRound => DoubleMovesAfterTurns + 1;
+
+    public int? LastRound(int players) => players == 2 ? TurnLimitFor2Players : TurnLimitForMorePlayers;
+}
 
 /// <summary>Numbers of the effects that are the same for every character that gives them.</summary>
 internal sealed record EffectsEntry(int SpeedSteps);

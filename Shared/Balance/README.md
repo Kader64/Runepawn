@@ -12,7 +12,7 @@
 | `cooldownTurns` | The ability is ready again this many of the owner's turns later. Leave out when there is no cooldown |
 | `values` | Settings that belong only to this ability, listed below |
 | `words` | Texts for the values that are words, used in descriptions |
-| `rules` | Rules for every player: `sureSixAfterTurns`, the turns without a pawn on the board before a guaranteed 6 |
+| `rules` | Rules for every player: `sureSixAfterTurns`, the turns without a pawn on the board before a guaranteed 6, and the [pace of a match](#pace-of-a-match) |
 | `effects` | Numbers of shared effects, the same for every character: `speedSteps`, the tiles that speed adds. See the [effect dictionary](../../Docs/effect-dictionary.md) |
 | `sets` | Themed sets of 4 pawns, in the order to show them. `color` is the color in the interface, `pawns` are the ones in the game, and `coming` has the names of those that will join later. Places without a name are left out. A pawn is in one set at most, and sets change nothing in a match |
 | `starter` | What a new player owns, and their first loadout |
@@ -28,6 +28,18 @@ Every description has the same scheme, one part per line (`\n`):
 3. At most one line with `> `: what a keyword means, only when it is not obvious.
 
 Keywords such as `**Line of Sight**` stand between `**` and are shown in gold. Numbers become bold by themselves. The loadout shows parts 2 and 3 after a touch of "Details".
+
+## Pace of a match
+
+These numbers are under `rules` in `characters.json`. All count the turns of each player.
+
+| Field | Meaning |
+| --- | --- |
+| `doubleMovesAfterTurns` | After this many turns the die counts twice |
+| `turnLimitFor2Players` | The match ends after this many turns in 1v1 |
+| `turnLimitForMorePlayers` | The same with 3 or 4 players |
+
+Leave a line out to turn the rule off. After a change only the server has to be rebuilt, with `docker compose up --build`: the client gets these numbers from it. Matches in progress end with a restart. [Simulate](../../Docs/simulation.md) the change to see how long matches will take.
 
 ## Values
 

@@ -213,6 +213,23 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
         Assert.Null((await module.WaitForAsync<MatchCompleted>()).Winner);
     }
 
+    [Fact]
+    public async Task Player_who_left_is_last_also_when_the_turns_run_out()
+    {
+        await using var module = await StartModuleAsync();
+        module.Rules.LastTurn = 1;
+        var match = await TestMatch.StartAsync(module, players: 3);
+        // The rules would give C the first place.
+        await match.LeaveAsync(match.C);
+
+        await match.PlayTurnAsync(match.A);
+
+        AssertEnded(match.SentTo(match.B)[^1], MatchEndReason.RoundLimit, 1, 0, 2);
+        var completed = await module.WaitForAsync<MatchCompleted>();
+        Assert.Equal((match.B, MatchEndReason.RoundLimit), (completed.Winner, completed.Reason));
+        Assert.Equal([match.C], completed.Forfeited);
+    }
+
     private static void AssertEnded(ServerMessage message, params int[] places) =>
         AssertEnded(message, MatchEndReason.PlayersLeft, places);
 

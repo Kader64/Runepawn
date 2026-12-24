@@ -19,6 +19,9 @@ internal sealed class FakeRules : IGameRules
     /// <summary>All pawns of this seat are home from the start.</summary>
     public int? FinishedSeat { get; set; }
 
+    /// <summary>The match ends after this turn, and the later seats take the better places.</summary>
+    public int? LastTurn { get; set; }
+
     public RulesOutcome CreateGame(MatchSetup setup)
     {
         if (IsBroken) throw new InvalidOperationException("Broken on purpose.");
@@ -62,9 +65,13 @@ internal sealed class FakeRules : IGameRules
         });
     }
 
-    private static RulesOutcome EndTurn(GameState state)
+    private RulesOutcome EndTurn(GameState state)
     {
         var seat = state.ActiveSeat;
+        if (state.TurnNumber == LastTurn)
+            return new(
+                state with { Phase = TurnPhase.Finished, Places = [.. state.FinishedSeats.Union(state.Seats.Select(other => other.Seat).Reverse())] },
+                [new(new TurnEnded(seat))]);
         var next = Enumerable.Range(1, state.Seats.Count).Select(step => (seat + step) % state.Seats.Count)
             .First(other => !state.FinishedSeats.Contains(other));
         return new(
@@ -75,7 +82,7 @@ internal sealed class FakeRules : IGameRules
     public GameView GetView(GameState state, int viewerSeat) =>
         new(viewerSeat, state.ActiveSeat, state.TurnNumber, state.Phase, state.Roll, state.Seats, [], state.FinishedSeats);
 
-    private static RulesOutcome Move(GameState state, PawnRef pawn)
+    private RulesOutcome Move(GameState state, PawnRef pawn)
     {
         var roll = state.Roll!.Value;
         var steps = (state.Seats[pawn.Seat].Pawns[pawn.Slot].Steps ?? 0) + roll;

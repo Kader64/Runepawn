@@ -79,7 +79,12 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         state.Seats,
         state.Traps,
         state.FinishedSeats,
-        state.RollOnlyFor) { Runes = state.Runes, Round = state.Round };
+        state.RollOnlyFor) { 
+        Runes = state.Runes,
+        Round = state.Round,
+        DoubleMovesFromRound = rules.Rules.DoubleMovesFromRound,
+        LastRound = rules.Rules.LastRound(state.Seats.Count),
+    };
 
     private SeatState CreateSeat(int seat, MatchLoadout loadout)
     {
@@ -284,11 +289,30 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         play.Emit(new PlayerFinished(seat, finished.Count));
         if (finished.Count < play.State.Seats.Count - 1) return false;
 
-        play.State = play.State with { Phase = TurnPhase.Finished };
+        EndMatch(play, [.. finished, .. play.State.Seats.Select(other => other.Seat).Except(finished)]);
         return true;
     }
 
-    private static void ActivateAbility(Play play, PawnState pawn, PawnRef? target)
+    private static void EndMatch(Play play, IReadOnlyList<int> places) =>
+        play.State = play.State with { Phase = TurnPhase.Finished, Roll = null, RollIsFinal = false, RollOnlyFor = null, Places = places };
+
+    /// <summary>
+    /// Places after the last round. First those who have finished, then by pawns in home, by tiles left for the others, by
+    /// captures, and the later in the order of turns the better, because the first turn is an advantage.
+    /// </summary>
+    private static IReadOnlyList<int> PlacesByPawns(GameState state) =>
+    [
+        .. state.FinishedSeats,
+        .. state.Seats.Where(seat => !state.FinishedSeats.Contains(seat.Seat))
+            .OrderByDescending(seat => seat.Pawns.Count(pawn => pawn.Location.Zone == PawnZone.Home))
+            // A pawn in the start base is one tile behind its start tile.
+            .ThenBy(seat => seat.Pawns.Sum(pawn => Board.HomeSteps - (pawn.Steps ?? -1)))
+            .ThenByDescending(seat => seat.Captures)
+            .ThenByDescending(seat => OrderInRound(state, seat.Seat))
+            .Select(seat => seat.Seat),
+    ];
+
+    private void ActivateAbility(Play play, PawnState pawn, PawnRef? target)
     {
         var ability = play.AbilityOf(pawn);
         play.Update(pawn with { AbilityUsesLeft = pawn.AbilityUsesLeft - 1, AbilityCooldownLeft = pawn.AbilityCooldownTurns ?? 0 });
@@ -304,7 +328,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         Activate(play, order.Kind, order.Part, pawn.Pawn, target);
     }
 
-    private static void Activate(Play play, AbilityKind kind, ActivePart part, PawnRef pawn, PawnRef? target)
+    private void Activate(Play play, AbilityKind kind, ActivePart part, PawnRef pawn, PawnRef? target)
     {
         part.Effect.Apply(play, play.Pawn(pawn), target is { } aim ? play.Pawn(aim) : null);
 
@@ -313,7 +337,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         else if (play.State.Phase == TurnPhase.ChooseMove) CloseRoll(play);
     }
 
-    private static void FinishTurn(Play play)
+    private void FinishTurn(Play play)
     {
         var seat = play.State.ActiveSeat;
         EndStatusesWithoutCause(play);
@@ -323,10 +347,17 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         play.Emit(new TurnEnded(seat));
 
         var next = NextSeat(play.State);
+        var endsRound = OrderInRound(play.State, next) <= OrderInRound(play.State, seat);
+        if (endsRound && play.State.Round >= rules.Rules.LastRound(play.State.Seats.Count))
+        {
+            EndMatch(play, PlacesByPawns(play.State));
+            return;
+        }
+
         play.State = play.State with
         {
             ActiveSeat = next,
-            Round = play.State.Round + (OrderInRound(play.State, next) <= OrderInRound(play.State, seat) ? 1 : 0),
+            Round = play.State.Round + (endsRound ? 1 : 0),
             TurnNumber = play.State.TurnNumber + 1,
             Phase = TurnPhase.BeforeRoll,
             Roll = null,

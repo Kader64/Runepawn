@@ -2,6 +2,11 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+- Matches are shorter. After 30 turns of each player the die counts twice, and a pawn no longer needs an exact roll to enter home.
+- A match ends after 60 turns of each player in 1v1 and after 75 with 3 or 4 players. More pawns in home win, then fewer tiles left to home.
+
 ## 0.6.0 (2026-12-24)
 
 The app and the server have to be updated together.
