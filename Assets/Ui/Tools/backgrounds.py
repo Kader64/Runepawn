@@ -99,3 +99,30 @@ def match():
                 body += rune(int(x) + row, x + w / 2, y + height / 2, 34, "#d7bcff", 10, 'opacity=".28"')
             x += w
     return svg(W, H, body, defs)
+
+
+# Light and dark of the sky, then the dark and the lit side of the mountains.
+CARD_COLORS = {
+    "mythical": ("#bfeeb0", "#3f9a6e", "#256b55", "#3f9a6e"),
+    "barbarians": ("#ffd3a0", "#d9644a", "#96344a", "#c4554a"),
+    "mages": ("#c6ecff", "#4a86dc", "#2d55a8", "#4a86dc"),
+    "court": ("#fff0b8", "#eda63c", "#b56a2c", "#dd9238"),
+    "doom": ("#d3dcf2", "#7284b0", "#4a5885", "#7284b0"),
+    "commanders": ("#ffe2b0", "#e9784f", "#a8405a", "#d5664f"),
+}
+
+
+def character_card(name):
+    """Behind the figure of a character card, in the window of 208x226 at (16, 16). As on the menu, a pale sun stands behind the figure and
+    the mountains are only at the sides, so the middle looks far away."""
+    light, dark, shade, lit = CARD_COLORS[name]
+    body = '<rect x="16" y="16" width="208" height="226" fill="url(#sky)"/>'
+    body += "".join(f'<circle cx="120" cy="114" r="{r}" fill="{light}" fill-opacity="{opacity}"/>' for r, opacity in [(94, .28), (66, .42)])
+    for ridge in [[(-34, 242), (16, 118), (78, 242)], [(160, 242), (224, 108), (290, 242)]]:
+        body += polygon(ridge, dark, 'fill-opacity=".55"')
+    # In front: the peak, both feet, and the edge between the dark and the lit side.
+    for peak, left, right, edge in [((40, 142), -28, 92, [(56, 200), (62, 242)]), ((194, 137), 112, 262, [(208, 196), (226, 242)])]:
+        body += polygon([(left, 242), peak, (right, 242)], shade) + polygon([peak, (right, 242), *reversed(edge)], lit)
+    defs = f'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{dark}"/><stop offset=".85" stop-color="{light}"/></linearGradient>'
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="624" height="678" viewBox="16 16 208 226">'
+            f'<defs>{defs}</defs>{body}</svg>\n')

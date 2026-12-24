@@ -29,6 +29,7 @@ Sizes are in units of the 1080 wide viewport.
 - In a row of filters the text starts right after the icon, so every button of the row reads the same way.
 - A figure stays inside the window of its card with everything it holds or wears.
 - A character card is drawn on 240 x 322 units. Icons are 40 x 40 at (28, 28) and (172, 28), the same distance from the top and the side of the window and clear of its cut corner. The letters of the name are centered on y = 274.
+- Behind the figure of a card are a pale sun in two rings and mountains only at the sides, all in the colors of the set. The middle stays bright and far away. No particles.
 - A price on a card is centered in its width, at the bottom of the portrait. It never covers the eyes.
 - An empty place shows the shape of what belongs there: a recess that reaches 8 out from under the card, with a dashed window and the hollow of a pawn.
 - The ribbon of a set is 856 x 128, with its text 72 from both ends. Its color comes from the set.

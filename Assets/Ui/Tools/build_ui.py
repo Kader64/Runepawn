@@ -213,6 +213,7 @@ def character_cards():
         return f'<path fill-rule="evenodd" d="{octagon(x, y, w, h, cut)}{window}" fill="{fill}"/>'
 
     for name, palette in CARDS.items():
+        save(f"background_{name}", backgrounds.character_card(name), folder=CARDS_FOLDER)
         top, bottom, edge = PALETTES[palette]
         for chosen in (False, True):
             rim = 8 if chosen else 0

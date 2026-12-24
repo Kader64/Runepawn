@@ -37,7 +37,7 @@ Keep the ratio of the podium picture and fit it to the width. A camera which onl
 
 ## Character cards
 
-The layers in `Client/Assets/Cards/` are put on each other in every module that shows a card. `CardNames` in the contracts has their names, sizes and places. Every figure is already placed in the window of the card, so a new character needs one transparent picture of 624 x 678 and no numbers in the code: the figure stays at least 8 card units from the frame, and only its body touches the bottom. `build_cards.py` draws that picture from the 3D model: add a line to `VIEWS` and run it with the name of the character. A new set needs a background and a line in `CARDS` in `build_ui.py`, which draws the frames.
+The layers in `Client/Assets/Cards/` are put on each other in every module that shows a card. `CardNames` in the contracts has their names, sizes and places. Every figure is already placed in the window of the card, so a new character needs one transparent picture of 624 x 678 and no numbers in the code: the figure stays at least 8 card units from the frame, and only its body touches the bottom. `build_cards.py` draws that picture from the 3D model: add a line to `VIEWS` and run it with the name of the character. A new set needs a line in `CARDS` in `build_ui.py` and one in `CARD_COLORS` in `backgrounds.py`, which draw the frame and the mountains behind the figure.
 
 ## Changing the graphics
 
