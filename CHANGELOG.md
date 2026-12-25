@@ -11,8 +11,10 @@ What players notice in each version, newest first. Every such change adds its li
 - The number of the round stands in the gold line over the messages, so the board is higher and larger on short phones. It is gold when moves count twice, orange in the last 10 rounds and red in the last 3.
 - In the choice of the game mode the mark of the chosen mode, the icon and the text are on one level.
 - The button in the window after a disconnection is in the middle, and the messages about a lost connection are shorter and clearer.
-- Whoever goes away, e.g. locks the phone, has 2 minutes to return after a bot takes over, and the window shows the time left. Then the match is lost: the opponent wins a 1v1, and a match of four ends when only one player is left. A match against bots ends without a penalty.
-- While a bot plays for an opponent, "Bot" and the time they have to return stand in place of the name.
+- Whoever goes away, e.g. locks the phone, has 2 minutes to return after a bot takes over, and the window shows the time left. Then the match is lost, and a window says so together with the penalty. A match against bots ends without a penalty.
+- While a bot plays for an opponent, "Bot" and the time they have to return stand in place of the name, and a robot when they can no longer return.
+- When everyone else has left, a window lets you take the win at once or play on against the bots.
+- When the connection cannot be restored, e.g. because the game needs an update, a window says why and leads to the menu.
 
 ## 0.8.0 (2026-12-25)
 

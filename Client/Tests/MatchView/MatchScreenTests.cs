@@ -428,6 +428,33 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task Last_player_chooses_between_the_win_and_playing_on()
+    {
+        var update = await OpenAsync(0, m => m.Prompt is not null);
+        var window = _screen.Hud.LastPlayer;
+        _events.Publish(new SeatControlChanged(update.Match, 1, SeatController.Bot, 120_000));
+        Check(!window.Visible, "The opponent may still return.");
+
+        _events.Publish(new SeatControlChanged(update.Match, 1, SeatController.Bot));
+        Check(window.Visible, "The player must be asked.");
+        Press("PlayOn");
+        Check(!window.Visible, "The match must be back.");
+        Equal(0, _server.Leaves);
+
+        // The menu brings the same choice back.
+        _screen.Hud.PressBack();
+        _screen.Hud.Menu.FindChildren("*", nameof(Button), owned: false).Cast<Button>().Single(b => b.Text == "matchview.menu.leave").EmitSignal(BaseButton.SignalName.Pressed);
+        Check(window.Visible && !_screen.Hud.Leave.Visible, "There is no penalty to warn about.");
+        Press("Finish");
+        Equal(1, _server.Leaves);
+        _events.Publish(new MatchEnded(update.Match, [0, 1], MatchEndReason.PlayersLeft));
+        for (var waited = 0; waited < 50 && !_screen.Hud.Result.Visible; waited++) await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
+        Check(_screen.Hud.Result.Visible, "The win must be shown.");
+
+        void Press(string name) => ((Button)window.FindChild(name, owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
+    [EngineTest]
     public async Task Short_break_shows_a_message_and_a_longer_one_the_window()
     {
         await OpenAsync(0, m => m.Prompt is not null);

@@ -52,6 +52,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly LeaveWindow _leave = new();
     private readonly FinishedWindow _finished;
     private readonly DisconnectedWindow _disconnected;
+    private readonly LastPlayerWindow _last = new();
+    /// <summary>The player has decided to play on against the bots.</summary>
+    private bool _playsOn;
     /// <summary>The player has already decided to watch the others.</summary>
     private bool _finishedShown;
 
@@ -68,6 +71,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private bool _botPlaysForViewer;
     /// <summary>When the players who are away can no longer return, by their seats.</summary>
     private readonly Dictionary<int, long> _returnEndsAt = [];
+    private bool _isReturnTimeOver;
     private int? _activeSeat;
     /// <summary>Thrown already, but the state after it has not come yet.</summary>
     private int? _rolled;
@@ -105,6 +109,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public event Action? Left;
     /// <summary>The player wants to leave a match that is still going on.</summary>
     public event Action? LeaveConfirmed;
+    /// <summary>Everybody else has left, and the player takes the win now.</summary>
+    public event Action? FinishConfirmed;
 
     public event Action? WholeBoardPressed;
     /// <summary>The viewer's die is thrown. <c>true</c> when the 6 was guaranteed.</summary>
@@ -139,6 +145,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>The only place for texts over the board.</summary>
     public MessageBar Messages => _messages;
     public DisconnectedWindow Disconnected => _disconnected;
+    public LastPlayerWindow LastPlayer => _last;
     public bool IsWarningVisible => _warningEndsAt is not null;
 
     // Before any button is inside the tree, so the ones added later are heard too.
@@ -184,6 +191,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _menu.LeavePressed += AskToLeave;
         _leave.LeaveConfirmed += () => LeaveConfirmed?.Invoke();
         _finished.LeavePressed += () => LeaveConfirmed?.Invoke();
+        _last.FinishPressed += () => FinishConfirmed?.Invoke();
+        _last.PlayOnPressed += () => _playsOn = true;
         _disconnected.ReturnPressed += () => PresenceConfirmed?.Invoke();
         _message.Left += () => Left?.Invoke();
         _message.RetryPressed += () => RetryPressed?.Invoke();
@@ -206,12 +215,15 @@ internal sealed partial class MatchHud : Control, IMatchHud
         foreach (var (seat, endsAt) in _returnEndsAt)
         {
             var left = Math.Max(0, endsAt - _now());
+            if (seat == _viewerSeat && _isReturnTimeOver) left = 0;
             if (seat == _viewerSeat) _disconnected.ShowTime(left);
             else Banner(seat)?.ShowReturnTime(left);
         }
+        _isReturnTimeOver = true;
         // The server decides, and its message takes a moment.
         if (!_returnEndsAt.TryGetValue(_viewerSeat, out var ends) || _now() < ends) return;
-        _returnEndsAt.Remove(_viewerSeat);
+        // Asks again until the match is over here too.
+        _returnEndsAt[_viewerSeat] = _now() + 1000;
         ReturnTimePassed?.Invoke();
     }
 
@@ -361,8 +373,11 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     public void ShowController(int seat, SeatController controller, int? returnTimeLeftMs)
     {
+        if (seat == _viewerSeat) _isReturnTimeOver = false;
         if (returnTimeLeftMs is { } left) _returnEndsAt[seat] = _now() + left;
         else _returnEndsAt.Remove(seat);
+        _seats = [.. _seats.Select(s => s.Seat == seat ? s with { Controller = controller, ReturnTimeLeftMs = returnTimeLeftMs } : s)];
+        ShowLastPlayer();
         if (seat != _viewerSeat)
         {
             Banner(seat)?.ShowBot(controller == SeatController.Bot && !_seats.First(s => s.Seat == seat).IsBot);
@@ -370,6 +385,23 @@ internal sealed partial class MatchHud : Control, IMatchHud
         }
         _botPlaysForViewer = controller == SeatController.Bot;
         ShowAbsence();
+    }
+
+    /// <summary>There were other players and none of them can return.</summary>
+    private bool IsLastPlayer
+    {
+        get
+        {
+            var others = _seats.Where(s => s.Seat != _viewerSeat).ToList();
+            return others.Any(s => !s.IsBot) && others.All(s => s is { Controller: SeatController.Bot, ReturnTimeLeftMs: null });
+        }
+    }
+
+    private void ShowLastPlayer()
+    {
+        if (!IsLastPlayer || _playsOn || _last.Visible || _absence is not null || _message.Visible || _result.Visible) return;
+        CloseWindows();
+        _last.Open(isDuel: _seats.Count == Board.MinPlayers);
     }
 
     public void ShowOnline(bool online)
@@ -395,6 +427,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         if (reason is null)
         {
             _disconnected.Close();
+            ShowLastPlayer();
             return;
         }
         CloseWindows();
@@ -412,7 +445,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private void KeepMessagesClear() =>
         _messages.Sides = _wholeBoard.Visible || !_opponents.HasRoomForMenu ? HudStyle.MenuButton.X + Spacing.Label : 0;
 
-    public void ShowProblem(MatchProblem? problem, ErrorCode? error = null)
+    public void ShowProblem(MatchProblem? problem, ErrorCode? error = null, int blockedForMs = 0)
     {
         var detail = error is null ? "" : _localizer.Translate("error." + error);
         switch (problem)
@@ -426,7 +459,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
                 break;
             case MatchProblem.EndedWhileAway:
                 CloseWindows();
-                _message.Open("matchview.problem.ended", _localizer.Translate("matchview.problem.ended_text"));
+                _message.Open("matchview.problem.ended", _localizer.Translate("matchview.problem.ended_text"),
+                    penalty: blockedForMs > 0 ? _localizer.Translate("matchview.problem.penalty", (blockedForMs + 59_999) / 60_000) : "");
                 break;
         }
     }
@@ -474,7 +508,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>Closes the window that is open, or opens the menu. A place waits for the player's choice.</summary>
     public void PressBack()
     {
-        if (_finished.Visible || _disconnected.Visible) return;
+        if (_finished.Visible || _disconnected.Visible || _last.Visible) return;
         if (_leave.Visible || _menu.Visible) CloseWindows();
         else if (!_intro.Visible && !_message.Visible && !_result.Visible) _menu.Open();
     }
@@ -482,11 +516,11 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>They cover the whole screen, the later ones on top.</summary>
     private Control[] Overlays => [_intro, _result];
     /// <summary>Above the overlays.</summary>
-    private SheetWindow[] Windows => [_finished, _menu, _leave, _disconnected, _message];
+    private SheetWindow[] Windows => [_finished, _menu, _leave, _last, _disconnected, _message];
 
     private void CloseWindows()
     {
-        foreach (var window in new SheetWindow[] { _finished, _menu, _leave }) window.Close();
+        foreach (var window in new SheetWindow[] { _finished, _menu, _leave, _last }) window.Close();
     }
 
     private void AskToLeave()
@@ -496,6 +530,13 @@ internal sealed partial class MatchHud : Control, IMatchHud
         {
             // The player has a place already, so there is nothing to lose.
             LeaveConfirmed?.Invoke();
+            return;
+        }
+        if (IsLastPlayer)
+        {
+            // Nothing to lose here either, so the same choice comes back.
+            _playsOn = false;
+            ShowLastPlayer();
             return;
         }
         var others = _seats.Where(s => s.Seat != _viewerSeat).ToList();

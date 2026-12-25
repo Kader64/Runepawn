@@ -47,7 +47,8 @@ internal interface IMatchHud
     /// <param name="returnTimeLeftMs">As in <see cref="SeatControlChanged"/>.</param>
     void ShowController(int seat, SeatController controller, int? returnTimeLeftMs);
     void ShowOnline(bool online);
-    void ShowProblem(MatchProblem? problem, ErrorCode? error = null);
+    /// <param name="blockedForMs">How long the penalty for leaving still closes the matches against players.</param>
+    void ShowProblem(MatchProblem? problem, ErrorCode? error = null, int blockedForMs = 0);
     /// <param name="places">All seats, from the first place to the last. Empty when the match was aborted.</param>
     void ShowResult(IReadOnlyList<int> places, MatchEndReason reason);
 }

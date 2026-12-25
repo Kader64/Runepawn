@@ -176,10 +176,11 @@ internal sealed partial class PlayerBanner : Control
         get
         {
             if (!Player.Style.IsOwn || Effects.Count == 0) return FirstRowWidth;
-            var name = _name.GetThemeFont("font").GetStringSize(_name.Text, fontSize: _measures.Name).X;
-            return Mathf.Min(Mathf.Ceil(name) + 1, FirstRowWidth - Spacing.Label - NameIconsRoom);
+            return Mathf.Min(NameTextWidth + 1, FirstRowWidth - Spacing.Label - NameIconsRoom);
         }
     }
+
+    private float NameTextWidth => Mathf.Ceil(_name.GetThemeFont("font").GetStringSize(_name.Text, fontSize: _measures.Name).X);
 
     private void ShowIcons()
     {
@@ -204,7 +205,7 @@ internal sealed partial class PlayerBanner : Control
         var (left, width) = (side + _measures.Left, ContentWidth);
         var line = _name.GetThemeFont("font").GetHeight(_measures.Name);
         (_name.Position, _name.Size) = (new Vector2(left, top + PlateTop + gap + (letters - line) / 2 - _measures.Name * LettersDrop), new Vector2(NameWidth, line));
-        (_bot.Position, _bot.Size) = (new Vector2(left + width - _measures.Name, top + PlateTop + gap + (letters - _measures.Name) / 2), Vector2.One * _measures.Name);
+        (_bot.Position, _bot.Size) = (new Vector2(left + Mathf.Min(NameTextWidth + Spacing.Small, width - _measures.Name), top + PlateTop + gap + (letters - _measures.Name) / 2), Vector2.One * _measures.Name);
 
         var row = top + PlateTop + gap + letters + gap;
         (_homes.Position, _homes.Size) = (new Vector2(left, row + (RowHeight - _measures.Row) / 2), new Vector2(width, _measures.Row));

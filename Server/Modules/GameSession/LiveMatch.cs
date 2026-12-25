@@ -46,6 +46,12 @@ internal sealed class LiveMatch : IDisposable
         get { lock (_lock) return _flow.Ending; }
     }
 
+    /// <inheritdoc cref="MatchFlow.CanReturn"/>
+    public bool CanReturn(PlayerId player)
+    {
+        lock (_lock) return _flow.CanReturn(player);
+    }
+
     /// <inheritdoc cref="MatchFlow.Forfeiters"/>
     public IReadOnlyList<PlayerId> Forfeiters
     {

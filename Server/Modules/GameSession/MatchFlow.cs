@@ -31,6 +31,11 @@ internal sealed class MatchFlow
     /// <summary>Seats in the order in which their players forfeited.</summary>
     private readonly List<int> _forfeited = [];
     private readonly List<PlayerId> _forfeiters = [];
+    /// <summary>
+    /// The only player who stayed, when nobody had finished before. They have won, and play on against the bots until they end the
+    /// match, stop playing, or finish.
+    /// </summary>
+    private Seat? _lastPlayer;
     private GameState _state;
 
     /// <summary>Events of creating the game. They are sent when the first turn starts, <c>null</c> after that.</summary>
@@ -153,6 +158,13 @@ internal sealed class MatchFlow
         if (seat is { HasLeft: true }) return Result.Ok;
         if (error is not null) return error;
 
+        if (seat == _lastPlayer)
+        {
+            // Not a leave: the player takes the win and is told about it.
+            End(MatchEndReason.PlayersLeft);
+            return Result.Ok;
+        }
+
         Remove(seat, now);
         if (Ending is null && _openingEvents is not null && IsEveryoneHere) StartFirstTurn(now);
         return Result.Ok;
@@ -164,6 +176,7 @@ internal sealed class MatchFlow
         (seat.WarningEnds, seat.ReturnEnds) = (null, null);
         if (!HasFinished(seat)) _forfeited.Add(seat.Index);
         AddLeaver(seat);
+        _lastPlayer = FindLastPlayer();
         if (IsDecided())
         {
             End(MatchEndReason.PlayersLeft);
@@ -182,6 +195,13 @@ internal sealed class MatchFlow
         if (_openingEvents is not null)
         {
             StartFirstTurn(now);
+            return;
+        }
+
+        if (_lastPlayer?.WarningEnds <= now)
+        {
+            // Bots would play alone. The win is certain already.
+            End(MatchEndReason.PlayersLeft);
             return;
         }
 
@@ -209,6 +229,9 @@ internal sealed class MatchFlow
         if (Ending is null) End(MatchEndReason.Aborted);
     }
 
+    /// <summary>The match is running and the player has not left it.</summary>
+    public bool CanReturn(PlayerId player) => Find(player, out _) is null;
+
     private Result? Find(PlayerId player, out Seat seat)
     {
         seat = _seats.FirstOrDefault(s => !s.IsBot && s.Player.Player == player)!;
@@ -219,8 +242,16 @@ internal sealed class MatchFlow
     /// <summary>All places are known, or nobody is left to play for one.</summary>
     private bool IsDecided() =>
         _state.Phase == TurnPhase.Finished
-        || _seats.Count(seat => !seat.HasLeft && !HasFinished(seat)) <= 1
+        || Playing.Count() <= (_lastPlayer is null ? 1 : 0)
         || _seats.All(seat => seat.IsBot || seat.HasLeft);
+
+    /// <summary>Those who have not left and still have pawns to bring home.</summary>
+    private IEnumerable<Seat> Playing => _seats.Where(seat => !seat.HasLeft && !HasFinished(seat));
+
+    /// <summary>A player who has finished must not wait for the end any longer, and one who is away cannot choose, so then there is none.</summary>
+    private Seat? FindLastPlayer() =>
+        _openingEvents is null && !_state.FinishedSeats.Except(_forfeited).Any()
+        && Playing.ToArray() is [{ IsBot: false, Controller: SeatController.Player } last] ? last : null;
 
     private bool HasFinished(Seat seat) => _state.FinishedSeats.Contains(seat.Index);
 
@@ -337,7 +368,8 @@ internal sealed class MatchFlow
         if (IsDecided())
         {
             SendUpdates(outcome.Events, now);
-            End(IsOverByLimit ? MatchEndReason.RoundLimit : MatchEndReason.AllPawnsHome);
+            End(_lastPlayer is { } last && !HasFinished(last) ? MatchEndReason.PlayersLeft
+                : IsOverByLimit ? MatchEndReason.RoundLimit : MatchEndReason.AllPawnsHome);
             return false;
         }
 

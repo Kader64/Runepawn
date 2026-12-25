@@ -14,6 +14,7 @@ namespace Runepawn.Client.MatchView.Logic;
 internal sealed class MatchSession(
     IMatchClient client,
     ILoadoutClient? loadouts,
+    IMatchmakingClient? matchmaking,
     IClientEventBus events,
     IMatchStage stage,
     IMatchHud hud,
@@ -64,7 +65,7 @@ internal sealed class MatchSession(
     }
 
     /// <summary>Finds the player's match and joins it. Also the Try again button.</summary>
-    public async Task EnterAsync()
+    public async Task EnterAsync(bool isRetry = false)
     {
         hud.ShowProblem(null);
         var active = await client.GetActiveMatchAsync(_closing.Token);
@@ -76,7 +77,9 @@ internal sealed class MatchSession(
         }
         if (active.Value!.Match is not { } match)
         {
-            leave();
+            // The player saw the match, or a problem with it, so they must know what happened to it.
+            if (_match is not null || isRetry) await EndWithoutResultAsync();
+            else leave();
             return;
         }
 
@@ -160,6 +163,16 @@ internal sealed class MatchSession(
         await CheckStillActiveAsync();
     }
 
+    /// <summary>Everybody else has left. The result comes in <see cref="MatchEnded"/>, like after any other match.</summary>
+    public async Task FinishAsync()
+    {
+        if (_match is not { } match || _ended) return;
+        var result = await client.LeaveMatchAsync(match, _closing.Token);
+        if (_closing.IsCancellationRequested || _ended || result.Error is not { } error) return;
+        if (error.Code is not (ErrorCode.MatchAlreadyEnded or ErrorCode.MatchNotFound)) hud.ShowError(error.Code);
+        await CheckStillActiveAsync();
+    }
+
     public void Dispose()
     {
         foreach (var subscription in _subscriptions) subscription.Dispose();
@@ -198,7 +211,7 @@ internal sealed class MatchSession(
                 break;
             case ErrorCode.MatchNotFound:
             case ErrorCode.MatchAlreadyEnded:
-                EndWithoutResult();
+                await EndWithoutResultAsync();
                 break;
             case { } code:
                 hud.ShowProblem(MatchProblem.LoadFailed, code);
@@ -416,8 +429,11 @@ internal sealed class MatchSession(
         if (_ended) return;
         if (state != ConnectionState.Connected)
         {
+            // Network has given up, e.g. because the server no longer accepts this version of the game. Asking again tells why.
+            var gaveUp = _wasOffline && state == ConnectionState.Disconnected;
             _wasOffline = true;
             hud.ShowOnline(false);
+            if (gaveUp) _ = EnterAsync(isRetry: true);
             return;
         }
 
@@ -431,12 +447,14 @@ internal sealed class MatchSession(
     /// <summary>Also when the time to return has passed, because the server sends nothing to a player who is out of the match.</summary>
     public async Task CheckStillActiveAsync()
     {
+        if (_ended) return;
         var active = await client.GetActiveMatchAsync(_closing.Token);
         if (_closing.IsCancellationRequested || _ended || active.Value is not { } value) return;
-        if (value.Match != _match) EndWithoutResult();
+        if (value.Match != _match) await EndWithoutResultAsync();
     }
 
-    private void EndWithoutResult()
+    /// <summary>The server tells nothing more about this match, so only the penalty says whether the player lost it by being away.</summary>
+    private async Task EndWithoutResultAsync()
     {
         // The result may already be waiting behind the last animations.
         if (_queue.Any(r => r.Message is MatchEnded)) return;
@@ -444,6 +462,7 @@ internal sealed class MatchSession(
         _playback.Cancel();
         _queue.Clear();
         hud.ShowOnline(true);
-        hud.ShowProblem(MatchProblem.EndedWhileAway);
+        var penalty = matchmaking is null ? null : (await matchmaking.GetLeavePenaltyAsync(_closing.Token)).Value;
+        if (!_closing.IsCancellationRequested) hud.ShowProblem(MatchProblem.EndedWhileAway, blockedForMs: penalty?.BlockedForMs ?? 0);
     }
 }

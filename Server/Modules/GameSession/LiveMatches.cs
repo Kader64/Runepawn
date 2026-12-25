@@ -26,7 +26,7 @@ internal sealed class LiveMatches(
     {
         LiveMatch? match;
         lock (_lock) match = _byPlayer.GetValueOrDefault(player);
-        return match is { Ending: null } ? match.Id : null;
+        return match?.CanReturn(player) == true ? match.Id : null;
     }
 
     /// <exception cref="InvalidOperationException">One of the players is already in a match.</exception>

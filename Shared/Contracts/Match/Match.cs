@@ -22,6 +22,7 @@ public sealed record ConfirmPresenceRequest(MatchId Match) : Message;
 /// <summary>
 /// Leaves the match for good: the player gets no more messages about it, cannot return and can search again, unless
 /// <c>SearchBlocked</c> stops them. A player with all pawns home keeps their result.
+/// When everybody else has left, it ends the match instead: the player wins and gets <see cref="MatchEnded"/>.
 /// </summary>
 public sealed record LeaveMatchRequest(MatchId Match) : Message;
 

@@ -4,12 +4,21 @@ using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Client.Tests.MatchView;
 
 /// <summary>Stands in for Network. Remembers calls and answers with what the test has set.</summary>
-internal sealed class FakeMatchServer : IMatchClient, ILoadoutClient
+internal sealed class FakeMatchServer : IMatchClient, ILoadoutClient, IMatchmakingClient
 {
+    /// <summary>The penalty for leaving that the player still has.</summary>
+    public int BlockedForMs { get; set; }
+
+    public Task<Result<LeavePenaltyResponse>> GetLeavePenaltyAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(Result<LeavePenaltyResponse>.Ok(new(BlockedForMs, 0)));
+    public Task<Result> JoinQueueAsync(GameMode mode, int bots = 0, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<Result> LeaveQueueAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
     public Result<ActiveMatchResponse> Active { get; set; } = Result<ActiveMatchResponse>.Ok(new ActiveMatchResponse(null));
     public Result JoinResult { get; set; } = Result.Ok;
     public Func<Task<Result>> SubmitResult { get; set; } = () => Task.FromResult(Result.Ok);
