@@ -85,7 +85,11 @@ public sealed record PawnState(
     int? AbilityUses = null,
     int? AbilityCooldownTurns = null,
     int AbilityCooldownLeft = 0,
-    int Stacks = 0);
+    int Stacks = 0)
+{
+    /// <summary>The most stacks the pawn can have in this match. <c>null</c> when there is no limit or its ability collects nothing.</summary>
+    public int? MaxStacks { get; init; }
+}
 
 /// <param name="CommanderUsesLeft">For the rest of the match. <c>null</c> as in <see cref="PawnState.AbilityUsesLeft"/>.</param>
 /// <param name="CommanderCooldownTurns">As <see cref="PawnState.AbilityCooldownTurns"/>.</param>

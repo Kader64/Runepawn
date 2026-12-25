@@ -59,7 +59,7 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
         if (Number("stacks", 0) is > 0 and var stacks)
             start = start with { View = start.View with { Seats = [.. start.View.Seats.Select(s => s with { Pawns = [.. s.Pawns.Select(p => p.Location.Zone != PawnZone.Track ? p : p with
             {
-                Stacks = stacks, Effects = p.Pawn.Slot % 2 == 0 ? [] : [new StatusEffect(StatusEffects.Shield, 1, p.Pawn), new StatusEffect(StatusEffects.Poison, 4, p.Pawn)],
+                Stacks = stacks, MaxStacks = p.Type == PawnTypes.Inferno ? null : 3, Effects = p.Pawn.Slot % 2 == 0 ? [] : [new StatusEffect(StatusEffects.Shield, 1, p.Pawn), new StatusEffect(StatusEffects.Poison, 4, p.Pawn)],
             })] })] } };
 
         var server = new FakeMatchServer

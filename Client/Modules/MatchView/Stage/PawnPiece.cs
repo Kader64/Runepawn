@@ -30,6 +30,8 @@ internal sealed partial class PawnPiece : Node3D
     public PawnRef Pawn { get; }
     public PawnTypeId Type { get; }
     public PawnLocation Location { get; set; }
+    /// <summary>The same during the whole match. <c>null</c> without a limit.</summary>
+    public int? MaxStacks { get; set; }
 
     /// <summary>Middle of the pawn, where a finger is expected.</summary>
     public Vector3 TouchPoint => GlobalPosition + Vector3.Up * 0.6f;
@@ -48,7 +50,7 @@ internal sealed partial class PawnPiece : Node3D
         if (turnsLeft is { } turns) _effects[effect] = turns;
         else _effects.Remove(effect);
         ShowLoop(effect);
-        _counter.Show(_effects, _stacks);
+        _counter.Show(_effects, _stacks, MaxStacks);
     }
 
     /// <summary>Exactly these effects. A loop that already plays goes on.</summary>
@@ -64,7 +66,7 @@ internal sealed partial class PawnPiece : Node3D
     {
         if (stacks == _stacks) return;
         _stacks = stacks;
-        _counter.Show(_effects, _stacks);
+        _counter.Show(_effects, _stacks, MaxStacks);
     }
 
     /// <summary>A number that is always in front and faces the camera.</summary>

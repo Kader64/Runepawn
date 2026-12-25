@@ -160,6 +160,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
             var piece = _pawns[state.Pawn];
             Put(piece, state.Location);
             piece.ShowEffects(state.Effects);
+            piece.MaxStacks = state.MaxStacks;
             piece.SetStacks(state.Stacks);
         }
 

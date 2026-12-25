@@ -7,7 +7,7 @@ What players notice in each version, newest first. Every such change adds its li
 - After buying a character in the loadout the same screen appears as in the shop, with the new card in turning rays of light. Then its window comes back, where you can put it into the loadout.
 - A finger moves the screen in one direction only, chosen at the start of the movement. The list no longer goes up or down while you swipe between the tabs.
 - A pawn that can leave the start base has a light blue frame and ring, and so has the tile it goes to. Green now means only a move on the board.
-- What an ability has collected, e.g. souls, stands above the pawn with its effects, with its own icon and a number such as ×2.
+- What an ability has collected, e.g. souls, stands above the pawn with its effects, with its own icon at the bottom and the limit after the number, e.g. 1/3. Without a limit there is only the number.
 - The number of the round stands in the gold line over the messages, so the board is higher and larger on short phones. It is gold when moves count twice, orange in the last 10 rounds and red in the last 3.
 - A shield from a potion or a rune, and the stun after a charge, show the right number of turns at once. Before, a shield for 1 turn said 2 until the turn ended.
 - In the choice of the game mode the mark of the chosen mode, the icon and the text are on one level.

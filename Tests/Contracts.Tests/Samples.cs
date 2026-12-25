@@ -40,7 +40,7 @@ internal static class Samples
     [
         new(0, Commanders.Oracle, 1,
         [
-            new PawnState(Mine, PawnTypes.Wizard, Tile, 17, 2, true, [new StatusEffect(StatusEffects.Poison, 6, Theirs) { FromNextTurn = true }], 2, 3, 1, 2),
+            new PawnState(Mine, PawnTypes.Wizard, Tile, 17, 2, true, [new StatusEffect(StatusEffects.Poison, 6, Theirs) { FromNextTurn = true }], 2, 3, 1, 2) { MaxStacks = 3 },
             new PawnState(new PawnRef(0, 0), PawnTypes.Wolf, new PawnLocation(PawnZone.StartBase, 0), null, null, false, []),
         ], 4, 2) { WaitingEffects = [StatusEffects.Speed, StatusEffects.Shield], TurnsToSureSix = 2 },
         new(1, Commanders.Oracle, null, []),
