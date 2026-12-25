@@ -8,7 +8,7 @@ What players notice in each version, newest first. Every such change adds its li
 - After buying a character in the loadout its window stays in the middle of the screen.
 - The rays of light behind what you have just bought and behind the pawns of a won match turn slowly.
 - The second roll of the Oracle never gives the same result as the first.
-- The screen before a match is new. In 1v1 the players slide in from both sides and the VS sign appears, with more players they slide in one after another. Then everyone but the player who starts gets dark, and the screen fades into the match.
+- The screen before a match is new. In 1v1 the players slide in from both sides and the VS sign appears, with more players they slide in one after another. Then everyone but the player who starts gets dark, and the screen opens between the players like a gate.
 - The whole game is 30% quieter at the same position of the volume sliders.
 - You have 10 seconds for a turn instead of 20, and every action, such as a roll, a move or an ability, starts the time again.
 - Without a connection a bar appears on every tab of the menu and in a match. After 3 seconds in a match a window says that you were disconnected, and it closes by itself when you are back.

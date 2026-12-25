@@ -28,8 +28,8 @@ internal static class MatchTuning
     public const double IntroDimSeconds = 0.5;
     /// <summary>Time to see who starts, after everything has stopped moving.</summary>
     public const double IntroResultSeconds = 1;
-    /// <summary>The screen fades out and uncovers the board.</summary>
-    public const double IntroLeaveSeconds = 0.5;
+    /// <summary>The screen opens between the players and uncovers the board.</summary>
+    public const double IntroLeaveSeconds = 0.8;
 
     public const double AnnouncementSeconds = 1.6;
 
