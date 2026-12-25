@@ -2,7 +2,9 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
-## Next version
+## 0.8.1 (2026-12-25)
+
+The app and the server have to be updated together.
 
 - After buying a character in the loadout the same screen appears as in the shop, with the new card in turning rays of light. Then its window comes back, where you can put it into the loadout.
 - A finger moves the screen in one direction only, chosen at the start of the movement. The list no longer goes up or down while you swipe between the tabs.
