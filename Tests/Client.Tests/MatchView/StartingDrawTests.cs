@@ -20,14 +20,16 @@ public sealed class StartingDrawTests
     }
 
     [Fact]
-    public void Every_player_can_be_seen_and_the_light_slows_down()
+    public void Light_starts_fast_and_slows_down()
     {
         const int Steps = 10_000;
         var starts = Enumerable.Range(0, StartingDraw.Jumps + 1)
             .Select(jump => Enumerable.Range(0, Steps + 1).First(step => StartingDraw.JumpAt((float)step / Steps) >= jump) * MatchTuning.IntroDrawSeconds / Steps).ToList();
         var pauses = starts.Zip(starts.Skip(1), (from, to) => to - from).ToList();
 
-        Assert.True(pauses[0] >= 0.25, $"The light stays only {pauses[0]:0.00} s.");
+        // Faster than this the plates of two players seem to flicker.
+        Assert.InRange(pauses[0], 0.12, 0.15);
+        Assert.InRange(pauses[^1], 0.5, 0.7);
         Assert.Equal(pauses.Order(), pauses);
     }
 }
