@@ -37,11 +37,15 @@ internal sealed partial class PlayerBanner : Control
     /// <summary>The frame of the plate at the top, and with its lower edge at the bottom.</summary>
     private const int PlateTop = 6, PlateBottom = 14;
     /// <summary>Of the font size: what a line of capital letters takes.</summary>
-    private const float Letters = 0.68f;
+    private const float Letters = 0.61f;
+    /// <summary>Of the font size: how much lower than the middle of its line the middle of a capital letter is.</summary>
+    private const float LettersDrop = 0.055f;
     /// <summary>The corners of the plates are cut by a little less than this.</summary>
     private const int HiddenCorner = 32;
     /// <summary>The viewer's effects next to the name, and the room which even the longest name leaves for them.</summary>
     private const int NameIcon = 48, NameIconsRoom = 3 * NameIcon + 2 * Spacing.Small;
+    /// <summary>Of the height of their pictures: what the figure of a pawn and an effect take.</summary>
+    private const float PawnFigure = 0.66f, EffectFigure = 0.88f;
     private const float PawnShape = 58 / 70f;
 
     private readonly Measures _measures;
@@ -138,8 +142,8 @@ internal sealed partial class PlayerBanner : Control
     private float RowHeight => State switch
     {
         BannerState.Time => _measures.Seconds * TimeScale * Letters,
-        BannerState.Homes => _pawns[0].CustomMinimumSize.X / PawnShape,
-        _ => _measures.Row,
+        BannerState.Homes => _pawns[0].CustomMinimumSize.X / PawnShape * PawnFigure,
+        _ => _measures.Row * EffectFigure,
     };
 
     private float ContentWidth => Size.X - _measures.Portrait - _measures.Left - _measures.Right;
@@ -180,7 +184,7 @@ internal sealed partial class PlayerBanner : Control
         var gap = (_measures.Plate - PlateTop - PlateBottom - letters - RowHeight) / 3;
         var (left, width) = (side + _measures.Left, ContentWidth);
         var line = _name.GetThemeFont("font").GetHeight(_measures.Name);
-        (_name.Position, _name.Size) = (new Vector2(left, top + PlateTop + gap + (letters - line) / 2), new Vector2(NameWidth, line));
+        (_name.Position, _name.Size) = (new Vector2(left, top + PlateTop + gap + (letters - line) / 2 - _measures.Name * LettersDrop), new Vector2(NameWidth, line));
         (_bot.Position, _bot.Size) = (new Vector2(left + width - _measures.Name, top + PlateTop + gap + (letters - _measures.Name) / 2), Vector2.One * _measures.Name);
 
         var row = top + PlateTop + gap + letters + gap;
