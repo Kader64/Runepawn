@@ -139,7 +139,12 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         foreach (var move in moves)
         {
             if (move.Action is MovePawn { Pawn: var pawn })
-                _marks.AddDisc(PositionOf(pawn, move.Destination!.Value), MoveColor(pawn));
+            {
+                // A disc would hide what lies on the tile, e.g. a fire that captures the pawn.
+                var to = move.Destination!.Value;
+                if (to.Zone == PawnZone.Track && _marks.Objects.Contains(to.Index)) _marks.AddRing(PositionOf(pawn, to), MoveColor(pawn));
+                else _marks.AddDisc(PositionOf(pawn, to), MoveColor(pawn));
+            }
             foreach (var captured in move.Captures) Ring(captured, Palette.Target);
         }
 
