@@ -125,7 +125,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         var update = await OpenAsync(0, m => m.Prompt is not null);
         var hud = _screen.Hud;
         hud.ShowState(update.View with { Round = 30, DoubleMovesFromRound = 31, LastRound = 60 }, [], 0);
-        Equal(1, hud.Round.Shown.ToDouble);
+        Equal("Round 30", hud.Round.Text);
 
         Check(hud.ShowRound(31), "Double moves must be announced.");
         Equal("Double moves!", hud.Messages.Shown?.Title);
@@ -134,8 +134,10 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         Check(!hud.ShowRound(32), "Round 32 brings nothing new.");
 
         hud.ShowState(update.View with { Round = 59, DoubleMovesFromRound = 31, LastRound = 60 }, [], 0);
+        Equal("Round 59/60", hud.Round.Text);
         Check(hud.ShowRound(60), "The last round must be announced.");
         Equal("Last round!", hud.Messages.Shown?.Title);
+        Equal("Last round", hud.Round.Text);
 
         await NextFrameAsync();
         Check(hud.Round.GetGlobalRect().Position.Y >= hud.Opponents.GetGlobalRect().End.Y, "The counter covers the opponents.");
@@ -201,6 +203,10 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             Equal(players < 4, row.Encloses(menu));
             Check(hud.Opponents.Panels.Values.All(tile => row.Encloses(tile.GetGlobalRect()) && !tile.GetGlobalRect().Intersects(menu)), "The menu button covers an opponent.");
             Equal(row.Position.X, hud.Opponents.Panels.Values.Min(tile => tile.GetGlobalRect().Position.X));
+
+            var (messages, round) = (hud.Messages.GetGlobalRect(), hud.Round.GetGlobalRect());
+            Check(Mathf.Abs(round.GetCenter().Y - messages.Position.Y - MessageBar.LineHeight / 2f) < 1, $"The round must be written into the upper line of the messages: {round}, {messages}.");
+            if (players == 4) Check(Mathf.Abs(menu.GetCenter().Y - messages.GetCenter().Y) < 1, "The menu must stand in the middle of the messages.");
             await CloseAsync();
         }
     }

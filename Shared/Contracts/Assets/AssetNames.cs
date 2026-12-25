@@ -200,6 +200,9 @@ public static class UiNames
     /// <summary>What the ability of a pawn has collected, the same for every character. Shown among the effects.</summary>
     public const string EffectStacks = "effect_stacks.svg";
 
+    /// <summary>The gold line with the number of the round: the left half, which fades to the edge of the screen, and the gem at its end.</summary>
+    public const string RoundLine = "round_line.svg", RoundGem = "round_gem.svg";
+
     public static string Effect(StatusEffectId effect) => $"effect_{effect.Value}.svg";
 }
 
@@ -265,14 +268,6 @@ public static class ThemeVariations
     public const string RedAvatarPanel = "RedAvatarPanel";
     /// <summary>As <c>CrownsPanel</c>, for Runes.</summary>
     public const string RunesPanel = "RunesPanel";
-    /// <summary>The number of the round in a match, 88 high.</summary>
-    public const string RoundPanel = "RoundPanel";
-    /// <summary>As <c>RoundPanel</c>, when the die counts twice. Its text is dark.</summary>
-    public const string RoundDoublePanel = "RoundDoublePanel";
-    /// <summary>As <c>RoundPanel</c>, when the match ends soon.</summary>
-    public const string RoundEndingPanel = "RoundEndingPanel";
-    /// <summary>As <c>RoundPanel</c>, in the very last rounds.</summary>
-    public const string RoundLastPanel = "RoundLastPanel";
     /// <summary>Ribbon with the name of a set of pawns, 128 high. White: tint it with the color of the set.</summary>
     public const string SetRibbonPanel = "SetRibbonPanel";
     /// <summary>Outline and seams, placed over <c>SetRibbonPanel</c> without a tint.</summary>
@@ -295,8 +290,6 @@ public static class ThemeVariations
     public const string BalanceLabel = "BalanceLabel";
     public const string ErrorLabel = "ErrorLabel";
     public const string HeadingLabel = "HeadingLabel";
-    /// <summary>Dark text on a gold plate.</summary>
-    public const string NamePlateLabel = "NamePlateLabel";
     public const string NoteLabel = "NoteLabel";
     /// <summary>Dark number on <c>PricePanel</c>, with digits of one height and width.</summary>
     public const string PriceLabel = "PriceLabel";

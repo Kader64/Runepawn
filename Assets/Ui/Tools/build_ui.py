@@ -141,12 +141,16 @@ def match():
     save("light", svg(300, 300, '<circle cx="150" cy="150" r="150" fill="url(#light)"/>', '<radialGradient id="light"><stop offset=".45" stop-color="#ffc85c" stop-opacity=".75"/>'
          '<stop offset="1" stop-color="#ffc85c" stop-opacity="0"/></radialGradient>'))
 
-    lines = '<rect width="1080" height="4" fill="url(#line)"/><rect y="124" width="1080" height="4" fill="url(#line)"/>'
+    # The upper line has the number of the round in it, so the match draws it.
+    lines = '<rect y="124" width="1080" height="4" fill="url(#line)"/>'
+    save("round_line", svg(480, 4, '<rect width="480" height="4" fill="url(#line)"/>',
+         '<linearGradient id="line"><stop offset=".2" stop-color="#f0a83f" stop-opacity="0"/><stop offset="1" stop-color="#ffc766"/></linearGradient>'))
+    save("round_gem", svg(32, 32, f'<path d="M16 3L29 16L16 29L3 16Z" fill="#ffc766" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'), scale=2.0)
     save("message_bar", svg(1080, 128, f'<rect width="1080" height="128" fill="url(#ribbon)"/>{lines}',
          f'<linearGradient id="ribbon"><stop offset="0" stop-color="{OUTLINE}" stop-opacity="0"/><stop offset=".2" stop-color="{OUTLINE}" stop-opacity=".88"/>'
          f'<stop offset=".8" stop-color="{OUTLINE}" stop-opacity=".88"/><stop offset="1" stop-color="{OUTLINE}" stop-opacity="0"/></linearGradient>'
          '<linearGradient id="line"><stop offset=".08" stop-color="#f0a83f" stop-opacity="0"/><stop offset=".5" stop-color="#ffc766"/><stop offset=".92" stop-color="#f0a83f" stop-opacity="0"/></linearGradient>'))
-    panel("MessageBarPanel", texture("message_bar", (0, 8, 0, 8), (24, 0, 24, 0)))
+    panel("MessageBarPanel", texture("message_bar", (0, 8, 0, 8), (24, 4, 24, 4)))
     panel("BadgePanel", slab_texture("badge", 80, "blue", 20, 7, pad=20, pad_y=14))
     panel("BadgeReadyPanel", slab_texture("badge_ready", 80, "gold", 20, 7, pad=20, pad_y=14))
 
@@ -164,8 +168,6 @@ def panels():
     panel("EnemyAvatarPanel", slab_texture("avatar_enemy", 114, "violet", 26, 6, rim=7, pad=6, pad_y=4))
     for color in ("Blue", "Red", "Green"):
         panel(f"{color}AvatarPanel", slab_texture(f"avatar_{color.lower()}", 114, color.lower(), 26, 6, rim=7, pad=6, pad_y=4))
-    for variation, palette in [("RoundPanel", "violet"), ("RoundDoublePanel", "gold"), ("RoundEndingPanel", "ember"), ("RoundLastPanel", "red")]:
-        panel(variation, slab_texture(f"round_{palette}", 88, palette, 22, 8, pad=24, pad_y=0))
     panel("PlayerPanel", slab_texture("player", 132, "violet", 30, 8, pad=16, pad_y=10))
 
     # The band at the bottom of a match, from edge to edge under one gold line, like the case of the loadout.
@@ -286,7 +288,6 @@ def labels():
     label("SubheadingLabel", 54, outline=16)
     label("AccentLabel", 44, GOLD_TEXT)
     label("NoteLabel", 40, "Color(0.851, 0.796, 0.933, 1)", bold=False)
-    label("NamePlateLabel", 40, DARK)
     label("PriceLabel", 52, DARK, bold=False)
     label("BalanceLabel", 52, bold=False)
     items.extend(f'{name}/fonts/font = SubResource("numbers")' for name in ("PriceLabel", "BalanceLabel"))
