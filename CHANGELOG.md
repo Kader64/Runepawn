@@ -2,6 +2,10 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+- The players before a match, in a search and in the result of a match of four stand at the same distances as everything else.
+
 ## 0.8.1 (2026-12-25)
 
 The app and the server have to be updated together.
