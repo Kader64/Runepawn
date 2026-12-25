@@ -125,6 +125,23 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task Nothing_is_counted_above_a_pawn_in_home()
+    {
+        await OpenAsync(0, 0);
+        var pawn = new PawnPiece(new PawnRef(0, 0), PawnTypes.Phoenix, Colors.Blue) { MaxStacks = 3 };
+        AddChild(pawn);
+        var counter = pawn.GetChildren().OfType<EffectCounter>().Single();
+        pawn.Location = new PawnLocation(PawnZone.HomeLane, 3);
+        pawn.SetStacks(1);
+        Check(counter.Visible, "A pawn on the board shows its stacks.");
+        pawn.Location = new PawnLocation(PawnZone.Home, 0);
+        Check(!counter.Visible, "A pawn that enters home hides its stacks.");
+        pawn.SetStacks(2);
+        Check(!counter.Visible, "A pawn in home shows nothing.");
+        pawn.QueueFree();
+    }
+
+    [EngineTest]
     public async Task Rounds_are_counted_and_new_rules_are_announced_once()
     {
         var update = await OpenAsync(0, m => m.Prompt is not null);
