@@ -104,6 +104,41 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
         AssertEnded(match.SentTo(match.B)[^1], 1, 0, 2);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Win_of_the_bot_is_no_win_for_a_player_who_did_not_return(bool comesBack)
+    {
+        await using var module = await StartModuleAsync();
+        var match = await StartWithBotForAAsync(module);
+        foreach (var roll in new[] { 6, 6, 6 }) module.Dice.Enqueue(roll);
+        // The last pawn needs one more roll.
+        for (var i = 0; i < 6; i++) match.Pass(1.5);
+        module.Dice.Enqueue(2);
+        if (comesBack)
+        {
+            Assert.Null(await match.ConfirmAsync(match.A));
+            await match.ActAsync(match.A, new RollDice(), new MovePawn(new PawnRef(0, 1)));
+        }
+        else for (var i = 0; i < 2; i++) match.Pass(1.5);
+
+        AssertEnded(match.SentTo(match.B)[^1], MatchEndReason.AllPawnsHome, 0, 1);
+        Assert.Equal(comesBack ? [] : [match.A], (await module.WaitForAsync<MatchCompleted>()).Forfeited);
+        Assert.Empty(module.Published.OfType<PlayerLeftMatch>());
+    }
+
+    [Fact]
+    public async Task Player_who_is_away_when_the_opponent_leaves_gets_nothing_but_no_penalty()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await StartWithBotForAAsync(module);
+
+        await match.LeaveAsync(match.B);
+
+        Assert.Equal([match.B, match.A], (await module.WaitForAsync<MatchCompleted>()).Forfeited);
+        Assert.Equal(match.B, Assert.Single(module.Published.OfType<PlayerLeftMatch>()).Player);
+    }
+
     [Fact]
     public async Task First_turn_does_not_wait_for_a_player_who_left()
     {
@@ -238,6 +273,17 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
         var ended = Assert.IsType<MatchEnded>(message);
         Assert.Equal(reason, ended.Reason);
         Assert.Equal(places, ended.Places);
+    }
+
+    private static async Task<TestMatch> StartWithBotForAAsync(TestModule module)
+    {
+        var match = await TestMatch.StartAsync(module);
+        match.Pass(26);
+        match.Pass(15);
+        await match.PlayTurnAsync(match.B);
+        match.Pass(15);
+        Assert.Equal(SeatController.Bot, Assert.Single(match.SentTo<SeatControlChanged>(match.A)).Controller);
+        return match;
     }
 
     private Task<TestModule> StartModuleAsync() => TestModule.StartAsync(database.ConnectionString);

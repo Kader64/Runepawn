@@ -63,7 +63,7 @@ internal sealed class MatchFlow
     /// <summary>In seat order, without the bots.</summary>
     public IReadOnlyList<PlayerId> Players => [.. _seats.Where(seat => !seat.IsBot).Select(seat => seat.Player.Player)];
 
-    /// <summary>Players who left, or were away at the end, before bringing their pawns home.</summary>
+    /// <summary>Players who get nothing for the match: they left before bringing their pawns home, or the bot was playing for them at the end.</summary>
     public IReadOnlyList<PlayerId> Forfeiters => [.. _forfeiters];
 
     /// <summary><c>null</c> while the match is running.</summary>
@@ -358,10 +358,14 @@ internal sealed class MatchFlow
         Ending = new MatchEnded(_match, reason == MatchEndReason.Aborted ? [] : Places(), reason);
         SendToAll(Ending);
 
-        // Staying away until the end is the same as leaving. When the others left first, the player could still have returned.
-        if (reason is not (MatchEndReason.AllPawnsHome or MatchEndReason.RoundLimit)) return;
-        foreach (var seat in _seats)
-            if (seat is { IsBot: false, HasLeft: false, Controller: SeatController.Bot } && !HasFinished(seat)) AddLeaver(seat);
+        if (reason == MatchEndReason.Aborted) return;
+        foreach (var seat in _seats.Where(seat => seat is { IsBot: false, HasLeft: false, Controller: SeatController.Bot }))
+        {
+            // Staying away until the end is the same as leaving. When the others left first, the player could still have returned.
+            if (reason != MatchEndReason.PlayersLeft && !HasFinished(seat)) AddLeaver(seat);
+            // No penalty, but what the bot won is not theirs.
+            else _forfeiters.Add(seat.Player.Player);
+        }
     }
 
     private void SendUpdates(IReadOnlyList<EmittedEvent> events, TimeSpan now)

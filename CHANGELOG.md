@@ -10,6 +10,7 @@ What players notice in each version, newest first. Every such change adds its li
 - The second roll of the Oracle never gives the same result as the first.
 - The draw of the starting player is slower and softer, and every player it lights has a sound. It is also shown in 1v1.
 - The whole game is 30% quieter at the same position of the volume sliders.
+- When a bot takes over for you, a window says that you were disconnected and lets you return. Whoever does not return before the end of the match gets no reward, also when the bot wins.
 
 ## 0.7.0 (2026-12-24)
 

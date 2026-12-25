@@ -321,13 +321,13 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         _events.Publish(new InactivityWarning(update.Match, 30_000));
         Check(_screen.Hud.IsWarningVisible, "No warning.");
         _events.Publish(new SeatControlChanged(update.Match, 0, SeatController.Bot));
-        Check(_screen.Hud.IsWarningVisible, "The way back must stay while the bot is playing.");
+        Check(!_screen.Hud.IsWarningVisible && _screen.Hud.Disconnected.Visible, "The player must see that they were disconnected.");
         _events.Publish(new SeatControlChanged(update.Match, 0, SeatController.Player));
-        Check(!_screen.Hud.IsWarningVisible, "The warning must disappear.");
+        Check(!_screen.Hud.Disconnected.Visible, "The window must disappear.");
     }
 
     [EngineTest]
-    public async Task Touching_the_screen_takes_the_match_back_from_the_bot()
+    public async Task Touch_answers_the_warning_and_the_button_takes_the_match_back_from_the_bot()
     {
         var update = await OpenAsync(0, m => m.Prompt is not null);
         Touch();
@@ -339,6 +339,8 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
 
         _events.Publish(new SeatControlChanged(update.Match, 0, SeatController.Bot));
         Touch();
+        Equal(1, _server.Confirmations);
+        ((Button)_screen.Hud.Disconnected.FindChild("Return", owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
         Equal(2, _server.Confirmations);
 
         void Touch()

@@ -44,6 +44,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly MenuWindow _menu;
     private readonly LeaveWindow _leave = new();
     private readonly FinishedWindow _finished;
+    private readonly DisconnectedWindow _disconnected = new();
     /// <summary>The player has already decided to watch the others.</summary>
     private bool _finishedShown;
 
@@ -111,6 +112,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public Button Primary => _turnPanel.Button;
     public Button WholeBoard => _wholeBoard;
     public string AnnouncementText => _announcement.Text;
+    public DisconnectedWindow Disconnected => _disconnected;
     public bool IsWarningVisible => _warning.Visible;
 
     // Before any button is inside the tree, so the ones added later are heard too.
@@ -181,6 +183,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _menu.LeavePressed += AskToLeave;
         _leave.LeaveConfirmed += () => LeaveConfirmed?.Invoke();
         _finished.LeavePressed += () => LeaveConfirmed?.Invoke();
+        _disconnected.ReturnPressed += () => PresenceConfirmed?.Invoke();
         _message.Left += () => Left?.Invoke();
         _message.RetryPressed += () => RetryPressed?.Invoke();
         _result.Left += () => Left?.Invoke();
@@ -197,7 +200,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     }
 
     /// <summary>
-    /// Any touch shows that the player is back. The touch still does what it was meant for, e.g. rolls the die.
+    /// Any touch during the warning shows that the player is here. The touch still does what it was meant for, e.g. rolls the die.
     /// </summary>
     public override void _Input(InputEvent input)
     {
@@ -296,7 +299,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public void ShowInactivityWarning(long? endsAt)
     {
         _warningEndsAt = endsAt;
-        RefreshWarning();
+        _warning.Visible = endsAt is not null;
     }
 
     public void ShowController(int seat, SeatController controller)
@@ -306,8 +309,16 @@ internal sealed partial class MatchHud : Control, IMatchHud
             _opponents.ShowBot(seat, controller == SeatController.Bot && !_seats.First(s => s.Seat == seat).IsBot);
             return;
         }
-        _botPlaysForViewer = controller == SeatController.Bot;
-        RefreshWarning();
+        var isAway = controller == SeatController.Bot;
+        if (isAway == _botPlaysForViewer) return;
+        _botPlaysForViewer = isAway;
+        if (!isAway)
+        {
+            _disconnected.Close();
+            return;
+        }
+        CloseWindows();
+        _disconnected.Open();
     }
 
     public void ShowOnline(bool online) => _offline.Visible = !online;
@@ -337,6 +348,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public void ShowResult(IReadOnlyList<int> places, MatchEndReason reason)
     {
         CloseWindows();
+        _disconnected.Close();
         if (places.Count == 0 || _view is null)
         {
             _message.Open("matchview.result.aborted", _localizer.Translate("matchview.result.aborted_text"));
@@ -348,7 +360,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
         var look = place == 1 ? ResultLook.Victory : place == places.Count ? ResultLook.Defeat : ResultLook.Place;
         var winner = Info(places[0]).Name;
         // A player who left is last, so the match can end while the player before them still has pawns on the way.
-        var text = look != ResultLook.Defeat && Homes(_viewerSeat) == Board.PawnsPerPlayer ? _localizer.Translate("matchview.result.won_text")
+        var text = _botPlaysForViewer ? _localizer.Translate("matchview.result.away_text")
+            : look != ResultLook.Defeat && Homes(_viewerSeat) == Board.PawnsPerPlayer ? _localizer.Translate("matchview.result.won_text")
             : reason == MatchEndReason.RoundLimit ? look == ResultLook.Victory
                 ? _localizer.Translate("matchview.result.limit_won_text")
                 : _localizer.Translate("matchview.result.limit_text", winner)
@@ -376,7 +389,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>Closes the window that is open, or opens the menu. A place waits for the player's choice.</summary>
     public void PressBack()
     {
-        if (_finished.Visible) return;
+        if (_finished.Visible || _disconnected.Visible) return;
         if (_leave.Visible || _menu.Visible) CloseWindows();
         else if (!_intro.Visible && !_message.Visible && !_result.Visible) _menu.Open();
     }
@@ -384,7 +397,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>They cover the whole screen, the later ones on top.</summary>
     private Control[] Overlays => [_intro, _result];
     /// <summary>Above the overlays.</summary>
-    private SheetWindow[] Windows => [_finished, _menu, _leave, _message];
+    private SheetWindow[] Windows => [_finished, _menu, _leave, _disconnected, _message];
 
     private void CloseWindows()
     {
@@ -571,12 +584,6 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _warning.CustomMinimumSize = new Vector2(Spacing.ScreenContent, 180);
         _warningText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _warning.AddChild(_warningText);
-    }
-
-    private void RefreshWarning()
-    {
-        _warning.Visible = _warningEndsAt is not null || _botPlaysForViewer;
-        if (_warningEndsAt is null) _warningText.Text = _localizer.Translate("matchview.warning.bot");
     }
 
     private void BuildOffline()

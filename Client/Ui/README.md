@@ -75,7 +75,7 @@ Each is used in one module, some of them on several screens of it. Move it here 
 | `MatchView` | `CardRow`, `PortraitCard`, `Portrait`, `PawnCard` | The pawns of the player during a match |
 | `MatchView` | `UseMarks`, `HomeRow`, `WaitingEffects` | Uses of an ability, pawns in home, effects that wait |
 | `MatchView` | `TurnPanel`, `TurnTimer`, `RoundPlate` | The large button of the turn, its time, and the number of the round |
-| `MatchView` | `MenuWindow`, `LeaveWindow`, `FinishedWindow`, `MessageWindow` | `TitledWindow`s of the match |
+| `MatchView` | `MenuWindow`, `LeaveWindow`, `DisconnectedWindow`, `FinishedWindow`, `MessageWindow` | `TitledWindow`s of the match |
 | `MatchView` | `IntroOverlay`, `ResultOverlay` | The draw of the starting player and the result |
 
 The tests of `ShopView` and `LoadoutView` in `Client/Tests` cover them on real screens.
