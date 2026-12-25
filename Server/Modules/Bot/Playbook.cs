@@ -44,7 +44,6 @@ internal sealed class Playbook
     public Playbook(BotWeights weights, BotBalance balance, IReadOnlyDictionary<CommanderId, AbilityUse>? orders = null)
     {
         _orders = orders ?? new Dictionary<CommanderId, AbilityUse>();
-        RuneShieldTurns = balance.RuneShieldTurns;
         Risks = [new EnemyRoll(weights), new PoisonRunsOut(weights), new RageRunsOut(), new TrapsAhead(weights)];
         _pawns = new Dictionary<PawnTypeId, PawnTraits>
         {
@@ -62,12 +61,11 @@ internal sealed class Playbook
             [PawnTypes.Phoenix] = new() { StackWorth = weights.Stack, RebirthChance = balance.RebirthChance },
             [PawnTypes.Alchemist] = new() { Ability = new HelpNextMove(weights.Potion) },
             [PawnTypes.Chronomancer] = new() { Ability = new SendBack(balance.PushSteps) },
-            [PawnTypes.Runemage] = new() { Ability = new SetRune(weights) },
+            [PawnTypes.Runemage] = new() { Ability = new ShieldAlly(balance.RuneShieldTurns) },
+            [PawnTypes.Cannoneer] = new() { Ability = new ShootBack(balance.CannonPushSteps, balance.CannonStunTurns) },
+            [PawnTypes.Boatswain] = new() { Ability = new PullPast() },
         };
     }
-
-    /// <summary>Rounds that the shield from a rune lasts.</summary>
-    public int RuneShieldTurns { get; }
 
     /// <summary>Checked for every pawn on the track.</summary>
     public IReadOnlyList<Risk> Risks { get; }

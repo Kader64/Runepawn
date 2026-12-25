@@ -12,7 +12,7 @@ public sealed class EffectTests
     private PawnRef Other => _game.Mine(Poisoner);
     private PawnRef Ally => _game.Mine(Wizard);
 
-    /// <summary>A rune gives a shield for 1 turn that starts with the next one, so for 2 ends of a turn.</summary>
+    /// <summary>A potion gives a shield for 1 turn that starts with the next one, so for 2 ends of a turn.</summary>
     [Theory]
     [InlineData(1, 1)]
     [InlineData(2, 1)]
@@ -21,7 +21,7 @@ public sealed class EffectTests
     public void Of_two_same_effects_the_longer_one_stays(int? had, int? left)
     {
         _game.OnTrack(Other, 30).OnTrack(Ally, 5).Set(_game[Ally] with { Effects = [new(StatusEffects.Shield, had, Ally)] });
-        _game.State = _game.State with { Runes = [new RuneState(Other, 8)] };
+        _game.State = _game.State with { Seats = [_game.State.Seats[0] with { WaitingEffects = [StatusEffects.Shield] }, .. _game.State.Seats.Skip(1)] };
         _game.Roll(3).Move(Ally);
         // The turn has ended: the new shield has not counted it, and an old one has.
         Assert.Equal(1, _game.State.ActiveSeat);

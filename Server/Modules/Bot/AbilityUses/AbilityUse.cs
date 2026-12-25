@@ -79,15 +79,18 @@ internal sealed class SetTrap : AbilityUse
     }
 }
 
-/// <summary>Leaves a rune, which is worth as much as there are allied pawns to use it.</summary>
-internal sealed class SetRune(BotWeights weights) : AbilityUse
+/// <summary>Protects an own pawn, which is worth as much as the danger it is in.</summary>
+/// <param name="turns">Rounds of the opponents that the shield lasts.</param>
+internal sealed class ShieldAlly(int turns) : AbilityUse
 {
+    /// <summary>The move may take a pawn out of danger, or into it.</summary>
+    public override bool IsGoodMoment(TurnPhase phase) => phase != TurnPhase.BeforeRoll;
+
     public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
     {
-        if (after[use.Pawn] is not { IsOnTrack: true } pawn) return false;
-        after.ClearTile(pawn.Tile);
-        after.AddWorth(weights.Rune * after.AlliesOf(pawn)
-            .Count(ally => ally.DistanceTo(pawn.Tile) is { } distance && distance <= weights.RuneRange));
+        if (use.Target is not { } ally) return false;
+        // The current turn is not counted.
+        after.SetEffect(ally, StatusEffects.Shield, turns + 1);
         return true;
     }
 }
@@ -99,6 +102,34 @@ internal sealed class SendBack(int steps) : AbilityUse
     {
         if (use.Target is not { } enemy) return false;
         after.MoveBack(enemy, steps);
+        return true;
+    }
+}
+
+/// <summary>Sends an enemy back and stuns it instead of the roll. The pawn itself may move too.</summary>
+internal sealed class ShootBack(int steps, int stunTurns) : AbilityUse
+{
+    public override int TurnsLost(Situation situation, LegalAction legal) => 1;
+
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        if (use.Target is not { } enemy) return false;
+        after.Move(use.Pawn, legal.Destination);
+        if (after.CanMoveBack(enemy, steps)) after.MoveBack(enemy, steps);
+        if (after[enemy].IsOnTrack) after.SetEffect(enemy, StatusEffects.Stunned, stunTurns);
+        return true;
+    }
+}
+
+/// <summary>Pulls an enemy to the other side of the pawn. The captures listed in the action are all that happens when that tile is taken.</summary>
+internal sealed class PullPast : AbilityUse
+{
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        if (use.Target is not { } enemy || after[use.Pawn] is not { IsOnTrack: true } pawn || !after[enemy].IsOnTrack && legal.Captures.Count == 0) return false;
+        if (legal.Captures.Count > 0) return true;
+        var isAhead = (after[enemy].Tile - pawn.Tile + Board.TrackLength) % Board.TrackLength < Board.TrackLength / 2;
+        after.Move(enemy, new PawnLocation(PawnZone.Track, (pawn.Tile + (isAhead ? -1 : 1) + Board.TrackLength) % Board.TrackLength));
         return true;
     }
 }

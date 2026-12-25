@@ -41,6 +41,7 @@ VIEWS = {
     "inferno": pawn(.25), "trapper": pawn(-.3), "berserker": pawn(.3, .968), "alchemist": pawn(-.25), "poisoner": pawn(.3, .971),
     "jester": pawn(-.25, .8, 1.75), "assassin": pawn(.35, 1), "chivalry": pawn(-.4), "famine": pawn(.25), "soul_collector": pawn(-.25, 1.014),
     "shaman": pawn(-.3, .98, 1.6), "chronomancer": pawn(.3, .90, 1.4), "runemage": pawn(-.25, 1.05, 1.65),
+    "cannoneer": pawn(.35, 1.0, 1.6), "boatswain": pawn(-.3, 1.05, 1.7),
     "oracle": commander(-.2, 1.3, 1.95), "herald": commander(.2, 1.304, 2.15),
 }
 

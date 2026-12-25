@@ -18,16 +18,12 @@ internal sealed class Situation
     private readonly int _players;
     private readonly Dictionary<PawnRef, BotPawn> _pawns;
     private readonly List<TrapState> _traps;
-    private readonly List<RuneState> _runes;
     private readonly List<FireState> _fires;
-    private readonly int _runeShieldTurns;
     private double _worth;
     private readonly bool _ownMoveAhead;
 
     public Situation(GameView view, BotWeights weights, Playbook playbook)
     {
-        _runeShieldTurns = playbook.RuneShieldTurns;
-        _runes = [.. view.Runes];
         _fires = [.. view.Fires];
         (_weights, _playbook, _seat, _players) = (weights, playbook, view.ViewerSeat, view.Seats.Count);
         _ownMoveAhead = view.Phase == TurnPhase.BeforeRoll;
@@ -82,6 +78,9 @@ internal sealed class Situation
         EnterTile(pawn);
     }
 
+    /// <summary>The tile that many steps back is free and on the path of the pawn.</summary>
+    public bool CanMoveBack(PawnRef pawn, int steps) => _pawns[pawn] is { IsOnTrack: true, Steps: { } from } moved && from >= steps && PawnOn(moved.TileAt(from - steps)) is null;
+
     public void MoveBack(PawnRef pawn, int steps)
     {
         SetSteps(pawn, _pawns[pawn].Steps - steps);
@@ -101,7 +100,6 @@ internal sealed class Situation
     {
         _pawns[pawn] = _pawns[pawn] with { Steps = null, Stacks = 0, Effects = ImmutableDictionary<StatusEffectId, int>.Empty };
         _traps.RemoveAll(trap => trap.Owner == pawn);
-        _runes.RemoveAll(rune => rune.Owner == pawn);
         _fires.RemoveAll(fire => fire.Owner == pawn);
         foreach (var other in _pawns.Values.Where(other => other.IsOnBoard && !other.Effects.ContainsKey(StatusEffects.Stunned) && other.Traits.CollectsStacks is not null && !HasFullCollection(other)).ToList())
             _pawns[other.Ref] = other.Stacks + 1 < other.Traits.CollectsStacks![_players]
@@ -126,7 +124,6 @@ internal sealed class Situation
     public void ClearTile(int tile)
     {
         _traps.RemoveAll(trap => trap.TrackIndex == tile);
-        _runes.RemoveAll(rune => rune.TrackIndex == tile);
         _fires.RemoveAll(fire => fire.TrackIndex == tile);
     }
 
@@ -168,9 +165,6 @@ internal sealed class Situation
     private void EnterTile(PawnRef pawn)
     {
         if (_pawns[pawn] is not { IsOnTrack: true } entered) return;
-        // The turn of the bot's own move also counts at its end. An enemy moved in the bot's turn has it still ahead.
-        if (_runes.RemoveAll(rune => rune.TrackIndex == entered.Tile && rune.Owner.Seat == pawn.Seat) > 0)
-            SetEffect(pawn, StatusEffects.Shield, _runeShieldTurns + (IsOwn(entered) ? 1 : 0));
         if (!IsTrapped(entered, entered.Tile)) return;
         _traps.RemoveAll(trap => trap.TrackIndex == entered.Tile);
         Capture(pawn);

@@ -1,6 +1,6 @@
 """Renders previews from the exported .glb files, i.e. what the game will load.
 
-blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|completed|new|next|next_sides|new_game|new_sides|sides|game|home|trap|traps|corner|enemy|dice|commander|herald|hero|turn|parts|board> [samples]
+blender --background --python Assets/Models/Tools/render_preview.py -- <output dir> <set|completed|pirates|new|next|next_sides|new_game|new_sides|sides|game|home|trap|traps|corner|enemy|dice|commander|herald|hero|turn|parts|board> [samples]
 """
 import math
 import sys
@@ -17,6 +17,7 @@ MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
 HEAD_NAMES = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin")
 NEXT_HEADS = ("berserker", "snowman", "phoenix", "alchemist")
 SET_HEADS = ("shaman", "chronomancer", "runemage")
+PIRATE_HEADS = ("trapper", "cannoneer", "boatswain")
 NEW_HEADS = ("inferno", "soul_collector", "chivalry", "famine", "siren")
 
 
@@ -128,13 +129,10 @@ def main():
             turn = col * -10 if shot == "new" else (90, 150, 180, 90, 150)[i]
             pawn(name, blue if i % 2 else red, at=(col * 1.42, 2.4 - 2.4 * row, 0), turn=turn)
         stage((1600, 1500), (0, -7.4, 7.4), (0, 1.15, .55), 76, samples)
-    elif shot == "completed":
-        for i, name in enumerate(SET_HEADS):
+    elif shot in ("completed", "pirates"):
+        for i, name in enumerate(SET_HEADS if shot == "completed" else PIRATE_HEADS):
             for row, (mats, turn) in enumerate(((blue, (1 - i) * -14), (red, 150))):
                 pawn(name, mats, at=((i - 1) * 1.55, 2.4 - 2.4 * row, 0), turn=turn)
-        for x, mats in ((-.78, blue), (.78, red)):
-            for o in load("rune", mats):
-                o.location = (x, 1.2, 0)
         stage((1700, 1600), (0, -7.4, 7.4), (0, 1.25, .62), 74, samples)
     elif shot == "next":
         for i, name in enumerate(NEXT_HEADS):

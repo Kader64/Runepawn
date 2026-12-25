@@ -55,14 +55,14 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         FakeServices.AddSets(_client);
         _client.OwnedPawns.Remove(PawnTypes.Berserker);
         await OpenAsync();
-        Equal(6, SetFilters.Count);
+        Equal(7, SetFilters.Count);
         Check(!_screen.GetNode<Control>("%SetHeader").Visible, "All sets have no common ribbon.");
 
         Press(SetFilters[2]);
-        Equal(4, Cards("%PawnGrid").Count);
+        Equal(3, Cards("%PawnGrid").Count);
         Check(_screen.GetNode<Control>("%SetHeader").Visible, "The ribbon names the set.");
         Equal("set.barbarians.name", _screen.GetNode<Label>("%SetHeader/Ribbon/Name").Text);
-        Equal("3/4", _screen.GetNode<Label>("%SetHeader/Ribbon/Count").Text);
+        Equal("2/4", _screen.GetNode<Label>("%SetHeader/Ribbon/Count").Text);
 
         // Both filters count: only the Wolf and the Shaman are passive.
         Press(_screen.GetNode("%Filters").GetChild<Button>(1));
@@ -70,7 +70,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
 
         Press(SetFilters[0]);
         Press(_screen.GetNode("%Filters").GetChild<Button>(0));
-        Equal(18, Cards("%PawnGrid").Count);
+        Equal(20, Cards("%PawnGrid").Count);
         Check(!_screen.GetNode<Control>("%SetHeader").Visible, "The ribbon leaves with the set.");
     }
 

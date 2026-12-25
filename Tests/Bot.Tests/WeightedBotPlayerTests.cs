@@ -18,7 +18,8 @@ public sealed class WeightedBotPlayerTests
     /// <summary>Fixed here, so that a change of the balance file does not break the tests.</summary>
     private static readonly BotBalance Balance = new(
         PoisonTurns: 6, PullRange: 5, Souls: new Dictionary<int, int> { [2] = 3, [3] = 5, [4] = 7 }, StunTurns: 1,
-        SnowballStunTurns: 1, RageTurns: 3, RebirthChance: stacks => Math.Min(1, 0.25 + stacks * 0.25), PushSteps: 3, RuneShieldTurns: 1,
+        SnowballStunTurns: 1, RageTurns: 3, RebirthChance: stacks => Math.Min(1, 0.25 + stacks * 0.25), PushSteps: 3, RuneShieldTurns: 2,
+        CannonPushSteps: 2, CannonStunTurns: 1,
         StarvationCaptures: total => (total + 1) / 2);
 
     private static readonly LegalAction Roll = Simple(new RollDice());
@@ -351,13 +352,35 @@ public sealed class WeightedBotPlayerTests
     }
 
     [Fact]
-    public void Runemage_sets_a_rune_only_when_its_pawns_can_use_it()
+    public void Cannoneer_shoots_only_when_it_saves_a_pawn()
     {
-        var alone = new BoardBuilder().With(0, 0, 20, PawnTypes.Runemage);
-        var followed = new BoardBuilder().With(0, 0, 20, PawnTypes.Runemage).With(0, 1, 15);
+        // The enemy ahead is about to capture an advanced pawn, which the shot stuns it out of.
+        var danger = new BoardBuilder().With(0, 0, EnemyStart + 4, PawnTypes.Cannoneer).With(0, 1, EnemyStart + 12).With(1, 0, 8);
+        var calm = new BoardBuilder().With(0, 0, EnemyStart + 4, PawnTypes.Cannoneer).With(1, 0, 8);
+        var shot = new LegalAction(new UseAbility(new(0, 0), Enemy(0)), new(PawnZone.Track, EnemyStart + 3), []);
 
-        AlwaysChooses(End, alone.View(TurnPhase.AfterMove), Ability(0));
-        AlwaysChooses(Ability(0), followed.View(TurnPhase.AfterMove), End);
+        AlwaysChooses(shot, danger.View(TurnPhase.BeforeRoll), Roll);
+        AlwaysChooses(Roll, calm.View(TurnPhase.BeforeRoll), shot);
+    }
+
+    [Fact]
+    public void Boatswain_captures_with_the_hook_but_does_not_pull_danger_behind_itself()
+    {
+        var board = new BoardBuilder().With(0, 0, EnemyStart + 8, PawnTypes.Boatswain).With(0, 1, EnemyStart + 7).With(1, 0, 12);
+        AlwaysChooses(Ability(0, Enemy(0)) with { Captures = [Enemy(0)] }, board.View(TurnPhase.AfterMove), End);
+
+        var ahead = new BoardBuilder().With(0, 0, 40, PawnTypes.Boatswain).With(1, 0, 40 - EnemyStart + 3);
+        AlwaysChooses(End, ahead.View(TurnPhase.AfterMove), Ability(0, Enemy(0)));
+    }
+
+    [Fact]
+    public void Runemage_shields_the_pawn_in_the_greatest_danger()
+    {
+        var safe = new BoardBuilder().With(0, 0, 20, PawnTypes.Runemage).With(0, 1, 30);
+        AlwaysChooses(End, safe.View(TurnPhase.AfterMove), Ability(0, new(0, 0)), Ability(0, new(0, 1)));
+
+        var chased = new BoardBuilder().With(0, 0, 5, PawnTypes.Runemage).With(0, 1, EnemyStart + 10).With(1, 0, 7);
+        AlwaysChooses(Ability(0, new(0, 1)), chased.View(TurnPhase.AfterMove), End, Ability(0, new(0, 0)));
     }
 
     [Fact]

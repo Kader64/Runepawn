@@ -28,7 +28,9 @@ Rolling and ending the turn score zero. An ability must gain more than its cost,
 | Snowball | on the enemy that threatens most or has most to lose |
 | Brew | whenever it is ready |
 | Turn Back Time | on an enemy that threatens a pawn or loses its way home, also into a trap or fire |
-| Rune of Protection | when own pawns are close enough behind to use it |
+| Rune of Protection | after the roll, on the own pawn in the greatest danger |
+| Cannonball | when the enemy loses more than a turn is worth, e.g. in a trap |
+| Grappling Hook | to capture an enemy or to pull it out of the way, but not to put a danger behind itself |
 | Oracle reroll | when no move is worth more than `Reroll` |
 
 The numbers that shape its play are in `BotWeights.cs`. The chances are estimates and not rules: they ignore, for example, the Scent bonus. What is allowed always comes from the list of legal actions.

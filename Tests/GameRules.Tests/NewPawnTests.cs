@@ -9,7 +9,7 @@ using Abilities = Runepawn.Contracts.Common.Abilities;
 
 public sealed class EternalFlameTests
 {
-    private readonly Scenario _game = new([Inferno, Trapper], [Jester, Runemage]);
+    private readonly Scenario _game = new([Inferno, Trapper], [Jester]);
     private PawnRef Fire => _game.Mine(Inferno);
     private PawnRef Enemy => _game.Theirs(Wizard);
 
@@ -114,32 +114,6 @@ public sealed class EternalFlameTests
     {
         _game.At(Fire, Places.LastTrackStep).Roll(1).Move(Fire);
         Assert.Equal([Places.LastTrackStep], Burning);
-    }
-
-    [Fact]
-    public void Fire_replaces_a_rune_of_the_enemy()
-    {
-        var runemage = _game.Theirs(Runemage);
-        _game.OnTrack(Fire, 40).OnTrack(runemage, 10);
-        _game.State = _game.State with { Runes = [new RuneState(runemage, 40)] };
-        _game.Roll(3).Move(Fire);
-
-        Assert.Empty(_game.State.Runes);
-        Assert.Equal(new RuneRemoved(runemage, 40), _game.Single<RuneRemoved>());
-        Assert.Equal([40], Burning);
-    }
-
-    [Fact]
-    public void Own_rune_shields_inferno_and_then_fire_takes_its_tile()
-    {
-        var game = new Scenario([Inferno, Runemage]);
-        var (inferno, runemage) = (game.Mine(Inferno), game.Mine(Runemage));
-        game.OnTrack(inferno, 38).OnTrack(runemage, 10);
-        game.State = game.State with { Runes = [new RuneState(runemage, 40)] };
-        game.Roll(2).Move(inferno);
-        Assert.Empty(game.State.Runes);
-        Assert.Contains(game[inferno].Effects, effect => effect.Id == StatusEffects.Shield);
-        Assert.Equal([38], game.State.Fires.Select(fire => fire.TrackIndex));
     }
 
     [Fact]

@@ -7,7 +7,6 @@ namespace Runepawn.Client.MatchView.Logic;
 internal enum BoardObjectKind
 {
     Trap,
-    Rune,
     Fire,
 }
 
@@ -18,7 +17,6 @@ internal readonly record struct BoardObject(BoardObjectKind Kind, int TrackIndex
     public static IEnumerable<BoardObject> In(GameView view) =>
     [
         .. view.Traps.Select(trap => new BoardObject(BoardObjectKind.Trap, trap.TrackIndex, trap.Owner.Seat)),
-        .. view.Runes.Select(rune => new BoardObject(BoardObjectKind.Rune, rune.TrackIndex, rune.Owner.Seat)),
         .. view.Fires.Select(fire => new BoardObject(BoardObjectKind.Fire, fire.TrackIndex, fire.Owner.Seat)),
     ];
 }

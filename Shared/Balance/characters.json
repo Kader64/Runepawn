@@ -93,8 +93,8 @@
         "kind": "Passive",
         "name": { "en": "Fire Trail", "pl": "Ognisty ślad" },
         "description": {
-          "en": "After each move leaves **Fire** on the tile where it stood.\n- The Fire burns for {fireTurns} turns and captures every enemy that stops on it.\n- It replaces a trap or a rune on that tile.\n- Not on start tiles.\n- Goes out when Inferno is captured or enters home.",
-          "pl": "Po każdym ruchu zostawia **ogień** na polu, na którym stało.\n- Ogień płonie {fireTurns} tury i zbija każdego przeciwnika, który na nim stanie.\n- Zastępuje pułapkę lub runę na tym polu.\n- Nie na polach startowych.\n- Gaśnie, gdy Inferno zostanie zbite lub wejdzie do bazy."
+          "en": "After each move leaves **Fire** on the tile where it stood.\n- The Fire burns for {fireTurns} turns and captures every enemy that stops on it.\n- It replaces a trap on that tile.\n- Not on start tiles.\n- Goes out when Inferno is captured or enters home.",
+          "pl": "Po każdym ruchu zostawia **ogień** na polu, na którym stało.\n- Ogień płonie {fireTurns} tury i zbija każdego przeciwnika, który na nim stanie.\n- Zastępuje pułapkę na tym polu.\n- Nie na polach startowych.\n- Gaśnie, gdy Inferno zostanie zbite lub wejdzie do bazy."
         },
         "values": { "fireTurns": 3 }
       }
@@ -251,11 +251,41 @@
         "kind": "Active",
         "name": { "en": "Rune of Protection", "pl": "Runa ochronna" },
         "description": {
-          "en": "Leaves a **Rune** that gives a **Shield** to your pawn that stops on it.\n- The Shield lasts {shieldTurns} turn, and the Rune disappears.\n- Not on start tiles.\n- Runes vanish when the Runemage is captured or enters home.\n> **Shield:** the pawn cannot be captured.",
-          "pl": "Zostawia **runę**, która daje **osłonę** twojemu pionkowi, gdy na niej stanie.\n- Osłona trwa {shieldTurns} turę, a runa znika.\n- Nie na polach startowych.\n- Runy znikają, gdy Runista zostanie zbity lub wejdzie do bazy.\n> **Osłona:** pionka nie można zbić."
+          "en": "Gives a **Shield** to any of your pawns on the track for {shieldTurns} turns.\n- Also to the Runemage itself.\n> **Shield:** the pawn cannot be captured.",
+          "pl": "Daje **osłonę** dowolnemu twojemu pionkowi na trasie na {shieldTurns} tury.\n- Także samemu Runiście.\n> **Osłona:** pionka nie można zbić."
+        },
+        "cooldownTurns": 7,
+        "values": { "shieldTurns": 2 }
+      }
+    },
+    {
+      "id": "cannoneer",
+      "name": { "en": "Cannoneer", "pl": "Kanonier" },
+      "ability": {
+        "id": "cannonball",
+        "kind": "ActiveTurn",
+        "name": { "en": "Cannonball", "pl": "Kula armatnia" },
+        "description": {
+          "en": "Hits the enemy in its **Line of Sight** up to {sightRange} tiles away: sends it back {pushSteps} tiles and **Stuns** it for {stunTurns} turn.\n- The recoil moves the Cannoneer back {recoilSteps} tile.\n- A pawn stays in place when its new tile is taken or before its start.\n- Does not capture, but can push into a trap or fire.\n> **Line of Sight:** the first pawn ahead.",
+          "pl": "Trafia przeciwnika w **polu widzenia** do {sightRange} pól: cofa go o {pushSteps} pola i **ogłusza** na {stunTurns} turę.\n- Odrzut cofa Kanoniera o {recoilSteps} pole.\n- Pionek zostaje na miejscu, gdy nowe pole jest zajęte lub leży przed jego startem.\n- Nie zbija, ale może wepchnąć w pułapkę lub ogień.\n> **Pole widzenia:** pierwszy pionek z przodu."
+        },
+        "cooldownTurns": 3,
+        "values": { "sightRange": 6, "pushSteps": 2, "recoilSteps": 1, "stunTurns": 1 }
+      }
+    },
+    {
+      "id": "boatswain",
+      "name": { "en": "Boatswain", "pl": "Bosman" },
+      "ability": {
+        "id": "grappling_hook",
+        "kind": "Active",
+        "name": { "en": "Grappling Hook", "pl": "Hak" },
+        "description": {
+          "en": "**Pulls** the nearest enemy within {range} tiles, ahead or behind, to its other side.\n- From the front it lands 1 tile behind the Boatswain, from behind 1 tile ahead.\n- If that tile is taken, the Boatswain captures the enemy.\n- Another pawn in between blocks the hook.\n- Cannot pull an enemy off its path.",
+          "pl": "**Przyciąga** najbliższego przeciwnika do {range} pól z przodu lub z tyłu na swoją drugą stronę.\n- Z przodu trafia 1 pole za Bosmana, z tyłu 1 pole przed niego.\n- Gdy to pole jest zajęte, Bosman zbija przeciwnika.\n- Inny pionek po drodze zasłania cel.\n- Nie ściąga przeciwnika z jego trasy."
         },
         "usesPerLife": 2,
-        "values": { "shieldTurns": 1 }
+        "values": { "range": 5 }
       }
     }
   ],
@@ -290,7 +320,7 @@
       "id": "barbarians",
       "name": { "en": "Barbarian Clan", "pl": "Klan barbarzyńców" },
       "color": "#e4505c",
-      "pawns": ["wolf", "trapper", "berserker", "shaman"]
+      "pawns": ["wolf", "berserker", "shaman"]
     },
     {
       "id": "mages",
@@ -309,6 +339,12 @@
       "name": { "en": "Heralds of Doom", "pl": "Zwiastuny zagłady" },
       "color": "#6b7ea8",
       "pawns": ["famine", "soul_collector"]
+    },
+    {
+      "id": "pirates",
+      "name": { "en": "Pirate Crew", "pl": "Załoga piratów" },
+      "color": "#1f9fa8",
+      "pawns": ["trapper", "cannoneer", "boatswain"]
     }
   ],
   "rules": {

@@ -334,6 +334,23 @@ def clock():
     return drawn(256, shape)
 
 
+def hook():
+    """The hook of the Boatswain with its eye at the top."""
+    def shape(draw, c, r):
+        def dot(x, y, size, fill=255):
+            draw.ellipse((c + (x - size) * r, c + (y - size) * r, c + (x + size) * r, c + (y + size) * r), fill=fill)
+
+        dot(0, -.68, .24)
+        dot(0, -.68, .11, 0)
+        for i in range(41):
+            dot(0, -.44 + .60 * i / 40, .13)
+        for i in range(81):  # the bend gets thinner towards the point
+            a = math.radians(200 * i / 80)
+            dot(-.38 + .38 * math.cos(a), .16 + .52 * math.sin(a), .13 - .07 * i / 80)
+        draw.polygon([(c + x * r, c + y * r) for x, y in ((-.86, .16), (-.70, -.22), (-.42, .10), (-.62, .06), (-.68, .22))], fill=255)
+    return drawn(128, shape)
+
+
 for texture in (glow, ring, sparkle, star, impact, beam, magic_circle, bubble, jester_shield, paw, eye, slash,
-                flame, ear, note, horseshoe, snowflake, flask, shield, band, rage, clock):
+                flame, ear, note, horseshoe, snowflake, flask, shield, band, rage, clock, hook):
     save_texture(texture(), TEXTURES / f"{texture.__name__}.png")

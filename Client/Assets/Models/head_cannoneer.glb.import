@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://75mk816doxth"
-path="res://.godot/imported/rune.glb-db5bcaa02c3fe04b928a393bc9692511.scn"
+uid="uid://0oqgi6ey7k22"
+path="res://.godot/imported/head_cannoneer.glb-7a0d7bda7041fae6f7251592c0071e7b.scn"
 
 [deps]
 
-source_file="res://Assets/Models/rune.glb"
-dest_files=["res://.godot/imported/rune.glb-db5bcaa02c3fe04b928a393bc9692511.scn"]
+source_file="res://Assets/Models/head_cannoneer.glb"
+dest_files=["res://.godot/imported/head_cannoneer.glb-7a0d7bda7041fae6f7251592c0071e7b.scn"]
 
 [params]
 

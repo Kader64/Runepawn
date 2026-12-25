@@ -4,11 +4,15 @@ What players notice in each version, newest first. Every such change adds its li
 
 ## Next version
 
+- A new set of pawns, the Pirate Crew. The Trapper moves there from the Barbarian Clan, and two new pawns join it:
+  - **Cannoneer:** Cannonball takes the turn and hits the first pawn up to 6 tiles ahead, if it is an enemy. The enemy goes back 2 tiles and is stunned for 1 turn, and the recoil moves the Cannoneer back 1 tile. Ready again after 3 turns.
+  - **Boatswain:** Grappling Hook pulls the nearest enemy up to 5 tiles ahead or behind to the other side of the Boatswain. When that tile is taken, the Boatswain captures the enemy. 2 uses, and it does not take the turn.
+- The Runemage no longer leaves runes on the board. It gives a shield for 2 turns to any of your pawns on the track, also to itself, and is ready again after 7 turns.
 - A pawn no longer needs an exact roll to enter home. Speed and the bonus of the Wolf always work there too.
 - A stun also turns off passive abilities: the Siren pulls nobody and the Phoenix does not return.
-- Abilities also work on the home lane. Only those that need a tile of the track do not: the Wizard, Trapper, Runemage, Assassin and Cavalry.
+- Abilities also work on the home lane. Only those that need a tile of the track do not: the Wizard, Trapper, Assassin, Cavalry, Cannoneer and Boatswain.
 - Inferno has a new ability, Fire Trail. After each move it leaves fire on the tile where it stood. The fire burns for 3 turns and captures every enemy that stops on it. Pawns no longer burn near Inferno.
-- A trap, a rune or fire placed on a taken tile replaces what lies there.
+- A trap or fire placed on a taken tile replaces what lies there.
 - The extra roll is now an effect with its own icon above the pawn. A pawn that leaves the start base has it until the roll.
 - The Soul Collector's full collection turns into an extra roll without an end, shown with ∞. It lasts until the Soul Collector is captured.
 - Nothing is shown above a pawn in home anymore, also not what its ability has collected.
@@ -20,6 +24,7 @@ What players notice in each version, newest first. Every such change adds its li
 - A match of four gives more points for the level, and they depend on the place: 250, 190, 150 or 120. Before, it was 100 for a win and 60 for any other place, as in 1v1.
 - A touch of your name in the menu opens your profile: level, collection, statistics of every mode, favorite pawns and commander, and the last matches with the points they gave.
 - The name can be changed in the profile, once a day.
+- A search cancelled right after it began could go on in the server. Now it always ends.
 
 ## 0.8.1 (2026-12-25)
 

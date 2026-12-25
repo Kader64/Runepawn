@@ -80,7 +80,9 @@ internal sealed class FakeMatchServer : IMatchClient, ILoadoutClient
             Pawn(PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active, null, cooldown: 3),
             Pawn(PawnTypes.Shaman, Abilities.AncestralSpirits, AbilityKind.Passive, null),
             Pawn(PawnTypes.Chronomancer, Abilities.TurnBackTime, AbilityKind.Active, 1),
-            Pawn(PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active, 2),
+            Pawn(PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active, null, cooldown: 7),
+            Pawn(PawnTypes.Cannoneer, Abilities.Cannonball, AbilityKind.ActiveTurn, null, cooldown: 3),
+            Pawn(PawnTypes.Boatswain, Abilities.GrapplingHook, AbilityKind.Active, 2),
         ],
         [
             new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", null, CooldownTurns: 3),

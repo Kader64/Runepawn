@@ -10,8 +10,7 @@ internal sealed class PushBack(int steps) : ActiveEffect
 {
     public override bool IsNegative => true;
 
-    public override bool CanApply(Play play, PawnState user, PawnState? target) =>
-        target!.Steps >= steps && play.PawnOnTrack(play.Locate(target.Pawn.Seat, target.Steps.Value - steps).Index) is null;
+    public override bool CanApply(Play play, PawnState user, PawnState? target) => play.CanStepBack(target!, steps);
 
     public override void Apply(Play play, PawnState user, PawnState? target)
     {

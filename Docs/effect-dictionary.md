@@ -8,7 +8,7 @@ Counted in turns of the pawn's owner. The number shown is right from the first m
 
 | Effect | Id | Color | Meaning | Used by |
 | --- | --- | --- | --- | --- |
-| Stunned (ogłuszenie) | `stunned` | Dark gold `#e0a010` | The pawn cannot move, and its ability does not work, also a passive one. It can still be captured | Cavalry, Snowman |
+| Stunned (ogłuszenie) | `stunned` | Dark gold `#e0a010` | The pawn cannot move, and its ability does not work, also a passive one. It can still be captured | Cavalry, Snowman, Cannoneer |
 | Shield (osłona) | `shield` | Light blue `#6fd0ff` | The pawn cannot be captured in any way: by a move, a trap, poison, fire, a charge, a Siren, a Famine or the end of a rage. An enemy cannot end a move on its tile | Alchemist, Runemage |
 | Rage (szał) | `rage` | Red `#ff3b30` | A move of the pawn gives it an extra roll, once per turn. The pawn is captured when the rage ends on the track | Berserker |
 | Poison (trucizna) | `poison` | Green `#7bd957` | The pawn is captured when the counter ends. The home lane and a cure with a 6 remove it | Poisoner |

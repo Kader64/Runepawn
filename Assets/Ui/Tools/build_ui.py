@@ -221,7 +221,7 @@ def case():
 
 
 # The frame of a character card for each set.
-CARDS = {"mythical": "green", "barbarians": "red", "mages": "blue", "court": "yellow", "doom": "slate", "commanders": "ember"}
+CARDS = {"mythical": "green", "barbarians": "red", "mages": "blue", "court": "yellow", "doom": "slate", "pirates": "teal", "commanders": "ember"}
 
 
 def character_cards():

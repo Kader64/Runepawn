@@ -35,7 +35,6 @@ internal sealed record Rulebook(
             [StatusEffects.Renewal] = new RenewAbility(),
         };
         var trap = new Trap();
-        var rune = new Rune(balance.Of(AbilityIds.RuneOfProtection).Value("shieldTurns"));
         var fire = new Fire(AbilityIds.EternalFlame, balance.Of(AbilityIds.EternalFlame).Value("fireTurns"));
         var abilities = new Dictionary<PawnTypeId, Ability>
         {
@@ -71,7 +70,13 @@ internal sealed record Rulebook(
             [PawnTypes.Shaman] = Passive(AbilityIds.AncestralSpirits, new SpeedAfterLoss(AbilityIds.AncestralSpirits)),
             [PawnTypes.Chronomancer] = Active(AbilityIds.TurnBackTime, Targets.EnemiesOnTrack,
                 new PushBack(balance.Of(AbilityIds.TurnBackTime).Value("steps"))),
-            [PawnTypes.Runemage] = Active(AbilityIds.RuneOfProtection, Targets.None, new LeaveOnTile(rune)),
+            [PawnTypes.Runemage] = Active(AbilityIds.RuneOfProtection, Targets.OwnOnTrack,
+                new ShieldAlly(balance.Of(AbilityIds.RuneOfProtection).Value("shieldTurns"))),
+            [PawnTypes.Cannoneer] = Active(AbilityIds.Cannonball, Targets.EnemiesOnTrack, new FireCannon(
+                balance.Of(AbilityIds.Cannonball).Value("sightRange"), balance.Of(AbilityIds.Cannonball).Value("pushSteps"),
+                balance.Of(AbilityIds.Cannonball).Value("recoilSteps"), balance.Of(AbilityIds.Cannonball).Value("stunTurns"))),
+            [PawnTypes.Boatswain] = Active(AbilityIds.GrapplingHook, Targets.EnemiesOnTrack,
+                new PullPast(balance.Of(AbilityIds.GrapplingHook).Value("range"))),
         };
         var commanders = new Dictionary<CommanderId, Commander>
         {
@@ -86,7 +91,7 @@ internal sealed record Rulebook(
             [StatusEffects.Rage] = new Rage(),
             [StatusEffects.ExtraRoll] = new ExtraRoll(),
         };
-        return new Rulebook(abilities, commanders, statuses, waiting, [trap, rune, fire], balance.Rules);
+        return new Rulebook(abilities, commanders, statuses, waiting, [trap, fire], balance.Rules);
 
         Ability Passive(AbilityId id, params IReadOnlyList<PassivePart> parts) => new(id, balance.Of(id).Kind, null, parts);
         Ability Active(AbilityId id, Targeting targets, ActiveEffect effect, params IReadOnlyList<PassivePart> parts) =>

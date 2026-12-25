@@ -79,7 +79,6 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         state.Traps,
         state.FinishedSeats,
         state.RollOnlyFor) { 
-        Runes = state.Runes,
         Fires = state.Fires,
         Round = state.Round,
         DoubleMovesFromRound = rules.Rules.DoubleMovesFromRound,
