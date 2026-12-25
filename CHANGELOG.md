@@ -5,6 +5,7 @@ What players notice in each version, newest first. Every such change adds its li
 ## Next version
 
 - After a match the Crowns and Runes you earned fly to your balances in the menu.
+- The game has a new icon: the die with a six in a circle of glowing runes. On Windows the file of the game has it too.
 - The players before a match, in a search and in the result of a match of four stand at the same distances as everything else.
 
 ## 0.8.1 (2026-12-25)
