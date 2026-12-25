@@ -81,7 +81,6 @@
   "matchview.warning.countdown": "Are you there? Touch the screen, or a bot takes over in {0} s",
   "matchview.away.title": "Disconnected",
   "matchview.away.text": "A bot is playing for you now",
-  "matchview.away.bot_soon": "After a longer break a bot plays for you",
   "matchview.away.no_reward": "If you do not return before the end of the match, you get no reward",
   "matchview.away.return": "Return to the match",
   "matchview.result.away_text": "A bot finished the match. No reward",

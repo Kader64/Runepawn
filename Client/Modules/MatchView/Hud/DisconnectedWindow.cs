@@ -11,7 +11,6 @@ namespace Runepawn.Client.MatchView.Hud;
 internal sealed partial class DisconnectedWindow : TitledWindow
 {
     private Label _text = null!;
-    private Label _bot = null!;
     private Button _return = null!;
 
     public event Action? ReturnPressed;
@@ -23,7 +22,6 @@ internal sealed partial class DisconnectedWindow : TitledWindow
     public void Open(bool isOffline)
     {
         _text.Text = isOffline ? ConnectionBar.TextKey : "matchview.away.text";
-        _bot.Visible = isOffline;
         // With the place it stands in, which would stay empty.
         _return.GetParent<Control>().Visible = !isOffline;
         Open();
@@ -32,7 +30,6 @@ internal sealed partial class DisconnectedWindow : TitledWindow
     protected override void Fill()
     {
         _text = AddText("", ThemeVariations.NoteLabel, TextSize.Button, UiColors.Cream);
-        _bot = AddText("matchview.away.bot_soon", ThemeVariations.NoteLabel, TextSize.Button, UiColors.Cream);
         AddText("matchview.away.no_reward", ThemeVariations.SubheadingLabel, TextSize.Button, UiColors.Danger);
         _return = AddMainButton("Return", "matchview.away.return", () => ReturnPressed?.Invoke());
     }
