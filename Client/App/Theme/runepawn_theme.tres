@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/balance_runes.svg" id="balance_runes"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/bar.svg" id="bar"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/bar_fill.svg" id="bar_fill"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/block.svg" id="block"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/block_quiet.svg" id="block_quiet"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/button.svg" id="button"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/button_disabled.svg" id="button_disabled"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/button_pressed.svg" id="button_pressed"]
@@ -346,6 +348,28 @@ texture_margin_left = 76.0
 texture_margin_top = 76.0
 texture_margin_right = 76.0
 texture_margin_bottom = 86.0
+
+[sub_resource type="StyleBoxTexture" id="block"]
+content_margin_left = 32.0
+content_margin_top = 24.0
+content_margin_right = 32.0
+content_margin_bottom = 32.0
+texture = ExtResource("block")
+texture_margin_left = 48.0
+texture_margin_top = 48.0
+texture_margin_right = 48.0
+texture_margin_bottom = 56.0
+
+[sub_resource type="StyleBoxTexture" id="block_quiet"]
+content_margin_left = 32.0
+content_margin_top = 24.0
+content_margin_right = 32.0
+content_margin_bottom = 32.0
+texture = ExtResource("block_quiet")
+texture_margin_left = 40.0
+texture_margin_top = 40.0
+texture_margin_right = 40.0
+texture_margin_bottom = 48.0
 
 [sub_resource type="StyleBoxTexture" id="info"]
 content_margin_left = 40.0
@@ -772,6 +796,8 @@ BalanceLabel/base_type = &"Label"
 BalanceLabel/colors/font_color = Color(0.98, 0.933, 0.839, 1)
 BalanceLabel/font_sizes/font_size = 52
 BalanceLabel/fonts/font = SubResource("numbers")
+BlockPanel/base_type = &"PanelContainer"
+BlockPanel/styles/panel = SubResource("block")
 BlueAvatarPanel/base_type = &"PanelContainer"
 BlueAvatarPanel/styles/panel = SubResource("avatar_blue")
 Button/colors/font_color = Color(0.98, 0.933, 0.839, 1)
@@ -915,6 +941,8 @@ PrimaryLargeButton/styles/normal = SubResource("primary_large")
 PrimaryLargeButton/styles/pressed = SubResource("primary_large_pressed")
 ProgressBar/styles/background = SubResource("bar")
 ProgressBar/styles/fill = SubResource("bar_fill")
+QuietBlockPanel/base_type = &"PanelContainer"
+QuietBlockPanel/styles/panel = SubResource("block_quiet")
 RedAvatarPanel/base_type = &"PanelContainer"
 RedAvatarPanel/styles/panel = SubResource("avatar_red")
 RichTextLabel/fonts/bold_font = SubResource("bold")

@@ -95,7 +95,9 @@ internal sealed class LiveMatches(
             _matches.Remove(match.Id);
             foreach (var player in match.Players) Remove(player, match);
         }
+        var (mode, rounds, played) = match.Summary;
         await events.PublishAsync(new MatchCompleted(
-            match.Id, match.Players, winner, ending.Reason, endedAt, places, match.Forfeiters));
+            match.Id, match.Players, winner, ending.Reason, endedAt, places, match.Forfeiters,
+            mode, match.StartedAt, rounds, played));
     }
 }

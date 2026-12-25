@@ -63,6 +63,24 @@ internal sealed class SessionClient : ISessionClient, IDisposable
             return forgotten;
         }, cancellationToken), cancellationToken);
 
+    /// <summary>Remembers the name that the server has accepted, and publishes <see cref="NameChanged"/>.</summary>
+    public Task RenameAsync(string name) =>
+        Task.Run(() => LockedAsync(() =>
+        {
+            if (_player is not { } player) return Task.FromResult(false);
+            _player = player with { DisplayName = name };
+            try
+            {
+                if (_store.Load() is { } account) _store.Save(account with { Player = _player });
+            }
+            catch (Exception exception) when (IsFileFailure(exception))
+            {
+                // The next login brings the name again.
+            }
+            _events.Publish(new NameChanged(name));
+            return Task.FromResult(true);
+        }, CancellationToken.None));
+
     /// <summary>
     /// Sends a request that needs a token. When the server rejects the token, gets a new one and tries once more.
     /// </summary>

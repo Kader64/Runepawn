@@ -9,7 +9,8 @@ namespace Runepawn.Client.MatchView.Hud;
 internal sealed partial class PlayerPlate(SeatInfo player, bool large, bool mirrored) : Control
 {
     public const int Width = 960;
-    private const int Gap = 36;
+    /// <summary>From the avatar to the name, and from the name to the edge.</summary>
+    private const int Gap = Spacing.Parts;
 
     /// <summary>The frame is drawn for a lower plate, so on a large one it is enlarged together with its corners.</summary>
     private readonly float _panelScale = large ? 1.4f : 1;

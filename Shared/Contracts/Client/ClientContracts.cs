@@ -4,6 +4,7 @@ using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Matchmaking;
+using Runepawn.Contracts.Statistics;
 
 namespace Runepawn.Contracts.Client;
 
@@ -32,6 +33,8 @@ public enum ScreenId
     Loadout,
     Shop,
     Settings,
+    /// <summary>The player's own profile, opened over the main menu.</summary>
+    Profile,
     Match,
 }
 
@@ -69,11 +72,15 @@ public interface IScreenNavigator
     void MountTab(ScreenId screen, string containerNodePath);
 }
 
-/// <summary>Published by a screen that is a tab, to open another tab of the main menu, e.g. Loadout after a purchase. Handled by Menu.</summary>
+/// <summary>Published by a screen that is a tab, to open another tab of the main menu, e.g. Loadout after a purchase. The
+/// profile lies over the tabs, and <see cref="ScreenId.Home"/> closes it. Handled by Menu.</summary>
 public sealed record TabRequested(ScreenId Tab) : IClientEvent;
 
 /// <summary>The server has saved the loadout that plays in the next match. It may be incomplete. Published by LoadoutView, so that Menu knows at once.</summary>
 public sealed record LoadoutSaved(PlayerLoadout Loadout) : IClientEvent;
+
+/// <summary>The player has a new name. Published by Network, which already has it in <see cref="ISessionClient.CurrentPlayer"/>.</summary>
+public sealed record NameChanged(string Name) : IClientEvent;
 
 /// <summary>PL/EN texts. Implemented by App.</summary>
 public interface ILocalizer
@@ -152,6 +159,15 @@ public interface IEconomyClient
     /// <param name="runes">The price shown to the player.</param>
     Task<Result<ShopResponse>> BuySetAsync(PawnSetId set, int runes, CancellationToken cancellationToken = default);
     Task<Result<ShopResponse>> TakeGiftAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>The player's own profile. Implemented by Network.</summary>
+public interface IProfileClient
+{
+    Task<Result<ProfileResponse>> GetProfileAsync(CancellationToken cancellationToken = default);
+    /// <summary>Also publishes <see cref="NameChanged"/>.</summary>
+    Task<Result<ProfileResponse>> ChangeNameAsync(string name, CancellationToken cancellationToken = default);
+    Task<Result<StatisticsResponse>> GetStatisticsAsync(CancellationToken cancellationToken = default);
 }
 
 /// <summary>Implemented by Network. Search progress arrives on the bus as <see cref="ServerMessage"/>.</summary>

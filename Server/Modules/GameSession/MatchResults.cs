@@ -1,8 +1,11 @@
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
+using Runepawn.Contracts.Server;
 
 namespace Runepawn.Server.GameSession;
 
@@ -13,7 +16,7 @@ internal sealed record MatchResult(
     DateTimeOffset StartedAt, DateTimeOffset EndedAt);
 
 /// <summary>The <c>game_session</c> schema. Nothing outside this module reads it.</summary>
-internal sealed class MatchResults(IConfiguration configuration) : IHostedService, IAsyncDisposable
+internal sealed class MatchResults(IConfiguration configuration) : IMatchArchive, IHostedService, IAsyncDisposable
 {
     private readonly NpgsqlDataSource _source = NpgsqlDataSource.Create(
         configuration.GetConnectionString("Runepawn") ?? throw new InvalidOperationException("The connection string Runepawn is missing."));
@@ -65,6 +68,31 @@ internal sealed class MatchResults(IConfiguration configuration) : IHostedServic
             ? [.. players.Select(player => new PlayerId(player))]
             : null;
     }
+
+    public async IAsyncEnumerable<SavedMatch> GetMatchesAsync([EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        await using var command = _source.CreateCommand("""
+            SELECT match_id, players, winner, places, started_at, ended_at FROM game_session.matches
+            WHERE reason <> $1 ORDER BY ended_at
+            """);
+        command.Parameters.Add(new() { Value = nameof(MatchEndReason.Aborted) });
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            PlayerId[] players = [.. reader.GetFieldValue<Guid[]>(1).Select(player => new PlayerId(player))];
+            PlayerId? winner = reader.IsDBNull(2) ? null : new PlayerId(reader.GetGuid(2));
+            // The first versions did not save the places.
+            PlayerId?[] places = reader.IsDBNull(3) ? []
+                : [.. reader.GetFieldValue<Guid?[]>(3).Select(player => player is { } id ? new PlayerId(id) : (PlayerId?)null)];
+            yield return new SavedMatch(
+                new MatchId(reader.GetGuid(0)), ModeOf(players.Length), players, winner, places,
+                reader.GetFieldValue<DateTimeOffset>(4), reader.GetFieldValue<DateTimeOffset>(5));
+        }
+    }
+
+    /// <summary>The mode is not saved, but every mode has its own number of players.</summary>
+    private static GameMode ModeOf(int players) =>
+        players switch { 1 => GameMode.BotMatch, 2 => GameMode.Duel1v1, _ => GameMode.FourPlayers };
 
     public ValueTask DisposeAsync() => _source.DisposeAsync();
 }

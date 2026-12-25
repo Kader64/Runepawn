@@ -19,7 +19,7 @@ internal sealed partial class UiGallery : Control
     private static readonly (string Variation, Vector2 Size)[] Panels =
     [
         ("CardPanel", new(400, 200)), ("SheetPanel", new(400, 300)), ("WindowPanel", new(400, 300)),
-        ("InfoPanel", new(400, 220)), ("EnemyPanel", new(500, 140)), ("OwnPanel", new(500, 140)), ("GreenPanel", new(500, 140)), ("YellowPanel", new(500, 140)), ("AvatarPanel", new(114, 114)), ("EnemyAvatarPanel", new(114, 114)), ("BlueAvatarPanel", new(114, 114)), ("RedAvatarPanel", new(114, 114)), ("GreenAvatarPanel", new(114, 114)), ("PlayerPanel", new(400, 132)),
+        ("BlockPanel", new(328, 192)), ("QuietBlockPanel", new(400, 120)), ("InfoPanel", new(400, 220)), ("EnemyPanel", new(500, 140)), ("OwnPanel", new(500, 140)), ("GreenPanel", new(500, 140)), ("YellowPanel", new(500, 140)), ("AvatarPanel", new(114, 114)), ("EnemyAvatarPanel", new(114, 114)), ("BlueAvatarPanel", new(114, 114)), ("RedAvatarPanel", new(114, 114)), ("GreenAvatarPanel", new(114, 114)), ("PlayerPanel", new(400, 132)),
         ("ControlsPanel", new(600, 300)), ("TabBarPanel", new(300, 260)), ("CaseTrayPanel", new(400, 300)),
         ("CaseFeltPanel", new(400, 260)), ("CaseSlotChosenPanel", new(220, 260)), ("PricePanel", new(240, 88)), ("PriceOffPanel", new(240, 88)), ("StatusPanel", new(240, 88)), ("CrownsPanel", new(328, 88)), ("BadgePanel", new(120, 80)), ("BadgeReadyPanel", new(120, 80)), ("MessageBarPanel", new(1080, 128)), ("RunesPanel", new(328, 88)), ("TopBarPanel", new(600, 244)), ("SetRibbonPanel", new(600, 128)), ("SetRibbonTrimPanel", new(600, 128)),
     ];

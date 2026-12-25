@@ -3,6 +3,8 @@ using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
+using Runepawn.Contracts.Server;
 
 namespace Runepawn.Server.GameSession;
 
@@ -54,16 +56,30 @@ internal sealed class MatchFlow
 
     /// <param name="players">In seat order. The bots take the seats after them.</param>
     public MatchFlow(
-        MatchId match, IReadOnlyList<PlayerSummary> players, IReadOnlyList<PlayerSummary> bots, RulesOutcome opening,
+        MatchId match, GameMode mode, IReadOnlyList<PlayerSummary> players, IReadOnlyList<PlayerSummary> bots, RulesOutcome opening,
         IGameRules rules, IBotPlayer bot, IRandomness random, MatchTiming timing, ILogger logger)
     {
-        (_match, _rules, _bot, _random, _timing, _logger) = (match, rules, bot, random, timing, logger);
+        (_match, Mode, _rules, _bot, _random, _timing, _logger) = (match, mode, rules, bot, random, timing, logger);
         _seats = [.. players.Concat(bots).Select((player, index) => new Seat(index, player, isBot: index >= players.Count))];
         (_state, _openingEvents) = (opening.State, opening.Events);
         SendToAll(new MatchReady(match));
     }
 
     public MatchId Id => _match;
+
+    public GameMode Mode { get; }
+
+    /// <inheritdoc cref="GameView.Round"/>
+    public int Round => _state.Round;
+
+    /// <inheritdoc cref="MatchCompleted.Results"/>
+    public IReadOnlyList<PlayerResult> Results => [.. _seats.Where(seat => !seat.IsBot).Select(seat =>
+    {
+        var loadout = _state.Seats[seat.Index];
+        return new PlayerResult(
+            seat.Player.Player, loadout.Commander, [.. loadout.Pawns.Select(pawn => pawn.Type)],
+            seat.Score.Captured, seat.Score.Lost, seat.Score.Home);
+    })];
 
     /// <summary>In seat order, without the bots.</summary>
     public IReadOnlyList<PlayerId> Players => [.. _seats.Where(seat => !seat.IsBot).Select(seat => seat.Player.Player)];
@@ -362,6 +378,7 @@ internal sealed class MatchFlow
         var turnPassed = outcome.State.TurnNumber != _state.TurnNumber;
         _state = outcome.State;
         _prompt = null;
+        foreach (var emitted in outcome.Events) Count(emitted.Event);
 
         // A player who has finished has nothing more to miss.
         if (HasFinished(previous)) (previous.WarningEnds, previous.ReturnEnds) = (null, null);
@@ -386,6 +403,29 @@ internal sealed class MatchFlow
             _activePlayerIsPresent = false;
         }
         return continues;
+    }
+
+    private void Count(GameEvent happened)
+    {
+        switch (happened)
+        {
+            case PawnCaptured captured:
+                Add(captured.Pawn.Seat, lost: 1);
+                // The end of a Berserker's rage captures the player's own pawn.
+                if (captured.CapturedBy.Seat != captured.Pawn.Seat) Add(captured.CapturedBy.Seat, captured: 1);
+                break;
+            case PawnReachedHome reached:
+                Add(reached.Pawn.Seat, home: 1);
+                break;
+        }
+
+        void Add(int index, int captured = 0, int lost = 0, int home = 0)
+        {
+            var seat = _seats[index];
+            if (seat.HasLeft) return;
+            var score = seat.Score;
+            seat.Score = (score.Captured + captured, score.Lost + lost, score.Home + home);
+        }
     }
 
     private void Warn(Seat seat, TimeSpan now)

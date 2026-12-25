@@ -6,14 +6,6 @@ using Runepawn.Contracts.Common;
 
 namespace Runepawn.Client.MatchView.Hud;
 
-internal enum ResultLook
-{
-    Victory,
-    /// <summary>All pawns are home, but not as the first.</summary>
-    Place,
-    Defeat,
-}
-
 /// <summary>
 /// The end of a match that somebody has won: pawns on the podium and how many pawns every player brought home.
 /// </summary>
@@ -105,7 +97,7 @@ internal sealed partial class ResultOverlay() : DesignedOverlay(shortHeight: 180
         var width = many ? At(840, 560) : At(1000, 860);
         var podium = At(620, 416);
         Place(_podium, podium, width, width / _podium.Ratio);
-        var (row, gap) = many ? (136, 18) : (150, 24);
+        var (row, gap) = many ? (136, Spacing.Label) : (150, Spacing.Parts);
         var rows = many ? At(1370, 890) : At(1530, 1150);
         for (var i = 0; i < _rows.Count; i++) Place(_rows[i], rows + i * (row + gap), 960, row);
         Place(_menu, many ? At(2078, 1540) : At(1964, 1530), 600, 176, ButtonScale);

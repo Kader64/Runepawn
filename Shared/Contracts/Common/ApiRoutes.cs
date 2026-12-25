@@ -12,6 +12,13 @@ public static class ApiRoutes
     /// <summary>POST <c>LogoutRequest</c> → 204</summary>
     public const string Logout = Prefix + "/auth/logout";
 
+    /// <summary>GET → <c>ProfileResponse</c></summary>
+    public const string Profile = Prefix + "/profile";
+    /// <summary>PUT <c>ChangeNameRequest</c> → <c>ProfileResponse</c></summary>
+    public const string ProfileName = Profile + "/name";
+    /// <summary>GET → <c>StatisticsResponse</c></summary>
+    public const string Statistics = Profile + "/statistics";
+
     /// <summary>GET → <c>CatalogResponse</c></summary>
     public const string Catalog = Prefix + "/catalog";
     /// <summary>GET → <c>CollectionResponse</c></summary>

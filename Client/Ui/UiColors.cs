@@ -26,6 +26,10 @@ internal static class UiColors
     public static readonly Color Ember = new("f0744a");
     /// <summary>On the cream of a price: what is no longer valid.</summary>
     public static readonly Color Faded = new("8a6a5a");
+    /// <summary>The empty part of a bar.</summary>
+    public static readonly Color Track = new("150c28");
+    /// <summary>The part of a bar that is not the most important one.</summary>
+    public static readonly Color Violet = new("7a59b3");
     /// <summary>Laid over a picture that cannot be used now.</summary>
     public static readonly Color Dimmed = new("807a8f");
     /// <summary>The lower end of the tab bar, for what lies under it.</summary>

@@ -216,7 +216,7 @@ internal sealed partial class IntroOverlay : DesignedOverlay
         }
         else
         {
-            const float plate = 156, gap = 28;
+            const float plate = 156, gap = Spacing.Parts;
             var top = At(700, 450);
             for (var i = 0; i < _plates.Count; i++) Place(_plates[i], top + i * (plate + gap), PlayerPlate.Width, plate);
             end = top + _plates.Count * (plate + gap) + At(90, 60);

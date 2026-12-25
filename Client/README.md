@@ -45,7 +45,7 @@ internal static partial class ClientModules
 }
 ```
 
-`App/ClientModules.cs` lists the modules: `Network`, `Menu`, `LoadoutView`, `MatchView` and `ShopView`. The compiler skips the ones without a registration file. Network gets the server address from `registry.ServerUrl`. A new module adds two lines to that list.
+`App/ClientModules.cs` lists the modules: `Network`, `Menu`, `LoadoutView`, `MatchView`, `ShopView` and `ProfileView`. The compiler skips the ones without a registration file. Network gets the server address from `registry.ServerUrl`. A new module adds two lines to that list.
 
 Until a screen exists, App shows a placeholder. In debug builds it has buttons to every other screen. A screen that throws while starting is also replaced by the placeholder, and the error goes to the log.
 

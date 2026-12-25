@@ -38,6 +38,22 @@ public sealed class SessionTests
     }
 
     [Fact]
+    public async Task New_name_is_announced_and_survives_a_restart()
+    {
+        await using var network = await NetworkFixture.CreateLoggedInAsync();
+
+        Assert.Equal(ErrorCode.InvalidName, (await network.Profile.ChangeNameAsync("a")).Error?.Code);
+        Assert.Empty(network.Bus.Events.OfType<NameChanged>());
+
+        Assert.True((await network.Profile.ChangeNameAsync("Raven")).IsSuccess);
+        Assert.Equal("Raven", Assert.Single(network.Bus.Events.OfType<NameChanged>()).Name);
+        Assert.Equal("Raven", network.Session.CurrentPlayer?.DisplayName);
+
+        await network.RestartClientAsync();
+        Assert.Equal("Raven", network.Session.CurrentPlayer?.DisplayName);
+    }
+
+    [Fact]
     public async Task Request_without_a_login_is_refused()
     {
         await using var network = await NetworkFixture.CreateAsync();

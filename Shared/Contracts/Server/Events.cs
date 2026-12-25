@@ -60,6 +60,8 @@ public sealed record PlayerLeftMatch(
 /// <param name="Winner"><c>null</c> when a bot won or the match was aborted.</param>
 /// <param name="Places">All seats from the first place to the last, <c>null</c> for a bot. Empty when the match was aborted.</param>
 /// <param name="Forfeited">Players who get nothing for the match: they left before bringing their pawns home, or the bot was playing for them at the end, also when it won.</param>
+/// <param name="Rounds">Rounds played, as <c>GameView.Round</c>.</param>
+/// <param name="Results">Of every player, in the order of <paramref name="Players"/>.</param>
 public sealed record MatchCompleted(
     MatchId Match,
     IReadOnlyList<PlayerId> Players,
@@ -67,4 +69,40 @@ public sealed record MatchCompleted(
     MatchEndReason Reason,
     DateTimeOffset EndedAt,
     IReadOnlyList<PlayerId?> Places,
-    IReadOnlyList<PlayerId> Forfeited) : IServerEvent;
+    IReadOnlyList<PlayerId> Forfeited,
+    GameMode Mode,
+    DateTimeOffset StartedAt,
+    int Rounds,
+    IReadOnlyList<PlayerResult> Results) : IServerEvent;
+
+/// <summary>What one player played with and did in a match. What a bot did after the player left for good does not count.</summary>
+/// <param name="Pawns">In the order of the loadout.</param>
+/// <param name="Captured">Enemy pawns captured by the player's pawns, also by their traps, poison and other abilities.</param>
+/// <param name="Lost">How many times the player's own pawns were captured, also by their own ability.</param>
+/// <param name="Home">Pawns brought home.</param>
+public sealed record PlayerResult(
+    PlayerId Player, CommanderId Commander, IReadOnlyList<PawnTypeId> Pawns, int Captured, int Lost, int Home);
+
+/// <summary>Published by Economy for each player it has paid for a match. It can come before or after other modules handle <see cref="MatchCompleted"/>.</summary>
+/// <param name="Points">Points for the level, 0 when the player has used up today's rewards for matches against bots.</param>
+public sealed record MatchPaid(MatchId Match, PlayerId Player, int Points) : IServerEvent;
+
+/// <summary>A match as GameSession saved it. Older ones have less data than <see cref="MatchCompleted"/>.</summary>
+/// <param name="Players">Without the bots.</param>
+/// <param name="Winner"><c>null</c> when a bot won.</param>
+/// <param name="Places">As in <see cref="MatchCompleted"/>, but empty when only the winner is known.</param>
+public sealed record SavedMatch(
+    MatchId Match,
+    GameMode Mode,
+    IReadOnlyList<PlayerId> Players,
+    PlayerId? Winner,
+    IReadOnlyList<PlayerId?> Places,
+    DateTimeOffset StartedAt,
+    DateTimeOffset EndedAt);
+
+/// <summary>Implemented by GameSession, called by Statistics.</summary>
+public interface IMatchArchive
+{
+    /// <summary>All saved matches from the oldest, without the aborted ones. Works only after all modules have started.</summary>
+    IAsyncEnumerable<SavedMatch> GetMatchesAsync(CancellationToken cancellationToken = default);
+}

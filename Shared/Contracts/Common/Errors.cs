@@ -16,6 +16,10 @@ public enum ErrorCode
     Unauthorized,
     InvalidDeviceCredentials,
     InvalidRefreshToken,
+    /// <summary>The name breaks the rules of <c>ChangeNameRequest</c>.</summary>
+    InvalidName,
+    /// <summary>The player has changed the name lately and must wait for <see cref="Error.RetryAfterMs"/>.</summary>
+    NameChangeBlocked,
 
     // Loadout
     LoadoutIncomplete,
@@ -80,5 +84,6 @@ public sealed record Result<T> where T : class
     public bool IsSuccess => Error is null;
 
     public static Result<T> Ok(T value) => new(value, null);
-    public static Result<T> Fail(ErrorCode code, string? detail = null) => new(null, new Error(code, detail));
+    public static Result<T> Fail(ErrorCode code, string? detail = null) => Fail(new Error(code, detail));
+    public static Result<T> Fail(Error error) => new(null, error);
 }

@@ -317,5 +317,6 @@ public sealed class MatchmakingTests(Database database) : IClassFixture<Database
     }
 
     private static MatchCompleted Completed(MatchFound match) =>
-        new(match.Match, match.Players, match.Players[0], MatchEndReason.AllPawnsHome, DateTimeOffset.UtcNow, [.. match.Players], []);
+        new(match.Match, match.Players, match.Players[0], MatchEndReason.AllPawnsHome, DateTimeOffset.UtcNow, [.. match.Players], [],
+            match.Mode, DateTimeOffset.UtcNow, 1, []);
 }

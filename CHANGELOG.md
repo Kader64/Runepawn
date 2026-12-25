@@ -13,6 +13,12 @@ What players notice in each version, newest first. Every such change adds its li
 - The Soul Collector's full collection turns into an extra roll without an end, shown with ∞. It lasts until the Soul Collector is captured.
 - When a pawn gets an effect that it already has, the one that lasts longer stays.
 - Higher rewards. In 1v1 a win gives 200 Crowns and a loss 80. With four players the places give 600, 400, 280 and 180. A win against bots gives 50.
+- After a match the Crowns and Runes you earned fly to your balances in the menu.
+- The game has a new icon: the die with a six in a circle of glowing runes. On Windows the file of the game has it too.
+- The players before a match, in a search and in the result of a match of four stand at the same distances as everything else.
+- A match of four gives more points for the level, and they depend on the place: 250, 190, 150 or 120. Before, it was 100 for a win and 60 for any other place, as in 1v1.
+- A touch of your name in the menu opens your profile: level, collection, statistics of every mode, favorite pawns and commander, and the last matches with the points they gave.
+- The name can be changed in the profile, once a day.
 
 ## 0.8.1 (2026-12-25)
 

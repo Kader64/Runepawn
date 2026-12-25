@@ -28,9 +28,11 @@ The whole game uses the Compatibility renderer. Kader tried it on a phone and ch
 ## Next
 
 1. **A clean-up**, asked for by Kader: is the code consistent, easy to extend and not too complicated for this game, are the components and styles of the interface shared, and which graphics are not used. Kader first gets a short list of findings.
-2. **Version 0.9**, after the clean-up: login with Google, the profile and statistics of a player.
+2. **Version 0.9**: the profile and statistics of a player are ready and wait for the release.
 3. **Rewards on the result screen.** It does not show the Crowns and Runes earned in the match yet.
 4. **HTTPS for the server** before any public release.
+
+Version 1.0 adds the login with Google, asked for by Kader. The profile of a guest has to move to the new account.
 
 Later, without a date: sorting the collection instead of filtering it (by kind of ability, set, owned and missing), two more pawns for Heralds of Doom, daily tasks, pawns from challenges, base skins for sets, real-money packs, and a Windows release with landscape screens.
 

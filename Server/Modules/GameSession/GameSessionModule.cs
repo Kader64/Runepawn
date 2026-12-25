@@ -15,6 +15,7 @@ public static class GameSessionModule
 
         services.AddSingleton<MatchResults>();
         services.AddHostedService(provider => provider.GetRequiredService<MatchResults>());
+        services.AddSingleton<IMatchArchive>(provider => provider.GetRequiredService<MatchResults>());
         services.AddSingleton<LiveMatches>();
         services.AddSingleton<IGameSessionService, GameSessionService>();
         // Scoped, because other modules may register their services as scoped.

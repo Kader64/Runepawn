@@ -8,7 +8,7 @@ namespace Runepawn.Server.Economy;
 
 /// <summary>Pays the players of a finished match and tells them about it.</summary>
 internal sealed class MatchRewards(
-    EconomyDatabase database, EconomyBalance balance, IPlayerNotifier notifier, TimeProvider clock, ILogger<MatchRewards> logger)
+    EconomyDatabase database, EconomyBalance balance, IPlayerNotifier notifier, IServerEventBus events, TimeProvider clock, ILogger<MatchRewards> logger)
     : IServerEventHandler<MatchCompleted>
 {
     public async Task HandleAsync(MatchCompleted serverEvent, CancellationToken cancellationToken)
@@ -19,8 +19,9 @@ internal sealed class MatchRewards(
         {
             try
             {
-                if (await PayAsync(serverEvent, player, cancellationToken) is { } rewarded)
-                    await notifier.SendAsync(player, rewarded, cancellationToken);
+                if (await PayAsync(serverEvent, player, cancellationToken) is not { } rewarded) continue;
+                await notifier.SendAsync(player, rewarded, cancellationToken);
+                await events.PublishAsync(new MatchPaid(serverEvent.Match, player, rewarded.Points), cancellationToken);
             }
             catch (Exception exception)
             {
