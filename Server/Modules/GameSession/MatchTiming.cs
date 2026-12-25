@@ -11,7 +11,7 @@ internal sealed record MatchTiming(
     TimeSpan Turn, TimeSpan Warning, TimeSpan Return, TimeSpan Join, TimeSpan Intro, TimeSpan BotDecision, TimeSpan Save)
 {
     public static readonly MatchTiming Default = new(
-        Turn: TimeSpan.FromSeconds(10),
+        Turn: TimeSpan.FromSeconds(15),
         Warning: TimeSpan.FromSeconds(30),
         Return: TimeSpan.FromMinutes(2),
         Join: TimeSpan.FromSeconds(10),

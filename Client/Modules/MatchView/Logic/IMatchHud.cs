@@ -22,6 +22,9 @@ internal interface IMatchHud
     /// <summary>The players, then who starts.</summary>
     Task ShowIntroAsync(int startingSeat, CancellationToken cancellation);
 
+    /// <summary>The board is covered from the start. The intro uncovers it by itself, and without one this does.</summary>
+    void UncoverBoard();
+
     void ShowActiveSeat(int seat);
 
     /// <summary>A turn of this round begins.</summary>

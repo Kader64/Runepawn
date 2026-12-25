@@ -27,6 +27,8 @@ The whole game uses the Compatibility renderer. Kader tried it on a phone and ch
 
 ## Next
 
+Double moves and the round limit are turned off for version 0.9.1, asked for by Kader. [How to turn them on](../Server/Host/README.md#double-moves-and-the-turn-limit). Ask Kader before the next version whether they come back.
+
 1. **A clean-up**, asked for by Kader: is the code consistent, easy to extend and not too complicated for this game, are the components and styles of the interface shared, and which graphics are not used. Kader first gets a short list of findings.
 2. **Rewards on the result screen.** It does not show the Crowns and Runes earned in the match yet.
 3. **HTTPS for the server** before any public release.

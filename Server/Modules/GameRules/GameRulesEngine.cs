@@ -119,7 +119,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         {
             case TurnPhase.BeforeRoll:
                 actions.Add(new LegalAction(new RollDice(), null, []));
-                // A roll meant for one pawn cannot be traded for an ability that ends the turn.
+                // A roll meant for one pawn cannot be traded for an ability that ends the turn, and is too late for one that needs the whole turn.
                 AddActiveParts(actions, play, seat, beforeRoll: state.RollOnlyFor is null);
                 break;
 
@@ -155,15 +155,15 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     {
         foreach (var pawn in seat.Pawns)
             if (play.AbilityOf(pawn) is { Active: { } active } ability && IsReady(pawn.AbilityUsesLeft, pawn.AbilityCooldownLeft))
-                Add(pawn, ability.Kind, active, target => new UseAbility(pawn.Pawn, target));
+                Add(pawn, ability.IsOnlyBeforeRoll, active, target => new UseAbility(pawn.Pawn, target));
 
         if (rules.Commanders[seat.Commander].Order is { } order && IsReady(seat.CommanderUsesLeft, seat.CommanderCooldownLeft))
             foreach (var pawn in seat.Pawns)
-                Add(pawn, order.Kind, order.Part, target => new UseCommander(pawn.Pawn, target));
+                Add(pawn, order.Kind == AbilityKind.ActiveTurn, order.Part, target => new UseCommander(pawn.Pawn, target));
 
-        void Add(PawnState pawn, AbilityKind kind, ActivePart part, Func<PawnRef?, GameAction> action)
+        void Add(PawnState pawn, bool isOnlyBeforeRoll, ActivePart part, Func<PawnRef?, GameAction> action)
         {
-            if (kind == AbilityKind.ActiveTurn && !beforeRoll) return;
+            if (isOnlyBeforeRoll && !beforeRoll) return;
             if (pawn.Location.Zone is PawnZone.StartBase or PawnZone.Home || pawn.LeftBaseThisTurn || !play.CanAct(pawn)) return;
 
             foreach (var option in part.GetOptions(play, pawn))
@@ -183,7 +183,6 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 
     private void Roll(Play play, int value, bool isReroll)
     {
-        UseRollForLeavingBase(play);
         var seat = play.State.Seats[play.State.ActiveSeat];
         // A guaranteed 6 cannot be repeated, so a reroll always follows a roll that was left to chance.
         var isSure = !isReroll && seat.TurnsToSureSix == 0;
@@ -195,14 +194,6 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         else if (!isReroll && seat.TurnsToSureSix is { } turns) play.Update(seat with { TurnsToSureSix = turns - 1 });
         play.State = play.State with { Phase = TurnPhase.ChooseMove, Roll = value, RollIsFinal = isReroll || isSure };
         play.Emit(new DiceRolled(play.State.ActiveSeat, value, isReroll, isSure));
-    }
-
-    /// <summary>This is the roll that a pawn got for leaving the start base, so its next move gives no other.</summary>
-    private static void UseRollForLeavingBase(Play play)
-    {
-        foreach (var pawn in play.State.Seats[play.State.ActiveSeat].Pawns)
-            if (pawn.LeftBaseThisTurn && pawn.Effects.Any(effect => effect.Id == StatusEffects.ExtraRoll && effect.TurnsLeft is not null))
-                play.RemoveEffect(pawn.Pawn, StatusEffects.ExtraRoll, EffectRemovalReason.Expired);
     }
 
     private void Reroll(Play play, int value)
@@ -236,8 +227,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             play.Update(play.Pawn(pawn.Pawn) with { LeftBaseThisTurn = true });
             play.Emit(new PawnLeftBase(pawn.Pawn, plan.Destination));
             CaptureOccupant(play, pawn.Pawn, plan);
-            // Shows where the roll comes from. Any pawn may use it.
-            play.AddEffect(pawn.Pawn, new StatusEffect(StatusEffects.ExtraRoll, 1, pawn.Pawn));
+            // The roll belongs to the player: any pawn may use it, so no pawn gets an effect.
             GrantExtraRoll(play, onlyFor: null);
             return;
         }

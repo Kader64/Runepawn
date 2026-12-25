@@ -11,6 +11,7 @@ namespace Runepawn.Client.MatchView.Hud;
 /// The whole screen before a match. The players slide in, two from both sides with the sign between them and more of them one after
 /// another from the left. Then everyone but the player who starts gets dark, and the screen
 /// opens between the players like a gate. A tap skips to the gate.
+/// It covers the board from the first frame of the match screen, so that nobody sees the board before the players.
 /// </summary>
 internal sealed partial class IntroOverlay : DesignedOverlay
 {
@@ -41,7 +42,7 @@ internal sealed partial class IntroOverlay : DesignedOverlay
 
     public override void _Ready()
     {
-        Visible = false;
+        Content.Modulate = Colors.Transparent;
         _title.AutoTranslateMode = AutoTranslateModeEnum.Always;
         _title.AddThemeColorOverride("font_color", UiColors.Amber);
         _versusText.AutoTranslateMode = AutoTranslateModeEnum.Always;
@@ -56,6 +57,12 @@ internal sealed partial class IntroOverlay : DesignedOverlay
         Resized += Arrange;
         Arrange();
     }
+
+    /// <summary>The players are being shown, and not only the closed gate.</summary>
+    public bool IsPlaying { get; private set; }
+
+    /// <summary>For a match that has already begun, where the players are not shown.</summary>
+    public void Uncover() => Visible = false;
 
     public override void _GuiInput(InputEvent input)
     {
@@ -74,7 +81,7 @@ internal sealed partial class IntroOverlay : DesignedOverlay
         _versus.Scale = Vector2.Zero;
         Arrange();
         Content.Modulate = Colors.Transparent;
-        Visible = true;
+        Visible = IsPlaying = true;
 
         using var skip = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         _skip = skip;
@@ -90,6 +97,7 @@ internal sealed partial class IntroOverlay : DesignedOverlay
         finally
         {
             _skip = null;
+            IsPlaying = false;
             if (IsInstanceValid(this)) Visible = false;
         }
     }

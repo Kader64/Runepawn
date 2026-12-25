@@ -48,9 +48,9 @@ services:
     volumes:
       - secrets:/secrets:ro
     environment:
-      # Switches for comparing matches, see Server/Host/README.md.
-      GameRules__DoubleMoves: ${DOUBLE_MOVES:-true}
-      GameRules__TurnLimit: ${TURN_LIMIT:-true}
+      # Both rules are off for now, in 0.9.1. How to turn them on: Server/Host/README.md.
+      GameRules__DoubleMoves: ${DOUBLE_MOVES:-false}
+      GameRules__TurnLimit: ${TURN_LIMIT:-false}
     ports:
       - "8080:8080"
     restart: unless-stopped

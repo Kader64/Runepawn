@@ -164,8 +164,8 @@
         "kind": "Active",
         "name": { "en": "Rage", "pl": "Szał" },
         "description": {
-          "en": "Falls into a **Rage** for {rageTurns} turns: its move gives an **Extra Roll**.\n- Once per turn. Only the Berserker can use that roll.\n- The current turn counts.\n- It is captured when the Rage ends on the track. The home lane and home are safe.",
-          "pl": "Wpada w **szał** na {rageTurns} tury: jego ruch daje **dodatkowy rzut**.\n- Raz na turę. Tylko Berserker może użyć tego rzutu.\n- Bieżąca tura też się liczy.\n- Gdy szał skończy się na trasie, Berserker zostaje zbity. Ostatnia prosta i baza są bezpieczne."
+          "en": "Falls into a **Rage** for {rageTurns} turns: its move gives an **Extra Roll**.\n- Used only before the roll, and the current turn counts.\n- Once per turn. Only the Berserker can use that roll.\n- It is captured when the Rage ends on the track. The home lane and home are safe.",
+          "pl": "Wpada w **szał** na {rageTurns} tury: jego ruch daje **dodatkowy rzut**.\n- Tylko przed rzutem, a bieżąca tura też się liczy.\n- Raz na turę. Tylko Berserker może użyć tego rzutu.\n- Gdy szał skończy się na trasie, Berserker zostaje zbity. Ostatnia prosta i baza są bezpieczne."
         },
         "usesPerLife": 1,
         "values": { "rageTurns": 3 }

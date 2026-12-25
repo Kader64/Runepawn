@@ -11,8 +11,8 @@ internal sealed class CollectSouls(IReadOnlyDictionary<int, int> limitByPlayers)
 
     public override void OnPawnCaptured(Play play, PawnState pawn, PawnRef captured, PawnRef capturedBy)
     {
-        // One collection is enough until the pawn is captured. The roll for leaving the start base ends by itself.
-        if (pawn.Effects.Any(effect => effect is { TurnsLeft: null } && effect.Id == StatusEffects.ExtraRoll)) return;
+        // One collection is enough until the pawn is captured.
+        if (pawn.Effects.Any(effect => effect.Id == StatusEffects.ExtraRoll)) return;
 
         play.AddStack(pawn.Pawn);
         if (pawn.Stacks + 1 < pawn.MaxStacks) return;

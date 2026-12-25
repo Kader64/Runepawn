@@ -18,7 +18,7 @@ internal sealed record BarMessage(string Title, string Detail = "", MessageTone 
 
 /// <summary>
 /// The only place for messages over a game: a ribbon with a title and at most one more line. The color says what kind it is.
-/// It has only the lower gold line. The screen draws the upper one, so it can write something into it.
+/// It has only the lower gold line. The screen draws the upper one as <see cref="UpperLine"/>, so it can write something into it.
 /// </summary>
 internal sealed partial class MessageBar : PanelContainer
 {
@@ -57,6 +57,9 @@ internal sealed partial class MessageBar : PanelContainer
         }
     }
 
+    /// <summary>Drawn by the screen. It appears and disappears together with the bar.</summary>
+    public required Control UpperLine { get; init; }
+
     /// <summary><c>null</c> while nothing is said.</summary>
     public BarMessage? Shown { get; private set; }
 
@@ -85,6 +88,7 @@ internal sealed partial class MessageBar : PanelContainer
 
     public override void _Ready()
     {
+        UpperLine.Modulate = Modulate;
         Resized += Write;
         Write();
     }
@@ -98,8 +102,8 @@ internal sealed partial class MessageBar : PanelContainer
         if (message is not null) Write();
         if (wasVisible == message is not null) return;
         _fade?.Kill();
-        _fade = CreateTween();
-        _fade.TweenProperty(this, "modulate:a", message is null ? 0f : 1f, FadeSeconds);
+        _fade = CreateTween().SetParallel();
+        foreach (var part in new[] { this, UpperLine }) _fade.TweenProperty(part, "modulate:a", message is null ? 0f : 1f, FadeSeconds);
     }
 
     private void Write()

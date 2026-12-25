@@ -134,6 +134,31 @@ public sealed class NewCharacterTests
     }
 
     [Fact]
+    public void Rage_can_start_only_before_the_roll()
+    {
+        var game = new Scenario([Berserker, SoulCollector]);
+        var (berserker, collector) = (game.Mine(Berserker), game.Mine(SoulCollector));
+        var rage = new UseAbility(berserker, null);
+        game.OnTrack(berserker, 5).OnTrack(collector, 20).Set(game[collector] with { Effects = [new(StatusEffects.ExtraRoll, null, collector)] });
+        Assert.True(game.Can(rage));
+
+        Assert.False(game.Roll(2).Can(rage));
+        // The roll that follows is only for the Soul Collector.
+        Assert.False(game.Move(collector).Can(rage));
+        game.Roll(2).Move(collector);
+        Assert.Equal(1, game.State.ActiveSeat);
+    }
+
+    [Fact]
+    public void Rage_can_start_before_the_extra_roll_for_leaving_the_base()
+    {
+        var game = new Scenario([Berserker]);
+        game.OnTrack(game.Mine(Berserker), 5).Roll(6).Move(game.Mine(Wizard));
+
+        Assert.True(game.Can(new UseAbility(game.Mine(Berserker), null)));
+    }
+
+    [Fact]
     public void Move_of_another_pawn_gives_no_extra_roll_during_the_rage()
     {
         var game = new Scenario([Berserker]);

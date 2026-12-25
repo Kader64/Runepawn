@@ -37,11 +37,12 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `ScreenHeader` | The bar at the top of a screen: the title, and the balances where something is for sale |
 | `ScreenMessage` | What a screen shows until its content is loaded, and the button to try again after an error |
 | `ConnectionBar` | No connection, the game is restoring it. Above the panel at the bottom of the menu |
-| `MessageBar` | The one place for messages over a game: a decision, news or a problem, each in its color. The screen draws its upper line |
+| `MessageBar` | The one place for messages over a game: a decision, news or a problem, each in its color. The screen draws its upper line, which comes and goes with it |
 | `ScreenBackground`, `WholeScreen` | A picture behind a whole page, also next to the camera |
 | `SectionHeading` | The name of a section with the ornament line after it |
 | `ValueBar` | A straight bar with a part of a whole: points of a level, or how often a place was taken |
 | `VolumeSliders` | The volume of the music and of the effects |
+| `SwitchRow` | A setting that is on or off: a name, a line of explanation and a switch that looks like the sliders |
 | `ChoiceCard` | A wide button with an icon, a name, a line of explanation and a mark |
 | `Avatar` | The first letter of a player's name, or a robot, in a frame |
 | `PawnPodium` | Four pawns on the stone podium, in the color of a player or of the model |

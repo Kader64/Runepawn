@@ -23,7 +23,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     private readonly OpponentRow _opponents = new();
     private readonly RoundLine _round;
-    private readonly MessageBar _messages = new();
+    private readonly MessageBar _messages;
     private readonly PanelContainer _controls = new() { ThemeTypeVariation = ThemeVariations.ControlsPanel, MouseFilter = MouseFilterEnum.Stop };
     /// <summary>The banner, the die and the button of the turn, over the panel.</summary>
     private readonly Control _ownRow = new() { MouseFilter = MouseFilterEnum.Ignore };
@@ -81,6 +81,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         (_localizer, _input, _now) = (localizer, input, now);
         _texts = new TurnMessages(localizer, input);
         _round = new RoundLine(localizer);
+        _messages = new MessageBar { UpperLine = _round };
         _slot = new TurnSlot(timeline);
         _card = new PawnCard(localizer, Translate);
         _effects = new EffectSheet(localizer);
@@ -277,6 +278,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
             [.. Enumerable.Range(0, _seats.Count).Select(turn => Info((_viewerSeat + turn) % _seats.Count))],
             (startingSeat - _viewerSeat + _seats.Count) % _seats.Count, cancellation);
 
+    public void UncoverBoard() => _intro.Uncover();
+
     public void ShowActiveSeat(int seat)
     {
         var isNew = _activeSeat is not null && _activeSeat != seat;
@@ -467,7 +470,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     {
         if (_finished.Visible || _disconnected.Visible || _last.Visible) return;
         if (_leave.Visible || _menu.Visible) CloseWindows();
-        else if (!_intro.Visible && !_message.Visible && !_result.Visible) _menu.Open();
+        else if (!_intro.IsPlaying && !_message.Visible && !_result.Visible) _menu.Open();
     }
 
     /// <summary>They cover the whole screen, the later ones on top.</summary>

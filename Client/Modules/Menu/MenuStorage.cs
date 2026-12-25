@@ -33,13 +33,15 @@ internal sealed class MenuStorage
             return new ClientSettings(
                 Volume("music", 0.6f),
                 Volume("effects", 0.8f),
-                language == "pl" ? Language.Polish : Language.English);
+                language == "pl" ? Language.Polish : Language.English,
+                Read("auto_move", false).AsBool());
         }
         set
         {
             _file.SetValue("settings", "music", value.MusicVolume);
             _file.SetValue("settings", "effects", value.EffectsVolume);
             _file.SetValue("settings", "language", value.Language == Language.Polish ? "pl" : "en");
+            _file.SetValue("settings", "auto_move", value.AutoMove);
             Save();
         }
     }

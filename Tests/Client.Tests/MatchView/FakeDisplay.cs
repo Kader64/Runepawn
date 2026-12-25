@@ -114,6 +114,7 @@ internal sealed class FakeHud(FakeStage stage) : IMatchHud
     public IReadOnlyList<LegalAction> LegalActions { get; private set; } = [];
     public long TurnEndsAt { get; private set; }
     public List<int> Intros { get; } = [];
+    public bool IsUncovered { get; private set; }
     public List<ErrorCode> Errors { get; } = [];
     public long? WarningEndsAt { get; private set; }
     public Dictionary<int, SeatController> Controllers { get; } = [];
@@ -134,6 +135,7 @@ internal sealed class FakeHud(FakeStage stage) : IMatchHud
         return stage.Timeline.WaitAsync(1, cancellation);
     }
 
+    public void UncoverBoard() => IsUncovered = true;
     public void ShowActiveSeat(int seat) { }
     public bool ShowRound(int round) => false;
     public Task RollDiceAsync(int value, bool isSure, CancellationToken cancellation) => stage.RollDiceAsync(0, value, isSure, cancellation);

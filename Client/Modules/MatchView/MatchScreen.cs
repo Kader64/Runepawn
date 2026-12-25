@@ -45,12 +45,13 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
         AddChild(Hud);
         Hud.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
+        var settings = _services.GetService<ISettingsStore>();
         var navigator = _services.GetRequiredService<IScreenNavigator>();
         _session = new MatchSession(
             _services.GetRequiredService<IMatchClient>(),
             _services.GetService<ILoadoutClient>(),
             _services.GetRequiredService<IClientEventBus>(),
-            Stage, Hud, () => navigator.Show(ScreenId.Home), Now);
+            Stage, Hud, () => navigator.Show(ScreenId.Home), () => settings?.Current.AutoMove == true, Now);
 
         Hud.ActionChosen += action => Run(_session.SubmitAsync(action));
         Hud.SelectionChanged += () => Stage.ShowMarks(_input);

@@ -21,7 +21,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
         await match.PlayTurnAsync(match.B);
         var known = match.EventsOf(match.B).Count;
 
-        match.Pass(9.9);
+        match.Pass(14.9);
         Assert.Equal(known, match.EventsOf(match.B).Count);
         match.Pass(0.1);
 
@@ -29,7 +29,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
             [typeof(DiceRolled), typeof(PawnMoved), typeof(TurnEnded), typeof(TurnStarted)],
             match.EventsOf(match.B).Skip(known).Select(e => e.GetType()));
         Assert.Equal(new PawnRef(0, 1), match.EventsOf(match.B).OfType<PawnMoved>().Last().Pawn);
-        Assert.Equal(10_000, match.SentTo<MatchUpdate>(match.B)[^1].TurnTimeLeftMs);
+        Assert.Equal(15_000, match.SentTo<MatchUpdate>(match.B)[^1].TurnTimeLeftMs);
         Assert.NotNull(match.PromptOf(match.B));
         Assert.Null(match.PromptOf(match.A));
     }
@@ -39,7 +39,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
     {
         await using var module = await StartModuleAsync();
         var match = await TestMatch.StartAsync(module);
-        match.Pass(14);
+        match.Pass(19);
 
         Assert.Equal(ErrorCode.StaleAction, await match.SubmitAsync(match.A, 1, new RollDice()));
     }
@@ -52,12 +52,12 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
         var match = await TestMatch.StartAsync(module);
         foreach (var action in new GameAction[] { new RollDice(), MoveA, new RollDice(), MoveA, FakeRules.Secret })
         {
-            match.Pass(9.9);
+            match.Pass(14.9);
             await match.ActAsync(match.A, action);
-            Assert.Equal(10_000, match.SentTo<MatchUpdate>(match.A)[^1].TurnTimeLeftMs);
+            Assert.Equal(15_000, match.SentTo<MatchUpdate>(match.A)[^1].TurnTimeLeftMs);
         }
 
-        match.Pass(10);
+        match.Pass(15);
         Assert.NotNull(match.PromptOf(match.B));
     }
 
@@ -68,7 +68,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
         module.Dice.Enqueue(6);
         var match = await TestMatch.StartAsync(module);
 
-        match.Pass(14);
+        match.Pass(19);
 
         Assert.IsType<ExtraRollGranted>(match.EventsOf(match.A)[^1]);
         Assert.Equal(2, match.PromptOf(match.A)!.ActionNumber);
@@ -81,10 +81,10 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
         await using var module = await StartModuleAsync();
         var match = await TestMatch.StartAsync(module);
         await match.ActAsync(match.A, new RollDice());
-        match.Pass(10);
+        match.Pass(15);
         Assert.Empty(match.SentTo<InactivityWarning>(match.A));
 
-        match.Pass(10);
+        match.Pass(15);
 
         Assert.Equal([new InactivityWarning(match.Id, 30_000)], match.SentTo<InactivityWarning>(match.B));
         Assert.Empty(match.SentTo<InactivityWarning>(match.A));
@@ -95,13 +95,11 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
     {
         await using var module = await StartModuleAsync();
         var match = await TestMatch.StartAsync(module);
-        match.Pass(14);
-        match.Pass(9);
+        match.Pass(19);
         await match.PlayTurnAsync(match.B);
-        match.Pass(10);
-        match.Pass(1);
+        match.Pass(15);
         await match.PlayTurnAsync(match.B);
-        match.Pass(9.9);
+        match.Pass(14.9);
         Assert.Empty(match.SentTo<SeatControlChanged>(match.B));
 
         match.Pass(0.1);
@@ -132,7 +130,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
     {
         await using var module = await StartModuleAsync();
         var match = await TestMatch.StartAsync(module);
-        match.Pass(14);
+        match.Pass(19);
         await match.PlayTurnAsync(match.B);
         var snapshots = match.SentTo<MatchSnapshot>(match.A).Count;
 
@@ -167,7 +165,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
         Assert.Equal(change, match.SentTo<SeatControlChanged>(match.A)[^1]);
         Assert.Equal(change, match.SentTo<SeatControlChanged>(match.B)[^1]);
         var snapshot = Assert.IsType<MatchSnapshot>(match.SentTo(match.A)[^1]);
-        Assert.Equal(10_000, snapshot.TurnTimeLeftMs);
+        Assert.Equal(15_000, snapshot.TurnTimeLeftMs);
         match.Pass(5);
         Assert.Equal(1, module.Bot.Decisions);
         await match.ActAsync(match.A, MoveA, new EndTurn());
@@ -199,7 +197,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
         await match.ActAsync(match.A, new RollDice());
 
         Assert.Equal(new SeatControlChanged(match.Id, 0, SeatController.Player), match.SentTo<SeatControlChanged>(match.B)[^1]);
-        match.Pass(10);
+        match.Pass(15);
         Assert.Equal(0, module.Bot.Decisions);
     }
 
@@ -238,11 +236,11 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
     private static async Task<TestMatch> StartWithBotForAAsync(TestModule module)
     {
         var match = await TestMatch.StartAsync(module);
-        match.Pass(14);
+        match.Pass(19);
         match.Pass(9);
         await match.PlayTurnAsync(match.B);
-        match.Pass(10);
-        match.Pass(9);
+        match.Pass(15);
+        match.Pass(4);
         await match.PlayTurnAsync(match.B);
         match.Pass(2);
         Assert.Single(match.SentTo<SeatControlChanged>(match.A));
