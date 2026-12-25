@@ -197,6 +197,8 @@ public static class UiNames
     public const string EffectRage = "effect_rage.svg";
     public const string EffectSpeed = "effect_speed.svg";
     public const string EffectRenewal = "effect_renewal.svg";
+    /// <summary>What the ability of a pawn has collected, the same for every character. Shown among the effects.</summary>
+    public const string EffectStacks = "effect_stacks.svg";
 
     public static string Effect(StatusEffectId effect) => $"effect_{effect.Value}.svg";
 }

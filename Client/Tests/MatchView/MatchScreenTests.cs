@@ -107,6 +107,10 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         many.Remove(new StatusEffectId("future5"));
         counter.Show(many);
         Equal(StatusEffects.Shield, counter.Shown[0].Effect);
+        counter.Show(many, stacks: 2);
+        Equal(EffectCounter.MaxShown, counter.GetChildren().OfType<Sprite3D>().Count());
+        counter.Show(new Dictionary<StatusEffectId, int>(), stacks: 2);
+        Equal("×2", counter.GetChildren().OfType<Label3D>().Single().Text);
         counter.Show(new Dictionary<StatusEffectId, int>());
         Check(!counter.Visible, "Without effects there is nothing to show.");
         counter.QueueFree();

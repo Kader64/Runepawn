@@ -6,15 +6,14 @@ using Runepawn.Contracts.Game;
 
 namespace Runepawn.Client.MatchView.Stage;
 
-/// <summary>A pawn on the board with the loops of its effects, the counter of its effects above it and what its ability has collected on the left.</summary>
+/// <summary>A pawn on the board with the loops of its effects and above it the counter of its effects and of what its ability has collected.</summary>
 internal sealed partial class PawnPiece : Node3D
 {
     /// <summary>Order among transparent things.</summary>
     public const int NumberPriority = 10;
 
     private readonly EffectCounter _counter = new() { Position = new Vector3(0, 1.98f, 0.2f) };
-    /// <summary>Beside the body, so that it is not taken for the time of an effect.</summary>
-    private readonly Label3D _stacks = Number(new Vector3(-0.42f, 0.6f, 0.4f));
+    private int _stacks;
     private readonly Dictionary<StatusEffectId, int> _effects = [];
     /// <summary>The scenes around the pawn, only for effects that have one.</summary>
     private readonly Dictionary<StatusEffectId, Node3D> _loops = [];
@@ -26,8 +25,6 @@ internal sealed partial class PawnPiece : Node3D
         _model = Models.CreatePawn(type, owner);
         AddChild(_model);
         AddChild(_counter);
-        AddChild(_stacks);
-        _stacks.Modulate = UiColors.Cream;
     }
 
     public PawnRef Pawn { get; }
@@ -51,7 +48,7 @@ internal sealed partial class PawnPiece : Node3D
         if (turnsLeft is { } turns) _effects[effect] = turns;
         else _effects.Remove(effect);
         ShowLoop(effect);
-        _counter.Show(_effects);
+        _counter.Show(_effects, _stacks);
     }
 
     /// <summary>Exactly these effects. A loop that already plays goes on.</summary>
@@ -65,8 +62,9 @@ internal sealed partial class PawnPiece : Node3D
 
     public void SetStacks(int stacks)
     {
-        _stacks.Visible = stacks > 0;
-        _stacks.Text = stacks.ToString();
+        if (stacks == _stacks) return;
+        _stacks = stacks;
+        _counter.Show(_effects, _stacks);
     }
 
     /// <summary>A number that is always in front and faces the camera.</summary>

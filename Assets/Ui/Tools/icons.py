@@ -92,6 +92,8 @@ _EFFECTS = {
     "effect_rage": f'<path d="M50 5L60 24L80 14L77 36L96 42L81 56L92 76L70 74L64 95L50 80L36 95L30 74L8 76L19 56L4 42L23 36L20 14L40 24Z" fill="#ff3b30" {O}/>'
                    f'<path d="M34 42L46 49M66 42L54 49M42 63H58" stroke="{OUTLINE}" stroke-width="6.5" stroke-linecap="round"/>',
     "effect_speed": f'<path d="M6 10H30L53 50L30 90H6L27 50Z" fill="#ffffff" {O}/><path d="M47 10H71L94 50L71 90H47L68 50Z" fill="#ffffff" {O}/>',
+    # Three layers, one on another, for whatever an ability collects.
+    "effect_stacks": "".join(f'<path d="M50 {y}L94 {y + 24}L50 {y + 48}L6 {y + 24}Z" fill="{color}" {O}/>' for y, color in ((47, "#a9763f"), (26, "#dfb377"), (5, "#fff3d6"))),
     "effect_renewal": _line("M74 27A33 33 0 1 0 84 56", "#a35bff", 30, 16) + f'<path d="M91 6V42L55 37Z" fill="#a35bff" {O}/>',
 }
 
