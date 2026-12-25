@@ -54,10 +54,15 @@ public readonly record struct PawnLocation(PawnZone Zone, int Index);
 public readonly record struct PawnRef(int Seat, int Slot);
 
 /// <param name="TurnsLeft">
-/// Turns of the owner of the affected pawn. Decreases at the end of their turn, so an effect applied in that turn counts it too.
+/// Turns of the owner of the affected pawn, the number that players see. Decreases at the end of their turn, so an effect applied in that
+/// turn counts it too, unless <see cref="FromNextTurn"/>.
 /// </param>
 /// <param name="Source">Pawn that applied the effect.</param>
-public sealed record StatusEffect(StatusEffectId Id, int TurnsLeft, PawnRef Source);
+public sealed record StatusEffect(StatusEffectId Id, int TurnsLeft, PawnRef Source)
+{
+    /// <summary>Applied in the turn of the pawn's owner, but this turn does not count. <c>false</c> again when it ends.</summary>
+    public bool FromNextTurn { get; init; }
+}
 
 /// <param name="Steps">Tiles travelled from the start tile: 0 is the start tile, <see cref="Board.HomeSteps"/> is Home, <c>null</c> is StartBase.</param>
 /// <param name="AbilityUsesLeft"><c>null</c> means unlimited, and in <see cref="GameView"/> it can also be a value hidden from the viewer.</param>

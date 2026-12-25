@@ -255,6 +255,9 @@ public sealed class NewCharacterTests
         var game = Brewed(StatusEffects.Shield);
         var wizard = game.Mine(Wizard);
         game.OnTrack(wizard, 5).OnTrack(game.Theirs(Trapper), 30).WithTrap(game.Theirs(Trapper), 8).OnTrack(game.Theirs(Poisoner), 3).Roll(3).Move(wizard);
+        // The number that the player sees is right at once and does not change at the end of this turn.
+        Assert.Equal(1, game.Single<EffectApplied>().Effect.TurnsLeft);
+        Assert.Empty(game.Events.OfType<EffectTicked>());
         if (game.Can(new EndTurn())) game.Do(new EndTurn());
 
         game.AssertOnTrack(wizard, 8);

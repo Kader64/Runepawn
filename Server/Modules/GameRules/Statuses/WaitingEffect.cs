@@ -27,8 +27,7 @@ internal sealed class LongerMove(int steps) : WaitingEffect
 /// <param name="turns">Rounds of the opponents that the shield lasts.</param>
 internal sealed class ShieldMovedPawn(int turns) : WaitingEffect
 {
-    // The turn of the move itself also counts at its end.
-    public override StatusEffect StatusFor(PawnRef pawn) => new(StatusEffects.Shield, turns + 1, pawn);
+    public override StatusEffect StatusFor(PawnRef pawn) => new(StatusEffects.Shield, turns, pawn) { FromNextTurn = true };
 }
 
 /// <summary>Gives back one use of the pawn's ability and ends its cooldown.</summary>

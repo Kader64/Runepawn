@@ -4,7 +4,7 @@ Keywords for everything that a character can put on a pawn or a player. An effec
 
 ## Effects on a pawn
 
-Counted in turns of the pawn's owner. They end when the pawn is captured or enters home.
+Counted in turns of the pawn's owner. The number shown is right from the first moment: a shield, or a stun after a charge, that a pawn gets in its owner's turn counts from the next one. They end when the pawn is captured or enters home.
 
 | Effect | Id | Color | Meaning | Used by |
 | --- | --- | --- | --- | --- |

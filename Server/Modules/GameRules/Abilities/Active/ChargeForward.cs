@@ -29,8 +29,8 @@ internal sealed class ChargeForward(int stunTurns) : ActiveEffect
         if (play.EnterTile(user.Pawn)) return;
 
         if (route.Victim is { } victim) play.Capture(victim, user.Pawn, CaptureCause.Charge);
-        // The charge uses the current turn, whose end already counts.
-        else if (route.HitsCorner) play.AddEffect(user.Pawn, new StatusEffect(StatusEffects.Stunned, stunTurns + 1, user.Pawn));
+        // The charge uses the current turn, so the stun counts from the next one.
+        else if (route.HitsCorner) play.AddEffect(user.Pawn, new StatusEffect(StatusEffects.Stunned, stunTurns, user.Pawn) { FromNextTurn = true });
     }
 
     private static Route? Plan(Play play, PawnState user)

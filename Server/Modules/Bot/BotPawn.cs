@@ -8,7 +8,7 @@ namespace Runepawn.Server.Bot;
 /// <param name="StartTile">Tile where the path of the pawn begins.</param>
 /// <param name="Steps">As <see cref="PawnState.Steps"/>.</param>
 /// <param name="ComesBack">The ability has only a cooldown, so a use is not lost for good.</param>
-/// <param name="Effects">Turns left of each status.</param>
+/// <param name="Effects">Ends of the owner's turn until each status is over.</param>
 internal sealed record BotPawn(
     PawnRef Ref,
     int StartTile,

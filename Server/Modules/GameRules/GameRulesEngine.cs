@@ -411,9 +411,11 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             // An earlier effect may have captured the pawn.
             if (!play.Pawn(pawn).Effects.Contains(effect)) return;
 
-            var ticked = effect with { TurnsLeft = effect.TurnsLeft - 1 };
+            var ticked = effect.FromNextTurn ? effect with { FromNextTurn = false } : effect with { TurnsLeft = effect.TurnsLeft - 1 };
             var current = play.Pawn(pawn);
             play.Update(current with { Effects = [.. current.Effects.Select(e => e.Id == effect.Id ? ticked : e)] });
+            if (effect.FromNextTurn) continue;
+
             play.Emit(new EffectTicked(pawn, effect.Id, ticked.TurnsLeft));
             if (ticked.TurnsLeft > 0) continue;
 
