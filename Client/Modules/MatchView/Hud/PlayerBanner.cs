@@ -11,7 +11,7 @@ internal enum BannerState
 {
     /// <summary>How many pawns are home, when there is nothing more important.</summary>
     Homes,
-    /// <summary>What waits for the next turns of the player.</summary>
+    /// <summary>What waits for the next turns of an opponent. The viewer's effects are next to the name instead.</summary>
     Effects,
     /// <summary>It is the player's turn.</summary>
     Time,
@@ -30,7 +30,7 @@ internal sealed partial class PlayerBanner : Control
     private static readonly Measures Opponent = new(OpponentHeight, OpponentHeight, TextSize.Note, 12, 40, 12, 20, TextSize.Heading);
 
     public const int OwnHeight = 232, OwnWidth = 680;
-    public const int OpponentHeight = 152, OpponentWidth = 328, DuelWidth = 504;
+    public const int OpponentHeight = 152, OpponentWidth = 328;
 
     /// <summary>The bar of the theme cannot be drawn this low without a scale.</summary>
     private const float TimeScale = 0.5f;
@@ -40,6 +40,8 @@ internal sealed partial class PlayerBanner : Control
     private const float Letters = 0.68f;
     /// <summary>The corners of the plates are cut by a little less than this.</summary>
     private const int HiddenCorner = 32;
+    /// <summary>The viewer's effects next to the name, and the room which even the longest name leaves for them.</summary>
+    private const int NameIcon = 48, NameIconsRoom = 3 * NameIcon + 2 * Spacing.Small;
     private const float PawnShape = 58 / 70f;
 
     private readonly Measures _measures;
@@ -75,7 +77,7 @@ internal sealed partial class PlayerBanner : Control
     public RoundPortrait Portrait { get; } = new();
     public IReadOnlyList<PlayerEffect> Effects { get; private set; } = [];
     public bool IsActive { get; private set; }
-    public BannerState State => IsActive ? BannerState.Time : Effects.Count > 0 ? BannerState.Effects : BannerState.Homes;
+    public BannerState State => IsActive ? BannerState.Time : Effects.Count > 0 && !Player.Style.IsOwn ? BannerState.Effects : BannerState.Homes;
 
     /// <summary>The player wants to read what the effects do.</summary>
     public event Action? Pressed;
@@ -111,6 +113,7 @@ internal sealed partial class PlayerBanner : Control
     public void ShowBot(bool isStandIn)
     {
         _bot.Visible = isStandIn;
+        ShowIcons();
         Arrange();
     }
 
@@ -125,7 +128,7 @@ internal sealed partial class PlayerBanner : Control
     private void Update()
     {
         _timer.Visible = State == BannerState.Time;
-        _icons.Visible = State == BannerState.Effects;
+        _icons.Visible = Player.Style.IsOwn || State == BannerState.Effects;
         _homes.Visible = State == BannerState.Homes;
         _touch.Visible = Effects.Count > 0;
         Arrange();
@@ -141,10 +144,25 @@ internal sealed partial class PlayerBanner : Control
 
     private float ContentWidth => Size.X - _measures.Portrait - _measures.Left - _measures.Right;
 
+    /// <summary>The part of the first row without the sign of a bot.</summary>
+    private float FirstRowWidth => ContentWidth - (_bot.Visible ? _measures.Name + Spacing.Small : 0);
+
+    /// <summary>The whole name, or as much of it as the effects next to it allow.</summary>
+    private float NameWidth
+    {
+        get
+        {
+            if (!Player.Style.IsOwn || Effects.Count == 0) return FirstRowWidth;
+            var name = _name.GetThemeFont("font").GetStringSize(_name.Text, fontSize: _measures.Name).X;
+            return Mathf.Min(Mathf.Ceil(name) + 1, FirstRowWidth - Spacing.Label - NameIconsRoom);
+        }
+    }
+
     private void ShowIcons()
     {
         Look.Clear(_icons);
-        foreach (var icon in EffectIcon.Row(Effects, _measures.Row, ContentWidth)) _icons.AddChild(icon);
+        var (size, width) = Player.Style.IsOwn ? (NameIcon, FirstRowWidth - NameWidth - Spacing.Label) : (_measures.Row, ContentWidth);
+        foreach (var icon in EffectIcon.Row(Effects, size, width)) _icons.AddChild(icon);
     }
 
     private void Arrange()
@@ -162,13 +180,14 @@ internal sealed partial class PlayerBanner : Control
         var gap = (_measures.Plate - PlateTop - PlateBottom - letters - RowHeight) / 3;
         var (left, width) = (side + _measures.Left, ContentWidth);
         var line = _name.GetThemeFont("font").GetHeight(_measures.Name);
-        var bot = _bot.Visible ? _measures.Name + Spacing.Small : 0;
-        (_name.Position, _name.Size) = (new Vector2(left, top + PlateTop + gap + (letters - line) / 2), new Vector2(width - bot, line));
+        (_name.Position, _name.Size) = (new Vector2(left, top + PlateTop + gap + (letters - line) / 2), new Vector2(NameWidth, line));
         (_bot.Position, _bot.Size) = (new Vector2(left + width - _measures.Name, top + PlateTop + gap + (letters - _measures.Name) / 2), Vector2.One * _measures.Name);
 
         var row = top + PlateTop + gap + letters + gap;
-        foreach (var part in new Control[] { _homes, _icons })
-            (part.Position, part.Size) = (new Vector2(left, row + (RowHeight - _measures.Row) / 2), new Vector2(width, _measures.Row));
+        (_homes.Position, _homes.Size) = (new Vector2(left, row + (RowHeight - _measures.Row) / 2), new Vector2(width, _measures.Row));
+        (_icons.Position, _icons.Size) = Player.Style.IsOwn
+            ? (new Vector2(left + NameWidth + Spacing.Label, top + PlateTop + gap + (letters - NameIcon) / 2), new Vector2(FirstRowWidth - NameWidth - Spacing.Label, NameIcon))
+            : (_homes.Position, _homes.Size);
         var time = _timer.GetCombinedMinimumSize().Y;
         (_timer.Position, _timer.Size) = (new Vector2(left, row + (RowHeight - time * TimeScale) / 2), new Vector2(width / TimeScale, time));
     }

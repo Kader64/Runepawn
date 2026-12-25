@@ -4,10 +4,13 @@ using Runepawn.Client.Ui;
 
 namespace Runepawn.Client.MatchView.Hud;
 
-/// <summary>The banners of the opponents over the board, in turn order after the viewer. A single one is wider.</summary>
+/// <summary>The banners of the opponents over the board, in turn order after the viewer. Up to two of them leave the right end of the row to the menu button.</summary>
 internal sealed partial class OpponentRow : HBoxContainer
 {
     public const int Height = PlayerBanner.OpponentHeight;
+
+    /// <summary>One opponent, and each of two opponents next to the menu button.</summary>
+    private const int DuelWidth = 504, PairWidth = 448;
 
     private readonly Dictionary<int, PlayerBanner> _panels = [];
     private IReadOnlyList<(int Seat, SeatInfo Player)> _shown = [];
@@ -15,14 +18,15 @@ internal sealed partial class OpponentRow : HBoxContainer
     public OpponentRow()
     {
         CustomMinimumSize = new Vector2(Spacing.ScreenContent, Height);
-        Alignment = AlignmentMode.Center;
-        HudStyle.Spaced(this, Spacing.Parts);
+        HudStyle.Spaced(this, Spacing.Small);
     }
 
     public event Action<int>? Pressed;
 
     /// <summary>By seat.</summary>
     public IReadOnlyDictionary<int, PlayerBanner> Panels => _panels;
+
+    public bool HasRoomForMenu => _shown.Count < 3;
 
     /// <param name="opponents">In turn order after the viewer.</param>
     public void ShowSeats(IReadOnlyList<(int Seat, SeatInfo Player)> opponents)
@@ -35,7 +39,9 @@ internal sealed partial class OpponentRow : HBoxContainer
         foreach (var (seat, player) in opponents)
         {
             var banner = _panels[seat] = new PlayerBanner(player);
-            if (opponents.Count == 1) banner.CustomMinimumSize = new Vector2(PlayerBanner.DuelWidth, Height);
+            if (HasRoomForMenu) banner.CustomMinimumSize = new Vector2(opponents.Count == 1 ? DuelWidth : PairWidth, Height);
+            // Three share the whole row.
+            else banner.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             banner.Pressed += () => Pressed?.Invoke(seat);
             AddChild(banner);
         }

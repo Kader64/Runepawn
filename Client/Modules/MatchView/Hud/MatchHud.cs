@@ -224,6 +224,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
         (_seats, _viewerSeat) = (seats, viewerSeat);
         if (_own?.Player != Info(viewerSeat)) BuildOwn(Info(viewerSeat));
         _opponents.ShowSeats([.. Enumerable.Range(1, seats.Count - 1).Select(turn => (viewerSeat + turn) % seats.Count).Select(seat => (seat, Info(seat)))]);
+        // The place of the menu button depends on the number of opponents.
+        Arrange();
         foreach (var seat in seats)
         {
             ShowController(seat.Seat, seat.Controller);
@@ -652,11 +654,12 @@ internal sealed partial class MatchHud : Control, IMatchHud
         const float content = Spacing.ScreenContent;
         var top = Mathf.Round(Mathf.Lerp(Spacing.Label, 56, air));
         FromTop(_opponents, 0, content, top, OpponentRow.Height);
+        var besideOpponents = top + (OpponentRow.Height - HudStyle.MenuButton.Y) / 2;
         top += OpponentRow.Height + Spacing.Parts;
         FromTop(_round, content / 2, 0, top + (HudStyle.MenuButton.Y - RoundPlate.Height) / 2, RoundPlate.Height);
         _round.GrowHorizontal = GrowDirection.Both;
         FromTop(_wholeBoard, 0, HudStyle.MenuButton.X, top, HudStyle.MenuButton.Y);
-        FromTop(_openMenu, content - HudStyle.MenuButton.X, HudStyle.MenuButton.X, top, HudStyle.MenuButton.Y);
+        FromTop(_openMenu, content - HudStyle.MenuButton.X, HudStyle.MenuButton.X, _opponents.HasRoomForMenu ? besideOpponents : top, HudStyle.MenuButton.Y);
         top += HudStyle.MenuButton.Y + Mathf.Lerp(Spacing.Small, Spacing.Loose, air);
         _messages.IsLow = isLow;
         FromTop(_messages, -Spacing.ScreenEdge, content + 2 * Spacing.ScreenEdge, top, isLow ? MessageBar.LowHeight : MessageBar.Height);

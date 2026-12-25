@@ -182,6 +182,23 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task Menu_stands_next_to_the_opponents_when_there_is_room()
+    {
+        foreach (var players in new[] { 2, 3, 4 })
+        {
+            await OpenAsync(1, 0, players);
+            await NextFrameAsync();
+            var hud = _screen.Hud;
+            var (row, menu) = (hud.Opponents.GetGlobalRect(), hud.OpenMenu.GetGlobalRect());
+
+            Equal(players < 4, row.Encloses(menu));
+            Check(hud.Opponents.Panels.Values.All(tile => row.Encloses(tile.GetGlobalRect()) && !tile.GetGlobalRect().Intersects(menu)), "The menu button covers an opponent.");
+            Equal(row.Position.X, hud.Opponents.Panels.Values.Min(tile => tile.GetGlobalRect().Position.X));
+            await CloseAsync();
+        }
+    }
+
+    [EngineTest]
     public async Task Banner_shows_the_time_the_effects_or_the_pawns_and_opens_the_list()
     {
         await OpenAsync(1, 0, players: 4);
@@ -207,6 +224,28 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         hud.ShowActiveSeat(0);
         Equal(BannerState.Time, banner.State);
         Equal(BannerState.Homes, hud.Own!.State);
+    }
+
+    [EngineTest]
+    public async Task Effects_of_the_viewer_stand_next_to_the_name_all_the_time()
+    {
+        await OpenAsync(1, 0, players: 4);
+        var own = _screen.Hud.Own!;
+        List<EffectIcon> Icons() => [.. own.FindChildren("*", "", owned: false).OfType<EffectIcon>().Where(icon => icon.IsVisibleInTree())];
+
+        own.ShowEffects([]);
+        Equal(0, Icons().Count);
+
+        own.ShowEffects([new(StatusEffects.Speed, 2), new(StatusEffects.Shield), new(StatusEffects.Poison, 3, PawnTypes.Trapper), new(StatusEffects.Renewal), new(StatusEffects.Speed), new(StatusEffects.Shield)]);
+        foreach (var isActive in new[] { true, false })
+        {
+            own.SetActive(isActive);
+            own.ShowBot(isActive);
+            await NextFrameAsync();
+            Equal(isActive ? BannerState.Time : BannerState.Homes, own.State);
+            var name = own.FindChildren("*", nameof(Label), owned: false).Cast<Label>().First(label => label.Text == own.Player.Name).GetGlobalRect();
+            Check(Icons().Count > 0 && Icons().All(icon => own.GetGlobalRect().Encloses(icon.GetGlobalRect()) && !name.Intersects(icon.GetGlobalRect())), "The effects do not fit next to the name.");
+        }
     }
 
     [EngineTest]
