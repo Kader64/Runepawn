@@ -35,8 +35,6 @@ internal sealed partial class EffectPreview : Node3D
         [EffectNames.Ability(Abilities.Charge)] = PawnTypes.Chivalry,
         [EffectNames.Ability(Abilities.Starvation)] = PawnTypes.Famine,
         [EffectNames.Ability(Abilities.CallOfTheSea)] = PawnTypes.Siren,
-        [EffectNames.Ability(Abilities.Cannonball)] = PawnTypes.Wolf,
-        [EffectNames.Ability(Abilities.GrapplingHook)] = PawnTypes.Wolf,
         [EffectNames.Ability(Abilities.Rage)] = PawnTypes.Berserker,
         [EffectNames.Ability(Abilities.Rebirth)] = PawnTypes.Phoenix,
         [EffectNames.Ability(Abilities.Brew)] = PawnTypes.Alchemist,
