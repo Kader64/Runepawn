@@ -44,6 +44,6 @@ internal sealed class MatchCreator(
         seats.AddRange(bots.Select(_ => loadouts.CreateBotLoadout()));
 
         var opening = rules.CreateGame(new MatchSetup(seats, random.Next(0, seats.Count - 1)));
-        matches.Start(new MatchFlow(found.Match, players, bots, opening, rules, bot, random, timing, logger));
+        matches.Start(new MatchFlow(found.Match, found.Mode, players, bots, opening, rules, bot, random, timing, logger));
     }
 }
