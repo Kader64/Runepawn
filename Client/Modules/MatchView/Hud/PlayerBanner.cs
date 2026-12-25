@@ -38,6 +38,8 @@ internal sealed partial class PlayerBanner : Control
     private const int PlateTop = 6, PlateBottom = 14;
     /// <summary>Of the font size: what a line of capital letters takes.</summary>
     private const float Letters = 0.68f;
+    /// <summary>The corners of the plates are cut by a little less than this.</summary>
+    private const int HiddenCorner = 32;
     private const float PawnShape = 58 / 70f;
 
     private readonly Measures _measures;
@@ -150,8 +152,9 @@ internal sealed partial class PlayerBanner : Control
         var side = _measures.Portrait;
         var top = (side - _measures.Plate) / 2f;
         (Portrait.Position, Portrait.Size) = (Vector2.Zero, Vector2.One * side);
-        // It starts behind the middle of the portrait.
-        (_plate.Position, _plate.Size) = (new Vector2(side / 2f, top), new Vector2(Size.X - side / 2f, _measures.Plate));
+        // Its edges reach the middle of the portrait, and the cut corners are hidden behind it.
+        var start = side / 2f - HiddenCorner;
+        (_plate.Position, _plate.Size) = (new Vector2(start, top), new Vector2(Size.X - start, _measures.Plate));
         (_touch.Position, _touch.Size) = (new Vector2(side, top), new Vector2(Size.X - side, _measures.Plate));
 
         // The same space above, between and below the rows.
