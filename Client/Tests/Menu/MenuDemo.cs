@@ -4,6 +4,7 @@ using Runepawn.Client.App;
 using Runepawn.Client.Menu;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
@@ -77,6 +78,14 @@ internal sealed partial class MenuDemo : Control
         }
         if (CommandLine.Value("press") is { } button)
             GetTree().CreateTimer(1).Timeout += () => _harness.Find<Button>(button).EmitSignal(BaseButton.SignalName.Pressed);
+
+        if (int.TryParse(CommandLine.Value("earned"), out var crowns))
+        {
+            _ = int.TryParse(CommandLine.Value("earned-runes"), out var runes);
+            // The server counts the rewards while the match is still on the screen.
+            _harness.Services.GetRequiredService<MatchEarnings>();
+            _harness.Events.Publish(new MatchRewarded(MatchId.New(), [new Reward(RewardReason.Match, crowns, runes)], 0, server.Wallet, new PlayerLevel(1, 0, 200)));
+        }
 
         if (CommandLine.Value("offline") is not null)
             GetTree().CreateTimer(2.2).Timeout += () =>
