@@ -89,7 +89,7 @@ internal sealed partial class PawnCard : HBoxContainer
         var details = new List<string>();
         if (definition is not null) details.Add(_localizer.Translate("matchview.kind." + definition.Ability.Kind));
         if (pawn.AbilityCooldownLeft > 0) details.Add(_localizer.Translate("matchview.card.cooldown", pawn.AbilityCooldownLeft));
-        if (pawn.Stacks > 0) details.Add(_localizer.Translate("matchview.card.stacks", pawn.MaxStacks is { } max ? $"{pawn.Stacks}/{max}" : pawn.Stacks));
+        if (pawn.Stacks > 0 && pawn.Location.Zone != PawnZone.Home) details.Add(_localizer.Translate("matchview.card.stacks", pawn.MaxStacks is { } max ? $"{pawn.Stacks}/{max}" : pawn.Stacks));
         foreach (var effect in pawn.Effects) details.Add(_localizer.Translate($"matchview.card.{effect.Id}", effect.TurnsLeft?.ToString() ?? EffectCounter.EndlessSign));
         _details.Text = string.Join(" · ", details);
 

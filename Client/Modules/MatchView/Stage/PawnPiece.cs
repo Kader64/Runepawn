@@ -29,7 +29,16 @@ internal sealed partial class PawnPiece : Node3D
 
     public PawnRef Pawn { get; }
     public PawnTypeId Type { get; }
-    public PawnLocation Location { get; set; }
+    public PawnLocation Location
+    {
+        get;
+        set
+        {
+            var wasHome = field.Zone == PawnZone.Home;
+            field = value;
+            if (wasHome != (value.Zone == PawnZone.Home)) ShowCounter();
+        }
+    }
     /// <summary>The same during the whole match. <c>null</c> without a limit.</summary>
     public int? MaxStacks { get; set; }
 
@@ -49,14 +58,14 @@ internal sealed partial class PawnPiece : Node3D
     {
         _effects[effect] = turnsLeft;
         ShowLoop(effect);
-        _counter.Show(_effects, _stacks, MaxStacks);
+        ShowCounter();
     }
 
     public void RemoveEffect(StatusEffectId effect)
     {
         _effects.Remove(effect);
         ShowLoop(effect);
-        _counter.Show(_effects, _stacks, MaxStacks);
+        ShowCounter();
     }
 
     /// <summary>Exactly these effects. A loop that already plays goes on.</summary>
@@ -72,7 +81,7 @@ internal sealed partial class PawnPiece : Node3D
     {
         if (stacks == _stacks) return;
         _stacks = stacks;
-        _counter.Show(_effects, _stacks, MaxStacks);
+        ShowCounter();
     }
 
     /// <summary>A number that is always in front and faces the camera.</summary>
@@ -90,6 +99,13 @@ internal sealed partial class PawnPiece : Node3D
         OutlineRenderPriority = NumberPriority - 1,
         Visible = false,
     };
+
+    /// <summary>Nothing happens to a pawn in home anymore, so nothing is counted above it.</summary>
+    private void ShowCounter()
+    {
+        if (Location.Zone == PawnZone.Home) _counter.Show(new Dictionary<StatusEffectId, int?>());
+        else _counter.Show(_effects, _stacks, MaxStacks);
+    }
 
     private void ShowLoop(StatusEffectId effect)
     {
