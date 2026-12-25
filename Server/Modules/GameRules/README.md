@@ -43,7 +43,7 @@ A commander is an entry in `Rulebook` too, made of the same parts as pawns:
 
 - `Passives` work for all pawns of the player.
 - `Order` is an `ActivePart` that the player gives to one of their pawns, with the action `UseCommander`. The pawn acts as if the ability were its own, so it must be on the board, and it must not be stunned or have just left the start base. No commander has an order yet.
-- `CanReroll` repeats a roll.
+- `CanReroll` repeats a roll. The result is always another one: when the dice repeat the first, `Draw` chooses from the other five.
 - `SureSixAfterTurns` replaces the general number of turns before a guaranteed 6.
 
 ## Adding a thing on the board

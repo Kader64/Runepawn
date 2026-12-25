@@ -141,7 +141,7 @@ The game has 18 pawns and two commanders. The “Clarification” column complet
 
 **Balance and texts:** numbers, names and descriptions of all characters are in one file, `Shared/Balance/characters.json`.
 
-**Oracle:** lets the player repeat a dice roll before choosing a move, with a cooldown of 3 turns. The second result is final. After a roll with no possible move, using an `ACTIVE` ability closes that roll, so it can no longer be repeated (not confirmed by Kader).
+**Oracle:** lets the player repeat a dice roll before choosing a move, with a cooldown of 3 turns. The second result is always different from the first, each of the other five with the same chance, and it is final. After a roll with no possible move, using an `ACTIVE` ability closes that roll, so it can no longer be repeated (not confirmed by Kader).
 
 **Herald (Herold in Polish):** passive. Every first roll of a turn is a guaranteed 6 while the player has no pawns on the board, also at the start of the match.
 
