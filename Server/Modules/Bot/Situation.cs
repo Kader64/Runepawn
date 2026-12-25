@@ -37,7 +37,7 @@ internal sealed class Situation
             pawn => new BotPawn(pawn.Pawn, startTiles[pawn.Pawn.Seat], playbook.Of(pawn.Type), pawn.Steps, pawn.Stacks,
                 pawn is { AbilityUsesLeft: null or > 0, AbilityCooldownLeft: 0 },
                 pawn is { AbilityUses: null, AbilityCooldownTurns: not null },
-                pawn.Effects.ToImmutableDictionary(effect => effect.Id, effect => effect.TurnsLeft)));
+                pawn.Effects.ToImmutableDictionary(effect => effect.Id, effect => effect.TurnsLeft + (effect.FromNextTurn ? 1 : 0))));
     }
 
     /// <summary>Tiles for each dot of the die: 2 once double moves have started.</summary>

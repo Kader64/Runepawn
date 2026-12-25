@@ -76,7 +76,7 @@ internal sealed class MatchSession(
         }
         if (active.Value!.Match is not { } match)
         {
-            leave();
+            GoToMenu();
             return;
         }
 
@@ -131,7 +131,9 @@ internal sealed class MatchSession(
         if (_closing.IsCancellationRequested) return;
         if (result.Error is { } error)
         {
-            hud.ShowError(error.Code);
+            // The player came back too late.
+            if (error.Code is ErrorCode.MatchNotFound or ErrorCode.MatchAlreadyEnded) await CheckStillActiveAsync();
+            else hud.ShowError(error.Code);
             return;
         }
         HideWarning();
@@ -155,6 +157,16 @@ internal sealed class MatchSession(
         _leaving = false;
         hud.ShowError(result.Error.Code);
         // The end of the match may have come in the meantime.
+        await CheckStillActiveAsync();
+    }
+
+    /// <summary>Everybody else has left. The result comes in <see cref="MatchEnded"/>, like after any other match.</summary>
+    public async Task FinishAsync()
+    {
+        if (_match is not { } match || _ended) return;
+        var result = await client.LeaveMatchAsync(match, _closing.Token);
+        if (_closing.IsCancellationRequested || _ended || result.Error is not { } error) return;
+        if (error.Code is not (ErrorCode.MatchAlreadyEnded or ErrorCode.MatchNotFound)) hud.ShowError(error.Code);
         await CheckStillActiveAsync();
     }
 
@@ -196,7 +208,7 @@ internal sealed class MatchSession(
                 break;
             case ErrorCode.MatchNotFound:
             case ErrorCode.MatchAlreadyEnded:
-                EndWithoutResult();
+                GoToMenu();
                 break;
             case { } code:
                 hud.ShowProblem(MatchProblem.LoadFailed, code);
@@ -406,7 +418,7 @@ internal sealed class MatchSession(
     private void OnControlChanged(SeatControlChanged changed)
     {
         if (changed.Seat == _viewerSeat) HideWarning();
-        hud.ShowController(changed.Seat, changed.Controller);
+        hud.ShowController(changed.Seat, changed.Controller, changed.ReturnTimeLeftMs);
     }
 
     private void OnConnection(ConnectionState state)
@@ -414,8 +426,11 @@ internal sealed class MatchSession(
         if (_ended) return;
         if (state != ConnectionState.Connected)
         {
+            // Network has given up, e.g. because the server no longer accepts this version of the game. Asking again tells why.
+            var gaveUp = _wasOffline && state == ConnectionState.Disconnected;
             _wasOffline = true;
             hud.ShowOnline(false);
+            if (gaveUp) _ = EnterAsync();
             return;
         }
 
@@ -426,21 +441,23 @@ internal sealed class MatchSession(
         _ = _match is null ? EnterAsync() : CheckStillActiveAsync();
     }
 
-    private async Task CheckStillActiveAsync()
+    /// <summary>Also when the time to return has passed, because the server sends nothing to a player who is out of the match.</summary>
+    public async Task CheckStillActiveAsync()
     {
+        if (_ended) return;
         var active = await client.GetActiveMatchAsync(_closing.Token);
         if (_closing.IsCancellationRequested || _ended || active.Value is not { } value) return;
-        if (value.Match != _match) EndWithoutResult();
+        if (value.Match != _match) GoToMenu();
     }
 
-    private void EndWithoutResult()
+    /// <summary>The server tells nothing more about this match. The menu shows the penalty, if there is one.</summary>
+    private void GoToMenu()
     {
         // The result may already be waiting behind the last animations.
         if (_queue.Any(r => r.Message is MatchEnded)) return;
         _ended = true;
         _playback.Cancel();
         _queue.Clear();
-        hud.ShowOnline(true);
-        hud.ShowProblem(MatchProblem.EndedWhileAway);
+        leave();
     }
 }

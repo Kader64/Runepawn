@@ -6,6 +6,11 @@ namespace Runepawn.Client.Ui;
 /// <summary>Wide button with a symbol, a name, a line of explanation and a small mark on the right.</summary>
 internal sealed partial class ChoiceCard : Button
 {
+    /// <summary>A higher card has room for something more below this part.</summary>
+    public const int Height = 168;
+    /// <summary>The middle of the face, without the thick edge below it. The symbol, the two lines of text together and the mark are centered on it.</summary>
+    public const int Middle = 80;
+
     private readonly TextureRect _symbol = Look.Picture(null, default);
     private readonly TextureRect _mark = Look.Picture(null, default);
     private readonly Label _name = CreateLabel(ThemeVariations.SubheadingLabel, TextSize.Strong);
@@ -15,10 +20,10 @@ internal sealed partial class ChoiceCard : Button
 
     public override void _Ready()
     {
-        Place(_symbol, new Rect2(38, 28, 104, 104));
-        Place(_name, new Rect2(170, 20, -290, 76));
-        Place(_info, new Rect2(170, 92, -200, 48));
-        Place(_mark, new Rect2(-112, 44, 68, 68));
+        Place(_symbol, new Rect2(38, Middle - 52, 104, 104));
+        Place(_name, new Rect2(170, Middle - 74, -290, 76));
+        Place(_info, new Rect2(170, Middle - 2, -200, 48));
+        Place(_mark, new Rect2(-112, Middle - 34, 68, 68));
     }
 
     /// <param name="icon">One of <see cref="UiNames"/>.</param>

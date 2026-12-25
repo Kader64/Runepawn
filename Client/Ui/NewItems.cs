@@ -1,13 +1,19 @@
 using Godot;
-using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Loadout;
 
-namespace Runepawn.Client.ShopView;
+namespace Runepawn.Client.Ui;
 
-/// <summary>Shows what the player has just bought, over the whole screen.</summary>
+/// <summary>What <see cref="NewItems"/> shows.</summary>
+/// <param name="Set">Of the pawns.</param>
+/// <param name="OwnedInSet">How many pawns of the set the player has now.</param>
+/// <param name="CompletedSetRunes">Runes for a set that this purchase completed, otherwise 0.</param>
+internal sealed record NewCharacters(
+    IReadOnlyList<PawnDefinition> Pawns, CommanderDefinition? Commander = null, PawnSetDefinition? Set = null, int OwnedInSet = 0, int CompletedSetRunes = 0);
+
+/// <summary>Shows what the player has just bought, over the whole screen. The same after every purchase, wherever it was made.</summary>
 internal sealed partial class NewItems : WindowLayer
 {
     private const float RaysSize = 1800;
@@ -15,12 +21,10 @@ internal sealed partial class NewItems : WindowLayer
 
     private readonly Rays _rays = new();
     private readonly VBoxContainer _rows = new() { Name = "Rows", MouseFilter = Control.MouseFilterEnum.Ignore };
-    private ShopState _state = null!;
     private ILocalizer _texts = null!;
+    private Action? _onClosed;
 
-    public event Action? LoadoutPressed;
-
-    public void Setup(ShopState state, ILocalizer texts) => (_state, _texts) = (state, texts);
+    public void Setup(ILocalizer texts) => _texts = texts;
 
     public override void _Ready()
     {
@@ -35,10 +39,13 @@ internal sealed partial class NewItems : WindowLayer
         _rows.MinimumSizeChanged += Arrange;
     }
 
-    public void Open(Bought bought)
+    /// <param name="action">What else the player can do now, above the button that goes back.</param>
+    /// <param name="onClosed">Runs however the page is closed, before the action.</param>
+    public void Open(NewCharacters bought, CharacterAction? action = null, Action? onClosed = null)
     {
+        _onClosed = onClosed;
         Look.Clear(_rows);
-        var title = Look.Line(bought.Commander is not null ? "shop.new.commander" : bought.Pawns.Count > 1 ? "shop.new.pawns" : "shop.new.pawn",
+        var title = Look.Line(bought.Commander is not null ? "ui.new.commander" : bought.Pawns.Count > 1 ? "ui.new.pawns" : "ui.new.pawn",
             ThemeVariations.TitleLabel, new Rect2(0, 0, Spacing.ScreenContent, 140));
         title.CustomMinimumSize = title.Size;
         title.AddThemeColorOverride("font_color", UiColors.Amber);
@@ -46,21 +53,30 @@ internal sealed partial class NewItems : WindowLayer
         Look.Fit(title, TextSize.Title);
         _rows.AddChild(Cards(bought));
 
-        if (bought.Pawns.Count > 0 && _state.ShelfOf(bought.Pawns[0].Id) is { } shelf)
-            _rows.AddChild(Plates.Ribbon(shelf.Set.NameKey, new Color(shelf.Set.Color), $"{shelf.Owned}/{PawnSetDefinition.Size}", 856));
+        if (bought.Set is { } set)
+            _rows.AddChild(Plates.Ribbon(set.NameKey, new Color(set.Color), $"{bought.OwnedInSet}/{PawnSetDefinition.Size}", 856));
         if (bought.CompletedSetRunes > 0) _rows.AddChild(Bonus(bought.CompletedSetRunes));
 
-        WindowButtons.AddMain(_rows, "ToLoadout", "shop.new.to_loadout", () =>
-        {
-            Close();
-            LoadoutPressed?.Invoke();
-        });
-        WindowButtons.AddSecond(_rows, "Back", "shop.new.back", Close);
+        if (action is not null)
+            WindowButtons.AddMain(_rows, "Action", action.TextKey, () =>
+            {
+                Close();
+                action.Run();
+            });
+        WindowButtons.AddSecond(_rows, "Back", "ui.new.back", Close);
 
         Visible = true;
         Arrange();
         Shade.Modulate = Colors.Transparent;
         CreateTween().TweenProperty(Shade, "modulate", Colors.White, AppearSeconds);
+    }
+
+    public override void Close()
+    {
+        base.Close();
+        var onClosed = _onClosed;
+        _onClosed = null;
+        onClosed?.Invoke();
     }
 
     /// <summary>The light comes from the middle of the cards, also after the rows find their places.</summary>
@@ -89,19 +105,19 @@ internal sealed partial class NewItems : WindowLayer
         return rows;
     }
 
-    private VBoxContainer Cards(Bought bought)
+    private static VBoxContainer Cards(NewCharacters bought)
     {
         var width = bought.Pawns.Count switch { <= 1 => 520f, 2 => 440f, _ => 288f };
         return Rows(bought.Commander is { } commander
             ? [CharacterCard.ForCommander(commander, width)]
-            : [.. bought.Pawns.Select(pawn => CharacterCard.ForPawn(pawn, _state.ShelfOf(pawn.Id)?.Set.Id, width))], width);
+            : [.. bought.Pawns.Select(pawn => CharacterCard.ForPawn(pawn, bought.Set?.Id, width))], width);
     }
 
     private HBoxContainer Bonus(int runes)
     {
         var row = new HBoxContainer { Name = "Bonus", Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", Spacing.Label);
-        row.AddChild(Look.Plain(_texts.Translate("shop.new.bonus", Look.Number(runes)), ThemeVariations.SuccessLabel, default, TextSize.Subheading));
+        row.AddChild(Look.Plain(_texts.Translate("ui.new.bonus", Look.Number(runes)), ThemeVariations.SuccessLabel, default, TextSize.Subheading));
         var icon = Look.Picture(Look.Icon(Currency.Runes), default);
         icon.CustomMinimumSize = new Vector2(64, 64);
         row.AddChild(icon);

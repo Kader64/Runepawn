@@ -12,10 +12,12 @@ internal sealed class RiseAgain(int chance, int chancePerStack) : PassivePart
 {
     private const int Certain = 100;
 
+    /// <summary>As many as make the return certain. More would mean nothing.</summary>
+    public override int? MaxStacks(int players) => chancePerStack > 0 ? (Certain - chance + chancePerStack - 1) / chancePerStack : 0;
+
     public override void OnPawnCaptured(Play play, PawnState pawn, PawnRef captured, PawnRef capturedBy)
     {
-        // Stacks above the certain return would mean nothing.
-        if (capturedBy == pawn.Pawn && captured.Seat != pawn.Pawn.Seat && Chance(pawn.Stacks) < Certain) play.AddStack(pawn.Pawn);
+        if (capturedBy == pawn.Pawn && captured.Seat != pawn.Pawn.Seat && pawn.Stacks < pawn.MaxStacks) play.AddStack(pawn.Pawn);
     }
 
     public override void OnCaptured(Play play, PawnState before)

@@ -48,9 +48,7 @@ internal static class MatchTuning
     /// <summary>Time to read that the die counts twice from now on, or that this is the last round.</summary>
     public const double RoundNewsSeconds = 1.1;
 
-    /// <summary>The counter of rounds announces double moves this many rounds earlier.</summary>
-    public const int RoundsBeforeDouble = 5;
-    /// <summary>The counter counts down this many last rounds.</summary>
+    /// <summary>The counter of rounds also shows the limit in this many last rounds.</summary>
     public const int EndingRounds = 10;
     /// <summary>In this many last rounds the counter is red.</summary>
     public const int LastRounds = 3;

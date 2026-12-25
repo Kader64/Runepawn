@@ -2,6 +2,21 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+- After buying a character in the loadout the same screen appears as in the shop, with the new card in turning rays of light. Then its window comes back, where you can put it into the loadout.
+- A finger moves the screen in one direction only, chosen at the start of the movement. The list no longer goes up or down while you swipe between the tabs.
+- A pawn that can leave the start base has a light blue frame and ring, and so has the tile it goes to. Green now means only a move on the board.
+- What an ability has collected, e.g. souls, stands above the pawn with its effects, with its own icon at the bottom and the limit after the number, e.g. 1/3. Without a limit there is only the number.
+- The number of the round stands in the gold line over the messages, so the board is higher and larger on short phones. It is gold when moves count twice, orange in the last 10 rounds and red in the last 3.
+- A shield from a potion or a rune, and the stun after a charge, show the right number of turns at once. Before, a shield for 1 turn said 2 until the turn ended.
+- In the choice of the game mode the mark of the chosen mode, the icon and the text are on one level.
+- The button in the window after a disconnection is in the middle, and the messages about a lost connection are shorter and clearer.
+- Whoever goes away, e.g. locks the phone, has 2 minutes to return after a bot takes over, and the window shows the time left. Then the match is lost, and the game goes back to the menu, which shows the penalty. A match against bots ends without a penalty.
+- While a bot plays for an opponent, "Bot" and the time they have to return stand in place of the name, and a robot when they can no longer return.
+- When everyone else has left, a window lets you take the win at once or play on against the bots.
+- When the connection cannot be restored, e.g. because the game needs an update, a window says why and leads to the menu.
+
 ## 0.8.0 (2026-12-25)
 
 The app and the server have to be updated together.

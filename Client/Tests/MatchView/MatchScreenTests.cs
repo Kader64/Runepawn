@@ -107,6 +107,15 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         many.Remove(new StatusEffectId("future5"));
         counter.Show(many);
         Equal(StatusEffects.Shield, counter.Shown[0].Effect);
+        counter.Show(many, stacks: 2);
+        Equal(EffectCounter.MaxShown, counter.GetChildren().OfType<Sprite3D>().Count());
+        counter.Show(new Dictionary<StatusEffectId, int>(), stacks: 2);
+        Equal("2", counter.GetChildren().OfType<Label3D>().Single().Text);
+        counter.Show(new Dictionary<StatusEffectId, int>(), stacks: 2, maxStacks: 3);
+        Check(counter.GetChildren().OfType<Label3D>().Select(label => label.Text).Order().SequenceEqual(new[] { "2", "/3" }.Order()), "The number of stacks needs its limit.");
+        counter.Show(new Dictionary<StatusEffectId, int> { [StatusEffects.Poison] = 4, [StatusEffects.Shield] = 1 }, stacks: 2, maxStacks: 3);
+        var middles = counter.GetChildren().OfType<Label3D>().Where(label => label.Text != "/3").Select(label => label.Offset.X * label.PixelSize).ToList();
+        Check(middles.Count == 3 && middles.Max() - middles.Min() < 0.001f, $"The numbers must be below each other: {string.Join(", ", middles)}.");
         counter.Show(new Dictionary<StatusEffectId, int>());
         Check(!counter.Visible, "Without effects there is nothing to show.");
         counter.QueueFree();
@@ -118,7 +127,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         var update = await OpenAsync(0, m => m.Prompt is not null);
         var hud = _screen.Hud;
         hud.ShowState(update.View with { Round = 30, DoubleMovesFromRound = 31, LastRound = 60 }, [], 0);
-        Equal(1, hud.Round.Shown.ToDouble);
+        Equal("Round 30", hud.Round.Text);
 
         Check(hud.ShowRound(31), "Double moves must be announced.");
         Equal("Double moves!", hud.Messages.Shown?.Title);
@@ -127,8 +136,10 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         Check(!hud.ShowRound(32), "Round 32 brings nothing new.");
 
         hud.ShowState(update.View with { Round = 59, DoubleMovesFromRound = 31, LastRound = 60 }, [], 0);
+        Equal("Round 59/60", hud.Round.Text);
         Check(hud.ShowRound(60), "The last round must be announced.");
         Equal("Last round!", hud.Messages.Shown?.Title);
+        Equal("Last round", hud.Round.Text);
 
         await NextFrameAsync();
         Check(hud.Round.GetGlobalRect().Position.Y >= hud.Opponents.GetGlobalRect().End.Y, "The counter covers the opponents.");
@@ -194,6 +205,10 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             Equal(players < 4, row.Encloses(menu));
             Check(hud.Opponents.Panels.Values.All(tile => row.Encloses(tile.GetGlobalRect()) && !tile.GetGlobalRect().Intersects(menu)), "The menu button covers an opponent.");
             Equal(row.Position.X, hud.Opponents.Panels.Values.Min(tile => tile.GetGlobalRect().Position.X));
+
+            var (messages, round) = (hud.Messages.GetGlobalRect(), hud.Round.GetGlobalRect());
+            Check(Mathf.Abs(round.GetCenter().Y - messages.Position.Y - MessageBar.LineHeight / 2f) < 1, $"The round must be written into the upper line of the messages: {round}, {messages}.");
+            if (players == 4) Check(Mathf.Abs(menu.GetCenter().Y - messages.GetCenter().Y) < 1, "The menu must stand in the middle of the messages.");
             await CloseAsync();
         }
     }
@@ -243,7 +258,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             own.ShowBot(isActive);
             await NextFrameAsync();
             Equal(isActive ? BannerState.Time : BannerState.Homes, own.State);
-            var name = own.FindChildren("*", nameof(Label), owned: false).Cast<Label>().First(label => label.Text == own.Player.Name).GetGlobalRect();
+            var name = own.FindChildren("*", nameof(Label), owned: false).Cast<Label>().First(label => label.Text == (isActive ? "Bot" : own.Player.Name)).GetGlobalRect();
             Check(Icons().Count > 0 && Icons().All(icon => own.GetGlobalRect().Encloses(icon.GetGlobalRect()) && !name.Intersects(icon.GetGlobalRect())), "The effects do not fit next to the name.");
         }
     }
@@ -394,6 +409,54 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task Banner_and_window_count_down_the_time_to_return()
+    {
+        var update = await OpenAsync(0, m => m.Prompt is not null);
+        var banner = _screen.Hud.Opponents.Panels[1];
+
+        _events.Publish(new SeatControlChanged(update.Match, 1, SeatController.Bot, 120_000));
+        await NextFrameAsync();
+        await NextFrameAsync();
+        Check(HasText(banner, "Bot 2:00") || HasText(banner, "Bot 1:59"), "The banner must show the time instead of the name.");
+        _events.Publish(new SeatControlChanged(update.Match, 1, SeatController.Bot));
+        await NextFrameAsync();
+        await NextFrameAsync();
+        Check(HasText(banner, "Bot"), "Nobody can return, so there is no time.");
+        _events.Publish(new SeatControlChanged(update.Match, 1, SeatController.Player));
+        await NextFrameAsync();
+        Check(HasText(banner, banner.Player.Name), "The name must come back with the player.");
+
+        static bool HasText(Node node, string text) => node.FindChildren("*", nameof(Label), owned: false).Cast<Label>().Any(label => label.Text == text);
+    }
+
+    [EngineTest]
+    public async Task Last_player_chooses_between_the_win_and_playing_on()
+    {
+        var update = await OpenAsync(0, m => m.Prompt is not null);
+        var window = _screen.Hud.LastPlayer;
+        _events.Publish(new SeatControlChanged(update.Match, 1, SeatController.Bot, 120_000));
+        Check(!window.Visible, "The opponent may still return.");
+
+        _events.Publish(new SeatControlChanged(update.Match, 1, SeatController.Bot));
+        Check(window.Visible, "The player must be asked.");
+        Press("PlayOn");
+        Check(!window.Visible, "The match must be back.");
+        Equal(0, _server.Leaves);
+
+        // The menu brings the same choice back.
+        _screen.Hud.PressBack();
+        _screen.Hud.Menu.FindChildren("*", nameof(Button), owned: false).Cast<Button>().Single(b => b.Text == "matchview.menu.leave").EmitSignal(BaseButton.SignalName.Pressed);
+        Check(window.Visible && !_screen.Hud.Leave.Visible, "There is no penalty to warn about.");
+        Press("Finish");
+        Equal(1, _server.Leaves);
+        _events.Publish(new MatchEnded(update.Match, [0, 1], MatchEndReason.PlayersLeft));
+        for (var waited = 0; waited < 50 && !_screen.Hud.Result.Visible; waited++) await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
+        Check(_screen.Hud.Result.Visible, "The win must be shown.");
+
+        void Press(string name) => ((Button)window.FindChild(name, owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
+    [EngineTest]
     public async Task Short_break_shows_a_message_and_a_longer_one_the_window()
     {
         await OpenAsync(0, m => m.Prompt is not null);
@@ -436,6 +499,28 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
                     ButtonIndex = MouseButton.Left, Pressed = pressed, Position = new Vector2(5, 500), GlobalPosition = new Vector2(5, 500),
                 }, inLocalCoords: true);
         }
+    }
+
+    /// <summary>A text that is too long pushes the right edge of the button, which then stands out of the middle.</summary>
+    [EngineTest]
+    public async Task Main_buttons_of_windows_are_as_wide_as_their_place_in_every_language()
+    {
+        var rows = new VBoxContainer();
+        AddChild(rows);
+        foreach (var (module, key) in new[]
+        {
+            ("MatchView", "matchview.away.return"), ("MatchView", "matchview.finished.watch"), ("MatchView", "matchview.leave.stay"),
+            ("MatchView", "matchview.menu.back"), ("MatchView", "matchview.result.menu"), ("Menu", "menu.mode.choose"), ("ShopView", "shop.to_loadout"),
+        })
+            foreach (var locale in new[] { "pl", "en" })
+            {
+                var texts = Json.ParseString(FileAccess.GetFileAsString($"res://Modules/{module}/Translations/{locale}.json")).AsGodotDictionary<string, string>();
+                var button = WindowButtons.AddMain(rows, "Main", texts[key], () => { });
+                await NextFrameAsync();
+                var place = button.GetParent<Control>().Size.X;
+                Check(button.Size.X * button.Scale.X <= place + 1, $"{locale} {key}: {button.Size.X * button.Scale.X} in {place}.");
+            }
+        rows.Free();
     }
 
     [EngineTest]

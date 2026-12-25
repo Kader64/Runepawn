@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2fbyg7rsebji"
-path="res://.godot/imported/round_gold.svg-ae60d249ea764ebc9f958dca96576d4a.ctex"
+uid="uid://4mbraqepwc4x"
+path="res://.godot/imported/effect_stacks.svg-41cae1281e9c236ed17331efd7776f2f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Ui/round_gold.svg"
-dest_files=["res://.godot/imported/round_gold.svg-ae60d249ea764ebc9f958dca96576d4a.ctex"]
+source_file="res://Assets/Ui/effect_stacks.svg"
+dest_files=["res://.godot/imported/effect_stacks.svg-41cae1281e9c236ed17331efd7776f2f.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -41,6 +41,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=0
-svg/scale=1.0
+svg/scale=2.0
 editor/scale_with_editor_scale=false
 editor/convert_colors_with_editor_theme=false

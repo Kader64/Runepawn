@@ -44,10 +44,6 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/primary_large_disabled.svg" id="primary_large_disabled"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/primary_large_pressed.svg" id="primary_large_pressed"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/primary_pressed.svg" id="primary_pressed"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/round_ember.svg" id="round_ember"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/round_gold.svg" id="round_gold"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/round_red.svg" id="round_red"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/round_violet.svg" id="round_violet"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/set_ribbon.svg" id="set_ribbon"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/set_ribbon_trim.svg" id="set_ribbon_trim"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/sheet.svg" id="sheet"]
@@ -461,50 +457,6 @@ texture_margin_top = 47.0
 texture_margin_right = 47.0
 texture_margin_bottom = 53.0
 
-[sub_resource type="StyleBoxTexture" id="round_violet"]
-content_margin_left = 24.0
-content_margin_top = 0.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-texture = ExtResource("round_violet")
-texture_margin_left = 36.0
-texture_margin_top = 36.0
-texture_margin_right = 36.0
-texture_margin_bottom = 44.0
-
-[sub_resource type="StyleBoxTexture" id="round_gold"]
-content_margin_left = 24.0
-content_margin_top = 0.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-texture = ExtResource("round_gold")
-texture_margin_left = 36.0
-texture_margin_top = 36.0
-texture_margin_right = 36.0
-texture_margin_bottom = 44.0
-
-[sub_resource type="StyleBoxTexture" id="round_ember"]
-content_margin_left = 24.0
-content_margin_top = 0.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-texture = ExtResource("round_ember")
-texture_margin_left = 36.0
-texture_margin_top = 36.0
-texture_margin_right = 36.0
-texture_margin_bottom = 44.0
-
-[sub_resource type="StyleBoxTexture" id="round_red"]
-content_margin_left = 24.0
-content_margin_top = 0.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-texture = ExtResource("round_red")
-texture_margin_left = 36.0
-texture_margin_top = 36.0
-texture_margin_right = 36.0
-texture_margin_bottom = 44.0
-
 [sub_resource type="StyleBoxTexture" id="player"]
 content_margin_left = 16.0
 content_margin_top = 10.0
@@ -540,9 +492,9 @@ texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="message_bar"]
 content_margin_left = 24.0
-content_margin_top = 0.0
+content_margin_top = 4.0
 content_margin_right = 24.0
-content_margin_bottom = 0.0
+content_margin_bottom = 4.0
 texture = ExtResource("message_bar")
 texture_margin_left = 0.0
 texture_margin_top = 8.0
@@ -928,10 +880,6 @@ LineEdit/styles/focus = SubResource("focus")
 LineEdit/styles/normal = SubResource("edit")
 MessageBarPanel/base_type = &"PanelContainer"
 MessageBarPanel/styles/panel = SubResource("message_bar")
-NamePlateLabel/base_type = &"Label"
-NamePlateLabel/colors/font_color = Color(0.169, 0.082, 0.2, 1)
-NamePlateLabel/font_sizes/font_size = 40
-NamePlateLabel/fonts/font = SubResource("bold")
 NoteLabel/base_type = &"Label"
 NoteLabel/colors/font_color = Color(0.851, 0.796, 0.933, 1)
 NoteLabel/font_sizes/font_size = 40
@@ -971,14 +919,6 @@ RedAvatarPanel/base_type = &"PanelContainer"
 RedAvatarPanel/styles/panel = SubResource("avatar_red")
 RichTextLabel/fonts/bold_font = SubResource("bold")
 RichTextLabel/fonts/normal_font = SubResource("regular")
-RoundDoublePanel/base_type = &"PanelContainer"
-RoundDoublePanel/styles/panel = SubResource("round_gold")
-RoundEndingPanel/base_type = &"PanelContainer"
-RoundEndingPanel/styles/panel = SubResource("round_ember")
-RoundLastPanel/base_type = &"PanelContainer"
-RoundLastPanel/styles/panel = SubResource("round_red")
-RoundPanel/base_type = &"PanelContainer"
-RoundPanel/styles/panel = SubResource("round_violet")
 RunesPanel/base_type = &"PanelContainer"
 RunesPanel/styles/panel = SubResource("balance_runes")
 SetRibbonPanel/base_type = &"PanelContainer"

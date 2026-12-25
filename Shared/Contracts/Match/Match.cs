@@ -22,6 +22,7 @@ public sealed record ConfirmPresenceRequest(MatchId Match) : Message;
 /// <summary>
 /// Leaves the match for good: the player gets no more messages about it, cannot return and can search again, unless
 /// <c>SearchBlocked</c> stops them. A player with all pawns home keeps their result.
+/// When everybody else has left, it ends the match instead: the player wins and gets <see cref="MatchEnded"/>.
 /// </summary>
 public sealed record LeaveMatchRequest(MatchId Match) : Message;
 
@@ -40,7 +41,9 @@ public enum SeatController
 /// <param name="Player">For a bot only the name matters.</param>
 /// <param name="Controller">Who decides now. A bot can also stand in for a player who is away.</param>
 /// <param name="IsBot">The seat has belonged to a bot from the start.</param>
-public sealed record MatchSeat(int Seat, PlayerSummary Player, SeatController Controller, bool IsBot = false);
+/// <param name="ReturnTimeLeftMs">As in <see cref="SeatControlChanged"/>.</param>
+public sealed record MatchSeat(
+    int Seat, PlayerSummary Player, SeatController Controller, bool IsBot = false, int? ReturnTimeLeftMs = null);
 
 /// <summary>Request for a decision. Only the active player gets it.</summary>
 /// <param name="ActionNumber">Consecutive decision number, counted separately for each player from 1.</param>
@@ -78,8 +81,13 @@ public sealed record MatchUpdate(
 /// <param name="TimeLeftMs">Time until the bot takes over, at the moment of sending.</param>
 public sealed record InactivityWarning(MatchId Match, int TimeLeftMs) : ServerMessage;
 
-/// <summary>The bot took over or the player regained control. Sent to all players.</summary>
-public sealed record SeatControlChanged(MatchId Match, int Seat, SeatController Controller) : ServerMessage;
+/// <summary>The bot took over, the player regained control, or a player who was away is out of the match. Sent to all players in it.</summary>
+/// <param name="ReturnTimeLeftMs">
+/// How long the player may still return, at the moment of sending. <c>null</c> when they play themselves, and when nobody
+/// can return to the seat.
+/// </param>
+public sealed record SeatControlChanged(
+    MatchId Match, int Seat, SeatController Controller, int? ReturnTimeLeftMs = null) : ServerMessage;
 
 [JsonConverter(typeof(JsonStringEnumConverter<MatchEndReason>))]
 public enum MatchEndReason

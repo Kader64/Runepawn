@@ -301,7 +301,45 @@ public sealed class MatchSessionTests : IDisposable
     }
 
     [Fact]
-    public async Task Match_that_ended_offline_has_a_message()
+    public async Task Player_who_returns_too_late_goes_to_the_menu()
+    {
+        await EnterAsync();
+        _bus.Publish(new SeatControlChanged(Match, 0, SeatController.Bot, 120_000));
+        _server.Active = Result<ActiveMatchResponse>.Ok(new((MatchId?)null));
+
+        await _session.CheckStillActiveAsync();
+
+        Assert.True(_left);
+        Assert.Null(_hud.Problem);
+    }
+
+    [Fact]
+    public async Task Connection_that_was_given_up_opens_the_way_to_the_menu()
+    {
+        await EnterAsync();
+        _server.Active = Result<ActiveMatchResponse>.Fail(ErrorCode.UnsupportedVersion);
+
+        _bus.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting));
+        Assert.Null(_hud.Problem);
+        _bus.Publish(new ConnectionStateChanged(ConnectionState.Disconnected));
+
+        Assert.Equal(MatchProblem.LoadFailed, _hud.Problem);
+    }
+
+    [Fact]
+    public async Task Retry_after_the_match_is_over_leads_to_the_menu()
+    {
+        _server.Active = Result<ActiveMatchResponse>.Fail(ErrorCode.NoConnection);
+        await _session.StartAsync();
+        _server.Active = Result<ActiveMatchResponse>.Ok(new((MatchId?)null));
+
+        await _session.EnterAsync();
+
+        Assert.True(_left);
+    }
+
+    [Fact]
+    public async Task Match_that_ended_offline_leads_to_the_menu()
     {
         await EnterAsync();
         _bus.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting));
@@ -311,7 +349,7 @@ public sealed class MatchSessionTests : IDisposable
         _bus.Publish(new ConnectionStateChanged(ConnectionState.Connected));
 
         Assert.True(_hud.Online);
-        Assert.Equal(MatchProblem.EndedWhileAway, _hud.Problem);
+        Assert.True(_left);
     }
 
     [Fact]

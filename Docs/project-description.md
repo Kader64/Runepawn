@@ -92,13 +92,16 @@ A player without a pawn on the board, which means on the track or the home lane,
 - When time runs out, the server rolls and moves the most advanced pawn that can move.
 - After a turn with no action, the player sees a warning with a 30 s countdown. The game continues meanwhile.
 - After 30 s the player is disconnected: the bot takes control, the opponent is informed, and the player sees a window with a button to return.
-- The player can return and regain control until the match ends. During the warning, touching the screen anywhere is enough.
+- From then on the player has 2 minutes to return. The opponents see "Bot" and the time left instead of the name. Every absence gives the whole 2 minutes again.
+- After 2 minutes the player is out of the match, exactly as if they had left it: see [Leaving a match](#leaving-a-match). On returning to the game the player is taken to the menu, which counts down the penalty. A match against bots ends, without a penalty.
+- The player can return and regain control during that time. During the warning, touching the screen anywhere is enough.
 - A player who has not returned before the end of the match gets no reward, also when the bot wins it for them.
 
 ### Leaving a match
 
 - A player can leave a running match at any time and cannot return to it.
-- In 1v1 the opponent wins at once. In a match of four, the bot plays on with the pawns of the player who left, and that player takes the last place, wherever the bot brings the pawns. The match ends at once when only one of the players who stayed still has pawns on the way.
+- In 1v1 the opponent wins. In a match of four, the bot plays on with the pawns of the player who left, and that player takes the last place, wherever the bot brings the pawns. The match ends at once when only one of the players who stayed still has pawns on the way and somebody else has already finished.
+- When everybody else has left and nobody has finished, the last player has won. A window lets them take the win now or play on against the bots, which changes neither the result nor the reward. The menu opens the same window later. If they stop playing, the match ends with their win after the usual warning.
 - A match against bots ends when the player leaves.
 - Leaving blocks the search for the next match: 2 minutes for the first time, 10 for the second, 30 for the third and 2 hours for every further one, counting the leaves of the last 24 hours.
 - There is no penalty for leaving after bringing all pawns home, or for leaving a match against bots. A disconnected player gets none if they return before the end of the match.

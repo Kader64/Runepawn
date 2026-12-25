@@ -91,7 +91,10 @@ internal sealed partial class Preview : Control
             Press(Find("Details"));
             await SaveAsync("9-buy-details");
             Press(Find("Crowns"));
+            await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
             await SaveAsync("10-bought");
+            _screen.HandleBackButton();
+            await SaveAsync("10-bought-details");
             _screen.HandleBackButton();
             Press(_screen.GetNode("%CommanderGrid").GetChild(1));
             await SaveAsync("11-commander");

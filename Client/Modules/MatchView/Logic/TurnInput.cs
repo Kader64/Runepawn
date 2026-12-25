@@ -45,6 +45,10 @@ internal sealed class TurnInput
             _ => (PawnRef?)null,
         }).OfType<PawnRef>().Distinct()];
 
+    /// <summary>The pawn waits in the start base, so its move brings it onto the board.</summary>
+    public bool IsLeaving(PawnRef pawn) =>
+        _view?.Seats.SelectMany(seat => seat.Pawns).FirstOrDefault(state => state.Pawn == pawn)?.Location.Zone == PawnZone.StartBase;
+
     /// <summary>Pawns whose ability can be used now, or only the one that waits for its target.</summary>
     public IReadOnlyList<PawnRef> UsablePawns =>
         IsOrdering ? Ordered is { } ordered ? [ordered] : []

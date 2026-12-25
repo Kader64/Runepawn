@@ -15,7 +15,7 @@ namespace Runepawn.Client.Tests.MatchView;
 /// <c>godot --path Client res://Tests/MatchView/match_demo.tscn -- --at=40 --screenshot=/tmp/a.png</c>.
 /// Arguments: <c>seat</c> (0 or 1), <c>players</c> (3 or 4, seen from seat 1), <c>at</c> (message to start from), <c>play</c> (how many messages to play after it),
 /// <c>select</c> (slot of the viewer's pawn), <c>use</c>, <c>zoom</c> (e.g. 2), <c>cutout</c> and <c>bar</c> (unsafe pixels at the top and the bottom),
-/// <c>round</c> (with double moves from 31 and the usual limit), <c>effects</c> (some players have effects waiting), <c>show</c> (effects: the list of effects of all kinds, next: the round after <c>round</c>, limit, warning, bot, offline, problem, won, bot_won, lost, menu, leave, and for four players: found, finished, place1 to place4), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
+/// <c>round</c> (with double moves from 31 and the usual limit), <c>stacks</c> (what every pawn on the track has collected; every second one also has effects), <c>effects</c> (some players have effects waiting), <c>show</c> (effects: the list of effects of all kinds, next: the round after <c>round</c>, limit, warning, bot, away, last, offline, problem, won, bot_won, lost, menu, leave, and for four players: away4, last4, found, finished, place1 to place4), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
 /// </summary>
 internal sealed partial class MatchDemo : Control, IScreenNavigator
 {
@@ -56,6 +56,12 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
         if (CommandLine.Value("effects") is not null)
             start = start with { View = start.View with { Seats = [.. start.View.Seats.Select(s => s.Seat % 2 == 1 ? s with { WaitingEffects = [StatusEffects.Speed, StatusEffects.Shield] } : s)] } };
 
+        if (Number("stacks", 0) is > 0 and var stacks)
+            start = start with { View = start.View with { Seats = [.. start.View.Seats.Select(s => s with { Pawns = [.. s.Pawns.Select(p => p.Location.Zone != PawnZone.Track ? p : p with
+            {
+                Stacks = stacks, MaxStacks = p.Type == PawnTypes.Inferno ? null : 3, Effects = p.Pawn.Slot % 2 == 0 ? [] : [new StatusEffect(StatusEffects.Shield, 1, p.Pawn), new StatusEffect(StatusEffects.Poison, 4, p.Pawn)],
+            })] })] } };
+
         var server = new FakeMatchServer
         {
             Active = Result<ActiveMatchResponse>.Ok(new ActiveMatchResponse(first.Match)),
@@ -91,7 +97,8 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
         switch (CommandLine.Value("show"))
         {
             case "warning": _events.Publish(new InactivityWarning(match, 24_000)); break;
-            case "bot": _events.Publish(new SeatControlChanged(match, seat, SeatController.Bot)); break;
+            case "bot": _events.Publish(new SeatControlChanged(match, seat, SeatController.Bot, 105_000)); break;
+            case "away": _events.Publish(new SeatControlChanged(match, 1 - seat, SeatController.Bot, 105_000)); break;
             case "offline": _events.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting)); break;
             case "problem": screen.Hud.ShowProblem(MatchProblem.LoadFailed, ErrorCode.NoConnection); break;
             case "menu": screen.Hud.PressBack(); break;
@@ -102,6 +109,17 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
             case "found":
                 FourPlayers.Show(screen.Hud, viewer: 0, finished: []);
                 _ = screen.Hud.ShowIntroAsync(3, default);
+                break;
+            case "last": _events.Publish(new SeatControlChanged(match, 1 - seat, SeatController.Bot)); break;
+            case "last4":
+                FourPlayers.Show(screen.Hud, viewer: 0, finished: []);
+                foreach (var other in new[] { 1, 2, 3 }) screen.Hud.ShowController(other, SeatController.Bot, null);
+                break;
+            // One of them may still return, and another one is out of the match.
+            case "away4":
+                FourPlayers.Show(screen.Hud, viewer: 0, finished: []);
+                screen.Hud.ShowController(1, SeatController.Bot, 105_000);
+                screen.Hud.ShowController(3, SeatController.Bot, null);
                 break;
             case "finished": FourPlayers.Show(screen.Hud, viewer: 0, finished: [1, 0]); break;
             case ['p', 'l', 'a', 'c', 'e', var place]:

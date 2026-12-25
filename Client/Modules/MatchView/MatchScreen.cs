@@ -55,9 +55,11 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
         Hud.ActionChosen += action => Run(_session.SubmitAsync(action));
         Hud.SelectionChanged += () => Stage.ShowMarks(_input);
         Hud.PresenceConfirmed += () => Run(_session.ConfirmPresenceAsync());
+        Hud.ReturnTimePassed += () => Run(_session.CheckStillActiveAsync());
         Hud.DieThrown += Stage.PlayDiceSound;
         Hud.RetryPressed += () => Run(_session.EnterAsync());
         Hud.WholeBoardPressed += () => { _zoom.Reset(); ShowZoom(); };
+        Hud.FinishConfirmed += () => Run(_session.FinishAsync());
         Hud.LeaveConfirmed += () => Run(_session.LeaveAsync());
         Hud.Left += () => navigator.Show(ScreenId.Home);
         Run(_session.StartAsync());

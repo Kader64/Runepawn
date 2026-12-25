@@ -24,9 +24,8 @@ internal sealed class Rune(int shieldTurns) : BoardObject
 
         play.State = play.State with { Runes = [.. play.State.Runes.Where(r => r != rune)] };
         play.Emit(new RuneUsed(rune.Owner, rune.TrackIndex, pawn.Pawn));
-        // The end of the player's own turn also counts, so a pawn that got here in it needs one turn more.
-        var turns = play.State.ActiveSeat == pawn.Pawn.Seat ? shieldTurns + 1 : shieldTurns;
-        play.AddEffect(pawn.Pawn, new StatusEffect(StatusEffects.Shield, turns, rune.Owner));
+        // The player's own turn, in which the pawn got here, does not count.
+        play.AddEffect(pawn.Pawn, new StatusEffect(StatusEffects.Shield, shieldTurns, rune.Owner) { FromNextTurn = play.State.ActiveSeat == pawn.Pawn.Seat });
         return false;
     }
 

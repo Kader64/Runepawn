@@ -7,12 +7,12 @@ namespace Runepawn.Server.GameRules.Abilities.Passive;
 /// <param name="limitByPlayers">Stacks of a full collection for each number of players.</param>
 internal sealed class CollectSouls(IReadOnlyDictionary<int, int> limitByPlayers) : PassivePart
 {
+    public override int? MaxStacks(int players) => limitByPlayers[players];
+
     public override void OnPawnCaptured(Play play, PawnState pawn, PawnRef captured, PawnRef capturedBy)
     {
-        if (pawn.Stacks < Limit(play)) play.AddStack(pawn.Pawn);
+        if (pawn.Stacks < pawn.MaxStacks) play.AddStack(pawn.Pawn);
     }
 
-    public override bool GivesExtraRoll(Play play, PawnState pawn) => pawn.Stacks >= Limit(play);
-
-    private int Limit(Play play) => limitByPlayers[play.State.Seats.Count];
+    public override bool GivesExtraRoll(Play play, PawnState pawn) => pawn.Stacks >= pawn.MaxStacks;
 }

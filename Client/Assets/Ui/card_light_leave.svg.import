@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dd8fvhpc75rjp"
-path="res://.godot/imported/round_violet.svg-54b6c9a53a55b0cf59422db7483fc6ed.ctex"
+uid="uid://bxhew5hwv65bd"
+path="res://.godot/imported/card_light_leave.svg-ebbd39666e57af5efd6ac64570ffb43d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Ui/round_violet.svg"
-dest_files=["res://.godot/imported/round_violet.svg-54b6c9a53a55b0cf59422db7483fc6ed.ctex"]
+source_file="res://Assets/Ui/card_light_leave.svg"
+dest_files=["res://.godot/imported/card_light_leave.svg-ebbd39666e57af5efd6ac64570ffb43d.ctex"]
 
 [params]
 

@@ -16,12 +16,19 @@ internal enum MessageTone
 /// <param name="Detail">Adds something to the title, and never lists what else can be done.</param>
 internal sealed record BarMessage(string Title, string Detail = "", MessageTone Tone = MessageTone.News);
 
-/// <summary>The only place for messages over a game: a ribbon with a title and at most one more line. The color says what kind it is.</summary>
+/// <summary>
+/// The only place for messages over a game: a ribbon with a title and at most one more line. The color says what kind it is.
+/// It has only the lower gold line. The screen draws the upper one, so it can write something into it.
+/// </summary>
 internal sealed partial class MessageBar : PanelContainer
 {
-    public const int Height = 136;
+    public const int Height = 184;
     /// <summary>On a short screen, where both texts stand in one line.</summary>
-    public const int LowHeight = 80;
+    public const int LowHeight = 120;
+    /// <summary>Of the gold lines above and below the texts, inside the height.</summary>
+    public const int LineHeight = 4;
+    /// <summary>Around the first of two lines, so there is as much space below the round as between the lines and below them.</summary>
+    private const int AboveTitle = 8, BelowTitle = 4;
     private const float FadeSeconds = 0.2f;
     /// <summary>Between the two texts on a short screen.</summary>
     private const string Separator = "  ·  ";
@@ -29,6 +36,7 @@ internal sealed partial class MessageBar : PanelContainer
     private readonly Label _title = Look.Plain("", ThemeVariations.SubheadingLabel, default, TextSize.Strong, HorizontalAlignment.Center);
     private readonly Label _detail = Look.Plain("", "", default, TextSize.Note, HorizontalAlignment.Center);
     private bool _isLow;
+    private float _sides;
     private Tween? _fade;
 
     public MessageBar()
@@ -38,7 +46,7 @@ internal sealed partial class MessageBar : PanelContainer
         Modulate = Colors.Transparent;
         var lines = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
         // The lines of the font have much empty space, which would make the bar higher.
-        lines.AddThemeConstantOverride("separation", -Spacing.Parts);
+        lines.AddThemeConstantOverride("separation", -Spacing.Label);
         AddChild(lines);
         foreach (var label in new[] { _title, _detail })
         {
@@ -59,6 +67,18 @@ internal sealed partial class MessageBar : PanelContainer
         {
             if (_isLow == value) return;
             _isLow = value;
+            Write();
+        }
+    }
+
+    /// <summary>What buttons on the bar take on each side. The texts stay in the middle, so they leave the same on both.</summary>
+    public float Sides
+    {
+        get => _sides;
+        set
+        {
+            if (_sides == value) return;
+            _sides = value;
             Write();
         }
     }
@@ -87,13 +107,15 @@ internal sealed partial class MessageBar : PanelContainer
         if (Shown is not { } message || !IsInsideTree()) return;
         _title.Text = _isLow && message.Detail != "" ? message.Title + Separator + message.Detail : message.Title;
         (_detail.Text, _detail.Visible) = (message.Detail, !_isLow && message.Detail != "");
+        _title.AddThemeStyleboxOverride("normal", _detail.Visible ? new StyleBoxEmpty { ContentMarginTop = AboveTitle, ContentMarginBottom = BelowTitle } : new StyleBoxEmpty());
         _title.AddThemeColorOverride("font_color", message.Tone switch
         {
             MessageTone.Decision => UiColors.Amber,
             MessageTone.Problem => UiColors.Coral,
             _ => UiColors.Cream,
         });
-        Look.Fit(_title, TextSize.Strong, Spacing.ScreenContent);
-        Look.Fit(_detail, TextSize.Note, Spacing.ScreenContent);
+        var room = Spacing.ScreenContent - 2 * _sides;
+        Look.Fit(_title, TextSize.Strong, room);
+        Look.Fit(_detail, TextSize.Note, room);
     }
 }

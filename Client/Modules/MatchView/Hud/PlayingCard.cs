@@ -12,6 +12,8 @@ internal enum CardLight
     Off,
     /// <summary>Green: the pawn can move or be cured.</summary>
     Move,
+    /// <summary>Light blue: the pawn can leave the start base.</summary>
+    Leave,
     /// <summary>Gold: the ability can be used, or the commander's order carried out.</summary>
     Use,
 }
@@ -55,7 +57,12 @@ internal sealed partial class PlayingCard : CardButton
         }
         Light = light;
         _light.Visible = IsLit;
-        if (IsLit) _light.Texture = Look.Ui(light == CardLight.Move ? UiNames.CardLightMove : UiNames.CardLightUse);
+        if (IsLit) _light.Texture = Look.Ui(light switch
+        {
+            CardLight.Move => UiNames.CardLightMove,
+            CardLight.Leave => UiNames.CardLightLeave,
+            _ => UiNames.CardLightUse,
+        });
         _card!.SetDark(!IsLit);
         _uses.Modulate = IsLit ? Colors.White : UiColors.Dimmed;
         _uses.Show(pawn.AbilityUsesLeft, pawn.AbilityUses, pawn.AbilityCooldownTurns is not null, pawn.AbilityCooldownLeft);

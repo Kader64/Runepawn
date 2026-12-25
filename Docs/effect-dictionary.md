@@ -4,7 +4,7 @@ Keywords for everything that a character can put on a pawn or a player. An effec
 
 ## Effects on a pawn
 
-Counted in turns of the pawn's owner. They end when the pawn is captured or enters home.
+Counted in turns of the pawn's owner. The number shown is right from the first moment: a shield, or a stun after a charge, that a pawn gets in its owner's turn counts from the next one. They end when the pawn is captured or enters home.
 
 | Effect | Id | Color | Meaning | Used by |
 | --- | --- | --- | --- | --- |
@@ -30,6 +30,7 @@ Speed is the same number for every character: `effects.speedSteps` in [`characte
 
 - **Colors have one meaning.** Gold is stun, light blue is protection, red is rage, green is poison, orange is fire. A new effect gets a color that no other has.
 - **Same effect, same look.** The loop around the pawn is `status_<id>.tscn` and the icon is `effect_<id>.svg`. A character has a scene only for its ability, never for the effect that follows. Above the pawn stands the icon with the turns left, the shortest effect at the bottom, in columns of three, at most nine. The next ones appear when a place is free. All icons are as high as their field.
+- **Stacks**, i.e. what an ability collects (souls, captures, a growing fire), are not an effect, but stand in the lowest row with them. All characters share the icon `effect_stacks.svg`, and a limit follows the number in a smaller size, e.g. 1/3. Without a limit, as for Inferno, there is only the number.
 - **Only the track.** Abilities can be aimed only at pawns on the track.
 - **The same effect again** replaces the old one, so times do not add up.
 - **Immunity:** the Jester cannot be aimed at by enemy abilities, so it cannot be stunned or poisoned by them.

@@ -94,6 +94,9 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
     /// <summary>A purchase is on its way to the server.</summary>
     public bool IsBuying { get; private set; }
 
+    /// <summary>Runes for a set that the last purchase completed, otherwise 0.</summary>
+    public int CompletedSetRunes { get; private set; }
+
     /// <summary>What the player can spend. <c>null</c> until the shop answers.</summary>
     public Wallet? Wallet => _shop?.Wallet;
 
@@ -171,23 +174,26 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
     /// <summary>Buys a pawn at the price from <see cref="PriceOf(PawnTypeId)"/>. The server decides whether it succeeds.</summary>
     /// <returns><c>null</c> on success, and when there was nothing to buy.</returns>
     public Task<Error?> BuyAsync(PawnTypeId pawn, Currency currency, CancellationToken cancellationToken = default) =>
-        BuyAsync(PriceOf(pawn), currency, amount => economy.BuyPawnAsync(pawn, currency, amount, cancellationToken), () => _ownedPawns.Add(pawn), cancellationToken);
+        BuyAsync(PriceOf(pawn), currency, amount => economy.BuyPawnAsync(pawn, currency, amount, cancellationToken), () => _ownedPawns.Add(pawn), cancellationToken, pawn);
 
     /// <inheritdoc cref="BuyAsync(PawnTypeId, Currency, CancellationToken)"/>
     public Task<Error?> BuyAsync(CommanderId commander, Currency currency, CancellationToken cancellationToken = default) =>
         BuyAsync(PriceOf(commander), currency, amount => economy.BuyCommanderAsync(commander, currency, amount, cancellationToken), () => _ownedCommanders.Add(commander), cancellationToken);
 
     private async Task<Error?> BuyAsync(
-        Price? price, Currency currency, Func<int, Task<Result<ShopResponse>>> request, Action addToCollection, CancellationToken cancellationToken)
+        Price? price, Currency currency, Func<int, Task<Result<ShopResponse>>> request, Action addToCollection, CancellationToken cancellationToken, PawnTypeId? pawn = null)
     {
         if (IsBuying || price is null) return null;
         IsBuying = true;
         _purchases++;
+        CompletedSetRunes = 0;
+        var amount = currency == Currency.Crowns ? price.Crowns : price.Runes;
+        var runesLeft = (Wallet?.Runes ?? 0) - (currency == Currency.Runes ? amount : 0);
         Changed?.Invoke();
         Result<ShopResponse> result;
         try
         {
-            result = await request(currency == Currency.Crowns ? price.Crowns : price.Runes);
+            result = await request(amount);
         }
         catch (Exception exception)
         {
@@ -198,6 +204,9 @@ internal sealed class LoadoutEditor(ILoadoutClient client, IEconomyClient econom
         {
             addToCollection();
             _shop = result.Value;
+            // The server pays for a full set together with its last pawn.
+            if (Sets.FirstOrDefault(set => pawn is { } id && set.Pawns.Contains(id)) is { } set && set.Pawns.Count(Owns) == PawnSetDefinition.Size)
+                CompletedSetRunes = Math.Max(0, result.Value.Wallet.Runes - runesLeft);
         }
         // The prices are out of date, or it is not known whether the request arrived.
         else await ReadAsync(cancellationToken);

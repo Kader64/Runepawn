@@ -16,7 +16,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         if (setup.StartingSeat < 0 || setup.StartingSeat >= setup.Seats.Count)
             throw new ArgumentException($"Unknown starting seat {setup.StartingSeat}.", nameof(setup));
 
-        var seats = setup.Seats.Select((loadout, seat) => CreateSeat(seat, loadout)).ToArray();
+        var seats = setup.Seats.Select((loadout, seat) => CreateSeat(seat, loadout, setup.Seats.Count)).ToArray();
         var state = new GameState(setup.StartingSeat, 1, TurnPhase.BeforeRoll, null, false, seats, [], []) { StartingSeat = setup.StartingSeat };
         return new RulesOutcome(state,
             [new EmittedEvent(new GameStarted(setup.StartingSeat)), new EmittedEvent(new TurnStarted(setup.StartingSeat, state.TurnNumber, state.Round))]);
@@ -86,7 +86,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         LastRound = rules.Rules.LastRound(state.Seats.Count),
     };
 
-    private SeatState CreateSeat(int seat, MatchLoadout loadout)
+    private SeatState CreateSeat(int seat, MatchLoadout loadout, int players)
     {
         if (loadout.Pawns.Count != Board.PawnsPerPlayer || loadout.Pawns.DistinctBy(pawn => pawn.Id).Count() != Board.PawnsPerPlayer)
             throw new ArgumentException($"Seat {seat} needs {Board.PawnsPerPlayer} different pawns.");
@@ -94,11 +94,11 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             throw new ArgumentException($"Unknown commander: {loadout.Commander.Id}");
 
         return new SeatState(seat, loadout.Commander.Id, loadout.Commander.Uses,
-            [.. loadout.Pawns.Select((pawn, slot) => CreatePawn(new PawnRef(seat, slot), pawn))],
+            [.. loadout.Pawns.Select((pawn, slot) => CreatePawn(new PawnRef(seat, slot), pawn, players))],
             loadout.Commander.CooldownTurns) { TurnsToSureSix = rules.SureSixAfter(loadout.Commander.Id) };
     }
 
-    private PawnState CreatePawn(PawnRef pawn, PawnDefinition definition)
+    private PawnState CreatePawn(PawnRef pawn, PawnDefinition definition, int players)
     {
         if (!rules.Abilities.TryGetValue(definition.Id, out var ability))
             throw new ArgumentException($"Unknown pawn type: {definition.Id}");
@@ -107,7 +107,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             throw new ArgumentException($"The definition of {definition.Id} does not match the ability {ability.Id} ({ability.Kind}).");
 
         return new PawnState(pawn, definition.Id, Track.StartBase, null, definition.Ability.Uses, false, [],
-            definition.Ability.Uses, definition.Ability.CooldownTurns);
+            definition.Ability.Uses, definition.Ability.CooldownTurns) { MaxStacks = ability.Passives.Select(passive => passive.MaxStacks(players)).FirstOrDefault(max => max is not null) };
     }
 
     private List<LegalAction> GetLegalActions(Play play)
@@ -411,9 +411,11 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             // An earlier effect may have captured the pawn.
             if (!play.Pawn(pawn).Effects.Contains(effect)) return;
 
-            var ticked = effect with { TurnsLeft = effect.TurnsLeft - 1 };
+            var ticked = effect.FromNextTurn ? effect with { FromNextTurn = false } : effect with { TurnsLeft = effect.TurnsLeft - 1 };
             var current = play.Pawn(pawn);
             play.Update(current with { Effects = [.. current.Effects.Select(e => e.Id == effect.Id ? ticked : e)] });
+            if (effect.FromNextTurn) continue;
+
             play.Emit(new EffectTicked(pawn, effect.Id, ticked.TurnsLeft));
             if (ticked.TurnsLeft > 0) continue;
 

@@ -12,10 +12,5 @@
   "shop.whole_set": "Cały zestaw",
   "shop.buy.set": "Wszystkie brakujące pionki naraz, taniej niż osobno.",
   "shop.buy.separately": "Osobno: {0}",
-  "shop.new.pawn": "Nowy pionek!",
-  "shop.new.pawns": "Nowe pionki!",
-  "shop.new.commander": "Nowy dowódca!",
-  "shop.new.bonus": "Zestaw skompletowany: +{0}",
-  "shop.new.to_loadout": "Do zestawu",
-  "shop.new.back": "Wróć"
+  "shop.to_loadout": "Do zestawu"
 }

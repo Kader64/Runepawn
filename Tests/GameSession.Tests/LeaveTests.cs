@@ -19,6 +19,12 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
         var match = hasStarted ? await TestMatch.StartAsync(module) : await TestMatch.CreateAsync(module);
 
         Assert.Null(await match.LeaveAsync(match.A));
+        if (hasStarted)
+        {
+            // B may also play on.
+            Assert.Empty(match.SentTo<MatchEnded>(match.B));
+            Assert.Null(await match.LeaveAsync(match.B));
+        }
 
         AssertEnded(match.SentTo(match.B)[^1], 1, 0);
         Assert.Empty(match.SentTo<MatchEnded>(match.A));
@@ -85,13 +91,14 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
 
         // The end of the first match must not take the player out of the second one.
         await first.LeaveAsync(first.B);
+        await first.LeaveAsync(first.C);
         await module.WaitForAsync<MatchCompleted>();
 
         Assert.Equal(second.Match, (await module.Service.GetActiveMatchAsync(first.A)).Match);
     }
 
     [Fact]
-    public async Task Match_ends_when_one_player_is_left()
+    public async Task Last_player_ends_the_match_and_wins()
     {
         await using var module = await StartModuleAsync();
         var match = await TestMatch.StartAsync(module, players: 3);
@@ -99,7 +106,11 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
         await match.LeaveAsync(match.C);
         Assert.Empty(match.SentTo<MatchEnded>(match.B));
         await match.LeaveAsync(match.A);
+        Assert.Empty(match.SentTo<MatchEnded>(match.B));
+        await match.LeaveAsync(match.B);
+        await module.WaitForAsync<MatchCompleted>();
 
+        Assert.DoesNotContain(module.Published.OfType<PlayerLeftMatch>(), left => left.Player == match.B);
         // The first to leave is the last.
         AssertEnded(match.SentTo(match.B)[^1], 1, 0, 2);
     }
@@ -200,6 +211,116 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
     }
 
     [Fact]
+    public async Task Opponent_wins_a_duel_when_the_player_does_not_return_in_time()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await StartWithBotForAAsync(module);
+
+        await PassWhilePlayingAsync(match, 119);
+        Assert.Empty(match.SentTo<MatchEnded>(match.B));
+        await PassWhilePlayingAsync(match, 1);
+        Assert.Equal(new SeatControlChanged(match.Id, 0, SeatController.Bot), match.SentTo<SeatControlChanged>(match.B)[^1]);
+        await match.LeaveAsync(match.B);
+
+        AssertEnded(match.SentTo(match.B)[^1], 1, 0);
+        Assert.Equal([match.A], (await module.WaitForAsync<MatchCompleted>()).Forfeited);
+        Assert.Equal(match.A, Assert.Single(module.Published.OfType<PlayerLeftMatch>()).Player);
+        Assert.Null((await module.Service.GetActiveMatchAsync(match.A)).Match);
+        Assert.Equal(ErrorCode.MatchAlreadyEnded, await match.ConfirmAsync(match.A));
+    }
+
+    [Fact]
+    public async Task Every_absence_gives_the_whole_time_to_return()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await StartWithBotForAAsync(module);
+        await PassWhilePlayingAsync(match, 100);
+        Assert.Null(await match.ConfirmAsync(match.A));
+
+        // Long enough for the old time to run out, and for the bot to take over again.
+        while (match.SentTo<SeatControlChanged>(match.B).Count < 3) await PassWhilePlayingAsync(match, 4);
+
+        Assert.Empty(match.SentTo<MatchEnded>(match.B));
+        Assert.Equal(120_000, match.SentTo<SeatControlChanged>(match.B)[^1].ReturnTimeLeftMs);
+    }
+
+    [Fact]
+    public async Task Match_of_more_players_goes_on_and_tells_that_nobody_returns()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await TestMatch.StartAsync(module, players: 3);
+        // Only A does nothing.
+        while (match.SentTo<SeatControlChanged>(match.B).Count == 0) await PassWhilePlayingAsync(match, 4);
+
+        await PassWhilePlayingAsync(match, 120);
+
+        Assert.Equal(
+            [new(match.Id, 0, SeatController.Bot, 120_000), new(match.Id, 0, SeatController.Bot)],
+            match.SentTo<SeatControlChanged>(match.B));
+        Assert.Empty(match.SentTo<MatchEnded>(match.B));
+        Assert.Null((await module.Service.GetActiveMatchAsync(match.A)).Match);
+        Assert.Equal(ErrorCode.MatchAlreadyEnded, await match.JoinAsync(match.A));
+    }
+
+    [Fact]
+    public async Task Last_player_does_not_play_on_against_bots()
+    {
+        await using var module = await StartModuleAsync();
+        module.Rules.FinishedSeat = 2;
+        var match = await TestMatch.StartAsync(module, players: 3);
+
+        while (match.SentTo<MatchEnded>(match.B).Count == 0) await PassWhilePlayingAsync(match, 4);
+
+        // C has brought the pawns home, A did not return, and B gets the place between them.
+        AssertEnded(match.SentTo(match.B)[^1], 2, 1, 0);
+        await module.WaitForAsync<MatchCompleted>();
+        Assert.Equal(match.A, Assert.Single(module.Published.OfType<PlayerLeftMatch>()).Player);
+    }
+
+    [Fact]
+    public async Task Match_against_bots_ends_without_a_penalty_when_the_player_does_not_return()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await TestMatch.StartAsync(module, players: 1, bots: 1);
+
+        // The bot takes over after a turn and the warning.
+        for (var i = 0; i < 400 && module.Published.OfType<MatchCompleted>().FirstOrDefault() is null; i++) match.Pass(0.5);
+
+        Assert.Null((await module.WaitForAsync<MatchCompleted>()).Winner);
+        Assert.False(Assert.Single(module.Published.OfType<PlayerLeftMatch>()).AgainstPlayers);
+    }
+
+    [Fact]
+    public async Task Last_player_who_plays_on_wins_even_if_the_bot_brings_its_pawns_home_first()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await TestMatch.StartAsync(module);
+        await match.LeaveAsync(match.A);
+        for (var i = 0; i < 4; i++) module.Dice.Enqueue(i < 3 ? 6 : 2);
+
+        for (var i = 0; i < 8; i++) match.Pass(1.5);
+
+        AssertEnded(match.SentTo(match.B)[^1], 1, 0);
+        Assert.Equal([match.A], (await module.WaitForAsync<MatchCompleted>()).Forfeited);
+    }
+
+    [Fact]
+    public async Task Last_player_who_stops_playing_wins_without_a_bot_in_their_place()
+    {
+        await using var module = await StartModuleAsync();
+        var match = await TestMatch.StartAsync(module);
+        await match.LeaveAsync(match.A);
+
+        // The bot's turn, a turn of B, and the warning.
+        for (var i = 0; i < 60 && match.SentTo<MatchEnded>(match.B).Count == 0; i++) match.Pass(1);
+
+        AssertEnded(match.SentTo(match.B)[^1], 1, 0);
+        Assert.Single(match.SentTo<InactivityWarning>(match.B));
+        Assert.Equal([match.A], (await module.WaitForAsync<MatchCompleted>()).Forfeited);
+        Assert.Equal(match.A, Assert.Single(module.Published.OfType<PlayerLeftMatch>()).Player);
+    }
+
+    [Fact]
     public async Task Wrong_requests_are_refused()
     {
         await using var module = await StartModuleAsync();
@@ -208,6 +329,7 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
         Assert.Equal(ErrorCode.NotMatchParticipant, await match.LeaveAsync(PlayerId.New()));
         Assert.Equal(ErrorCode.MatchNotFound, await new TestMatch(module).LeaveAsync(match.A));
         await match.LeaveAsync(match.A);
+        await match.LeaveAsync(match.B);
         Assert.Equal(ErrorCode.MatchAlreadyEnded, await match.LeaveAsync(match.B));
     }
 
@@ -273,6 +395,21 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
         var ended = Assert.IsType<MatchEnded>(message);
         Assert.Equal(reason, ended.Reason);
         Assert.Equal(places, ended.Places);
+    }
+
+    /// <summary>B and C keep playing, slowly enough not to win meanwhile, and A does nothing.</summary>
+    private static async Task PassWhilePlayingAsync(TestMatch match, int seconds)
+    {
+        for (var passed = 1; passed <= seconds; passed++)
+        {
+            match.Pass(1);
+            if (passed % 4 != 0 && seconds > 1) continue;
+            foreach (var player in match.Found.Players.Where(player => player != match.A))
+            {
+                if (match.SentTo<MatchEnded>(player).Count == 0 && match.PromptOf(player) is { } prompt)
+                    await match.ActAsync(player, prompt.LegalActions.Select(legal => legal.Action).Last(action => action is not UseAbility));
+            }
+        }
     }
 
     private static async Task<TestMatch> StartWithBotForAAsync(TestModule module)

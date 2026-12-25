@@ -46,7 +46,7 @@ internal sealed partial class ShopScreenTests : EngineTestCase
         Check(_shop.OwnedPawns.Contains(PawnTypes.Alchemist), "The pawn must be bought.");
         Equal("450", _screen.GetNode<BalancePlate>("%Header/Content/Crowns").Text);
 
-        Press((Button)New.FindChild("ToLoadout", owned: false));
+        Press((Button)New.FindChild("Action", owned: false));
         Check(!New.Visible, "The page must close.");
         Equal(ScreenId.Loadout, asked.Single());
     }

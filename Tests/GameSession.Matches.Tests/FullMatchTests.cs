@@ -36,7 +36,7 @@ public sealed class FullMatchTests(GameServer server, ITestOutputHelper output) 
     }
 
     [Fact]
-    public async Task Bots_finish_a_match_for_players_who_do_nothing()
+    public async Task Match_ends_when_nobody_returns_from_the_bots()
     {
         var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
         await using var running = server.Start(clock);
@@ -47,7 +47,7 @@ public sealed class FullMatchTests(GameServer server, ITestOutputHelper output) 
 
         var watching = idle.WatchAsync();
         var (ended, messages) = await HurryAsync(clock, watching, realMilliseconds: 1);
-        AssertPlayedToTheEnd(ended);
+        Assert.Equal(MatchEndReason.PlayersLeft, ended.Reason);
         Assert.Single(messages.OfType<InactivityWarning>());
         Assert.Equal(2, messages.OfType<SeatControlChanged>().Count(change => change.Controller == SeatController.Bot));
     }

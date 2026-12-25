@@ -134,6 +134,7 @@ public sealed class RandomMatchTests
             Assert.All(pawn.Effects, effect => Assert.True(pawn.Type != Jester || effect.Id == StatusEffects.Shield));
             Assert.True(pawn.Type == Berserker || pawn.Effects.All(effect => effect.Id != StatusEffects.Rage));
             Assert.Equal(pawn.Effects.Count, pawn.Effects.DistinctBy(effect => effect.Id).Count());
+            Assert.Equal(pawn.Type == SoulCollector ? souls : pawn.Type == Phoenix ? (int?)stacksOfPhoenix : null, pawn.MaxStacks);
             Assert.True(pawn.Stacks == 0 || (pawn.Location.Zone != PawnZone.StartBase && (pawn.Type == Inferno || (pawn.Type == SoulCollector && pawn.Stacks <= souls) || (pawn.Type == Phoenix && pawn.Stacks <= stacksOfPhoenix))));
             Assert.All(pawn.Effects, effect => Assert.InRange(effect.TurnsLeft, 1, longestEffect));
         }

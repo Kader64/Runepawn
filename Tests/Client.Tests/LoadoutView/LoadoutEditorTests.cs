@@ -124,6 +124,24 @@ public sealed class LoadoutEditorTests
         Assert.True(_editor.Place(PawnTypes.Trapper, 0));
     }
 
+    [Theory]
+    [InlineData(Currency.Crowns, 0)]
+    [InlineData(Currency.Runes, 50)]
+    public async Task Last_pawn_of_a_set_tells_the_runes_for_the_set(Currency currency, int cost)
+    {
+        _client.Sets.Add(new PawnSetDefinition(new PawnSetId("test"), "name", "#ffffff", [PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Jester, PawnTypes.Trapper], []));
+        _client.OwnedPawns.Remove(PawnTypes.Trapper);
+        _economy.Prices[PawnTypes.Trapper] = 500;
+        _economy.Wallet = new Wallet(600, 60);
+        _economy.SetReward = 30;
+        await _editor.LoadAsync();
+
+        Assert.Null(await _editor.BuyAsync(PawnTypes.Trapper, currency));
+
+        Assert.Equal(60 - cost + 30, _editor.Wallet!.Runes);
+        Assert.Equal(30, _editor.CompletedSetRunes);
+    }
+
     [Fact]
     public async Task Bought_commander_can_be_chosen()
     {

@@ -8,6 +8,7 @@ namespace Runepawn.Client.MatchView.Stage;
 /// <summary>
 /// A row above a pawn for each effect: its icon and the turns left. The effect that ends first is at the bottom, right above the pawn.
 /// More rows are smaller, so that the pawns around stay visible. A full column is followed by another one on its right.
+/// What the ability of the pawn has collected always has the lowest row, and after the number a smaller limit when there is one, e.g. 1/3.
 /// Effects beyond <see cref="MaxShown"/> wait, unseen, until one of the shown ones is gone.
 /// </summary>
 internal sealed partial class EffectCounter : Node3D
@@ -15,6 +16,11 @@ internal sealed partial class EffectCounter : Node3D
     public const int RowsInColumn = 3;
     public const int MaxShown = 9;
 
+    private const string LimitSign = "/";
+    /// <summary>Of the limit, in parts of the number. It stands after the column of the numbers, so that all of them are below each other.</summary>
+    private const float LimitScale = 0.6f;
+    /// <summary>In parts of the number, because the edges of both may cover each other.</summary>
+    private const float LimitOverlap = 0.14f;
     private const float IconSize = 0.46f;
     private const float Gap = 0.02f;
     private const float ColumnGap = 0.08f;
@@ -30,14 +36,20 @@ internal sealed partial class EffectCounter : Node3D
     /// <summary>From the bottom of the first column to the top of the last one.</summary>
     public IReadOnlyList<(StatusEffectId Effect, string Turns)> Shown { get; private set; } = [];
 
+    /// <summary>The number in the lowest row, 0 without the row.</summary>
+    public int Stacks { get; private set; }
+
     /// <summary>Width in tiles.</summary>
     public float Width { get; private set; }
 
     /// <summary>Height of one row in tiles.</summary>
     public float RowHeight { get; private set; }
 
-    public void Show(IReadOnlyDictionary<StatusEffectId, int> effects)
+    /// <param name="stacks">What the ability of the pawn has collected.</param>
+    /// <param name="maxStacks"><c>null</c> without a limit.</param>
+    public void Show(IReadOnlyDictionary<StatusEffectId, int> effects, int stacks = 0, int? maxStacks = null)
     {
+        Stacks = stacks;
         foreach (var part in GetChildren())
         {
             RemoveChild(part);
@@ -47,21 +59,29 @@ internal sealed partial class EffectCounter : Node3D
         // The same order every time, also for effects that end together.
         var ordered = effects.OrderBy(effect => effect.Value).ThenBy(effect => effect.Key.Value, StringComparer.Ordinal).ToList();
         // A new effect does not push out one that is already seen.
-        var places = ordered.OrderByDescending(effect => before.Contains(effect.Key)).Take(MaxShown).Select(effect => effect.Key).ToHashSet();
+        var places = ordered.OrderByDescending(effect => before.Contains(effect.Key)).Take(MaxShown - (stacks > 0 ? 1 : 0)).Select(effect => effect.Key).ToHashSet();
         Shown = [.. ordered.Where(effect => places.Contains(effect.Key))
             .Select(effect => (effect.Key, effect.Value.ToString()))];
-        Visible = Shown.Count > 0;
+        var rows = Shown.Select(row => (Icon: UiNames.Effect(row.Effect), Number: Number(row.Turns, Palette.Effect(row.Effect)))).ToList();
+        if (stacks > 0) rows.Insert(0, (UiNames.EffectStacks, Number(stacks.ToString(), UiColors.Cream)));
+        Visible = rows.Count > 0;
         if (!Visible) return;
 
-        var numbers = Shown.Select(row => Turns(row.Effect, row.Turns)).ToList();
-        var columns = (Shown.Count + RowsInColumn - 1) / RowsInColumn;
+        var numbers = rows.Select(row => row.Number).ToList();
+        var columns = (rows.Count + RowsInColumn - 1) / RowsInColumn;
         var numberWidth = numbers.Max(WidthOf);
-        var fullWidth = columns * (IconSize + Gap + numberWidth) + (columns - 1) * ColumnGap;
+        var limit = stacks > 0 && maxStacks is { } max ? Number(LimitSign + max, UiColors.Cream) : null;
+        if (limit is not null) limit.PixelSize *= LimitScale;
+        // After the number in the lowest row, which may be narrower than its column.
+        var limitWidth = limit is null ? 0 : WidthOf(limit) - LimitOverlap * WidthOf(numbers[0]);
+        var fullWidth = columns * (IconSize + Gap + numberWidth) + (columns - 1) * ColumnGap + limitWidth;
         // Numbers with two digits are wider.
-        var scale = Mathf.Min(columns == 1 ? RowScales[Shown.Count - 1] : ColumnScales[columns - 1], MaxWidth / fullWidth);
+        var scale = Mathf.Min(columns == 1 ? RowScales[rows.Count - 1] : ColumnScales[columns - 1], MaxWidth / fullWidth);
 
         foreach (var number in numbers) number.PixelSize *= scale;
         numberWidth *= scale;
+        limitWidth *= scale;
+        if (limit is not null) limit.PixelSize *= scale;
         var (icon, gap) = (IconSize * scale, Gap * scale);
         var column = icon + gap + numberWidth;
         Width = fullWidth * scale;
@@ -72,8 +92,15 @@ internal sealed partial class EffectCounter : Node3D
             var left = -Width / 2 + i / RowsInColumn * (column + ColumnGap * scale);
             // The bottom of the lowest row stays where it is with a single effect.
             var middle = (icon - IconSize) / 2 + i % RowsInColumn * RowHeight;
-            Add(Icon(Shown[i].Effect, icon), new Vector2(left + icon / 2, middle));
+            // Only the first column has the limit.
+            if (i >= RowsInColumn) left += limitWidth;
+            Add(Icon(rows[i].Icon, icon), new Vector2(left + icon / 2, middle));
             Add(numbers[i], new Vector2(left + column - numberWidth / 2, middle));
+            if (i == 0 && limit is not null)
+            {
+                var end = left + column - numberWidth / 2 + (0.5f - LimitOverlap) * WidthOf(numbers[0]);
+                Add(limit, new Vector2(end + WidthOf(limit) / 2, middle));
+            }
         }
     }
 
@@ -82,9 +109,9 @@ internal sealed partial class EffectCounter : Node3D
     {
         var sample = new Node3D();
         var digits = PawnPiece.Number(Vector3.Zero);
-        (digits.Text, digits.Visible) = ("0123456789", true);
+        (digits.Text, digits.Visible) = ("0123456789" + LimitSign, true);
         sample.AddChild(digits);
-        foreach (var effect in EffectsOnPawns) sample.AddChild(Icon(effect, IconSize));
+        foreach (var icon in EffectsOnPawns.Select(UiNames.Effect).Append(UiNames.EffectStacks)) sample.AddChild(Icon(icon, IconSize));
         return sample;
     }
 
@@ -96,10 +123,10 @@ internal sealed partial class EffectCounter : Node3D
         AddChild(part);
     }
 
-    private static Label3D Turns(StatusEffectId effect, string turns)
+    private static Label3D Number(string text, Color color)
     {
         var label = PawnPiece.Number(Vector3.Zero);
-        (label.Text, label.Modulate, label.Visible) = (turns, Palette.Effect(effect), true);
+        (label.Text, label.Modulate, label.Visible) = (text, color, true);
         return label;
     }
 
@@ -110,10 +137,9 @@ internal sealed partial class EffectCounter : Node3D
         return (font.GetStringSize(label.Text, fontSize: label.FontSize).X + label.OutlineSize / 2f) * label.PixelSize;
     }
 
-    private static Sprite3D Icon(StatusEffectId effect, float size)
+    private static Sprite3D Icon(string name, float size)
     {
         // An effect from a newer server has no picture in this version, so only its turns are seen.
-        var name = UiNames.Effect(effect);
         var texture = ResourceLoader.Exists(AssetFolders.Ui + name) ? Look.Ui(name) : null;
         return new Sprite3D
         {

@@ -17,6 +17,8 @@ internal static class Palette
     public static readonly Color Gold = new("ffd166");
     /// <summary>Marks of possible moves. No tile of the board has this color.</summary>
     public static readonly Color Move = new("4dff7c");
+    /// <summary>As <see cref="Move"/>, for leaving the start base. Lighter than the blue of the viewer, whose base it is seen on.</summary>
+    public static readonly Color Leave = new("28cdf2");
     /// <summary>The light over the board, and over the die next to the player's banner.</summary>
     public static readonly Color AmbientLight = new("d9d6f5"), Sun = new("fff1d8");
 

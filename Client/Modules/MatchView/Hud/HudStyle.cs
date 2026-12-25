@@ -8,7 +8,7 @@ namespace Runepawn.Client.MatchView.Hud;
 /// <summary>Small helpers for panels that the shared theme does not have.</summary>
 internal static class HudStyle
 {
-    /// <summary>The buttons on both sides of the round, which are easy to hit thanks to <see cref="TouchButton"/>.</summary>
+    /// <summary>The menu and the way back to the whole board, which are easy to hit thanks to <see cref="TouchButton"/>.</summary>
     public static readonly Vector2 MenuButton = new(112, 104);
 
     /// <summary>Bold letters with a dark edge, readable on any background.</summary>

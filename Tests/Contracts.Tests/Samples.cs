@@ -40,7 +40,7 @@ internal static class Samples
     [
         new(0, Commanders.Oracle, 1,
         [
-            new PawnState(Mine, PawnTypes.Wizard, Tile, 17, 2, true, [new StatusEffect(StatusEffects.Poison, 6, Theirs)], 2, 3, 1, 2),
+            new PawnState(Mine, PawnTypes.Wizard, Tile, 17, 2, true, [new StatusEffect(StatusEffects.Poison, 6, Theirs) { FromNextTurn = true }], 2, 3, 1, 2) { MaxStacks = 3 },
             new PawnState(new PawnRef(0, 0), PawnTypes.Wolf, new PawnLocation(PawnZone.StartBase, 0), null, null, false, []),
         ], 4, 2) { WaitingEffects = [StatusEffects.Speed, StatusEffects.Shield], TurnsToSureSix = 2 },
         new(1, Commanders.Oracle, null, []),
@@ -82,7 +82,7 @@ internal static class Samples
             [new MatchSeat(0, new PlayerSummary(Player, "Gość 1"), SeatController.Player), new MatchSeat(1, new PlayerSummary(Opponent, "Gość 2"), SeatController.Bot, true)],
             View, 41, 20_000, Prompt),
         new MatchUpdate(Match, 42, Events, View, 18_500, null),
-        new InactivityWarning(Match, 30_000), new SeatControlChanged(Match, 1, SeatController.Bot),
+        new InactivityWarning(Match, 30_000), new SeatControlChanged(Match, 1, SeatController.Bot, 120_000),
         new MatchEnded(Match, [1, 0], MatchEndReason.AllPawnsHome), new MatchEnded(Match, [], MatchEndReason.Aborted),
         new MatchEnded(Match, [0, 1], MatchEndReason.PlayersLeft), new MatchEnded(Match, [1, 0], MatchEndReason.RoundLimit),
         new MatchRewarded(Match, [new(RewardReason.Match, 80, 0), new(RewardReason.FirstWin, 100, 0), new(RewardReason.LevelUp, 100, 10)], 100, Wallet, Level),

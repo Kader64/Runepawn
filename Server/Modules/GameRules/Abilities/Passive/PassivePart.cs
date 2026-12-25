@@ -8,6 +8,9 @@ internal abstract class PassivePart
     public virtual bool AllowsCapturing => true;
     public virtual bool GivesImmunity => false;
 
+    /// <summary><c>null</c> when it collects nothing or without a limit.</summary>
+    public virtual int? MaxStacks(int players) => null;
+
     /// <summary>Tiles added to a dice move that starts on the track.</summary>
     public virtual int BonusSteps(Play play, PawnState pawn) => 0;
 
