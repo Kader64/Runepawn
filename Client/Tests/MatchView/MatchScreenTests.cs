@@ -418,6 +418,27 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task One_finger_moves_the_board_up_and_a_button_brings_it_back()
+    {
+        await OpenAsync(0, m => m.Prompt is not null);
+        var pawn = new PawnRef(0, 0);
+        var before = _screen.Stage.ScreenPosition(pawn);
+        var middle = new Vector2(500, _screen.Hud.FreeArea.Top + 300);
+
+        _screen._GuiInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = middle });
+        _screen._GuiInput(new InputEventMouseMotion { ButtonMask = MouseButtonMask.Left, Position = middle + Vector2.Up * 400, Relative = Vector2.Up * 400 });
+        _screen._GuiInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = middle + Vector2.Up * 400 });
+
+        var expected = before + Vector2.Up * _screen.Hud.BoardLift;
+        Check(_screen.Hud.BoardLift > 50 && _screen.Stage.ScreenPosition(pawn).DistanceTo(expected) < 2, $"The pawn is at {_screen.Stage.ScreenPosition(pawn)}, not {expected}.");
+        Check(_screen.Hud.WholeBoard.Visible, "The way back must be shown.");
+        Equal(0, _server.Submitted.Count);
+
+        _screen.Hud.WholeBoard.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(_screen.Stage.ScreenPosition(pawn).DistanceTo(before) < 2 && !_screen.Hud.WholeBoard.Visible, "The board must be back.");
+    }
+
+    [EngineTest]
     public async Task Tapping_a_marked_pawn_moves_it()
     {
         var update = await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is MovePawn));
@@ -611,6 +632,10 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             var board = hud.FreeArea;
             CheckButtons("turn");
             Check(board.Bottom - board.Top > 750, $"{size}: the board has only {board}.");
+            // The far edge of the tiles, under messages that come back over a board that was moved up.
+            var tiles = GetViewport().GetCamera3D().UnprojectPosition(new Vector3(0, 0, -6.5f)).Y - hud.BoardLift;
+            var messages = hud.GetChildren().OfType<MessageBar>().Single().GetGlobalRect().End.Y;
+            Check(tiles > messages, $"{size}: the messages end at {messages} and cover the tiles from {tiles}.");
 
             foreach (var pawn in Enumerable.Range(0, Board.PawnsPerPlayer).Select(slot => new PawnRef(0, slot)))
             {

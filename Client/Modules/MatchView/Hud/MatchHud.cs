@@ -117,6 +117,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <inheritdoc cref="HudLayout.FreeArea"/>
     public (float Top, float Bottom) FreeArea => _layout.FreeArea;
 
+    /// <inheritdoc cref="HudLayout.BoardLift"/>
+    public float BoardLift => _layout.BoardLift;
+
     public OpponentRow Opponents => _opponents;
     public RoundLine Round => _round;
     public CardRow Cards => _cards;

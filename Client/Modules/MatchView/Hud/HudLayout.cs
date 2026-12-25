@@ -44,6 +44,12 @@ internal sealed class HudLayout(Control hud)
         }
     }
 
+    /// <summary>
+    /// How far the player may move the board up, into the place of the messages. Half of it leaves every tile visible also when the
+    /// messages come back.
+    /// </summary>
+    public float BoardLift => Messages.Size.Y / 2;
+
     /// <summary>Tall screens get some air around the panels. Short ones give it to the board.</summary>
     public void Arrange()
     {

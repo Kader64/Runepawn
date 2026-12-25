@@ -14,6 +14,7 @@ The app and the server have to be updated together.
 - The Berserker can start its Rage only before the roll, so no turn of it is lost.
 - The extra roll for leaving the start base is no longer shown as an effect of the pawn, because any of your pawns can use it. An extra roll above a pawn is only for that pawn.
 - Double moves after 30 rounds and the end of the match after 60 (75 with more players) are turned off for now.
+- You can move the board a little up with a finger, into the place of the messages. The button for the whole board puts it back.
 - The board and the menu button no longer flash before the screen with the players at the start of a match.
 
 ## 0.9.0 (2026-12-25)
