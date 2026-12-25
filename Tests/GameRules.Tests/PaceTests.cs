@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 using Xunit;
@@ -144,6 +146,34 @@ public sealed class PaceTests
         var view = new GameRulesEngine(rules).GetView(game.State, 0);
         Assert.Equal((null, null), (view.DoubleMovesFromRound, view.LastRound));
     }
+
+    [Theory]
+    [InlineData(null, null, true, true)]
+    [InlineData("true", "true", true, true)]
+    [InlineData("false", null, false, true)]
+    [InlineData(null, "false", true, false)]
+    [InlineData("false", "false", false, false)]
+    public void Settings_of_the_server_turn_each_rule_off(string? doubleMoves, string? turnLimit, bool hasDoubleMoves, bool hasLimit)
+    {
+        var rules = WithSettings(doubleMoves, turnLimit);
+        foreach (var players in new[] { 2, 4 })
+        {
+            var view = rules.GetView(new Scenario(players: players).State, 0);
+            Assert.Equal((hasDoubleMoves, hasLimit), (view.DoubleMovesFromRound is not null, view.LastRound is not null));
+        }
+    }
+
+    [Fact]
+    public void Setting_that_is_not_true_or_false_is_an_error() =>
+        Assert.Throws<InvalidOperationException>(() => WithSettings("no", null));
+
+    private static IGameRules WithSettings(string? doubleMoves, string? turnLimit) => new ServiceCollection()
+        .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["GameRules:DoubleMoves"] = doubleMoves,
+            ["GameRules:TurnLimit"] = turnLimit,
+        }).Build())
+        .AddGameRules().BuildServiceProvider().GetRequiredService<IGameRules>();
 
     [Fact]
     public void Impossible_limit_stops_the_start() =>

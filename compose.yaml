@@ -47,6 +47,10 @@ services:
     entrypoint: ["/bin/sh", "-ec", "set -a; . /secrets/server.env; exec dotnet Runepawn.Server.Host.dll"]
     volumes:
       - secrets:/secrets:ro
+    environment:
+      # Switches for comparing matches, see Server/Host/README.md.
+      GameRules__DoubleMoves: ${DOUBLE_MOVES:-true}
+      GameRules__TurnLimit: ${TURN_LIMIT:-true}
     ports:
       - "8080:8080"
     restart: unless-stopped
