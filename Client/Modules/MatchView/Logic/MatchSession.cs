@@ -14,7 +14,6 @@ namespace Runepawn.Client.MatchView.Logic;
 internal sealed class MatchSession(
     IMatchClient client,
     ILoadoutClient? loadouts,
-    IMatchmakingClient? matchmaking,
     IClientEventBus events,
     IMatchStage stage,
     IMatchHud hud,
@@ -65,7 +64,7 @@ internal sealed class MatchSession(
     }
 
     /// <summary>Finds the player's match and joins it. Also the Try again button.</summary>
-    public async Task EnterAsync(bool isRetry = false)
+    public async Task EnterAsync()
     {
         hud.ShowProblem(null);
         var active = await client.GetActiveMatchAsync(_closing.Token);
@@ -77,9 +76,7 @@ internal sealed class MatchSession(
         }
         if (active.Value!.Match is not { } match)
         {
-            // The player saw the match, or a problem with it, so they must know what happened to it.
-            if (_match is not null || isRetry) await EndWithoutResultAsync();
-            else leave();
+            GoToMenu();
             return;
         }
 
@@ -211,7 +208,7 @@ internal sealed class MatchSession(
                 break;
             case ErrorCode.MatchNotFound:
             case ErrorCode.MatchAlreadyEnded:
-                await EndWithoutResultAsync();
+                GoToMenu();
                 break;
             case { } code:
                 hud.ShowProblem(MatchProblem.LoadFailed, code);
@@ -433,7 +430,7 @@ internal sealed class MatchSession(
             var gaveUp = _wasOffline && state == ConnectionState.Disconnected;
             _wasOffline = true;
             hud.ShowOnline(false);
-            if (gaveUp) _ = EnterAsync(isRetry: true);
+            if (gaveUp) _ = EnterAsync();
             return;
         }
 
@@ -450,19 +447,17 @@ internal sealed class MatchSession(
         if (_ended) return;
         var active = await client.GetActiveMatchAsync(_closing.Token);
         if (_closing.IsCancellationRequested || _ended || active.Value is not { } value) return;
-        if (value.Match != _match) await EndWithoutResultAsync();
+        if (value.Match != _match) GoToMenu();
     }
 
-    /// <summary>The server tells nothing more about this match, so only the penalty says whether the player lost it by being away.</summary>
-    private async Task EndWithoutResultAsync()
+    /// <summary>The server tells nothing more about this match. The menu shows the penalty, if there is one.</summary>
+    private void GoToMenu()
     {
         // The result may already be waiting behind the last animations.
         if (_queue.Any(r => r.Message is MatchEnded)) return;
         _ended = true;
         _playback.Cancel();
         _queue.Clear();
-        hud.ShowOnline(true);
-        var penalty = matchmaking is null ? null : (await matchmaking.GetLeavePenaltyAsync(_closing.Token)).Value;
-        if (!_closing.IsCancellationRequested) hud.ShowProblem(MatchProblem.EndedWhileAway, blockedForMs: penalty?.BlockedForMs ?? 0);
+        leave();
     }
 }

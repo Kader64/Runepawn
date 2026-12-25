@@ -49,7 +49,6 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
         _session = new MatchSession(
             _services.GetRequiredService<IMatchClient>(),
             _services.GetService<ILoadoutClient>(),
-            _services.GetService<IMatchmakingClient>(),
             _services.GetRequiredService<IClientEventBus>(),
             Stage, Hud, () => navigator.Show(ScreenId.Home), Now);
 
@@ -58,7 +57,7 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
         Hud.PresenceConfirmed += () => Run(_session.ConfirmPresenceAsync());
         Hud.ReturnTimePassed += () => Run(_session.CheckStillActiveAsync());
         Hud.DieThrown += Stage.PlayDiceSound;
-        Hud.RetryPressed += () => Run(_session.EnterAsync(isRetry: true));
+        Hud.RetryPressed += () => Run(_session.EnterAsync());
         Hud.WholeBoardPressed += () => { _zoom.Reset(); ShowZoom(); };
         Hud.FinishConfirmed += () => Run(_session.FinishAsync());
         Hud.LeaveConfirmed += () => Run(_session.LeaveAsync());

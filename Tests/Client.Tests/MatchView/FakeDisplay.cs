@@ -149,8 +149,7 @@ internal sealed class FakeHud(FakeStage stage) : IMatchHud
     public void ShowInactivityWarning(long? endsAt) => WarningEndsAt = endsAt;
     public void ShowController(int seat, SeatController controller, int? returnTimeLeftMs) => Controllers[seat] = controller;
     public void ShowOnline(bool online) => Online = online;
-    public int BlockedForMs { get; private set; }
-    public void ShowProblem(MatchProblem? problem, ErrorCode? error = null, int blockedForMs = 0) => (Problem, BlockedForMs) = (problem, blockedForMs);
+    public void ShowProblem(MatchProblem? problem, ErrorCode? error = null) => Problem = problem;
     public void ShowResult(IReadOnlyList<int> places, MatchEndReason reason) => Result = (places.Count > 0 ? places[0] : null, reason);
 }
 

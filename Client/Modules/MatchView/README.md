@@ -7,7 +7,6 @@ The match screen: 3D board, players, die, legal moves, abilities, turn time, ina
 | Contract | How MatchView uses it |
 | --- | --- |
 | `IMatchClient` | Finds the active match, joins it, sends actions and presence, leaves it |
-| `IMatchmakingClient` | Only `GetLeavePenaltyAsync`, for the window about a match that ended without the player |
 | `ISettingsStore` | Volume in the menu of the match. Optional |
 | `ILoadoutClient.GetCatalogAsync` | Names, descriptions and kinds of abilities on the pawn card. Optional |
 | `IClientEventBus` | `MatchSnapshot`, `MatchUpdate`, `MatchEnded`, `InactivityWarning`, `SeatControlChanged`, `ConnectionStateChanged` |

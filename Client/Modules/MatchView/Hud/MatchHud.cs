@@ -445,7 +445,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private void KeepMessagesClear() =>
         _messages.Sides = _wholeBoard.Visible || !_opponents.HasRoomForMenu ? HudStyle.MenuButton.X + Spacing.Label : 0;
 
-    public void ShowProblem(MatchProblem? problem, ErrorCode? error = null, int blockedForMs = 0)
+    public void ShowProblem(MatchProblem? problem, ErrorCode? error = null)
     {
         var detail = error is null ? "" : _localizer.Translate("error." + error);
         switch (problem)
@@ -456,11 +456,6 @@ internal sealed partial class MatchHud : Control, IMatchHud
             case MatchProblem.LoadFailed:
                 CloseWindows();
                 _message.Open("matchview.problem.load", detail, canRetry: true);
-                break;
-            case MatchProblem.EndedWhileAway:
-                CloseWindows();
-                _message.Open("matchview.problem.ended", _localizer.Translate("matchview.problem.ended_text"),
-                    penalty: blockedForMs > 0 ? _localizer.Translate("matchview.problem.penalty", (blockedForMs + 59_999) / 60_000) : "");
                 break;
         }
     }

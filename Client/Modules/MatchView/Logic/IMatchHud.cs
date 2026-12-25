@@ -9,8 +9,6 @@ internal enum MatchProblem
 {
     /// <summary>The match could not be loaded. The player may try again.</summary>
     LoadFailed,
-    /// <summary>The match ended while the player was offline, so the result is unknown.</summary>
-    EndedWhileAway,
 }
 
 /// <summary>Everything drawn over the board.</summary>
@@ -47,8 +45,7 @@ internal interface IMatchHud
     /// <param name="returnTimeLeftMs">As in <see cref="SeatControlChanged"/>.</param>
     void ShowController(int seat, SeatController controller, int? returnTimeLeftMs);
     void ShowOnline(bool online);
-    /// <param name="blockedForMs">How long the penalty for leaving still closes the matches against players.</param>
-    void ShowProblem(MatchProblem? problem, ErrorCode? error = null, int blockedForMs = 0);
+    void ShowProblem(MatchProblem? problem, ErrorCode? error = null);
     /// <param name="places">All seats, from the first place to the last. Empty when the match was aborted.</param>
     void ShowResult(IReadOnlyList<int> places, MatchEndReason reason);
 }

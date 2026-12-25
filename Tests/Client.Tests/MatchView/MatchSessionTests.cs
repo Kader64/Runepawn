@@ -25,7 +25,7 @@ public sealed class MatchSessionTests : IDisposable
     public MatchSessionTests()
     {
         _hud = new FakeHud(_stage);
-        _session = new MatchSession(_server, _server, _server, _bus, _stage, _hud, () => _left = true, () => _now);
+        _session = new MatchSession(_server, _server, _bus, _stage, _hud, () => _left = true, () => _now);
     }
 
     public void Dispose() => _session.Dispose();
@@ -301,17 +301,16 @@ public sealed class MatchSessionTests : IDisposable
     }
 
     [Fact]
-    public async Task Player_who_returns_too_late_learns_that_the_match_is_over()
+    public async Task Player_who_returns_too_late_goes_to_the_menu()
     {
         await EnterAsync();
         _bus.Publish(new SeatControlChanged(Match, 0, SeatController.Bot, 120_000));
         _server.Active = Result<ActiveMatchResponse>.Ok(new((MatchId?)null));
 
-        _server.BlockedForMs = 90_000;
-
         await _session.CheckStillActiveAsync();
 
-        Assert.Equal((MatchProblem.EndedWhileAway, 90_000), (_hud.Problem, _hud.BlockedForMs));
+        Assert.True(_left);
+        Assert.Null(_hud.Problem);
     }
 
     [Fact]
@@ -328,20 +327,19 @@ public sealed class MatchSessionTests : IDisposable
     }
 
     [Fact]
-    public async Task Retry_after_the_match_is_over_says_so()
+    public async Task Retry_after_the_match_is_over_leads_to_the_menu()
     {
         _server.Active = Result<ActiveMatchResponse>.Fail(ErrorCode.NoConnection);
         await _session.StartAsync();
         _server.Active = Result<ActiveMatchResponse>.Ok(new((MatchId?)null));
 
-        await _session.EnterAsync(isRetry: true);
+        await _session.EnterAsync();
 
-        Assert.False(_left);
-        Assert.Equal(MatchProblem.EndedWhileAway, _hud.Problem);
+        Assert.True(_left);
     }
 
     [Fact]
-    public async Task Match_that_ended_offline_has_a_message()
+    public async Task Match_that_ended_offline_leads_to_the_menu()
     {
         await EnterAsync();
         _bus.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting));
@@ -351,7 +349,7 @@ public sealed class MatchSessionTests : IDisposable
         _bus.Publish(new ConnectionStateChanged(ConnectionState.Connected));
 
         Assert.True(_hud.Online);
-        Assert.Equal(MatchProblem.EndedWhileAway, _hud.Problem);
+        Assert.True(_left);
     }
 
     [Fact]

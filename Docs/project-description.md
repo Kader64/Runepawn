@@ -93,7 +93,7 @@ A player without a pawn on the board, which means on the track or the home lane,
 - After a turn with no action, the player sees a warning with a 30 s countdown. The game continues meanwhile.
 - After 30 s the player is disconnected: the bot takes control, the opponent is informed, and the player sees a window with a button to return.
 - From then on the player has 2 minutes to return. The opponents see "Bot" and the time left instead of the name. Every absence gives the whole 2 minutes again.
-- After 2 minutes the player is out of the match, exactly as if they had left it: see [Leaving a match](#leaving-a-match). On returning to the game the player reads that the match is over and how long the penalty lasts. A match against bots ends, without a penalty.
+- After 2 minutes the player is out of the match, exactly as if they had left it: see [Leaving a match](#leaving-a-match). On returning to the game the player is taken to the menu, which counts down the penalty. A match against bots ends, without a penalty.
 - The player can return and regain control during that time. During the warning, touching the screen anywhere is enough.
 - A player who has not returned before the end of the match gets no reward, also when the bot wins it for them.
 
