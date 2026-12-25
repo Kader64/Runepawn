@@ -2,10 +2,6 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
-## Next version
-
-- Effects without an end stand at the bottom above a pawn, right over what its ability has collected.
-
 ## 0.9.0 (2026-12-25)
 
 The app and the server have to be updated together.
@@ -31,6 +27,7 @@ The app and the server have to be updated together.
 - A touch of your name in the menu opens your profile: level, collection, statistics of every mode, favorite pawns and commander, and the last matches with the points they gave.
 - The name can be changed in the profile, once a day.
 - A search cancelled right after it began could go on in the server. Now it always ends.
+- Effects without an end stand at the bottom above a pawn, right over what its ability has collected.
 
 ## 0.8.1 (2026-12-25)
 
