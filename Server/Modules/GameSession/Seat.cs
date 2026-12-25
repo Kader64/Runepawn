@@ -30,4 +30,7 @@ internal sealed class Seat(int index, PlayerSummary player, bool isBot)
 
     /// <summary>Decisions made by the player. The server made the other ones up to <see cref="LastActionNumber"/>.</summary>
     public HashSet<long> AcceptedActions { get; } = [];
+
+    /// <summary>Enemy pawns captured, own pawns lost and pawns brought home, until the player left for good.</summary>
+    public (int Captured, int Lost, int Home) Score { get; set; }
 }

@@ -9,6 +9,9 @@ internal sealed partial class BalancePlate : Panel
 {
     public static readonly Vector2 PlateSize = new(328, 88);
 
+    private const float ReceiveScale = 1.25f;
+    private const float ReceiveSeconds = 0.15f;
+
     private readonly Label _number = new()
     {
         ThemeTypeVariation = ThemeVariations.BalanceLabel,
@@ -23,6 +26,7 @@ internal sealed partial class BalancePlate : Panel
         TextureFilter = TextureFilterEnum.LinearWithMipmaps,
         MouseFilter = MouseFilterEnum.Ignore,
     };
+    private Tween? _jump;
 
     // Godot needs a constructor without parameters.
     public BalancePlate()
@@ -35,6 +39,9 @@ internal sealed partial class BalancePlate : Panel
     [Export] public Currency Currency { get; set; }
 
     public string Text => _number.Text;
+
+    /// <summary>The icon on the screen, for what flies to it.</summary>
+    public Rect2 IconArea => GetGlobalTransform() * new Rect2(_icon.Position, _icon.Size);
 
     public override void _Ready()
     {
@@ -49,6 +56,17 @@ internal sealed partial class BalancePlate : Panel
     }
 
     public void Show(int amount) => _number.Text = Look.Number(amount);
+
+    /// <summary>As <see cref="Show"/>, and the icon jumps, because something has just landed in it.</summary>
+    public void Receive(int amount)
+    {
+        Show(amount);
+        _jump?.Kill();
+        _icon.PivotOffset = _icon.Size / 2;
+        _icon.Scale = Vector2.One * ReceiveScale;
+        _jump = CreateTween();
+        _jump.TweenProperty(_icon, "scale", Vector2.One, ReceiveSeconds);
+    }
 
     private void Arrange()
     {

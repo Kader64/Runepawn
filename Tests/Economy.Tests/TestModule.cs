@@ -7,12 +7,13 @@ using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
 using Runepawn.Contracts.Server;
 
 namespace Runepawn.Server.Economy.Tests;
 
 /// <summary>The module as the Host sees it, on a real database, with fakes for the other modules and its own numbers.</summary>
-internal sealed class TestModule : IPlayerNotifier, IAsyncDisposable
+internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IAsyncDisposable
 {
     /// <summary>Fixed, so that a change of the real balance breaks no test.</summary>
     public const string Balance = """
@@ -28,7 +29,7 @@ internal sealed class TestModule : IPlayerNotifier, IAsyncDisposable
           "shop": { "giftCrowns": 30, "cheaperPawnsPerDay": 2, "cheaperPawnPercent": 20, "wholeSetPercent": 20, "completeSetRunes": 50 },
           "matches": {
             "crownsByPlace": { "2": [80, 40], "4": [200, 130, 90, 60] },
-            "winPoints": 100, "otherPoints": 60, "firstWinCrowns": 100,
+            "pointsByPlace": { "2": [100, 60], "4": [250, 190, 150, 120] }, "firstWinCrowns": 100,
             "againstBots": { "winCrowns": 20, "otherCrowns": 10, "winPoints": 25, "otherPoints": 15, "rewardedPerDay": 2 }
           },
           "levels": { "firstLevelPoints": 200, "morePointsPerLevel": 50, "crowns": 100, "runes": 10, "crownsForLevel": { "2": 300 } }
@@ -48,7 +49,7 @@ internal sealed class TestModule : IPlayerNotifier, IAsyncDisposable
         }).Build();
         _services = new ServiceCollection()
             .AddSingleton<IConfiguration>(configuration).AddLogging()
-            .AddSingleton<TimeProvider>(Clock).AddSingleton<ILoadoutService>(Loadouts).AddSingleton<IPlayerNotifier>(this)
+            .AddSingleton<TimeProvider>(Clock).AddSingleton<ILoadoutService>(Loadouts).AddSingleton<IPlayerNotifier>(this).AddSingleton<IServerEventBus>(this)
             .AddEconomy().Replace(ServiceDescriptor.Singleton(EconomyBalance.Parse(Balance)))
             .BuildServiceProvider(validateScopes: true);
     }
@@ -56,6 +57,8 @@ internal sealed class TestModule : IPlayerNotifier, IAsyncDisposable
     public FakeClock Clock { get; } = new();
     public FakeLoadouts Loadouts { get; } = new();
     public ConcurrentQueue<(PlayerId Player, MatchRewarded Message)> Sent { get; } = new();
+
+    public ConcurrentQueue<IServerEvent> Published { get; } = new();
 
     public static async Task<TestModule> StartAsync(string connectionString)
     {
@@ -81,11 +84,18 @@ internal sealed class TestModule : IPlayerNotifier, IAsyncDisposable
 
     /// <summary>Everyone in <paramref name="places"/> is in the match, <c>null</c> is a bot.</summary>
     public static MatchCompleted Match(params PlayerId?[] places) => new(
-        MatchId.New(), [.. places.OfType<PlayerId>()], places[0], MatchEndReason.AllPawnsHome, DateTimeOffset.UnixEpoch, places, []);
+        MatchId.New(), [.. places.OfType<PlayerId>()], places[0], MatchEndReason.AllPawnsHome, DateTimeOffset.UnixEpoch, places, [],
+        GameMode.Duel1v1, DateTimeOffset.UnixEpoch, 1, []);
 
     public Task SendAsync(PlayerId player, ServerMessage message, CancellationToken cancellationToken = default)
     {
         Sent.Enqueue((player, (MatchRewarded)message));
+        return Task.CompletedTask;
+    }
+
+    public Task PublishAsync<TEvent>(TEvent serverEvent, CancellationToken cancellationToken = default) where TEvent : IServerEvent
+    {
+        Published.Enqueue(serverEvent);
         return Task.CompletedTask;
     }
 

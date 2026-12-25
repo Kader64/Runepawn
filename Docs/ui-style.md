@@ -27,11 +27,21 @@ Sizes are in units of the 1080 wide viewport. In the code they are in [`Client/U
 
 ## Header
 
-Every screen of the menu except Battle and the loadout starts with `ScreenHeader`: a bar 136 high with the title 96 on the left. The content starts 72 below the bar, and at least 40 on a short screen, unless the screen scrolls. The title keeps 41 between its baseline and the gold line. Only the shop shows the balances in it. The list scrolls under the bar.
+Every screen of the menu except Battle and the loadout starts with `ScreenHeader`: a bar 136 high with the title 96 on the left. A screen that lies over the tabs has the button to go back on the right, 216 x 96. The content starts 72 below the bar, and at least 40 on a short screen, unless the screen scrolls. The title keeps 41 between its baseline and the gold line. Only the shop shows the balances in it. The list scrolls under the bar.
 
 The loadout has no bar and no title, because the tab bar already says where the player is. It starts with the tabs of the loadouts, which scroll away with the list. The balances appear at the top only while something is for sale in an open window.
 
 A section of the loadout has its name on the left and the line with gems after it. Ribbons are only for the sets.
+
+## Blocks with numbers
+
+The profile is a list of blocks over `background_runes.svg`, which has one color, so that the texts are easy to read.
+
+- A block is a `BlockPanel`: `night`, corners 26, a gold frame of 8. The same without gold, `QuietBlockPanel`, is for what matters less, e.g. a match that was not won.
+- A block with one number is 192 high: the number 84 in the accent color, 24 below it the label 40. A block with a line of text is 120 high.
+- The space above the letters and below them is the same. It is measured to the capital letters and to the inside of the frame, not to the line of text. `Look.Letters` places a text this way.
+- A number never gets smaller to fit. From a million it is shortened, e.g. 1.2M.
+- Bars of parts (`ValueBar`) are 32 high in a list and 44 alone. The most important one is gold, the others are violet.
 
 ## Alignment
 
@@ -45,6 +55,7 @@ A section of the loadout has its name on the left and the line with gems after i
 - A dark card is one the player can do nothing with here: owned in the shop, not owned in the loadout. A character of the loadout has only the plate "Equipped" in the place of a price, and its pawns come first in the list. No check marks on cards.
 - Every card gets a little smaller under the finger.
 - Rays of light, behind what the player has just bought and behind the winner, start in the middle of what is in front of them and make a whole turn in 24 seconds.
+- Crowns and Runes from a match appear on the front of the podium, below the pawns, as large amounts, e.g. +180, for about a second. Then up to 12 coins and crystals fly to the balances one after another. The balance grows and its icon jumps a little with each one that lands. All of it takes less than 3 seconds, blocks nothing, and ends at once when the player opens another tab.
 - A button that is blocked, e.g. by a price that is too high, looks switched off but still answers: it moves a little to the sides, and the reason (the balance and the note) gets a red tint that fades. Nothing jumps or grows. When the reason is on another screen, it is written below the button and the touch opens that screen.
 - A character card always has the icon that says what limits the ability, on every screen.
 - A question, a choice or a message uses one window, `TitledWindow`: the title 84, the line, the content, the main button and below it the other one. Only the color of the title may differ. It has a cross only when the player may leave without choosing.
@@ -141,6 +152,7 @@ One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold
 - Icons in the tab bar are violet, and gold when chosen.
 - Crowns are a round gold coin with a crown. Runes are a cyan crystal with a flat front face and the rune Mannaz, with the same round ends as the runes in the backgrounds. The two differ in shape, not only in color.
 - Runes come from `RUNES` in `shapes.py`. Do not use runes known today as signs of extremist groups, such as Othala, Algiz, Tiwaz and Sowilo.
+- The icon of the game is the die from the match with six on top, in a full circle of glowing runes, over the sunset and mountains of the menu. No pawns and no text. Everything important is inside the circle that Android leaves of an icon.
 
 ## Pictures and 3D
 

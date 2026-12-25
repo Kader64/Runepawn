@@ -7,7 +7,7 @@ namespace Runepawn.Client.Menu;
 /// <summary>The players who already wait for the same match, and the free places.</summary>
 internal sealed partial class SearchPlayers : Control
 {
-    private const int Side = 128, Gap = 28;
+    private const int Side = 128, Gap = Spacing.Parts;
 
     private static readonly string[] Avatars = [ThemeVariations.BlueAvatarPanel, ThemeVariations.RedAvatarPanel, ThemeVariations.GreenAvatarPanel];
 

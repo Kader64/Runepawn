@@ -54,6 +54,7 @@ godot --headless --path Client --import
 | `icons.py`, `backgrounds.py`, `shop.py` | Symbols, ornaments, backgrounds, and the wall and windows of the shop |
 | `build_ui.py` | All frames, the logo and `Client/App/Theme/runepawn_theme.tres`. Needs `fonttools` |
 | `build_pictures.py` | The podium, rendered in 3D. Needs Pillow, Node and `npm install` in `pictures/` |
+| `build_icon.py` | The icon of the game in `Client/Icon`: two layers and a one-color picture for Android, and `icon.png` for Windows and the window. Needs `pip install bpy`, Pillow and `npm install` in `pictures/` |
 | `build_cards.py` | The figures on the character cards, drawn from the 3D models. Needs the same as `build_pictures.py`, and NumPy and SciPy |
 
 A new file or variation also needs its name in the contracts. `Tests/Client.Tests/App/UiFilesTests.cs` compares them. Commit the `.import` files.

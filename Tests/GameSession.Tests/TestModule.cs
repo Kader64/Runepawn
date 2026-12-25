@@ -8,6 +8,7 @@ using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
 using Runepawn.Contracts.Server;
 using Xunit;
 
@@ -53,6 +54,8 @@ internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IPlayerDire
     public HashSet<PlayerId> UnknownPlayers { get; } = [];
 
     public IGameSessionService Service => _services.GetRequiredService<IGameSessionService>();
+
+    public IMatchArchive Archive => _services.GetRequiredService<IMatchArchive>();
 
     public static async Task<TestModule> StartAsync(string connectionString)
     {
@@ -150,7 +153,8 @@ internal sealed class TestMatch(TestModule module)
         return match;
     }
 
-    public MatchFound Found => new(Id, [.. new[] { A, B, C }.Take(PlayerCount)], Bots: Bots);
+    public MatchFound Found => new(Id, [.. new[] { A, B, C }.Take(PlayerCount)],
+        Bots > 0 ? GameMode.BotMatch : PlayerCount > 2 ? GameMode.FourPlayers : GameMode.Duel1v1, Bots);
 
     public IReadOnlyList<ServerMessage> SentTo(PlayerId player) =>
         [.. module.Sent.Where(sent => sent.Player == player).Select(sent => sent.Message)];

@@ -52,7 +52,7 @@ internal sealed class Account
         int points;
         if (againstPlayers)
         {
-            points = hasWon ? matches.WinPoints : matches.OtherPoints;
+            points = matches.PointsByPlace[players][place];
             rewards.Add(new Reward(RewardReason.Match, matches.CrownsByPlace[players][place], 0));
             if (hasWon && !HasWonToday)
             {

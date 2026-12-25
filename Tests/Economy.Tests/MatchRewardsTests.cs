@@ -1,6 +1,7 @@
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Server;
 using Runepawn.Tests;
 using Xunit;
 
@@ -37,7 +38,10 @@ public sealed class MatchRewardsTests(Database database) : IClassFixture<Databas
     {
         await _module.CompleteAsync(TestModule.Match(_a, _b, _c, _d));
 
-        Assert.Equal([200, 130, 90, 60], new[] { _a, _b, _c, _d }.Select(player => SentTo(player).Rewards[0].Crowns));
+        PlayerId[] players = [_a, _b, _c, _d];
+        Assert.Equal([200, 130, 90, 60], players.Select(player => SentTo(player).Rewards[0].Crowns));
+        Assert.Equal([250, 190, 150, 120], players.Select(player => SentTo(player).Points));
+        Assert.Equal([250, 190, 150, 120], _module.Published.Cast<MatchPaid>().Select(paid => paid.Points));
     }
 
     [Fact]

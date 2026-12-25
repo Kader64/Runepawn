@@ -5,7 +5,7 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 | Folder | Contents |
 | --- | --- |
 | `Common` | ids, `Error` and `Result`, protocol version, REST routes, hub method names |
-| `Identity`, `Loadout`, `Economy`, `Matchmaking`, `Match` | messages and the server interface of the module (`Match` is GameSession) |
+| `Identity`, `Loadout`, `Economy`, `Matchmaking`, `Match`, `Statistics` | messages and the server interface of the module (`Match` is GameSession) |
 | `Game` | game state, actions, events, `IGameRules`, `IBotPlayer` |
 | `Server` | server bus and events, `IPlayerNotifier` |
 | `Client` | client bus, screens, settings, Network interfaces |
@@ -22,12 +22,14 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 | `ILoadoutService` | Loadout | Host, Matchmaking, GameSession, Economy |
 | `IEconomyService` | Economy | Host |
 | `IMatchmakingService` | Matchmaking | Host |
+| `IStatisticsService` | Statistics | Host |
 | `IGameSessionService` | GameSession | Host |
+| `IMatchArchive` | GameSession | Statistics |
 | `IGameRules` | GameRules | GameSession |
 | `IBotPlayer` | Bot | GameSession |
 | `IClientEventBus`, `IScreenNavigator`, `ILocalizer` | App | client modules |
 | `ISettingsStore` | Menu | App, client modules |
-| `ISessionClient`, `ILoadoutClient`, `IEconomyClient`, `IMatchmakingClient`, `IMatchClient` | Network | client modules |
+| `ISessionClient`, `ILoadoutClient`, `IEconomyClient`, `IProfileClient`, `IMatchmakingClient`, `IMatchClient` | Network | client modules |
 | `IScreen` | Menu, LoadoutView, MatchView | App |
 | `IBackButtonHandler` (optional) | any screen | App |
 
@@ -40,7 +42,7 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 5. The active player receives an `ActionPrompt` with a number and the list of legal actions, and answers with `SubmitAction` carrying that number.
 6. All players receive `MatchUpdate`: the events to play and the state after them.
 7. A player with all pawns home gets a place (`PlayerFinished`) and has no more turns. When only one player is left, or the last round is over, GameSession sends `MatchEnded` and publishes `MatchCompleted`.
-8. Economy pays the players and sends each of them `MatchRewarded`.
+8. Economy pays the players, sends each of them `MatchRewarded` and publishes `MatchPaid`. Statistics saves the match for the profile.
 
 A player who calls `LeaveMatch` is out at once. GameSession publishes `PlayerLeftMatch`, and Matchmaking lets the player search again or blocks the search for a while: `JoinQueue` then returns `SearchBlocked` with `RetryAfterMs`.
 

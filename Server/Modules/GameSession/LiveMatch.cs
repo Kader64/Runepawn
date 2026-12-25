@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
 using Runepawn.Contracts.Server;
 
 namespace Runepawn.Server.GameSession;
@@ -56,6 +57,12 @@ internal sealed class LiveMatch : IDisposable
     public IReadOnlyList<PlayerId> Forfeiters
     {
         get { lock (_lock) return _flow.Forfeiters; }
+    }
+
+    /// <summary>What only the flow knows about an ended match.</summary>
+    public (GameMode Mode, int Rounds, IReadOnlyList<PlayerResult> Results) Summary
+    {
+        get { lock (_lock) return (_flow.Mode, _flow.Round, _flow.Results); }
     }
 
     /// <summary>Completes when everything about the players who have left so far is done.</summary>

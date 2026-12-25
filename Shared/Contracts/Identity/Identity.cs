@@ -34,6 +34,19 @@ public sealed record AuthResponse(
     public override string ToString() => $"{nameof(AuthResponse)} {{ Player = {Player} }}";
 }
 
+/// <param name="NameChangeInMs">Time until the player can change the name, at the moment of sending. 0 when they can do it now.</param>
+public sealed record ProfileResponse(string DisplayName, DateTimeOffset JoinedAt, int NameChangeInMs) : Message;
+
+/// <param name="Name">
+/// From <see cref="MinLength"/> to <see cref="MaxLength"/> characters: letters without accents, Polish letters, digits, and single spaces
+/// inside. Names are not unique.
+/// </param>
+public sealed record ChangeNameRequest(string Name) : Message
+{
+    public const int MinLength = 3;
+    public const int MaxLength = 14;
+}
+
 /// <summary>Player data visible to others.</summary>
 public sealed record PlayerSummary(PlayerId Player, string DisplayName);
 
@@ -45,6 +58,14 @@ public interface IIdentityService
 
     /// <summary>Revokes the refresh token. The account and the device secret remain.</summary>
     Task<Result> LogoutAsync(PlayerId player, LogoutRequest request, CancellationToken cancellationToken = default);
+
+    Task<Result<ProfileResponse>> GetProfileAsync(PlayerId player, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Returns <see cref="ErrorCode.InvalidName"/> or <see cref="ErrorCode.NameChangeBlocked"/> when it is refused. The current name again
+    /// changes nothing and does not count. A match in progress keeps the old name.
+    /// </summary>
+    Task<Result<ProfileResponse>> ChangeNameAsync(PlayerId player, ChangeNameRequest request, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Implemented by Identity, called by GameSession and Matchmaking.</summary>

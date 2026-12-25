@@ -45,6 +45,44 @@ public sealed class IdentityTests(Database database) : IClassFixture<Database>, 
     }
 
     [Fact]
+    public async Task Name_can_be_changed_at_once_and_then_once_a_day()
+    {
+        var player = (await LoginAsync(_device)).Player;
+        var joined = _module.Clock.GetUtcNow();
+        Assert.Equal(0, (await _module.Identity.GetProfileAsync(player)).Value!.NameChangeInMs);
+        _module.Clock.Advance(TimeSpan.FromHours(1));
+
+        var changed = (await ChangeAsync("Żółw 7")).Value!;
+        Assert.Equal(("Żółw 7", 86_400_000), (changed.DisplayName, changed.NameChangeInMs));
+        Assert.Equal(joined, changed.JoinedAt, TimeSpan.FromMilliseconds(1));
+        Assert.Equal("Żółw 7", (await _module.Directory.FindAsync(player))!.DisplayName);
+
+        _module.Clock.Advance(TimeSpan.FromHours(23));
+        Assert.True((await ChangeAsync("Żółw 7")).IsSuccess);
+        Assert.Equal(new Error(ErrorCode.NameChangeBlocked, null, 3_600_000), (await ChangeAsync("Lis")).Error);
+        _module.Clock.Advance(TimeSpan.FromHours(1));
+        Assert.Equal("Lis", (await ChangeAsync("Lis")).Value!.DisplayName);
+
+        Task<Result<ProfileResponse>> ChangeAsync(string name) => _module.Identity.ChangeNameAsync(player, new ChangeNameRequest(name));
+    }
+
+    [Theory]
+    [InlineData("Li")]
+    [InlineData("Nazwa15znakow12")]
+    [InlineData(" Lis")]
+    [InlineData("Lis  Pies")]
+    [InlineData("Lis\n")]
+    [InlineData("Lis_1")]
+    [InlineData("Лис")]
+    public async Task Wrong_name_is_refused(string name)
+    {
+        var player = await LoginAsync(_device);
+
+        Assert.Equal(ErrorCode.InvalidName, (await _module.Identity.ChangeNameAsync(player.Player, new ChangeNameRequest(name))).Error?.Code);
+        Assert.Equal(player.DisplayName, (await _module.Identity.GetProfileAsync(player.Player)).Value!.DisplayName);
+    }
+
+    [Fact]
     public async Task Wrong_secret_is_rejected()
     {
         await LoginAsync(_device);

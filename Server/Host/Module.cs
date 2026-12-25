@@ -4,6 +4,7 @@ using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
+using Runepawn.Contracts.Statistics;
 
 namespace Runepawn.Server.Host;
 
@@ -23,7 +24,7 @@ internal static class ModuleContracts
     private static readonly Type[] Required =
     [
         typeof(IIdentityService), typeof(IPlayerDirectory), typeof(ILoadoutService), typeof(IEconomyService), typeof(IMatchmakingService),
-        typeof(IGameSessionService), typeof(IGameRules), typeof(IBotPlayer),
+        typeof(IGameSessionService), typeof(IStatisticsService), typeof(IGameRules), typeof(IBotPlayer),
     ];
 
     public static void WarnAboutMissing(IServiceProvider services, ILogger logger)

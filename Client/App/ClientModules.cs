@@ -14,6 +14,7 @@ internal static partial class ClientModules
         AddLoadoutView(registry);
         AddMatchView(registry);
         AddShopView(registry);
+        AddProfileView(registry);
     }
 
     static partial void AddNetwork(ModuleRegistry registry);
@@ -21,4 +22,5 @@ internal static partial class ClientModules
     static partial void AddLoadoutView(ModuleRegistry registry);
     static partial void AddMatchView(ModuleRegistry registry);
     static partial void AddShopView(ModuleRegistry registry);
+    static partial void AddProfileView(ModuleRegistry registry);
 }

@@ -6,11 +6,12 @@ using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
+using Runepawn.Contracts.Statistics;
 
 namespace Runepawn.Server.Host.Tests;
 
 /// <summary>Stands in for all modules. Records the calls as text and answers with <see cref="Error"/> when it is set.</summary>
-internal sealed class FakeModules : IIdentityService, ILoadoutService, IEconomyService, IMatchmakingService, IGameSessionService
+internal sealed class FakeModules : IIdentityService, ILoadoutService, IEconomyService, IMatchmakingService, IGameSessionService, IStatisticsService
 {
     public static readonly PlayerLoadout SavedLoadout = new([.. PawnTypes.Mvp.Take(4)], Commanders.Oracle);
     public static readonly ShopResponse Shop = new ShopResponse(new Wallet(500, 10), new PlayerLevel(1, 0, 200), [], [], [], [], null, 1000);
@@ -27,7 +28,8 @@ internal sealed class FakeModules : IIdentityService, ILoadoutService, IEconomyS
         .AddSingleton<ILoadoutService>(this)
         .AddSingleton<IEconomyService>(this)
         .AddSingleton<IMatchmakingService>(this)
-        .AddSingleton<IGameSessionService>(this);
+        .AddSingleton<IGameSessionService>(this)
+        .AddSingleton<IStatisticsService>(this);
 
     public Task<Result<AuthResponse>> LoginAsGuestAsync(GuestLoginRequest request, CancellationToken cancellationToken) =>
         Answer($"login {request.DeviceId}", new AuthResponse(PlayerId.New(), "Guest", "access", DateTimeOffset.UtcNow, "refresh"));
@@ -37,6 +39,15 @@ internal sealed class FakeModules : IIdentityService, ILoadoutService, IEconomyS
 
     public Task<Result> LogoutAsync(PlayerId player, LogoutRequest request, CancellationToken cancellationToken) =>
         Answer($"logout {player} {request.RefreshToken}");
+
+    public Task<Result<ProfileResponse>> GetProfileAsync(PlayerId player, CancellationToken cancellationToken) =>
+        Answer($"profile {player}", new ProfileResponse("Guest", DateTimeOffset.UnixEpoch, 0));
+
+    public Task<Result<ProfileResponse>> ChangeNameAsync(PlayerId player, ChangeNameRequest request, CancellationToken cancellationToken) =>
+        Answer($"name {player} {request.Name}", new ProfileResponse(request.Name, DateTimeOffset.UnixEpoch, 1000));
+
+    public Task<Result<StatisticsResponse>> GetStatisticsAsync(PlayerId player, CancellationToken cancellationToken) =>
+        Answer($"statistics {player}", new StatisticsResponse([], new BoardStatistics(0, 0, 0), null, null, null, []));
 
     public Task<CatalogResponse> GetCatalogAsync(CancellationToken cancellationToken) => Task.FromResult(new CatalogResponse([], [], []));
 

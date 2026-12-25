@@ -32,8 +32,7 @@
   },
   "matches": {
     "crownsByPlace": { "2": [200, 80], "4": [600, 400, 280, 180] },
-    "winPoints": 100,
-    "otherPoints": 60,
+    "pointsByPlace": { "2": [100, 60], "4": [250, 190, 150, 120] },
     "firstWinCrowns": 100,
     "againstBots": { "winCrowns": 50, "otherCrowns": 10, "winPoints": 25, "otherPoints": 15, "rewardedPerDay": 5 }
   },

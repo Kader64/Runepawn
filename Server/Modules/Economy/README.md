@@ -4,9 +4,9 @@ What a player has (Crowns, Runes, level), what the shop sells to them, and what 
 
 ## Contracts used
 
-| Implements | Handles | Calls | Sends |
-| --- | --- | --- | --- |
-| `IEconomyService` | `MatchCompleted` | `ILoadoutService`, `IPlayerNotifier` | `MatchRewarded` |
+| Implements | Handles | Calls | Sends | Publishes |
+| --- | --- | --- | --- | --- |
+| `IEconomyService` | `MatchCompleted` | `ILoadoutService`, `IPlayerNotifier`, `IServerEventBus` | `MatchRewarded` | `MatchPaid` |
 
 ## Balance
 

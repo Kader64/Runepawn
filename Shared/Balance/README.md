@@ -79,7 +79,7 @@ Leave a line out to turn the rule off. After a change only the server has to be 
 | `shop.wholeSetPercent` | How much cheaper the missing pawns of a set are when bought together in Runes |
 | `shop.completeSetRunes` | Runes for a complete set, once |
 | `matches.crownsByPlace` | Crowns for the first, second... place in a match of 2 or 4 players |
-| `matches.winPoints`, `otherPoints` | Level points for the first place and for the others |
+| `matches.pointsByPlace` | Level points from the first place to the last, for matches of 2 and of 4 players |
 | `matches.firstWinCrowns` | Added for the first win of a day against players |
 | `matches.againstBots` | The same for matches against bots. Only `rewardedPerDay` of them pay each day |
 | `levels.firstLevelPoints`, `morePointsPerLevel` | Points that level 1 takes, and how many more each next level takes |

@@ -72,15 +72,25 @@ def menu():
     return svg(W, H, *menu_parts())
 
 
-def loadout():
-    defs = ('<linearGradient id="base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a48"/><stop offset="1" stop-color="#1b1133"/></linearGradient>'
-            '<radialGradient id="light" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#5a3a8c"/><stop offset="1" stop-color="#5a3a8c" stop-opacity="0"/></radialGradient>')
-    body, step, line = f'<rect width="{W}" height="{H}" fill="url(#base)"/>', 180, "#3a2660"
+def _rune_pattern():
+    body, step, line = "", 180, "#3a2660"
     for row in range(15):
         for column in range(8):
             x, y = column * step + (row % 2) * step / 2, row * step
             body += (f'<path d="M{x} {y - step * .86:.0f}L{x + step * .43:.0f} {y}L{x} {y + step * .86:.0f}L{x - step * .43:.0f} {y}Z" fill="{line}" opacity=".32"/>'
                      + rune(column * 5 + row * 3, x, y, 26, line, 9))
+    return body
+
+
+def runes():
+    """The runes of the loadout on one color, for a screen that is read and has many blocks."""
+    return svg(W, H, f'<rect width="{W}" height="{H}" fill="#231640"/>' + _rune_pattern())
+
+
+def loadout():
+    defs = ('<linearGradient id="base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a48"/><stop offset="1" stop-color="#1b1133"/></linearGradient>'
+            '<radialGradient id="light" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#5a3a8c"/><stop offset="1" stop-color="#5a3a8c" stop-opacity="0"/></radialGradient>')
+    body = f'<rect width="{W}" height="{H}" fill="url(#base)"/>' + _rune_pattern()
     return svg(W, H, body + f'<rect width="{W}" height="1100" fill="url(#light)" opacity=".75"/>', defs)
 
 

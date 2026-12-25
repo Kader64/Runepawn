@@ -8,6 +8,7 @@ using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
+using Runepawn.Contracts.Statistics;
 
 namespace Runepawn.Contracts.Json;
 
@@ -46,6 +47,9 @@ public static class ContractsJson
 [JsonSerializable(typeof(RefreshTokenRequest))]
 [JsonSerializable(typeof(LogoutRequest))]
 [JsonSerializable(typeof(AuthResponse))]
+[JsonSerializable(typeof(ProfileResponse))]
+[JsonSerializable(typeof(ChangeNameRequest))]
+[JsonSerializable(typeof(StatisticsResponse))]
 [JsonSerializable(typeof(CatalogResponse))]
 [JsonSerializable(typeof(CollectionResponse))]
 [JsonSerializable(typeof(LoadoutResponse))]

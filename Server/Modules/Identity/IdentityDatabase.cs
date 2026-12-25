@@ -36,6 +36,9 @@ internal sealed class SchemaSetup(IdentityDatabase database) : IHostedService
             registration_announced boolean NOT NULL DEFAULT false
         );
 
+        -- Null until the player changes the name for the first time.
+        ALTER TABLE identity.players ADD COLUMN IF NOT EXISTS name_changed_at timestamptz;
+
         CREATE INDEX IF NOT EXISTS players_created_at ON identity.players (created_at);
 
         -- Separate from players, so that Google and email can later become further ways to log in to the same account.
