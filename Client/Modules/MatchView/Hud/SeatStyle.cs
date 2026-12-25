@@ -7,18 +7,22 @@ namespace Runepawn.Client.MatchView.Hud;
 
 /// <summary>Look of one player's panels. The viewer is always blue, and the others follow in the order of turns: red, green, yellow.</summary>
 /// <param name="Panel">One of <see cref="ThemeVariations"/>.</param>
+/// <param name="Rim">Of the commander in a circle, one of <see cref="UiNames"/>.</param>
 /// <param name="Color">Color of the pawns.</param>
-internal sealed record SeatStyle(string Panel, Color Color)
+internal sealed record SeatStyle(string Panel, string Rim, Color Color)
 {
     private static readonly SeatStyle[] All =
     [
-        new(ThemeVariations.OwnPanel, Palette.Own),
-        new(ThemeVariations.EnemyPanel, Palette.Enemy),
-        new(ThemeVariations.GreenPanel, Palette.Green),
-        new(ThemeVariations.YellowPanel, Palette.Yellow),
+        new(ThemeVariations.OwnPanel, UiNames.PortraitBlue, Palette.Own),
+        new(ThemeVariations.EnemyPanel, UiNames.PortraitRed, Palette.Enemy),
+        new(ThemeVariations.GreenPanel, UiNames.PortraitGreen, Palette.Green),
+        new(ThemeVariations.YellowPanel, UiNames.PortraitYellow, Palette.Yellow),
     ];
 
     public bool IsOwn => this == All[0];
+
+    /// <summary>The plate of the banner. The viewer's own one belongs to the cards below it, so only its rim is blue.</summary>
+    public string Banner => IsOwn ? ThemeVariations.PlayerPanel : Panel;
 
     public string Avatar => IsOwn ? ThemeVariations.AvatarPanel : ThemeVariations.EnemyAvatarPanel;
 

@@ -32,7 +32,7 @@ internal sealed partial class ResultRow(ResultPlayer player) : Control
         }
         var name = HudStyle.Outlined(HudStyle.Text(TextSize.Subheading), 16);
         name.Text = player.Info.Name;
-        name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsisForce;
         // The lines have empty space above and below the letters. Closer together, both fit in the row without making it higher.
         var texts = HudStyle.Spaced(new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill }, -Spacing.Parts);
         texts.AddChild(name);

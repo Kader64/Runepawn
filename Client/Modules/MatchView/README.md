@@ -23,7 +23,7 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 | Folder | Content |
 | --- | --- |
 | `Logic/` | Runs without the engine. `MatchSession` orders messages and sends actions, `EventPlayer` turns events into animations, `TurnInput` turns taps into legal actions, `BoardLayout` knows where the tiles are |
-| `Stage/` | 3D board, pawns, marks, effects and portraits |
+| `Stage/` | 3D board, pawns, marks and effects |
 | `Hud/` | Panels over the board |
 | `MatchScreen` | Joins the three |
 
@@ -37,12 +37,14 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 - **Screen before a match:** `GameStarted` is normally already included in the first snapshot, so the screen is also shown for a snapshot of turn 1 with all pawns in the start base.
 - **Opponent found:** `IntroOverlay` covers the match with all players until it is shown who starts. With more than two players a light jumps between them first. In a duel the starting player is lit at once, because the light would only flicker. This waits up to `IntroPreparationSeconds` for `EffectLibrary.WarmUp`, which holds up single frames.
 - **Colors:** the viewer is always blue and at the bottom, whichever seat they have. The others are red, green and yellow in turn order. `SeatStyle` gives every seat its panel and color. Each color has its own side of the board (`Palette.Side`), and a grove fills the sides where nobody plays.
-- **Opponents:** `OpponentRow` shows one wide banner in a duel and a tile for each opponent otherwise. Those who wait are darker, and the active one shows the time left. The places are not shown before the end, because a player can still leave and lose theirs.
-- **Die:** in a duel it rolls in the empty corner of the player. With more players every corner has a start base, so it rolls in the middle of the base.
-- **Effects:** a pawn shows the loop of every effect from `EffectNames.StatusLoops` and above it `EffectCounter`: a row with the icon and the turns for each, the one that ends first at the bottom. More rows are smaller, and after every three effects there is another column. At most `EffectCounter.MaxShown` (9) are seen, and the next ones wait until a place is free. What an ability has collected stands lower, on the left. `WaitingEffects` shows the potions of a player: the viewer's next to their homes, the others' on their panel.
+- **Opponents:** `OpponentRow` shows a `PlayerBanner` for each of them, wider ones for one or two, which stand on the left and leave the right corner to the menu button. The viewer has the same banner over the cards. It shows one `BannerState`: the time during the turn, otherwise the waiting effects, and without any the pawns in home. The viewer's effects are next to the name instead, also during the turn. The places are not shown before the end, because a player can still leave and lose theirs.
+- **Die:** the viewer's one is `SlotDie` next to their banner. It waits turning slowly, is thrown in place and keeps its value until the move. The others' dice roll on the board: in a duel in the empty corner of the player, and with more players in the middle of the base. `DieMotion` calculates both throws backwards from the value of the server, so the die never has to be corrected at the end. `RollCaption` finds the steps added by speed in the legal moves, because the server does not send them.
+- **Next to the banner:** `TurnSlot` has one thing at a time: the die, `End turn`, or `Cancel` while a target or a pawn for the commander is chosen.
+- **Messages:** `MatchHud.ShowMessage` chooses the most important one for the `MessageBar`: a problem, then what has just happened, then what to do next.
+- **Effects:** a pawn shows the loop of every effect from `EffectNames.StatusLoops` and above it `EffectCounter`: a row with the icon and the turns for each, the one that ends first at the bottom. More rows are smaller, and after every three effects there is another column. At most `EffectCounter.MaxShown` (9) are seen, and the next ones wait until a place is free. What an ability has collected stands lower, on the left. `PlayerEffect` is an effect that waits for the next turns of a player. The banner and `EffectSheet` also have room for ones that last several turns or work on one pawn, which the rules do not have yet.
 - **Only move:** when the only legal action is a move, the session sends it after `OnlyMoveSeconds`. An ability, a cure or a reroll that can still be used stops this, and so does an inactivity warning.
-- **Rounds:** `RoundPlate` shows `GameView.Round`. `RoundInfo` turns it into a stage with `DoubleMovesFromRound` and `LastRound` of the view, so changed limits need no code here. Double moves and the last round are announced with the first turn of their round. On the shortest screens the plate lies on the wall of the board, which keeps its size.
-- **Guaranteed 6:** the roll button says how many turns are left. Such a roll plays `dice_lucky` together with the normal one.
+- **Rounds:** `RoundPlate` shows `GameView.Round`. `RoundInfo` turns it into a stage with `DoubleMovesFromRound` and `LastRound` of the view, so changed limits need no code here. Double moves and the last round are announced with the first turn of their round. On the shortest screens the messages lie on the wall of the board, which keeps its size.
+- **Guaranteed 6:** the message says how many turns are left. Such a roll plays `dice_lucky` together with the normal one.
 - **Early finish:** `FinishedWindow` opens once, when the player gets a place and at least two others still play. From then on leaving has no penalty, so the menu does not ask. The window has no cross and the back button does not close it, because the player has to choose.
 - **Result:** `ResultOverlay` covers the match when somebody has won. The places come only from `MatchEnded.Places`, because a player who left is last even when the bot brings the pawns home. A match without a winner and problems use the window `MessageWindow`.
   After `MatchEndReason.RoundLimit` every row also says how many tiles the pawns still had to go.
@@ -58,13 +60,13 @@ The screen fits areas from 1080x1720 to 1080x2640 and an unfolded phone (1720x19
 
 No code here changes for a new pawn, ability or commander. The screen takes:
 
-- the model by its name, also for the portrait,
+- the model by its name, and the picture on its card,
 - the effect scene and sound by the ability's name. The scene says in its metadata when its result is seen and on which pawn it is played, see `Assets/Effects/README.md`,
 - names and descriptions from the catalog.
 
 At the start of a match `EffectLibrary.WarmUp` draws every effect scene once, too small to be seen, so the first use does not stop the game while shaders are prepared. New scenes are found by themselves. Anything else that first appears during a match belongs in the list in `BoardStage.BuildFor`.
 
-A new effect starts in the [effect dictionary](../../../Docs/effect-dictionary.md). A status (`StatusEffects`) needs the text `matchview.card.<id>` and a color in `Palette.Effect`. A new `CaptureCause` needs the text `matchview.event.captured_<cause>`. A test checks both texts.
+A new effect starts in the [effect dictionary](../../../Docs/effect-dictionary.md). A status (`StatusEffects`) needs the texts `matchview.card.<id>`, `matchview.effect.<id>` and `matchview.effect.<id>_text` and a color in `Palette.Effect`. A new `CaptureCause` needs the text `matchview.event.captured_<cause>`. A test checks the texts.
 
 ## Looking at it without a server
 

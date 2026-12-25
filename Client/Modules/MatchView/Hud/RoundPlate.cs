@@ -9,7 +9,7 @@ namespace Runepawn.Client.MatchView.Hud;
 /// <summary>The number of the round above the board. Its color says when the die counts twice and when the match ends.</summary>
 internal sealed partial class RoundPlate : PanelContainer
 {
-    public const int Height = 72;
+    public const int Height = 88;
     private const float PulseSize = 0.05f, PulseSpeed = 5;
 
     private readonly ILocalizer _localizer;

@@ -45,6 +45,12 @@ internal sealed class TurnInput
             _ => (PawnRef?)null,
         }).OfType<PawnRef>().Distinct()];
 
+    /// <summary>Pawns whose ability can be used now, or only the one that waits for its target.</summary>
+    public IReadOnlyList<PawnRef> UsablePawns =>
+        IsOrdering ? Ordered is { } ordered ? [ordered] : []
+        : IsTargeting ? Selected is { } selected ? [selected] : []
+        : [.. LegalActions.Select(a => a.Action).OfType<UseAbility>().Select(use => use.Pawn).Distinct()];
+
     /// <summary>Moves shown on the board: of the selected pawn, or of all pawns.</summary>
     public IReadOnlyList<LegalAction> VisibleMoves =>
         IsTargeting || IsOrdering ? [] : [.. LegalActions.Where(a => a.Action is MovePawn move && (SelectedMove is null || move.Pawn == Selected))];
@@ -125,6 +131,9 @@ internal sealed class TurnInput
 
     /// <summary>The move of a player who has nothing else to choose, not even an ability or a reroll.</summary>
     public static MovePawn? OnlyMoveOf(IReadOnlyList<LegalAction> actions) => actions is [{ Action: MovePawn move }] ? move : null;
+
+    /// <summary>The player no longer wants to choose a target or a pawn for the order.</summary>
+    public bool IsChoosing => IsTargeting || IsOrdering;
 
     public void ClearSelection() => (Selected, IsTargeting, IsOrdering, Ordered) = (null, false, false, null);
 

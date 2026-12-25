@@ -25,7 +25,7 @@ internal static class CameraFraming
 
     private const float LowestPitch = 0.85f;
     /// <summary>Steeper than this the pawns' faces are hard to see.</summary>
-    private const float SteepestPitch = 1.02f;
+    private const float SteepestPitch = 1.2f;
 
     /// <summary>Takes the angle that shows the board the largest, so a short screen looks at it from a lower angle.</summary>
     /// <param name="horizontalFov">In radians.</param>

@@ -71,7 +71,8 @@ internal sealed class BoardLayout(int viewerSeat, int players)
         return [.. Enumerable.Range(1, Math.Abs(last.Value - first.Value)).Select(i => Location(seat, first.Value + i * direction))];
     }
 
-    private int? Steps(int seat, PawnLocation location) => location.Zone switch
+    /// <summary>From the first tile of the player, <c>null</c> in the start base.</summary>
+    public int? Steps(int seat, PawnLocation location) => location.Zone switch
     {
         PawnZone.Track => Modulo(location.Index - Board.StartTiles[players][seat]),
         PawnZone.HomeLane => Board.TrackTilesPerPawn + location.Index,

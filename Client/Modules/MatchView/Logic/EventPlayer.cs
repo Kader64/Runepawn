@@ -16,12 +16,14 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
                 break;
 
             case DiceRolled rolled:
-                if (rolled.IsSure) hud.Announce("matchview.event.sure_six", Tone(rolled.Seat == viewerSeat));
-                await stage.RollDiceAsync(rolled.Seat, rolled.Value, rolled.IsSure, cancellation);
+                if (rolled.IsSure) hud.Announce("matchview.event.sure_six");
+                await (rolled.Seat == viewerSeat
+                    ? hud.RollDiceAsync(rolled.Value, rolled.IsSure, cancellation)
+                    : stage.RollDiceAsync(rolled.Seat, rolled.Value, rolled.IsSure, cancellation));
                 break;
 
             case ExtraRollGranted extra:
-                hud.Announce("matchview.event.extra_roll", Tone(extra.Seat == viewerSeat));
+                hud.Announce("matchview.event.extra_roll");
                 if (extra.OnlyFor is { } earner) await ShowOwnAbilityAsync(earner, cancellation);
                 break;
 
@@ -32,7 +34,7 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
             case PawnMoved moved:
                 if (moved.BonusSteps > 0)
                 {
-                    hud.Announce("matchview.event.bonus", Tone(moved.Pawn.Seat == viewerSeat), moved.BonusSteps);
+                    hud.Announce("matchview.event.bonus", moved.BonusSteps);
                     await ShowOwnAbilityAsync(moved.Pawn, cancellation);
                 }
                 await stage.MovePawnAsync(moved.Pawn, moved.From, moved.To, cancellation);
@@ -47,37 +49,37 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
                 break;
 
             case PawnCaptured captured:
-                hud.Announce(CaptureText(captured.Cause), Tone(captured.Pawn.Seat != viewerSeat));
+                hud.Announce(CaptureText(captured.Cause));
                 await stage.CaptureAsync(captured.Pawn, cancellation);
                 break;
 
             case PawnReborn reborn:
-                hud.Announce("matchview.event.reborn", Tone(reborn.Pawn.Seat == viewerSeat));
+                hud.Announce("matchview.event.reborn");
                 await stage.RebornAsync(reborn.Pawn, reborn.To, cancellation);
                 break;
 
             case CaptureBlocked saved:
-                hud.Announce("matchview.event.capture_blocked", Tone(saved.Pawn.Seat == viewerSeat));
+                hud.Announce("matchview.event.capture_blocked");
                 await stage.WaitAsync(MatchTuning.EffectSeconds, cancellation);
                 break;
 
             case PawnReachedHome home:
-                hud.Announce("matchview.event.home", Tone(home.Pawn.Seat == viewerSeat));
+                hud.Announce("matchview.event.home");
                 await stage.ReachHomeAsync(home.Pawn, cancellation);
                 break;
 
             case AbilityUsed used:
-                hud.Announce(CatalogTexts.AbilityName(used.Ability), Tone(used.Pawn.Seat == viewerSeat));
+                hud.Announce(CatalogTexts.AbilityName(used.Ability));
                 await stage.UseAbilityAsync(used.Pawn, used.Ability, used.Target, cancellation);
                 break;
 
             case AbilityBlocked blocked:
-                hud.Announce("matchview.event.blocked", Tone(blocked.Pawn.Seat == viewerSeat));
+                hud.Announce("matchview.event.blocked");
                 await stage.UseAbilityAsync(blocked.Pawn, blocked.Ability, null, cancellation);
                 break;
 
             case CommanderUsed commander:
-                hud.Announce(CatalogTexts.CommanderName(commander.Commander), Tone(commander.Seat == viewerSeat));
+                hud.Announce(CatalogTexts.CommanderName(commander.Commander));
                 await stage.UseCommanderAsync(commander.Seat, commander.Commander, commander.Pawn, commander.Target, cancellation);
                 break;
 
@@ -93,22 +95,22 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
             case EffectRemoved removed:
                 stage.SetEffect(removed.Pawn, removed.Effect, null);
                 if (removed.Reason == EffectRemovalReason.Cured)
-                    hud.Announce("matchview.event.cured", Tone(removed.Pawn.Seat == viewerSeat));
+                    hud.Announce("matchview.event.cured");
                 break;
 
             case WaitingEffectAdded added:
-                hud.Announce(WaitingText(added.Effect), Tone(added.Seat == viewerSeat));
+                hud.Announce(WaitingText(added.Effect));
                 await stage.WaitAsync(MatchTuning.PotionSeconds, cancellation);
                 break;
 
             case WaitingEffectUsed used:
-                hud.Announce(EffectText(used.Effect), Tone(used.Seat == viewerSeat));
+                hud.Announce(EffectText(used.Effect));
                 await stage.WaitAsync(MatchTuning.EffectSeconds, cancellation);
                 break;
 
             case StacksChanged changed:
                 stage.SetStacks(changed.Pawn, changed.Stacks);
-                hud.Announce("matchview.event.stacks", Tone(changed.Pawn.Seat == viewerSeat), changed.Stacks);
+                hud.Announce("matchview.event.stacks", changed.Stacks);
                 // A stack only raises the chance to be reborn. The effect belongs to the rebirth itself.
                 if (abilityOf(changed.Pawn) != Abilities.Rebirth) await ShowOwnAbilityAsync(changed.Pawn, cancellation);
                 break;
@@ -134,7 +136,7 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
                 break;
 
             case RuneUsed used:
-                hud.Announce(EffectText(StatusEffects.Shield), Tone(used.Pawn.Seat == viewerSeat));
+                hud.Announce(EffectText(StatusEffects.Shield));
                 await stage.UseObjectAsync(used.TrackIndex, cancellation);
                 break;
 
@@ -162,6 +164,4 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
 
     /// <summary>The effect inside a sentence about who gets it.</summary>
     public static string GivenText(StatusEffectId effect) => $"matchview.turn.given_{effect}";
-
-    private static AnnouncementTone Tone(bool goodForViewer) => goodForViewer ? AnnouncementTone.Good : AnnouncementTone.Bad;
 }

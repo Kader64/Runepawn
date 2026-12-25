@@ -27,6 +27,7 @@ internal interface IMatchStage
     /// <summary>Puts everything where the state says, without animations.</summary>
     void ShowState(GameView view);
 
+    /// <summary>The die of an opponent. The viewer's is a part of the panels.</summary>
     /// <param name="isSure">The 6 was guaranteed.</param>
     Task RollDiceAsync(int seat, int value, bool isSure, CancellationToken cancellation);
     Task MovePawnAsync(PawnRef pawn, PawnLocation from, PawnLocation to, CancellationToken cancellation);

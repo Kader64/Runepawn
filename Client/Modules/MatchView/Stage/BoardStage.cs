@@ -29,7 +29,6 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     private readonly Node3D _dice = new() { Visible = false };
     private readonly Node3D _diceModel = ModelLibrary.CreateDice();
     private readonly Camera3D _camera = new() { Near = NearPlane, Far = 150 };
-    private readonly RandomNumberGenerator _random = new();
 
     private BoardLayout _layout = new(0, Board.MinPlayers);
     private Vector2 _viewport = Vector2.One;
@@ -54,7 +53,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
                 BackgroundMode = Godot.Environment.BGMode.Canvas,
                 BackgroundCanvasMaxLayer = BackgroundLayer,
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
-                AmbientLightColor = new Color("d9d6f5"),
+                AmbientLightColor = Palette.AmbientLight,
                 AmbientLightEnergy = 0.55f,
                 TonemapMode = Godot.Environment.ToneMapper.Linear,
             },
@@ -62,7 +61,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         AddChild(new DirectionalLight3D
         {
             RotationDegrees = new Vector3(-55, 35, 0),
-            LightColor = new Color("fff1d8"),
+            LightColor = Palette.Sun,
             LightEnergy = 0.85f,
             ShadowEnabled = true,
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal,
@@ -127,14 +126,13 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         .Select(x => (PawnLocation?)x.location)
         .FirstOrDefault();
 
-    public bool IsDiceAt(Vector2 screen) => _dice.Visible && ScreenDistance(screen, _dice.GlobalPosition) < _layout.DiceSize;
-
     public void ShowMarks(TurnInput input)
     {
         _marks.Clear();
-        foreach (var pawn in input.MovablePawns) Ring(pawn, Palette.Move);
+        foreach (var pawn in input.MovablePawns) Ring(pawn, input.IsOrdering ? Palette.Use : Palette.Move);
+        foreach (var pawn in input.UsablePawns) Ring(pawn, Palette.Use);
         foreach (var pawn in input.Targets) Ring(pawn, Palette.Target);
-        if (input.Selected is { } selected && !input.MovablePawns.Contains(selected)) Ring(selected, UiColors.Cream);
+        if (input.Selected is { } selected && !input.MovablePawns.Contains(selected) && !input.UsablePawns.Contains(selected)) Ring(selected, UiColors.Cream);
 
         var moves = input.VisibleMoves.Where(m => m.Destination is not null).ToList();
         _destinations = [.. moves.Select(m => m.Destination!.Value).Distinct()];
@@ -167,31 +165,36 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         foreach (var index in _marks.Objects.Except(objects.Select(thing => thing.TrackIndex))) RemoveObject(index);
         foreach (var (kind, index, owner) in objects) PutObject(kind, index, owner);
 
-        if (view.Roll is { } roll) PlaceDice(view.ActiveSeat, roll);
-        else if (!_dice.Visible) PlaceDice(view.ActiveSeat, 6);
+        if (view.ActiveSeat == view.ViewerSeat) _dice.Visible = false;
+        else PlaceDice(view.ActiveSeat, view.Roll ?? DiceValue);
     }
 
     public async Task RollDiceAsync(int seat, int value, bool isSure, CancellationToken cancellation)
     {
-        var target = _layout.DiceTray(seat);
-        // Falls in from the middle of the board, where no tree stands in the way.
-        var start = target * 0.4f;
-        var end = DiceFaces.Rotation(value);
-        var axis = new Vector3(_random.RandfRange(-1, 1), _random.RandfRange(-0.3f, 0.3f), 1).Normalized();
-        _dice.Visible = true;
-        _effects.Play(EffectNames.DiceRoll, target, UiColors.Cream);
-        if (isSure) _effects.Play(EffectNames.DiceLucky, target, Palette.Gold);
-
-        await _timeline.PlayAsync(MatchTuning.DiceSeconds, t =>
+        var tray = _layout.DiceTray(seat);
+        PlaceDice(seat, DiceValue);
+        PlayDiceEffects(tray, isSure);
+        var shown = _dice.Quaternion;
+        // Away from the middle of the board.
+        await _timeline.PlayAsync(DieMotion.OnBoard.Seconds, t =>
         {
-            var slide = 1 - (1 - t) * (1 - t);
-            var bounce = Mathf.Abs(Mathf.Cos(t * Mathf.Pi * 2.5f)) * (1 - t) * (1 - t) * 4;
-            var ground = start.Lerp(target, slide);
-            _dice.Position = new Vector3(ground.X, _layout.DiceSize / 2 + bounce, ground.Z);
-            // The spin runs out exactly on the value from the server.
-            _dice.Quaternion = new Quaternion(axis, (1 - slide) * Mathf.Tau * 2.5f) * end;
+            var (turn, place) = DieMotion.OnBoard.Throw(t * DieMotion.OnBoard.Seconds, value, shown, tray);
+            (_dice.Quaternion, _dice.Position) = (turn.Normalized(), tray + place * _layout.DiceSize);
         }, cancellation);
         await _timeline.WaitAsync(MatchTuning.DiceRestSeconds, cancellation);
+    }
+
+    /// <summary>The viewer's die is a part of the panels, but it sounds the same.</summary>
+    public void PlayDiceSound(bool isSure)
+    {
+        _effects.PlaySound(EffectNames.DiceRoll);
+        if (isSure) _effects.PlaySound(EffectNames.DiceLucky);
+    }
+
+    private void PlayDiceEffects(Vector3 place, bool isSure)
+    {
+        _effects.Play(EffectNames.DiceRoll, place, UiColors.Cream);
+        if (isSure) _effects.Play(EffectNames.DiceLucky, place, Palette.Gold);
     }
 
     public async Task MovePawnAsync(PawnRef pawn, PawnLocation from, PawnLocation to, CancellationToken cancellation)
@@ -266,7 +269,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         var name = EffectNames.Commander(commander);
         if (pawn is { } ordered) return ShowOnPawnsAsync(name, ordered, target, cancellation);
         // Before the first roll of a turn the die still lies at the previous player.
-        PlaceDice(seat, DiceValue);
+        if (seat != _viewerSeat) PlaceDice(seat, DiceValue);
         _effects.Play(name, _layout.DiceTray(seat), Palette.Magic);
         return _timeline.WaitAsync(_effects.Describe(name).Moment, cancellation);
     }
@@ -309,7 +312,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     public Vector2 ScreenPosition(PawnRef pawn) => _camera.UnprojectPosition(_pawns[pawn].TouchPoint);
 
     /// <summary>The value on top of the die.</summary>
-    public int DiceValue => Enumerable.Range(1, 6).MaxBy(value => Mathf.Abs(_dice.Quaternion.Normalized().Dot(DiceFaces.Rotation(value))));
+    public int DiceValue => DiceFaces.Top(_dice.Quaternion);
 
     /// <summary>Creates the models on the first state. The pawns of a match never change.</summary>
     private void BuildFor(GameView view)
@@ -387,7 +390,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     {
         _dice.Visible = true;
         _dice.Position = _layout.DiceTray(seat) + Vector3.Up * (_layout.DiceSize / 2);
-        _dice.Quaternion = DiceFaces.Rotation(value);
+        _dice.Quaternion = DieMotion.OnBoard.Rest(value);
     }
 
     /// <summary>Distance on the screen in units of a tile at that place.</summary>

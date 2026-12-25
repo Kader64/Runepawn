@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
@@ -85,7 +86,17 @@ internal sealed class FakeMatchServer : IMatchClient, ILoadoutClient
             new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", null, CooldownTurns: 3),
             new CommanderDefinition(Commanders.Herald, "commander.herald.name", "commander.herald.description", null),
         ],
-        []);
+        ReadSets());
+
+    /// <summary>The real sets, because a card gets its color from the set of the pawn.</summary>
+    private static List<PawnSetDefinition> ReadSets()
+    {
+        using var stream = typeof(FakeMatchServer).Assembly.GetManifestResourceStream("characters.json")!;
+        using var characters = JsonDocument.Parse(stream);
+        return [.. characters.RootElement.GetProperty("sets").EnumerateArray().Select(set => new PawnSetDefinition(
+            new PawnSetId(set.GetProperty("id").GetString()!), "", set.GetProperty("color").GetString()!,
+            [.. set.GetProperty("pawns").EnumerateArray().Select(pawn => new PawnTypeId(pawn.GetString()!))], []))];
+    }
 
     private static PawnDefinition Pawn(PawnTypeId pawn, AbilityId ability, AbilityKind kind, int? uses, int? cooldown = null) => new(pawn, $"pawn.{pawn}.name",
         new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses, cooldown));

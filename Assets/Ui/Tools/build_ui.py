@@ -140,11 +140,31 @@ def cards():
         style = card(name, 440, "violet", 40, 10, rim)
         states(variation, style, style, style, style)
 
-    off = slab_texture("match_card_off", 290, "off", 30, 9, sheen=False, pad=8, pad_y=8)
-    for variation, name, palette, rim in [("MatchCard", "match_card", "violet", 0), ("MatchCardReady", "match_card_ready", "violet", 10),
-                                          ("CommanderCardReady", "commander_card_ready", "ember", 10)]:
-        style = slab_texture(name, 290, palette, 30, 9, rim=rim, sheen=False, pad=8, pad_y=8)
-        states(variation, style, style, style, off)
+
+def match():
+    """The match screen: rims of the round portraits, the light around a card, the bar with messages and the plate of a badge."""
+    size, middle = 240, 120
+    for name, palette in [("blue", "blue"), ("red", "red"), ("green", "green"), ("yellow", "yellow"), ("ready", None)]:
+        top, bottom = PALETTES[palette][:2] if palette else ("#ffd27a", "#ffb52e")
+        save(f"portrait_{name}", svg(size, size, f'<circle cx="{middle}" cy="{middle}" r="{middle}" fill="{OUTLINE}"/>'
+             f'<circle cx="{middle}" cy="{middle}" r="{middle - 8}" fill="url(#rim)"/><circle cx="{middle}" cy="{middle}" r="{middle - 22}" fill="{OUTLINE}"/>', vertical("rim", top, bottom)))
+
+    # 30 wider than a card of 252 x 338 on every side. The light is made of strokes, because a blur is not drawn the same everywhere.
+    outline = octagon(38, 38, 236, 322, 36)
+    for name, color in [("move", "#4dff7c"), ("use", "#ffb52e")]:
+        light = "".join(f'<path d="{outline}" fill="none" stroke="{color}" stroke-width="{width}" stroke-opacity=".09" stroke-linejoin="round"/>' for width in range(24, 72, 6))
+        save(f"card_light_{name}", svg(312, 398, f'{light}<path d="{outline}" fill="none" stroke="{OUTLINE}" stroke-width="22"/><path d="{outline}" fill="none" stroke="{color}" stroke-width="12"/>'))
+    save("light", svg(300, 300, '<circle cx="150" cy="150" r="150" fill="url(#light)"/>', '<radialGradient id="light"><stop offset=".45" stop-color="#ffc85c" stop-opacity=".75"/>'
+         '<stop offset="1" stop-color="#ffc85c" stop-opacity="0"/></radialGradient>'))
+
+    lines = '<rect width="1080" height="4" fill="url(#line)"/><rect y="124" width="1080" height="4" fill="url(#line)"/>'
+    save("message_bar", svg(1080, 128, f'<rect width="1080" height="128" fill="url(#ribbon)"/>{lines}',
+         f'<linearGradient id="ribbon"><stop offset="0" stop-color="{OUTLINE}" stop-opacity="0"/><stop offset=".2" stop-color="{OUTLINE}" stop-opacity=".88"/>'
+         f'<stop offset=".8" stop-color="{OUTLINE}" stop-opacity=".88"/><stop offset="1" stop-color="{OUTLINE}" stop-opacity="0"/></linearGradient>'
+         '<linearGradient id="line"><stop offset=".08" stop-color="#f0a83f" stop-opacity="0"/><stop offset=".5" stop-color="#ffc766"/><stop offset=".92" stop-color="#f0a83f" stop-opacity="0"/></linearGradient>'))
+    panel("MessageBarPanel", texture("message_bar", (0, 8, 0, 8), (24, 0, 24, 0)))
+    panel("BadgePanel", slab_texture("badge", 80, "blue", 20, 7, pad=20, pad_y=14))
+    panel("BadgeReadyPanel", slab_texture("badge_ready", 80, "gold", 20, 7, pad=20, pad_y=14))
 
 
 def panels():
@@ -162,14 +182,13 @@ def panels():
     for color in ("Blue", "Red", "Green"):
         panel(f"{color}AvatarPanel", slab_texture(f"avatar_{color.lower()}", 114, color.lower(), 26, 6, rim=7, pad=6, pad_y=4))
     for variation, palette in [("RoundPanel", "violet"), ("RoundDoublePanel", "gold"), ("RoundEndingPanel", "ember"), ("RoundLastPanel", "red")]:
-        panel(variation, slab_texture(f"round_{palette}", 72, palette, 22, 8, pad=24, pad_y=0))
+        panel(variation, slab_texture(f"round_{palette}", 88, palette, 22, 8, pad=24, pad_y=0))
     panel("PlayerPanel", slab_texture("player", 132, "violet", 30, 8, pad=16, pad_y=10))
 
-    # The strip at the bottom of a match. Its shoulders are cut like the corners of every slab.
-    save("controls", svg(280, 400, f'<path d="M-20 60L40 8H240L300 60V420H-20Z" fill="url(#face)" stroke="{OUTLINE}" stroke-width="16"/>'
-         f'<path d="M-20 70L44 17H236L300 70" fill="none" stroke="{GOLD}" stroke-width="9"/>'
-         '<path d="M-20 84L48 28H232L300 84" fill="none" stroke="#9a78d6" stroke-width="5"/>', vertical("face", "#4a3278", "#241540")))
-    panel("ControlsPanel", texture("controls", (110, 90, 110, 20), (24, 52, 24, 24)))
+    # The band at the bottom of a match, from edge to edge under one gold line, like the case of the loadout.
+    save("controls", svg(64, 400, f'<rect width="64" height="400" fill="url(#face)"/><rect width="64" height="17" fill="{OUTLINE}"/><rect y="6" width="64" height="7" fill="#f0a83f"/>',
+         vertical("face", "#553a92", "#2c1b50")))
+    panel("ControlsPanel", texture("controls", (0, 20, 0, 0), (0, 0, 0, 0)))
 
     save("tab_bar", svg(64, 290, f'<path d="M0 40H64V290H0Z" fill="url(#face)"/><path d="M0 40H64" stroke="{OUTLINE}" stroke-width="18"/>'
          f'<path d="M0 47H64" stroke="{GOLD}" stroke-width="7"/><path d="M0 54H64" stroke="#7a59b3" stroke-width="5"/>', vertical("face", "#3d2a66", "#1f1338")))
@@ -389,6 +408,7 @@ if __name__ == "__main__":
     buttons()
     cards()
     panels()
+    match()
     case()
     character_cards()
     sets()

@@ -39,12 +39,9 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
 
     public override void _Ready()
     {
-        var portraits = new PortraitStudio();
-        AddChild(portraits);
-        portraits.PrepareDice();
         Stage = new BoardStage(_timeline);
         AddChild(Stage);
-        Hud = new MatchHud(_services.GetRequiredService<ILocalizer>(), _timeline, portraits, _input, _services.GetService<ISettingsStore>(), Now, () => Stage.IsPrepared);
+        Hud = new MatchHud(_services.GetRequiredService<ILocalizer>(), _timeline, _input, _services.GetService<ISettingsStore>(), Now, () => Stage.IsPrepared);
         AddChild(Hud);
         Hud.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
@@ -58,6 +55,7 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
         Hud.ActionChosen += action => Run(_session.SubmitAsync(action));
         Hud.SelectionChanged += () => Stage.ShowMarks(_input);
         Hud.PresenceConfirmed += () => Run(_session.ConfirmPresenceAsync());
+        Hud.DieThrown += Stage.PlayDiceSound;
         Hud.RetryPressed += () => Run(_session.EnterAsync());
         Hud.WholeBoardPressed += () => { _zoom.Reset(); ShowZoom(); };
         Hud.LeaveConfirmed += () => Run(_session.LeaveAsync());
@@ -140,12 +138,6 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
 
     public void TapBoard(Vector2 screen)
     {
-        if (_input.Roll is { } roll && Stage.IsDiceAt(screen))
-        {
-            Hud.Choose(roll);
-            return;
-        }
-
         var destination = Stage.PawnAt(screen) is null && _input.ActiveSeat is { } seat ? Stage.DestinationAt(screen, seat) : null;
         if (Stage.PawnAt(screen) is { } pawn) Hud.Choose(_input.TapPawn(pawn));
         else if (destination is { } location) Hud.Choose(_input.TapTile(location));

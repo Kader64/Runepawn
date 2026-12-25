@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/avatar_enemy.svg" id="avatar_enemy"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/avatar_green.svg" id="avatar_green"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/avatar_red.svg" id="avatar_red"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/badge.svg" id="badge"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/badge_ready.svg" id="badge_ready"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/balance_crowns.svg" id="balance_crowns"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/balance_runes.svg" id="balance_runes"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/bar.svg" id="bar"]
@@ -24,16 +26,13 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/close.svg" id="close"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/close_disabled.svg" id="close_disabled"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/close_pressed.svg" id="close_pressed"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/commander_card_ready.svg" id="commander_card_ready"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/controls.svg" id="controls"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/enemy.svg" id="enemy"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/filter.svg" id="filter"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/filter_chosen.svg" id="filter_chosen"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/green.svg" id="green"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/info.svg" id="info"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/match_card.svg" id="match_card"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/match_card_off.svg" id="match_card_off"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/match_card_ready.svg" id="match_card_ready"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/message_bar.svg" id="message_bar"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/name_plate.svg" id="name_plate"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/name_plate_empty.svg" id="name_plate_empty"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/own.svg" id="own"]
@@ -346,50 +345,6 @@ texture_margin_top = 76.0
 texture_margin_right = 66.0
 texture_margin_bottom = 140.0
 
-[sub_resource type="StyleBoxTexture" id="match_card_off"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 17.0
-texture = ExtResource("match_card_off")
-texture_margin_left = 44.0
-texture_margin_top = 44.0
-texture_margin_right = 44.0
-texture_margin_bottom = 53.0
-
-[sub_resource type="StyleBoxTexture" id="match_card"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 17.0
-texture = ExtResource("match_card")
-texture_margin_left = 44.0
-texture_margin_top = 44.0
-texture_margin_right = 44.0
-texture_margin_bottom = 53.0
-
-[sub_resource type="StyleBoxTexture" id="match_card_ready"]
-content_margin_left = 18.0
-content_margin_top = 18.0
-content_margin_right = 18.0
-content_margin_bottom = 27.0
-texture = ExtResource("match_card_ready")
-texture_margin_left = 54.0
-texture_margin_top = 54.0
-texture_margin_right = 54.0
-texture_margin_bottom = 63.0
-
-[sub_resource type="StyleBoxTexture" id="commander_card_ready"]
-content_margin_left = 18.0
-content_margin_top = 18.0
-content_margin_right = 18.0
-content_margin_bottom = 27.0
-texture = ExtResource("commander_card_ready")
-texture_margin_left = 54.0
-texture_margin_top = 54.0
-texture_margin_right = 54.0
-texture_margin_bottom = 63.0
-
 [sub_resource type="StyleBoxTexture" id="panel"]
 content_margin_left = 34.0
 content_margin_top = 30.0
@@ -600,15 +555,15 @@ texture_margin_right = 44.0
 texture_margin_bottom = 52.0
 
 [sub_resource type="StyleBoxTexture" id="controls"]
-content_margin_left = 24.0
-content_margin_top = 52.0
-content_margin_right = 24.0
-content_margin_bottom = 24.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
 texture = ExtResource("controls")
-texture_margin_left = 110.0
-texture_margin_top = 90.0
-texture_margin_right = 110.0
-texture_margin_bottom = 20.0
+texture_margin_left = 0.0
+texture_margin_top = 20.0
+texture_margin_right = 0.0
+texture_margin_bottom = 0.0
 
 [sub_resource type="StyleBoxTexture" id="tab_bar"]
 content_margin_left = 16.0
@@ -620,6 +575,39 @@ texture_margin_left = 8.0
 texture_margin_top = 64.0
 texture_margin_right = 8.0
 texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="message_bar"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 24.0
+content_margin_bottom = 0.0
+texture = ExtResource("message_bar")
+texture_margin_left = 0.0
+texture_margin_top = 8.0
+texture_margin_right = 0.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="badge"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 21.0
+texture = ExtResource("badge")
+texture_margin_left = 34.0
+texture_margin_top = 34.0
+texture_margin_right = 34.0
+texture_margin_bottom = 41.0
+
+[sub_resource type="StyleBoxTexture" id="badge_ready"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 21.0
+texture = ExtResource("badge_ready")
+texture_margin_left = 34.0
+texture_margin_top = 34.0
+texture_margin_right = 34.0
+texture_margin_bottom = 41.0
 
 [sub_resource type="StyleBoxTexture" id="case_tray"]
 content_margin_left = 0.0
@@ -884,6 +872,10 @@ AccentLabel/font_sizes/font_size = 44
 AccentLabel/fonts/font = SubResource("bold")
 AvatarPanel/base_type = &"PanelContainer"
 AvatarPanel/styles/panel = SubResource("avatar")
+BadgePanel/base_type = &"PanelContainer"
+BadgePanel/styles/panel = SubResource("badge")
+BadgeReadyPanel/base_type = &"PanelContainer"
+BadgeReadyPanel/styles/panel = SubResource("badge_ready")
 BalanceLabel/base_type = &"Label"
 BalanceLabel/colors/font_color = Color(0.98, 0.933, 0.839, 1)
 BalanceLabel/font_sizes/font_size = 52
@@ -937,12 +929,6 @@ CloseButton/styles/hover = SubResource("close_bright")
 CloseButton/styles/hover_pressed = SubResource("close_pressed")
 CloseButton/styles/normal = SubResource("close")
 CloseButton/styles/pressed = SubResource("close_pressed")
-CommanderCardReady/base_type = &"Button"
-CommanderCardReady/styles/disabled = SubResource("match_card_off")
-CommanderCardReady/styles/hover = SubResource("commander_card_ready")
-CommanderCardReady/styles/hover_pressed = SubResource("commander_card_ready")
-CommanderCardReady/styles/normal = SubResource("commander_card_ready")
-CommanderCardReady/styles/pressed = SubResource("commander_card_ready")
 ControlsPanel/base_type = &"PanelContainer"
 ControlsPanel/styles/panel = SubResource("controls")
 CrownsPanel/base_type = &"PanelContainer"
@@ -1000,18 +986,8 @@ LineEdit/colors/font_color = Color(0.98, 0.933, 0.839, 1)
 LineEdit/colors/font_placeholder_color = Color(0.98, 0.933, 0.839, 0.55)
 LineEdit/styles/focus = SubResource("focus")
 LineEdit/styles/normal = SubResource("edit")
-MatchCard/base_type = &"Button"
-MatchCard/styles/disabled = SubResource("match_card_off")
-MatchCard/styles/hover = SubResource("match_card")
-MatchCard/styles/hover_pressed = SubResource("match_card")
-MatchCard/styles/normal = SubResource("match_card")
-MatchCard/styles/pressed = SubResource("match_card")
-MatchCardReady/base_type = &"Button"
-MatchCardReady/styles/disabled = SubResource("match_card_off")
-MatchCardReady/styles/hover = SubResource("match_card_ready")
-MatchCardReady/styles/hover_pressed = SubResource("match_card_ready")
-MatchCardReady/styles/normal = SubResource("match_card_ready")
-MatchCardReady/styles/pressed = SubResource("match_card_ready")
+MessageBarPanel/base_type = &"PanelContainer"
+MessageBarPanel/styles/panel = SubResource("message_bar")
 NamePlateEmptyPanel/base_type = &"PanelContainer"
 NamePlateEmptyPanel/styles/panel = SubResource("name_plate_empty")
 NamePlateLabel/base_type = &"Label"

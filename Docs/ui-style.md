@@ -16,7 +16,7 @@ Sizes are in units of the 1080 wide viewport. In the code they are in [`Client/U
 | Edge of the screen | 24 on the left and right, so the content is 1032 wide |
 | Grid | 12 columns of 64 with gaps of 24 |
 | Two, three or four things in a row | 504, 328 or 240 wide, always with gaps of 24 |
-| Small things of one kind in a row: filters, gems, the five cards of a match | Gaps of 8 |
+| Small things of one kind in a row: filters, gems, the four cards of a match | Gaps of 8 |
 | A thing and its own label or price | 16 |
 | Parts of one section | 24 |
 | Things in a row that do not belong together, e.g. two tags | 40 |
@@ -48,10 +48,19 @@ A section of the loadout has its name on the left and the line with gems after i
 - A button that is blocked, e.g. by a price that is too high, looks switched off but still answers: it moves a little to the sides, and the reason (the balance and the note) gets a red tint that fades. Nothing jumps or grows. When the reason is on another screen, it is written below the button and the touch opens that screen.
 - A character card always has the icon that says what limits the ability, on every screen.
 - A question, a choice or a message uses one window, `TitledWindow`: the title 84, the line, the content, the main button and below it the other one. Only the color of the title may differ. It has a cross only when the player may leave without choosing.
-- Without a connection every screen shows the same `ConnectionBar`, 96 high and 8 above the panel at the bottom. It covers nothing the player must touch and blocks nothing. In a match a `TitledWindow` "Disconnected" takes its place after 3 seconds. The same window stands there while the bot plays for the player.
+- Without a connection every screen shows the same `ConnectionBar`, 96 high and 8 above the panel at the bottom. It covers nothing the player must touch and blocks nothing. In a match the same is said by the `MessageBar`, and a `TitledWindow` "Disconnected" takes its place after 3 seconds. The same window stands there while the bot plays for the player.
 - The window of a character is the same on every screen: the mountains of its set, its group on the lower edge of the picture (the set of a pawn, "Commander" for a commander), the name, the ability, and one row of buttons 144 high. A line with an arrow below the description unfolds the exact rules and folds them again. While something is for sale, there is a note above the buttons and both balances stand at the top of the screen.
 - A price on a card is centered in its width, at the bottom of the portrait. It never covers the eyes.
-- The number of the round in a match is a plate 72 high, 8 below the opponents and centered. It is violet, gold with dark text while the die counts twice, `ember` in the last 10 rounds, and red with a slow pulse in the last 3.
+- The number of the round in a match is a plate 88 high, centered in the row below the opponents. The menu button is in the right corner next to one or two opponents, who stand on the left, and in the row of the round when there are three. It is violet, gold with dark text while the die counts twice, `ember` in the last 10 rounds, and red with a slow pulse in the last 3.
+- The match from top to bottom: the opponents, the round and the menu, the message, the board, the viewer's banner with the die, and the cards. The board stays bright all the time, and what can be used is marked instead.
+- A player in a match is a commander in a circle with a rim in the color of the player, and a plate as high as the circle. The viewer's one is larger, violet with a blue rim, and stands 24 above the panel with the cards. The plate has two rows with the same space above, between and below them: the name, and the one thing that matters now. That is the time during the turn, otherwise the effects that wait, and without any the pawns in home.
+- The banners of the opponents are 8 apart, and three of them fill the row.
+- The name of a player in a match that does not fit ends with `…`, also when only a few letters are left.
+- The plate with the uses of a commander is 80 high with symbols of 40, so there is at least 8 of the plate around them.
+- Effects on a banner are icons with a dark edge and without a plate. An opponent has them in the second row, and the viewer next to the name all the time. An effect that works on one pawn has the head of this pawn before the icon. A number under the icon says how many turns it lasts, and `+2` that two more did not fit.
+- A frame of light around a card, a commander or a pawn means that it can be used now: green `#4dff7c` for a move, gold `#ffb52e` for an ability. Nothing else in a match is lit like this. Cards without a frame are dark.
+- All messages of a match stand in the `MessageBar` over the board. Gold is a decision of the player and stays until it is made. Cream is something that has happened and disappears by itself. Coral is a problem and stays until it is over. The second line only adds a detail, and never lists what else can be done.
+- The place on the right of the viewer's banner holds one thing: the die, the button that ends the turn, or the one that takes a choice back.
 - An empty place is a plain flat recess, exactly in the shape and size of the card or picture that belongs there, without a picture or text in it.
 - The loadout is a band from edge to edge between two gold lines, in the violet and with the runes of the background, only lighter. The commander has an oblong bar of dark glass under the cards: a picture as wide as a card in a gold frame, and the name next to it, without a description. Without a commander the same place says so, and a touch scrolls to the list of commanders. The four cards fill the content, 246 wide with gaps of 16. The tabs grow out of the band: the chosen one has its color and gold frame without a line between them, the others are darker and 14 lower.
 - The ribbon of a set is 856 x 128, with its text 72 from both ends. Its color comes from the set.
@@ -74,7 +83,7 @@ Every button, card and panel is the same slab with cut corners, `slab()` in `sha
 | Gold frame | 7 to 13, only for the main action, a chosen thing or a window |
 | Light | A bright line on the upper edge, and a soft shine on buttons |
 
-Round corners, thin lines and drop shadows are not used.
+Round corners, thin lines and drop shadows are not used. The only circles are the portraits of the commanders in a match.
 
 ## Colors
 

@@ -5,13 +5,6 @@ using Runepawn.Contracts.Match;
 
 namespace Runepawn.Client.MatchView.Logic;
 
-internal enum AnnouncementTone
-{
-    Neutral,
-    Good,
-    Bad,
-}
-
 internal enum MatchProblem
 {
     /// <summary>The match could not be loaded. The player may try again.</summary>
@@ -37,12 +30,16 @@ internal interface IMatchHud
     /// <returns><c>true</c> when something new begins with the round and the player should have time to read it.</returns>
     bool ShowRound(int round);
 
+    /// <summary>The die of the player lies over the board and stays there with its value until the move.</summary>
+    /// <param name="isSure">The 6 was guaranteed.</param>
+    Task RollDiceAsync(int value, bool isSure, CancellationToken cancellation);
     /// <param name="legalActions">Empty when the player has nothing to decide now.</param>
     /// <param name="turnEndsAt">In the time of the session's clock.</param>
     void ShowState(GameView view, IReadOnlyList<LegalAction> legalActions, long turnEndsAt);
 
+    /// <summary>Something has happened. The text disappears by itself.</summary>
     /// <param name="key">Translation key.</param>
-    void Announce(string key, AnnouncementTone tone, params object[] args);
+    void Announce(string key, params object[] args);
     void ShowError(ErrorCode error);
 
     /// <param name="endsAt">When the bot takes over, <c>null</c> hides the warning.</param>

@@ -109,7 +109,8 @@ internal sealed class FakeStage : IMatchStage
     }
 }
 
-internal sealed class FakeHud(Timeline timeline) : IMatchHud
+/// <param name="stage">Remembers also the rolls of the viewer, whose die is a part of the panels.</param>
+internal sealed class FakeHud(FakeStage stage) : IMatchHud
 {
     public GameView? View { get; private set; }
     public IReadOnlyList<LegalAction> LegalActions { get; private set; } = [];
@@ -132,16 +133,17 @@ internal sealed class FakeHud(Timeline timeline) : IMatchHud
     public Task ShowIntroAsync(int startingSeat, CancellationToken cancellation)
     {
         Intros.Add(startingSeat);
-        return timeline.WaitAsync(1, cancellation);
+        return stage.Timeline.WaitAsync(1, cancellation);
     }
 
     public void ShowActiveSeat(int seat) { }
     public bool ShowRound(int round) => false;
+    public Task RollDiceAsync(int value, bool isSure, CancellationToken cancellation) => stage.RollDiceAsync(0, value, isSure, cancellation);
 
     public void ShowState(GameView view, IReadOnlyList<LegalAction> legalActions, long turnEndsAt) =>
         (View, LegalActions, TurnEndsAt) = (view, legalActions, turnEndsAt);
 
-    public void Announce(string key, AnnouncementTone tone, params object[] args) { }
+    public void Announce(string key, params object[] args) { }
     public void ShowFinished(int seat) { }
     public void ShowError(ErrorCode error) => Errors.Add(error);
     public void ShowInactivityWarning(long? endsAt) => WarningEndsAt = endsAt;
