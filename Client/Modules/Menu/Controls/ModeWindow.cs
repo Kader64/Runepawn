@@ -8,7 +8,7 @@ namespace Runepawn.Client.Menu;
 /// <summary>The list of game modes. The mode with bots also asks for their number.</summary>
 internal sealed partial class ModeWindow : TitledWindow
 {
-    private const int CardHeight = 172, BotsHeight = 160;
+    private const int BotsHeight = 152;
 
     private readonly List<(ModeOption Option, ChoiceCard Card)> _cards = [];
     private readonly List<Button> _botButtons = [];
@@ -32,7 +32,7 @@ internal sealed partial class ModeWindow : TitledWindow
             if (option.Mode == GameMode.BotMatch) card.AddChild(_bots);
         }
 
-        _bots.Position = new Vector2(170, 160);
+        _bots.Position = new Vector2(170, 152);
         var numbers = new ButtonGroup();
         for (var i = 0; i < JoinQueueRequest.MaxBots; i++)
         {
@@ -75,7 +75,7 @@ internal sealed partial class ModeWindow : TitledWindow
             card.SetPressedNoSignal(option == marked.Option);
             card.ShowMark(option == marked.Option ? UiNames.IconCheck : null);
             var asksForBots = option == marked.Option && option.Mode == GameMode.BotMatch;
-            card.CustomMinimumSize = new Vector2(0, CardHeight + (asksForBots ? BotsHeight : 0));
+            card.CustomMinimumSize = new Vector2(0, ChoiceCard.Height + (asksForBots ? BotsHeight : 0));
         }
         _bots.Visible = marked.Option.Mode == GameMode.BotMatch;
         for (var i = 0; i < _botButtons.Count; i++) _botButtons[i].SetPressedNoSignal(i + 1 == marked.Bots);
