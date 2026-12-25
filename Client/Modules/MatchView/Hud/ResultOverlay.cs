@@ -6,14 +6,6 @@ using Runepawn.Contracts.Common;
 
 namespace Runepawn.Client.MatchView.Hud;
 
-internal enum ResultLook
-{
-    Victory,
-    /// <summary>All pawns are home, but not as the first.</summary>
-    Place,
-    Defeat,
-}
-
 /// <summary>
 /// The end of a match that somebody has won: pawns on the podium and how many pawns every player brought home.
 /// </summary>
