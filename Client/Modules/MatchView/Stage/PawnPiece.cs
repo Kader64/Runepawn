@@ -14,7 +14,7 @@ internal sealed partial class PawnPiece : Node3D
 
     private readonly EffectCounter _counter = new() { Position = new Vector3(0, 1.98f, 0.2f) };
     private int _stacks;
-    private readonly Dictionary<StatusEffectId, int> _effects = [];
+    private readonly Dictionary<StatusEffectId, int?> _effects = [];
     /// <summary>The scenes around the pawn, only for effects that have one.</summary>
     private readonly Dictionary<StatusEffectId, Node3D> _loops = [];
     private readonly Node3D _model;
@@ -44,11 +44,17 @@ internal sealed partial class PawnPiece : Node3D
     /// <summary>At rest every pawn looks at the player, so its head can be recognized.</summary>
     public void FacePlayer() => Face(Vector3.Back);
 
-    /// <param name="turnsLeft"><c>null</c> removes the effect.</param>
+    /// <param name="turnsLeft"><c>null</c> when the effect does not end by itself.</param>
     public void SetEffect(StatusEffectId effect, int? turnsLeft)
     {
-        if (turnsLeft is { } turns) _effects[effect] = turns;
-        else _effects.Remove(effect);
+        _effects[effect] = turnsLeft;
+        ShowLoop(effect);
+        _counter.Show(_effects, _stacks, MaxStacks);
+    }
+
+    public void RemoveEffect(StatusEffectId effect)
+    {
+        _effects.Remove(effect);
         ShowLoop(effect);
         _counter.Show(_effects, _stacks, MaxStacks);
     }
@@ -56,7 +62,7 @@ internal sealed partial class PawnPiece : Node3D
     /// <summary>Exactly these effects. A loop that already plays goes on.</summary>
     public void ShowEffects(IReadOnlyList<StatusEffect> effects)
     {
-        foreach (var gone in _effects.Keys.Except(effects.Select(effect => effect.Id)).ToList()) SetEffect(gone, null);
+        foreach (var gone in _effects.Keys.Except(effects.Select(effect => effect.Id)).ToList()) RemoveEffect(gone);
         foreach (var effect in effects) SetEffect(effect.Id, effect.TurnsLeft);
     }
 

@@ -44,6 +44,12 @@ internal sealed class Shield : Status
     public override bool PreventsCapture => true;
 }
 
+/// <summary>Extra rolls that cost nothing.</summary>
+internal sealed class ExtraRoll : Status
+{
+    public override bool GivesExtraRoll => true;
+}
+
 /// <summary>Extra rolls for a while. The pawn is captured at the end, unless it is on its home lane or in home by then.</summary>
 internal sealed class Rage : Status
 {

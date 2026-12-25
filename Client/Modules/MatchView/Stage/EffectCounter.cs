@@ -16,6 +16,10 @@ internal sealed partial class EffectCounter : Node3D
     public const int RowsInColumn = 3;
     public const int MaxShown = 9;
 
+    /// <summary>In the place of the turns of an effect that does not end by itself.</summary>
+    public const string EndlessSign = "∞";
+    /// <summary>In parts of a number. The font draws the sign as high as a small letter.</summary>
+    private const float EndlessScale = 1.25f;
     private const string LimitSign = "/";
     /// <summary>Of the limit, in parts of the number. It stands after the column of the numbers, so that all of them are below each other.</summary>
     private const float LimitScale = 0.6f;
@@ -31,7 +35,7 @@ internal sealed partial class EffectCounter : Node3D
     private static readonly float[] RowScales = [1, 0.8f, 0.68f], ColumnScales = [1, 0.6f, 0.45f];
 
     private static readonly StatusEffectId[] EffectsOnPawns =
-        [StatusEffects.Stunned, StatusEffects.Shield, StatusEffects.Rage, StatusEffects.Poison];
+        [StatusEffects.Stunned, StatusEffects.Shield, StatusEffects.Rage, StatusEffects.Poison, StatusEffects.ExtraRoll];
 
     /// <summary>From the bottom of the first column to the top of the last one.</summary>
     public IReadOnlyList<(StatusEffectId Effect, string Turns)> Shown { get; private set; } = [];
@@ -45,9 +49,10 @@ internal sealed partial class EffectCounter : Node3D
     /// <summary>Height of one row in tiles.</summary>
     public float RowHeight { get; private set; }
 
+    /// <param name="effects">Turns left, <c>null</c> when the effect does not end by itself.</param>
     /// <param name="stacks">What the ability of the pawn has collected.</param>
     /// <param name="maxStacks"><c>null</c> without a limit.</param>
-    public void Show(IReadOnlyDictionary<StatusEffectId, int> effects, int stacks = 0, int? maxStacks = null)
+    public void Show(IReadOnlyDictionary<StatusEffectId, int?> effects, int stacks = 0, int? maxStacks = null)
     {
         Stacks = stacks;
         foreach (var part in GetChildren())
@@ -57,11 +62,11 @@ internal sealed partial class EffectCounter : Node3D
         }
         var before = Shown.Select(row => row.Effect).ToHashSet();
         // The same order every time, also for effects that end together.
-        var ordered = effects.OrderBy(effect => effect.Value).ThenBy(effect => effect.Key.Value, StringComparer.Ordinal).ToList();
+        var ordered = effects.OrderBy(effect => effect.Value ?? int.MaxValue).ThenBy(effect => effect.Key.Value, StringComparer.Ordinal).ToList();
         // A new effect does not push out one that is already seen.
         var places = ordered.OrderByDescending(effect => before.Contains(effect.Key)).Take(MaxShown - (stacks > 0 ? 1 : 0)).Select(effect => effect.Key).ToHashSet();
         Shown = [.. ordered.Where(effect => places.Contains(effect.Key))
-            .Select(effect => (effect.Key, effect.Value.ToString()))];
+            .Select(effect => (effect.Key, effect.Value?.ToString() ?? EndlessSign))];
         var rows = Shown.Select(row => (Icon: UiNames.Effect(row.Effect), Number: Number(row.Turns, Palette.Effect(row.Effect)))).ToList();
         if (stacks > 0) rows.Insert(0, (UiNames.EffectStacks, Number(stacks.ToString(), UiColors.Cream)));
         Visible = rows.Count > 0;
@@ -109,7 +114,7 @@ internal sealed partial class EffectCounter : Node3D
     {
         var sample = new Node3D();
         var digits = PawnPiece.Number(Vector3.Zero);
-        (digits.Text, digits.Visible) = ("0123456789" + LimitSign, true);
+        (digits.Text, digits.Visible) = ("0123456789" + LimitSign + EndlessSign, true);
         sample.AddChild(digits);
         foreach (var icon in EffectsOnPawns.Select(UiNames.Effect).Append(UiNames.EffectStacks)) sample.AddChild(Icon(icon, IconSize));
         return sample;
@@ -127,6 +132,7 @@ internal sealed partial class EffectCounter : Node3D
     {
         var label = PawnPiece.Number(Vector3.Zero);
         (label.Text, label.Modulate, label.Visible) = (text, color, true);
+        if (text == EndlessSign) label.PixelSize *= EndlessScale;
         return label;
     }
 

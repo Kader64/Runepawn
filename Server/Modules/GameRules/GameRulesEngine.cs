@@ -184,6 +184,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 
     private void Roll(Play play, int value, bool isReroll)
     {
+        UseRollForLeavingBase(play);
         var seat = play.State.Seats[play.State.ActiveSeat];
         // A guaranteed 6 cannot be repeated, so a reroll always follows a roll that was left to chance.
         var isSure = !isReroll && seat.TurnsToSureSix == 0;
@@ -195,6 +196,14 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         else if (!isReroll && seat.TurnsToSureSix is { } turns) play.Update(seat with { TurnsToSureSix = turns - 1 });
         play.State = play.State with { Phase = TurnPhase.ChooseMove, Roll = value, RollIsFinal = isReroll || isSure };
         play.Emit(new DiceRolled(play.State.ActiveSeat, value, isReroll, isSure));
+    }
+
+    /// <summary>This is the roll that a pawn got for leaving the start base, so its next move gives no other.</summary>
+    private static void UseRollForLeavingBase(Play play)
+    {
+        foreach (var pawn in play.State.Seats[play.State.ActiveSeat].Pawns)
+            if (pawn.LeftBaseThisTurn && pawn.Effects.Any(effect => effect.Id == StatusEffects.ExtraRoll && effect.TurnsLeft is not null))
+                play.RemoveEffect(pawn.Pawn, StatusEffects.ExtraRoll, EffectRemovalReason.Expired);
     }
 
     private void Reroll(Play play, int value)
@@ -228,6 +237,8 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             play.Update(play.Pawn(pawn.Pawn) with { LeftBaseThisTurn = true });
             play.Emit(new PawnLeftBase(pawn.Pawn, plan.Destination));
             CaptureOccupant(play, pawn.Pawn, plan);
+            // Shows where the roll comes from. Any pawn may use it.
+            play.AddEffect(pawn.Pawn, new StatusEffect(StatusEffects.ExtraRoll, 1, pawn.Pawn));
             GrantExtraRoll(play, onlyFor: null);
             return;
         }
@@ -256,8 +267,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         {
             foreach (var passive in play.PassivesOf(play.Pawn(pawn.Pawn))) passive.OnMoved(play, pawn);
             var moved = play.Pawn(pawn.Pawn);
-            if (!wasExtraRollForPawn && (moved.Effects.Any(effect => play.StatusOf(effect).GivesExtraRoll)
-                || play.PassivesOf(moved).Any(passive => passive.GivesExtraRoll(play, moved))))
+            if (!wasExtraRollForPawn && moved.Effects.Any(effect => play.StatusOf(effect).GivesExtraRoll))
                 GrantExtraRoll(play, onlyFor: pawn.Pawn);
         }
     }
@@ -408,14 +418,15 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         {
             // An earlier effect may have captured the pawn.
             if (!play.Pawn(pawn).Effects.Contains(effect)) return;
+            if (effect.TurnsLeft is not { } turns) continue;
 
-            var ticked = effect.FromNextTurn ? effect with { FromNextTurn = false } : effect with { TurnsLeft = effect.TurnsLeft - 1 };
+            var ticked = effect.FromNextTurn ? effect with { FromNextTurn = false } : effect with { TurnsLeft = turns - 1 };
             var current = play.Pawn(pawn);
             play.Update(current with { Effects = [.. current.Effects.Select(e => e.Id == effect.Id ? ticked : e)] });
             if (effect.FromNextTurn) continue;
 
-            play.Emit(new EffectTicked(pawn, effect.Id, ticked.TurnsLeft));
-            if (ticked.TurnsLeft > 0) continue;
+            play.Emit(new EffectTicked(pawn, effect.Id, turns - 1));
+            if (turns > 1) continue;
 
             play.RemoveEffect(pawn, effect.Id, EffectRemovalReason.Expired);
             play.StatusOf(effect).OnExpired(play, play.Pawn(pawn), effect);

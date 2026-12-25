@@ -90,7 +90,7 @@ public sealed class StunAndHomeLaneTests
     {
         var game = new Scenario([SoulCollector]);
         var collector = game.Mine(SoulCollector);
-        game.At(collector, LastTile).Set(game[collector] with { Stacks = 3 }).Roll(2).Move(collector);
+        game.At(collector, LastTile).Set(game[collector] with { Effects = [new(StatusEffects.ExtraRoll, null, collector)] }).Roll(2).Move(collector);
         Assert.Equal(PawnZone.HomeLane, game[collector].Location.Zone);
         Assert.Equal(new ExtraRollGranted(0, collector), game.Single<ExtraRollGranted>());
     }

@@ -129,13 +129,17 @@ public sealed class RandomMatchTests
             Assert.True(!pawn.LeftBaseThisTurn || pawn.Pawn.Seat == state.ActiveSeat);
             // Only good effects can last on the home lane.
             Assert.All(pawn.Effects, effect => Assert.True(pawn.Location.Zone == PawnZone.Track
-                || (pawn.Location.Zone == PawnZone.HomeLane && effect.Id is var id && (id == StatusEffects.Shield || id == StatusEffects.Rage))));
-            Assert.All(pawn.Effects, effect => Assert.True(pawn.Type != Jester || effect.Id == StatusEffects.Shield));
+                || (pawn.Location.Zone == PawnZone.HomeLane && effect.Id is var id && (id == StatusEffects.Shield || id == StatusEffects.Rage || id == StatusEffects.ExtraRoll))));
+            Assert.All(pawn.Effects, effect => Assert.True(pawn.Type != Jester || effect.Id == StatusEffects.Shield || effect.Id == StatusEffects.ExtraRoll));
             Assert.True(pawn.Type == Berserker || pawn.Effects.All(effect => effect.Id != StatusEffects.Rage));
             Assert.Equal(pawn.Effects.Count, pawn.Effects.DistinctBy(effect => effect.Id).Count());
             Assert.Equal(pawn.Type == SoulCollector ? souls : pawn.Type == Phoenix ? (int?)stacksOfPhoenix : null, pawn.MaxStacks);
-            Assert.True(pawn.Stacks == 0 || (pawn.Location.Zone != PawnZone.StartBase && ((pawn.Type == SoulCollector && pawn.Stacks <= souls) || (pawn.Type == Phoenix && pawn.Stacks <= stacksOfPhoenix))));
-            Assert.All(pawn.Effects, effect => Assert.InRange(effect.TurnsLeft, 1, longestEffect));
+            Assert.True(pawn.Stacks == 0 || (pawn.Location.Zone != PawnZone.StartBase && ((pawn.Type == SoulCollector && pawn.Stacks < souls) || (pawn.Type == Phoenix && pawn.Stacks <= stacksOfPhoenix))));
+            Assert.All(pawn.Effects, effect =>
+            {
+                if (effect.TurnsLeft is { } turns) Assert.InRange(turns, 1, longestEffect);
+                else Assert.Equal((SoulCollector, StatusEffects.ExtraRoll, 0), (pawn.Type, effect.Id, pawn.Stacks));
+            });
         }
 
         foreach (var seat in state.Seats)
@@ -187,7 +191,7 @@ public sealed class RandomMatchTests
     {
         private readonly Dictionary<PawnRef, PawnLocation> _pawns =
             start.Seats.SelectMany(seat => seat.Pawns).ToDictionary(pawn => pawn.Pawn, pawn => pawn.Location);
-        private readonly Dictionary<(PawnRef, StatusEffectId), int> _effects = [];
+        private readonly Dictionary<(PawnRef, StatusEffectId), int?> _effects = [];
         private readonly Dictionary<PawnRef, int> _stacks = [];
         private readonly HashSet<(PawnRef, int)> _traps = [];
         private readonly HashSet<(PawnRef, int)> _runes = [];

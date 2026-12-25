@@ -1,7 +1,7 @@
 """Fire rune that Inferno leaves behind: a flame in the circle of the runes, all in the owner's colour. The origin is on the tile surface, a pawn can stand on it."""
 import math
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from meshkit import PLAYER, WHITE, Builder
 from rune import circle
@@ -11,6 +11,9 @@ OUTER = (((54, 5), (58, 24), (84, 38), (84, 64)), ((50, 64), (34, 31)), ((16, 64
          ((28, 32), (34, 36), (36, 40), (37, 46)), ((37, 46), (46, 36), (52, 22), (54, 5)))
 INNER = (((53, 44), (56, 54), (68, 60), (68, 72)), ((50, 72), (18, 16)), ((32, 72), (32, 62), (38, 60), (41, 54)),
          ((41, 54), (44, 58), (45, 60), (46, 62)), ((46, 62), (50, 56), (52, 50), (53, 44)))
+
+# Of the circle of the runes, so that some of the tile is seen around the fire.
+SCALE = .86
 
 
 def outline(parts, size, steps=7):
@@ -66,4 +69,6 @@ def build_fire(mats):
     outer, inner = outline(OUTER, .56), outline(INNER, .56)
     b.add(*frame_of(outer, .030, .003, .024), PLAYER, WHITE, sharp=30)
     b.add(*plate(inner, .003, .024), PLAYER, WHITE, sharp=30)
-    return b.finish(ao_distance=.12)
+    fire = b.finish(ao_distance=.12)
+    fire.data.transform(Matrix.Diagonal((SCALE, SCALE, 1, 1)))
+    return fire

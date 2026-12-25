@@ -12,7 +12,7 @@ internal sealed class FakeStage : IMatchStage
 {
     public Timeline Timeline { get; } = new();
     public Dictionary<PawnRef, PawnLocation> Pawns { get; } = [];
-    public Dictionary<(PawnRef Pawn, StatusEffectId Effect), int> Effects { get; } = [];
+    public Dictionary<(PawnRef Pawn, StatusEffectId Effect), int?> Effects { get; } = [];
     public HashSet<(BoardObjectKind Kind, int TrackIndex)> Objects { get; } = [];
     public List<string> Played { get; } = [];
     public float Speed { get; private set; } = 1;
@@ -32,7 +32,7 @@ internal sealed class FakeStage : IMatchStage
             var shownEffects = Effects.Where(e => e.Key.Pawn == pawn.Pawn).Select(e => (e.Key.Effect, e.Value)).ToList();
             if (Played.Count > 0 && !effects.SetEquals(shownEffects))
                 Corrections.Add($"turn {view.TurnNumber}: {pawn.Pawn} shown with {string.Join(", ", shownEffects)}, has {string.Join(", ", effects)}");
-            foreach (var (effect, _) in shownEffects) SetEffect(pawn.Pawn, effect, null);
+            foreach (var (effect, _) in shownEffects) RemoveEffect(pawn.Pawn, effect);
             foreach (var (effect, turns) in effects) SetEffect(pawn.Pawn, effect, turns);
         }
 
@@ -81,11 +81,9 @@ internal sealed class FakeStage : IMatchStage
 
     public Task UseCommanderAsync(int seat, CommanderId commander, PawnRef? pawn, PawnRef? target, CancellationToken cancellation) => Play($"commander {commander}", cancellation);
 
-    public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft)
-    {
-        if (turnsLeft is { } turns) Effects[(pawn, effect)] = turns;
-        else Effects.Remove((pawn, effect));
-    }
+    public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft) => Effects[(pawn, effect)] = turnsLeft;
+
+    public void RemoveEffect(PawnRef pawn, StatusEffectId effect) => Effects.Remove((pawn, effect));
 
     public void SetStacks(PawnRef pawn, int stacks) => Played.Add($"stacks {stacks}");
 

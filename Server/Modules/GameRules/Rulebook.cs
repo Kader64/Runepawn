@@ -84,6 +84,7 @@ internal sealed record Rulebook(
             [StatusEffects.Stunned] = new Stunned(),
             [StatusEffects.Shield] = new Shield(),
             [StatusEffects.Rage] = new Rage(),
+            [StatusEffects.ExtraRoll] = new ExtraRoll(),
         };
         return new Rulebook(abilities, commanders, statuses, waiting, [trap, rune, fire], balance.Rules);
 

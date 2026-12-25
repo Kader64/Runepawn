@@ -70,6 +70,7 @@ internal static class Samples
         new PawnReachedHome(Mine), new AbilityUsed(Mine, Abilities.ToxicShot, Theirs), new AbilityUsed(Mine, Abilities.PlaceTrap, null),
         new AbilityBlocked(Theirs, Abilities.ToxicShot, Mine), new CommanderUsed(1, Commanders.Oracle), new CommanderUsed(0, Commanders.Oracle, Mine, Theirs),
         new EffectApplied(Theirs, new StatusEffect(StatusEffects.Poison, 6, Mine)), new EffectTicked(Theirs, StatusEffects.Poison, 5),
+        new EffectApplied(Mine, new StatusEffect(StatusEffects.ExtraRoll, null, Mine)),
         new EffectRemoved(Theirs, StatusEffects.Poison, EffectRemovalReason.Cured), new TrapPlaced(Mine, 17),
         new CaptureBlocked(Mine, Theirs, CaptureCause.Poison), new PawnReborn(Mine, Tile),
         new WaitingEffectAdded(0, StatusEffects.Speed, Mine), new WaitingEffectUsed(0, StatusEffects.Speed, Mine),

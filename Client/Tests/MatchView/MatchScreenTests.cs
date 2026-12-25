@@ -85,19 +85,22 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         var counter = new EffectCounter();
         AddChild(counter);
 
-        counter.Show(new Dictionary<StatusEffectId, int> { [StatusEffects.Poison] = 3 });
+        counter.Show(new Dictionary<StatusEffectId, int?> { [StatusEffects.Poison] = 3 });
         Equal((StatusEffects.Poison, "3"), counter.Shown.Single());
         var single = counter.RowHeight;
-        counter.Show(new Dictionary<StatusEffectId, int>
+        counter.Show(new Dictionary<StatusEffectId, int?>
         {
             [StatusEffects.Poison] = 3, [StatusEffects.Shield] = 1, [new("future")] = 2, [StatusEffects.Stunned] = 4, [StatusEffects.Rage] = 5,
         });
         Check(counter.Shown.SequenceEqual([(StatusEffects.Shield, "1"), (new("future"), "2"), (StatusEffects.Poison, "3"), (StatusEffects.Stunned, "4"), (StatusEffects.Rage, "5")]), "The effects that end first come first.");
         Equal(5, counter.GetChildren().OfType<Sprite3D>().Count());
         Check(counter.RowHeight < single, "More rows must be smaller.");
+        counter.Show(new Dictionary<StatusEffectId, int?> { [StatusEffects.ExtraRoll] = null, [StatusEffects.Poison] = 6 });
+        Check(counter.Shown.SequenceEqual([(StatusEffects.Poison, "6"), (StatusEffects.ExtraRoll, EffectCounter.EndlessSign)]), "An effect without an end comes last.");
+        Check(ThemeDB.GetProjectTheme().DefaultFont.HasChar(EffectCounter.EndlessSign[0]), "The font of the game needs the sign of an effect without an end.");
         Check(counter.Width < 1.2f, $"The counter is {counter.Width} wide and covers the next pawn.");
 
-        var many = Enumerable.Range(1, EffectCounter.MaxShown).ToDictionary(i => new StatusEffectId($"future{i}"), i => i + 1);
+        var many = Enumerable.Range(1, EffectCounter.MaxShown).ToDictionary(i => new StatusEffectId($"future{i}"), i => (int?)(i + 1));
         counter.Show(many);
         Check(counter.Width < 1.45f, $"The counter is {counter.Width} wide and covers the next pawns.");
         many[StatusEffects.Shield] = 1;
@@ -109,14 +112,14 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         Equal(StatusEffects.Shield, counter.Shown[0].Effect);
         counter.Show(many, stacks: 2);
         Equal(EffectCounter.MaxShown, counter.GetChildren().OfType<Sprite3D>().Count());
-        counter.Show(new Dictionary<StatusEffectId, int>(), stacks: 2);
+        counter.Show(new Dictionary<StatusEffectId, int?>(), stacks: 2);
         Equal("2", counter.GetChildren().OfType<Label3D>().Single().Text);
-        counter.Show(new Dictionary<StatusEffectId, int>(), stacks: 2, maxStacks: 3);
+        counter.Show(new Dictionary<StatusEffectId, int?>(), stacks: 2, maxStacks: 3);
         Check(counter.GetChildren().OfType<Label3D>().Select(label => label.Text).Order().SequenceEqual(new[] { "2", "/3" }.Order()), "The number of stacks needs its limit.");
-        counter.Show(new Dictionary<StatusEffectId, int> { [StatusEffects.Poison] = 4, [StatusEffects.Shield] = 1 }, stacks: 2, maxStacks: 3);
+        counter.Show(new Dictionary<StatusEffectId, int?> { [StatusEffects.Poison] = 4, [StatusEffects.Shield] = 1 }, stacks: 2, maxStacks: 3);
         var middles = counter.GetChildren().OfType<Label3D>().Where(label => label.Text != "/3").Select(label => label.Offset.X * label.PixelSize).ToList();
         Check(middles.Count == 3 && middles.Max() - middles.Min() < 0.001f, $"The numbers must be below each other: {string.Join(", ", middles)}.");
-        counter.Show(new Dictionary<StatusEffectId, int>());
+        counter.Show(new Dictionary<StatusEffectId, int?>());
         Check(!counter.Visible, "Without effects there is nothing to show.");
         counter.QueueFree();
     }
