@@ -28,6 +28,8 @@ internal static class MatchTuning
     public const double IntroDimSeconds = 0.5;
     /// <summary>Time to see who starts, after everything has stopped moving.</summary>
     public const double IntroResultSeconds = 1;
+    /// <summary>The screen fades out and uncovers the board.</summary>
+    public const double IntroLeaveSeconds = 0.5;
 
     public const double AnnouncementSeconds = 1.6;
 
@@ -56,6 +58,9 @@ internal static class MatchTuning
 
     /// <summary>Playback speed while more messages are waiting.</summary>
     public const float CatchUpSpeed = 3;
+
+    /// <summary>A shorter break of the connection shows only a bar, a longer one the window about the disconnection.</summary>
+    public const int OfflineWindowMs = 3_000;
 
     /// <summary>Length of a full time bar. The time itself always comes from the server.</summary>
     public const int FullTurnMs = 10_000;

@@ -91,6 +91,34 @@ internal sealed partial class MenuEngineTests : EngineTestCase
     }
 
     [EngineTest]
+    public async Task Lost_connection_shows_on_every_tab_and_on_a_screen_opened_later()
+    {
+        _menu.Server.CurrentPlayer = FakeServer.Player;
+        _menu.Navigator.Show(ScreenId.Loading);
+        await ScreenAsync<HomeScreen>();
+        Check(!Bar().Visible, "Nothing is wrong yet.");
+
+        _menu.Events.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting));
+        await NextFrameAsync();
+        for (var tab = 0; tab < 4; tab++)
+        {
+            _menu.Find<TabPager>("Pager").GoTo(tab, animate: false);
+            Check(Bar().IsVisibleInTree(), $"No bar on tab {tab}.");
+        }
+
+        _menu.Navigator.Show(ScreenId.Login);
+        await ScreenAsync<LoginScreen>();
+        _menu.Navigator.Show(ScreenId.Home);
+        await ScreenAsync<HomeScreen>();
+        Check(Bar().Visible, "A new screen must know about the break.");
+        _menu.Events.Publish(new ConnectionStateChanged(ConnectionState.Connected));
+        await NextFrameAsync();
+        Check(!Bar().Visible, "The bar must disappear.");
+
+        ConnectionBar Bar() => _menu.Screen.GetNode<ConnectionBar>("ConnectionBar");
+    }
+
+    [EngineTest]
     public async Task Ongoing_match_is_resumed_after_launch()
     {
         _menu.Server.CurrentPlayer = FakeServer.Player;

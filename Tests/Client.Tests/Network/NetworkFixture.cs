@@ -32,6 +32,8 @@ internal sealed class NetworkFixture : IAsyncDisposable
     {
         var fixture = await CreateAsync();
         Assert.True((await fixture.Session.LoginAsGuestAsync()).IsSuccess);
+        // The connection opens in the background and could use up an answer that a test prepares.
+        await fixture.Bus.WaitForStateAsync(ConnectionState.Connected);
         return fixture;
     }
 

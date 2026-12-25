@@ -78,6 +78,13 @@ internal sealed partial class MenuDemo : Control
         if (CommandLine.Value("press") is { } button)
             GetTree().CreateTimer(1).Timeout += () => _harness.Find<Button>(button).EmitSignal(BaseButton.SignalName.Pressed);
 
+        if (CommandLine.Value("offline") is not null)
+            GetTree().CreateTimer(2.2).Timeout += () =>
+            {
+                if (int.TryParse(CommandLine.Value("tab"), out var tab)) _harness.Find<TabPager>("Pager").GoTo(tab, animate: false);
+                _harness.Events.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting));
+            };
+
         if (CommandLine.Value("screenshot") is { } file) GetTree().CreateTimer(3).Timeout += () =>
         {
             GetViewport().GetTexture().GetImage().SavePng(file);

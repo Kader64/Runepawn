@@ -15,6 +15,7 @@
   "ui.buy.missing_both": "Brakuje koron: {0} albo run: {1}",
   "ui.status.coming": "Wkrótce",
   "ui.retry": "Spróbuj ponownie",
+  "ui.offline": "Brak połączenia. Łączenie ponownie…",
   "ui.volume.music": "Muzyka",
   "ui.volume.effects": "Efekty"
 }

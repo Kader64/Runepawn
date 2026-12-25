@@ -33,6 +33,9 @@ internal sealed class SessionClient : ISessionClient, IDisposable
         }
     }
 
+    /// <summary>Raised after a login by the player or at the start of the game. Handlers must not wait for this class.</summary>
+    public event Action? Started;
+
     /// <summary>Raised after a logout or when the session expired. Handlers must not wait for this class.</summary>
     public event Action? Ended;
 
@@ -44,6 +47,7 @@ internal sealed class SessionClient : ISessionClient, IDisposable
         Task.Run(() => LockedAsync(async () =>
         {
             var login = await LoginAsync(cancellationToken);
+            if (login.IsSuccess) Started?.Invoke();
             return login.IsSuccess ? Result<PlayerSummary>.Ok(_player!) : Result<PlayerSummary>.Fail(login.Error.Code, login.Error.Detail);
         }, cancellationToken), cancellationToken);
 

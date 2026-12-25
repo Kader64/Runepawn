@@ -9,6 +9,7 @@ internal static class MenuServices
         .AddSingleton<MenuStorage>()
         .AddSingleton<ISettingsStore, SettingsStore>()
         .AddSingleton<MenuAudio>()
+        .AddSingleton<ConnectionStatus>()
         .AddTransient<GameEntry>()
         .AddSingleton(TimeProvider.System);
 }

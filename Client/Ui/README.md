@@ -34,6 +34,7 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `CommanderPortrait` | Oblong picture of the commander of a loadout in a gold frame, or an empty recess of the same size |
 | `ScreenHeader` | The bar at the top of a screen: the title, and the balances where something is for sale |
 | `ScreenMessage` | What a screen shows until its content is loaded, and the button to try again after an error |
+| `ConnectionBar` | No connection, the game is restoring it. Above the panel at the bottom, in the menu and in a match |
 | `SectionHeading` | The name of a section with the ornament line after it |
 | `VolumeSliders` | The volume of the music and of the effects |
 | `ChoiceCard` | A wide button with an icon, a name, a line of explanation and a mark |

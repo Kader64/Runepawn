@@ -327,6 +327,23 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task Short_break_shows_a_bar_and_a_longer_one_the_window()
+    {
+        await OpenAsync(0, m => m.Prompt is not null);
+        var (bar, window) = (_screen.Hud.Offline, _screen.Hud.Disconnected);
+
+        _events.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting));
+        Check(bar.Visible && !window.Visible, "A short break must not cover the board.");
+        for (var waited = 0; waited < 50 && !window.Visible; waited++) await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
+        Check(window.Visible, "A longer break must open the window.");
+        Check(!bar.Visible, "The window replaces the bar.");
+        Check(!((Button)window.FindChild("Return", owned: false)).IsVisibleInTree(), "There is nothing to press without a connection.");
+
+        _events.Publish(new ConnectionStateChanged(ConnectionState.Connected));
+        Check(!bar.Visible && !window.Visible, "Everything must disappear with the connection.");
+    }
+
+    [EngineTest]
     public async Task Touch_answers_the_warning_and_the_button_takes_the_match_back_from_the_bot()
     {
         var update = await OpenAsync(0, m => m.Prompt is not null);

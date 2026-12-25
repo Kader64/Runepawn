@@ -4,18 +4,36 @@ using Runepawn.Contracts.Assets;
 
 namespace Runepawn.Client.MatchView.Hud;
 
-/// <summary>The bot plays for a player who was away for too long. The match goes on behind the window until they return.</summary>
+/// <summary>
+/// The player is out of the match, which goes on behind the window: either there is no connection, or the bot plays for a player who
+/// was away for too long. The window closes by itself when the player is back.
+/// </summary>
 internal sealed partial class DisconnectedWindow : TitledWindow
 {
+    private Label _text = null!;
+    private Label _bot = null!;
+    private Button _return = null!;
+
     public event Action? ReturnPressed;
 
     protected override bool CanDismiss => false;
     protected override string TitleKey => "matchview.away.title";
 
+    /// <param name="isOffline">The game is connecting again by itself, so there is nothing to press.</param>
+    public void Open(bool isOffline)
+    {
+        _text.Text = isOffline ? ConnectionBar.TextKey : "matchview.away.text";
+        _bot.Visible = isOffline;
+        // With the place it stands in, which would stay empty.
+        _return.GetParent<Control>().Visible = !isOffline;
+        Open();
+    }
+
     protected override void Fill()
     {
-        AddText("matchview.away.text", ThemeVariations.NoteLabel, TextSize.Button, UiColors.Cream);
+        _text = AddText("", ThemeVariations.NoteLabel, TextSize.Button, UiColors.Cream);
+        _bot = AddText("matchview.away.bot_soon", ThemeVariations.NoteLabel, TextSize.Button, UiColors.Cream);
         AddText("matchview.away.no_reward", ThemeVariations.SubheadingLabel, TextSize.Button, UiColors.Danger);
-        AddMainButton("Return", "matchview.away.return", () => ReturnPressed?.Invoke());
+        _return = AddMainButton("Return", "matchview.away.return", () => ReturnPressed?.Invoke());
     }
 }

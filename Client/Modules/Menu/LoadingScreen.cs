@@ -25,6 +25,8 @@ internal sealed partial class LoadingScreen : Control, IScreen
         _entry = services.GetRequiredService<GameEntry>();
         _navigator = services.GetRequiredService<IScreenNavigator>();
         _audio = services.GetRequiredService<MenuAudio>();
+        // It has to exist before the first break of the connection.
+        services.GetRequiredService<ConnectionStatus>();
     }
 
     public override void _EnterTree() => AddChild(new ButtonSound(this));

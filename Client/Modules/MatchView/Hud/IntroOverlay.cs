@@ -75,33 +75,45 @@ internal sealed partial class IntroOverlay : Control
         _starts.Modulate = Colors.Transparent;
         _versus.Scale = Vector2.Zero;
         Arrange();
-        _content.Modulate = Colors.Transparent;
+        (Modulate, _content.Modulate) = (Colors.White, Colors.Transparent);
         Visible = true;
 
         using var skip = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         _skip = skip;
         try
         {
-            // The background covers the board at once.
-            await _timeline.PlayAsync(MatchTuning.IntroAppearSeconds, t => _content.Modulate = Colors.White with { A = t }, skip.Token);
-            // Preparing the board holds up single frames. Nothing moves here yet, so the player does not see it.
-            await _timeline.WaitUntilAsync(_isBoardPrepared, MatchTuning.IntroPreparationSeconds, skip.Token);
-
-            await SlideInAsync(skip.Token);
-            if (players.Count == 2)
-                await _timeline.PlayAsync(MatchTuning.IntroVersusSeconds, t => _versus.Scale = Vector2.One * Settle(t, VersusOvershoot), skip.Token);
-            await _timeline.WaitAsync(MatchTuning.IntroPauseSeconds, skip.Token);
-            await _timeline.PlayAsync(MatchTuning.IntroDimSeconds, t => Dim(starting, Mathf.SmoothStep(0, 1, t)), skip.Token);
-            await _timeline.WaitAsync(MatchTuning.IntroResultSeconds, skip.Token);
-        }
-        catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
-        {
-            // Skipped by the player.
+            await ShowAsync(players.Count, starting, skip.Token);
+            _skip = null;
+            cancellation.ThrowIfCancellationRequested();
+            await _timeline.PlayAsync(MatchTuning.IntroLeaveSeconds, t => Modulate = Colors.White with { A = 1 - Mathf.SmoothStep(0, 1, t) }, cancellation);
         }
         finally
         {
             _skip = null;
             if (IsInstanceValid(this)) Visible = false;
+        }
+    }
+
+    /// <summary>Ends early when the player taps. The caller then still fades the screen out.</summary>
+    private async Task ShowAsync(int players, int starting, CancellationToken skip)
+    {
+        try
+        {
+            // The background covers the board at once.
+            await _timeline.PlayAsync(MatchTuning.IntroAppearSeconds, t => _content.Modulate = Colors.White with { A = t }, skip);
+            // Preparing the board holds up single frames. Nothing moves here yet, so the player does not see it.
+            await _timeline.WaitUntilAsync(_isBoardPrepared, MatchTuning.IntroPreparationSeconds, skip);
+
+            await SlideInAsync(skip);
+            if (players == 2)
+                await _timeline.PlayAsync(MatchTuning.IntroVersusSeconds, t => _versus.Scale = Vector2.One * Settle(t, VersusOvershoot), skip);
+            await _timeline.WaitAsync(MatchTuning.IntroPauseSeconds, skip);
+            await _timeline.PlayAsync(MatchTuning.IntroDimSeconds, t => Dim(starting, Mathf.SmoothStep(0, 1, t)), skip);
+            await _timeline.WaitAsync(MatchTuning.IntroResultSeconds, skip);
+        }
+        catch (OperationCanceledException)
+        {
+            // Skipped by the player, or the match closed, which the caller checks.
         }
     }
 
