@@ -107,7 +107,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
         match.Pass(0.1);
 
         // The turn of A ran out at the same moment and the bot decides instead.
-        var change = new SeatControlChanged(match.Id, 0, SeatController.Bot);
+        var change = new SeatControlChanged(match.Id, 0, SeatController.Bot, 120_000);
         Assert.Equal([change], match.SentTo<SeatControlChanged>(match.A));
         Assert.Equal([change], match.SentTo<SeatControlChanged>(match.B));
         Assert.Equal(0, module.Bot.Decisions);
@@ -220,15 +220,16 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
     }
 
     [Fact]
-    public async Task Match_abandoned_by_both_players_is_finished_by_bots()
+    public async Task Match_abandoned_by_both_players_ends_after_the_time_to_return_without_a_reward()
     {
         await using var module = await StartModuleAsync();
         var match = await TestMatch.CreateAsync(module);
 
-        for (var i = 0; i < 600 && match.SentTo<MatchEnded>(match.A).Count == 0; i++) match.Pass(1);
+        for (var i = 0; i < 240 && match.SentTo<MatchEnded>(match.A).Count == 0; i++) match.Pass(1);
 
-        Assert.Equal(MatchEndReason.AllPawnsHome, Assert.Single(match.SentTo<MatchEnded>(match.A)).Reason);
-        Assert.Equal(match.Id, (await module.WaitForAsync<Contracts.Server.MatchCompleted>()).Match);
+        var completed = await module.WaitForAsync<Contracts.Server.MatchCompleted>();
+        Assert.Equal(MatchEndReason.PlayersLeft, completed.Reason);
+        Assert.Equal([match.A, match.B], completed.Forfeited.OrderBy(player => player == match.B));
     }
 
     private Task<TestModule> StartModuleAsync() => TestModule.StartAsync(database.ConnectionString);

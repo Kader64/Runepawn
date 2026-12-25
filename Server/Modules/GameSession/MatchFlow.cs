@@ -77,7 +77,7 @@ internal sealed class MatchFlow
             if (Ending is not null) return null;
             if (_openingEvents is not null) return _timing.Join;
             var decision = Active.Controller == SeatController.Bot ? _botActsAt : _turnEnds;
-            return _seats.Select(seat => seat.WarningEnds ?? decision).Append(decision).Min();
+            return _seats.SelectMany(seat => new[] { seat.WarningEnds, seat.ReturnEnds }).Append(decision).Min();
         }
     }
 
@@ -153,22 +153,28 @@ internal sealed class MatchFlow
         if (seat is { HasLeft: true }) return Result.Ok;
         if (error is not null) return error;
 
+        Remove(seat, now);
+        if (Ending is null && _openingEvents is not null && IsEveryoneHere) StartFirstTurn(now);
+        return Result.Ok;
+    }
+
+    private void Remove(Seat seat, TimeSpan now)
+    {
         seat.HasLeft = true;
-        seat.WarningEnds = null;
+        (seat.WarningEnds, seat.ReturnEnds) = (null, null);
         if (!HasFinished(seat)) _forfeited.Add(seat.Index);
         AddLeaver(seat);
         if (IsDecided())
         {
             End(MatchEndReason.PlayersLeft);
-            return Result.Ok;
+            return;
         }
 
-        if (seat.Controller == SeatController.Player) HandToBot(seat, now);
-        if (_openingEvents is not null && IsEveryoneHere) StartFirstTurn(now);
-        return Result.Ok;
+        // Also when the bot already plays, because the others must know that nobody returns any more.
+        HandToBot(seat, now);
     }
 
-    /// <summary>Does what is due: starts the first turn, hands a seat to the bot, or decides for a player who did not.</summary>
+    /// <summary>Does what is due: starts the first turn, hands a seat to the bot, takes out a player who did not return, or decides for a player who did not.</summary>
     public void Tick(TimeSpan now)
     {
         if (NextTick is not { } due || now < due) return;
@@ -180,6 +186,11 @@ internal sealed class MatchFlow
         }
 
         foreach (var seat in _seats.Where(seat => seat.WarningEnds <= now)) HandToBot(seat, now);
+        foreach (var seat in _seats.Where(seat => seat.ReturnEnds <= now))
+        {
+            Remove(seat, now);
+            if (Ending is not null) return;
+        }
 
         if (Active.Controller == SeatController.Bot)
         {
@@ -245,7 +256,7 @@ internal sealed class MatchFlow
     /// <returns><c>true</c> when they took control back from the bot.</returns>
     private bool Return(Seat seat, TimeSpan now)
     {
-        seat.WarningEnds = null;
+        (seat.WarningEnds, seat.ReturnEnds) = (null, null);
         if (seat == Active) _activePlayerIsPresent = true;
         if (seat.Controller == SeatController.Player) return false;
 
@@ -263,9 +274,13 @@ internal sealed class MatchFlow
     private void HandToBot(Seat seat, TimeSpan now)
     {
         seat.WarningEnds = null;
-        seat.Controller = SeatController.Bot;
-        _botActsAt = now + _timing.BotDecision;
-        SendToAll(new SeatControlChanged(_match, seat.Index, seat.Controller));
+        if (!seat.HasLeft) seat.ReturnEnds = now + _timing.Return;
+        if (seat.Controller == SeatController.Player)
+        {
+            seat.Controller = SeatController.Bot;
+            _botActsAt = now + _timing.BotDecision;
+        }
+        SendToAll(new SeatControlChanged(_match, seat.Index, seat.Controller, ReturnTimeLeft(seat, now)));
     }
 
     private GameAction ChooseForBot()
@@ -318,7 +333,7 @@ internal sealed class MatchFlow
         _prompt = null;
 
         // A player who has finished has nothing more to miss.
-        if (HasFinished(previous)) previous.WarningEnds = null;
+        if (HasFinished(previous)) (previous.WarningEnds, previous.ReturnEnds) = (null, null);
         if (IsDecided())
         {
             SendUpdates(outcome.Events, now);
@@ -386,7 +401,7 @@ internal sealed class MatchFlow
 
     private void SendSnapshot(Seat seat, TimeSpan now) => Send(seat, new MatchSnapshot(
         _match,
-        [.. _seats.Select(s => new MatchSeat(s.Index, s.Player, s.Controller, s.IsBot))],
+        [.. _seats.Select(s => new MatchSeat(s.Index, s.Player, s.Controller, s.IsBot, ReturnTimeLeft(s, now)))],
         _rules.GetView(_state, seat.Index),
         seat.LastEvent,
         TurnTimeLeft(now),
@@ -396,6 +411,8 @@ internal sealed class MatchFlow
 
     private int TurnTimeLeft(TimeSpan now) =>
         Milliseconds(_openingEvents is not null ? _timing.Intro + _timing.Turn : _turnEnds > now ? _turnEnds - now : TimeSpan.Zero);
+
+    private static int? ReturnTimeLeft(Seat seat, TimeSpan now) => seat.ReturnEnds is { } ends ? Milliseconds(ends - now) : null;
 
     private static int Milliseconds(TimeSpan time) => (int)time.TotalMilliseconds;
 

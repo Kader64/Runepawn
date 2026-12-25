@@ -19,6 +19,9 @@ internal sealed class Seat(int index, PlayerSummary player, bool isBot)
     /// <summary>When the bot takes over, <c>null</c> without a warning.</summary>
     public TimeSpan? WarningEnds { get; set; }
 
+    /// <summary>When a player who is away is out of the match, <c>null</c> when the bot does not stand in for anyone who may return.</summary>
+    public TimeSpan? ReturnEnds { get; set; }
+
     /// <summary>Number of the last event sent to this player.</summary>
     public long LastEvent { get; set; }
 
