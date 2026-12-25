@@ -39,6 +39,7 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `ChoiceCard` | A wide button with an icon, a name, a line of explanation and a mark |
 | `Avatar` | The first letter of a player's name, or a robot, in a frame |
 | `PawnPodium` | Four pawns on the stone podium, in the color of a player or of the model |
+| `Rays` | Slowly turning rays of light behind something won or bought |
 | `Models` | Loads 3D models and builds a pawn from its base and head |
 | `DesignedPage` | A page that places its parts by a design for a tall and for a short screen |
 | `ButtonSound` | The only click of the game, for all buttons of a screen, also of the ones added later. Every screen adds one. The cards of characters are silent |

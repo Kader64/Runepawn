@@ -25,7 +25,7 @@ internal sealed partial class ResultOverlay : Control
     private const float ButtonScale = 0.8f;
 
     private readonly TextureRect _background = Look.Picture(null, default, TextureRect.StretchModeEnum.KeepAspectCovered);
-    private readonly TextureRect _rays = Look.Picture(null, default);
+    private readonly Rays _rays = new();
     /// <summary>Everything that has to stay in the safe area, in the size of the design.</summary>
     private readonly Control _content = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _title = HudStyle.Outlined(HudStyle.Text(TextSize.Result, HorizontalAlignment.Center), 44);
@@ -53,7 +53,6 @@ internal sealed partial class ResultOverlay : Control
         Visible = false;
         _title.AutoTranslateMode = AutoTranslateModeEnum.Always;
         _text.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        _rays.Texture = Look.Ui(UiNames.Rays);
         _ornament.Texture = Look.Ui(UiNames.Ornament);
         HudStyle.Sized(_menu, TextSize.LargeButton);
 
@@ -122,8 +121,7 @@ internal sealed partial class ResultOverlay : Control
         Place(_menu, many ? At(2078, 1540) : At(1964, 1530), 600, 176, ButtonScale);
 
         var middle = _content.Position + new Vector2(DesignWidth / 2, podium + 340 * width / 1000) * scale;
-        _rays.Size = Vector2.One * 2200 * scale;
-        _rays.Position = middle - _rays.Size / 2;
+        _rays.Place(middle, 2200 * scale);
     }
 
     private static void Place(Control part, float top, float width, float height, float scale = 1)

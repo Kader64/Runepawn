@@ -12,10 +12,8 @@ internal sealed partial class NewItems : WindowLayer
 {
     private const float RaysSize = 1800;
     private const float AppearSeconds = 0.35f;
-    /// <summary>Of a whole turn of the rays. Slow, so that the card stays the most important.</summary>
-    private const float TurnSeconds = 24;
 
-    private readonly TextureRect _rays = Look.Picture(null, new Rect2(0, 0, RaysSize, RaysSize));
+    private readonly Rays _rays = new();
     private readonly VBoxContainer _rows = new() { Name = "Rows", MouseFilter = Control.MouseFilterEnum.Ignore };
     private ShopState _state = null!;
     private ILocalizer _texts = null!;
@@ -30,8 +28,6 @@ internal sealed partial class NewItems : WindowLayer
         Layer = 11;
         // The game behind it does not matter now.
         Shade.Color = UiColors.Shade with { A = 0.86f };
-        _rays.Texture = Look.Ui(UiNames.Rays);
-        _rays.PivotOffset = _rays.Size / 2;
         Shade.AddChild(_rays);
         _rows.AddThemeConstantOverride("separation", Spacing.Parts);
         Shade.AddChild(_rows);
@@ -67,12 +63,10 @@ internal sealed partial class NewItems : WindowLayer
         CreateTween().TweenProperty(Shade, "modulate", Colors.White, AppearSeconds);
     }
 
-    /// <summary>The light comes from the middle of the cards and turns slowly for as long as the page is open.</summary>
+    /// <summary>The light comes from the middle of the cards, also after the rows find their places.</summary>
     public override void _Process(double delta)
     {
-        if (!Visible) return;
-        _rays.Rotation = Mathf.PosMod(_rays.Rotation + Mathf.Tau / TurnSeconds * (float)delta, Mathf.Tau);
-        _rays.Position = _rows.GetNode<Control>("Cards").GetGlobalRect().GetCenter() - _rays.Size / 2;
+        if (Visible) _rays.Place(_rows.GetNode<Control>("Cards").GetGlobalRect().GetCenter(), RaysSize);
     }
 
     /// <summary>One large card, or up to four in rows of two.</summary>
