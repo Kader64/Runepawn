@@ -110,7 +110,10 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         counter.Show(many, stacks: 2);
         Equal(EffectCounter.MaxShown, counter.GetChildren().OfType<Sprite3D>().Count());
         counter.Show(new Dictionary<StatusEffectId, int>(), stacks: 2);
-        Equal("×2", counter.GetChildren().OfType<Label3D>().Single().Text);
+        Check(counter.GetChildren().OfType<Label3D>().Select(label => label.Text).Order().SequenceEqual(new[] { "2", "×" }.Order()), "The number of stacks needs its sign.");
+        counter.Show(new Dictionary<StatusEffectId, int> { [StatusEffects.Poison] = 4, [StatusEffects.Shield] = 1 }, stacks: 2);
+        var middles = counter.GetChildren().OfType<Label3D>().Where(label => label.Text != "×").Select(label => label.Offset.X * label.PixelSize).ToList();
+        Check(middles.Count == 3 && middles.Max() - middles.Min() < 0.001f, $"The numbers must be below each other: {string.Join(", ", middles)}.");
         counter.Show(new Dictionary<StatusEffectId, int>());
         Check(!counter.Visible, "Without effects there is nothing to show.");
         counter.QueueFree();

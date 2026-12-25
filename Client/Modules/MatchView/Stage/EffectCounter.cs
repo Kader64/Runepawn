@@ -17,6 +17,8 @@ internal sealed partial class EffectCounter : Node3D
     public const int MaxShown = 9;
 
     private const string StacksSign = "×";
+    /// <summary>Of the sign, in parts of the number. It stands before the column of the numbers, so that all of them are below each other.</summary>
+    private const float SignScale = 0.6f;
     private const float IconSize = 0.46f;
     private const float Gap = 0.02f;
     private const float ColumnGap = 0.08f;
@@ -58,19 +60,24 @@ internal sealed partial class EffectCounter : Node3D
         Shown = [.. ordered.Where(effect => places.Contains(effect.Key))
             .Select(effect => (effect.Key, effect.Value.ToString()))];
         var rows = Shown.Select(row => (Icon: UiNames.Effect(row.Effect), Number: Number(row.Turns, Palette.Effect(row.Effect)))).ToList();
-        if (stacks > 0) rows.Insert(0, (UiNames.EffectStacks, Number(StacksSign + stacks, UiColors.Cream)));
+        if (stacks > 0) rows.Insert(0, (UiNames.EffectStacks, Number(stacks.ToString(), UiColors.Cream)));
         Visible = rows.Count > 0;
         if (!Visible) return;
 
         var numbers = rows.Select(row => row.Number).ToList();
         var columns = (rows.Count + RowsInColumn - 1) / RowsInColumn;
         var numberWidth = numbers.Max(WidthOf);
-        var fullWidth = columns * (IconSize + Gap + numberWidth) + (columns - 1) * ColumnGap;
+        var sign = stacks > 0 ? Number(StacksSign, UiColors.Cream) : null;
+        if (sign is not null) sign.PixelSize *= SignScale;
+        var signWidth = sign is null ? 0 : WidthOf(sign);
+        var fullWidth = columns * (IconSize + Gap + numberWidth) + (columns - 1) * ColumnGap + signWidth;
         // Numbers with two digits are wider.
         var scale = Mathf.Min(columns == 1 ? RowScales[rows.Count - 1] : ColumnScales[columns - 1], MaxWidth / fullWidth);
 
         foreach (var number in numbers) number.PixelSize *= scale;
         numberWidth *= scale;
+        signWidth *= scale;
+        if (sign is not null) sign.PixelSize *= scale;
         var (icon, gap) = (IconSize * scale, Gap * scale);
         var column = icon + gap + numberWidth;
         Width = fullWidth * scale;
@@ -81,8 +88,12 @@ internal sealed partial class EffectCounter : Node3D
             var left = -Width / 2 + i / RowsInColumn * (column + ColumnGap * scale);
             // The bottom of the lowest row stays where it is with a single effect.
             var middle = (icon - IconSize) / 2 + i % RowsInColumn * RowHeight;
+            // Only the first column has the sign, and the numbers of all its rows leave room for it.
+            if (i >= RowsInColumn) left += signWidth;
+            var signPlace = i < RowsInColumn ? signWidth : 0;
             Add(Icon(rows[i].Icon, icon), new Vector2(left + icon / 2, middle));
-            Add(numbers[i], new Vector2(left + column - numberWidth / 2, middle));
+            Add(numbers[i], new Vector2(left + signPlace + column - numberWidth / 2, middle));
+            if (i == 0 && sign is not null) Add(sign, new Vector2(left + icon + gap + signWidth / 2, middle));
         }
     }
 
