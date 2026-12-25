@@ -12,32 +12,12 @@ internal partial class TouchButton : Button
     {
         get
         {
-            var missing = (new Vector2(SmallestTouch, SmallestTouch) - Size).Max(Vector2.Zero) / 2;
+            // A short screen draws some parts smaller, but a finger stays the same.
+            var scale = GetGlobalTransform().Scale.Clamp(0.5f, 1);
+            var missing = (new Vector2(SmallestTouch, SmallestTouch) / scale - Size).Max(Vector2.Zero) / 2;
             return new Rect2(-missing, Size + missing * 2);
         }
     }
 
     public override bool _HasPoint(Vector2 point) => TouchArea.HasPoint(point);
-}
-
-/// <summary>A button without a look of its own, for a card with what belongs to it. It gets a little smaller while pressed.</summary>
-internal partial class CardButton : TouchButton
-{
-    private const float PressedScale = 0.97f;
-
-    public CardButton()
-    {
-        // Pass lets a finger that starts on a card scroll the list.
-        MouseFilter = MouseFilterEnum.Pass;
-        foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
-            AddThemeStyleboxOverride(state, new StyleBoxEmpty());
-        ButtonDown += () => Resize(PressedScale);
-        ButtonUp += () => Resize(1);
-    }
-
-    private void Resize(float scale)
-    {
-        PivotOffset = Size / 2;
-        Scale = Vector2.One * scale;
-    }
 }

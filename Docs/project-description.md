@@ -17,7 +17,7 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 - pawn sets, two currencies, player levels and prices on the server, a set filter in the loadout and a shop,
 - settings: volume, language (English by default, Polish), log out.
 
-**After the MVP:** payments with real money, Google and email login, Fame ranking, full profile, more modes, match modifiers, more pawns and commanders, notifications, iOS.
+**After the MVP:** payments with real money, Google and email login, Fame ranking, profiles of other players, more modes, match modifiers, more pawns and commanders, notifications, iOS.
 
 **Planned later: Windows release.** The game will be released for Windows alongside Android. This needs landscape versions of every screen and mouse input. Until then only portrait phone screens are built.
 
@@ -311,6 +311,11 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 - Today's offers and gift, sets with their pawns and the price of the whole set, commanders, balances, the purchase window and the page with new pawns.
 - Done when a purchase needs two touches, nothing is bought at a price that was not shown, and the layout works on 16:9 and 20:9 screens.
+
+**18. ProfileView** (`Client/Modules/ProfileView`)
+
+- The player's own name, level, collection, statistics of every mode, favorite characters and last matches. The name can be changed.
+- Done when a player without a match and one with millions of pawns both see a whole screen, and a refused name says why.
 
 ### Assets
 

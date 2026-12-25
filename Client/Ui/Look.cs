@@ -10,6 +10,8 @@ namespace Runepawn.Client.Ui;
 internal static class Look
 {
     private const int SmallestFont = 24;
+    /// <summary>Of the font of the game, in parts of the size of a text: from the top of a line to its base, a capital letter, and the whole line.</summary>
+    private const float Ascent = 1.1f, Capital = 0.61f, LineHeight = 1.48f;
     private static readonly NumberFormatInfo Numbers = new() { NumberGroupSeparator = "\u00a0" };
 
     /// <param name="name">A name from <see cref="UiNames"/>.</param>
@@ -81,6 +83,18 @@ internal static class Look
         label.AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled;
         return label;
     }
+
+    /// <summary>Like <see cref="Plain"/>, placed by its letters: for equal space above and below texts of different sizes.</summary>
+    /// <param name="top">Where the capital letters start.</param>
+    public static Label Letters(string text, string variation, float x, float top, float width, int size, HorizontalAlignment align = HorizontalAlignment.Left) =>
+        Plain(text, variation, new Rect2(x, top - (Ascent - Capital) * size, width, LineHeight * size), size, align);
+
+    /// <summary>Height of the capital letters and digits of a text of this size.</summary>
+    public static float LetterHeight(int size) => Capital * size;
+
+    /// <summary>Width of a text in the font of a label.</summary>
+    public static float WidthOf(string text, string variation, int size) =>
+        ThemeDB.GetProjectTheme().GetFont("font", variation).GetStringSize(text, fontSize: size).X;
 
     /// <summary>Makes the font smaller until the translated text fits the width of its label, so long names of new pawns are not cut.</summary>
     /// <param name="size">The font size for a text that fits.</param>

@@ -13,6 +13,8 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
     private ISessionClient _session = null!;
     private IScreenNavigator _navigator = null!;
     private MenuAudio _audio = null!;
+    private IClientEventBus _events = null!;
+    private IDisposable? _names;
     private VolumeSliders _volume = null!;
     private Button _changeLanguage = null!;
     private LanguageWindow _languages = null!;
@@ -27,6 +29,7 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
         _session = services.GetRequiredService<ISessionClient>();
         _navigator = services.GetRequiredService<IScreenNavigator>();
         _audio = services.GetRequiredService<MenuAudio>();
+        _events = services.GetRequiredService<IClientEventBus>();
     }
 
     public override void _EnterTree() => AddChild(new ButtonSound(this));
@@ -45,9 +48,8 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
         back.Visible = GetNode<Control>("%Backdrop").Visible = standalone;
         back.Pressed += () => _navigator.Show(ScreenId.Home);
 
-        var name = _session.CurrentPlayer?.DisplayName ?? "";
-        GetNode<Label>("%Account").Text = name;
-        GetNode<Avatar>("%Avatar").Show(name);
+        ShowName(_session.CurrentPlayer?.DisplayName ?? "");
+        _names = _events.Subscribe<NameChanged>(e => ShowName(e.Name));
 
         var current = _settings.Current;
         _volume.Show(current.MusicVolume, current.EffectsVolume);
@@ -93,7 +95,17 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
         }
     }
 
-    public override void _ExitTree() => _closed.Cancel();
+    public override void _ExitTree()
+    {
+        _closed.Cancel();
+        _names?.Dispose();
+    }
+
+    private void ShowName(string name)
+    {
+        GetNode<Label>("%Account").Text = name;
+        GetNode<Avatar>("%Avatar").Show(name);
+    }
 
     private void ChooseLanguage(Language language)
     {

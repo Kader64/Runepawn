@@ -6,10 +6,11 @@ Connects the client to the server: REST, SignalR, tokens and reconnection. It kn
 
 | Contract | How Network uses it |
 | --- | --- |
-| `ISessionClient`, `ILoadoutClient`, `IEconomyClient`, `IMatchmakingClient`, `IMatchClient` | Implements |
+| `ISessionClient`, `ILoadoutClient`, `IEconomyClient`, `IProfileClient`, `IMatchmakingClient`, `IMatchClient` | Implements |
 | `IClientEventBus` | Publishes only |
 | `ServerMessage` | Publishes every message from the server unchanged, under its own type |
 | `ConnectionStateChanged`, `SessionExpired` | Publishes |
+| `NameChanged` | Publishes after the server has accepted a new name. `CurrentPlayer` and the file already have it |
 | `SearchFailed`, `MatchReady` | Also publishes them itself after a break during a search, see below |
 | `ApiRoutes`, `GameHub`, `ContractsJson` | Addresses and JSON settings |
 

@@ -30,6 +30,27 @@ internal sealed partial class MenuEngineTests : EngineTestCase
     }
 
     [EngineTest]
+    public async Task Name_of_the_player_opens_the_profile_over_the_tabs()
+    {
+        _menu.Server.CurrentPlayer = FakeServer.Player;
+        _menu.Navigator.Show(ScreenId.Home);
+        await NextFrameAsync();
+        var (profile, pager) = (_menu.Find<Control>("ProfileMount"), _menu.Find<Control>("Pager"));
+        var player = _menu.Find<Button>("Player");
+
+        player.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(profile.Visible && !pager.Visible && profile.GetChildCount() == 1, "The profile must cover the tabs.");
+        Check(_menu.Navigator.HandleBackButton() && !profile.Visible && pager.Visible, "Back must close the profile.");
+
+        player.EmitSignal(BaseButton.SignalName.Pressed);
+        _menu.Events.Publish(new NameChanged("Raven"));
+        _menu.Events.Publish(new TabRequested(ScreenId.Home));
+        await NextFrameAsync();
+        Check(!profile.Visible && profile.GetChildCount() == 1, "The profile must close and stay ready.");
+        Equal("Raven", _menu.Find<Label>("PlayerName").Text);
+    }
+
+    [EngineTest]
     public void Button_of_a_tab_clicks_once()
     {
         // The menu screen has a tab in it, and each of them has its own click.

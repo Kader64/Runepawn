@@ -29,7 +29,7 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 | `IBotPlayer` | Bot | GameSession |
 | `IClientEventBus`, `IScreenNavigator`, `ILocalizer` | App | client modules |
 | `ISettingsStore` | Menu | App, client modules |
-| `ISessionClient`, `ILoadoutClient`, `IEconomyClient`, `IMatchmakingClient`, `IMatchClient` | Network | client modules |
+| `ISessionClient`, `ILoadoutClient`, `IEconomyClient`, `IProfileClient`, `IMatchmakingClient`, `IMatchClient` | Network | client modules |
 | `IScreen` | Menu, LoadoutView, MatchView | App |
 | `IBackButtonHandler` (optional) | any screen | App |
 

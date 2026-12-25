@@ -96,6 +96,8 @@ public static class UiNames
 {
     public const string BackgroundMenu = "background_menu.svg";
     public const string BackgroundLoadout = "background_loadout.svg";
+    /// <summary>The runes of the loadout without its light, behind many blocks of text.</summary>
+    public const string BackgroundRunes = "background_runes.svg";
     public const string BackgroundMatch = "background_match.svg";
 
     /// <summary>The name of the game.</summary>
@@ -233,6 +235,8 @@ public static class ThemeVariations
     public const string BadgePanel = "BadgePanel";
     /// <summary>As <c>BadgePanel</c>, when the ability can be used.</summary>
     public const string BadgeReadyPanel = "BadgeReadyPanel";
+    /// <summary>Block of a list or a row of blocks in a thin gold frame, at least 112 high. Its face is from 14 to 22 above the lower edge.</summary>
+    public const string BlockPanel = "BlockPanel";
     public const string CardPanel = "CardPanel";
     /// <summary>Dark glass in the pawn case, under the commander.</summary>
     public const string CaseFeltPanel = "CaseFeltPanel";
@@ -264,6 +268,8 @@ public static class ThemeVariations
     public const string PricePanel = "PricePanel";
     /// <summary>As <c>PricePanel</c>, for a price that the player cannot pay.</summary>
     public const string PriceOffPanel = "PriceOffPanel";
+    /// <summary>As <c>BlockPanel</c> without the gold, for what matters less.</summary>
+    public const string QuietBlockPanel = "QuietBlockPanel";
     /// <summary>As <c>BlueAvatarPanel</c>.</summary>
     public const string RedAvatarPanel = "RedAvatarPanel";
     /// <summary>As <c>CrownsPanel</c>, for Runes.</summary>

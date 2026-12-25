@@ -1,9 +1,9 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://Ui/Avatar.cs" id="avatar"]
 [ext_resource type="Script" path="res://Modules/Menu/HomeScreen.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/background_menu.svg" id="2"]
-[ext_resource type="Script" path="res://Modules/Menu/Controls/ScreenBackground.cs" id="3"]
+[ext_resource type="Script" path="res://Ui/ScreenBackground.cs" id="3"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/TabPager.cs" id="4"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/background_loadout.svg" id="5"]
 [ext_resource type="Script" path="res://Modules/Menu/Controls/BattlePage.cs" id="6"]
@@ -28,6 +28,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_shop.svg" id="25"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_shop_chosen.svg" id="26"]
 [ext_resource type="Script" path="res://Ui/ActionButton.cs" id="27"]
+[ext_resource type="Script" path="res://Ui/CardButton.cs" id="28"]
 
 [node name="HomeScreen" type="Control"]
 layout_mode = 3
@@ -70,6 +71,7 @@ anchors_preset = 0
 layout_mode = 0
 texture = ExtResource("5")
 script = ExtResource("3")
+MovesWithPage = true
 
 [node name="LoadoutMount" type="Control" parent="Pager/LoadoutPage"]
 unique_name_in_owner = true
@@ -84,8 +86,10 @@ grow_vertical = 2
 anchors_preset = 0
 script = ExtResource("6")
 
-[node name="Player" type="Control" parent="Pager/BattlePage"]
+[node name="Player" type="Button" parent="Pager/BattlePage"]
+unique_name_in_owner = true
 layout_mode = 2
+script = ExtResource("28")
 
 [node name="Sign" type="PanelContainer" parent="Pager/BattlePage/Player"]
 layout_mode = 1
@@ -94,6 +98,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_type_variation = &"PlayerPanel"
 
 [node name="Avatar" type="Control" parent="Pager/BattlePage/Player"]
@@ -333,6 +338,16 @@ script = ExtResource("10")
 Symbol = ExtResource("13")
 ChosenSymbol = ExtResource("21")
 NameKey = "menu.tab.settings"
+
+[node name="ProfileMount" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="SearchOverlay" type="Control" parent="."]
 unique_name_in_owner = true

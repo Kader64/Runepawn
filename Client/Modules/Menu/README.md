@@ -6,7 +6,7 @@ Everything between launching the game and entering a match: loading, guest entry
 | --- | --- |
 | `Loading` | Logs a returning player in, checks for an ongoing match and moves on. A failure shows the reason and a retry button. |
 | `Login` | Guest entry, for a new player, after logging out and when the session expires. |
-| `Home` | Four tabs: Shop, Loadout, Battle and Settings, changed with the bottom bar or a swipe. The Battle tab has the game mode, and the search covers the whole screen. |
+| `Home` | Four tabs: Shop, Loadout, Battle and Settings, changed with the bottom bar or a swipe. A touch of the player's name opens the profile over them. The Battle tab has the game mode, and the search covers the whole screen. |
 | `Settings` | Volume, language and log out. Also a tab of `Home`. |
 
 ## Contracts used
@@ -24,9 +24,10 @@ Everything between launching the game and entering a match: loading, guest entry
 | `LoadoutSaved` | Updates the pawns and the Play button at once after a change in the loadout tab. |
 | `IEconomyClient` | Only `GetWalletAsync`, to show both balances each time the Battle tab opens. Without an answer the last ones stay. |
 | `MatchRewarded` | `MatchEarnings` keeps it until the Battle tab is open. Then the Crowns and Runes of the match fly to the balances (`EarnedCurrency` from `Client/Ui`). |
-| `TabRequested` | A tab asks for another one, for example the shop for the loadout. Ignored during a search. |
-| `IScreenNavigator` | Changes screens and mounts `Shop`, `Loadout` and `Settings` as tabs. |
-| `IBackButtonHandler` | On `Home`, back cancels a search, lets the mounted Shop or Loadout tab close what it has open, or returns to the Battle tab. On the Battle tab App closes the game. |
+| `TabRequested` | A tab asks for another one, for example the shop for the loadout. `Home` closes the profile. Ignored during a search. |
+| `NameChanged` | The new name and avatar on `Home` and in the settings. |
+| `IScreenNavigator` | Changes screens and mounts `Shop`, `Loadout` and `Settings` as tabs. A touch of the player's name mounts `Profile` over the tabs and their bar. |
+| `IBackButtonHandler` | On `Home`, back cancels a search, lets the mounted Shop or Loadout tab close what it has open, closes the profile, or returns to the Battle tab. On the Battle tab App closes the game. |
 | `ConnectionStateChanged` | While the connection is being restored, `ConnectionBar` stands above the tab bar on every tab. `ConnectionStatus` remembers the state for a screen that opens later. |
 | `AssetFolders`, `UiNames`, `ThemeVariations` | The look of the main screen. The podium with the pawns is `PawnPodium` from [`Client/Ui`](../../Ui/README.md). |
 
