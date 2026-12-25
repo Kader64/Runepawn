@@ -30,9 +30,6 @@ namespace Runepawn.Contracts.Game;
 [JsonDerivedType(typeof(TrapPlaced), "trapPlaced")]
 [JsonDerivedType(typeof(TrapTriggered), "trapTriggered")]
 [JsonDerivedType(typeof(TrapRemoved), "trapRemoved")]
-[JsonDerivedType(typeof(RunePlaced), "runePlaced")]
-[JsonDerivedType(typeof(RuneUsed), "runeUsed")]
-[JsonDerivedType(typeof(RuneRemoved), "runeRemoved")]
 [JsonDerivedType(typeof(FirePlaced), "firePlaced")]
 [JsonDerivedType(typeof(FireRemoved), "fireRemoved")]
 [JsonDerivedType(typeof(PlayerFinished), "playerFinished")]
@@ -142,15 +139,6 @@ public sealed record TrapTriggered(PawnRef Owner, int TrackIndex, PawnRef Victim
 
 /// <summary>The trap disappeared without triggering.</summary>
 public sealed record TrapRemoved(PawnRef Owner, int TrackIndex) : GameEvent;
-
-/// <summary>A new rune, visible to everyone.</summary>
-public sealed record RunePlaced(PawnRef Owner, int TrackIndex) : GameEvent;
-
-/// <summary>An allied pawn stopped on the rune, which is gone now. Followed by the <see cref="EffectApplied"/> of its shield.</summary>
-public sealed record RuneUsed(PawnRef Owner, int TrackIndex, PawnRef Pawn) : GameEvent;
-
-/// <summary>The rune disappeared without being used.</summary>
-public sealed record RuneRemoved(PawnRef Owner, int TrackIndex) : GameEvent;
 
 /// <summary>A pawn left a burning tile behind it. What lay there comes as removed first.</summary>
 public sealed record FirePlaced(PawnRef Owner, int TrackIndex) : GameEvent;

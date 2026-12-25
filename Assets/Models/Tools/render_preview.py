@@ -133,9 +133,6 @@ def main():
         for i, name in enumerate(SET_HEADS if shot == "completed" else PIRATE_HEADS):
             for row, (mats, turn) in enumerate(((blue, (1 - i) * -14), (red, 150))):
                 pawn(name, mats, at=((i - 1) * 1.55, 2.4 - 2.4 * row, 0), turn=turn)
-        for x, mats in ((-.78, blue), (.78, red)) if shot == "completed" else ():
-            for o in load("rune", mats):
-                o.location = (x, 1.2, 0)
         stage((1700, 1600), (0, -7.4, 7.4), (0, 1.25, .62), 74, samples)
     elif shot == "next":
         for i, name in enumerate(NEXT_HEADS):

@@ -18,7 +18,7 @@ public sealed class WeightedBotPlayerTests
     /// <summary>Fixed here, so that a change of the balance file does not break the tests.</summary>
     private static readonly BotBalance Balance = new(
         PoisonTurns: 6, PullRange: 5, Souls: new Dictionary<int, int> { [2] = 3, [3] = 5, [4] = 7 }, StunTurns: 1,
-        SnowballStunTurns: 1, RageTurns: 3, RebirthChance: stacks => Math.Min(1, 0.25 + stacks * 0.25), PushSteps: 3, RuneShieldTurns: 1,
+        SnowballStunTurns: 1, RageTurns: 3, RebirthChance: stacks => Math.Min(1, 0.25 + stacks * 0.25), PushSteps: 3, RuneShieldTurns: 2,
         CannonPushSteps: 2, CannonStunTurns: 1,
         StarvationCaptures: total => (total + 1) / 2);
 
@@ -374,13 +374,13 @@ public sealed class WeightedBotPlayerTests
     }
 
     [Fact]
-    public void Runemage_sets_a_rune_only_when_its_pawns_can_use_it()
+    public void Runemage_shields_the_pawn_in_the_greatest_danger()
     {
-        var alone = new BoardBuilder().With(0, 0, 20, PawnTypes.Runemage);
-        var followed = new BoardBuilder().With(0, 0, 20, PawnTypes.Runemage).With(0, 1, 15);
+        var safe = new BoardBuilder().With(0, 0, 20, PawnTypes.Runemage).With(0, 1, 30);
+        AlwaysChooses(End, safe.View(TurnPhase.AfterMove), Ability(0, new(0, 0)), Ability(0, new(0, 1)));
 
-        AlwaysChooses(End, alone.View(TurnPhase.AfterMove), Ability(0));
-        AlwaysChooses(Ability(0), followed.View(TurnPhase.AfterMove), End);
+        var chased = new BoardBuilder().With(0, 0, 5, PawnTypes.Runemage).With(0, 1, EnemyStart + 10).With(1, 0, 7);
+        AlwaysChooses(Ability(0, new(0, 1)), chased.View(TurnPhase.AfterMove), End, Ability(0, new(0, 0)));
     }
 
     [Fact]

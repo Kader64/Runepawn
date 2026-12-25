@@ -79,15 +79,18 @@ internal sealed class SetTrap : AbilityUse
     }
 }
 
-/// <summary>Leaves a rune, which is worth as much as there are allied pawns to use it.</summary>
-internal sealed class SetRune(BotWeights weights) : AbilityUse
+/// <summary>Protects an own pawn, which is worth as much as the danger it is in.</summary>
+/// <param name="turns">Rounds of the opponents that the shield lasts.</param>
+internal sealed class ShieldAlly(int turns) : AbilityUse
 {
+    /// <summary>The move may take a pawn out of danger, or into it.</summary>
+    public override bool IsGoodMoment(TurnPhase phase) => phase != TurnPhase.BeforeRoll;
+
     public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
     {
-        if (after[use.Pawn] is not { IsOnTrack: true } pawn) return false;
-        after.ClearTile(pawn.Tile);
-        after.AddWorth(weights.Rune * after.AlliesOf(pawn)
-            .Count(ally => ally.DistanceTo(pawn.Tile) is { } distance && distance <= weights.RuneRange));
+        if (use.Target is not { } ally) return false;
+        // The current turn is not counted.
+        after.SetEffect(ally, StatusEffects.Shield, turns + 1);
         return true;
     }
 }

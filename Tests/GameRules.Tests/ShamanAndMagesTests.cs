@@ -78,58 +78,50 @@ public sealed class ShamanAndMagesTests
 
     // Runemage
 
-    [Fact]
-    public void Rune_shields_the_first_allied_pawn_that_stops_on_it()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Runemage_shields_any_own_pawn_for_two_turns(bool itself)
     {
         var game = new Scenario([Runemage]);
         var (runemage, wizard, enemy) = (game.Mine(Runemage), game.Mine(Wizard), game.Theirs(Wizard));
-        game.OnTrack(runemage, 10).OnTrack(wizard, 6).OnTrack(enemy, 7).Use(runemage);
-        Assert.Equal([new RuneState(runemage, 10)], game.State.Runes);
-        Assert.False(game.Can(new UseAbility(runemage, null)));
+        var shielded = itself ? runemage : wizard;
+        game.OnTrack(runemage, 10).OnTrack(wizard, 20).OnTrack(enemy, itself ? 8 : 18).OnTrack(game.Mine(Poisoner), 40).Use(runemage, shielded);
+        Assert.Equal(7, game[runemage].AbilityCooldownLeft);
+        Assert.Equal(TurnPhase.BeforeRoll, game.State.Phase);
 
-        game.Roll(5).Move(runemage);
-        if (game.Can(new EndTurn())) game.Do(new EndTurn());
-        // The rune does nothing for an enemy, which here goes past it.
-        game.Roll(1).Move(enemy);
-        if (game.Can(new EndTurn())) game.Do(new EndTurn());
-        game.Roll(4).Move(wizard);
-
-        Assert.Equal(new RuneUsed(runemage, 10, wizard), game.Single<RuneUsed>());
-        Assert.Empty(game.State.Runes);
+        // The turn in which it is given does not count.
+        foreach (var left in new[] { 2, 1 })
+        {
+            game.Roll(1).Move(game.Mine(Poisoner));
+            if (game.State.ActiveSeat == 0) game.Do(new EndTurn());
+            Assert.Equal(new StatusEffect(StatusEffects.Shield, left, runemage), Assert.Single(game[shielded].Effects));
+            game.Roll(2);
+            Assert.False(game.Can(new MovePawn(enemy)));
+            if (game.State.ActiveSeat == 1) game.Do(new EndTurn());
+        }
+        game.Roll(1).Move(game.Mine(Poisoner));
         if (game.State.ActiveSeat == 0) game.Do(new EndTurn());
-        Assert.Equal(new StatusEffect(StatusEffects.Shield, 1, runemage), Assert.Single(game[wizard].Effects));
-        game.Roll(2);
-        Assert.False(game.Can(new MovePawn(enemy)));
+        Assert.Empty(game[shielded].Effects);
     }
 
     [Fact]
-    public void Rune_stays_under_an_enemy_and_vanishes_with_the_Runemage()
+    public void Runemage_reaches_only_own_pawns_on_the_track_also_from_the_home_lane()
     {
         var game = new Scenario([Runemage]);
-        var (runemage, enemy) = (game.Mine(Runemage), game.Theirs(Wizard));
-        game.OnTrack(runemage, 30).OnTrack(enemy, 26);
-        game.State = game.State with { Runes = [new RuneState(runemage, 28)] };
-
-        game.TurnOf(1).Roll(2).Move(enemy);
-        Assert.Single(game.State.Runes);
-        Assert.Empty(game[enemy].Effects);
-
-        game.TurnOf(1);
-        game.State = game.State with { Phase = TurnPhase.BeforeRoll };
-        game.Roll(2).Move(enemy);
-        Assert.Empty(game.State.Runes);
-        Assert.Equal(new RuneRemoved(runemage, 28), game.Single<RuneRemoved>());
+        game.At(game.Mine(Runemage), Board.TrackTilesPerPawn).OnTrack(game.Mine(Wizard), 20).OnTrack(game.Theirs(Wizard), 30);
+        Assert.Equal([game.Mine(Wizard)], game.Legal.Select(legal => legal.Action).OfType<UseAbility>().Where(use => use.Pawn == game.Mine(Runemage)).Select(use => use.Target!.Value));
     }
 
-    [Fact]
-    public void Rune_replaces_a_trap_and_needs_no_start_tile()
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, true)]
+    [InlineData(3, false)]
+    public void Runemage_can_only_make_a_shield_longer(int turns, bool can)
     {
-        var game = new Scenario([Runemage, Trapper]);
-        var runemage = game.Mine(Runemage);
-        Assert.False(game.OnTrack(runemage, EnemyStart).Can(new UseAbility(runemage, null)));
-        game.WithTrap(game.Mine(Trapper), 8).OnTrack(runemage, 8).Use(runemage);
-        Assert.Empty(game.State.Traps);
-        Assert.Equal([new RuneState(runemage, 8)], game.State.Runes);
-        Assert.Equal([typeof(AbilityUsed), typeof(TrapRemoved), typeof(RunePlaced)], game.Events.Select(e => e.GetType()));
+        var game = new Scenario([Runemage]);
+        var (runemage, wizard) = (game.Mine(Runemage), game.Mine(Wizard));
+        game.OnTrack(runemage, 10).OnTrack(wizard, 20).Set(game[wizard] with { Effects = [new(StatusEffects.Shield, turns, wizard)] });
+        Assert.Equal(can, game.Can(new UseAbility(runemage, wizard)));
     }
 }

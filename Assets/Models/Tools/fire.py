@@ -1,10 +1,9 @@
-"""Fire rune that Inferno leaves behind: a flame in the circle of the runes, all in the owner's colour. The origin is on the tile surface, a pawn can stand on it."""
+"""Fire rune that Inferno leaves behind: a flame in a magic circle, all in the owner's colour. The origin is on the tile surface, a pawn can stand on it."""
 import math
 
 from mathutils import Matrix, Vector
 
-from meshkit import PLAYER, WHITE, Builder
-from rune import circle
+from meshkit import PLAYER, WHITE, Builder, lathe, strokes
 
 # Outlines on a field of 100 x 100 with y down: curves as (start, control, control, end), arcs of the round bottom as (centre, radii).
 OUTER = (((54, 5), (58, 24), (84, 38), (84, 64)), ((50, 64), (34, 31)), ((16, 64), (16, 50), (24, 44), (28, 32)),
@@ -12,8 +11,30 @@ OUTER = (((54, 5), (58, 24), (84, 38), (84, 64)), ((50, 64), (34, 31)), ((16, 64
 INNER = (((53, 44), (56, 54), (68, 60), (68, 72)), ((50, 72), (18, 16)), ((32, 72), (32, 62), (38, 60), (41, 54)),
          ((41, 54), (44, 58), (45, 60), (46, 62)), ((46, 62), (50, 56), (52, 50), (53, 44)))
 
-# Of the circle of the runes, so that some of the tile is seen around the fire.
+# Of the whole sign, so that some of the tile is seen around the fire.
 SCALE = .86
+
+# Invented signs between the two rings of the circle, in turns.
+SIGNS = (
+    (((-1, -.7), (0, .8)), ((0, .8), (1, -.7))),
+    (((-1, 0), (0, 1)), ((0, 1), (1, 0)), ((1, 0), (0, -1)), ((0, -1), (-1, 0))),
+)
+
+
+def ring(inner, outer):
+    """Flat band on the tile with bevelled edges."""
+    return lathe([(outer, 0), (outer, .012), (outer - .008, .018), (inner + .008, .018), (inner, .012), (inner, 0)], 48)
+
+
+def circle(b):
+    """Two rings with signs between them."""
+    for inner, outer in ((.432, .478), (.312, .342)):
+        verts, faces = ring(inner, outer)
+        b.add(verts, faces[:-2], PLAYER, WHITE, sharp=40)  # without the caps, so the tile is seen through the ring
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        place = Matrix.Translation((.390 * math.sin(a), .390 * math.cos(a), .003)) @ Matrix.Rotation(-a, 4, "Z")
+        b.add(*strokes(SIGNS[k % 2], .032, .0125, .012), PLAYER, WHITE, matrix=place, sharp=30)
 
 
 def outline(parts, size, steps=7):

@@ -16,7 +16,7 @@ namespace Runepawn.Server.Bot;
 /// <param name="RageTurns">Turns in which a Berserker has to reach home.</param>
 /// <param name="RebirthChance">Chance that a captured Phoenix returns, from 0 to 1, by its stacks.</param>
 /// <param name="PushSteps">Tiles that a Chronomancer sends an enemy back.</param>
-/// <param name="RuneShieldTurns">Rounds that the shield from a rune lasts.</param>
+/// <param name="RuneShieldTurns">Rounds that the shield from a Runemage lasts.</param>
 /// <param name="CannonPushSteps">Tiles that a cannonball sends an enemy back.</param>
 /// <param name="CannonStunTurns">Turns that a pawn hit by a cannonball loses.</param>
 /// <param name="StarvationCaptures">How many of the given number of pawns a Famine captures.</param>

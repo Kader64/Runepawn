@@ -46,7 +46,7 @@ for head in HEADS:
     expect(any(p.z < 0 and p.xy.length > .11 for p in neck), f"head_{head}: no neck ring")
 mesh, mats, _ = load("dice")
 expect(all(abs(d - 1) < .01 for d in mesh.dimensions), "dice: side is not 1")
-for thing in ("trap", "rune", "fire"):
+for thing in ("trap", "fire"):
     mesh, mats, _ = load(thing)
     expect("PlayerColor" in mats, f"{thing}: no PlayerColor material")
     expect(max(mesh.dimensions[:2]) <= 1, f"{thing}: wider than a tile")

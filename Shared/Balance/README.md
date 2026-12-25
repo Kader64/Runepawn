@@ -60,7 +60,11 @@ Leave a line out to turn the rule off. After a change only the server has to be 
 | `rebirth` | `chancePerStack` | What every captured enemy adds, in percent |
 | `brew` | `shieldTurns` | Rounds that the shield from a potion lasts |
 | `turn_back_time` | `steps` | Tiles that the enemy is moved back |
-| `rune_of_protection` | `shieldTurns` | Rounds that the shield from a rune lasts |
+| `rune_of_protection` | `shieldTurns` | Rounds that the shield lasts |
+| `cannonball` | `sightRange` | How far the Cannoneer sees, in tiles |
+| `cannonball` | `pushSteps`, `recoilSteps` | Tiles that the enemy and the Cannoneer itself go back |
+| `cannonball` | `stunTurns` | Turns that the hit pawn loses |
+| `grappling_hook` | `range` | How far the Boatswain reaches in each direction, in tiles |
 
 | Commander | Value | Meaning |
 | --- | --- | --- |

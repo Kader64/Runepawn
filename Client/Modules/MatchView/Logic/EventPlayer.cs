@@ -131,19 +131,6 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
                 await stage.UseObjectAsync(triggered.TrackIndex, cancellation);
                 break;
 
-            case RunePlaced placed:
-                stage.PutObject(BoardObjectKind.Rune, placed.TrackIndex, placed.Owner.Seat);
-                break;
-
-            case RuneRemoved removed:
-                stage.RemoveObject(removed.TrackIndex);
-                break;
-
-            case RuneUsed used:
-                hud.Announce(EffectText(StatusEffects.Shield));
-                await stage.UseObjectAsync(used.TrackIndex, cancellation);
-                break;
-
             case FirePlaced placed:
                 stage.PutObject(BoardObjectKind.Fire, placed.TrackIndex, placed.Owner.Seat);
                 break;

@@ -116,7 +116,7 @@ An effect is counted in turns of the owner of the affected pawn. The counter dec
 
 ## Pawns and commanders
 
-The game has 18 pawns and two commanders. The “Clarification” column completes the original ability descriptions.
+The game has 20 pawns and two commanders. The “Clarification” column completes the original ability descriptions.
 
 | Pawn | Ability | Type | Uses per life | Effect | Clarification |
 | --- | --- | --- | --- | --- | --- |
@@ -137,11 +137,13 @@ The game has 18 pawns and two commanders. The “Clarification” column complet
 | Alchemist | Brew | ACTIVE | cooldown 3 | Draws one of three potions for the next pawn that its owner moves: **speed**, **shield** for 1 turn or **renewal** | Works on any own pawn. Leaving the start base does not use a potion up. Potions wait as long as needed, and the next move uses all of them |
 | Shaman | Ancestral Spirits | PASSIVE | unlimited | When an opponent captures another of its owner's pawns, the next pawn the owner moves gets **speed** | Only while the Shaman is on the board. Speed does not add up. Leaving the start base does not use it up |
 | Chronomancer | Turn Back Time | ACTIVE | 1 | Moves an enemy pawn on the track back 3 tiles | No distance limit. The tile must be free and not before that pawn's start tile. Does not capture, but can push into a trap or fire. Cannot target a Jester |
-| Runemage | Rune of Protection | ACTIVE | 2 | Leaves a rune on its tile, visible to all players. An own pawn that ends a move there gets a **shield** for 1 turn, and the rune disappears | Enemies do not use the rune up. Cannot be placed on a start tile or on a tile with another rune of the same player. All its runes disappear when the Runemage is captured or enters home |
+| Runemage | Rune of Protection | ACTIVE | cooldown 7 | Gives a **shield** for 2 turns to any own pawn on the track, also to itself | No distance limit. The turn in which it is given does not count, so it holds for 2 rounds of the opponents. A pawn whose shield already lasts as long cannot be chosen |
+| Cannoneer | Cannonball | ACTIVE_TURN | cooldown 3 | Hits an enemy in its line of sight within 6 tiles: moves it back 2 tiles and **stuns** it for 1 turn. The recoil moves the Cannoneer back 1 tile | The recoil comes first. A pawn whose tile is taken or before its start tile stays where it is, and the enemy is still stunned. Does not capture, but both can end up in a trap or fire. A shield does not stop it. Cannot target a Jester |
+| Boatswain | Grappling Hook | ACTIVE | 2 | Pulls the nearest enemy within 5 tiles ahead or behind to its other side: from the front 1 tile behind the Boatswain, from behind 1 tile ahead. When that tile is taken, the enemy is captured | Another pawn in between blocks the hook. Traps and fire work on the pulled pawn. It cannot be pulled before its start tile or past its last track tile. A shielded enemy can be pulled only to a free tile. Cannot target a Jester |
 
-**Things on the board:** a tile has room for one. A new trap, rune or fire replaces the one that lies there, whoever left it, and the old one is lost. Future things follow the same rule.
+**Things on the board:** a tile has room for one. A new trap or fire replaces the one that lies there, whoever left it, and the old one is lost. Future things follow the same rule.
 
-**Common rules:** every ability also works on a pawn that stands on a start tile. Abilities also work on the home lane, except those that need the tile of the pawn on the track: Teleport, Place trap, Backstab, Charge! and Rune of Protection. While a pawn is stunned, neither its passive nor its active ability works: e.g. a Siren pulls nobody and a captured Phoenix does not return. Abilities of pawns in the start base or home are inactive. Line of sight runs forward along the track from the pawn that is looking and ends at the first pawn in range. A pawn standing in between hides those behind it.
+**Common rules:** every ability also works on a pawn that stands on a start tile. Abilities also work on the home lane, except those that need the tile of the pawn on the track: Teleport, Place trap, Backstab, Charge!, Cannonball and Grappling Hook. While a pawn is stunned, neither its passive nor its active ability works: e.g. a Siren pulls nobody and a captured Phoenix does not return. Abilities of pawns in the start base or home are inactive. Line of sight runs forward along the track from the pawn that is looking and ends at the first pawn in range. A pawn standing in between hides those behind it.
 
 **Limits of use:** an ability is always on (passive), has a number of uses per life that come back when the pawn is captured, or has a cooldown in the owner's turns. Uses and a cooldown can be combined. A commander has uses per match, a cooldown or both.
 
@@ -156,10 +158,11 @@ The game has 18 pawns and two commanders. The “Clarification” column complet
 | Set | Pawns | Coming later |
 | --- | --- | --- |
 | Mythical Creatures | Snowman, Siren, Inferno, Phoenix | |
-| Barbarian Clan | Wolf, Trapper, Berserker, Shaman | |
+| Barbarian Clan | Wolf, Berserker, Shaman | one pawn without a name |
 | Circle of Mages | Wizard, Alchemist, Chronomancer, Runemage | |
 | Royal Court | Poisoner, Jester, Assassin, Cavalry | |
 | Heralds of Doom | Famine, Soul Collector | two pawns without a name |
+| Pirate Crew | Trapper, Cannoneer, Boatswain | one pawn without a name |
 
 - A pawn or commander costs Crowns or Runes, whichever the player chooses. Each day two pawns are cheaper in Crowns and there is a small gift. The missing pawns of a set are cheaper together in Runes, and a complete set gives Runes.
 - Matches give Crowns and level points by place. The first win of the day and every new level give more. Matches against bots give little, and only the first five a day. A player who forfeits a match, or for whom the bot plays at its end, gets nothing.

@@ -472,8 +472,8 @@ def ability_turn_back_time():
 
 
 def ability_rune_of_protection():
-    e = Effect("ability_rune_of_protection", 1.5, .45)
-    # Signs gather over the tile and are burnt into it.
+    e = Effect("ability_rune_of_protection", 1.5, .45, "target")
+    # Signs gather under the pawn and light it up.
     e.particles("Circle", e.picture("magic_circle", FLAT, False, False), [(0, WHITE, 0), (.2, SHIELD, 1), (.7, SHIELD, 1), (1, RUNE_DARK, 0)], 1.1, size=(2.4, 2.4),
                 grow=((0, 1.3), (.4, .8), (1, .45)), at=(0.0, .07, 0.0), spin=-140, flat=True)
     e.particles("Beam", e.picture("beam", BEAM, True, False), [(0, SHIELD, 0), (.3, SHIELD, .8), (.7, SHIELD, .5), (1, SHIELD, 0)], .9, size=(2.4, 2.4),

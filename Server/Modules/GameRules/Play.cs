@@ -246,6 +246,9 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         Emit(new EffectApplied(pawn, effect));
     }
 
+    /// <summary>The pawn does not have this effect, or it has one that ends sooner.</summary>
+    public bool IsLongerThanNow(PawnRef pawn, StatusEffect effect) => Pawn(pawn).Effects.All(old => old.Id != effect.Id || Length(old) < Length(effect));
+
     /// <summary>Ends of the owner's turn until the status is over.</summary>
     private static double Length(StatusEffect effect) => effect.TurnsLeft + (effect.FromNextTurn ? 1 : 0) ?? double.PositiveInfinity;
 

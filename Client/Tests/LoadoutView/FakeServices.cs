@@ -34,7 +34,7 @@ internal static class FakeServices
             FakeLoadoutClient.Pawn(PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active, null, 3),
             FakeLoadoutClient.Pawn(PawnTypes.Shaman, Abilities.AncestralSpirits, AbilityKind.Passive, null),
             FakeLoadoutClient.Pawn(PawnTypes.Chronomancer, Abilities.TurnBackTime, AbilityKind.Active, 1),
-            FakeLoadoutClient.Pawn(PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active, 2),
+            FakeLoadoutClient.Pawn(PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active, null, 7),
             FakeLoadoutClient.Pawn(PawnTypes.Cannoneer, Abilities.Cannonball, AbilityKind.ActiveTurn, null, 3),
             FakeLoadoutClient.Pawn(PawnTypes.Boatswain, Abilities.GrapplingHook, AbilityKind.Active, 2),
         ]);

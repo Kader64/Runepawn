@@ -29,7 +29,6 @@ internal static class ModelLibrary
         var name = kind switch
         {
             BoardObjectKind.Trap => ModelNames.Trap,
-            BoardObjectKind.Rune => ModelNames.Rune,
             BoardObjectKind.Fire => ModelNames.Fire,
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
