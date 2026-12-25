@@ -62,6 +62,14 @@ internal sealed record RulesEntry(
 {
     public int? DoubleMovesFromRound => DoubleMovesAfterTurns + 1;
 
+    /// <summary>The same rules without those that are switched off. A rule missing from the file stays off.</summary>
+    public RulesEntry Switch(bool doubleMoves, bool turnLimit) => this with
+    {
+        DoubleMovesAfterTurns = doubleMoves ? DoubleMovesAfterTurns : null,
+        TurnLimitFor2Players = turnLimit ? TurnLimitFor2Players : null,
+        TurnLimitForMorePlayers = turnLimit ? TurnLimitForMorePlayers : null,
+    };
+
     public int? LastRound(int players) => players == 2 ? TurnLimitFor2Players : TurnLimitForMorePlayers;
 }
 
