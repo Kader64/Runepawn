@@ -22,7 +22,7 @@ The rules for spacing, alignment, colors, text and icons are in [`Docs/ui-style.
 - Backgrounds are drawn for 1080x2400. Use `StretchMode = KeepAspectCovered`, so that shorter and wider screens cut the edges.
 - Sizes are in units of the 1080 wide viewport. Give buttons at least 110 units of height.
 - `SetRibbonPanel` and `icon_set.svg` are white: tint them with the color of the set. Put `SetRibbonTrimPanel` over the ribbon without a tint.
-- The gems on the sides of two frames keep their shape only at the height they are drawn for: 250 for `PrimaryLargeButton` and 196 for `PlaquePanel`.
+- The gems on the sides of `PrimaryLargeButton` keep their shape only at the height they are drawn for, 250.
 
 ## Showing pawns
 
@@ -53,7 +53,7 @@ godot --headless --path Client --import
 | `shapes.py` | Colors, the slab and the runes |
 | `icons.py`, `backgrounds.py`, `shop.py` | Symbols, ornaments, backgrounds, and the wall and windows of the shop |
 | `build_ui.py` | All frames, the logo and `Client/App/Theme/runepawn_theme.tres`. Needs `fonttools` |
-| `build_pictures.py` | The podium and the die, rendered from the 3D models. Needs Pillow, Node and `npm install` in `pictures/` |
+| `build_pictures.py` | The podium, rendered in 3D. Needs Pillow, Node and `npm install` in `pictures/` |
 | `build_cards.py` | The figures on the character cards, drawn from the 3D models. Needs the same as `build_pictures.py`, and NumPy and SciPy |
 
 A new file or variation also needs its name in the contracts. `Tests/Client.Tests/App/UiFilesTests.cs` compares them. Commit the `.import` files.

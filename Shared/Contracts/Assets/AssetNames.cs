@@ -134,8 +134,6 @@ public static class UiNames
     /// <summary>Recess for a card in the pawn case: a card 224 wide lies in it with a rim of 8, so it is 240 x 316.</summary>
     public const string CardSlot = "card_slot.svg";
 
-    /// <summary>The die.</summary>
-    public const string IconBattle = "icon_battle.png";
     /// <summary>Tabs of the menu. Each has a golden look for the chosen tab.</summary>
     public const string IconLoadout = "icon_loadout.svg";
     public const string IconLoadoutChosen = "icon_loadout_chosen.svg";
@@ -214,8 +212,6 @@ public static class ThemeVariations
     public const string CloseButton = "CloseButton";
     /// <summary>Toggle button in a row of filters.</summary>
     public const string FilterButton = "FilterButton";
-    public const string PawnCard = "PawnCard";
-    public const string PawnCardChosen = "PawnCardChosen";
     public const string PrimaryButton = "PrimaryButton";
     /// <summary>The one most important button of a screen.</summary>
     public const string PrimaryLargeButton = "PrimaryLargeButton";
@@ -253,14 +249,10 @@ public static class ThemeVariations
     public const string InfoPanel = "InfoPanel";
     /// <summary>Ribbon that fades out to both sides, for the messages of a match.</summary>
     public const string MessageBarPanel = "MessageBarPanel";
-    public const string NamePlateEmptyPanel = "NamePlateEmptyPanel";
-    public const string NamePlatePanel = "NamePlatePanel";
     /// <summary>The player, next to <c>EnemyPanel</c> of the opponent.</summary>
     public const string OwnPanel = "OwnPanel";
     /// <summary>The player's own sign on the main screen.</summary>
     public const string PlayerPanel = "PlayerPanel";
-    /// <summary>Wide sign with gems. Give it a height close to 180, so that the gems keep their shape.</summary>
-    public const string PlaquePanel = "PlaquePanel";
     /// <summary>Plate for a price, 88 high: a currency icon 56 wide and a <c>PriceLabel</c> 16 after it.</summary>
     public const string PricePanel = "PricePanel";
     /// <summary>As <c>PricePanel</c>, for a price that the player cannot pay.</summary>
@@ -299,7 +291,7 @@ public static class ThemeVariations
     public const string BalanceLabel = "BalanceLabel";
     public const string ErrorLabel = "ErrorLabel";
     public const string HeadingLabel = "HeadingLabel";
-    /// <summary>Dark text on <c>NamePlatePanel</c>.</summary>
+    /// <summary>Dark text on a gold plate.</summary>
     public const string NamePlateLabel = "NamePlateLabel";
     public const string NoteLabel = "NoteLabel";
     /// <summary>Dark number on <c>PricePanel</c>, with digits of one height and width.</summary>

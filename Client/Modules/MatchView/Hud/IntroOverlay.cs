@@ -11,11 +11,9 @@ namespace Runepawn.Client.MatchView.Hud;
 /// The whole screen before a match. The players slide in, two from both sides with the sign between them and more of them one after
 /// another from the left. Then everyone but the player who starts gets dark, and the screen
 /// opens between the players like a gate. A tap skips to the gate.
-/// The design exists for a tall and for a short screen, and heights between them are interpolated.
 /// </summary>
-internal sealed partial class IntroOverlay : Control
+internal sealed partial class IntroOverlay : DesignedOverlay
 {
-    private const float DesignWidth = 1080, Tall = 2400, Short = 1720;
     /// <summary>How far a plate and the sign go beyond their place before they settle, as in Godot's Back transition.</summary>
     private const float Overshoot = 1.1f, VersusOvershoot = 2.2f;
     /// <summary>Parts of the time in which the gate opens.</summary>
@@ -27,8 +25,6 @@ internal sealed partial class IntroOverlay : Control
     private readonly Func<bool> _isBoardPrepared;
     /// <summary>The background in two parts, the upper one first. Together they look like one picture until the gate opens.</summary>
     private readonly GateHalf[] _gate = [new(), new()];
-    /// <summary>Everything that has to stay in the safe area, in the size of the design.</summary>
-    private readonly Control _content = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _title = HudStyle.Outlined(HudStyle.Text(TextSize.Title, HorizontalAlignment.Center), 30);
     private readonly TextureRect _ornament = Look.Picture(Look.Ui(UiNames.Ornament), default);
     /// <summary>From the top to the bottom.</summary>
@@ -40,7 +36,7 @@ internal sealed partial class IntroOverlay : Control
     private readonly Label _starts = HudStyle.Outlined(HudStyle.Text(TextSize.Strong, HorizontalAlignment.Center), 20);
     private CancellationTokenSource? _skip;
 
-    public IntroOverlay(Timeline timeline, ILocalizer localizer, Func<bool> isBoardPrepared) =>
+    public IntroOverlay(Timeline timeline, ILocalizer localizer, Func<bool> isBoardPrepared) : base(shortHeight: 1720) =>
         (_timeline, _localizer, _isBoardPrepared) = (timeline, localizer, isBoardPrepared);
 
     public override void _Ready()
@@ -53,8 +49,8 @@ internal sealed partial class IntroOverlay : Control
         _starts.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
 
         foreach (var half in _gate) AddChild(half);
-        AddChild(_content);
-        foreach (var part in new Control[] { _title, _ornament, _versus, _starts }) _content.AddChild(part);
+        AddChild(Content);
+        foreach (var part in new Control[] { _title, _ornament, _versus, _starts }) Content.AddChild(part);
         _versus.AddChild(_versusText);
         _versusText.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Resized += Arrange;
@@ -77,7 +73,7 @@ internal sealed partial class IntroOverlay : Control
         _starts.Modulate = Colors.Transparent;
         _versus.Scale = Vector2.Zero;
         Arrange();
-        _content.Modulate = Colors.Transparent;
+        Content.Modulate = Colors.Transparent;
         Visible = true;
 
         using var skip = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
@@ -104,7 +100,7 @@ internal sealed partial class IntroOverlay : Control
         try
         {
             // The background covers the board at once.
-            await _timeline.PlayAsync(MatchTuning.IntroAppearSeconds, t => _content.Modulate = Colors.White with { A = t }, skip);
+            await _timeline.PlayAsync(MatchTuning.IntroAppearSeconds, t => Content.Modulate = Colors.White with { A = t }, skip);
             // Preparing the board holds up single frames. Nothing moves here yet, so the player does not see it.
             await _timeline.WaitUntilAsync(_isBoardPrepared, MatchTuning.IntroPreparationSeconds, skip);
 
@@ -149,8 +145,8 @@ internal sealed partial class IntroOverlay : Control
         // Until the higher part is gone too, wherever the seam is.
         var way = moved * (Mathf.Max(seam, Size.Y - seam) + GateHalf.Line);
         LayGate(seam, way);
-        foreach (var part in _content.GetChildren().OfType<Control>().Where(part => part != _versus))
-            part.Position += (InScreen(part.Position.Y) < seam ? Vector2.Up : Vector2.Down) * way / _content.Scale.Y;
+        foreach (var part in Content.GetChildren().OfType<Control>().Where(part => part != _versus))
+            part.Position += (InScreen(part.Position.Y) < seam ? Vector2.Up : Vector2.Down) * way / Content.Scale.Y;
     }
 
     /// <summary>Between the players: the middle of the gap between the two plates that are the closest to the middle.</summary>
@@ -165,7 +161,7 @@ internal sealed partial class IntroOverlay : Control
         }
     }
 
-    private float InScreen(float inContent) => _content.Position.Y + inContent * _content.Scale.Y;
+    private float InScreen(float inContent) => Content.Position.Y + inContent * Content.Scale.Y;
 
     private void LayGate(float seam, float way)
     {
@@ -183,12 +179,12 @@ internal sealed partial class IntroOverlay : Control
         foreach (var player in players)
         {
             var plate = new PlayerPlate(player, large: duel, mirrored: duel && !player.Style.IsOwn);
-            _content.AddChild(plate);
+            Content.AddChild(plate);
             _plates.Add(plate);
         }
         _arrived = new float[players.Count];
         // The sign lies over both plates.
-        _content.MoveChild(_versus, -1);
+        Content.MoveChild(_versus, -1);
     }
 
     /// <summary>Everyone but the player who starts gets darker together, and the text says who it is.</summary>
@@ -201,13 +197,7 @@ internal sealed partial class IntroOverlay : Control
     /// <summary>The overlay covers the whole screen, and its parent is the area safe for texts.</summary>
     private void Arrange()
     {
-        var safe = GetParent<Control>().Size;
-        var scale = Mathf.Min(1, Mathf.Min(safe.X / DesignWidth, safe.Y / Short));
-        var tallness = Mathf.Clamp((safe.Y - Short) / (Tall - Short), 0, 1);
-        float At(float onTall, float onShort) => Mathf.Lerp(onShort, onTall, tallness);
-
-        _content.Scale = Vector2.One * scale;
-        _content.Position = new Vector2((safe.X - DesignWidth * scale) / 2, Mathf.Max(0, safe.Y - Tall) / 2) - new Vector2(OffsetLeft, OffsetTop);
+        var scale = FitContent();
 
         var title = At(250, 130);
         Place(_title, title - 16, 1040, 150);
@@ -238,12 +228,6 @@ internal sealed partial class IntroOverlay : Control
         for (var i = 0; i < _plates.Count; i++)
             _plates[i].Position += new Vector2((_plates.Count == 2 && i == 1 ? 1 : -1) * away * (1 - _arrived[i]), 0);
         LayGate(Seam, 0);
-    }
-
-    private static void Place(Control part, float top, float width, float height)
-    {
-        part.Position = new Vector2((DesignWidth - width) / 2, top);
-        part.Size = new Vector2(width, height);
     }
 }
 

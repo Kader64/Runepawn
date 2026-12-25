@@ -56,10 +56,6 @@ def vertical(id, top, bottom):
     return f'<linearGradient id="{id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>'
 
 
-def glow(id, center, edge, cy=.55, r=.7):
-    return f'<radialGradient id="{id}" cx=".5" cy="{cy}" r="{r}"><stop offset="0" stop-color="{center}"/><stop offset="1" stop-color="{edge}"/></radialGradient>'
-
-
 def slab(w, h, palette, cut, depth, rim=0, sheen=True, stud=False, outline=6):
     """Returns (body, defs). Depth is the visible edge under the face, rim is the width of the gold frame."""
     top, bottom, edge = PALETTES[palette]

@@ -1,5 +1,5 @@
-// Renders the pictures made from 3D models. Usage: npm install && node render.js <output folder> [views of characters.json]
-// With the second argument it renders the characters for build_cards.py instead of the pictures of the screens.
+// Renders the podium. Usage: npm install && node render.js <output folder> [views of characters.json]
+// With the second argument it renders the characters for build_cards.py instead.
 const {chromium} = require('playwright');
 const fs = require('fs');
 const http = require('http');
@@ -30,8 +30,7 @@ const types = {'.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/gl
       for (const pass of ['color', 'normal', 'depth'])
         save(`${name}-${pass}.png`, await page.evaluate(([name, view, pass]) => window.character(name, view, pass), [name, view, pass]));
   } else {
-    for (const [scene, file] of [['podium', 'podium.png'], ['die', 'icon_battle.png']])
-      save(file, await page.evaluate(name => window[name](), scene));
+    save('podium.png', await page.evaluate(() => window.podium()));
   }
   await browser.close();
   server.close();

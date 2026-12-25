@@ -29,6 +29,20 @@ public sealed partial class UiFilesTests
         Assert.Equal(Constants(typeof(ThemeVariations)).Order(StringComparer.Ordinal),
             Variation().Matches(Theme).Select(match => match.Groups[1].Value).Order(StringComparer.Ordinal));
 
+    /// <summary>The names are written out in the theme, the scenes and the code. Names made from an id, e.g. of an effect, count too.</summary>
+    [Fact]
+    public void Every_graphic_and_theme_variation_is_used()
+    {
+        var used = string.Join('\n', new[] { "Modules", "Ui", "App" }
+            .SelectMany(folder => Directory.GetFiles(PathOf("res://" + folder), "*.*", SearchOption.AllDirectories))
+            .Where(file => file.EndsWith(".cs") || file.EndsWith(".tscn")).Select(File.ReadAllText));
+
+        Assert.All(typeof(UiNames).GetFields(BindingFlags.Public | BindingFlags.Static).Where(field => !field.Name.StartsWith("Effect")),
+            field => Assert.True(used.Contains($"UiNames.{field.Name}") || used.Contains($"/{field.GetRawConstantValue()}\""), field.Name));
+        Assert.All(Constants(typeof(ThemeVariations)),
+            name => Assert.True(Regex.IsMatch(used, $@"ThemeVariations\.{name}\b") || used.Contains($"\"{name}\""), name));
+    }
+
     [Fact]
     public void Import_settings_are_committed()
     {

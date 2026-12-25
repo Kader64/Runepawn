@@ -71,7 +71,6 @@ internal sealed class TurnInput
         if (IsOrdering && !Orders.Any()) ClearSelection();
     }
 
-    public bool CanUseAbility(PawnRef pawn) => LegalActions.Any(a => a.Action is UseAbility use && use.Pawn == pawn);
 
     /// <summary>The commander's card. Pressing it again takes the order back.</summary>
     public GameAction? PressCommander()

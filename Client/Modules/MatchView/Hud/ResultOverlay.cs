@@ -16,18 +16,14 @@ internal enum ResultLook
 
 /// <summary>
 /// The end of a match that somebody has won: pawns on the podium and how many pawns every player brought home.
-/// The design exists for a tall and for a short screen, and heights between them are interpolated.
 /// </summary>
-internal sealed partial class ResultOverlay : Control
+internal sealed partial class ResultOverlay() : DesignedOverlay(shortHeight: 1800)
 {
-    private const float DesignWidth = 1080, Tall = 2400, Short = 1800;
     /// <summary>The frame of the large button needs more height than this button has, so the whole button is made smaller.</summary>
     private const float ButtonScale = 0.8f;
 
     private readonly TextureRect _background = Look.Picture(null, default, TextureRect.StretchModeEnum.KeepAspectCovered);
     private readonly Rays _rays = new();
-    /// <summary>Everything that has to stay in the safe area, in the size of the design.</summary>
-    private readonly Control _content = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _title = HudStyle.Outlined(HudStyle.Text(TextSize.Result, HorizontalAlignment.Center), 44);
     private readonly TextureRect _ornament = Look.Picture(null, default);
     private readonly Label _text = HudStyle.Outlined(HudStyle.Text(TextSize.Subheading, HorizontalAlignment.Center), 16);
@@ -59,8 +55,8 @@ internal sealed partial class ResultOverlay : Control
         AddChild(_background);
         _background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(_rays);
-        AddChild(_content);
-        foreach (var part in new Control[] { _title, _ornament, _text, _podium, _menu }) _content.AddChild(part);
+        AddChild(Content);
+        foreach (var part in new Control[] { _title, _ornament, _text, _podium, _menu }) Content.AddChild(part);
 
         _menu.Pressed += () => Left?.Invoke();
         Resized += Arrange;
@@ -88,7 +84,7 @@ internal sealed partial class ResultOverlay : Control
         foreach (var player in players)
         {
             var row = new ResultRow(player);
-            _content.AddChild(row);
+            Content.AddChild(row);
             _rows.Add(row);
         }
         Arrange();
@@ -98,13 +94,7 @@ internal sealed partial class ResultOverlay : Control
     /// <summary>The overlay covers the whole screen, and its parent is the area safe for texts and buttons.</summary>
     private void Arrange()
     {
-        var safe = GetParent<Control>().Size;
-        var scale = Mathf.Min(1, Mathf.Min(safe.X / DesignWidth, safe.Y / Short));
-        var tallness = Mathf.Clamp((safe.Y - Short) / (Tall - Short), 0, 1);
-        float At(float onTall, float onShort) => Mathf.Lerp(onShort, onTall, tallness);
-
-        _content.Scale = Vector2.One * scale;
-        _content.Position = new Vector2((safe.X - DesignWidth * scale) / 2, Mathf.Max(0, safe.Y - Tall) / 2) - new Vector2(OffsetLeft, OffsetTop);
+        var scale = FitContent();
 
         var top = At(240, 60);
         Place(_title, top - 28, 1040, 220);
@@ -120,13 +110,7 @@ internal sealed partial class ResultOverlay : Control
         for (var i = 0; i < _rows.Count; i++) Place(_rows[i], rows + i * (row + gap), 960, row);
         Place(_menu, many ? At(2078, 1540) : At(1964, 1530), 600, 176, ButtonScale);
 
-        var middle = _content.Position + new Vector2(DesignWidth / 2, podium + 340 * width / 1000) * scale;
+        var middle = Content.Position + new Vector2(DesignWidth / 2, podium + 340 * width / 1000) * scale;
         _rays.Place(middle, 2200 * scale);
-    }
-
-    private static void Place(Control part, float top, float width, float height, float scale = 1)
-    {
-        part.Position = new Vector2((DesignWidth - width) / 2, top);
-        part.Size = new Vector2(width, height) / scale;
     }
 }
