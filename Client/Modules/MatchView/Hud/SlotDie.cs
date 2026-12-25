@@ -52,7 +52,6 @@ internal sealed partial class SlotDie : Control
 
     /// <summary>The value that lies there, <c>null</c> while the die waits.</summary>
     public int? Value { get; private set; }
-    public string Caption => _caption.Text;
 
     /// <summary>The value that looks at the player.</summary>
     public int Face => DiceFaces.Front(_die.Quaternion);

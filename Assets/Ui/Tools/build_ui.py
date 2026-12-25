@@ -8,7 +8,7 @@ from fontTools.ttLib import TTFont
 import backgrounds
 import icons
 import shop
-from shapes import CYAN, GOLD, GOLD_LIGHT, OUTLINE, PALETTES, glow, octagon, polygon, slab, svg, vertical
+from shapes import CYAN, GOLD, GOLD_LIGHT, OUTLINE, PALETTES, octagon, polygon, slab, svg, vertical
 
 CLIENT = Path(__file__).resolve().parents[3] / "Client"
 UI, THEME = CLIENT / "Assets" / "Ui", CLIENT / "App" / "Theme"
@@ -125,22 +125,6 @@ def buttons():
     items.extend(["TabButton/font_sizes/font_size = 44", f"TabButton/colors/font_color = Color(0.804, 0.749, 0.902, 1)"])
 
 
-def card(name, height, palette, cut, depth, rim=0, sheen=False):
-    """The collection card: a slab with a lit niche for the figure and a place for the name below."""
-    side = 6 + rim + cut + 8
-    w = side * 2 + 40
-    body, defs = slab(w, height, palette, cut, depth, rim, sheen)
-    body += f'<path d="{octagon(22, 22, w - 44, height - 130, 30)}" fill="url(#niche)"/>'
-    save(name, svg(w, height, body, defs + glow("niche", "#a98bdc", "#4a3178")))
-    return texture(name, (side, side + 10, side, 140), (22, 22, 22, depth + 14))
-
-
-def cards():
-    for variation, name, rim in [("PawnCard", "pawn_card", 0), ("PawnCardChosen", "pawn_card_chosen", 12)]:
-        style = card(name, 440, "violet", 40, 10, rim)
-        states(variation, style, style, style, style)
-
-
 def match():
     """The match screen: rims of the round portraits, the light around a card, the bar with messages and the plate of a badge."""
     size, middle = 240, 120
@@ -169,7 +153,6 @@ def match():
 
 def panels():
     panel("CardPanel", slab_texture("panel", 200, "night", 34, 8, sheen=False, pad=34, pad_y=30))
-    panel("PlaquePanel", slab_texture("plaque", 196, "night", 40, 8, rim=10, stud=True, pad=40, pad_y=12))
     panel("SheetPanel", slab_texture("sheet", 400, "violet", 60, 12, rim=12, sheen=False, pad=36, pad_y=28))
     panel("WindowPanel", slab_texture("window", 400, "night", 50, 10, rim=12, sheen=False, pad=28, pad_y=24))
     panel("InfoPanel", slab_texture("info", 250, "night", 50, 9, sheen=False, pad=40, pad_y=16))
@@ -229,11 +212,6 @@ def case():
     save("commander_portrait_front", backgrounds.commander_portrait_front())
     save("case_slot_chosen", svg(200, 360, f'<path d="{octagon(6, 6, 188, 348, 34)}" fill="#ffc85c" fill-opacity=".16" stroke="#ffc85c" stroke-width="8" stroke-linejoin="round"/>'))
     panel("CaseSlotChosenPanel", texture("case_slot_chosen", (48, 48, 48, 48), (0, 0, 0, 0)))
-    save("name_plate", svg(214, 72, f'<path d="{octagon(4, 4, 206, 64, 18)}" fill="url(#face)" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
-         "", vertical("face", "#ffd27e", "#f0a83f")))
-    save("name_plate_empty", svg(214, 72, f'<path d="{octagon(4, 4, 206, 64, 18)}" fill="#241540" stroke="#7a59b3" stroke-width="6" stroke-linejoin="round" stroke-dasharray="14 10"/>'))
-    panel("NamePlatePanel", texture("name_plate", (28, 34, 28, 26), (10, 4, 10, 6)))
-    panel("NamePlateEmptyPanel", texture("name_plate_empty", (28, 26, 28, 26), (10, 4, 10, 6)))
     # A plain recess in the shape and size of a character card.
     save("card_slot", svg(240, 322, f'<path d="{octagon(3, 3, 234, 316, 34)}" fill="#2b1b4e" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'))
 
@@ -406,7 +384,6 @@ if __name__ == "__main__":
     logo()
     rays()
     buttons()
-    cards()
     panels()
     match()
     case()

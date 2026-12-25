@@ -2,7 +2,6 @@ using Godot;
 using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
-using Runepawn.Contracts.Common;
 
 namespace Runepawn.Client.MatchView.Stage;
 
@@ -39,11 +38,4 @@ internal static class ModelLibrary
     }
 
     public static Node3D CreateDice() => Models.Load(ModelNames.Dice) ?? Models.Shape(new BoxMesh(), 0, UiColors.Cream);
-
-    public static Node3D CreateCommander(CommanderId commander, Color player)
-    {
-        var model = Models.Load(ModelNames.Commander(commander)) ?? Models.Shape(new CapsuleMesh { Radius = 0.35f, Height = 1.6f }, 0.8f, player);
-        Models.SetPlayerColor(model, player);
-        return model;
-    }
 }

@@ -33,13 +33,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/green.svg" id="green"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/info.svg" id="info"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/message_bar.svg" id="message_bar"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/name_plate.svg" id="name_plate"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/name_plate_empty.svg" id="name_plate_empty"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/own.svg" id="own"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/panel.svg" id="panel"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/pawn_card.svg" id="pawn_card"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/pawn_card_chosen.svg" id="pawn_card_chosen"]
-[ext_resource type="Texture2D" path="res://Assets/Ui/plaque.svg" id="plaque"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/player.svg" id="player"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/price.svg" id="price"]
 [ext_resource type="Texture2D" path="res://Assets/Ui/price_off.svg" id="price_off"]
@@ -323,28 +318,6 @@ texture_margin_top = 0.0
 texture_margin_right = 0.0
 texture_margin_bottom = 0.0
 
-[sub_resource type="StyleBoxTexture" id="pawn_card"]
-content_margin_left = 22.0
-content_margin_top = 22.0
-content_margin_right = 22.0
-content_margin_bottom = 24.0
-texture = ExtResource("pawn_card")
-texture_margin_left = 54.0
-texture_margin_top = 64.0
-texture_margin_right = 54.0
-texture_margin_bottom = 140.0
-
-[sub_resource type="StyleBoxTexture" id="pawn_card_chosen"]
-content_margin_left = 22.0
-content_margin_top = 22.0
-content_margin_right = 22.0
-content_margin_bottom = 24.0
-texture = ExtResource("pawn_card_chosen")
-texture_margin_left = 66.0
-texture_margin_top = 76.0
-texture_margin_right = 66.0
-texture_margin_bottom = 140.0
-
 [sub_resource type="StyleBoxTexture" id="panel"]
 content_margin_left = 34.0
 content_margin_top = 30.0
@@ -355,17 +328,6 @@ texture_margin_left = 48.0
 texture_margin_top = 48.0
 texture_margin_right = 48.0
 texture_margin_bottom = 56.0
-
-[sub_resource type="StyleBoxTexture" id="plaque"]
-content_margin_left = 50.0
-content_margin_top = 22.0
-content_margin_right = 50.0
-content_margin_bottom = 30.0
-texture = ExtResource("plaque")
-texture_margin_left = 76.0
-texture_margin_top = 76.0
-texture_margin_right = 76.0
-texture_margin_bottom = 84.0
 
 [sub_resource type="StyleBoxTexture" id="sheet"]
 content_margin_left = 48.0
@@ -676,28 +638,6 @@ texture_margin_top = 48.0
 texture_margin_right = 48.0
 texture_margin_bottom = 48.0
 
-[sub_resource type="StyleBoxTexture" id="name_plate"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-texture = ExtResource("name_plate")
-texture_margin_left = 28.0
-texture_margin_top = 34.0
-texture_margin_right = 28.0
-texture_margin_bottom = 26.0
-
-[sub_resource type="StyleBoxTexture" id="name_plate_empty"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-texture = ExtResource("name_plate_empty")
-texture_margin_left = 28.0
-texture_margin_top = 26.0
-texture_margin_right = 28.0
-texture_margin_bottom = 26.0
-
 [sub_resource type="StyleBoxTexture" id="set_ribbon"]
 content_margin_left = 72.0
 content_margin_top = 8.0
@@ -988,14 +928,10 @@ LineEdit/styles/focus = SubResource("focus")
 LineEdit/styles/normal = SubResource("edit")
 MessageBarPanel/base_type = &"PanelContainer"
 MessageBarPanel/styles/panel = SubResource("message_bar")
-NamePlateEmptyPanel/base_type = &"PanelContainer"
-NamePlateEmptyPanel/styles/panel = SubResource("name_plate_empty")
 NamePlateLabel/base_type = &"Label"
 NamePlateLabel/colors/font_color = Color(0.169, 0.082, 0.2, 1)
 NamePlateLabel/font_sizes/font_size = 40
 NamePlateLabel/fonts/font = SubResource("bold")
-NamePlatePanel/base_type = &"PanelContainer"
-NamePlatePanel/styles/panel = SubResource("name_plate")
 NoteLabel/base_type = &"Label"
 NoteLabel/colors/font_color = Color(0.851, 0.796, 0.933, 1)
 NoteLabel/font_sizes/font_size = 40
@@ -1003,20 +939,6 @@ OwnPanel/base_type = &"PanelContainer"
 OwnPanel/styles/panel = SubResource("own")
 Panel/styles/panel = SubResource("screen")
 PanelContainer/styles/panel = SubResource("screen")
-PawnCard/base_type = &"Button"
-PawnCard/styles/disabled = SubResource("pawn_card")
-PawnCard/styles/hover = SubResource("pawn_card")
-PawnCard/styles/hover_pressed = SubResource("pawn_card")
-PawnCard/styles/normal = SubResource("pawn_card")
-PawnCard/styles/pressed = SubResource("pawn_card")
-PawnCardChosen/base_type = &"Button"
-PawnCardChosen/styles/disabled = SubResource("pawn_card_chosen")
-PawnCardChosen/styles/hover = SubResource("pawn_card_chosen")
-PawnCardChosen/styles/hover_pressed = SubResource("pawn_card_chosen")
-PawnCardChosen/styles/normal = SubResource("pawn_card_chosen")
-PawnCardChosen/styles/pressed = SubResource("pawn_card_chosen")
-PlaquePanel/base_type = &"PanelContainer"
-PlaquePanel/styles/panel = SubResource("plaque")
 PlayerPanel/base_type = &"PanelContainer"
 PlayerPanel/styles/panel = SubResource("player")
 PriceLabel/base_type = &"Label"

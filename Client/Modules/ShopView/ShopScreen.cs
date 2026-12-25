@@ -15,12 +15,10 @@ namespace Runepawn.Client.ShopView;
 /// </summary>
 internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
 {
-    private const float LargeCard = 328, SmallCard = 240, Gap = 24, LabelGap = 16;
+    private const float LargeCard = 328, SmallCard = 240;
     private const float WideRibbon = 856, NarrowRibbon = 504;
     private const float BundleWidth = 680, BundleHeight = 136;
     private static readonly Vector2 WindowsSize = new(1080, 398);
-    /// <summary>Between the windows and the first ribbon.</summary>
-    private const float WindowsGap = 72;
 
     private readonly CancellationTokenSource _closed = new();
     private readonly CharacterWindow _character = new() { Name = "Character" };
@@ -164,7 +162,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
         var place = new Control { CustomMinimumSize = new Vector2(Spacing.ScreenContent, BundleHeight), MouseFilter = MouseFilterEnum.Ignore };
         // The column of the sections keeps 16 between its parts. The button needs 24.
         var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        margin.AddThemeConstantOverride("margin_top", (int)(Gap - LabelGap));
+        margin.AddThemeConstantOverride("margin_top", Spacing.Parts - Spacing.Label);
         margin.AddChild(place);
         section.AddChild(margin);
 
@@ -194,7 +192,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
     private static VBoxContainer Section(string name, Control ribbon)
     {
         var section = new VBoxContainer { Name = name, MouseFilter = MouseFilterEnum.Ignore };
-        section.AddThemeConstantOverride("separation", (int)LabelGap);
+        section.AddThemeConstantOverride("separation", Spacing.Label);
         // The ribbon keeps its width in the middle of a holder, which can also carry something below it.
         var holder = new Control { Name = "Head", CustomMinimumSize = new Vector2(Spacing.ScreenContent, Plates.RibbonHeight), MouseFilter = MouseFilterEnum.Ignore };
         ribbon.Position = new Vector2((Spacing.ScreenContent - ribbon.Size.X) / 2, 0);
@@ -206,7 +204,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
     private static HBoxContainer Row(IReadOnlyList<Control> cards)
     {
         var row = new HBoxContainer { Name = "Cards", Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", (int)Gap);
+        row.AddThemeConstantOverride("separation", Spacing.Parts);
         foreach (var card in cards) row.AddChild(card);
         return row;
     }
@@ -214,7 +212,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
     /// <summary>The large windows, only at the very top of the shop. They are as wide as a phone, so wider than the column.</summary>
     private static Control Windows()
     {
-        var place = new Control { Name = "Windows", CustomMinimumSize = new Vector2(Spacing.ScreenContent, WindowsSize.Y + WindowsGap - LabelGap), MouseFilter = MouseFilterEnum.Ignore };
+        var place = new Control { Name = "Windows", CustomMinimumSize = new Vector2(Spacing.ScreenContent, WindowsSize.Y + Spacing.Sections - Spacing.Label), MouseFilter = MouseFilterEnum.Ignore };
         place.AddChild(Look.Picture(Look.Ui(UiNames.ShopWindows), new Rect2(new Vector2((Spacing.ScreenContent - WindowsSize.X) / 2, 0), WindowsSize)));
         return place;
     }
@@ -310,7 +308,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
     private CardButton CardWithPlate(string name, CharacterCard card, float width, out Rect2 plate)
     {
         var height = CharacterCard.HeightFor(width);
-        plate = new Rect2(0, height + LabelGap, width, Plates.Height);
+        plate = new Rect2(0, height + Spacing.Label, width, Plates.Height);
         var button = new CardButton { Name = name, CustomMinimumSize = new Vector2(width, plate.End.Y) };
         button.AddChild(card);
         return button;
