@@ -28,7 +28,8 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private MenuAudio _audio = null!;
     private MenuStorage _storage = null!;
     private ILocalizer _texts = null!;
-    private IDisposable? _connection;
+    private ConnectionStatus _connection = null!;
+    private readonly ConnectionBar _offline = new();
     private IDisposable? _tabRequests;
 
     private TabPager _pager = null!;
@@ -45,7 +46,6 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private BalancePlate _runes = null!;
     private Control _notice = null!;
     private Label _error = null!;
-    private Label _status = null!;
     private Button _fixLoadout = null!;
     private ActionButton _play = null!;
     private SearchBlock _block = null!;
@@ -67,6 +67,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _audio = services.GetRequiredService<MenuAudio>();
         _storage = services.GetRequiredService<MenuStorage>();
         _texts = services.GetRequiredService<ILocalizer>();
+        _connection = services.GetRequiredService<ConnectionStatus>();
         _search = ActivatorUtilities.CreateInstance<MatchSearch>(services);
     }
 
@@ -92,7 +93,6 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _modes = GetNode<ModeWindow>("%Modes");
         _notice = GetNode<Control>("%Notice");
         _error = GetNode<Label>("%Error");
-        _status = GetNode<Label>("%Status");
         _fixLoadout = GetNode<Button>("%FixLoadout");
         _play = GetNode<ActionButton>("%Play");
         _block = GetNode<SearchBlock>("%Block");
@@ -137,8 +137,12 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _fixLoadout.Pressed += () => _pager.GoTo(LoadoutTab);
         _search.Changed += OnSearchChanged;
         _tabRequests = _events.Subscribe<TabRequested>(e => OpenTab(e.Tab));
-        _connection = _events.Subscribe<ConnectionStateChanged>(e =>
-            _status.Text = e.State == ConnectionState.Reconnecting ? "menu.home.reconnecting" : "menu.home.guest");
+        // Above the tab bar, so that it is there on every tab. The search covers it, because it stops when the connection breaks.
+        AddChild(_offline);
+        MoveChild(_offline, _overlay.GetIndex());
+        _offline.PlaceAbove(-GetNode<Control>("TabBar").OffsetTop);
+        _connection.Changed += ShowConnection;
+        ShowConnection();
     }
 
     public bool HandleBackButton()
@@ -174,11 +178,13 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     public override void _ExitTree()
     {
         _closed.Cancel();
-        _connection?.Dispose();
+        _connection.Changed -= ShowConnection;
         _tabRequests?.Dispose();
         _loadoutSaves?.Dispose();
         _search.Dispose();
     }
+
+    private void ShowConnection() => _offline.Visible = _connection.IsReconnecting;
 
     private void OnPageChanged(int page)
     {

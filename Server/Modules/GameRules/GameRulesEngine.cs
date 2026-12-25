@@ -201,7 +201,15 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     {
         var seat = SpendCommander(play);
         play.Emit(new CommanderUsed(seat.Seat, seat.Commander));
+        if (value == play.State.Roll) value = DrawOther(play, value);
         Roll(play, value, isReroll: true);
+    }
+
+    /// <summary>One of the five other results, each with the same chance.</summary>
+    private static int DrawOther(Play play, int value)
+    {
+        var other = play.Draw(5) + 1;
+        return other < value ? other : other + 1;
     }
 
     private static SeatState SpendCommander(Play play)

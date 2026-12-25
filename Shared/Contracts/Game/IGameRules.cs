@@ -29,8 +29,8 @@ public interface IGameRules
 
     /// <summary>Performs the action or returns <see cref="ErrorCode.NotYourTurn"/> or <see cref="ErrorCode.IllegalAction"/>.</summary>
     /// <param name="seat">Seat of the player who sent the action.</param>
-    /// <param name="dice">Result 1–6 for <see cref="RollDice"/> and <see cref="RerollDice"/>, <c>null</c> for the others. A guaranteed 6 replaces it.</param>
-    /// <param name="draw">Called only when something is decided by chance, e.g. a potion of the Alchemist.</param>
+    /// <param name="dice">Result 1–6 for <see cref="RollDice"/> and <see cref="RerollDice"/>, <c>null</c> for the others. A guaranteed 6 replaces it, and so does another result when a reroll would repeat the first one.</param>
+    /// <param name="draw">Called only when something is decided by chance, e.g. a potion of the Alchemist or another result of a reroll.</param>
     Result<RulesOutcome> Apply(GameState state, int seat, GameAction action, int? dice, Draw draw);
 
     /// <summary>

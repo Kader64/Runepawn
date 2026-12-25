@@ -14,7 +14,7 @@ internal abstract partial class SheetWindow : WindowLayer
     /// <summary>Free space above the window, which the cross reaches into, and below it.</summary>
     protected const float Above = 60, Below = 16;
 
-    private readonly Control _center = new CenterContainer { Name = "Center", MouseFilter = Control.MouseFilterEnum.Ignore };
+    private readonly Control _center = new Middle { Name = "Center", MouseFilter = Control.MouseFilterEnum.Ignore };
     private readonly PanelContainer _frame = new() { Name = "Frame", ThemeTypeVariation = ThemeVariations.SheetPanel, CustomMinimumSize = new Vector2(Spacing.WindowWidth, 0) };
     private readonly TouchButton _close = new() { Name = "Close", ThemeTypeVariation = ThemeVariations.CloseButton, Size = new Vector2(126, 126), FocusMode = Control.FocusModeEnum.None };
 
@@ -95,5 +95,22 @@ internal abstract partial class SheetWindow : WindowLayer
         if (!OS.HasFeature("mobile") || window.X <= 0 || window.Y <= 0 || safe.Size.X <= 0 || safe.Size.Y <= 0) return screen;
         var scale = screen.Size / window;
         return new Rect2(safe.Position * scale, safe.Size * scale).Intersection(screen);
+    }
+}
+
+/// <summary>
+/// Keeps its child in the middle. A <see cref="CenterContainer"/> grows with its child: a new text is very high until it gets its width,
+/// and the container could keep that height, which moved the window down beyond the screen.
+/// </summary>
+internal sealed partial class Middle : Container
+{
+    public override void _Notification(int what)
+    {
+        if (what != NotificationSortChildren) return;
+        foreach (var child in GetChildren().OfType<Control>())
+        {
+            var size = child.GetCombinedMinimumSize();
+            FitChildInRect(child, new Rect2(((Size - size) / 2).Floor(), size));
+        }
     }
 }

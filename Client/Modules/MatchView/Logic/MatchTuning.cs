@@ -12,11 +12,25 @@ internal static class MatchTuning
     /// <summary>Time to read which potion was drawn.</summary>
     public const double PotionSeconds = 0.8;
     public const double TurnSeconds = 0.25;
-    public const double IntroBannerSeconds = 1.1;
-    /// <summary>How much longer the players may be shown while the board is still being prepared.</summary>
+
+    // The screen before a match. The server adds 4 s to the first turn for it.
+    public const double IntroAppearSeconds = 0.25;
+    /// <summary>How much longer the players may be waited for while the board is still being prepared.</summary>
     public const double IntroPreparationSeconds = 3;
-    public const double IntroDrawSeconds = 1.4;
-    public const double IntroResultSeconds = 0.9;
+    /// <summary>One player comes in from outside the screen.</summary>
+    public const double IntroSlideSeconds = 0.5;
+    /// <summary>With more than two players each one starts this long after the one before.</summary>
+    public const double IntroNextPlayerSeconds = 0.22;
+    public const double IntroVersusSeconds = 0.3;
+    /// <summary>Everybody is still bright.</summary>
+    public const double IntroPauseSeconds = 0.35;
+    /// <summary>The players who do not start get dark, all at once.</summary>
+    public const double IntroDimSeconds = 0.5;
+    /// <summary>Time to see who starts, after everything has stopped moving.</summary>
+    public const double IntroResultSeconds = 1;
+    /// <summary>The screen opens between the players and uncovers the board.</summary>
+    public const double IntroLeaveSeconds = 0.8;
+
     public const double AnnouncementSeconds = 1.6;
 
     // Key moments of the effect scenes, from Assets/Effects/README.md. The pawn changes exactly then.
@@ -45,6 +59,9 @@ internal static class MatchTuning
     /// <summary>Playback speed while more messages are waiting.</summary>
     public const float CatchUpSpeed = 3;
 
+    /// <summary>A shorter break of the connection shows only a bar, a longer one the window about the disconnection.</summary>
+    public const int OfflineWindowMs = 3_000;
+
     /// <summary>Length of a full time bar. The time itself always comes from the server.</summary>
-    public const int FullTurnMs = 20_000;
+    public const int FullTurnMs = 10_000;
 }

@@ -228,10 +228,26 @@ public sealed class TurnTests
         Assert.False(game.Can(new RerollDice()));
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(6)]
+    public void Repeated_roll_never_gives_the_same_result(int rolled)
+    {
+        var results = Enumerable.Range(0, 5).Select(drawn =>
+        {
+            var game = new Scenario { Draws = _ => drawn }.WithRerolls(1).Roll(rolled).Do(new RerollDice(), rolled);
+            return game.Events.OfType<DiceRolled>().Single().Value;
+        });
+
+        // Every other result once, so all have the same chance.
+        Assert.Equal(Enumerable.Range(1, 6).Where(value => value != rolled), results);
+    }
+
     [Fact]
     public void Second_result_is_final_even_with_uses_left()
     {
-        var game = new Scenario().WithRerolls(2).Roll(6).Do(new RerollDice(), 6);
+        var game = new Scenario().WithRerolls(2).Roll(2).Do(new RerollDice(), 6);
         Assert.False(game.Can(new RerollDice()));
         Assert.True(game.Move(game.Mine(Wizard)).Roll(1).Can(new RerollDice()));
     }

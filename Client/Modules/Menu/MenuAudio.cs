@@ -4,7 +4,7 @@ using Runepawn.Contracts.Assets;
 namespace Runepawn.Client.Menu;
 
 /// <summary>Menu music. The player lives outside the screens, so the music does not restart between them.</summary>
-internal sealed class MenuAudio
+internal sealed class MenuAudio : IDisposable
 {
     private const float FadeSeconds = 0.6f;
 
@@ -30,6 +30,25 @@ internal sealed class MenuAudio
         _fade = _music.CreateTween();
         _fade.TweenProperty(_music, "volume_linear", 0.0f, FadeSeconds);
         _fade.TweenCallback(Callable.From(_music.Stop));
+    }
+
+    /// <summary>Plays from the beginning, for a player who logged out.</summary>
+    public void RestartMusic()
+    {
+        if (_music is null || !_music.IsInsideTree()) return;
+        _fade?.Kill();
+        _music.VolumeLinear = 1;
+        _music.Play();
+    }
+
+    /// <summary>
+    /// The player is outside the scene of the game, so it would play on next to the music of a game started again.
+    /// App closes the services on another thread, so the node is freed later on the main one.
+    /// </summary>
+    public void Dispose()
+    {
+        if (GodotObject.IsInstanceValid(_music)) _music!.CallDeferred(Node.MethodName.QueueFree);
+        _music = null;
     }
 
     private static AudioStreamPlayer AddPlayer(Control screen, string name, string path, string bus)

@@ -20,7 +20,7 @@ internal sealed partial class MenuHarness : Control
         Events = new ClientEventBus(e => GD.PushError(e.ToString()));
         Server = new FakeServer(Events) { Delay = delay };
 
-        IServiceProvider? services = null;
+        ServiceProvider? services = null;
         var collection = new ServiceCollection();
         // The same screens and services as in the app.
         var registry = new ModuleRegistry(collection, new Uri("http://localhost"));
@@ -52,13 +52,15 @@ internal sealed partial class MenuHarness : Control
     public FakeServer Server { get; }
     public ScreenNavigator Navigator { get; }
     public ManualTime Time { get; } = new();
-    public IServiceProvider Services { get; }
+    public ServiceProvider Services { get; }
 
     public Control Screen => (Control)_host.GetChild(0);
 
     public T Find<T>(string name) where T : Node => Screen.GetNode<T>("%" + name);
 
     public override void _Process(double delta) => Events.Pump();
+
+    public override void _ExitTree() => Task.Run(async () => await Services.DisposeAsync()).Wait(TimeSpan.FromSeconds(2));
 
     private static Dictionary<ScreenId, string> MenuScreens(ModuleRegistry registry) => registry.Screens
         .Where(screen => screen.Key is ScreenId.Loading or ScreenId.Login or ScreenId.Home or ScreenId.Settings)

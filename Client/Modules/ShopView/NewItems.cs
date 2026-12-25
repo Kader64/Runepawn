@@ -13,7 +13,7 @@ internal sealed partial class NewItems : WindowLayer
     private const float RaysSize = 1800;
     private const float AppearSeconds = 0.35f;
 
-    private readonly TextureRect _rays = Look.Picture(null, new Rect2(0, 0, RaysSize, RaysSize));
+    private readonly Rays _rays = new();
     private readonly VBoxContainer _rows = new() { Name = "Rows", MouseFilter = Control.MouseFilterEnum.Ignore };
     private ShopState _state = null!;
     private ILocalizer _texts = null!;
@@ -28,7 +28,6 @@ internal sealed partial class NewItems : WindowLayer
         Layer = 11;
         // The game behind it does not matter now.
         Shade.Color = UiColors.Shade with { A = 0.86f };
-        _rays.Texture = Look.Ui(UiNames.Rays);
         Shade.AddChild(_rays);
         _rows.AddThemeConstantOverride("separation", Spacing.Parts);
         Shade.AddChild(_rows);
@@ -62,6 +61,12 @@ internal sealed partial class NewItems : WindowLayer
         Arrange();
         Shade.Modulate = Colors.Transparent;
         CreateTween().TweenProperty(Shade, "modulate", Colors.White, AppearSeconds);
+    }
+
+    /// <summary>The light comes from the middle of the cards, also after the rows find their places.</summary>
+    public override void _Process(double delta)
+    {
+        if (Visible) _rays.Place(_rows.GetNode<Control>("Cards").GetGlobalRect().GetCenter(), RaysSize);
     }
 
     /// <summary>One large card, or up to four in rows of two.</summary>
@@ -112,6 +117,5 @@ internal sealed partial class NewItems : WindowLayer
         _rows.Size = needed;
         _rows.Scale = Vector2.One * scale;
         _rows.Position = (Shade.Size - needed * scale) / 2;
-        _rays.Position = (Shade.Size - _rays.Size) / 2 - new Vector2(0, 160);
     }
 }

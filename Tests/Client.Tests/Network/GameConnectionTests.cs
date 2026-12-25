@@ -31,6 +31,17 @@ public sealed class GameConnectionTests
     }
 
     [Fact]
+    public async Task Break_is_noticed_also_before_the_first_search()
+    {
+        await using var network = await NetworkFixture.CreateLoggedInAsync();
+
+        await network.Server.StopAsync();
+        await network.Bus.WaitForStateAsync(ConnectionState.Reconnecting);
+        await network.Server.StartAsync();
+        await network.Bus.WaitForStateAsync(ConnectionState.Connected);
+    }
+
+    [Fact]
     public async Task Server_refusal_is_returned()
     {
         await using var network = await NetworkFixture.CreateLoggedInAsync();

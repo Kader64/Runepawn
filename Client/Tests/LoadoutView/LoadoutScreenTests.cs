@@ -400,6 +400,32 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     }
 
     [EngineTest]
+    public async Task Window_stays_in_the_middle_after_a_purchase()
+    {
+        FakeServices.AddMorePawns(_client);
+        foreach (var pawn in _client.OwnedPawns.ToList()) _economy.Prices[pawn] = 1;
+        _client.OwnedPawns.Clear();
+        _economy.Wallet = new Wallet(1000, 1000);
+        await OpenAsync(new Vector2I(1080, 2340));
+        for (var i = 0; i < Cards("%PawnGrid").Count; i++)
+        {
+            Press(Cards("%PawnGrid")[i]);
+            if (i % 2 == 0) Press(Find<Button>("Details"));
+            await NextFrameAsync();
+            // The answer of a server comes some frames later.
+            _economy.PurchaseGate = Task.Delay(30);
+            Press(Price(Currency.Crowns));
+            await ToSignal(GetTree().CreateTimer(0.15), SceneTreeTimer.SignalName.Timeout);
+
+            Check(Details.FindChildren("Action", owned: false).Count == 1, "The pawn was not bought.");
+            var frame = Details.Frame.GetGlobalRect();
+            var (above, below) = (frame.Position.Y - 60, 2340 - 16 - frame.End.Y);
+            Check(above > 0 && Math.Abs(above - below) <= 1, $"The window is at {frame}.");
+            _screen.HandleBackButton();
+        }
+    }
+
+    [EngineTest]
     public async Task Missing_commander_is_bought_and_chosen()
     {
         _client.MoreCommanders.Add(new CommanderDefinition(Commanders.Herald, "commander.herald.name", "commander.herald.description", null));
