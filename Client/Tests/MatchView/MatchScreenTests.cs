@@ -426,6 +426,13 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         await NextFrameAsync();
         Check(HasText(banner, banner.Player.Name), "The name must come back with the player.");
 
+        _events.Publish(new SeatControlChanged(update.Match, 0, SeatController.Bot, 120_000));
+        await NextFrameAsync();
+        await NextFrameAsync();
+        await NextFrameAsync();
+        var texts = _screen.Hud.Disconnected.FindChildren("*", nameof(Label), owned: false).Cast<Label>().Select(label => label.Text).ToList();
+        Check(texts.Any(text => text.Contains("2:00") || text.Contains("1:59")), $"The window must show the time that is left: {string.Join(" | ", texts)}");
+
         static bool HasText(Node node, string text) => node.FindChildren("*", nameof(Label), owned: false).Cast<Label>().Any(label => label.Text == text);
     }
 

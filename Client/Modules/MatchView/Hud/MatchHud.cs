@@ -219,9 +219,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
             if (seat == _viewerSeat) _disconnected.ShowTime(left);
             else Banner(seat)?.ShowReturnTime(left);
         }
-        _isReturnTimeOver = true;
         // The server decides, and its message takes a moment.
         if (!_returnEndsAt.TryGetValue(_viewerSeat, out var ends) || _now() < ends) return;
+        _isReturnTimeOver = true;
         // Asks again until the match is over here too.
         _returnEndsAt[_viewerSeat] = _now() + 1000;
         ReturnTimePassed?.Invoke();
