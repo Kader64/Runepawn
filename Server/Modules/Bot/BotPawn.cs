@@ -8,7 +8,7 @@ namespace Runepawn.Server.Bot;
 /// <param name="StartTile">Tile where the path of the pawn begins.</param>
 /// <param name="Steps">As <see cref="PawnState.Steps"/>.</param>
 /// <param name="ComesBack">The ability has only a cooldown, so a use is not lost for good.</param>
-/// <param name="Effects">Ends of the owner's turn until each status is over.</param>
+/// <param name="Effects">Ends of the owner's turn until each status is over, <see cref="Endless"/> when it does not end by itself.</param>
 internal sealed record BotPawn(
     PawnRef Ref,
     int StartTile,
@@ -19,7 +19,13 @@ internal sealed record BotPawn(
     bool ComesBack,
     ImmutableDictionary<StatusEffectId, int> Effects)
 {
+    /// <summary>Far from the largest number, because turns are added and subtracted.</summary>
+    public const int Endless = 1000;
+
     public bool IsOnTrack => Steps < Board.TrackTilesPerPawn;
+
+    /// <summary>On the track or the home lane, where passive abilities work.</summary>
+    public bool IsOnBoard => Steps < Board.HomeSteps;
 
     /// <summary>Only for a pawn on the track.</summary>
     public int Tile => TileAt(Steps!.Value);
@@ -35,11 +41,14 @@ internal sealed record BotPawn(
         return distance >= 0 && steps + distance < Board.TrackTilesPerPawn ? distance : null;
     }
 
-    /// <summary>The shorter way round between two pawns on the track, whatever their paths are.</summary>
-    public static int TilesBetween(BotPawn first, BotPawn second)
+    /// <summary>The shorter way round between two pawns, whatever their paths are. A home lane is reached through the last track tile.</summary>
+    /// <param name="source">On the track or the home lane.</param>
+    /// <param name="victim">On the track.</param>
+    public static int TilesBetween(BotPawn source, BotPawn victim)
     {
-        var distance = Math.Abs(first.Tile - second.Tile);
-        return Math.Min(distance, Board.TrackLength - distance);
+        var onTrack = Math.Min(source.Steps!.Value, Board.TrackTilesPerPawn - 1);
+        var distance = Math.Abs(source.TileAt(onTrack) - victim.Tile);
+        return Math.Min(distance, Board.TrackLength - distance) + source.Steps.Value - onTrack;
     }
 
     public int TileAt(int steps) => (StartTile + steps) % Board.TrackLength;

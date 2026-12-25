@@ -27,7 +27,7 @@ Host finds the module by itself and registers it with `AddGameRules()`.
 | `Abilities/Passive/` | parts that work on their own, some under a `Condition` |
 | `Commander` | a commander: reroll, an order to a pawn, passive parts |
 | `Statuses/` | what stays on a pawn, e.g. poison, and `WaitingEffect`: what waits for the next moved pawn. See the [effect dictionary](../../../Docs/effect-dictionary.md) |
-| `BoardObjects/` | what pawns leave on the board, a trap or a rune |
+| `BoardObjects/` | what pawns leave on the board, a trap, a rune or fire |
 
 ## Adding a pawn
 
@@ -48,7 +48,7 @@ A commander is an entry in `Rulebook` too, made of the same parts as pawns:
 
 ## Adding a thing on the board
 
-A `BoardObject` says what happens to a pawn that stops on its tile, and what is left when its owner is gone. A trap keeps its state in `GameState.Traps` and a rune in `GameState.Runes`. A tile has room for one thing. A new kind needs its own state and events in the contracts, a class in `BoardObjects/` and an entry in `Rulebook.Objects`.
+A `BoardObject` says what happens to a pawn that stops on its tile, and what is left when its owner is gone. A trap keeps its state in `GameState.Traps` a rune in `GameState.Runes` and fire in `GameState.Fires`. A tile has room for one thing, so `Play.PutObject` first removes what lies there. A new kind needs its own state and events in the contracts, a class in `BoardObjects/` and an entry in `Rulebook.Objects`.
 
 ## Limits of use
 
@@ -75,7 +75,7 @@ Agreed with Kader on December 23, 2026:
 1. Only one pawn may stand on a tile. A pawn cannot end its move on an ally, but it can jump over one. Home has room for all four.
 2. A trap works before the capture, so it protects the pawn standing on it.
 3. The Wolf sees the whole lap of the track, also past the turn to its home lane.
-4. The Scent bonus is not optional. A Wolf that would overshoot home because of it cannot move, except during double moves.
+4. The Scent bonus is not optional.
 5. Passive abilities work right after leaving the start base. Only `ACTIVE` and `ACTIVE_TURN` wait until the end of the turn.
 6. An `ACTIVE_TURN` ability may be used instead of the extra roll.
 7. The Assassin cannot use Backstab when it would land before its own start tile.
@@ -84,12 +84,16 @@ Agreed with Kader on December 23, 2026:
 
 The rules of the other characters are in `Docs/project-description.md`. Details of the engine:
 
-- A Siren pulls at the start of her owner's turn, so the enemies always have a whole turn after her move. A pulled pawn changes its tile, so its count in the fire starts again.
+- A Siren pulls at the start of her owner's turn, so the enemies always have a whole turn after her move. A pawn pulled into a trap or fire is captured.
 - A Siren pulls the nearest pawns first, so they make room for those behind them.
-- A status is removed right after the action that removes its cause, e.g. when Inferno moves away.
-- Speed from a potion is not added when the pawn would overshoot home. Otherwise the last pawn of a player could be blocked for good.
-- Double moves double only the die. A pawn that would overshoot home enters it, whether because of the die, Scent or speed.
+- Fires count down at the start of their owner's turn, before a Siren pulls. A fire is lit after the move, when nothing on the new tile has captured Inferno.
+- Double moves double only the die.
+- A pawn that would overshoot home enters it, whether because of the die, Scent or speed.
+- Passive abilities work on the track and on the home lane, and not while the pawn is stunned (`Play.PassivesOf`). A stunned pawn that is captured counts as stunned, so a Phoenix does not return.
+- Distances from the home lane go through the last track tile of its owner (`Play.Distance`). A Siren there pulls only up to that tile and captures nobody.
 - A round ends when the turn passes the place of the seat that began the match, also after that player has finished.
+- `Play.AddEffect` keeps the longer of two same effects. `TurnsLeft` is `null` for an effect that does not end by itself, and it is not counted down.
+- A pawn that leaves the start base gets `extra_roll` for 1 turn. The next roll removes it, so the move after that roll gives no other.
 - The end of the last turn still counts down effects, so poison can capture a pawn before the places are settled.
 - `GameState.Places` has the places of all seats once the match is over.
 - A shield counts down after the other statuses, so it still protects from what ends in the same turn.

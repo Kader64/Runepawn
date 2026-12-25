@@ -58,8 +58,7 @@ internal sealed class Characters
         Value(Contracts.Common.Abilities.Scent, "bonusSteps", 1);
         Value(Contracts.Common.Abilities.ToxicShot, "poisonTurns", 6);
         Value(Contracts.Common.Abilities.Backstab, "sightRange", 3);
-        Value(Contracts.Common.Abilities.EternalFlame, "radius", 2);
-        Value(Contracts.Common.Abilities.EternalFlame, "burningTurns", 3);
+        Value(Contracts.Common.Abilities.EternalFlame, "fireTurns", 3);
         Value(Contracts.Common.Abilities.SoulHarvest, "soulsFor2Players", 3);
         Value(Contracts.Common.Abilities.Charge, "stunTurns", 1);
         Value(Contracts.Common.Abilities.Starvation, "captures", "half");

@@ -85,6 +85,7 @@ internal sealed class SetRune(BotWeights weights) : AbilityUse
     public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
     {
         if (after[use.Pawn] is not { IsOnTrack: true } pawn) return false;
+        after.ClearTile(pawn.Tile);
         after.AddWorth(weights.Rune * after.AlliesOf(pawn)
             .Count(ally => ally.DistanceTo(pawn.Tile) is { } distance && distance <= weights.RuneRange));
         return true;

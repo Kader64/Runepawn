@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpt6dcfer1xag"
-path="res://.godot/imported/effect_burning.svg-15d6cdac8edb98857c1f38a14ba8e52e.ctex"
+uid="uid://bihmkyfv7ubhc"
+path="res://.godot/imported/effect_extra_roll.svg-56cd868577536513fc0c0564e7fa6dbb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Ui/effect_burning.svg"
-dest_files=["res://.godot/imported/effect_burning.svg-15d6cdac8edb98857c1f38a14ba8e52e.ctex"]
+source_file="res://Assets/Ui/effect_extra_roll.svg"
+dest_files=["res://.godot/imported/effect_extra_roll.svg-56cd868577536513fc0c0564e7fa6dbb.ctex"]
 
 [params]
 

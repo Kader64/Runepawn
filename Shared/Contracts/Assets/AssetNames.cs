@@ -28,6 +28,8 @@ public static class ModelNames
     public const string Trap = "trap";
     /// <summary>A protective rune on a tile. Its ring has the color of the owner.</summary>
     public const string Rune = "rune";
+    /// <summary>A burning tile: a rune with a flame in the color of the owner.</summary>
+    public const string Fire = "fire";
 
     /// <summary>Node in the base model to which the head is attached.</summary>
     public const string HeadSocket = "HeadSocket";
@@ -193,10 +195,10 @@ public static class UiNames
 
     /// <summary>Icons of the statuses, see <see cref="Effect"/>.</summary>
     public const string EffectPoison = "effect_poison.svg";
-    public const string EffectBurning = "effect_burning.svg";
     public const string EffectStunned = "effect_stunned.svg";
     public const string EffectShield = "effect_shield.svg";
     public const string EffectRage = "effect_rage.svg";
+    public const string EffectExtraRoll = "effect_extra_roll.svg";
     public const string EffectSpeed = "effect_speed.svg";
     public const string EffectRenewal = "effect_renewal.svg";
     /// <summary>What the ability of a pawn has collected, the same for every character. Shown among the effects.</summary>

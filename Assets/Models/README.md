@@ -15,6 +15,7 @@
 | `dice` | Die | 4.7k |
 | `trap` | Trapper's open bear trap | 1.3k |
 | `rune` | Runemage's rune, a shield in a magic circle | 1.5k |
+| `fire` | Inferno's fire on a tile, a flame in the magic circle of the rune | 1.5k |
 | `commander_oracle` | Oracle | 11.9k |
 | `commander_herald` | Herald | 12.2k |
 
@@ -26,7 +27,7 @@ One unit is one board tile. The front of a figure is +Z in Godot (-Y in Blender)
 - **Pawn sets:** the foot, a smooth stone with a plain gold ring, is the same for every pawn in every set. A new set changes only the clothes above it (`foot` and `runestone_robe` in `Tools/pawn_base.py`).
 - **Head:** the origin is the centre of the socket. The neck radius is 0.115 so it fits the collar. The head tilts back so the face is readable from the game camera.
 - **Commander:** the origin is under the feet.
-- **Trap and rune:** the origin is the centre on the tile surface. A pawn can stand in it.
+- **Trap, rune and fire:** the origin is the centre on the tile surface. A pawn can stand in it.
 - **Die:** the origin is the centre, the side is 1. At zero rotation: +Y = 1, +Z = 2, +X = 3, -X = 4, -Z = 5, -Y = 6.
 - **Board and sides:** the origin is the centre of the board, the top of the tiles is y = 0, tile centres are at whole coordinates from -6 to 6. A side is made for the bottom of the screen (+Z). Turn it by quarter turns to put it elsewhere.
 

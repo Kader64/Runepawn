@@ -48,8 +48,7 @@ Leave a line out to turn the rule off for good. To turn it off only for a compar
 | `scent` | `bonusSteps` | Tiles added to a move |
 | `toxic_shot` | `poisonTurns` | Turns of the poisoned pawn's owner until it is captured |
 | `backstab` | `sightRange` | How far an enemy sees the Assassin, in tiles |
-| `eternal_flame` | `radius` | Tiles that burn on each side of Inferno, without its stacks |
-| `eternal_flame` | `burningTurns` | Turns that an enemy may stay in the fire without a move |
+| `eternal_flame` | `fireTurns` | Turns that a tile left by Inferno burns |
 | `soul_harvest` | `soulsFor2Players`, `soulsFor3Players`, `soulsFor4Players` | Souls of a full collection |
 | `charge` | `stunTurns` | Turns that Cavalry loses after a charge that ends at a corner |
 | `starvation` | `captures` | How many enemy pawns are captured: `"half"` (rounded up), `"all"`, or a number, e.g. `2` |

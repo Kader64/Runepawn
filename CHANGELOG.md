@@ -4,6 +4,16 @@ What players notice in each version, newest first. Every such change adds its li
 
 ## Next version
 
+- A pawn no longer needs an exact roll to enter home. Speed and the bonus of the Wolf always work there too.
+- A stun also turns off passive abilities: the Siren pulls nobody and the Phoenix does not return.
+- Abilities also work on the home lane. Only those that need a tile of the track do not: the Wizard, Trapper, Runemage, Assassin and Cavalry.
+- Inferno has a new ability, Fire Trail. After each move it leaves fire on the tile where it stood. The fire burns for 3 turns and captures every enemy that stops on it. Pawns no longer burn near Inferno.
+- A trap, a rune or fire placed on a taken tile replaces what lies there.
+- The extra roll is now an effect with its own icon above the pawn. A pawn that leaves the start base has it until the roll.
+- The Soul Collector's full collection turns into an extra roll without an end, shown with ∞. It lasts until the Soul Collector is captured.
+- Nothing is shown above a pawn in home anymore, also not what its ability has collected.
+- When a pawn gets an effect that it already has, the one that lasts longer stays.
+- Higher rewards. In 1v1 a win gives 200 Crowns and a loss 80. With four players the places give 600, 400, 280 and 180. A win against bots gives 50.
 - After a match the Crowns and Runes you earned fly to your balances in the menu.
 - The game has a new icon: the die with a six in a circle of glowing runes. On Windows the file of the game has it too.
 - The players before a match, in a search and in the result of a match of four stand at the same distances as everything else.

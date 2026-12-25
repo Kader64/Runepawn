@@ -9,7 +9,9 @@ namespace Runepawn.Server.GameRules.BoardObjects;
 /// </summary>
 internal sealed class Trap : BoardObject
 {
-    public override bool IsOn(Play play, int trackIndex) => play.State.Traps.Any(trap => trap.TrackIndex == trackIndex);
+    public override bool IsOn(Play play, int trackIndex, int seat) => play.State.Traps.Any(trap => trap.TrackIndex == trackIndex && trap.Owner.Seat == seat);
+
+    public override void Remove(Play play, int trackIndex) => Remove(play, trap => trap.TrackIndex == trackIndex);
 
     public override void Place(Play play, PawnRef owner, int trackIndex)
     {
@@ -30,10 +32,12 @@ internal sealed class Trap : BoardObject
         return true;
     }
 
-    public override void OnOwnerLeft(Play play, PawnRef owner)
+    public override void OnOwnerLeft(Play play, PawnRef owner) => Remove(play, trap => trap.Owner == owner);
+
+    private static void Remove(Play play, Func<TrapState, bool> which)
     {
-        foreach (var trap in play.State.Traps.Where(t => t.Owner == owner)) play.Emit(new TrapRemoved(owner, trap.TrackIndex));
-        play.State = play.State with { Traps = [.. play.State.Traps.Where(t => t.Owner != owner)] };
+        foreach (var trap in play.State.Traps.Where(which)) play.Emit(new TrapRemoved(trap.Owner, trap.TrackIndex));
+        play.State = play.State with { Traps = [.. play.State.Traps.Where(trap => !which(trap))] };
     }
 
     /// <summary>An immune or shielded pawn does not trigger a trap, which stays under it.</summary>

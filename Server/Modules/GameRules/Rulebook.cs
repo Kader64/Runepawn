@@ -28,7 +28,6 @@ internal sealed record Rulebook(
 
     public static Rulebook Create(GameBalance balance)
     {
-        var fireRadius = balance.Of(AbilityIds.EternalFlame).Value("radius");
         var waiting = new Dictionary<StatusEffectId, WaitingEffect>
         {
             [StatusEffects.Speed] = new LongerMove(balance.Effects.SpeedSteps),
@@ -37,6 +36,7 @@ internal sealed record Rulebook(
         };
         var trap = new Trap();
         var rune = new Rune(balance.Of(AbilityIds.RuneOfProtection).Value("shieldTurns"));
+        var fire = new Fire(AbilityIds.EternalFlame, balance.Of(AbilityIds.EternalFlame).Value("fireTurns"));
         var abilities = new Dictionary<PawnTypeId, Ability>
         {
             [PawnTypes.Wolf] = Passive(AbilityIds.Scent,
@@ -48,8 +48,7 @@ internal sealed record Rulebook(
             [PawnTypes.Trapper] = Active(AbilityIds.PlaceTrap, Targets.None, new LeaveOnTile(trap)),
             [PawnTypes.Assassin] = Active(AbilityIds.Backstab, Targets.EnemiesOnTrack,
                 new JumpBehind(balance.Of(AbilityIds.Backstab).Value("sightRange"))),
-            [PawnTypes.Inferno] = Passive(AbilityIds.EternalFlame,
-                new FireArea(fireRadius, balance.Of(AbilityIds.EternalFlame).Value("burningTurns"))),
+            [PawnTypes.Inferno] = Passive(AbilityIds.EternalFlame, new LeaveBehind(fire)),
             [PawnTypes.SoulCollector] = Passive(AbilityIds.SoulHarvest, new CollectSouls(new Dictionary<int, int>
             {
                 [2] = balance.Of(AbilityIds.SoulHarvest).Value("soulsFor2Players"),
@@ -82,12 +81,12 @@ internal sealed record Rulebook(
         var statuses = new Dictionary<StatusEffectId, Status>
         {
             [StatusEffects.Poison] = new Poison(),
-            [StatusEffects.Burning] = new Burning(fireRadius),
             [StatusEffects.Stunned] = new Stunned(),
             [StatusEffects.Shield] = new Shield(),
             [StatusEffects.Rage] = new Rage(),
+            [StatusEffects.ExtraRoll] = new ExtraRoll(),
         };
-        return new Rulebook(abilities, commanders, statuses, waiting, [trap, rune], balance.Rules);
+        return new Rulebook(abilities, commanders, statuses, waiting, [trap, rune, fire], balance.Rules);
 
         Ability Passive(AbilityId id, params IReadOnlyList<PassivePart> parts) => new(id, balance.Of(id).Kind, null, parts);
         Ability Active(AbilityId id, Targeting targets, ActiveEffect effect, params IReadOnlyList<PassivePart> parts) =>

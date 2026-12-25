@@ -113,7 +113,6 @@ public sealed class RandomMatchTests
         var longestEffect = new[]
         {
             balance.Of(Abilities.ToxicShot).Value("poisonTurns"),
-            balance.Of(Abilities.EternalFlame).Value("burningTurns"),
             balance.Of(Abilities.Charge).Value("stunTurns") + 1,
             balance.Of(Abilities.Snowball).Value("stunTurns"),
             balance.Of(Abilities.Brew).Value("shieldTurns") + 1,
@@ -130,13 +129,17 @@ public sealed class RandomMatchTests
             Assert.True(!pawn.LeftBaseThisTurn || pawn.Pawn.Seat == state.ActiveSeat);
             // Only good effects can last on the home lane.
             Assert.All(pawn.Effects, effect => Assert.True(pawn.Location.Zone == PawnZone.Track
-                || (pawn.Location.Zone == PawnZone.HomeLane && effect.Id is var id && (id == StatusEffects.Shield || id == StatusEffects.Rage))));
-            Assert.All(pawn.Effects, effect => Assert.True(pawn.Type != Jester || effect.Id == StatusEffects.Shield));
+                || (pawn.Location.Zone == PawnZone.HomeLane && effect.Id is var id && (id == StatusEffects.Shield || id == StatusEffects.Rage || id == StatusEffects.ExtraRoll))));
+            Assert.All(pawn.Effects, effect => Assert.True(pawn.Type != Jester || effect.Id == StatusEffects.Shield || effect.Id == StatusEffects.ExtraRoll));
             Assert.True(pawn.Type == Berserker || pawn.Effects.All(effect => effect.Id != StatusEffects.Rage));
             Assert.Equal(pawn.Effects.Count, pawn.Effects.DistinctBy(effect => effect.Id).Count());
             Assert.Equal(pawn.Type == SoulCollector ? souls : pawn.Type == Phoenix ? (int?)stacksOfPhoenix : null, pawn.MaxStacks);
-            Assert.True(pawn.Stacks == 0 || (pawn.Location.Zone != PawnZone.StartBase && (pawn.Type == Inferno || (pawn.Type == SoulCollector && pawn.Stacks <= souls) || (pawn.Type == Phoenix && pawn.Stacks <= stacksOfPhoenix))));
-            Assert.All(pawn.Effects, effect => Assert.InRange(effect.TurnsLeft, 1, longestEffect));
+            Assert.True(pawn.Stacks == 0 || (pawn.Location.Zone != PawnZone.StartBase && ((pawn.Type == SoulCollector && pawn.Stacks < souls) || (pawn.Type == Phoenix && pawn.Stacks <= stacksOfPhoenix))));
+            Assert.All(pawn.Effects, effect =>
+            {
+                if (effect.TurnsLeft is { } turns) Assert.InRange(turns, 1, longestEffect);
+                else Assert.Equal((SoulCollector, StatusEffects.ExtraRoll, 0), (pawn.Type, effect.Id, pawn.Stacks));
+            });
         }
 
         foreach (var seat in state.Seats)
@@ -147,7 +150,9 @@ public sealed class RandomMatchTests
         }
 
         var objects = state.Traps.Select(trap => (trap.Owner, trap.TrackIndex, Type: Trapper))
-            .Concat(state.Runes.Select(rune => (rune.Owner, rune.TrackIndex, Type: Runemage))).ToArray();
+            .Concat(state.Runes.Select(rune => (rune.Owner, rune.TrackIndex, Type: Runemage)))
+            .Concat(state.Fires.Select(fire => (fire.Owner, fire.TrackIndex, Type: Inferno))).ToArray();
+        Assert.All(state.Fires, fire => Assert.InRange(fire.TurnsLeft, 1, balance.Of(Abilities.EternalFlame).Value("fireTurns")));
         foreach (var (ownerRef, trackIndex, type) in objects)
         {
             var owner = state.Seats[ownerRef.Seat].Pawns[ownerRef.Slot];
@@ -186,10 +191,11 @@ public sealed class RandomMatchTests
     {
         private readonly Dictionary<PawnRef, PawnLocation> _pawns =
             start.Seats.SelectMany(seat => seat.Pawns).ToDictionary(pawn => pawn.Pawn, pawn => pawn.Location);
-        private readonly Dictionary<(PawnRef, StatusEffectId), int> _effects = [];
+        private readonly Dictionary<(PawnRef, StatusEffectId), int?> _effects = [];
         private readonly Dictionary<PawnRef, int> _stacks = [];
         private readonly HashSet<(PawnRef, int)> _traps = [];
         private readonly HashSet<(PawnRef, int)> _runes = [];
+        private readonly HashSet<(PawnRef, int)> _fires = [];
         private readonly HashSet<(int, StatusEffectId)> _waiting = [];
         private int _activeSeat = start.ActiveSeat;
 
@@ -216,6 +222,8 @@ public sealed class RandomMatchTests
                     case RunePlaced e: Assert.True(_runes.Add((e.Owner, e.TrackIndex))); break;
                     case RuneUsed e: Assert.True(_runes.Remove((e.Owner, e.TrackIndex))); break;
                     case RuneRemoved e: Assert.True(_runes.Remove((e.Owner, e.TrackIndex))); break;
+                    case FirePlaced e: Assert.True(_fires.Add((e.Owner, e.TrackIndex))); break;
+                    case FireRemoved e: Assert.True(_fires.Remove((e.Owner, e.TrackIndex))); break;
                     case TurnStarted e: _activeSeat = e.Seat; break;
                 }
         }
@@ -231,6 +239,7 @@ public sealed class RandomMatchTests
             Assert.Equal(state.Seats.SelectMany(seat => seat.Pawns).Sum(pawn => pawn.Effects.Count), _effects.Count);
             Assert.True(_traps.SetEquals(state.Traps.Select(trap => (trap.Owner, trap.TrackIndex))));
             Assert.True(_runes.SetEquals(state.Runes.Select(rune => (rune.Owner, rune.TrackIndex))));
+            Assert.True(_fires.SetEquals(state.Fires.Select(fire => (fire.Owner, fire.TrackIndex))));
             Assert.True(_waiting.SetEquals(state.Seats.SelectMany(seat => seat.WaitingEffects.Select(effect => (seat.Seat, effect)))));
             Assert.Equal(state.ActiveSeat, _activeSeat);
         }

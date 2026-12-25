@@ -87,10 +87,11 @@ _EFFECTS = {
     "effect_poison": f'<path d="M50 6C66 30 84 46 84 64A34 31 0 0 1 16 64C16 46 34 30 50 6Z" fill="#7bd957" {O}/>'
                      '<path d="M50 20C61 38 74 50 74 64A24 22 0 0 1 50 86Z" fill="#fff" fill-opacity=".3"/>'
                      f'<circle cx="41" cy="67" r="10" fill="#e4ffd2" stroke="{OUTLINE}" stroke-width="5"/><circle cx="60" cy="50" r="6.5" fill="#e4ffd2" stroke="{OUTLINE}" stroke-width="5"/>',
-    "effect_burning": f'<path d="M54 5C58 24 84 38 84 64A34 31 0 0 1 16 64C16 50 24 44 28 32C34 36 36 40 37 46C46 36 52 22 54 5Z" fill="#ff9d3b" {O}/>'
-                      '<path d="M53 44C56 54 68 60 68 72A18 16 0 0 1 32 72C32 62 38 60 41 54C44 58 45 60 46 62C50 56 52 50 53 44Z" fill="#fff0a8"/>',
     "effect_rage": f'<path d="M50 5L60 24L80 14L77 36L96 42L81 56L92 76L70 74L64 95L50 80L36 95L30 74L8 76L19 56L4 42L23 36L20 14L40 24Z" fill="#ff3b30" {O}/>'
                    f'<path d="M34 42L46 49M66 42L54 49M42 63H58" stroke="{OUTLINE}" stroke-width="6.5" stroke-linecap="round"/>',
+    # A die that shows one dot, with a plus.
+    "effect_extra_roll": f'<rect x="6" y="26" width="68" height="68" rx="14" fill="#ff6ec7" {O}/><circle cx="36" cy="64" r="11" fill="#fff" stroke="{OUTLINE}" stroke-width="5"/>'
+                         + _line("M71 16V42M58 29H84", "#ffffff", 27, 14),
     "effect_speed": f'<path d="M6 10H30L53 50L30 90H6L27 50Z" fill="#ffffff" {O}/><path d="M47 10H71L94 50L71 90H47L68 50Z" fill="#ffffff" {O}/>',
     # Three layers, one on another, for whatever an ability collects.
     "effect_stacks": "".join(f'<path d="M50 {y}L94 {y + 24}L50 {y + 48}L6 {y + 24}Z" fill="{color}" {O}/>' for y, color in ((47, "#a9763f"), (26, "#dfb377"), (5, "#fff3d6"))),

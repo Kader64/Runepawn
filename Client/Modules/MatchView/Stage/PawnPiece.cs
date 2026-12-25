@@ -14,7 +14,7 @@ internal sealed partial class PawnPiece : Node3D
 
     private readonly EffectCounter _counter = new() { Position = new Vector3(0, 1.98f, 0.2f) };
     private int _stacks;
-    private readonly Dictionary<StatusEffectId, int> _effects = [];
+    private readonly Dictionary<StatusEffectId, int?> _effects = [];
     /// <summary>The scenes around the pawn, only for effects that have one.</summary>
     private readonly Dictionary<StatusEffectId, Node3D> _loops = [];
     private readonly Node3D _model;
@@ -29,7 +29,16 @@ internal sealed partial class PawnPiece : Node3D
 
     public PawnRef Pawn { get; }
     public PawnTypeId Type { get; }
-    public PawnLocation Location { get; set; }
+    public PawnLocation Location
+    {
+        get;
+        set
+        {
+            var wasHome = field.Zone == PawnZone.Home;
+            field = value;
+            if (wasHome != (value.Zone == PawnZone.Home)) ShowCounter();
+        }
+    }
     /// <summary>The same during the whole match. <c>null</c> without a limit.</summary>
     public int? MaxStacks { get; set; }
 
@@ -44,19 +53,25 @@ internal sealed partial class PawnPiece : Node3D
     /// <summary>At rest every pawn looks at the player, so its head can be recognized.</summary>
     public void FacePlayer() => Face(Vector3.Back);
 
-    /// <param name="turnsLeft"><c>null</c> removes the effect.</param>
+    /// <param name="turnsLeft"><c>null</c> when the effect does not end by itself.</param>
     public void SetEffect(StatusEffectId effect, int? turnsLeft)
     {
-        if (turnsLeft is { } turns) _effects[effect] = turns;
-        else _effects.Remove(effect);
+        _effects[effect] = turnsLeft;
         ShowLoop(effect);
-        _counter.Show(_effects, _stacks, MaxStacks);
+        ShowCounter();
+    }
+
+    public void RemoveEffect(StatusEffectId effect)
+    {
+        _effects.Remove(effect);
+        ShowLoop(effect);
+        ShowCounter();
     }
 
     /// <summary>Exactly these effects. A loop that already plays goes on.</summary>
     public void ShowEffects(IReadOnlyList<StatusEffect> effects)
     {
-        foreach (var gone in _effects.Keys.Except(effects.Select(effect => effect.Id)).ToList()) SetEffect(gone, null);
+        foreach (var gone in _effects.Keys.Except(effects.Select(effect => effect.Id)).ToList()) RemoveEffect(gone);
         foreach (var effect in effects) SetEffect(effect.Id, effect.TurnsLeft);
     }
 
@@ -66,7 +81,7 @@ internal sealed partial class PawnPiece : Node3D
     {
         if (stacks == _stacks) return;
         _stacks = stacks;
-        _counter.Show(_effects, _stacks, MaxStacks);
+        ShowCounter();
     }
 
     /// <summary>A number that is always in front and faces the camera.</summary>
@@ -84,6 +99,13 @@ internal sealed partial class PawnPiece : Node3D
         OutlineRenderPriority = NumberPriority - 1,
         Visible = false,
     };
+
+    /// <summary>Nothing happens to a pawn in home anymore, so nothing is counted above it.</summary>
+    private void ShowCounter()
+    {
+        if (Location.Zone == PawnZone.Home) _counter.Show(new Dictionary<StatusEffectId, int?>());
+        else _counter.Show(_effects, _stacks, MaxStacks);
+    }
 
     private void ShowLoop(StatusEffectId effect)
     {

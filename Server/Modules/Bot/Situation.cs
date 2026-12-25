@@ -19,6 +19,7 @@ internal sealed class Situation
     private readonly Dictionary<PawnRef, BotPawn> _pawns;
     private readonly List<TrapState> _traps;
     private readonly List<RuneState> _runes;
+    private readonly List<FireState> _fires;
     private readonly int _runeShieldTurns;
     private double _worth;
     private readonly bool _ownMoveAhead;
@@ -27,6 +28,7 @@ internal sealed class Situation
     {
         _runeShieldTurns = playbook.RuneShieldTurns;
         _runes = [.. view.Runes];
+        _fires = [.. view.Fires];
         (_weights, _playbook, _seat, _players) = (weights, playbook, view.ViewerSeat, view.Seats.Count);
         _ownMoveAhead = view.Phase == TurnPhase.BeforeRoll;
         TilesPerDot = view.Round >= view.DoubleMovesFromRound ? 2 : 1;
@@ -37,7 +39,7 @@ internal sealed class Situation
             pawn => new BotPawn(pawn.Pawn, startTiles[pawn.Pawn.Seat], playbook.Of(pawn.Type), pawn.Steps, pawn.Stacks,
                 pawn is { AbilityUsesLeft: null or > 0, AbilityCooldownLeft: 0 },
                 pawn is { AbilityUses: null, AbilityCooldownTurns: not null },
-                pawn.Effects.ToImmutableDictionary(effect => effect.Id, effect => effect.TurnsLeft + (effect.FromNextTurn ? 1 : 0))));
+                pawn.Effects.ToImmutableDictionary(effect => effect.Id, effect => effect.TurnsLeft + (effect.FromNextTurn ? 1 : 0) ?? BotPawn.Endless)));
     }
 
     /// <summary>Tiles for each dot of the die: 2 once double moves have started.</summary>
@@ -55,9 +57,10 @@ internal sealed class Situation
 
     public BotPawn? PawnOn(int tile) => _pawns.Values.FirstOrDefault(pawn => pawn.IsOnTrack && pawn.Tile == tile);
 
-    /// <summary>A trap would capture the pawn on this tile.</summary>
-    public bool IsTrapped(BotPawn pawn, int tile) =>
-        !pawn.Traits.IsImmune && _traps.Any(trap => trap.TrackIndex == tile && trap.Owner.Seat != pawn.Ref.Seat);
+    /// <summary>A trap or a fire would capture the pawn on this tile.</summary>
+    public bool IsTrapped(BotPawn pawn, int tile) => !pawn.Traits.IsImmune
+        && (_traps.Any(trap => trap.TrackIndex == tile && trap.Owner.Seat != pawn.Ref.Seat)
+            || _fires.Any(fire => fire.TrackIndex == tile && fire.Owner.Seat != pawn.Ref.Seat));
 
     /// <summary>The bot is finishing its turn, whose end already counts for the stun of its own pawns.</summary>
     public bool CanActNextTurn(BotPawn pawn) => (pawn.TurnsOf(StatusEffects.Stunned) ?? 0) <= (IsOwn(pawn) ? 1 : 0);
@@ -99,8 +102,11 @@ internal sealed class Situation
         _pawns[pawn] = _pawns[pawn] with { Steps = null, Stacks = 0, Effects = ImmutableDictionary<StatusEffectId, int>.Empty };
         _traps.RemoveAll(trap => trap.Owner == pawn);
         _runes.RemoveAll(rune => rune.Owner == pawn);
-        foreach (var other in _pawns.Values.Where(other => other.IsOnTrack && other.Stacks < other.Traits.CollectsStacks?[_players]).ToList())
-            _pawns[other.Ref] = other with { Stacks = other.Stacks + 1 };
+        _fires.RemoveAll(fire => fire.Owner == pawn);
+        foreach (var other in _pawns.Values.Where(other => other.IsOnBoard && !other.Effects.ContainsKey(StatusEffects.Stunned) && other.Traits.CollectsStacks is not null && !HasFullCollection(other)).ToList())
+            _pawns[other.Ref] = other.Stacks + 1 < other.Traits.CollectsStacks![_players]
+                ? other with { Stacks = other.Stacks + 1 }
+                : other with { Stacks = 0, Effects = other.Effects.SetItem(StatusEffects.ExtraRoll, BotPawn.Endless) };
     }
 
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int turns) =>
@@ -111,7 +117,17 @@ internal sealed class Situation
 
     public void PlaceTrap(PawnRef owner)
     {
-        if (_pawns[owner] is { IsOnTrack: true } pawn) _traps.Add(new TrapState(owner, pawn.Tile));
+        if (_pawns[owner] is not { IsOnTrack: true } pawn) return;
+        ClearTile(pawn.Tile);
+        _traps.Add(new TrapState(owner, pawn.Tile));
+    }
+
+    /// <summary>A new thing on the tile replaces the old one.</summary>
+    public void ClearTile(int tile)
+    {
+        _traps.RemoveAll(trap => trap.TrackIndex == tile);
+        _runes.RemoveAll(rune => rune.TrackIndex == tile);
+        _fires.RemoveAll(fire => fire.TrackIndex == tile);
     }
 
     /// <summary>The higher, the better for the bot.</summary>
@@ -129,7 +145,11 @@ internal sealed class Situation
         { } steps => steps,
     };
 
-    private static double StackWorth(BotPawn pawn) => pawn.IsOnTrack ? pawn.Stacks * pawn.Traits.StackWorth : 0;
+    /// <summary>A full collection has turned into an effect, which is worth as much as its stacks.</summary>
+    private double StackWorth(BotPawn pawn) =>
+        pawn.IsOnBoard ? (HasFullCollection(pawn) ? pawn.Traits.CollectsStacks![_players] : pawn.Stacks) * pawn.Traits.StackWorth : 0;
+
+    private static bool HasFullCollection(BotPawn pawn) => pawn.Traits.CollectsStacks is not null && pawn.TurnsOf(StatusEffects.ExtraRoll) == BotPawn.Endless;
 
     /// <summary>What the owner loses when the pawn is captured.</summary>
     private double Loss(BotPawn pawn) =>
@@ -143,12 +163,7 @@ internal sealed class Situation
         return risk;
     }
 
-    /// <summary>A new tile puts out the fire.</summary>
-    private void SetSteps(PawnRef pawn, int? steps)
-    {
-        _pawns[pawn] = _pawns[pawn] with { Steps = steps };
-        RemoveEffect(pawn, StatusEffects.Burning);
-    }
+    private void SetSteps(PawnRef pawn, int? steps) => _pawns[pawn] = _pawns[pawn] with { Steps = steps };
 
     private void EnterTile(PawnRef pawn)
     {

@@ -156,8 +156,8 @@ public sealed class NewCharacterTests
     [Fact]
     public void Berserker_on_its_home_lane_is_safe()
     {
-        var game = Raging(turnsLeft: 1, steps: FirstLaneStep);
-        game.Roll(5);
+        var game = Raging(turnsLeft: 1, steps: LastTrackStep);
+        game.Roll(1).Move(game.Mine(Berserker)).Roll(1).Move(game.Mine(Berserker));
 
         Assert.Equal(PawnZone.HomeLane, game[game.Mine(Berserker)].Location.Zone);
         Assert.Empty(game[game.Mine(Berserker)].Effects);

@@ -8,6 +8,7 @@ internal enum BoardObjectKind
 {
     Trap,
     Rune,
+    Fire,
 }
 
 /// <summary>One thing on the board, as the state has it.</summary>
@@ -18,6 +19,7 @@ internal readonly record struct BoardObject(BoardObjectKind Kind, int TrackIndex
     [
         .. view.Traps.Select(trap => new BoardObject(BoardObjectKind.Trap, trap.TrackIndex, trap.Owner.Seat)),
         .. view.Runes.Select(rune => new BoardObject(BoardObjectKind.Rune, rune.TrackIndex, rune.Owner.Seat)),
+        .. view.Fires.Select(fire => new BoardObject(BoardObjectKind.Fire, fire.TrackIndex, fire.Owner.Seat)),
     ];
 }
 
@@ -48,8 +50,9 @@ internal interface IMatchStage
     /// <summary>What the pawn's ability has collected.</summary>
     void SetStacks(PawnRef pawn, int stacks);
 
-    /// <param name="turnsLeft"><c>null</c> removes the effect.</param>
+    /// <param name="turnsLeft"><c>null</c> when the effect does not end by itself.</param>
     void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft);
+    void RemoveEffect(PawnRef pawn, StatusEffectId effect);
 
     /// <summary>A tile has room for one thing.</summary>
     void PutObject(BoardObjectKind kind, int trackIndex, int ownerSeat);

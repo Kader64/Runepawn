@@ -11,8 +11,8 @@ Plays for a player who stopped responding or left, and for the bots of a match a
    - **escape:** the chance that an enemy captures the pawn with its next roll, where every enemy player has a roll of their own,
    - **leaving the base:** a pawn in StartBase has a negative value,
    - **poison and traps:** the chance that they capture a pawn,
-   - **enemy abilities:** fire, the pull of a Siren, a charge, and a Famine about to enter home,
-   - **stacks:** souls and tiles of fire are worth something to their owner.
+   - **enemy abilities:** the pull of a Siren, a charge, and a Famine about to enter home,
+   - **stacks:** souls are worth something to their owner, and the endless extra roll as much as a full collection.
 3. The action with the highest gain wins. Actions within `SimilarScore` of it are drawn at random.
 
 Rolling and ending the turn score zero. An ability must gain more than its cost, so limited uses are not wasted:

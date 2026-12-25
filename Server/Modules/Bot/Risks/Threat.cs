@@ -13,21 +13,6 @@ internal abstract class Threat
     public virtual IReadOnlyList<PawnRef> CapturesOnReachingHome(Situation situation, BotPawn source) => [];
 }
 
-/// <summary>Captures those that stay too long near the source. The longer there is to leave, the smaller the risk.</summary>
-internal sealed class FireAround(BotBalance balance) : Threat
-{
-    public override double For(Situation situation, BotPawn source, BotPawn victim)
-    {
-        if (!source.IsOnTrack || BotPawn.TilesBetween(source, victim) > balance.FireRadius + source.Stacks) return 0;
-
-        // The turn that the bot is finishing already counts, an enemy still has its next move.
-        var movesLeft = victim.TurnsOf(StatusEffects.Burning) is { } turns
-            ? turns - (situation.IsOwn(victim) ? 1 : 0)
-            : balance.BurningTurns;
-        return 1.0 / ((movesLeft + 1) * (movesLeft + 1));
-    }
-}
-
 /// <summary>
 /// Pulls pawns towards the source at the start of its owner's turn. The bot's pawns are pulled right after its turn, so the nearest
 /// one is lost. An enemy still has a turn to get away.
@@ -36,7 +21,8 @@ internal sealed class PullTowards(BotWeights weights, BotBalance balance) : Thre
 {
     public override double For(Situation situation, BotPawn source, BotPawn victim)
     {
-        if (!source.IsOnTrack) return 0;
+        // From her home lane a Siren only pulls and captures nobody.
+        if (!source.IsOnTrack || !situation.CanActNextTurn(source)) return 0;
 
         // A preview may put both on one tile.
         var distance = Math.Max(1, BotPawn.TilesBetween(source, victim));
@@ -72,8 +58,8 @@ internal sealed class CaptureOnReachingHome(BotWeights weights, BotBalance balan
     {
         if (source.Steps is not { } steps || Board.HomeSteps - steps is var left && (left < 1 || left > Situation.DiceSides * situation.TilesPerDot)
             || !situation.CanActNextTurn(source)) return 0;
-        // Home needs an exact roll, but with double moves a higher one is good too.
-        var rolls = situation.TilesPerDot == 1 ? 1 : Situation.DiceSides - (left - 1) / situation.TilesPerDot;
+        // Home needs no exact roll, so a higher one is good too.
+        var rolls = Situation.DiceSides - (left - 1) / situation.TilesPerDot;
         return CapturesOnReachingHome(situation, source).Contains(victim.Ref)
             ? weights.Attack(situation.IsOwn(victim)) * rolls / Situation.DiceSides
             : 0;

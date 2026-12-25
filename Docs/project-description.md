@@ -50,14 +50,14 @@ The first player to bring all 4 pawns home wins. With 3 or 4 players the match g
 - Cross-shaped board: 48 track tiles indexed 0–47, movement is clockwise. The four corner cells of the middle 3x3 square belong to the track, so pawns turn through them instead of moving diagonally.
 - In 1v1 the start tiles are 0 and 24, so the players sit opposite each other. Four players start on 0, 12, 24 and 36. Three players, which is one against two bots, start on 0, 12 and 24, and one side stays empty.
 - A pawn travels 47 track tiles, counting its start tile, then 4 home lane tiles, then enters home.
-- Entering home requires an exact roll. A move that overshoots home is not allowed, until [double moves](#pace-and-turn-limit) start.
+- Entering home needs no exact roll. A pawn that would overshoot home enters it.
 
 ### Turn flow
 
 1. The server draws who starts. The turn then goes around the board clockwise and skips players who have finished.
 2. Before rolling, the player may use abilities. `ACTIVE_TURN` ends the turn, `ACTIVE` does not consume it.
 3. The player rolls the die (1–6) and chooses a pawn to move.
-4. Leaving the start base requires a 6. After leaving, the player gets an extra roll. A 6 used for a normal move does not give one. Instead of the extra roll, the player may use an `ACTIVE_TURN` ability, which ends the turn.
+4. Leaving the start base requires a 6. After leaving, the player gets an extra roll, which the pawn shows as an effect until it is rolled. A 6 used for a normal move does not give one. Instead of the extra roll, the player may use an `ACTIVE_TURN` ability, which ends the turn.
 5. A pawn that has just left the base cannot use an active ability until the end of the turn. Its passive ability works at once.
 6. After moving, or after a roll that allows no move, the player may still use `ACTIVE` abilities, then ends the turn. `ACTIVE_TURN` abilities can only be used before a roll.
 7. The turn passes automatically only when the player can neither move a pawn nor use an ability.
@@ -69,7 +69,7 @@ A player without a pawn on the board, which means on the track or the home lane,
 ### Pace and turn limit
 
 - A round is one turn of every player who has not finished. A turn lost to a stun counts too, and an extra roll belongs to the same turn.
-- **Double moves:** after 30 rounds the die counts twice until the end of the match, and a pawn that would overshoot home simply enters it. Bonuses of abilities, such as Scent and speed, are not doubled. Leaving the start base still needs a 6.
+- **Double moves:** after 30 rounds the die counts twice until the end of the match. Bonuses of abilities, such as Scent and speed, are not doubled. Leaving the start base still needs a 6.
 - **Turn limit:** the match ends after 60 rounds in 1v1 and after 75 with 3 or 4 players, when everyone has had the last turn. Players who have finished keep their places. The others are placed by:
   1. more pawns in home,
   2. fewer tiles left for the other pawns together, where a pawn in the start base counts as 52,
@@ -112,7 +112,7 @@ A player can aim an ability only at pawns on the track. Pawns in the start base,
 
 ### Effect duration
 
-An effect is counted in turns of the owner of the affected pawn. The counter decreases at the end of that player's turn. Effects are shared: any character can use any of them, and each works, looks and is colored the same everywhere. The [effect dictionary](effect-dictionary.md) lists them all.
+An effect is counted in turns of the owner of the affected pawn. The counter decreases at the end of that player's turn. An effect without an end lasts until the pawn is captured or enters home. When a pawn gets an effect that it already has, the longer one stays. Effects are shared: any character can use any of them, and each works, looks and is colored the same everywhere. The [effect dictionary](effect-dictionary.md) lists them all.
 
 ## Pawns and commanders
 
@@ -120,26 +120,28 @@ The game has 18 pawns and two commanders. The “Clarification” column complet
 
 | Pawn | Ability | Type | Uses per life | Effect | Clarification |
 | --- | --- | --- | --- | --- | --- |
-| Wolf | Scent | PASSIVE | unlimited | +1 movement when the nearest pawn ahead of it is an enemy | Line of sight has no distance limit and covers the whole lap, also past the turn to its own home lane. The bonus always applies: if it would make the pawn overshoot home, the pawn cannot move, except during double moves |
+| Wolf | Scent | PASSIVE | unlimited | +1 movement when the nearest pawn ahead of it is an enemy | Line of sight has no distance limit and covers the whole lap, also past the turn to its own home lane. The bonus always applies |
 | Jester | Fool's Immunity | PASSIVE | unlimited | Immune to all enemy abilities, cannot capture | Can be captured by a normal move, but not by a charge. Cannot move onto a tile with an enemy, also when leaving the start base. Traps do not trigger on it and stay on the board. Toxic Shot cannot target it |
-| Wizard | Teleport | ACTIVE_TURN | 2 | Swaps places with an allied pawn | Both pawns must be on the track. The swap is allowed even though the target tile is taken by the ally (not confirmed by Kader) |
+| Wizard | Teleport | ACTIVE_TURN | 2 | Swaps places with an allied pawn | Both pawns must be on the track, so not on the home lane. The swap is allowed even though the target tile is taken by the ally (not confirmed by Kader) |
 | Poisoner | Toxic Shot | ACTIVE | 1 | Poisons an enemy pawn; after 6 turns it is captured | The target must be on the track and cannot be a Jester. After rolling a 6, its owner may cure the pawn instead of moving, which ends the turn. Entering the home lane removes the poison |
-| Trapper | Place trap | ACTIVE | 3 | Places a trap on its tile, visible to all players; an enemy that enters it is captured and the Trapper regains a use | Triggers when an enemy ends up on the tile, by a dice move, Teleport, Backstab, a charge or a pull. If the Trapper still stands there, the enemy is captured and the Trapper is safe. Cannot be placed on a start tile or on a tile that already has a trap or a rune. Disappears when the Trapper is captured or enters home |
+| Trapper | Place trap | ACTIVE | 3 | Places a trap on its tile, visible to all players; an enemy that enters it is captured and the Trapper regains a use | Triggers when an enemy ends up on the tile, by a dice move, Teleport, Backstab, a charge or a pull. If the Trapper still stands there, the enemy is captured and the Trapper is safe. Cannot be placed on a start tile or on a tile with another trap of the same player. Disappears when the Trapper is captured or enters home |
 | Assassin | Backstab | ACTIVE | 1 | When the Assassin is in an enemy's line of sight within 3 tiles, it can teleport to the tile directly behind that enemy | The enemy's line of sight counts, not the Assassin's. The tile 1 behind the enemy must be free, otherwise the ability cannot be used. It also cannot be used if the Assassin would land before its own start tile. Does not consume the turn. The teleport itself does not capture |
-| Inferno | Eternal Flame | PASSIVE | unlimited | Burns the track 2 tiles ahead of it and behind it. An enemy that does not move for 3 turns in the fire is captured, and the fire grows by 1 tile | Counted in turns of the threatened pawn's owner, from the first turn that it starts in the fire. Any change of its tile starts the count again. The growth has no limit and is lost when Inferno is captured |
-| Soul Collector | Soul Harvest | PASSIVE | unlimited | Every captured pawn gives a soul. With 3, 5 or 7 souls in a match of 2, 3 or 4 players, its move gives an extra roll | Counts pawns of all players, while the Soul Collector is on the track. The extra roll can be used only by the Soul Collector, once per turn, and not traded for an `ACTIVE_TURN` ability. The move must end on the track. Souls stay until it is captured |
+| Inferno | Fire Trail (`eternal_flame` in code) | PASSIVE | unlimited | After every move by a roll leaves **fire** on the track tile where it stood. The fire burns for 3 turns and captures every enemy that stops on it | Counted in turns of its owner, so every opponent has 3 turns with it. Capturing does not put it out. Passing it is safe. The Jester and shielded pawns may stop there. No fire on start tiles and the home lane. All its fires go out when Inferno is captured or enters home |
+| Soul Collector | Soul Harvest | PASSIVE | unlimited | Every captured pawn gives a soul. 3, 5 or 7 souls in a match of 2, 3 or 4 players turn into an **extra roll** without an end | Counts pawns of all players, while the Soul Collector is on the board. The extra roll can be used only by the Soul Collector, once per turn, and not traded for an `ACTIVE_TURN` ability. It also comes after a move on the home lane. It collects no more souls then. Both stay until it is captured |
 | Cavalry (`chivalry` in code) | Charge! | ACTIVE_TURN | 1 | Runs to the nearest pawn or the next corner of the track. It captures an enemy and stops on its tile. At a corner it is **stunned** for 1 turn | Stops right before an ally or a Jester, without a stun. Cannot be used when such a pawn stands directly ahead. The last track tile before the home lane works like a corner. Only a trap on the final tile works |
 | Famine | Starvation | PASSIVE | unlimited | When it enters its own home, it captures half of the enemy pawns on the track, rounded up, starting with the most advanced | The Jester is not counted. The balance file can change half to a number or to all |
-| Siren | Call of the Sea | PASSIVE | unlimited | At the start of its owner's turn pulls enemy pawns within 5 tiles by 1 tile towards itself, also backwards. A pawn that reaches the Siren is captured | So after the Siren moves, the enemy has a whole turn to get away. A pawn stays when the next tile is taken or when it would leave its path. Traps work on pulled pawns |
+| Siren | Call of the Sea | PASSIVE | unlimited | At the start of its owner's turn pulls enemy pawns within 5 tiles by 1 tile towards itself, also backwards. A pawn that reaches the Siren is captured | So after the Siren moves, the enemy has a whole turn to get away. A pawn stays when the next tile is taken or when it would leave its path. Traps work on pulled pawns. From the home lane it pulls only up to the last track tile and captures nobody |
 | Berserker | Rage | ACTIVE | 1 | Falls into a **rage** for 3 turns: its move gives an extra roll. It is captured when the rage ends on the track | The current turn counts. The extra roll comes once per turn, only for the Berserker, also after a move on the home lane. The home lane and home save it (confirmed by Kader) |
 | Snowman | Snowball | ACTIVE | cooldown 3 | **Stuns** any enemy pawn on the track for 1 turn | No distance limit. Cannot target a Jester |
 | Phoenix | Rebirth | PASSIVE | unlimited | When captured, has a 25% chance to return at once to its own start tile. Every enemy it captured in this life adds 25%, up to 100% | Drawn right after the capture. A taken start tile means no return, also when the capturer stands there. Every capture of the Phoenix clears its stacks |
 | Alchemist | Brew | ACTIVE | cooldown 3 | Draws one of three potions for the next pawn that its owner moves: **speed**, **shield** for 1 turn or **renewal** | Works on any own pawn. Leaving the start base does not use a potion up. Potions wait as long as needed, and the next move uses all of them |
-| Shaman | Ancestral Spirits | PASSIVE | unlimited | When an opponent captures another of its owner's pawns, the next pawn the owner moves gets **speed** | Only while the Shaman is on the track. Speed does not add up. Leaving the start base does not use it up |
+| Shaman | Ancestral Spirits | PASSIVE | unlimited | When an opponent captures another of its owner's pawns, the next pawn the owner moves gets **speed** | Only while the Shaman is on the board. Speed does not add up. Leaving the start base does not use it up |
 | Chronomancer | Turn Back Time | ACTIVE | 1 | Moves an enemy pawn on the track back 3 tiles | No distance limit. The tile must be free and not before that pawn's start tile. Does not capture, but can push into a trap or fire. Cannot target a Jester |
-| Runemage | Rune of Protection | ACTIVE | 2 | Leaves a rune on its tile, visible to all players. An own pawn that ends a move there gets a **shield** for 1 turn, and the rune disappears | Enemies do not use the rune up. Cannot be placed on a start tile or on a tile that already has a trap or a rune. All its runes disappear when the Runemage is captured or enters home |
+| Runemage | Rune of Protection | ACTIVE | 2 | Leaves a rune on its tile, visible to all players. An own pawn that ends a move there gets a **shield** for 1 turn, and the rune disappears | Enemies do not use the rune up. Cannot be placed on a start tile or on a tile with another rune of the same player. All its runes disappear when the Runemage is captured or enters home |
 
-**Common rules:** every ability also works on a pawn that stands on a start tile. Passive abilities work only on the track. Abilities of pawns in the start base or home are inactive. Line of sight runs forward along the track from the pawn that is looking and ends at the first pawn in range. A pawn standing in between hides those behind it.
+**Things on the board:** a tile has room for one. A new trap, rune or fire replaces the one that lies there, whoever left it, and the old one is lost. Future things follow the same rule.
+
+**Common rules:** every ability also works on a pawn that stands on a start tile. Abilities also work on the home lane, except those that need the tile of the pawn on the track: Teleport, Place trap, Backstab, Charge! and Rune of Protection. While a pawn is stunned, neither its passive nor its active ability works: e.g. a Siren pulls nobody and a captured Phoenix does not return. Abilities of pawns in the start base or home are inactive. Line of sight runs forward along the track from the pawn that is looking and ends at the first pawn in range. A pawn standing in between hides those behind it.
 
 **Limits of use:** an ability is always on (passive), has a number of uses per life that come back when the pawn is captured, or has a cooldown in the owner's turns. Uses and a cooldown can be combined. A commander has uses per match, a cooldown or both.
 

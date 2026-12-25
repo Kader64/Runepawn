@@ -139,7 +139,12 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         foreach (var move in moves)
         {
             if (move.Action is MovePawn { Pawn: var pawn })
-                _marks.AddDisc(PositionOf(pawn, move.Destination!.Value), MoveColor(pawn));
+            {
+                // A disc would hide what lies on the tile, e.g. a fire that captures the pawn.
+                var to = move.Destination!.Value;
+                if (to.Zone == PawnZone.Track && _marks.Objects.Contains(to.Index)) _marks.AddRing(PositionOf(pawn, to), MoveColor(pawn));
+                else _marks.AddDisc(PositionOf(pawn, to), MoveColor(pawn));
+            }
             foreach (var captured in move.Captures) Ring(captured, Palette.Target);
         }
 
@@ -294,6 +299,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft) =>
         _pawns[pawn].SetEffect(effect, turnsLeft);
 
+    public void RemoveEffect(PawnRef pawn, StatusEffectId effect) => _pawns[pawn].RemoveEffect(effect);
+
     public void PutObject(BoardObjectKind kind, int trackIndex, int ownerSeat) =>
         _marks.PutObject(kind, trackIndex, TrackPosition(trackIndex), ColorOf(ownerSeat));
 
@@ -346,6 +353,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 
         _effects.WarmUp(InsideBoard,
             () => ModelLibrary.CreateObject(BoardObjectKind.Trap, UiColors.Cream), () => ModelLibrary.CreateObject(BoardObjectKind.Rune, UiColors.Cream),
+            () => ModelLibrary.CreateObject(BoardObjectKind.Fire, UiColors.Cream),
             EffectCounter.CreateSample, _marks.CreateSampleRing, _marks.CreateSampleDisc);
     }
 

@@ -133,7 +133,10 @@ public sealed class TurnTests
         var game = new Scenario();
         var poisoner = game.Mine(Poisoner);
         var enemy = game.Theirs(Wizard);
-        game.At(poisoner, Board.HomeSteps - 1).OnTrack(enemy, 30).Roll(5);
+        // The pawn right ahead is stunned and stands on the only tile that the roll reaches.
+        var blocker = game.Mine(Trapper);
+        game.At(poisoner, 10).At(blocker, 15).OnTrack(enemy, 30);
+        game.Set(game[blocker] with { Effects = [new(StatusEffects.Stunned, 1, enemy)] }).Roll(5);
 
         Assert.Equal(TurnPhase.AfterMove, game.State.Phase);
         Assert.Equal([new UseAbility(poisoner, enemy), new EndTurn()], game.Legal.Select(l => l.Action));
@@ -145,9 +148,10 @@ public sealed class TurnTests
     {
         var game = new Scenario().WithRerolls(1);
         var trapper = game.Mine(Trapper);
-        // Each pawn is two tiles behind the next one, and the first one would overshoot home.
-        game.At(trapper, Board.HomeSteps - 7).At(game.Mine(Wizard), Board.HomeSteps - 5)
-            .At(game.Mine(Poisoner), Board.HomeSteps - 3).At(game.Mine(Assassin), Board.HomeSteps - 1).Roll(2);
+        // Each pawn is two tiles behind the next one, and the first one is stunned.
+        var first = game.Mine(Assassin);
+        game.At(trapper, 10).At(game.Mine(Wizard), 12).At(game.Mine(Poisoner), 14).At(first, 16);
+        game.Set(game[first] with { Effects = [new(StatusEffects.Stunned, 1, game.Theirs(Wizard))] }).Roll(2);
         Assert.Equal([new RerollDice(), new UseAbility(trapper, null), new EndTurn()], game.Legal.Select(l => l.Action));
 
         Assert.Equal(1, game.Use(trapper).State.ActiveSeat);
@@ -173,7 +177,7 @@ public sealed class TurnTests
         game.Move(wizard);
 
         game.AssertOnTrack(wizard, 0);
-        Assert.Equal([new PawnLeftBase(wizard, new(PawnZone.Track, 0)), new ExtraRollGranted(0)], game.Events);
+        Assert.Equal([new PawnLeftBase(wizard, new(PawnZone.Track, 0)), new EffectApplied(wizard, new(StatusEffects.ExtraRoll, 1, wizard)), new ExtraRollGranted(0)], game.Events);
         Assert.Equal((0, TurnPhase.BeforeRoll), (game.State.ActiveSeat, game.State.Phase));
 
         game.Roll(4).Move(wizard);

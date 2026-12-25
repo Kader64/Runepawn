@@ -194,7 +194,7 @@ def ability_backstab():
 
 
 def ability_eternal_flame():
-    e = Effect("ability_eternal_flame", 1.7, .1)
+    e = Effect("ability_eternal_flame", 1.7, .1, place="target")
     fire = [(0, WHITE, 1), (.6, WHITE, 1), (1, "#d86a5a", 1)]  # the texture has its own colours
     ground_ring(e, "Ring", ORANGE, 3.4, .55, start=.12)
     flash(e, ORANGE, 3.0, .35, start=.1, height=.5)

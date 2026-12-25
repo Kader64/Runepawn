@@ -61,7 +61,7 @@ void Record(int players, int matches)
         .Select(x => (x.Seed, x.Recording.Kinds, Length: x.Recording.Messages.Sum(m => m.Count),
             IsComplete: ((MatchEnded)x.Recording.Messages[0][^1]).Reason == MatchEndReason.AllPawnsHome))
         .OrderByDescending(x => x.IsComplete)
-        // Rare, but the playback test looks for a fire that has grown and for a reborn Phoenix.
+        // Rare, but the playback test looks for a pawn captured by fire and for a reborn Phoenix.
         .ThenByDescending(x => x.Kinds.Count(kind => kind is "PawnCapturedFire" or "PawnReborn"))
         .ThenByDescending(x => x.Kinds.Count).ThenBy(x => x.Length).ThenBy(x => x.Seed)
         .First();

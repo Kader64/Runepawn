@@ -10,7 +10,9 @@ namespace Runepawn.Server.GameRules.BoardObjects;
 /// <param name="shieldTurns">Rounds of the opponents that the shield lasts.</param>
 internal sealed class Rune(int shieldTurns) : BoardObject
 {
-    public override bool IsOn(Play play, int trackIndex) => play.State.Runes.Any(rune => rune.TrackIndex == trackIndex);
+    public override bool IsOn(Play play, int trackIndex, int seat) => play.State.Runes.Any(rune => rune.TrackIndex == trackIndex && rune.Owner.Seat == seat);
+
+    public override void Remove(Play play, int trackIndex) => Remove(play, rune => rune.TrackIndex == trackIndex);
 
     public override void Place(Play play, PawnRef owner, int trackIndex)
     {
@@ -29,9 +31,11 @@ internal sealed class Rune(int shieldTurns) : BoardObject
         return false;
     }
 
-    public override void OnOwnerLeft(Play play, PawnRef owner)
+    public override void OnOwnerLeft(Play play, PawnRef owner) => Remove(play, rune => rune.Owner == owner);
+
+    private static void Remove(Play play, Func<RuneState, bool> which)
     {
-        foreach (var rune in play.State.Runes.Where(r => r.Owner == owner)) play.Emit(new RuneRemoved(owner, rune.TrackIndex));
-        play.State = play.State with { Runes = [.. play.State.Runes.Where(r => r.Owner != owner)] };
+        foreach (var rune in play.State.Runes.Where(which)) play.Emit(new RuneRemoved(rune.Owner, rune.TrackIndex));
+        play.State = play.State with { Runes = [.. play.State.Runes.Where(rune => !which(rune))] };
     }
 }

@@ -57,7 +57,6 @@ public sealed class MatchSessionTests : IDisposable
         }
 
         Assert.Empty(_stage.Corrections);
-        // No event names this one: the grown fire shows the ability of the pawn it belongs to.
         Assert.Contains("ability eternal_flame", _stage.Played);
         // A stack of the Phoenix is not a rebirth.
         Assert.DoesNotContain("ability rebirth", _stage.Played);

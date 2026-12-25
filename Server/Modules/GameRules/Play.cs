@@ -2,6 +2,7 @@ using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 using Runepawn.Server.GameRules.Abilities;
 using Runepawn.Server.GameRules.Abilities.Passive;
+using Runepawn.Server.GameRules.BoardObjects;
 using Runepawn.Server.GameRules.Statuses;
 
 namespace Runepawn.Server.GameRules;
@@ -40,9 +41,9 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
 
     public bool IsImmune(PawnState pawn) => PassivesOf(pawn).Any(passive => passive.GivesImmunity);
 
-    /// <summary>Of the pawn itself and of its player's commander.</summary>
+    /// <summary>Of the pawn itself, unless it is stunned, and of its player's commander.</summary>
     public IEnumerable<PassivePart> PassivesOf(PawnState pawn) =>
-        AbilityOf(pawn).Passives.Concat(rules.Commanders[State.Seats[pawn.Pawn.Seat].Commander].Passives);
+        (CanAct(pawn) ? AbilityOf(pawn).Passives : []).Concat(rules.Commanders[State.Seats[pawn.Pawn.Seat].Commander].Passives);
 
     /// <summary>Only one pawn may stand on a tile.</summary>
     public PawnState? PawnOnTrack(int trackIndex) =>
@@ -63,15 +64,13 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
     public void Update(SeatState seat) => State = State with { Seats = Replace(State.Seats, seat.Seat, seat) };
 
     /// <summary>
-    /// Puts the pawn on the given step of its own path. Ends the statuses that a move ends, without other consequences.
+    /// Puts the pawn on the given step of its own path, without other consequences.
     /// </summary>
     public PawnLocation Place(PawnRef pawn, int steps)
     {
         var location = Locate(pawn.Seat, steps);
         Update(Pawn(pawn) with { Steps = steps, Location = location });
         CountPawnsOnBoard(pawn.Seat);
-        foreach (var effect in Pawn(pawn).Effects.Where(effect => StatusOf(effect).EndsOnMove))
-            RemoveEffect(pawn, effect.Id, EffectRemovalReason.Escaped);
         return location;
     }
 
@@ -92,13 +91,28 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         Emit(new PawnMoved(pawn, before.Location, to, steps - before.Steps!.Value, bonusSteps));
     }
 
-    /// <summary>Calls the passive parts of every pawn that is on the track when its turn comes.</summary>
-    public void ForPassivesOnTrack(Action<PassivePart, PawnState> call)
+    /// <summary>Calls the passive parts of every pawn that is on the track or the home lane when its turn comes.</summary>
+    public void ForPassivesOnBoard(Action<PassivePart, PawnState> call)
     {
         foreach (var pawn in Pawns.Select(pawn => pawn.Pawn).ToList())
             foreach (var passive in PassivesOf(Pawn(pawn)))
-                if (Pawn(pawn).Location.Zone == PawnZone.Track)
+                if (Pawn(pawn).Location.Zone is PawnZone.Track or PawnZone.HomeLane)
                     call(passive, Pawn(pawn));
+    }
+
+    /// <summary>
+    /// The shorter way between two pawns: positive when <paramref name="to"/> is ahead. A home lane is reached through the last track
+    /// tile of its player, so nothing on the track is closer to a pawn there than that tile.
+    /// </summary>
+    /// <param name="from">Stands on the track.</param>
+    /// <param name="to">Stands on the track or its home lane.</param>
+    public int Distance(PawnState from, PawnState to)
+    {
+        if (to.Location.Zone == PawnZone.Track) return Track.Distance(from.Location.Index, to.Location.Index);
+
+        var toEntrance = Track.Distance(from.Location.Index, Locate(to.Pawn.Seat, Board.TrackTilesPerPawn - 1).Index);
+        var inLane = to.Location.Index + 1;
+        return toEntrance >= 0 ? toEntrance + inLane : toEntrance - inLane;
     }
 
     /// <summary>Looks forward along the track, up to the first pawn.</summary>
@@ -111,7 +125,7 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         return null;
     }
 
-    /// <summary>The die counts twice, and a pawn that would overshoot home enters it.</summary>
+    /// <summary>The die counts twice.</summary>
     private bool HasDoubleMoves => State.Round >= rules.Rules.DoubleMovesFromRound;
 
     /// <summary>Checks a dice move. Returns <c>null</c> when the pawn cannot make it.</summary>
@@ -122,23 +136,14 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         var leavesBase = pawn.Steps is null;
         if (leavesBase && roll != 6) return null;
 
-        // The bonus is not optional: a pawn that would overshoot home because of it cannot move.
         var bonus = pawn.Location.Zone == PawnZone.Track ? PassivesOf(pawn).Sum(passive => passive.BonusSteps(this, pawn)) : 0;
-        var waiting = WaitingEffectsOf(pawn).Sum(effect => effect.BonusSteps);
         var target = 0;
         if (pawn.Steps is { } steps)
         {
             var rolled = steps + (HasDoubleMoves ? 2 * roll : roll);
-            target = rolled + bonus;
-            // A potion that waits for a move must not keep the last pawn out of home for good, so it does not work past it.
-            if (HasDoubleMoves || target + waiting <= Board.HomeSteps) target += waiting;
-            if (target > Board.HomeSteps)
-            {
-                // Double moves need no exact roll.
-                if (!HasDoubleMoves) return null;
-                target = Board.HomeSteps;
-                bonus = Math.Clamp(target - rolled, 0, bonus);
-            }
+            // Home needs no exact roll: a pawn that would go past it enters it.
+            target = Math.Min(Board.HomeSteps, rolled + bonus + WaitingEffectsOf(pawn).Sum(effect => effect.BonusSteps));
+            bonus = Math.Clamp(target - rolled, 0, bonus);
         }
 
         var destination = Locate(pawn.Pawn.Seat, target);
@@ -180,20 +185,31 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         Emit(new PawnCaptured(victim, pawn.Location, capturedBy, cause));
         foreach (var effect in pawn.Effects) Emit(new EffectRemoved(victim, effect.Id, EffectRemovalReason.Captured));
         LeaveObjects(victim);
-        ForPassivesOnTrack((passive, other) => passive.OnPawnCaptured(this, other, victim, capturedBy));
-        foreach (var passive in PassivesOf(Pawn(victim))) passive.OnCaptured(this, pawn);
+        ForPassivesOnBoard((passive, other) => passive.OnPawnCaptured(this, other, victim, capturedBy));
+        foreach (var passive in PassivesOf(pawn)) passive.OnCaptured(this, pawn);
         return true;
     }
 
-    public void AddStack(PawnRef pawn)
+    public void AddStack(PawnRef pawn) => SetStacks(pawn, Pawn(pawn).Stacks + 1);
+
+    public void SetStacks(PawnRef pawn, int stacks)
     {
-        var stacks = Pawn(pawn).Stacks + 1;
         Update(Pawn(pawn) with { Stacks = stacks });
         Emit(new StacksChanged(pawn, stacks));
     }
 
-    /// <summary>Something already lies on the tile.</summary>
-    public bool HasObject(int trackIndex) => rules.Objects.Any(kind => kind.IsOn(this, trackIndex));
+    /// <summary>A tile has room for one thing, so the new one replaces what lies there, whoever left it.</summary>
+    public void PutObject(BoardObject thing, PawnRef owner, int trackIndex)
+    {
+        foreach (var kind in rules.Objects) kind.Remove(this, trackIndex);
+        thing.Place(this, owner, trackIndex);
+    }
+
+    /// <summary>Lets the things on the board react to a new turn.</summary>
+    public void StartTurnOfObjects()
+    {
+        foreach (var kind in rules.Objects) kind.OnTurnStarted(this);
+    }
 
     /// <summary>Lets the things on the board work on a pawn that has just stopped on a new tile.</summary>
     /// <returns><c>true</c> when the pawn was captured, which ends its move.</returns>
@@ -209,14 +225,19 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         foreach (var kind in rules.Objects) kind.OnOwnerLeft(this, owner);
     }
 
-    /// <summary>A pawn has every status at most once. The new one replaces the old.</summary>
+    /// <summary>A pawn has every status at most once. Of two the one that lasts longer stays, and the new one when they end together.</summary>
     public void AddEffect(PawnRef pawn, StatusEffect effect)
     {
+        if (Pawn(pawn).Effects.Any(old => old.Id == effect.Id && Length(old) > Length(effect))) return;
+
         RemoveEffect(pawn, effect.Id, EffectRemovalReason.Expired);
         var current = Pawn(pawn);
         Update(current with { Effects = [.. current.Effects, effect] });
         Emit(new EffectApplied(pawn, effect));
     }
+
+    /// <summary>Ends of the owner's turn until the status is over.</summary>
+    private static double Length(StatusEffect effect) => effect.TurnsLeft + (effect.FromNextTurn ? 1 : 0) ?? double.PositiveInfinity;
 
     public void RemoveEffect(PawnRef pawn, StatusEffectId effect, EffectRemovalReason reason)
     {
