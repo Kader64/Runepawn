@@ -119,6 +119,7 @@ CARD_COLORS = {
     "mages": ("#c6ecff", "#4a86dc", "#2d55a8", "#4a86dc"),
     "court": ("#fff0b8", "#eda63c", "#b56a2c", "#dd9238"),
     "doom": ("#d3dcf2", "#7284b0", "#4a5885", "#7284b0"),
+    "pirates": ("#c4f6ec", "#2aa3a8", "#17646f", "#2aa3a8"),
     "commanders": ("#ffe2b0", "#e9784f", "#a8405a", "#d5664f"),
 }
 

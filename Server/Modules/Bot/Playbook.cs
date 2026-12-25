@@ -63,6 +63,8 @@ internal sealed class Playbook
             [PawnTypes.Alchemist] = new() { Ability = new HelpNextMove(weights.Potion) },
             [PawnTypes.Chronomancer] = new() { Ability = new SendBack(balance.PushSteps) },
             [PawnTypes.Runemage] = new() { Ability = new SetRune(weights) },
+            [PawnTypes.Cannoneer] = new() { Ability = new ShootBack(balance.CannonPushSteps, balance.CannonStunTurns) },
+            [PawnTypes.Boatswain] = new() { Ability = new PullPast() },
         };
     }
 

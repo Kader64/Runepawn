@@ -82,6 +82,9 @@ internal sealed class Situation
         EnterTile(pawn);
     }
 
+    /// <summary>The tile that many steps back is free and on the path of the pawn.</summary>
+    public bool CanMoveBack(PawnRef pawn, int steps) => _pawns[pawn] is { IsOnTrack: true, Steps: { } from } moved && from >= steps && PawnOn(moved.TileAt(from - steps)) is null;
+
     public void MoveBack(PawnRef pawn, int steps)
     {
         SetSteps(pawn, _pawns[pawn].Steps - steps);

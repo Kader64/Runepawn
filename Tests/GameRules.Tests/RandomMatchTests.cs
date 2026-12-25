@@ -171,7 +171,7 @@ public sealed class RandomMatchTests
         foreach (var e in events.TakeWhile(e => e.Event is not TurnStarted))
             destination = e.Event switch
             {
-                // A Chronomancer moves an enemy, not itself.
+                // A Chronomancer or a Boatswain moves an enemy, not itself.
                 PawnMoved moved when moved.Pawn.Seat == seat => moved.To,
                 PawnLeftBase left => left.To,
                 PawnTeleported teleported => teleported.To,
@@ -179,7 +179,7 @@ public sealed class RandomMatchTests
                 _ => destination,
             };
         Assert.Equal(choice.Destination, destination);
-        Assert.Equal(choice.Captures, events.Select(e => e.Event).OfType<PawnCaptured>().Where(c => c.Cause is CaptureCause.Move or CaptureCause.Charge).Select(c => c.Pawn));
+        Assert.Equal(choice.Captures, events.Select(e => e.Event).OfType<PawnCaptured>().Where(c => c.Cause is CaptureCause.Move or CaptureCause.Charge or CaptureCause.Hook).Select(c => c.Pawn));
     }
 
     /// <summary>Rebuilds the board from events alone, the way MatchView does.</summary>

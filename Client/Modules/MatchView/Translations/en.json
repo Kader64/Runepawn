@@ -68,6 +68,7 @@
   "matchview.event.captured_starvation": "Starved!",
   "matchview.event.captured_siren": "Lured by the Siren!",
   "matchview.event.captured_rage": "The rage is over!",
+  "matchview.event.captured_hook": "Hooked!",
   "matchview.event.capture_blocked": "Saved by the shield!",
   "matchview.event.reborn": "Reborn!",
   "matchview.event.sure_six": "Guaranteed 6!",

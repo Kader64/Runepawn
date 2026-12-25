@@ -404,6 +404,34 @@ def ability_rune_of_protection():
 
 
 @sound
+def ability_cannonball():
+    m = Mix(1.5, 28)
+    m.add(0, decay(glide(150, 38, .5, .5), .13), 1.0)  # the shot
+    m.add(0, decay(m.noise(.4, 120, 1800), .07), .9)
+    m.add(.06, swell(glide(1500, 620, .3), .8), .10)  # the ball whistles
+    m.add(.35, decay(glide(210, 55, .4, .6), .09), .9)
+    m.add(.35, decay(m.noise(.4, 300, 3500), .05), .8)
+    for i in range(8):  # splinters
+        pitch = m.random.uniform(600, 1300)
+        m.add(.42 + i * .05 + m.random.uniform(0, .03), modes([pitch, pitch * 2.3], [.02, .01], .08), .25 * .88 ** i)
+    return room(m.data, .7)
+
+
+@sound
+def ability_grappling_hook():
+    m = Mix(1.35, 29)
+    m.add(0, swell(m.noise(.28, 500, 2800), .75), .45)  # the rope runs out
+    for pitch, volume in ((1240, .55), (1870, .35), (2790, .2)):  # steel catches
+        m.add(.28, modes([pitch, pitch * 2.76], [.16, .06], .6), volume)
+    m.add(.28, decay(m.noise(.06, 1500, 7000), .01), .6)
+    for i in range(5):  # the rope creaks as it is pulled tight
+        m.add(.40 + i * .07, decay(np.tanh(3 * glide(190 + 22 * i, 240 + 22 * i, .06)), .022, .006), .28)
+    m.add(.42, swell(m.noise(.45, 250, 1400), .35), .5)
+    m.add(.80, decay(glide(160, 70, .25), .06), .7)
+    return room(m.data, .6)
+
+
+@sound
 def commander_herald():
     m = Mix(1.8, 23)
     for at, length, step in ((0, .12, -12), (.15, .12, -12), (.30, .20, -5), (.55, .85, 0)):  # a fanfare in two voices

@@ -103,6 +103,34 @@ internal sealed class SendBack(int steps) : AbilityUse
     }
 }
 
+/// <summary>Sends an enemy back and stuns it instead of the roll. The pawn itself may move too.</summary>
+internal sealed class ShootBack(int steps, int stunTurns) : AbilityUse
+{
+    public override int TurnsLost(Situation situation, LegalAction legal) => 1;
+
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        if (use.Target is not { } enemy) return false;
+        after.Move(use.Pawn, legal.Destination);
+        if (after.CanMoveBack(enemy, steps)) after.MoveBack(enemy, steps);
+        if (after[enemy].IsOnTrack) after.SetEffect(enemy, StatusEffects.Stunned, stunTurns);
+        return true;
+    }
+}
+
+/// <summary>Pulls an enemy to the other side of the pawn. The captures listed in the action are all that happens when that tile is taken.</summary>
+internal sealed class PullPast : AbilityUse
+{
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        if (use.Target is not { } enemy || after[use.Pawn] is not { IsOnTrack: true } pawn || !after[enemy].IsOnTrack && legal.Captures.Count == 0) return false;
+        if (legal.Captures.Count > 0) return true;
+        var isAhead = (after[enemy].Tile - pawn.Tile + Board.TrackLength) % Board.TrackLength < Board.TrackLength / 2;
+        after.Move(enemy, new PawnLocation(PawnZone.Track, (pawn.Tile + (isAhead ? -1 : 1) + Board.TrackLength) % Board.TrackLength));
+        return true;
+    }
+}
+
 /// <summary>Takes the pawn to another tile without using the turn.</summary>
 internal sealed class Reposition : AbilityUse
 {

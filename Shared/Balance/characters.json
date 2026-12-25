@@ -257,6 +257,36 @@
         "usesPerLife": 2,
         "values": { "shieldTurns": 1 }
       }
+    },
+    {
+      "id": "cannoneer",
+      "name": { "en": "Cannoneer", "pl": "Kanonier" },
+      "ability": {
+        "id": "cannonball",
+        "kind": "ActiveTurn",
+        "name": { "en": "Cannonball", "pl": "Kula armatnia" },
+        "description": {
+          "en": "Hits the enemy in its **Line of Sight**: sends it back {pushSteps} tiles and **Stuns** it for {stunTurns} turn.\n- Up to {sightRange} tiles away.\n- The recoil moves the Cannoneer back {recoilSteps} tile.\n- A pawn stays in place when its new tile is taken or before its start.\n- Does not capture, but can push into a trap or fire.\n> **Line of Sight:** the first pawn ahead.",
+          "pl": "Trafia przeciwnika w **polu widzenia**: cofa go o {pushSteps} pola i **ogłusza** na {stunTurns} turę.\n- Z odległości do {sightRange} pól.\n- Odrzut cofa Kanoniera o {recoilSteps} pole.\n- Pionek zostaje na miejscu, gdy nowe pole jest zajęte lub leży przed jego startem.\n- Nie zbija, ale może wepchnąć w pułapkę lub ogień.\n> **Pole widzenia:** pierwszy pionek z przodu."
+        },
+        "cooldownTurns": 3,
+        "values": { "sightRange": 6, "pushSteps": 2, "recoilSteps": 1, "stunTurns": 1 }
+      }
+    },
+    {
+      "id": "boatswain",
+      "name": { "en": "Boatswain", "pl": "Bosman" },
+      "ability": {
+        "id": "grappling_hook",
+        "kind": "Active",
+        "name": { "en": "Grappling Hook", "pl": "Hak" },
+        "description": {
+          "en": "**Pulls** the nearest enemy ahead or behind to its other side.\n- Up to {range} tiles away.\n- From the front it lands 1 tile behind the Boatswain, from behind 1 tile ahead.\n- If that tile is taken, the Boatswain captures the enemy.\n- Another pawn in between blocks the hook.\n- Cannot pull an enemy off its path.",
+          "pl": "**Przyciąga** najbliższego przeciwnika z przodu lub z tyłu na swoją drugą stronę.\n- Z odległości do {range} pól.\n- Z przodu trafia 1 pole za Bosmana, z tyłu 1 pole przed niego.\n- Gdy to pole jest zajęte, Bosman zbija przeciwnika.\n- Inny pionek po drodze zasłania cel.\n- Nie ściąga przeciwnika z jego trasy."
+        },
+        "usesPerLife": 2,
+        "values": { "range": 5 }
+      }
     }
   ],
   "commanders": [
@@ -290,7 +320,7 @@
       "id": "barbarians",
       "name": { "en": "Barbarian Clan", "pl": "Klan barbarzyńców" },
       "color": "#e4505c",
-      "pawns": ["wolf", "trapper", "berserker", "shaman"]
+      "pawns": ["wolf", "berserker", "shaman"]
     },
     {
       "id": "mages",
@@ -309,6 +339,12 @@
       "name": { "en": "Heralds of Doom", "pl": "Zwiastuny zagłady" },
       "color": "#6b7ea8",
       "pawns": ["famine", "soul_collector"]
+    },
+    {
+      "id": "pirates",
+      "name": { "en": "Pirate Crew", "pl": "Załoga piratów" },
+      "color": "#1f9fa8",
+      "pawns": ["trapper", "cannoneer", "boatswain"]
     }
   ],
   "rules": {

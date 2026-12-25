@@ -11,7 +11,7 @@ from mathutils import Matrix, Vector
 
 MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
 HEADS = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin", "inferno", "soul_collector", "chivalry", "famine",
-         "siren", "berserker", "snowman", "phoenix", "alchemist", "shaman", "chronomancer", "runemage")
+         "siren", "berserker", "snowman", "phoenix", "alchemist", "shaman", "chronomancer", "runemage", "cannoneer", "boatswain")
 COMMANDERS = ("oracle", "herald")
 COLLAR_RADIUS, NECK_DEPTH = 0.124, 0.021
 SIDES = ("blue", "red", "green", "yellow")

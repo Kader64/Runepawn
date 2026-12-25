@@ -12,7 +12,7 @@ namespace Runepawn.Server.GameRules;
 /// <param name="Capture">Enemy on the destination. A trap there still prevents the capture.</param>
 internal sealed record MovePlan(int Steps, int BonusSteps, PawnLocation Destination, PawnRef? Capture);
 
-/// <summary>What a pawn sees: the nearest pawn ahead of it.</summary>
+/// <summary>What a pawn sees: the nearest pawn ahead of it or behind it.</summary>
 internal sealed record Sight(int Distance, PawnState Pawn);
 
 /// <summary>
@@ -44,6 +44,11 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
     /// <summary>Of the pawn itself, unless it is stunned, and of its player's commander.</summary>
     public IEnumerable<PassivePart> PassivesOf(PawnState pawn) =>
         (CanAct(pawn) ? AbilityOf(pawn).Passives : []).Concat(rules.Commanders[State.Seats[pawn.Pawn.Seat].Commander].Passives);
+
+    /// <summary>The tile that many steps back is free and not before the start tile of the pawn.</summary>
+    /// <param name="pawn">Stands on the track.</param>
+    public bool CanStepBack(PawnState pawn, int steps) =>
+        pawn.Steps >= steps && PawnOnTrack(Locate(pawn.Pawn.Seat, pawn.Steps.Value - steps).Index) is null;
 
     /// <summary>Only one pawn may stand on a tile.</summary>
     public PawnState? PawnOnTrack(int trackIndex) =>
@@ -117,10 +122,15 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
 
     /// <summary>Looks forward along the track, up to the first pawn.</summary>
     /// <returns><c>null</c> when nobody stands within the range.</returns>
-    public Sight? LookAhead(PawnState viewer, int range)
+    public Sight? LookAhead(PawnState viewer, int range) => Look(viewer, range, 1);
+
+    /// <summary>As <see cref="LookAhead"/>, in the other direction.</summary>
+    public Sight? LookBehind(PawnState viewer, int range) => Look(viewer, range, -1);
+
+    private Sight? Look(PawnState viewer, int range, int direction)
     {
         for (var distance = 1; distance <= range; distance++)
-            if (PawnOnTrack(Track.Offset(viewer.Location.Index, distance)) is { } pawn)
+            if (PawnOnTrack(Track.Offset(viewer.Location.Index, direction * distance)) is { } pawn)
                 return new Sight(distance, pawn);
         return null;
     }

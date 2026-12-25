@@ -35,6 +35,8 @@ var alchemist = Pawn(PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active, nu
 var shaman = Pawn(PawnTypes.Shaman, Abilities.AncestralSpirits, AbilityKind.Passive, null);
 var chronomancer = Pawn(PawnTypes.Chronomancer, Abilities.TurnBackTime, AbilityKind.Active, 1);
 var runemage = Pawn(PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active, 2);
+var cannoneer = Pawn(PawnTypes.Cannoneer, Abilities.Cannonball, AbilityKind.ActiveTurn, null, cooldown: 3);
+var boatswain = Pawn(PawnTypes.Boatswain, Abilities.GrapplingHook, AbilityKind.Active, 2);
 // The first two play the duel, so together they need every ability with an event of its own.
 MatchLoadout[] allLoadouts =
 [

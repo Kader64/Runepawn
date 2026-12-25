@@ -485,6 +485,44 @@ def ability_rune_of_protection():
     e.save()
 
 
+def ability_cannonball():
+    e = Effect("ability_cannonball", 1.6, .35, "target")
+    # The ball flies in almost straight, with smoke behind it, and bursts on the pawn.
+    iron, fire = "#2c2c3c", "#ffb23a"
+    part(e, "Ball", e.solid("SphereMesh", iron, .3, radius=.2, height=.4, radial_segments=14, rings=8))
+    path = [(t * .35, (-3.0 * (1 - t), .75 + .45 * math.sin(math.pi * t), 1.0 * (1 - t))) for t in (i / 6 for i in range(7))]
+    e.track("Ball", "position", path)
+    e.track("Ball", "visible", [(0, "true"), (.35, "false")], steps=True)
+    for i, (_, at) in enumerate(path[1:5]):
+        e.particles(f"Trail{i}", e.ball(), [(0, "#f1ecf7", 1), (1, "#a49bb8", 1)], .6, size=(.30 - .03 * i,) * 2, grow=POP, at=at, start=path[i + 1][0], speed=(.2, .2))
+    flash(e, fire, 2.6, .3, start=.35)
+    e.particles("Impact", e.picture("impact", SPRITE, False, True), [(0, WHITE, 1), (.35, fire, 1), (1, ORANGE, 1)], .38, size=(2.0, 2.0),
+                grow=((0, .3), (.25, 1), (.6, .95), (1, 0)), at=(0.0, .8, 0.0), start=.35, turn=(-20, 20))
+    ground_ring(e, "Ring", fire, 3.0, .5, start=.37)
+    smoke(e, "Smoke", ("#fff0d8", "#a9a0bd", "#5f5878"), 12, (.28, .50), .9, (.8, 1.6), start=.4, area=("ball", .3), at=(0.0, .5, 0.0))
+    e.particles("Splinters", e.solid("BoxMesh", size=(.5, 1.4, .4)), [(0, "#8a5a34", 1), (1, "#5d3a24", 1)], .8, 9, (.08, .15), ((0, 1), (.75, 1), (1, 0)),
+                (0.0, .5, 0.0), .36, spread=65, speed=(2.4, 3.8), gravity=-9.0, along=True, area=("ball", .2), uneven=.2)
+    e.save()
+
+
+def ability_grappling_hook():
+    e = Effect("ability_grappling_hook", 1.4, .4, "target")
+    # The hook drops on its rope, catches the pawn and pulls tight.
+    steel = "#e6edf7"
+    e.add("Line", "Node3D")
+    part(e, "Rope", e.solid("CylinderMesh", "#d9b06a", top_radius=.035, bottom_radius=.035, height=2.2, radial_segments=6, rings=1), "Line", (0.0, 1.45, 0.0))
+    part(e, "Hook", e.picture("hook", SPRITE, False, True, (steel, 1)), "Line", (0.0, 0.0, 0.0), .95)
+    e.track("Line", "position", [(0, (0.0, 3.2, 0.0)), (.26, (0.0, .95, 0.0), .6), (.34, (0.0, .85, 0.0)), (.42, (0.0, 1.15, 0.0)), (.9, (0.0, 3.6, 0.0), 2.0)])
+    e.track("Line", "visible", [(0, "true"), (.9, "false")], steps=True)
+    e.particles("Catch", e.picture("impact", SPRITE, False, True), [(0, WHITE, 1), (.4, "#bfe3ff", 1), (1, "#6f8fc4", 1)], .32, size=(1.6, 1.6),
+                grow=((0, .3), (.3, 1), (.6, .9), (1, 0)), at=(0.0, .85, 0.0), start=.28, turn=(-30, 30))
+    e.particles("Sparks", e.picture("sparkle", SPRITE, True, True), FADE(WHITE, GOLD), .5, 9, (.3, .5), POP, (0.0, .85, 0.0), .28, spread=80,
+                speed=(1.8, 3.0), gravity=-3, uneven=.2)
+    ground_ring(e, "Ring", "#bfe3ff", 2.5, .45, start=.4)
+    smoke(e, "Dust", ("#fff3d6", "#d9c39a"), 10, (.18, .32), .6, (.8, 1.4), start=.4, area=("ring", .4, .35, .05), at=(0.0, .08, 0.0))
+    e.save()
+
+
 def commander_herald():
     e = Effect("commander_herald", 1.8, .55)
     # Three waves of the horn, then the light in which the next die falls.
@@ -523,5 +561,6 @@ for build in (pawn_move, pawn_capture, pawn_leave_base, pawn_enter_home, ability
               ability_teleport, ability_toxic_shot, ability_place_trap, ability_backstab,
               ability_eternal_flame, ability_soul_harvest, ability_charge, ability_starvation, ability_call_of_the_sea,
               dice_roll, commander_oracle, status_stunned, status_shield, status_rage, ability_rage, ability_snowball, ability_rebirth, ability_brew,
-              ability_ancestral_spirits, ability_turn_back_time, ability_rune_of_protection, commander_herald, dice_lucky):
+              ability_ancestral_spirits, ability_turn_back_time, ability_rune_of_protection, ability_cannonball, ability_grappling_hook,
+              commander_herald, dice_lucky):
     build()

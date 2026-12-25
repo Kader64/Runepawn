@@ -68,6 +68,7 @@
   "matchview.event.captured_starvation": "Zagłodzony!",
   "matchview.event.captured_siren": "Zwabiony przez Syrenę!",
   "matchview.event.captured_rage": "Szał minął!",
+  "matchview.event.captured_hook": "Złapany na hak!",
   "matchview.event.capture_blocked": "Osłona ratuje pionek!",
   "matchview.event.reborn": "Odrodzenie!",
   "matchview.event.sure_six": "Gwarantowana 6!",

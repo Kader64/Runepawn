@@ -72,6 +72,11 @@ internal sealed record Rulebook(
             [PawnTypes.Chronomancer] = Active(AbilityIds.TurnBackTime, Targets.EnemiesOnTrack,
                 new PushBack(balance.Of(AbilityIds.TurnBackTime).Value("steps"))),
             [PawnTypes.Runemage] = Active(AbilityIds.RuneOfProtection, Targets.None, new LeaveOnTile(rune)),
+            [PawnTypes.Cannoneer] = Active(AbilityIds.Cannonball, Targets.EnemiesOnTrack, new FireCannon(
+                balance.Of(AbilityIds.Cannonball).Value("sightRange"), balance.Of(AbilityIds.Cannonball).Value("pushSteps"),
+                balance.Of(AbilityIds.Cannonball).Value("recoilSteps"), balance.Of(AbilityIds.Cannonball).Value("stunTurns"))),
+            [PawnTypes.Boatswain] = Active(AbilityIds.GrapplingHook, Targets.EnemiesOnTrack,
+                new PullPast(balance.Of(AbilityIds.GrapplingHook).Value("range"))),
         };
         var commanders = new Dictionary<CommanderId, Commander>
         {

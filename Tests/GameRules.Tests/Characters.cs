@@ -76,6 +76,13 @@ internal sealed class Characters
         Value(Contracts.Common.Abilities.TurnBackTime, "steps", 3);
         Limit(Contracts.Common.Abilities.RuneOfProtection, uses: 2);
         Value(Contracts.Common.Abilities.RuneOfProtection, "shieldTurns", 1);
+        Cooldown(Contracts.Common.Abilities.Cannonball, turns: 3);
+        Value(Contracts.Common.Abilities.Cannonball, "sightRange", 6);
+        Value(Contracts.Common.Abilities.Cannonball, "pushSteps", 2);
+        Value(Contracts.Common.Abilities.Cannonball, "recoilSteps", 1);
+        Value(Contracts.Common.Abilities.Cannonball, "stunTurns", 1);
+        Limit(Contracts.Common.Abilities.GrapplingHook, uses: 2);
+        Value(Contracts.Common.Abilities.GrapplingHook, "range", 5);
         file["effects"]!["speedSteps"] = 2;
         file["rules"]!["sureSixAfterTurns"] = 3;
         file["rules"]!["doubleMovesAfterTurns"] = 30;

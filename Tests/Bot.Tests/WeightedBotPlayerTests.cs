@@ -19,6 +19,7 @@ public sealed class WeightedBotPlayerTests
     private static readonly BotBalance Balance = new(
         PoisonTurns: 6, PullRange: 5, Souls: new Dictionary<int, int> { [2] = 3, [3] = 5, [4] = 7 }, StunTurns: 1,
         SnowballStunTurns: 1, RageTurns: 3, RebirthChance: stacks => Math.Min(1, 0.25 + stacks * 0.25), PushSteps: 3, RuneShieldTurns: 1,
+        CannonPushSteps: 2, CannonStunTurns: 1,
         StarvationCaptures: total => (total + 1) / 2);
 
     private static readonly LegalAction Roll = Simple(new RollDice());
@@ -348,6 +349,28 @@ public sealed class WeightedBotPlayerTests
         var view = new BoardBuilder().With(0, 0, EnemyStart + 8, PawnTypes.Chronomancer).With(1, 0, 4).With(1, 1, 12).View(TurnPhase.AfterMove);
 
         AlwaysChooses(Ability(0, Enemy(0)), view, Ability(0, Enemy(1)), End);
+    }
+
+    [Fact]
+    public void Cannoneer_shoots_only_when_it_saves_a_pawn()
+    {
+        // The enemy ahead is about to capture an advanced pawn, which the shot stuns it out of.
+        var danger = new BoardBuilder().With(0, 0, EnemyStart + 4, PawnTypes.Cannoneer).With(0, 1, EnemyStart + 12).With(1, 0, 8);
+        var calm = new BoardBuilder().With(0, 0, EnemyStart + 4, PawnTypes.Cannoneer).With(1, 0, 8);
+        var shot = new LegalAction(new UseAbility(new(0, 0), Enemy(0)), new(PawnZone.Track, EnemyStart + 3), []);
+
+        AlwaysChooses(shot, danger.View(TurnPhase.BeforeRoll), Roll);
+        AlwaysChooses(Roll, calm.View(TurnPhase.BeforeRoll), shot);
+    }
+
+    [Fact]
+    public void Boatswain_captures_with_the_hook_but_does_not_pull_danger_behind_itself()
+    {
+        var board = new BoardBuilder().With(0, 0, EnemyStart + 8, PawnTypes.Boatswain).With(0, 1, EnemyStart + 7).With(1, 0, 12);
+        AlwaysChooses(Ability(0, Enemy(0)) with { Captures = [Enemy(0)] }, board.View(TurnPhase.AfterMove), End);
+
+        var ahead = new BoardBuilder().With(0, 0, 40, PawnTypes.Boatswain).With(1, 0, 40 - EnemyStart + 3);
+        AlwaysChooses(End, ahead.View(TurnPhase.AfterMove), Ability(0, Enemy(0)));
     }
 
     [Fact]
