@@ -589,9 +589,9 @@ texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="badge"]
 content_margin_left = 20.0
-content_margin_top = 4.0
+content_margin_top = 14.0
 content_margin_right = 20.0
-content_margin_bottom = 11.0
+content_margin_bottom = 21.0
 texture = ExtResource("badge")
 texture_margin_left = 34.0
 texture_margin_top = 34.0
@@ -600,9 +600,9 @@ texture_margin_bottom = 41.0
 
 [sub_resource type="StyleBoxTexture" id="badge_ready"]
 content_margin_left = 20.0
-content_margin_top = 4.0
+content_margin_top = 14.0
 content_margin_right = 20.0
-content_margin_bottom = 11.0
+content_margin_bottom = 21.0
 texture = ExtResource("badge_ready")
 texture_margin_left = 34.0
 texture_margin_top = 34.0

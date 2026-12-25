@@ -11,8 +11,8 @@ internal sealed partial class CommanderButton : CardButton
     private const int BadgeHeight = 80, BadgeOverhang = 8;
 
     private readonly RoundPortrait _portrait;
-    private readonly PanelContainer _badge = new() { MouseFilter = MouseFilterEnum.Ignore };
-    private readonly UseMarks _uses = new(TextSize.Text);
+    private readonly PanelContainer _badge = new() { CustomMinimumSize = new Vector2(0, BadgeHeight), MouseFilter = MouseFilterEnum.Ignore };
+    private readonly UseMarks _uses = new(TextSize.Note);
 
     public CommanderButton(RoundPortrait portrait)
     {

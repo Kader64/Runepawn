@@ -23,7 +23,7 @@ internal sealed partial class PlayerPlate(SeatInfo player, bool large, bool mirr
         MouseFilter = MouseFilterEnum.Ignore;
         var side = mirrored ? HorizontalAlignment.Right : HorizontalAlignment.Left;
         var name = HudStyle.Outlined(HudStyle.Text(large ? TextSize.Heading : TextSize.Subheading, side), large ? 22 : 16);
-        name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsisForce;
         name.Text = player.Name;
         var role = HudStyle.Text(large ? TextSize.Text : TextSize.Note, side);
         role.AutoTranslateMode = AutoTranslateModeEnum.Always;

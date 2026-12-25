@@ -163,8 +163,8 @@ def match():
          f'<stop offset=".8" stop-color="{OUTLINE}" stop-opacity=".88"/><stop offset="1" stop-color="{OUTLINE}" stop-opacity="0"/></linearGradient>'
          '<linearGradient id="line"><stop offset=".08" stop-color="#f0a83f" stop-opacity="0"/><stop offset=".5" stop-color="#ffc766"/><stop offset=".92" stop-color="#f0a83f" stop-opacity="0"/></linearGradient>'))
     panel("MessageBarPanel", texture("message_bar", (0, 8, 0, 8), (24, 0, 24, 0)))
-    panel("BadgePanel", slab_texture("badge", 80, "blue", 20, 7, pad=20, pad_y=4))
-    panel("BadgeReadyPanel", slab_texture("badge_ready", 80, "gold", 20, 7, pad=20, pad_y=4))
+    panel("BadgePanel", slab_texture("badge", 80, "blue", 20, 7, pad=20, pad_y=14))
+    panel("BadgeReadyPanel", slab_texture("badge_ready", 80, "gold", 20, 7, pad=20, pad_y=14))
 
 
 def panels():

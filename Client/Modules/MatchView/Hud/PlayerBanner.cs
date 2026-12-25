@@ -66,7 +66,7 @@ internal sealed partial class PlayerBanner : Control
         CustomMinimumSize = new Vector2(player.Style.IsOwn ? OwnWidth : OpponentWidth, _measures.Portrait);
         _plate.ThemeTypeVariation = player.Style.Banner;
         _name = HudStyle.Outlined(HudStyle.Text(_measures.Name), _measures.NameOutline);
-        _name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        _name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsisForce;
         _name.Text = player.Name;
         _bot = Look.Picture(Look.Ui(UiNames.IconBot), default);
         _bot.Visible = false;
