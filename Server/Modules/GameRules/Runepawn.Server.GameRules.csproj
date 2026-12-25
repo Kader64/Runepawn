@@ -3,7 +3,8 @@
     <RootNamespace>Runepawn.Server.GameRules</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Only for the registration method called by Host. -->
+    <!-- Only for the registration method called by Host, which also reads the switches of the server. -->
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
     <ProjectReference Include="../../../Shared/Contracts/Runepawn.Contracts.csproj" />
     <EmbeddedResource Include="../../../Shared/Balance/characters.json" LogicalName="characters.json" />
