@@ -44,6 +44,7 @@ A section of the loadout has its name on the left and the line with gems after i
 - Behind the figure of a card are a pale sun in two rings and mountains only at the sides, all in the colors of the set. The middle stays bright and far away. No particles.
 - A dark card is one the player can do nothing with here: owned in the shop, not owned in the loadout. A character of the loadout has only the plate "Equipped" in the place of a price, and its pawns come first in the list. No check marks on cards.
 - Every card gets a little smaller under the finger.
+- The rays behind what the player has just bought start in the middle of the cards and make a whole turn in 24 seconds.
 - A button that is blocked, e.g. by a price that is too high, looks switched off but still answers: it moves a little to the sides, and the reason (the balance and the note) gets a red tint that fades. Nothing jumps or grows. When the reason is on another screen, it is written below the button and the touch opens that screen.
 - A character card always has the icon that says what limits the ability, on every screen.
 - A question, a choice or a message uses one window, `TitledWindow`: the title 84, the line, the content, the main button and below it the other one. Only the color of the title may differ. It has a cross only when the player may leave without choosing.

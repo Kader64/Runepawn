@@ -5,6 +5,8 @@ What players notice in each version, newest first. Every such change adds its li
 ## Next version
 
 - Logging out starts the menu music from the beginning, and the old music no longer plays under it.
+- After buying a character in the loadout its window stays in the middle of the screen.
+- The rays of light behind what you have just bought turn slowly.
 
 ## 0.7.0 (2026-12-24)
 

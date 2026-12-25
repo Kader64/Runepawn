@@ -24,6 +24,7 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | --- | --- |
 | `WindowLayer` | The base of everything that covers the whole screen: the shade, and no swipes for the menu under it |
 | `SheetWindow` | A `WindowLayer` with a window over the whole screen with a shade and a cross. Keeps clear of the camera hole and system bars |
+| `Middle` | Keeps its child in the middle without growing with it. `SheetWindow` uses it |
 | `TitledWindow` | A `SheetWindow` with a title, a line and up to two buttons, for questions, choices and messages. The windows of the menu and of the match are such windows |
 | `OfferWindow` | A `SheetWindow` that can take a payment: the balances above it, the buttons with prices and the note about what is missing |
 | `CharacterWindow` | An `OfferWindow` about one pawn or commander. The same on every screen, only its end differs: an action, or a note and the prices |
