@@ -8,16 +8,15 @@ using Runepawn.Contracts.Client;
 namespace Runepawn.Client.MatchView.Hud;
 
 /// <summary>
-/// The whole screen before a match: all players, then the draw of who starts. A tap skips it.
+/// The whole screen before a match. The players slide in, two from both sides with the sign between them and more of them one after
+/// another from the left. Then everyone but the player who starts gets dark. A tap skips it.
 /// The design exists for a tall and for a short screen, and heights between them are interpolated.
 /// </summary>
 internal sealed partial class IntroOverlay : Control
 {
     private const float DesignWidth = 1080, Tall = 2400, Short = 1720;
-    /// <summary>How fast a plate gets its light. The change is soft, so that nothing flickers.</summary>
-    private const float LightSpeed = 16;
-    /// <summary>The sound of the player on whom the light stops is higher.</summary>
-    private const float LastPitch = 1.35f;
+    /// <summary>How far a plate and the sign go beyond their place before they settle, as in Godot's Back transition.</summary>
+    private const float Overshoot = 1.1f, VersusOvershoot = 2.2f;
     private static readonly Color Unlit = new(0.55f, 0.52f, 0.62f);
 
     private readonly Timeline _timeline;
@@ -30,13 +29,12 @@ internal sealed partial class IntroOverlay : Control
     private readonly TextureRect _ornament = Look.Picture(Look.Ui(UiNames.Ornament), default);
     /// <summary>From the top to the bottom.</summary>
     private readonly List<PlayerPlate> _plates = [];
+    /// <summary>For every plate: 0 is outside the screen and 1 in its place.</summary>
+    private float[] _arrived = [];
     private readonly TextureRect _versus = Look.Picture(Look.Ui(UiNames.Versus), default);
     private readonly Label _versusText = HudStyle.Outlined(HudStyle.Text(TextSize.Heading, HorizontalAlignment.Center), 24);
     private readonly Label _starts = HudStyle.Outlined(HudStyle.Text(TextSize.Strong, HorizontalAlignment.Center), 20);
-    private readonly AudioStreamPlayer _sound = new() { Name = "DrawSound", Bus = AudioBuses.Effects, MaxPolyphony = 3 };
     private CancellationTokenSource? _skip;
-    /// <summary>Who has the light. <c>null</c> while all have it.</summary>
-    private int? _lit;
 
     public IntroOverlay(Timeline timeline, ILocalizer localizer, Func<bool> isBoardPrepared) =>
         (_timeline, _localizer, _isBoardPrepared) = (timeline, localizer, isBoardPrepared);
@@ -57,17 +55,8 @@ internal sealed partial class IntroOverlay : Control
         foreach (var part in new Control[] { _title, _ornament, _versus, _starts }) _content.AddChild(part);
         _versus.AddChild(_versusText);
         _versusText.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var sound = $"{AssetFolders.Sounds}{SoundNames.DrawLight}.wav";
-        if (ResourceLoader.Exists(sound)) _sound.Stream = GD.Load<AudioStream>(sound);
-        AddChild(_sound);
         Resized += Arrange;
         Arrange();
-    }
-
-    public override void _Process(double delta)
-    {
-        if (!Visible) return;
-        for (var i = 0; i < _plates.Count; i++) _plates[i].Modulate = _plates[i].Modulate.Lerp(LightOf(i), 1 - Mathf.Exp(-LightSpeed * (float)delta));
     }
 
     public override void _GuiInput(InputEvent input)
@@ -80,25 +69,29 @@ internal sealed partial class IntroOverlay : Control
     public async Task PlayAsync(IReadOnlyList<SeatInfo> players, int starting, CancellationToken cancellation)
     {
         ShowPlayers(players);
-        _starts.Text = "";
+        _starts.Text = starting == 0
+            ? _localizer.Translate("matchview.intro.you_start")
+            : _localizer.Translate("matchview.intro.opponent_starts", players[starting].Name);
+        _starts.Modulate = Colors.Transparent;
+        _versus.Scale = Vector2.Zero;
         Arrange();
-        _lit = null;
+        _content.Modulate = Colors.Transparent;
         Visible = true;
 
         using var skip = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         _skip = skip;
         try
         {
-            await _timeline.PlayAsync(MatchTuning.IntroBannerSeconds, t =>
-                Modulate = Colors.White with { A = Mathf.Min(1, t * 5) }, skip.Token);
+            // The background covers the board at once.
+            await _timeline.PlayAsync(MatchTuning.IntroAppearSeconds, t => _content.Modulate = Colors.White with { A = t }, skip.Token);
             // Preparing the board holds up single frames. Nothing moves here yet, so the player does not see it.
             await _timeline.WaitUntilAsync(_isBoardPrepared, MatchTuning.IntroPreparationSeconds, skip.Token);
 
-            await DrawAsync(players.Count, starting, skip.Token);
-
-            _starts.Text = starting == 0
-                ? _localizer.Translate("matchview.intro.you_start")
-                : _localizer.Translate("matchview.intro.opponent_starts", players[starting].Name);
+            await SlideInAsync(skip.Token);
+            if (players.Count == 2)
+                await _timeline.PlayAsync(MatchTuning.IntroVersusSeconds, t => _versus.Scale = Vector2.One * Settle(t, VersusOvershoot), skip.Token);
+            await _timeline.WaitAsync(MatchTuning.IntroPauseSeconds, skip.Token);
+            await _timeline.PlayAsync(MatchTuning.IntroDimSeconds, t => Dim(starting, Mathf.SmoothStep(0, 1, t)), skip.Token);
             await _timeline.WaitAsync(MatchTuning.IntroResultSeconds, skip.Token);
         }
         catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
@@ -112,20 +105,21 @@ internal sealed partial class IntroOverlay : Control
         }
     }
 
-    private Task DrawAsync(int players, int starting, CancellationToken cancellation)
+    /// <summary>Two players come at the same time, more of them one after another.</summary>
+    private Task SlideInAsync(CancellationToken cancellation)
     {
-        _starts.Text = _localizer.Translate("matchview.intro.draw");
-        var last = -1;
-        return _timeline.PlayAsync(MatchTuning.IntroDrawSeconds, t =>
+        var next = _plates.Count == 2 ? 0 : MatchTuning.IntroNextPlayerSeconds;
+        var seconds = MatchTuning.IntroSlideSeconds + next * (_plates.Count - 1);
+        return _timeline.PlayAsync(seconds, t =>
         {
-            var jump = StartingDraw.JumpAt(t);
-            if (jump == last) return;
-            last = jump;
-            _lit = StartingDraw.PlayerAt(jump, players, starting);
-            _sound.PitchScale = jump == StartingDraw.Jumps ? LastPitch : 1;
-            _sound.Play();
+            for (var i = 0; i < _arrived.Length; i++)
+                _arrived[i] = Settle(Mathf.Clamp((float)((t * seconds - i * next) / MatchTuning.IntroSlideSeconds), 0, 1), Overshoot);
+            Arrange();
         }, cancellation);
     }
+
+    /// <summary>From 0 to 1, fast at first, a little beyond 1 and back.</summary>
+    private static float Settle(float t, float overshoot) => 1 + (overshoot + 1) * Mathf.Pow(t - 1, 3) + overshoot * Mathf.Pow(t - 1, 2);
 
     private void ShowPlayers(IReadOnlyList<SeatInfo> players)
     {
@@ -140,12 +134,17 @@ internal sealed partial class IntroOverlay : Control
             _content.AddChild(plate);
             _plates.Add(plate);
         }
+        _arrived = new float[players.Count];
         // The sign lies over both plates.
         _content.MoveChild(_versus, -1);
     }
 
-    /// <summary>Everyone but the player with the light is dark.</summary>
-    private Color LightOf(int player) => _lit is null || _lit == player ? Colors.White : Unlit;
+    /// <summary>Everyone but the player who starts gets darker together, and the text says who it is.</summary>
+    private void Dim(int starting, float progress)
+    {
+        for (var i = 0; i < _plates.Count; i++) if (i != starting) _plates[i].Modulate = Colors.White.Lerp(Unlit, progress);
+        _starts.Modulate = Colors.White with { A = progress };
+    }
 
     /// <summary>The overlay covers the whole screen, and its parent is the area safe for texts.</summary>
     private void Arrange()
@@ -170,6 +169,7 @@ internal sealed partial class IntroOverlay : Control
             Place(_plates[1], enemy, PlayerPlate.Width, plate);
             Place(_plates[0], enemy + plate + gap, PlayerPlate.Width, plate);
             Place(_versus, enemy + plate + (gap - sign) / 2, sign, sign);
+            _versus.PivotOffset = _versus.Size / 2;
             end = enemy + 2 * plate + gap + At(110, 80);
         }
         else
@@ -180,6 +180,11 @@ internal sealed partial class IntroOverlay : Control
             end = top + _plates.Count * (plate + gap) + At(90, 60);
         }
         Place(_starts, end, 1000, 90);
+
+        // From the edge of the screen, which can be wider than the design. In a duel the player comes from the left and the opponent from the right.
+        var away = (Size.X / scale + PlayerPlate.Width) / 2;
+        for (var i = 0; i < _plates.Count; i++)
+            _plates[i].Position += new Vector2((_plates.Count == 2 && i == 1 ? 1 : -1) * away * (1 - _arrived[i]), 0);
     }
 
     private static void Place(Control part, float top, float width, float height)

@@ -34,7 +34,7 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 - **Order:** messages wait in a queue. When more than one waits, playback speeds up. The player can act only when the queue is empty.
 - **State:** after the events of an update the board takes the positions from its `View`, so a mistake in an animation cannot last.
 - **Gaps:** a missing event number makes the client join the match again. A snapshot stops all animations.
-- **Starting draw:** `GameStarted` is normally already included in the first snapshot, so the draw is also shown for a snapshot of turn 1 with all pawns in the start base.
+- **Screen before a match:** `GameStarted` is normally already included in the first snapshot, so the screen is also shown for a snapshot of turn 1 with all pawns in the start base.
 - **Opponent found:** `IntroOverlay` covers the match with all players until it is shown who starts. With more than two players a light jumps between them first. In a duel the starting player is lit at once, because the light would only flicker. This waits up to `IntroPreparationSeconds` for `EffectLibrary.WarmUp`, which holds up single frames.
 - **Colors:** the viewer is always blue and at the bottom, whichever seat they have. The others are red, green and yellow in turn order. `SeatStyle` gives every seat its panel and color. Each color has its own side of the board (`Palette.Side`), and a grove fills the sides where nobody plays.
 - **Opponents:** `OpponentRow` shows one wide banner in a duel and a tile for each opponent otherwise. Those who wait are darker, and the active one shows the time left. The places are not shown before the end, because a player can still leave and lose theirs.

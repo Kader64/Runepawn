@@ -326,7 +326,8 @@ internal sealed class MatchFlow
             return false;
         }
 
-        var hasNewTime = turnPassed || outcome.Events.Any(e => e.Event is ExtraRollGranted);
+        // Every action of a player gives new time. What the server plays for them does not, except an extra roll.
+        var hasNewTime = !isAutomatic || turnPassed || outcome.Events.Any(e => e.Event is ExtraRollGranted);
         if (hasNewTime) _turnEnds = now + _timing.Turn;
         var continues = isAutomatic && !hasNewTime;
         if (!continues) AskForDecision(now);

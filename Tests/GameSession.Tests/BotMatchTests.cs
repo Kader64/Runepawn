@@ -52,7 +52,7 @@ public sealed class BotMatchTests(Database database) : IClassFixture<Database>
         module.StartingSeat = 1;
         var match = await TestMatch.StartAsync(module, players: 1, bots: 1);
 
-        match.Pass(6);
+        match.Pass(4);
         Assert.Equal(0, module.Bot.Decisions);
         match.Pass(1.5);
         Assert.Equal(1, module.Bot.Decisions);
@@ -68,7 +68,7 @@ public sealed class BotMatchTests(Database database) : IClassFixture<Database>
         Assert.Equal(ErrorCode.NotMatchParticipant, await match.JoinAsync(bot));
         foreach (var roll in new[] { 6, 6, 6, 2 }) module.Dice.Enqueue(roll);
 
-        match.Pass(6);
+        match.Pass(4);
         for (var i = 0; i < 8; i++) match.Pass(1.5);
 
         Assert.Equal([1, 0], Assert.IsType<MatchEnded>(match.SentTo(match.A)[^1]).Places);

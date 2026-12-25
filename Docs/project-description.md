@@ -88,7 +88,7 @@ A player without a pawn on the board, which means on the track or the home lane,
 
 ### Time and inactivity
 
-- A turn lasts 20 s. An extra roll resets this time.
+- A turn lasts 10 s. Every action of the player, such as a roll, a move or an ability, starts this time again.
 - When time runs out, the server rolls and moves the most advanced pawn that can move.
 - After a turn with no action, the player sees a warning with a 30 s countdown. The game continues meanwhile.
 - After 30 s the player is disconnected: the bot takes control, the opponent is informed, and the player sees a window with a button to return.
@@ -295,7 +295,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 **13. MatchView** (`features/client-match`)
 
-- 3D board, player banner, starting order draw, die, highlighted allowed moves, ability buttons, timer, inactivity warning, result.
+- 3D board, player banner, screen with the players and who starts, die, highlighted allowed moves, ability buttons, timer, inactivity warning, result.
 - Plays server events in order and does not compute the rules itself.
 - Done when a recorded match plays back correctly without a server.
 

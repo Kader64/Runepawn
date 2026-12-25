@@ -33,7 +33,7 @@ public sealed class MatchTests(Database database) : IClassFixture<Database>
             var update = Assert.Single(match.SentTo<MatchUpdate>(player));
             Assert.Equal(1, update.FirstEventNumber);
             Assert.Equal([new GameStarted(1), new TurnStarted(1, 1, 1)], update.Events);
-            Assert.Equal(26_000, update.TurnTimeLeftMs);
+            Assert.Equal(14_000, update.TurnTimeLeftMs);
         }
         Assert.Null(match.PromptOf(match.A));
         Assert.Equal(1, match.PromptOf(match.B)!.ActionNumber);
@@ -165,7 +165,7 @@ public sealed class MatchTests(Database database) : IClassFixture<Database>
         await match.JoinAsync(match.A);
 
         var snapshot = match.SentTo<MatchSnapshot>(match.A)[^1];
-        Assert.Equal((3, 21_000), (snapshot.LastEventNumber, snapshot.TurnTimeLeftMs));
+        Assert.Equal((3, 5_000), (snapshot.LastEventNumber, snapshot.TurnTimeLeftMs));
         Assert.Equal(TurnPhase.ChooseMove, snapshot.View.Phase);
         Assert.Equal(prompt!.ActionNumber, snapshot.Prompt!.ActionNumber);
     }

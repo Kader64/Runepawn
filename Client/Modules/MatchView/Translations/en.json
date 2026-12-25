@@ -3,7 +3,6 @@
   "matchview.intro.versus": "VS",
   "matchview.intro.you": "You",
   "matchview.intro.opponent": "Opponent",
-  "matchview.intro.draw": "Who goes first?",
   "matchview.intro.you_start": "You go first",
   "matchview.intro.opponent_starts": "{0} goes first",
   "matchview.action.roll": "Roll the die",

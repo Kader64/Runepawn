@@ -28,7 +28,7 @@ internal interface IMatchHud
     void ShowSeats(IReadOnlyList<MatchSeat> seats, int viewerSeat);
     void ShowCatalog(CatalogResponse catalog);
 
-    /// <summary>Player banner and the draw of the starting player.</summary>
+    /// <summary>The players, then who starts.</summary>
     Task ShowIntroAsync(int startingSeat, CancellationToken cancellation);
 
     void ShowActiveSeat(int seat);

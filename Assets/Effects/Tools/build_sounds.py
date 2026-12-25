@@ -11,7 +11,7 @@ from paths import SOUNDS
 
 RATE = 44100
 LOUDNESS = 0.17  # of the loudest 0.3 s
-QUIETER = {"pawn_move": 0.6, "dice_roll": 0.8, "button_press": 0.22, "draw_light": 0.55}  # heard all the time
+QUIETER = {"pawn_move": 0.6, "dice_roll": 0.8, "button_press": 0.22}  # heard all the time
 SOUND = {}
 
 
@@ -438,16 +438,6 @@ def button_press():
     m.add(0, modes([620, 1480], [.017, .017], .12, [1, .5]))
     m.add(0, decay(m.noise(.03, 1500, 9000), .0025, .001), .35)
     return m.data
-
-
-@sound
-def draw_light():
-    """The light moves to the next player: a wooden knock with a short ring of a rune."""
-    m = Mix(.5, 14)
-    m.add(0, modes([392, 910, 1560], [.04, .025, .014], .2))
-    m.add(0, decay(m.noise(.03, 1200, 6000), .005), .2)
-    m.add(.004, bell(note(0), .09), .45)
-    return room(m.data, .3)
 
 
 def level(samples, volume):

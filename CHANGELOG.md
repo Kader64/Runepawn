@@ -8,8 +8,9 @@ What players notice in each version, newest first. Every such change adds its li
 - After buying a character in the loadout its window stays in the middle of the screen.
 - The rays of light behind what you have just bought and behind the pawns of a won match turn slowly.
 - The second roll of the Oracle never gives the same result as the first.
-- The draw of the starting player is slower and softer, it starts fast and slows down, and every player it lights has a sound. It is also shown in 1v1.
+- The screen before a match is new. In 1v1 the players slide in from both sides and the VS sign appears, with more players they slide in one after another. Then everyone but the player who starts gets dark.
 - The whole game is 30% quieter at the same position of the volume sliders.
+- You have 10 seconds for a turn instead of 20, and every action, such as a roll, a move or an ability, starts the time again.
 - When a bot takes over for you, a window says that you were disconnected and lets you return. Whoever does not return before the end of the match gets no reward, also when the bot wins.
 
 ## 0.7.0 (2026-12-24)

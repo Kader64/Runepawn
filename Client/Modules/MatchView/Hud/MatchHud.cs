@@ -62,7 +62,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private long? _warningEndsAt;
     private bool _botPlaysForViewer;
 
-    /// <param name="isBoardPrepared">The draw of the starting player waits for it.</param>
+    /// <param name="isBoardPrepared">The players slide in only then.</param>
     public MatchHud(ILocalizer localizer, Timeline timeline, PortraitStudio portraits, TurnInput input, ISettingsStore? settings, Func<long> now, Func<bool> isBoardPrepared)
     {
         (_localizer, _portraits, _input, _now) = (localizer, portraits, input, now);

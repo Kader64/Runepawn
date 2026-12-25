@@ -68,8 +68,6 @@ public static class EffectNames
 public static class SoundNames
 {
     public const string ButtonPress = "button_press";
-    /// <summary>The light goes to the next player while the starting one is drawn.</summary>
-    public const string DrawLight = "draw_light";
 }
 
 /// <summary>
