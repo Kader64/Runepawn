@@ -99,6 +99,9 @@ internal sealed class FakeServer : IAsyncDisposable
         app.MapPut(ApiRoutes.Loadout, (SaveLoadoutRequest request) => request.Loadout.Pawns.Count == 4
             ? Results.Ok(new LoadoutResponse(request.Loadout))
             : Fail(ErrorCode.LoadoutIncomplete, 409));
+        app.MapPut(ApiRoutes.ProfileName, (ChangeNameRequest request) => request.Name.Length >= ChangeNameRequest.MinLength
+            ? Results.Ok(new ProfileResponse(request.Name, DateTimeOffset.UtcNow, 1000))
+            : Fail(ErrorCode.InvalidName, 400));
         app.MapGet(ApiRoutes.ActiveMatch, () => new ActiveMatchResponse(ActiveMatch));
         app.MapGet(ApiRoutes.LeavePenalty, () => new LeavePenaltyResponse(90_000, 600_000));
         app.MapHub<FakeHub>(GameHub.Route);

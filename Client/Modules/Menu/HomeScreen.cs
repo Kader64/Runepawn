@@ -40,6 +40,8 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private Control _shopMount = null!;
     private Control _loadoutMount = null!;
     private Control _settingsMount = null!;
+    /// <summary>The profile, over the tabs and their bar.</summary>
+    private Control _profileMount = null!;
     private MenuTab[] _tabs = null!;
     private SearchOverlay _overlay = null!;
     private ChoiceCard _modeCard = null!;
@@ -58,6 +60,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     /// <summary>Grows with every saved change, so that an answer asked for before it is not used after it.</summary>
     private int _loadoutChanges;
     private IDisposable? _loadoutSaves;
+    private IDisposable? _names;
     private Label _playNote = null!;
 
     public void Initialize(IServiceProvider services)
@@ -90,6 +93,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _shopMount = GetNode<Control>("%ShopPage");
         _loadoutMount = GetNode<Control>("%LoadoutMount");
         _settingsMount = GetNode<Control>("%SettingsPage");
+        _profileMount = GetNode<Control>("%ProfileMount");
         _overlay = GetNode<SearchOverlay>("%SearchOverlay");
         _showcase = GetNode<PawnPodium>("%Showcase");
         _crowns = GetNode<BalancePlate>("%Crowns");
@@ -104,9 +108,9 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _playNote = GetNode<Label>("%PlayNote");
         _tabs = [GetNode<MenuTab>("%ShopTab"), GetNode<MenuTab>("%LoadoutTab"), GetNode<MenuTab>("%BattleTab"), GetNode<MenuTab>("%SettingsTab")];
 
-        var name = _session.CurrentPlayer?.DisplayName ?? "";
-        GetNode<Label>("%PlayerName").Text = name;
-        GetNode<Avatar>("%Avatar").Show(name);
+        ShowName(_session.CurrentPlayer?.DisplayName ?? "");
+        _names = _events.Subscribe<NameChanged>(e => ShowName(e.Name));
+        GetNode<Button>("%Player").Pressed += OpenProfile;
 
         _audio.PlayMusic(this);
         _navigator.MountTab(ScreenId.Shop, _shopMount.GetPath());
@@ -149,7 +153,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         // Above the tab bar, so that it is there on every tab. The search covers it, because it stops when the connection breaks.
         AddChild(_offline);
         MoveChild(_offline, _overlay.GetIndex());
-        _offline.PlaceAbove(-GetNode<Control>("TabBar").OffsetTop);
+        PlaceOffline();
         _connection.Changed += ShowConnection;
         ShowConnection();
     }
@@ -169,14 +173,21 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
             return true;
         }
 
+        if (_profileMount.Visible)
+        {
+            if (!HandledBy(_profileMount)) CloseProfile();
+            return true;
+        }
+
         // The page may have something open that has to be closed first.
         var mount = _pager.Page switch { ShopTab => _shopMount, LoadoutTab => _loadoutMount, SettingsTab => _settingsMount, _ => null };
-        if (mount?.GetChildren().OfType<IBackButtonHandler>().Any(page => page.HandleBackButton()) == true)
-            return true;
+        if (mount is not null && HandledBy(mount)) return true;
 
         if (_pager.Page == BattleTab) return false;
         _pager.GoTo(BattleTab);
         return true;
+
+        static bool HandledBy(Node mount) => mount.GetChildren().OfType<IBackButtonHandler>().Any(page => page.HandleBackButton());
     }
 
     public override void _Process(double delta)
@@ -191,10 +202,41 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _earnings.Arrived -= ShowEarnings;
         _tabRequests?.Dispose();
         _loadoutSaves?.Dispose();
+        _names?.Dispose();
         _search.Dispose();
     }
 
     private void ShowConnection() => _offline.Visible = _connection.IsReconnecting;
+
+    private void ShowName(string name)
+    {
+        GetNode<Label>("%PlayerName").Text = name;
+        GetNode<Avatar>("%Avatar").Show(name);
+    }
+
+    private void OpenProfile()
+    {
+        // The first time only now, because most visits to the menu do not need it.
+        _navigator.MountTab(ScreenId.Profile, _profileMount.GetPath());
+        _earned.Finish();
+        ShowProfile(true);
+    }
+
+    private void CloseProfile()
+    {
+        ShowProfile(false);
+        ShowEarnings();
+    }
+
+    /// <summary>The tabs are hidden under the profile, so they take no touches and draw nothing.</summary>
+    private void ShowProfile(bool isOpen)
+    {
+        _profileMount.Visible = isOpen;
+        _pager.Visible = GetNode<Control>("TabBar").Visible = !isOpen;
+        PlaceOffline();
+    }
+
+    private void PlaceOffline() => _offline.PlaceAbove(_profileMount.Visible ? 0 : -GetNode<Control>("TabBar").OffsetTop);
 
     private void OnPageChanged(int page)
     {
@@ -214,7 +256,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     /// <summary>What the last match gave flies to the balances. On another tab it waits for the return to this one.</summary>
     private void ShowEarnings()
     {
-        if (_pager.Page != BattleTab || _earnings.Take() is not { } match) return;
+        if (_pager.Page != BattleTab || _profileMount.Visible || _earnings.Take() is not { } match) return;
         _earned.Play(_showcase, FrontOfPodium,
             (_crowns, match.Rewards.Sum(reward => reward.Crowns), match.Wallet.Crowns),
             (_runes, match.Rewards.Sum(reward => reward.Runes), match.Wallet.Runes));
@@ -224,6 +266,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     {
         // The search has to stay on the Battle tab.
         if (_search.State != SearchState.Idle) return;
+        if (_profileMount.Visible) CloseProfile();
         switch (tab)
         {
             case ScreenId.Shop: _pager.GoTo(ShopTab); break;

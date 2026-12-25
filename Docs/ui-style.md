@@ -27,11 +27,21 @@ Sizes are in units of the 1080 wide viewport. In the code they are in [`Client/U
 
 ## Header
 
-Every screen of the menu except Battle and the loadout starts with `ScreenHeader`: a bar 136 high with the title 96 on the left. The content starts 72 below the bar, and at least 40 on a short screen, unless the screen scrolls. The title keeps 41 between its baseline and the gold line. Only the shop shows the balances in it. The list scrolls under the bar.
+Every screen of the menu except Battle and the loadout starts with `ScreenHeader`: a bar 136 high with the title 96 on the left. A screen that lies over the tabs has the button to go back on the right, 216 x 96. The content starts 72 below the bar, and at least 40 on a short screen, unless the screen scrolls. The title keeps 41 between its baseline and the gold line. Only the shop shows the balances in it. The list scrolls under the bar.
 
 The loadout has no bar and no title, because the tab bar already says where the player is. It starts with the tabs of the loadouts, which scroll away with the list. The balances appear at the top only while something is for sale in an open window.
 
 A section of the loadout has its name on the left and the line with gems after it. Ribbons are only for the sets.
+
+## Blocks with numbers
+
+The profile is a list of blocks over `background_runes.svg`, which has one color, so that the texts are easy to read.
+
+- A block is a `BlockPanel`: `night`, corners 26, a gold frame of 8. The same without gold, `QuietBlockPanel`, is for what matters less, e.g. a match that was not won.
+- A block with one number is 192 high: the number 84 in the accent color, 24 below it the label 40. A block with a line of text is 120 high.
+- The space above the letters and below them is the same. It is measured to the capital letters and to the inside of the frame, not to the line of text. `Look.Letters` places a text this way.
+- A number never gets smaller to fit. From a million it is shortened, e.g. 1.2M.
+- Bars of parts (`ValueBar`) are 32 high in a list and 44 alone. The most important one is gold, the others are violet.
 
 ## Alignment
 

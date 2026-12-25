@@ -159,6 +159,8 @@ def panels():
     panel("CardPanel", slab_texture("panel", 200, "night", 34, 8, sheen=False, pad=34, pad_y=30))
     panel("SheetPanel", slab_texture("sheet", 400, "violet", 60, 12, rim=12, sheen=False, pad=36, pad_y=28))
     panel("WindowPanel", slab_texture("window", 400, "night", 50, 10, rim=12, sheen=False, pad=28, pad_y=24))
+    panel("BlockPanel", slab_texture("block", 192, "night", 26, 8, rim=8, sheen=False, pad=24, pad_y=16))
+    panel("QuietBlockPanel", slab_texture("block_quiet", 192, "night", 26, 8, sheen=False, pad=32, pad_y=24))
     panel("InfoPanel", slab_texture("info", 250, "night", 50, 9, sheen=False, pad=40, pad_y=16))
     panel("EnemyPanel", slab_texture("enemy", 150, "red", 34, 8, pad=16, pad_y=10))
     panel("OwnPanel", slab_texture("own", 150, "blue", 34, 8, pad=16, pad_y=10))
@@ -375,7 +377,7 @@ def theme():
 
 if __name__ == "__main__":
     UI.mkdir(parents=True, exist_ok=True)
-    for name in ("menu", "loadout", "match"):
+    for name in ("menu", "loadout", "runes", "match"):
         save(f"background_{name}", getattr(backgrounds, name)())
     for name in icons.ICONS:
         save(name, icons.icon(name), scale=2.0 if name != "slider_knob" else 1.0)

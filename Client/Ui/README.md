@@ -38,7 +38,9 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `ScreenMessage` | What a screen shows until its content is loaded, and the button to try again after an error |
 | `ConnectionBar` | No connection, the game is restoring it. Above the panel at the bottom of the menu |
 | `MessageBar` | The one place for messages over a game: a decision, news or a problem, each in its color. The screen draws its upper line |
+| `ScreenBackground`, `WholeScreen` | A picture behind a whole page, also next to the camera |
 | `SectionHeading` | The name of a section with the ornament line after it |
+| `ValueBar` | A straight bar with a part of a whole: points of a level, or how often a place was taken |
 | `VolumeSliders` | The volume of the music and of the effects |
 | `ChoiceCard` | A wide button with an icon, a name, a line of explanation and a mark |
 | `Avatar` | The first letter of a player's name, or a robot, in a frame |
@@ -58,7 +60,7 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `TextSize` | All sizes of text |
 | `UiColors` | The colors that more than one part sets in code |
 | `Plurals` | The form of a text that fits a number |
-| `Look` | Small helpers for pictures and labels |
+| `Look` | Small helpers for pictures and labels. `Letters` places a text by its capital letters, for equal space above and below |
 
 ## Parts in the modules
 
@@ -67,7 +69,6 @@ Each is used in one module, some of them on several screens of it. Move it here 
 | Module | Part | What it is |
 | --- | --- | --- |
 | `Menu` | `TabPager`, `MenuTab` | Pages that change with a swipe, and a button of the tab bar |
-| `Menu` | `ScreenBackground`, `WholeScreen` | A picture behind a whole page, also next to the camera |
 | `Menu` | `WelcomePage`, `BattlePage`, `SearchPage` | `DesignedPage`s: loading and login, the Battle tab, and the search |
 | `Menu` | `SearchOverlay` | Covers the menu during a search and shows its time |
 | `Menu` | `RuneRing`, `Runes` | The ring that shows the time of the search, and the shapes of the runes |
@@ -76,6 +77,7 @@ Each is used in one module, some of them on several screens of it. Move it here 
 | `LoadoutView` | `CollectionCard`, `PawnCase` | A card with its state or price, and the case with the loadout and its tabs |
 | `ShopView` | `ShopPage` | The `SpringPage` of the shop |
 | `ShopView` | `Wall`, `SetWindow` | The wall of the shop, and the window of a set |
+| `ProfileView` | `NameWindow` | The `TitledWindow` with a new name, which stays above the keyboard of the phone |
 | `MatchView` | `PlayerBanner`, `OpponentRow`, `CommanderButton` | A player during a match, all opponents, and the viewer's commander |
 | `MatchView` | `PlayerPlate`, `ResultRow` | Players before and after a match |
 | `MatchView` | `CardRow`, `PlayingCard`, `PawnCard` | The pawns of the player during a match, and what one of them can do |
