@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using Npgsql;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Identity;
@@ -6,7 +7,7 @@ using Runepawn.Contracts.Server;
 
 namespace Runepawn.Server.Identity;
 
-internal sealed class IdentityService(
+internal sealed partial class IdentityService(
     IdentityDatabase database, AccessTokens accessTokens, IServerEventBus events, TimeProvider clock) : IIdentityService
 {
     /// <summary>From all players together, so that nobody can fill the database, even from many addresses.</summary>
@@ -16,6 +17,12 @@ internal sealed class IdentityService(
     private const int MinimumSecretBytes = 32;
     private const int MaximumSecretLength = 256;
     private static readonly TimeSpan SessionLifetime = TimeSpan.FromDays(30);
+
+    private static readonly TimeSpan NameChangePause = TimeSpan.FromDays(1);
+
+    /// <summary>Only letters that the font of the game has and that cannot pretend to be other ones.</summary>
+    [GeneratedRegex(@"\A[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]+( [A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]+)*\z")]
+    private static partial Regex AllowedName { get; }
 
     private sealed record Account(PlayerId Player, string DisplayName, byte[] SecretHash, bool Announced);
 
@@ -79,6 +86,39 @@ internal sealed class IdentityService(
             "DELETE FROM identity.sessions WHERE id = $1 AND player_id = $2", token.Session, player.Value);
         await command.ExecuteNonQueryAsync(cancellationToken);
         return Result.Ok;
+    }
+
+    public async Task<Result<ProfileResponse>> GetProfileAsync(PlayerId player, CancellationToken cancellationToken = default)
+    {
+        await using var command = Command(
+            "SELECT display_name, created_at, name_changed_at FROM identity.players WHERE id = $1", player.Value);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return Result<ProfileResponse>.Fail(ErrorCode.Unauthorized, "The account does not exist.");
+        var wait = reader.IsDBNull(2) ? TimeSpan.Zero : reader.GetFieldValue<DateTimeOffset>(2) + NameChangePause - clock.GetUtcNow();
+        return Result<ProfileResponse>.Ok(new ProfileResponse(
+            reader.GetString(0), reader.GetFieldValue<DateTimeOffset>(1), (int)Math.Ceiling(Math.Max(0, wait.TotalMilliseconds))));
+    }
+
+    public async Task<Result<ProfileResponse>> ChangeNameAsync(
+        PlayerId player, ChangeNameRequest request, CancellationToken cancellationToken = default)
+    {
+        var name = request.Name;
+        if (name.Length is < ChangeNameRequest.MinLength or > ChangeNameRequest.MaxLength || !AllowedName.IsMatch(name))
+            return Result<ProfileResponse>.Fail(ErrorCode.InvalidName);
+
+        var now = clock.GetUtcNow();
+        // One statement, so that two requests at once cannot both change it.
+        await using var command = Command(
+            """
+            UPDATE identity.players SET display_name = $2, name_changed_at = $3
+            WHERE id = $1 AND display_name <> $2 AND (name_changed_at IS NULL OR name_changed_at <= $4)
+            """, player.Value, name, now, now - NameChangePause);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+
+        var profile = await GetProfileAsync(player, cancellationToken);
+        return profile.Value is { } saved && saved.DisplayName != name
+            ? Result<ProfileResponse>.Fail(new Error(ErrorCode.NameChangeBlocked, null, saved.NameChangeInMs))
+            : profile;
     }
 
     private async Task<Account?> FindAccountAsync(Guid device, CancellationToken cancellationToken)

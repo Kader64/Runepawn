@@ -17,6 +17,8 @@
   "error.Unauthorized": "Zaloguj się ponownie.",
   "error.InvalidDeviceCredentials": "Nie udało się rozpoznać tego urządzenia.",
   "error.InvalidRefreshToken": "Sesja wygasła. Zaloguj się ponownie.",
+  "error.InvalidName": "Nazwa musi mieć od 3 do 14 liter lub cyfr.",
+  "error.NameChangeBlocked": "Nazwę można zmienić raz na dobę.",
   "error.LoadoutIncomplete": "Zestaw musi mieć 4 pionki i dowódcę.",
   "error.LoadoutDuplicatePawn": "Każdy pionek w zestawie musi być inny.",
   "error.PawnNotOwned": "Nie masz jeszcze tego pionka.",
