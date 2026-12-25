@@ -7,7 +7,7 @@ namespace Runepawn.Server.GameRules.Abilities.Active;
 /// <param name="turns">Rounds of the opponents that the shield lasts.</param>
 internal sealed class ShieldAlly(int turns) : ActiveEffect
 {
-    public override bool CanApply(Play play, PawnState user, PawnState? target) => play.IsLongerThanNow(target!.Pawn, ShieldFrom(user));
+    public override bool CanApply(Play play, PawnState user, PawnState? target) => play.IsStrongerThanNow(target!.Pawn, ShieldFrom(user));
 
     public override void Apply(Play play, PawnState user, PawnState? target) => play.AddEffect(target!.Pawn, ShieldFrom(user));
 

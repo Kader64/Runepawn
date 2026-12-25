@@ -112,7 +112,7 @@ A player can aim an ability only at pawns on the track. Pawns in the start base,
 
 ### Effect duration
 
-An effect is counted in turns of the owner of the affected pawn. The counter decreases at the end of that player's turn. An effect without an end lasts until the pawn is captured or enters home. When a pawn gets an effect that it already has, the longer one stays. Effects are shared: any character can use any of them, and each works, looks and is colored the same everywhere. The [effect dictionary](effect-dictionary.md) lists them all.
+An effect is counted in turns of the owner of the affected pawn. The counter decreases at the end of that player's turn. An effect without an end lasts until the pawn is captured or enters home. When a pawn gets an effect that it already has, the stronger one stays: the longer one, but the shorter one of two poisons. Effects are shared: any character can use any of them, and each works, looks and is colored the same everywhere. The [effect dictionary](effect-dictionary.md) lists them all.
 
 ## Pawns and commanders
 

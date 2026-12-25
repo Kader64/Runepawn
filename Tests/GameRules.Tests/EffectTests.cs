@@ -29,6 +29,18 @@ public sealed class EffectTests
         Assert.Equal(had is 1 or 2, _game.Events.OfType<EffectApplied>().Any());
     }
 
+    [Theory]
+    [InlineData(2, 6, 2)]
+    [InlineData(6, 2, 2)]
+    [InlineData(null, 6, 6)]
+    public void Of_two_poisons_the_shorter_one_stays(int? had, int? added, int? left)
+    {
+        _game.OnTrack(Ally, 5).Set(_game[Ally] with { Effects = [new(StatusEffects.Poison, had, _game.Theirs(Poisoner))] });
+        var play = new Play(_game.State, Characters.Pinned.Rulebook);
+        play.AddEffect(Ally, new(StatusEffects.Poison, added, _game.Theirs(Poisoner)));
+        Assert.Equal(left, Assert.Single(play.Pawn(Ally).Effects).TurnsLeft);
+    }
+
     [Fact]
     public void Extra_roll_for_leaving_the_base_is_seen_until_it_is_rolled()
     {
