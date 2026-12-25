@@ -4,6 +4,7 @@ What players notice in each version, newest first. Every such change adds its li
 
 ## Next version
 
+- The game has a new icon: the die with a six in a circle of glowing runes. On Windows the file of the game has it too.
 - After buying a character in the loadout the same screen appears as in the shop, with the new card in turning rays of light. Then its window comes back, where you can put it into the loadout.
 - A finger moves the screen in one direction only, chosen at the start of the movement. The list no longer goes up or down while you swipe between the tabs.
 - A pawn that can leave the start base has a light blue frame and ring, and so has the tile it goes to. Green now means only a move on the board.

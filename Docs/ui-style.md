@@ -141,6 +141,7 @@ One typeface, Grenze: ExtraBold for titles, names, buttons and numbers, SemiBold
 - Icons in the tab bar are violet, and gold when chosen.
 - Crowns are a round gold coin with a crown. Runes are a cyan crystal with a flat front face and the rune Mannaz, with the same round ends as the runes in the backgrounds. The two differ in shape, not only in color.
 - Runes come from `RUNES` in `shapes.py`. Do not use runes known today as signs of extremist groups, such as Othala, Algiz, Tiwaz and Sowilo.
+- The icon of the game is the die from the match with six on top, in a full circle of glowing runes, over the sunset and mountains of the menu. No pawns and no text. Everything important is inside the circle that Android leaves of an icon.
 
 ## Pictures and 3D
 
