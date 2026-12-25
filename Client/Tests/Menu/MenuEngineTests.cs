@@ -589,9 +589,35 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         _menu.Server.CurrentPlayer = FakeServer.Player;
         _menu.Navigator.Show(ScreenId.Settings);
         await ScreenAsync<SettingsScreen>();
+        await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+        var before = MenuMusic().Single();
+        Check(before.GetPlaybackPosition() > 0.5f, "The music must play in the settings.");
+
         Press("Logout");
         await ScreenAsync<LoginScreen>();
+        await NextFrameAsync();
+
+        var after = MenuMusic().Single();
+        Check(after.Playing && after.GetPlaybackPosition() < 0.5f, $"The music must start again, it is at {after.GetPlaybackPosition()} s.");
     }
+
+    [EngineTest]
+    public async Task Closed_game_takes_its_music_with_it()
+    {
+        // A new server address starts the game again in the same tree.
+        _menu.Navigator.Show(ScreenId.Login);
+        await ScreenAsync<LoginScreen>();
+        await NextFrameAsync();
+        Equal(1, MenuMusic().Count());
+
+        // App closes the services on another thread.
+        await Task.Run(async () => await _menu.Services.DisposeAsync());
+        await NextFrameAsync();
+
+        Equal(0, MenuMusic().Count());
+    }
+
+    private IEnumerable<AudioStreamPlayer> MenuMusic() => GetTree().Root.GetChildren().OfType<AudioStreamPlayer>().Where(player => player.Bus == AudioBuses.Music);
 
     [EngineTest]
     public async Task Expired_session_during_a_search_closes_the_menu_cleanly()
