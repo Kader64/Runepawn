@@ -22,23 +22,21 @@ The first start generates the database password and the JWT key. They stay in a 
 | `Jwt__SigningKey` | At least 32 random bytes in Base64. Required. |
 | `Jwt__Issuer`, `Jwt__Audience` | `runepawn` by default |
 | `TrustedProxy` | IP address of a proxy in front of the server. Only from it the server accepts the address of a player in `X-Forwarded-For`. Off by default. |
-| `GameRules__DoubleMoves` | `false` turns off the die that counts twice late in a match. `true` by default, but `false` in `compose.yaml`. |
-| `GameRules__TurnLimit` | `false` turns off the end of a match after a number of turns. `true` by default, but `false` in `compose.yaml`. |
+| `GameRules__DoubleMoves` | `false` turns off the die that counts twice late in a match. `true` by default. |
+| `GameRules__TurnLimit` | `false` turns off the end of a match after a number of turns. `true` by default. |
 
 The server does not start when a required setting is missing or the key is too short.
 
-### Double moves and the turn limit
+### Comparing matches without a rule
 
-Both rules are **off for now** with Docker Compose, which is a temporary choice for version 0.9.1. To turn them on, create a file named `.env` next to `compose.yaml` with the lines you need:
+With Docker Compose the last two settings are called `DOUBLE_MOVES` and `TURN_LIMIT`. Create a file named `.env` next to `compose.yaml` with the lines you need:
 
 ```
-DOUBLE_MOVES=true
-TURN_LIMIT=true
+DOUBLE_MOVES=false
+TURN_LIMIT=false
 ```
 
-Then run `docker compose up -d`, with the same `-f` files as usual when the tunnel is used. Nothing is built again and the game on phones stays the same, but matches in progress end. Set `false` or delete the file to go back. Git ignores the file.
-
-To turn them on for everybody again, change `false` to `true` in the two lines of `compose.yaml`. The numbers of rounds are in [`Shared/Balance`](../../Shared/Balance/README.md#pace-of-a-match).
+Then run `docker compose up -d`, with the same `-f` files as usual when the tunnel is used. Nothing is built again and the game on phones stays the same, but matches in progress end. Set `true` or delete the file to go back. Git ignores the file.
 
 ## Adding a server module
 

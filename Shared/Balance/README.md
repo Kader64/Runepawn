@@ -39,7 +39,7 @@ These numbers are under `rules` in `characters.json`. All count the turns of eac
 | `turnLimitFor2Players` | The match ends after this many turns in 1v1 |
 | `turnLimitForMorePlayers` | The same with 3 or 4 players |
 
-Leave a line out to turn the rule off for good. The server also has [switches](../../Server/Host/README.md#double-moves-and-the-turn-limit), and Docker Compose turns both rules off for now. After a change only the server has to be rebuilt, with `docker compose up --build`: the client gets these numbers from it. Matches in progress end with a restart. [Simulate](../../Docs/simulation.md) the change to see how long matches will take.
+Leave a line out to turn the rule off for good. To turn it off only for a comparison, use the [switches of the server](../../Server/Host/README.md#comparing-matches-without-a-rule). After a change only the server has to be rebuilt, with `docker compose up --build`: the client gets these numbers from it. Matches in progress end with a restart. [Simulate](../../Docs/simulation.md) the change to see how long matches will take.
 
 ## Values
 

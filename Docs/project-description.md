@@ -69,7 +69,6 @@ A player without a pawn on the board, which means on the track or the home lane,
 ### Pace and turn limit
 
 - A round is one turn of every player who has not finished. A turn lost to a stun counts too, and an extra roll belongs to the same turn.
-- Double moves and the round limit are turned off for now, in version 0.9.1 ([how to turn them on](../Server/Host/README.md#double-moves-and-the-turn-limit)).
 - **Double moves:** after 30 rounds the die counts twice until the end of the match. Bonuses of abilities, such as Scent and speed, are not doubled. Leaving the start base still needs a 6.
 - **Turn limit:** the match ends after 60 rounds in 1v1 and after 75 with 3 or 4 players, when everyone has had the last turn. Players who have finished keep their places. The others are placed by:
   1. more pawns in home,
