@@ -200,9 +200,10 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         return true;
     }
 
-    public void AddStack(PawnRef pawn)
+    public void AddStack(PawnRef pawn) => SetStacks(pawn, Pawn(pawn).Stacks + 1);
+
+    public void SetStacks(PawnRef pawn, int stacks)
     {
-        var stacks = Pawn(pawn).Stacks + 1;
         Update(Pawn(pawn) with { Stacks = stacks });
         Emit(new StacksChanged(pawn, stacks));
     }
@@ -234,14 +235,19 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         foreach (var kind in rules.Objects) kind.OnOwnerLeft(this, owner);
     }
 
-    /// <summary>A pawn has every status at most once. The new one replaces the old.</summary>
+    /// <summary>A pawn has every status at most once. Of two the one that lasts longer stays, and the new one when they end together.</summary>
     public void AddEffect(PawnRef pawn, StatusEffect effect)
     {
+        if (Pawn(pawn).Effects.Any(old => old.Id == effect.Id && Length(old) > Length(effect))) return;
+
         RemoveEffect(pawn, effect.Id, EffectRemovalReason.Expired);
         var current = Pawn(pawn);
         Update(current with { Effects = [.. current.Effects, effect] });
         Emit(new EffectApplied(pawn, effect));
     }
+
+    /// <summary>Ends of the owner's turn until the status is over.</summary>
+    private static double Length(StatusEffect effect) => effect.TurnsLeft + (effect.FromNextTurn ? 1 : 0) ?? double.PositiveInfinity;
 
     public void RemoveEffect(PawnRef pawn, StatusEffectId effect, EffectRemovalReason reason)
     {

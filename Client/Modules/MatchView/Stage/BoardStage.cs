@@ -299,6 +299,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft) =>
         _pawns[pawn].SetEffect(effect, turnsLeft);
 
+    public void RemoveEffect(PawnRef pawn, StatusEffectId effect) => _pawns[pawn].RemoveEffect(effect);
+
     public void PutObject(BoardObjectKind kind, int trackIndex, int ownerSeat) =>
         _marks.PutObject(kind, trackIndex, TrackPosition(trackIndex), ColorOf(ownerSeat));
 

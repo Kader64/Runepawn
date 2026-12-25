@@ -50,8 +50,9 @@ internal interface IMatchStage
     /// <summary>What the pawn's ability has collected.</summary>
     void SetStacks(PawnRef pawn, int stacks);
 
-    /// <param name="turnsLeft"><c>null</c> removes the effect.</param>
+    /// <param name="turnsLeft"><c>null</c> when the effect does not end by itself.</param>
     void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft);
+    void RemoveEffect(PawnRef pawn, StatusEffectId effect);
 
     /// <summary>A tile has room for one thing.</summary>
     void PutObject(BoardObjectKind kind, int trackIndex, int ownerSeat);

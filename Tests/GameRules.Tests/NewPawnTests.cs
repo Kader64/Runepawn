@@ -160,7 +160,10 @@ public sealed class SoulHarvestTests
     private PawnRef Ally => _game.Mine(Wizard);
     private PawnRef Enemy => _game.Theirs(Wizard);
 
+    private StatusEffect Endless => new(StatusEffects.ExtraRoll, null, Collector);
+
     private Scenario WithSouls(int souls) => _game.Set(_game[Collector] with { Stacks = souls });
+    private Scenario WithFullCollection() => _game.Set(_game[Collector] with { Effects = [Endless] });
 
     [Fact]
     public void Collects_a_soul_for_any_captured_pawn_up_to_the_limit()
@@ -176,11 +179,26 @@ public sealed class SoulHarvestTests
     }
 
     [Fact]
-    public void Does_not_collect_above_the_limit_but_does_on_the_home_lane()
+    public void Full_collection_turns_into_an_extra_roll_without_an_end()
     {
         _game.OnTrack(Collector, 40).OnTrack(Ally, 5).OnTrack(Enemy, 8);
-        WithSouls(3).Roll(3).Move(Ally);
-        Assert.Equal(3, _game[Collector].Stacks);
+        WithSouls(2).Roll(3).Move(Ally);
+
+        Assert.Equal([3, 0], _game.Events.OfType<StacksChanged>().Select(e => e.Stacks));
+        Assert.Equal(new EffectApplied(Collector, Endless), _game.Single<EffectApplied>());
+        Assert.Equal(0, _game[Collector].Stacks);
+        // The turn has ended, and the effect does not count turns.
+        Assert.Equal(1, _game.State.ActiveSeat);
+        Assert.Equal([Endless], _game[Collector].Effects);
+        Assert.Empty(_game.Events.OfType<EffectTicked>());
+    }
+
+    [Fact]
+    public void Collects_no_more_after_a_full_collection_but_does_on_the_home_lane()
+    {
+        _game.OnTrack(Collector, 40).OnTrack(Ally, 5).OnTrack(Enemy, 8);
+        WithFullCollection().Roll(3).Move(Ally);
+        Assert.Equal(0, _game[Collector].Stacks);
 
         var other = new Scenario([SoulCollector]);
         other.At(other.Mine(SoulCollector), Places.FirstLaneStep).OnTrack(other.Mine(Wizard), 5).OnTrack(other.Theirs(Wizard), 8);
@@ -192,7 +210,7 @@ public sealed class SoulHarvestTests
     public void Full_collection_gives_one_extra_roll_only_for_the_collector()
     {
         _game.OnTrack(Collector, 10).OnTrack(Ally, 20);
-        WithSouls(3).Roll(2).Move(Collector);
+        WithFullCollection().Roll(2).Move(Collector);
 
         Assert.Equal(new ExtraRollGranted(0, Collector), _game.Single<ExtraRollGranted>());
         Assert.Equal((0, TurnPhase.BeforeRoll), (_game.State.ActiveSeat, _game.State.Phase));
@@ -205,7 +223,7 @@ public sealed class SoulHarvestTests
         _game.AssertOnTrack(Collector, 18);
         Assert.Empty(_game.Events.OfType<ExtraRollGranted>());
         Assert.Equal(1, _game.State.ActiveSeat);
-        Assert.Equal(3, _game[Collector].Stacks);
+        Assert.Equal([Endless], _game[Collector].Effects);
         Assert.Null(_game.State.RollOnlyFor);
     }
 
@@ -221,9 +239,9 @@ public sealed class SoulHarvestTests
     public void Moves_of_other_pawns_and_a_missing_soul_give_nothing()
     {
         _game.OnTrack(Collector, 10).OnTrack(Ally, 20);
-        Assert.Equal(1, WithSouls(3).Roll(2).Move(Ally).State.ActiveSeat);
+        Assert.Equal(1, WithFullCollection().Roll(2).Move(Ally).State.ActiveSeat);
 
-        _game.TurnOf(0);
+        _game.TurnOf(0).Set(_game[Collector] with { Effects = [] });
         Assert.Equal(1, WithSouls(2).Roll(2).Move(Collector).State.ActiveSeat);
     }
 
@@ -231,16 +249,16 @@ public sealed class SoulHarvestTests
     public void Extra_roll_that_the_collector_cannot_use_passes_the_turn()
     {
         _game.At(Collector, Places.LastTrackStep - 2).At(_game.Mine(Poisoner), Places.LastTrackStep + 2).OnTrack(Ally, 20);
-        WithSouls(3).Roll(1).Move(Collector).Roll(3);
+        WithFullCollection().Roll(1).Move(Collector).Roll(3);
         Assert.Equal(1, _game.State.ActiveSeat);
     }
 
     [Fact]
-    public void Capture_takes_the_souls()
+    public void Capture_takes_the_extra_roll()
     {
         _game.OnTrack(Collector, 32).OnTrack(Enemy, 30);
-        WithSouls(3).TurnOf(1).Roll(2).Move(Enemy);
-        Assert.Equal(0, _game[Collector].Stacks);
+        WithFullCollection().TurnOf(1).Roll(2).Move(Enemy);
+        Assert.Empty(_game[Collector].Effects);
     }
 }
 

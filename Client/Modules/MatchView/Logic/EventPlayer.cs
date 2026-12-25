@@ -85,6 +85,8 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
 
             case EffectApplied applied:
                 stage.SetEffect(applied.Pawn, applied.Effect.Id, applied.Effect.TurnsLeft);
+                // The roll itself follows at once.
+                if (applied.Effect.Id == StatusEffects.ExtraRoll && applied.Effect.TurnsLeft is not null) break;
                 await stage.WaitAsync(MatchTuning.EffectSeconds, cancellation);
                 break;
 
@@ -93,7 +95,7 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
                 break;
 
             case EffectRemoved removed:
-                stage.SetEffect(removed.Pawn, removed.Effect, null);
+                stage.RemoveEffect(removed.Pawn, removed.Effect);
                 if (removed.Reason == EffectRemovalReason.Cured)
                     hud.Announce("matchview.event.cured");
                 break;
@@ -110,6 +112,8 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
 
             case StacksChanged changed:
                 stage.SetStacks(changed.Pawn, changed.Stacks);
+                // A full collection has turned into an effect, which comes next.
+                if (changed.Stacks == 0) break;
                 hud.Announce("matchview.event.stacks", changed.Stacks);
                 // A stack only raises the chance to be reborn. The effect belongs to the rebirth itself.
                 if (abilityOf(changed.Pawn) != Abilities.Rebirth) await ShowOwnAbilityAsync(changed.Pawn, cancellation);

@@ -92,6 +92,8 @@ The rules of the other characters are in `Docs/project-description.md`. Details 
 - Passive abilities work on the track and on the home lane, and not while the pawn is stunned (`Play.PassivesOf`). A stunned pawn that is captured counts as stunned, so a Phoenix does not return.
 - Distances from the home lane go through the last track tile of its owner (`Play.Distance`). A Siren there pulls only up to that tile and captures nobody.
 - A round ends when the turn passes the place of the seat that began the match, also after that player has finished.
+- `Play.AddEffect` keeps the longer of two same effects. `TurnsLeft` is `null` for an effect that does not end by itself, and it is not counted down.
+- A pawn that leaves the start base gets `extra_roll` for 1 turn. The next roll removes it, so the move after that roll gives no other.
 - The end of the last turn still counts down effects, so poison can capture a pawn before the places are settled.
 - `GameState.Places` has the places of all seats once the match is over.
 - A shield counts down after the other statuses, so it still protects from what ends in the same turn.

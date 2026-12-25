@@ -8,7 +8,7 @@ namespace Runepawn.Server.Bot;
 /// <param name="StartTile">Tile where the path of the pawn begins.</param>
 /// <param name="Steps">As <see cref="PawnState.Steps"/>.</param>
 /// <param name="ComesBack">The ability has only a cooldown, so a use is not lost for good.</param>
-/// <param name="Effects">Ends of the owner's turn until each status is over.</param>
+/// <param name="Effects">Ends of the owner's turn until each status is over, <see cref="Endless"/> when it does not end by itself.</param>
 internal sealed record BotPawn(
     PawnRef Ref,
     int StartTile,
@@ -19,6 +19,9 @@ internal sealed record BotPawn(
     bool ComesBack,
     ImmutableDictionary<StatusEffectId, int> Effects)
 {
+    /// <summary>Far from the largest number, because turns are added and subtracted.</summary>
+    public const int Endless = 1000;
+
     public bool IsOnTrack => Steps < Board.TrackTilesPerPawn;
 
     /// <summary>On the track or the home lane, where passive abilities work.</summary>

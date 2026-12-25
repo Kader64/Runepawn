@@ -96,14 +96,14 @@ public sealed class FourPlayerTests
     [InlineData(4, 7)]
     public void Soul_Collector_needs_more_souls_with_more_players(int players, int souls)
     {
-        Assert.Null(ExtraRollWith(souls - 1));
-        Assert.NotNull(ExtraRollWith(souls));
+        Assert.Null(ExtraRollAfterCaptureWith(souls - 2));
+        Assert.NotNull(ExtraRollAfterCaptureWith(souls - 1));
 
-        ExtraRollGranted? ExtraRollWith(int stacks)
+        ExtraRollGranted? ExtraRollAfterCaptureWith(int stacks)
         {
             var game = new Scenario([SoulCollector], players: players);
             var collector = game.Mine(SoulCollector);
-            game.At(collector, 3).Set(game[collector] with { Stacks = stacks });
+            game.OnTrack(collector, 3).OnTrack(game.Theirs(Wizard), 4).Set(game[collector] with { Stacks = stacks });
             game.Roll(1).Move(collector);
             return game.Events.OfType<ExtraRollGranted>().SingleOrDefault();
         }
