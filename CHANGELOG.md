@@ -2,7 +2,9 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
-## Next version
+## 0.8.0 (2026-12-25)
+
+The app and the server have to be updated together.
 
 - Logging out starts the menu music from the beginning, and the old music no longer plays under it.
 - After buying a character in the loadout its window stays in the middle of the screen.

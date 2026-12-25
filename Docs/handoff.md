@@ -21,14 +21,16 @@ Read only the README of the module you change. Each module is independent, so th
 
 ## What works
 
-Version 0.7.0 is the last test release: guest login, three loadouts, sets of pawns, the shop with two currencies, matchmaking, 1v1, 1v1v1v1, matches with 1 to 3 bots, leaving with penalties. The [CHANGELOG.md](../CHANGELOG.md) lists what is new in each version. The server runs in Docker on Kader's computer.
+Version 0.8.0 is the last test release: guest login, three loadouts, sets of pawns, the shop with two currencies, matchmaking, 1v1, 1v1v1v1, matches with 1 to 3 bots, leaving with penalties. The [CHANGELOG.md](../CHANGELOG.md) lists what is new in each version. The server runs in Docker on Kader's computer.
 
 The whole game uses the Compatibility renderer. Kader tried it on a phone and chose it. A truly weak phone has not been tested, and there is no option for low graphics.
 
 ## Next
 
-1. **Rewards on the result screen.** It does not show the Crowns and Runes earned in the match yet.
-2. **HTTPS for the server** before any public release.
+1. **A clean-up**, asked for by Kader: is the code consistent, easy to extend and not too complicated for this game, are the components and styles of the interface shared, and which graphics are not used. Kader first gets a short list of findings.
+2. **Version 0.9**, after the clean-up: login with Google, the profile and statistics of a player.
+3. **Rewards on the result screen.** It does not show the Crowns and Runes earned in the match yet.
+4. **HTTPS for the server** before any public release.
 
 Later, without a date: sorting the collection instead of filtering it (by kind of ability, set, owned and missing), two more pawns for Heralds of Doom, daily tasks, pawns from challenges, base skins for sets, real-money packs, and a Windows release with landscape screens.
 
