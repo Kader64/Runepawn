@@ -96,7 +96,8 @@ public enum Language
 
 /// <param name="MusicVolume">0–1</param>
 /// <param name="EffectsVolume">0–1</param>
-public sealed record ClientSettings(float MusicVolume, float EffectsVolume, Language Language);
+/// <param name="AutoMove">The game makes a move for the player when nothing else can be chosen.</param>
+public sealed record ClientSettings(float MusicVolume, float EffectsVolume, Language Language, bool AutoMove = false);
 
 /// <summary>Settings stored on the device. Implemented by Menu.</summary>
 public interface ISettingsStore

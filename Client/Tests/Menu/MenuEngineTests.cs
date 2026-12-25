@@ -640,7 +640,26 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         Equal(3, pager.Page);
         var saved = new MenuStorage(SettingsPath).Settings.MusicVolume;
         Check(saved > 0.6f && Mathf.IsEqualApprox(saved, (float)music.Value), $"The volume was not saved: {saved}.");
-        Check(Mathf.IsEqualApprox(saved, AudioServer.GetBusVolumeLinear(AudioServer.GetBusIndex(AudioBuses.Music))), "The volume was not applied.");
+        Check(Mathf.IsEqualApprox(saved * SettingsStore.MusicGain, AudioServer.GetBusVolumeLinear(AudioServer.GetBusIndex(AudioBuses.Music))), "The volume was not applied.");
+    }
+
+    [EngineTest]
+    public async Task Automatic_move_is_off_until_the_player_turns_it_on()
+    {
+        Check(!new MenuStorage(SettingsPath).Settings.AutoMove, "It must be off at first.");
+        _menu.Navigator.Show(ScreenId.Settings);
+        await ScreenAsync<SettingsScreen>();
+        var row = _menu.Find<SwitchRow>("AutoMove");
+        Check(!row.IsOn, "The switch must show that it is off.");
+
+        row.ButtonPressed = true;
+        Check(new MenuStorage(SettingsPath).Settings.AutoMove, "The choice was not saved.");
+
+        _menu.Navigator.Show(ScreenId.Home);
+        await ScreenAsync<HomeScreen>();
+        _menu.Navigator.Show(ScreenId.Settings);
+        await ScreenAsync<SettingsScreen>();
+        Check(_menu.Find<SwitchRow>("AutoMove").IsOn, "The switch must show the saved choice.");
     }
 
     [EngineTest]

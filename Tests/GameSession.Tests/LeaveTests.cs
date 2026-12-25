@@ -185,11 +185,11 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
         var match = await TestMatch.StartAsync(module);
         await match.PlayTurnAsync(match.A);
         // B does nothing for a turn and the 30 s of the warning.
-        match.Pass(10);
+        match.Pass(15);
         while (match.SentTo<SeatControlChanged>(match.A).Count == 0)
         {
             await match.PlayTurnAsync(match.A);
-            match.Pass(10);
+            match.Pass(15);
         }
         if (comesBack) await match.JoinAsync(match.B);
 
@@ -415,11 +415,11 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
     private static async Task<TestMatch> StartWithBotForAAsync(TestModule module)
     {
         var match = await TestMatch.StartAsync(module);
-        match.Pass(14);
+        match.Pass(19);
         match.Pass(9);
         await match.PlayTurnAsync(match.B);
-        match.Pass(10);
-        match.Pass(9);
+        match.Pass(15);
+        match.Pass(4);
         await match.PlayTurnAsync(match.B);
         match.Pass(2);
         Assert.Equal(SeatController.Bot, Assert.Single(match.SentTo<SeatControlChanged>(match.A)).Controller);

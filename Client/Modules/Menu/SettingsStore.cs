@@ -6,6 +6,9 @@ namespace Runepawn.Client.Menu;
 
 internal sealed class SettingsStore : ISettingsStore
 {
+    /// <summary>The music is this much louder than its slider says. The <c>Master</c> bus leaves room for it.</summary>
+    public const float MusicGain = 1.15f;
+
     private readonly IClientEventBus _events;
     private readonly MenuStorage _storage;
 
@@ -29,7 +32,7 @@ internal sealed class SettingsStore : ISettingsStore
     /// <summary>Also used while a slider is being dragged, before the value is saved.</summary>
     public static void ApplyVolume(float music, float effects)
     {
-        Apply(AudioBuses.Music, music);
+        Apply(AudioBuses.Music, music * MusicGain);
         Apply(AudioBuses.Effects, effects);
 
         static void Apply(string name, float volume)

@@ -2,6 +2,20 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+The app and the server have to be updated together.
+
+- The die in the icon of the game is smaller, so the circle of runes is seen better.
+- The music can be 15% louder: every position of its slider plays louder than before.
+- You have 15 seconds for every action instead of 10.
+- The game no longer makes the only possible move for you. The new switch "Automatic move" in the settings turns this on again.
+- The number of the round appears and disappears together with the message under it.
+- The Berserker can start its Rage only before the roll, so no turn of it is lost.
+- The extra roll for leaving the start base is no longer shown as an effect of the pawn, because any of your pawns can use it. An extra roll above a pawn is only for that pawn.
+- You can move the board a little up with a finger, into the place of the messages. The button for the whole board puts it back.
+- The board and the menu button no longer flash before the screen with the players at the start of a match.
+
 ## 0.9.0 (2026-12-25)
 
 The app and the server have to be updated together.

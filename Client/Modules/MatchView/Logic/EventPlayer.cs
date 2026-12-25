@@ -85,8 +85,6 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
 
             case EffectApplied applied:
                 stage.SetEffect(applied.Pawn, applied.Effect.Id, applied.Effect.TurnsLeft);
-                // The roll itself follows at once.
-                if (applied.Effect.Id == StatusEffects.ExtraRoll && applied.Effect.TurnsLeft is not null) break;
                 await stage.WaitAsync(MatchTuning.EffectSeconds, cancellation);
                 break;
 

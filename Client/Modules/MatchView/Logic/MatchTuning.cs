@@ -60,5 +60,5 @@ internal static class MatchTuning
     public const int OfflineWindowMs = 3_000;
 
     /// <summary>Length of a full time bar. The time itself always comes from the server.</summary>
-    public const int FullTurnMs = 10_000;
+    public const int FullTurnMs = 15_000;
 }

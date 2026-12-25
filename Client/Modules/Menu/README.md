@@ -7,14 +7,14 @@ Everything between launching the game and entering a match: loading, guest entry
 | `Loading` | Logs a returning player in, checks for an ongoing match and moves on. A failure shows the reason and a retry button. |
 | `Login` | Guest entry, for a new player, after logging out and when the session expires. |
 | `Home` | Four tabs: Shop, Loadout, Battle and Settings, changed with the bottom bar or a swipe. A touch of the player's name opens the profile over them. The Battle tab has the game mode, and the search covers the whole screen. |
-| `Settings` | Volume, language and log out. Also a tab of `Home`. |
+| `Settings` | Volume, the automatic move, language and log out. Also a tab of `Home`. |
 
 ## Contracts used
 
 | Contract | How Menu uses it |
 | --- | --- |
 | `ISettingsStore`, `SettingsChanged` | Implements and publishes. Settings are kept in `user://menu.cfg`, together with the last chosen game mode and number of bots. |
-| `AudioBuses` | Sets the volume of both buses. |
+| `AudioBuses` | Sets the volume of both buses. The music gets `SettingsStore.MusicGain` on top of its slider. |
 | `ISessionClient` | `CurrentPlayer` is `null` only for a player who has to log in. |
 | `IMatchClient` | Only `GetActiveMatchAsync`, to return to an ongoing match after launch. |
 | `IMatchmakingClient` | Joins and leaves the queue. `GetLeavePenaltyAsync` and the error `SearchBlocked` say how long a player who left a match has to wait: a countdown (`SearchBlock`) then takes the place of the Play button. |

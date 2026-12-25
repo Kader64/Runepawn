@@ -1,6 +1,7 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://Ui/VolumeSliders.cs" id="volume"]
+[ext_resource type="Script" path="res://Ui/SwitchRow.cs" id="switch"]
 [ext_resource type="Script" path="res://Ui/ScreenHeader.cs" id="header"]
 [ext_resource type="Script" path="res://Ui/Avatar.cs" id="avatar"]
 [ext_resource type="Script" path="res://Modules/Menu/SettingsScreen.cs" id="1"]
@@ -74,38 +75,53 @@ unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("volume")
 
-[node name="Language" type="PanelContainer" parent="Margin/Column"]
+[node name="Game" type="PanelContainer" parent="Margin/Column"]
 layout_mode = 2
 theme_type_variation = &"WindowPanel"
 
-[node name="Pad" type="MarginContainer" parent="Margin/Column/Language"]
+[node name="Pad" type="MarginContainer" parent="Margin/Column/Game"]
 layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 8
 
-[node name="Column" type="VBoxContainer" parent="Margin/Column/Language/Pad"]
+[node name="Column" type="VBoxContainer" parent="Margin/Column/Game/Pad"]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Header" type="Label" parent="Margin/Column/Language/Pad/Column"]
+[node name="Header" type="Label" parent="Margin/Column/Game/Pad/Column"]
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
 theme_override_font_sizes/font_size = 60
 theme_override_colors/font_color = Color(1, 0.784, 0.361, 1)
+text = "menu.settings.game"
+
+[node name="AutoMove" type="Button" parent="Margin/Column/Game/Pad/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("switch")
+NameKey = "menu.settings.auto_move"
+NoteKey = "menu.settings.auto_move_note"
+
+[node name="Language" type="HBoxContainer" parent="Margin/Column/Game/Pad/Column"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Margin/Column/Game/Pad/Column/Language"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 52
 text = "menu.settings.language"
 
-[node name="ChangeLanguage" type="Button" parent="Margin/Column/Language/Pad/Column"]
+[node name="ChangeLanguage" type="Button" parent="Margin/Column/Game/Pad/Column/Language"]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
-custom_minimum_size = Vector2(0, 116)
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(420, 116)
 alignment = 0
 script = ExtResource("4")
 
-[node name="Mark" type="TextureRect" parent="Margin/Column/Language/Pad/Column/ChangeLanguage"]
+[node name="Mark" type="TextureRect" parent="Margin/Column/Game/Pad/Column/Language/ChangeLanguage"]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
@@ -134,12 +150,23 @@ theme_override_constants/margin_bottom = 8
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Header" type="Label" parent="Margin/Column/AccountCard/Pad/Column"]
+[node name="Top" type="HBoxContainer" parent="Margin/Column/AccountCard/Pad/Column"]
 layout_mode = 2
+
+[node name="Header" type="Label" parent="Margin/Column/AccountCard/Pad/Column/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"SubheadingLabel"
 theme_override_font_sizes/font_size = 60
 theme_override_colors/font_color = Color(1, 0.784, 0.361, 1)
 text = "menu.settings.account"
+
+[node name="Logout" type="Button" parent="Margin/Column/AccountCard/Pad/Column/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(420, 116)
+script = ExtResource("4")
+text = "menu.settings.logout"
 
 [node name="Player" type="HBoxContainer" parent="Margin/Column/AccountCard/Pad/Column"]
 layout_mode = 2
@@ -179,14 +206,6 @@ theme_type_variation = &"ErrorLabel"
 theme_override_font_sizes/font_size = 40
 visible = false
 autowrap_mode = 2
-
-[node name="Logout" type="Button" parent="Margin/Column/AccountCard/Pad/Column"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(420, 116)
-size_flags_horizontal = 4
-script = ExtResource("4")
-text = "menu.settings.logout"
 
 [node name="Back" type="Button" parent="Margin/Column"]
 unique_name_in_owner = true

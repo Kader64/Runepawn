@@ -10,6 +10,7 @@ namespace Runepawn.Client.MatchView.Logic;
 /// Runs one match on the client: enters it, plays server messages one after another, and sends the player's actions.
 /// It never changes the state by itself. Main thread only.
 /// </summary>
+/// <param name="movesAlone">The player wants the only possible move to be made for them.</param>
 /// <param name="now">Milliseconds of a clock that never goes back.</param>
 internal sealed class MatchSession(
     IMatchClient client,
@@ -18,6 +19,7 @@ internal sealed class MatchSession(
     IMatchStage stage,
     IMatchHud hud,
     Action leave,
+    Func<bool> movesAlone,
     Func<long> now) : IDisposable
 {
     /// <summary>A message with the time it arrived, because the server counts the turn from there.</summary>
@@ -287,6 +289,7 @@ internal sealed class MatchSession(
                         hud.ShowActiveSeat(snapshot.View.ActiveSeat);
                         Apply(snapshot.View, snapshot.Prompt, received.At + snapshot.TurnTimeLeftMs);
                         if (IsNewMatch(snapshot.View)) await PlayIntroAsync(snapshot.View.ActiveSeat, cancellation);
+                        else hud.UncoverBoard();
                         _introShown = true;
                         break;
 
@@ -348,11 +351,11 @@ internal sealed class MatchSession(
         stage.SetSpeed(PlaybackSpeed);
     }
 
-    /// <summary>Moves for a player who has nothing to choose. A tap in the meantime is faster and wins.</summary>
+    /// <summary>Moves for a player who has nothing to choose and turned this on in the settings. A tap in the meantime is faster and wins.</summary>
     private async Task MakeOnlyMoveAsync(CancellationToken cancellation)
     {
         // It must not confirm the presence of a player who was warned.
-        if (!CanAct || _warned || TurnInput.OnlyMoveOf(_prompt!.LegalActions) is not { } move) return;
+        if (!movesAlone() || !CanAct || _warned || TurnInput.OnlyMoveOf(_prompt!.LegalActions) is not { } move) return;
         var decision = _prompt.ActionNumber;
         try
         {

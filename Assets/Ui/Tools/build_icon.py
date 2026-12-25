@@ -47,7 +47,7 @@ def aim(o, at, target):
 
 def render_die(file):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    middle, height, tilt = Vector((0, 0, 0)), 3.02, .52
+    middle, height, tilt = Vector((0, 0, 0)), 3.55, .52  # a larger height makes the die smaller
     view = Vector((0, -math.cos(tilt), math.sin(tilt)))
     # Six on top, the number that lets a pawn out of the base. The die leans a little, as if it were still rolling.
     turn = Matrix.Rotation(math.radians(10), 4, view) @ Matrix.Rotation(math.radians(40), 4, "Z") @ Matrix.Rotation(math.pi, 4, "X")

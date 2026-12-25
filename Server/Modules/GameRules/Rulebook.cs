@@ -61,7 +61,11 @@ internal sealed record Rulebook(
             [PawnTypes.Siren] = Passive(AbilityIds.CallOfTheSea, new PullEnemies(AbilityIds.CallOfTheSea,
                 balance.Of(AbilityIds.CallOfTheSea).Value("range"), balance.Of(AbilityIds.CallOfTheSea).Value("pullSteps"))),
             [PawnTypes.Berserker] = Active(AbilityIds.Rage, Targets.None,
-                new ApplyStatusToSelf(StatusEffects.Rage, balance.Of(AbilityIds.Rage).Value("rageTurns"))),
+                new ApplyStatusToSelf(StatusEffects.Rage, balance.Of(AbilityIds.Rage).Value("rageTurns"))) with
+            {
+                // The turn in which the rage starts counts, so after the roll one of its extra rolls would be lost.
+                IsOnlyBeforeRoll = true,
+            },
             [PawnTypes.Snowman] = Active(AbilityIds.Snowball, Targets.EnemiesOnTrack,
                 new ApplyStatus(StatusEffects.Stunned, balance.Of(AbilityIds.Snowball).Value("stunTurns"))),
             [PawnTypes.Phoenix] = Passive(AbilityIds.Rebirth, new RiseAgain(

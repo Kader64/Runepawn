@@ -12,9 +12,9 @@ Counted in turns of the pawn's owner. The number shown is right from the first m
 | Shield (osłona) | `shield` | Light blue `#6fd0ff` | The pawn cannot be captured in any way: by a move, a trap, poison, fire, a charge, a Siren, a Famine or the end of a rage. An enemy cannot end a move on its tile | Alchemist, Runemage |
 | Rage (szał) | `rage` | Red `#ff3b30` | A move of the pawn gives it an extra roll, once per turn. The pawn is captured when the rage ends on the track | Berserker |
 | Poison (trucizna) | `poison` | Green `#7bd957` | The pawn is captured when the counter ends. The home lane and a cure with a 6 remove it | Poisoner |
-| Extra roll (dodatkowy rzut) | `extra_roll` | Pink `#ff6ec7` | A move of the pawn gives it an extra roll, once per turn. Only this pawn can use it | Soul Collector, without an end. A pawn that leaves the start base, for one roll |
+| Extra roll (dodatkowy rzut) | `extra_roll` | Pink `#ff6ec7` | A move of the pawn gives it an extra roll, once per turn. Only this pawn can use it | Soul Collector, without an end |
 
-The roll for leaving the start base can be used by any pawn of the player. There the effect only shows where the roll comes from, and is gone when the die is rolled or the turn ends.
+An effect on a pawn works only for this pawn. The roll for leaving the start base can be used by any pawn of the player, so it is not an effect and nothing stands above the pawn (decided by Kader).
 
 ## Effects that wait for a move
 

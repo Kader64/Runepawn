@@ -6,9 +6,11 @@ namespace Runepawn.Client.Tests.MatchView;
 
 public sealed class BoardZoomTests
 {
+    private const float Lift = 90;
+
     private readonly BoardZoom _zoom = new();
 
-    public BoardZoomTests() => _zoom.SetArea(new Rect2(0, 200, 1000, 1000));
+    public BoardZoomTests() => _zoom.SetArea(new Rect2(0, 200, 1000, 1000), Lift);
 
     [Fact]
     public void Point_under_the_finger_stays_in_place()
@@ -20,22 +22,34 @@ public sealed class BoardZoomTests
     }
 
     [Fact]
-    public void Board_never_leaves_its_area()
+    public void Enlarged_board_leaves_only_the_lift_free()
     {
         _zoom.ZoomAt(new Vector2(500, 700), 2);
         _zoom.Move(new Vector2(9999, 9999));
         Assert.Equal(new Vector2(0, 200), new Vector2(0, 200) * _zoom.Scale + _zoom.Offset);
         _zoom.Move(new Vector2(-9999, -9999));
-        Assert.Equal(new Vector2(1000, 1200), new Vector2(1000, 1200) * _zoom.Scale + _zoom.Offset);
+        Assert.Equal(new Vector2(1000, 1200 - Lift), new Vector2(1000, 1200) * _zoom.Scale + _zoom.Offset);
     }
 
     [Fact]
-    public void Whole_board_cannot_be_made_smaller_or_moved()
+    public void Whole_board_cannot_be_made_smaller_or_moved_down()
     {
         _zoom.ZoomAt(new Vector2(100, 300), 0.5f);
         _zoom.Move(new Vector2(50, 50));
         Assert.Equal((1f, Vector2.Zero), (_zoom.Scale, _zoom.Offset));
-        Assert.False(_zoom.IsZoomed);
+        Assert.False(_zoom.IsChanged);
+    }
+
+    [Fact]
+    public void Whole_board_can_be_moved_a_little_up_and_back()
+    {
+        _zoom.Move(new Vector2(50, -9999));
+        Assert.Equal((1f, new Vector2(0, -Lift)), (_zoom.Scale, _zoom.Offset));
+        Assert.True(_zoom.IsChanged);
+
+        _zoom.Reset();
+        Assert.Equal(Vector2.Zero, _zoom.Offset);
+        Assert.False(_zoom.IsChanged);
     }
 
     [Fact]

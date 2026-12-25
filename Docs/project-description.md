@@ -57,7 +57,7 @@ The first player to bring all 4 pawns home wins. With 3 or 4 players the match g
 1. The server draws who starts. The turn then goes around the board clockwise and skips players who have finished.
 2. Before rolling, the player may use abilities. `ACTIVE_TURN` ends the turn, `ACTIVE` does not consume it.
 3. The player rolls the die (1–6) and chooses a pawn to move.
-4. Leaving the start base requires a 6. After leaving, the player gets an extra roll, which the pawn shows as an effect until it is rolled. A 6 used for a normal move does not give one. Instead of the extra roll, the player may use an `ACTIVE_TURN` ability, which ends the turn.
+4. Leaving the start base requires a 6. After leaving, the player gets an extra roll for any pawn, so it is not an effect of the one that left. A 6 used for a normal move does not give one. Instead of the extra roll, the player may use an `ACTIVE_TURN` ability, which ends the turn.
 5. A pawn that has just left the base cannot use an active ability until the end of the turn. Its passive ability works at once.
 6. After moving, or after a roll that allows no move, the player may still use `ACTIVE` abilities, then ends the turn. `ACTIVE_TURN` abilities can only be used before a roll.
 7. The turn passes automatically only when the player can neither move a pawn nor use an ability.
@@ -88,7 +88,7 @@ A player without a pawn on the board, which means on the track or the home lane,
 
 ### Time and inactivity
 
-- A turn lasts 10 s. Every action of the player, such as a roll, a move or an ability, starts this time again.
+- A turn lasts 15 s. Every action of the player, such as a roll, a move or an ability, starts this time again.
 - When time runs out, the server rolls and moves the most advanced pawn that can move.
 - After a turn with no action, the player sees a warning with a 30 s countdown. The game continues meanwhile.
 - After 30 s the player is disconnected: the bot takes control, the opponent is informed, and the player sees a window with a button to return.
@@ -131,7 +131,7 @@ The game has 20 pawns and two commanders. The “Clarification” column complet
 | Cavalry (`chivalry` in code) | Charge! | ACTIVE_TURN | 1 | Runs to the nearest pawn or the next corner of the track. It captures an enemy and stops on its tile. At a corner it is **stunned** for 1 turn | Stops right before an ally or a Jester, without a stun. Cannot be used when such a pawn stands directly ahead. The last track tile before the home lane works like a corner. Only a trap on the final tile works |
 | Famine | Starvation | PASSIVE | unlimited | When it enters its own home, it captures half of the enemy pawns on the track, rounded up, starting with the most advanced | The Jester is not counted. The balance file can change half to a number or to all |
 | Siren | Call of the Sea | PASSIVE | unlimited | At the start of its owner's turn pulls enemy pawns within 5 tiles by 1 tile towards itself, also backwards. A pawn that reaches the Siren is captured | So after the Siren moves, the enemy has a whole turn to get away. A pawn stays when the next tile is taken or when it would leave its path. Traps work on pulled pawns. From the home lane it pulls only up to the last track tile and captures nobody |
-| Berserker | Rage | ACTIVE | 1 | Falls into a **rage** for 3 turns: its move gives an extra roll. It is captured when the rage ends on the track | The current turn counts. The extra roll comes once per turn, only for the Berserker, also after a move on the home lane. The home lane and home save it (confirmed by Kader) |
+| Berserker | Rage | ACTIVE | 1 | Falls into a **rage** for 3 turns: its move gives an extra roll. It is captured when the rage ends on the track | Only before the roll, because the current turn counts. The extra roll comes once per turn, only for the Berserker, also after a move on the home lane. The home lane and home save it (confirmed by Kader) |
 | Snowman | Snowball | ACTIVE | cooldown 3 | **Stuns** any enemy pawn on the track for 1 turn | No distance limit. Cannot target a Jester |
 | Phoenix | Rebirth | PASSIVE | unlimited | When captured, has a 25% chance to return at once to its own start tile. Every enemy it captured in this life adds 25%, up to 100% | Drawn right after the capture. A taken start tile means no return, also when the capturer stands there. Every capture of the Phoenix clears its stacks |
 | Alchemist | Brew | ACTIVE | cooldown 3 | Draws one of three potions for the next pawn that its owner moves: **speed**, **shield** for 1 turn or **renewal** | Works on any own pawn. Leaving the start base does not use a potion up. Potions wait as long as needed, and the next move uses all of them |

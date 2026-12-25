@@ -45,12 +45,13 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
         AddChild(Hud);
         Hud.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
+        var settings = _services.GetService<ISettingsStore>();
         var navigator = _services.GetRequiredService<IScreenNavigator>();
         _session = new MatchSession(
             _services.GetRequiredService<IMatchClient>(),
             _services.GetService<ILoadoutClient>(),
             _services.GetRequiredService<IClientEventBus>(),
-            Stage, Hud, () => navigator.Show(ScreenId.Home), Now);
+            Stage, Hud, () => navigator.Show(ScreenId.Home), () => settings?.Current.AutoMove == true, Now);
 
         Hud.ActionChosen += action => Run(_session.SubmitAsync(action));
         Hud.SelectionChanged += () => Stage.ShowMarks(_input);
@@ -82,7 +83,7 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
         if (frame == _framed) return;
         _framed = frame;
         Stage.Frame(frame.Size, top, bottom);
-        _zoom.SetArea(new Rect2(0, top, frame.Size.X, bottom - top));
+        _zoom.SetArea(new Rect2(0, top, frame.Size.X, bottom - top), Hud.BoardLift);
         ShowZoom();
     }
 
@@ -91,7 +92,7 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
     public BoardZoom Zoom => _zoom;
 
     /// <summary>
-    /// Touches of the board, which no panel has taken. One finger or the mouse taps and moves the enlarged board,
+    /// Touches of the board, which no panel has taken. One finger or the mouse taps and moves the board,
     /// two fingers or the wheel change its size.
     /// </summary>
     public override void _GuiInput(InputEvent input)
@@ -155,7 +156,7 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
     public void ShowZoom()
     {
         Stage.Look(_zoom);
-        Hud.ShowZoomed(_zoom.IsZoomed);
+        Hud.ShowZoomed(_zoom.IsChanged);
     }
 
     private static long Now() => (long)Time.GetTicksMsec();

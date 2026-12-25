@@ -16,6 +16,7 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
     private IClientEventBus _events = null!;
     private IDisposable? _names;
     private VolumeSliders _volume = null!;
+    private SwitchRow _autoMove = null!;
     private Button _changeLanguage = null!;
     private LanguageWindow _languages = null!;
     private Language _language;
@@ -37,6 +38,7 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
     public override void _Ready()
     {
         _volume = GetNode<VolumeSliders>("%Volume");
+        _autoMove = GetNode<SwitchRow>("%AutoMove");
         _changeLanguage = GetNode<Button>("%ChangeLanguage");
         _languages = GetNode<LanguageWindow>("%Languages");
         _logout = GetNode<Button>("%Logout");
@@ -53,10 +55,12 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
 
         var current = _settings.Current;
         _volume.Show(current.MusicVolume, current.EffectsVolume);
+        _autoMove.Show(current.AutoMove);
         ShowLanguage(current.Language);
 
         _volume.Changed += () => SettingsStore.ApplyVolume(_volume.Music, _volume.Effects);
         _volume.Released += Save;
+        _autoMove.Toggled += _ => Save();
         _changeLanguage.Pressed += () => _languages.Open(_language);
         _languages.Chosen += ChooseLanguage;
         _logout.Pressed += () => ScreenTask.Run(LogoutAsync());
@@ -77,6 +81,8 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
     /// <summary>A short screen gets smaller spaces, also below the header.</summary>
     private void FitHeight()
     {
+        // The area around the language button that reacts to a finger must not reach the row above it.
+        const int aroundButton = (TouchButton.SmallestTouch - 116) / 2;
         const float tight = 1346, loose = 1536, backButton = 140;
         var height = Size.Y - ScreenHeader.Height - (GetNode<Control>("%Back").Visible ? backButton : 0);
         var air = Mathf.Clamp((height - tight) / (loose - tight), 0, 1);
@@ -85,13 +91,16 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
         var margin = GetNode<Control>("%Margin");
         margin.AddThemeConstantOverride("margin_top", Space(Spacing.Loose, Spacing.Sections));
         var column = margin.GetNode<Control>("Column");
-        column.AddThemeConstantOverride("separation", Space(8, 28));
-        foreach (var (block, below) in new[] { ("Sound", -28), ("Language", 0), ("AccountCard", 0) })
+        column.AddThemeConstantOverride("separation", Space(4, 28));
+        foreach (var (block, below, separation) in new[]
+        {
+            ("Sound", -28, Space(-28, -4)), ("Game", 0, Space(aroundButton, Spacing.Parts)), ("AccountCard", 0, Space(4, Spacing.Parts)),
+        })
         {
             var pad = column.GetNode<Control>(block + "/Pad");
-            pad.AddThemeConstantOverride("margin_top", Space(-10, 6));
-            pad.AddThemeConstantOverride("margin_bottom", Space(-6, 10) + below);
-            pad.GetNode<Control>("Column").AddThemeConstantOverride("separation", below == 0 ? Space(4, 22) : Space(-28, -4));
+            pad.AddThemeConstantOverride("margin_top", Space(-14, 6));
+            pad.AddThemeConstantOverride("margin_bottom", Space(-10, 10) + below);
+            pad.GetNode<Control>("Column").AddThemeConstantOverride("separation", separation);
         }
     }
 
@@ -122,7 +131,8 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
     private void Save() => _settings.Save(new ClientSettings(
         _volume.Music,
         _volume.Effects,
-        _language));
+        _language,
+        _autoMove.IsOn));
 
     private async Task LogoutAsync()
     {

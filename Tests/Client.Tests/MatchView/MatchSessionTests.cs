@@ -25,8 +25,10 @@ public sealed class MatchSessionTests : IDisposable
     public MatchSessionTests()
     {
         _hud = new FakeHud(_stage);
-        _session = new MatchSession(_server, _server, _bus, _stage, _hud, () => _left = true, () => _now);
+        _session = new MatchSession(_server, _server, _bus, _stage, _hud, () => _left = true, () => _movesAlone, () => _now);
     }
+
+    private bool _movesAlone = true;
 
     public void Dispose() => _session.Dispose();
 
@@ -63,6 +65,7 @@ public sealed class MatchSessionTests : IDisposable
         Assert.Contains("reborn", _stage.Played);
         Assert.Equal(1, _server.Joins);
         Assert.Equal([first.View.ActiveSeat], _hud.Intros);
+        Assert.False(_hud.IsUncovered);
         Assert.Equal((((MatchEnded)messages[^1]).WinnerSeat, MatchEndReason.AllPawnsHome), _hud.Result);
         Assert.Equal(Board.PawnsPerPlayer, _stage.Pawns.Count(p => p.Key.Seat == _hud.Result!.Value.Winner && p.Value.Zone == PawnZone.Home));
     }
@@ -397,6 +400,20 @@ public sealed class MatchSessionTests : IDisposable
         Finish();
 
         Assert.Equal([(2, move)], _server.Submitted);
+    }
+
+    [Fact]
+    public async Task Only_possible_move_waits_for_a_player_who_did_not_turn_it_on()
+    {
+        _movesAlone = false;
+        await EnterAsync();
+        var move = new LegalAction(new MovePawn(Own), null, []);
+        _bus.Publish(Update(11, View(2), new ActionPrompt(2, [move]), new DiceRolled(0, 6, false)));
+
+        Finish();
+
+        Assert.Empty(_server.Submitted);
+        Assert.Equal([move], _hud.LegalActions);
     }
 
     [Fact]

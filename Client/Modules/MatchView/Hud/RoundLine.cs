@@ -7,7 +7,7 @@ using Runepawn.Contracts.Client;
 namespace Runepawn.Client.MatchView.Hud;
 
 /// <summary>
-/// The number of the round, written into the upper line of the messages. The line stays also while nothing is said.
+/// The number of the round, written into the upper line of the messages. The <see cref="MessageBar"/> shows and hides it with them.
 /// The color of the number says when the die counts twice and when the match ends.
 /// </summary>
 internal sealed partial class RoundLine : HBoxContainer

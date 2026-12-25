@@ -19,4 +19,7 @@ internal sealed record Ability
     public AbilityKind Kind { get; }
     public ActivePart? Active { get; }
     public IReadOnlyList<PassivePart> Passives { get; }
+
+    /// <summary>It needs the whole turn: it takes the place of the roll, or it works from this turn on.</summary>
+    public bool IsOnlyBeforeRoll { get => Kind == AbilityKind.ActiveTurn || field; init; }
 }

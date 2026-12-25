@@ -42,14 +42,14 @@ public sealed class EffectTests
     }
 
     [Fact]
-    public void Extra_roll_for_leaving_the_base_is_seen_until_it_is_rolled()
+    public void Extra_roll_for_leaving_the_base_is_for_any_pawn_and_not_an_effect()
     {
         _game.OnTrack(Other, 30).Roll(6).Move(Ally);
-        Assert.Equal([new StatusEffect(StatusEffects.ExtraRoll, 1, Ally)], _game[Ally].Effects);
+        Assert.Empty(_game[Ally].Effects);
         Assert.Null(_game.State.RollOnlyFor);
 
         _game.Roll(2);
-        Assert.Empty(_game[Ally].Effects);
+        Assert.True(_game.Can(new MovePawn(Other)));
         _game.Move(Ally);
         Assert.Empty(_game.Events.OfType<ExtraRollGranted>());
         Assert.Equal(1, _game.State.ActiveSeat);

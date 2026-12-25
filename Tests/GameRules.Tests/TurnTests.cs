@@ -177,7 +177,7 @@ public sealed class TurnTests
         game.Move(wizard);
 
         game.AssertOnTrack(wizard, 0);
-        Assert.Equal([new PawnLeftBase(wizard, new(PawnZone.Track, 0)), new EffectApplied(wizard, new(StatusEffects.ExtraRoll, 1, wizard)), new ExtraRollGranted(0)], game.Events);
+        Assert.Equal([new PawnLeftBase(wizard, new(PawnZone.Track, 0)), new ExtraRollGranted(0)], game.Events);
         Assert.Equal((0, TurnPhase.BeforeRoll), (game.State.ActiveSeat, game.State.Phase));
 
         game.Roll(4).Move(wizard);
