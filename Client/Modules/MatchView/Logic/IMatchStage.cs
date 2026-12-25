@@ -12,15 +12,14 @@ internal enum BoardObjectKind
 }
 
 /// <summary>One thing on the board, as the state has it.</summary>
-/// <param name="TurnsLeft"><c>null</c> when it lies there without a limit.</param>
-internal readonly record struct BoardObject(BoardObjectKind Kind, int TrackIndex, int OwnerSeat, int? TurnsLeft = null)
+internal readonly record struct BoardObject(BoardObjectKind Kind, int TrackIndex, int OwnerSeat)
 {
     /// <summary>Everything that lies on the board. A new kind needs only a line here.</summary>
     public static IEnumerable<BoardObject> In(GameView view) =>
     [
         .. view.Traps.Select(trap => new BoardObject(BoardObjectKind.Trap, trap.TrackIndex, trap.Owner.Seat)),
         .. view.Runes.Select(rune => new BoardObject(BoardObjectKind.Rune, rune.TrackIndex, rune.Owner.Seat)),
-        .. view.Fires.Select(fire => new BoardObject(BoardObjectKind.Fire, fire.TrackIndex, fire.Owner.Seat, fire.TurnsLeft)),
+        .. view.Fires.Select(fire => new BoardObject(BoardObjectKind.Fire, fire.TrackIndex, fire.Owner.Seat)),
     ];
 }
 

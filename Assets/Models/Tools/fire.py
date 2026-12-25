@@ -1,8 +1,10 @@
-"""Burning tile that Inferno leaves behind: a flat sign of a flame in a ring of the owner's colour. The origin is on the tile surface, a pawn can stand on it."""
+"""Fire rune that Inferno leaves behind: a flame in the circle of the runes, all in the owner's colour. The origin is on the tile surface, a pawn can stand on it."""
 import math
 
-from meshkit import PAINTED, PLAYER, WHITE, Builder, lathe, srgb
-from rune import ring
+from mathutils import Vector
+
+from meshkit import PLAYER, WHITE, Builder
+from rune import circle
 
 # Outlines on a field of 100 x 100 with y down: curves as (start, control, control, end), arcs of the round bottom as (centre, radii).
 OUTER = (((54, 5), (58, 24), (84, 38), (84, 64)), ((50, 64), (34, 31)), ((16, 64), (16, 50), (24, 44), (28, 32)),
@@ -35,11 +37,33 @@ def plate(points, bottom, top):
     return verts, [tuple(count + i for i in loop)] + [(a, b, count + b, count + a) for a, b in zip(loop, loop[1:] + loop[:1])]
 
 
+def frame_of(points, width, bottom, top):
+    """Line of the given width along the inside of a closed outline."""
+    count = len(points)
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1]))
+    if area < 0:
+        points = points[::-1]
+    inside = []
+    for i, p in enumerate(points):
+        before, after = Vector(points[i - 1]), Vector(points[(i + 1) % count])
+        here = Vector(p)
+        one, two = (here - before).normalized(), (after - here).normalized()
+        normals = Vector((-one.y, one.x)), Vector((-two.y, two.x))
+        middle = (normals[0] + normals[1]).normalized()
+        inside.append(here + middle * min(width / max(.3, middle.dot(normals[0])), width * 2))
+    verts = [(x, y, z) for z in (bottom, top) for ring_points in (points, inside) for x, y in ring_points]
+    faces = []
+    for i in range(count):
+        j = (i + 1) % count
+        o, n = 2 * count, count
+        faces += [(o + i, o + j, o + n + j, o + n + i), (i, j, o + j, o + i), (n + j, n + i, o + n + i, o + n + j)]
+    return verts, faces
+
+
 def build_fire(mats):
     b = Builder("Fire", mats)
-    verts, faces = ring(.425, .480)
-    b.add(verts, faces[:-2], PLAYER, WHITE, sharp=40)
-    b.add(*lathe([(.415, 0), (.408, .008), (.01, .008)], 40), PAINTED, srgb("#4a2030"), sharp=40)
-    b.add(*plate(outline(OUTER, .74), .008, .022), PAINTED, srgb("#ff7a1a"), sharp=30)
-    b.add(*plate(outline(INNER, .74), .022, .030), PAINTED, srgb("#ffe27a"), sharp=30)
-    return b.finish(ao_distance=.02)
+    circle(b)
+    outer, inner = outline(OUTER, .56), outline(INNER, .56)
+    b.add(*frame_of(outer, .030, .003, .024), PLAYER, WHITE, sharp=30)
+    b.add(*plate(inner, .003, .024), PLAYER, WHITE, sharp=30)
+    return b.finish(ao_distance=.12)

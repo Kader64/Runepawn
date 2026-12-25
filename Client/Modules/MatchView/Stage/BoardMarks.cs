@@ -11,8 +11,6 @@ internal sealed partial class BoardMarks : Node3D
     private readonly CylinderMesh _disc = new() { TopRadius = 0.3f, BottomRadius = 0.3f, Height = 0.04f, RadialSegments = 28, Rings = 1 };
     private readonly Dictionary<Color, StandardMaterial3D> _glows = [];
     private readonly Dictionary<int, (Node3D Shape, BoardObjectKind Kind, Color Owner)> _objects = [];
-    /// <summary>Size of each fire without the flicker.</summary>
-    private readonly Dictionary<int, float> _flames = [];
     private double _time;
 
     public override void _Ready()
@@ -25,11 +23,6 @@ internal sealed partial class BoardMarks : Node3D
         _time += delta;
         var size = 1 + 0.07f * Mathf.Sin((float)_time * 5);
         foreach (var mark in _marks.GetChildren().Cast<Node3D>()) mark.Scale = new Vector3(size, 1, size);
-        foreach (var (index, full) in _flames)
-        {
-            var now = full * (1 + 0.03f * Mathf.Sin((float)_time * 5 + index));
-            _objects[index].Shape.Scale = new Vector3(now, 1, now);
-        }
     }
 
     public void Clear()
@@ -58,20 +51,11 @@ internal sealed partial class BoardMarks : Node3D
         var shape = ModelLibrary.CreateObject(kind, owner);
         shape.Position = position;
         _objects[trackIndex] = (shape, kind, owner);
-        if (kind == BoardObjectKind.Fire) _flames[trackIndex] = 1;
         AddChild(shape);
-    }
-
-    /// <summary>A fire gets smaller before it goes out.</summary>
-    /// <param name="turns"><c>null</c> when the thing lies there without a limit.</param>
-    public void SetTurnsLeft(int trackIndex, int? turns)
-    {
-        if (_flames.ContainsKey(trackIndex) && turns is { } left) _flames[trackIndex] = left switch { <= 1 => 0.64f, 2 => 0.82f, _ => 1 };
     }
 
     public void RemoveObject(int trackIndex)
     {
-        _flames.Remove(trackIndex);
         if (_objects.Remove(trackIndex, out var old)) old.Shape.QueueFree();
     }
 

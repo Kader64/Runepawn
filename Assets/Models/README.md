@@ -15,7 +15,7 @@
 | `dice` | Die | 4.7k |
 | `trap` | Trapper's open bear trap | 1.3k |
 | `rune` | Runemage's rune, a shield in a magic circle | 1.5k |
-| `fire` | Inferno's fire on a tile, a flat sign of a flame in a ring of the owner's color | 1.5k |
+| `fire` | Inferno's fire on a tile, a flame in the magic circle of the rune | 1.5k |
 | `commander_oracle` | Oracle | 11.9k |
 | `commander_herald` | Herald | 12.2k |
 

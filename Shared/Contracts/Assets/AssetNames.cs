@@ -28,7 +28,7 @@ public static class ModelNames
     public const string Trap = "trap";
     /// <summary>A protective rune on a tile. Its ring has the color of the owner.</summary>
     public const string Rune = "rune";
-    /// <summary>A burning tile. Its ring has the color of the owner.</summary>
+    /// <summary>A burning tile: a rune with a flame in the color of the owner.</summary>
     public const string Fire = "fire";
 
     /// <summary>Node in the base model to which the head is attached.</summary>

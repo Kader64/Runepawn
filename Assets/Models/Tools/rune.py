@@ -21,8 +21,8 @@ def ring(inner, outer):
     return lathe([(outer, 0), (outer, .012), (outer - .008, .018), (inner + .008, .018), (inner, .012), (inner, 0)], 48)
 
 
-def build_rune(mats):
-    b = Builder("Rune", mats)
+def circle(b):
+    """Two rings with signs between them, the same for every rune."""
     for inner, outer in ((.432, .478), (.312, .342)):
         verts, faces = ring(inner, outer)
         b.add(verts, faces[:-2], PLAYER, WHITE, sharp=40)  # without the caps, so the tile is seen through the ring
@@ -30,5 +30,10 @@ def build_rune(mats):
         a = 2 * math.pi * k / 8
         place = Matrix.Translation((.390 * math.sin(a), .390 * math.cos(a), .003)) @ Matrix.Rotation(-a, 4, "Z")
         b.add(*strokes(SIGNS[k % 2], .032, .0125, .012), PLAYER, WHITE, matrix=place, sharp=30)
+
+
+def build_rune(mats):
+    b = Builder("Rune", mats)
+    circle(b)
     b.add(*strokes(SHIELD, .245, .040, .024), PLAYER, WHITE, matrix=Matrix.Translation((0, 0, .003)), sharp=30)
     return b.finish(ao_distance=.12)
