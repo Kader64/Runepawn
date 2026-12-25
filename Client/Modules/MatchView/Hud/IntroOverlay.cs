@@ -8,14 +8,16 @@ using Runepawn.Contracts.Client;
 namespace Runepawn.Client.MatchView.Hud;
 
 /// <summary>
-/// The whole screen before a match: all players, then who starts. More than two players see a draw first. A tap skips it.
+/// The whole screen before a match: all players, then the draw of who starts. A tap skips it.
 /// The design exists for a tall and for a short screen, and heights between them are interpolated.
 /// </summary>
 internal sealed partial class IntroOverlay : Control
 {
     private const float DesignWidth = 1080, Tall = 2400, Short = 1720;
-    /// <summary>How many times the light jumps between the players.</summary>
-    private const int Jumps = 12;
+    /// <summary>How fast a plate gets its light. The change is soft, so that nothing flickers.</summary>
+    private const float LightSpeed = 16;
+    /// <summary>The sound of the player on whom the light stops is higher.</summary>
+    private const float LastPitch = 1.35f;
     private static readonly Color Unlit = new(0.55f, 0.52f, 0.62f);
 
     private readonly Timeline _timeline;
@@ -31,7 +33,10 @@ internal sealed partial class IntroOverlay : Control
     private readonly TextureRect _versus = Look.Picture(Look.Ui(UiNames.Versus), default);
     private readonly Label _versusText = HudStyle.Outlined(HudStyle.Text(TextSize.Heading, HorizontalAlignment.Center), 24);
     private readonly Label _starts = HudStyle.Outlined(HudStyle.Text(TextSize.Strong, HorizontalAlignment.Center), 20);
+    private readonly AudioStreamPlayer _sound = new() { Name = "DrawSound", Bus = AudioBuses.Effects, MaxPolyphony = 3 };
     private CancellationTokenSource? _skip;
+    /// <summary>Who has the light. <c>null</c> while all have it.</summary>
+    private int? _lit;
 
     public IntroOverlay(Timeline timeline, ILocalizer localizer, Func<bool> isBoardPrepared) =>
         (_timeline, _localizer, _isBoardPrepared) = (timeline, localizer, isBoardPrepared);
@@ -52,8 +57,17 @@ internal sealed partial class IntroOverlay : Control
         foreach (var part in new Control[] { _title, _ornament, _versus, _starts }) _content.AddChild(part);
         _versus.AddChild(_versusText);
         _versusText.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var sound = $"{AssetFolders.Sounds}{SoundNames.DrawLight}.wav";
+        if (ResourceLoader.Exists(sound)) _sound.Stream = GD.Load<AudioStream>(sound);
+        AddChild(_sound);
         Resized += Arrange;
         Arrange();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Visible) return;
+        for (var i = 0; i < _plates.Count; i++) _plates[i].Modulate = _plates[i].Modulate.Lerp(LightOf(i), 1 - Mathf.Exp(-LightSpeed * (float)delta));
     }
 
     public override void _GuiInput(InputEvent input)
@@ -68,7 +82,7 @@ internal sealed partial class IntroOverlay : Control
         ShowPlayers(players);
         _starts.Text = "";
         Arrange();
-        Light(null);
+        _lit = null;
         Visible = true;
 
         using var skip = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
@@ -80,10 +94,8 @@ internal sealed partial class IntroOverlay : Control
             // Preparing the board holds up single frames. Nothing moves here yet, so the player does not see it.
             await _timeline.WaitUntilAsync(_isBoardPrepared, MatchTuning.IntroPreparationSeconds, skip.Token);
 
-            // Between two players the jumping light would only make both plates flicker.
-            if (players.Count > 2) await DrawAsync(players.Count, starting, skip.Token);
+            await DrawAsync(players.Count, starting, skip.Token);
 
-            Light(starting);
             _starts.Text = starting == 0
                 ? _localizer.Translate("matchview.intro.you_start")
                 : _localizer.Translate("matchview.intro.opponent_starts", players[starting].Name);
@@ -103,11 +115,15 @@ internal sealed partial class IntroOverlay : Control
     private Task DrawAsync(int players, int starting, CancellationToken cancellation)
     {
         _starts.Text = _localizer.Translate("matchview.intro.draw");
+        var last = -1;
         return _timeline.PlayAsync(MatchTuning.IntroDrawSeconds, t =>
         {
-            // Slows down and stops on the player drawn by the server.
-            var jump = Mathf.Min(Jumps, Mathf.FloorToInt((1 - (1 - t) * (1 - t)) * (Jumps + 1)));
-            Light(((starting + jump - Jumps) % players + players) % players);
+            var jump = StartingDraw.JumpAt(t);
+            if (jump == last) return;
+            last = jump;
+            _lit = StartingDraw.PlayerAt(jump, players, starting);
+            _sound.PitchScale = jump == StartingDraw.Jumps ? LastPitch : 1;
+            _sound.Play();
         }, cancellation);
     }
 
@@ -128,11 +144,8 @@ internal sealed partial class IntroOverlay : Control
         _content.MoveChild(_versus, -1);
     }
 
-    /// <summary>Darkens everyone but the player with the light. Without a draw all are lit.</summary>
-    private void Light(int? index)
-    {
-        for (var i = 0; i < _plates.Count; i++) _plates[i].Modulate = index is null || index == i ? Colors.White : Unlit;
-    }
+    /// <summary>Everyone but the player with the light is dark.</summary>
+    private Color LightOf(int player) => _lit is null || _lit == player ? Colors.White : Unlit;
 
     /// <summary>The overlay covers the whole screen, and its parent is the area safe for texts.</summary>
     private void Arrange()

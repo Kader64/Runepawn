@@ -13,7 +13,7 @@ internal sealed record MatchTiming(
         Turn: TimeSpan.FromSeconds(20),
         Warning: TimeSpan.FromSeconds(30),
         Join: TimeSpan.FromSeconds(10),
-        Intro: TimeSpan.FromSeconds(4),
+        Intro: TimeSpan.FromSeconds(6),
         BotDecision: TimeSpan.FromSeconds(1.5),
         Save: TimeSpan.FromSeconds(5));
 }

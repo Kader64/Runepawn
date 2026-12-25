@@ -3,17 +3,13 @@ using Runepawn.Contracts.Game;
 
 namespace Runepawn.Client.MatchView.Logic;
 
-/// <summary>Turns one server event into what the player sees. Knows no rules.</summary>
+/// <summary>Turns one server event into what the player sees. Knows no rules. The start of the game is left to <see cref="MatchSession"/>.</summary>
 internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef, AbilityId?> abilityOf)
 {
     public async Task PlayAsync(GameEvent gameEvent, int viewerSeat, CancellationToken cancellation)
     {
         switch (gameEvent)
         {
-            case GameStarted started:
-                await hud.ShowIntroAsync(started.StartingSeat, cancellation);
-                break;
-
             case TurnStarted turn:
                 hud.ShowActiveSeat(turn.Seat);
                 await stage.WaitAsync(hud.ShowRound(turn.Round) ? MatchTuning.RoundNewsSeconds : MatchTuning.TurnSeconds, cancellation);

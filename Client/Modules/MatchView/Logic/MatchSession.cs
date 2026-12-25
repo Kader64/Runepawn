@@ -31,6 +31,7 @@ internal sealed class MatchSession(
     private CatalogResponse? _catalog;
     private CancellationTokenSource _playback = new();
     private bool _isPlaying;
+    private bool _isIntroPlaying;
 
     private MatchId? _match;
     private int _viewerSeat;
@@ -215,6 +216,7 @@ internal sealed class MatchSession(
         _playback.Cancel();
         _playback = new CancellationTokenSource();
         _queue.Clear();
+        _isIntroPlaying = false;
 
         _viewerSeat = snapshot.View.ViewerSeat;
         _lastEvent = snapshot.LastEventNumber;
@@ -254,7 +256,7 @@ internal sealed class MatchSession(
     private void Enqueue(ServerMessage message)
     {
         _queue.Enqueue(new Received(message, now()));
-        if (_isPlaying) stage.SetSpeed(MatchTuning.CatchUpSpeed);
+        if (_isPlaying) stage.SetSpeed(PlaybackSpeed);
         else _ = PlayQueueAsync(_playback.Token);
     }
 
@@ -265,14 +267,14 @@ internal sealed class MatchSession(
         {
             while (_queue.TryDequeue(out var received))
             {
-                stage.SetSpeed(_queue.Count > 0 ? MatchTuning.CatchUpSpeed : 1);
+                stage.SetSpeed(PlaybackSpeed);
                 switch (received.Message)
                 {
                     case MatchSnapshot snapshot:
                         stage.ShowState(snapshot.View);
                         hud.ShowActiveSeat(snapshot.View.ActiveSeat);
                         Apply(snapshot.View, snapshot.Prompt, received.At + snapshot.TurnTimeLeftMs);
-                        if (IsNewMatch(snapshot.View)) await hud.ShowIntroAsync(snapshot.View.ActiveSeat, cancellation);
+                        if (IsNewMatch(snapshot.View)) await PlayIntroAsync(snapshot.View.ActiveSeat, cancellation);
                         _introShown = true;
                         break;
 
@@ -283,8 +285,12 @@ internal sealed class MatchSession(
                         foreach (var gameEvent in update.Events)
                         {
                             if (gameEvent is GameStarted && _introShown) continue;
-                            _introShown |= gameEvent is GameStarted;
-                            await PlayEventAsync(gameEvent, cancellation);
+                            if (gameEvent is GameStarted started)
+                            {
+                                _introShown = true;
+                                await PlayIntroAsync(started.StartingSeat, cancellation);
+                            }
+                            else await PlayEventAsync(gameEvent, cancellation);
                         }
                         // The view is the truth. After correct events this changes nothing on the board.
                         stage.ShowState(update.View);
@@ -316,6 +322,18 @@ internal sealed class MatchSession(
                 _ = MakeOnlyMoveAsync(cancellation);
             }
         }
+    }
+
+    private float PlaybackSpeed => _queue.Count > 0 && !_isIntroPlaying ? MatchTuning.CatchUpSpeed : 1;
+
+    /// <summary>Always at the normal speed: the first turn arrives during it in every match, and the server gives extra time for it.</summary>
+    private async Task PlayIntroAsync(int startingSeat, CancellationToken cancellation)
+    {
+        _isIntroPlaying = true;
+        stage.SetSpeed(PlaybackSpeed);
+        await hud.ShowIntroAsync(startingSeat, cancellation);
+        _isIntroPlaying = false;
+        stage.SetSpeed(PlaybackSpeed);
     }
 
     /// <summary>Moves for a player who has nothing to choose. A tap in the meantime is faster and wins.</summary>

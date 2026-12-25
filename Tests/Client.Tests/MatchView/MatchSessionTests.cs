@@ -122,6 +122,20 @@ public sealed class MatchSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Intro_keeps_its_speed_when_the_first_turn_is_already_waiting()
+    {
+        await _session.StartAsync();
+        _bus.Publish(new MatchSnapshot(Match, [], View(1), 0, 20_000, null));
+        _bus.Publish(Update(1, View(1), null, new GameStarted(0), new DiceRolled(1, 4, false)));
+
+        Assert.Equal([0], _hud.Intros);
+        Assert.Equal(1, _stage.Speed);
+        Finish();
+        Assert.Equal([0], _hud.Intros);
+        Assert.Equal(["roll 4"], _stage.Played);
+    }
+
+    [Fact]
     public async Task Updates_play_in_order_and_the_player_acts_only_after_the_last_one()
     {
         await EnterAsync();

@@ -39,7 +39,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
     {
         await using var module = await StartModuleAsync();
         var match = await TestMatch.StartAsync(module);
-        match.Pass(24);
+        match.Pass(26);
 
         Assert.Equal(ErrorCode.StaleAction, await match.SubmitAsync(match.A, 1, new RollDice()));
     }
@@ -52,7 +52,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
         var match = await TestMatch.StartAsync(module);
         match.Pass(15);
         await match.ActAsync(match.A, new RollDice());
-        Assert.Equal(9_000, match.SentTo<MatchUpdate>(match.A)[^1].TurnTimeLeftMs);
+        Assert.Equal(11_000, match.SentTo<MatchUpdate>(match.A)[^1].TurnTimeLeftMs);
 
         await match.ActAsync(match.A, MoveA);
 
@@ -68,7 +68,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
         module.Dice.Enqueue(6);
         var match = await TestMatch.StartAsync(module);
 
-        match.Pass(24);
+        match.Pass(26);
 
         Assert.IsType<ExtraRollGranted>(match.EventsOf(match.A)[^1]);
         Assert.Equal(2, match.PromptOf(match.A)!.ActionNumber);
@@ -81,7 +81,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
         await using var module = await StartModuleAsync();
         var match = await TestMatch.StartAsync(module);
         await match.ActAsync(match.A, new RollDice());
-        match.Pass(24);
+        match.Pass(26);
         Assert.Empty(match.SentTo<InactivityWarning>(match.A));
 
         match.Pass(20);
@@ -95,7 +95,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
     {
         await using var module = await StartModuleAsync();
         var match = await TestMatch.StartAsync(module);
-        match.Pass(24);
+        match.Pass(26);
         match.Pass(10);
         await match.PlayTurnAsync(match.B);
         match.Pass(19.9);
@@ -129,7 +129,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
     {
         await using var module = await StartModuleAsync();
         var match = await TestMatch.StartAsync(module);
-        match.Pass(24);
+        match.Pass(26);
         await match.PlayTurnAsync(match.B);
         var snapshots = match.SentTo<MatchSnapshot>(match.A).Count;
 
@@ -230,7 +230,7 @@ public sealed class TimeTests(Database database) : IClassFixture<Database>
     private static async Task<TestMatch> StartWithBotForAAsync(TestModule module)
     {
         var match = await TestMatch.StartAsync(module);
-        match.Pass(24);
+        match.Pass(26);
         match.Pass(15);
         await match.PlayTurnAsync(match.B);
         match.Pass(15);

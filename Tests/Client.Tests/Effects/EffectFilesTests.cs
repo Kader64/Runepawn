@@ -21,7 +21,7 @@ public sealed class EffectFilesTests
     public void Effect_scenes_match_the_contracts() => AssertNames(Effects.Concat(EffectNames.StatusLoops.Select(EffectNames.Status)), AssetFolders.Effects, ".tscn");
 
     [Fact]
-    public void Sounds_match_the_contracts() => AssertNames(Effects.Append(SoundNames.ButtonPress), AssetFolders.Sounds, ".wav");
+    public void Sounds_match_the_contracts() => AssertNames(Effects.Append(SoundNames.ButtonPress).Append(SoundNames.DrawLight), AssetFolders.Sounds, ".wav");
 
     [Fact]
     public void Import_settings_are_committed()
