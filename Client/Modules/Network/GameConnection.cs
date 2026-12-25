@@ -64,7 +64,7 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
     // Cancelling works until the call is sent. After that the server acts on it anyway, so the result must be awaited.
 
     public Task<Result> JoinQueueAsync(GameMode mode, int bots = 0, CancellationToken cancellationToken = default) =>
-        Task.Run(() => QueueCallAsync(async () =>
+        QueueCallAsync(async () =>
         {
             var connected = await ConnectAsync(cancellationToken);
             if (!connected.IsSuccess) return connected;
@@ -79,16 +79,16 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
                 else if (_search == Search.Requested) _search = result.IsSuccess ? Search.Active : Search.None;
             }
             return result;
-        }, cancellationToken), cancellationToken);
+        }, cancellationToken);
 
     public Task<Result> LeaveQueueAsync(CancellationToken cancellationToken = default) =>
-        Task.Run(() => QueueCallAsync(async () =>
+        QueueCallAsync(async () =>
         {
             var result = await InvokeAsync(GameHub.LeaveQueue, new LeaveQueueRequest());
             if (result.IsSuccess)
                 lock (_lock) _search = Search.None;
             return result;
-        }, cancellationToken), cancellationToken);
+        }, cancellationToken);
 
     public Task<Result<LeavePenaltyResponse>> GetLeavePenaltyAsync(CancellationToken cancellationToken = default) =>
         Task.Run(() => _session.SendAsync<LeavePenaltyResponse>(HttpMethod.Get, ApiRoutes.LeavePenalty, null, cancellationToken),
@@ -145,18 +145,25 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
         if (hub is not null) await DisposeQuietlyAsync(hub);
     }
 
-    /// <summary>Joining and leaving the queue wait for each other, so a quick cancel cannot overtake the search it cancels.</summary>
-    private async Task<Result> QueueCallAsync(Func<Task<Result>> call, CancellationToken cancellationToken)
+    /// <summary>
+    /// Joining and leaving the queue wait for each other, so a quick cancel cannot overtake the search it cancels. The place in the line is
+    /// taken before the thread pool gets the work, because the pool may start a later call first.
+    /// </summary>
+    private Task<Result> QueueCallAsync(Func<Task<Result>> call, CancellationToken cancellationToken)
     {
-        await _queueCalls.WaitAsync(cancellationToken);
-        try
+        var turn = _queueCalls.WaitAsync(cancellationToken);
+        return Task.Run(async () =>
         {
-            return await call();
-        }
-        finally
-        {
-            _queueCalls.Release();
-        }
+            await turn;
+            try
+            {
+                return await call();
+            }
+            finally
+            {
+                _queueCalls.Release();
+            }
+        });
     }
 
     /// <summary>Opens the connection unless it is open, and returns to the match if there is one.</summary>

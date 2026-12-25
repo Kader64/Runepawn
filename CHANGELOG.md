@@ -24,6 +24,7 @@ What players notice in each version, newest first. Every such change adds its li
 - A match of four gives more points for the level, and they depend on the place: 250, 190, 150 or 120. Before, it was 100 for a win and 60 for any other place, as in 1v1.
 - A touch of your name in the menu opens your profile: level, collection, statistics of every mode, favorite pawns and commander, and the last matches with the points they gave.
 - The name can be changed in the profile, once a day.
+- A search cancelled right after it began could go on in the server. Now it always ends.
 
 ## 0.8.1 (2026-12-25)
 
