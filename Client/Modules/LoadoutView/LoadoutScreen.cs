@@ -29,6 +29,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
     private ILocalizer _texts = null!;
     private IScreenNavigator _navigator = null!;
     private readonly CharacterWindow _details = new() { Name = "Details" };
+    private readonly NewItems _new = new() { Name = "New" };
     private PawnCase _case = null!;
 
     private AbilityFilter _filter = AbilityFilter.All;
@@ -54,6 +55,8 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
 
         _details.Setup(_texts);
         AddChild(_details);
+        _new.Setup(_texts);
+        AddChild(_new);
 
         // As a tab, the menu draws the background and its own bar is the way out.
         var isTab = _navigator.Current != ScreenId.Loadout;
@@ -107,7 +110,8 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
 
     public bool HandleBackButton()
     {
-        if (_details.Visible) _details.Close();
+        if (_new.Visible) _new.Close();
+        else if (_details.Visible) _details.Close();
         else if (_incoming is not null) SetIncoming(null);
         else return false;
         return true;
@@ -250,45 +254,54 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         else _editor.RetrySave();
     }
 
-    /// <param name="isNew">Just bought.</param>
-    private void ShowPawn(PawnDefinition pawn, bool isNew = false)
+    private void ShowPawn(PawnDefinition pawn)
     {
         SetIncoming(null);
         if (!_editor.Owns(pawn.Id))
         {
-            _details.Open(pawn, SetOf(pawn), Offer(_editor.PriceOf(pawn.Id), currency => _editor.BuyAsync(pawn.Id, currency, _closed.Token), () => ShowPawn(pawn, isNew: true)));
+            _details.Open(pawn, SetOf(pawn), Offer(_editor.PriceOf(pawn.Id), currency => _editor.BuyAsync(pawn.Id, currency, _closed.Token), () => ShowNewPawn(pawn)));
             return;
         }
         CharacterAction action =
             _editor.SlotOf(pawn.Id) >= 0 ? new("loadout.action.remove", false, () => _editor.Remove(pawn.Id))
             : _editor.MissingPawns > 0 ? new("loadout.action.add", true, () => _editor.Add(pawn.Id))
             : new("loadout.action.swap", true, () => StartSwap(pawn.Id));
-        _details.Open(pawn, SetOf(pawn), Owned(action, isNew));
+        _details.Open(pawn, SetOf(pawn), new CharacterOptions(action));
     }
 
-    private void ShowCommander(CommanderDefinition commander, bool isNew = false)
+    private void ShowCommander(CommanderDefinition commander)
     {
         SetIncoming(null);
         if (!_editor.Owns(commander.Id))
         {
-            _details.Open(commander, Offer(_editor.PriceOf(commander.Id), currency => _editor.BuyAsync(commander.Id, currency, _closed.Token), () => ShowCommander(commander, isNew: true)));
+            _details.Open(commander, Offer(_editor.PriceOf(commander.Id), currency => _editor.BuyAsync(commander.Id, currency, _closed.Token), () => _new.Open(new NewCharacters([], commander), onClosed: () => ShowCommander(commander))));
             return;
         }
-        _details.Open(commander, Owned(
-            _editor.Commander == commander.Id ? new("loadout.action.remove", false, _editor.RemoveCommander) : new("loadout.action.choose", true, () => _editor.Choose(commander.Id)), isNew));
+        _details.Open(commander, new CharacterOptions(
+            _editor.Commander == commander.Id ? new("loadout.action.remove", false, _editor.RemoveCommander) : new("loadout.action.choose", true, () => _editor.Choose(commander.Id))));
     }
 
-    private static CharacterOptions Owned(CharacterAction? action, bool isNew) => new(action, Note: isNew ? "ui.buy.owned" : null, IsGoodNote: true);
+    /// <summary>After it the window of the pawn comes back, now with what can be done with it.</summary>
+    private void ShowNewPawn(PawnDefinition pawn)
+    {
+        var set = SetOf(pawn);
+        _new.Open(new NewCharacters([pawn], Set: set, OwnedInSet: set?.Pawns.Count(_editor.Owns) ?? 0, CompletedSetRunes: _editor.CompletedSetRunes),
+            onClosed: () => ShowPawn(pawn));
+    }
 
     /// <param name="price"><c>null</c> when the character is not for sale, or the shop did not answer.</param>
-    /// <param name="onBought">Opens the window again, now with what can be done with the character.</param>
+    /// <param name="onBought">Shows the new character. The window gives way to it.</param>
     private CharacterOptions Offer(Price? price, Func<Currency, Task<Error?>> buy, Action onBought)
     {
         if (price is null || _editor.Wallet is not { } wallet) return new(Note: "ui.status.coming");
         return new(Payment: new Payment(price, wallet, Payment.Both, async currency =>
         {
             var error = await buy(currency);
-            if (error is null && !_closed.IsCancellationRequested) onBought();
+            if (error is null && !_closed.IsCancellationRequested)
+            {
+                _details.Visible = false;
+                onBought();
+            }
             return error;
         }));
     }

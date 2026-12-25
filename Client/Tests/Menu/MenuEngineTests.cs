@@ -271,6 +271,66 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         Equal(2, pager.Page);
     }
 
+    /// <summary>The finger as a phone sends it: every event as a mouse and then as a touch.</summary>
+    [EngineTest]
+    public async Task Finger_turns_the_page_or_scrolls_its_list_but_never_both()
+    {
+        var size = new Vector2I(1080, 1920);
+        var view = new SubViewport { Size = size };
+        var pager = new TabPager { Size = size };
+        AddChild(view);
+        view.AddChild(pager);
+        var list = AddList(pager);
+        pager.AddChild(new Control());
+        pager.GoTo(0, animate: false);
+        await NextFrameAsync();
+        await NextFrameAsync();
+
+        // Sideways first, then far up without lifting the finger.
+        await DragAsync(new(-60, 0), new(-60, 10), new(-60, -150), new(-60, -150), new(-60, -150));
+        Equal(0, list.ScrollVertical);
+        Equal(1, pager.Page);
+
+        pager.GoTo(0, animate: false);
+        await NextFrameAsync();
+        await DragAsync(new(0, -60), new(10, -60), new(-150, -60), new(-150, -60), new(-150, -60));
+        Check(list.ScrollVertical > 100, $"The list did not follow the finger: {list.ScrollVertical}.");
+        Equal(0, pager.Page);
+        view.Free();
+
+        async Task DragAsync(params Vector2[] steps)
+        {
+            var at = new Vector2(800, 1200);
+            Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, ButtonMask = MouseButtonMask.Left, Pressed = true, Position = at, GlobalPosition = at });
+            Push(new InputEventScreenTouch { Pressed = true, Position = at });
+            foreach (var step in steps)
+            {
+                at += step;
+                Push(new InputEventMouseMotion { ButtonMask = MouseButtonMask.Left, Position = at, GlobalPosition = at, Relative = step });
+                Push(new InputEventScreenDrag { Position = at, Relative = step });
+                await NextFrameAsync();
+            }
+            Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = at, GlobalPosition = at });
+            Push(new InputEventScreenTouch { Pressed = false, Position = at });
+            await NextFrameAsync();
+
+            void Push(InputEvent input) => view.PushInput(input, inLocalCoords: true);
+        }
+
+        static SpringScroll AddList(Control parent)
+        {
+            var list = new SpringScroll { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+            var page = new SpringPage();
+            var column = new Control { Name = "Column", CustomMinimumSize = new Vector2(1080, 6000), MouseFilter = Control.MouseFilterEnum.Pass };
+            page.AddChild(column);
+            column.Owner = page;
+            column.UniqueNameInOwner = true;
+            list.AddChild(page);
+            parent.AddChild(list);
+            return list;
+        }
+    }
+
     [EngineTest]
     public async Task Back_button_cancels_the_search_then_leaves_the_app()
     {

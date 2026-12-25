@@ -393,6 +393,10 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Press(Price(Currency.Crowns));
         await NextFrameAsync();
 
+        Check(New.Visible && !Details.Visible, "The new pawn must be shown, as in the shop.");
+        Check(New.FindChild("Action", owned: false) is null, "The player is already in the loadout.");
+        Press((Button)New.FindChild("Back", owned: false));
+        Check(!New.Visible, "The page must close.");
         Check(Details.Visible && !Details.GetNode<Control>("Balances").Visible, "The window now shows what to do with the pawn.");
         Check(!Cards("%PawnGrid")[4].HasNode("Price"), "The card in the list is bright.");
         Press(Action);
@@ -417,6 +421,9 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
             Press(Price(Currency.Crowns));
             await ToSignal(GetTree().CreateTimer(0.15), SceneTreeTimer.SignalName.Timeout);
 
+            Check(New.Visible, "The new pawn must be shown.");
+            _screen.HandleBackButton();
+            await NextFrameAsync();
             Check(Details.FindChildren("Action", owned: false).Count == 1, "The pawn was not bought.");
             var frame = Details.Frame.GetGlobalRect();
             var (above, below) = (frame.Position.Y - 60, 2340 - 16 - frame.End.Y);
@@ -436,6 +443,8 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Press(Cards("%CommanderGrid")[1]);
         Press(Price(Currency.Runes));
         await NextFrameAsync();
+        Check(New.Visible, "The new commander must be shown.");
+        _screen.HandleBackButton();
         Press(Action);
 
         Equal(Commanders.Herald, _client.Stored.Commander);
@@ -585,6 +594,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
     private List<Button> SetFilters => Cards("%SetFilters");
 
     private CharacterWindow Details => _screen.GetNode<CharacterWindow>("Details");
+    private NewItems New => _screen.GetNode<NewItems>("New");
     private PriceButton Price(Currency currency) => Details.FindChildren(currency.ToString(), "Button", owned: false).OfType<PriceButton>().Single();
     private Button Action => Find<Button>("Action");
     private T Find<T>(string name) where T : Node => Details.FindChildren(name, owned: false).OfType<T>().Single();

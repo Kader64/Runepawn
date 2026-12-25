@@ -45,9 +45,8 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
             window.Setup(_texts);
             AddChild(window);
         }
-        _new.Setup(_state, _texts);
+        _new.Setup(_texts);
         AddChild(_new);
-        _new.LoadoutPressed += () => _events.Publish(new TabRequested(ScreenId.Loadout));
 
         GetNode<ScreenMessage>("%Message").RetryPressed += Load;
         var clock = new Godot.Timer { WaitTime = 1, Autostart = true };
@@ -294,7 +293,9 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
             if (bought is not null && !_closed.IsCancellationRequested)
             {
                 window.Visible = false;
-                _new.Open(bought);
+                var shelf = bought.Pawns.Count > 0 ? _state.ShelfOf(bought.Pawns[0].Id) : null;
+                _new.Open(new NewCharacters(bought.Pawns, bought.Commander, shelf?.Set, shelf?.Owned ?? 0, bought.CompletedSetRunes),
+                    new CharacterAction("shop.to_loadout", true, () => _events.Publish(new TabRequested(ScreenId.Loadout))));
             }
             return error;
         });

@@ -28,6 +28,7 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `TitledWindow` | A `SheetWindow` with a title, a line and up to two buttons, for questions, choices and messages. The windows of the menu and of the match are such windows |
 | `OfferWindow` | A `SheetWindow` that can take a payment: the balances above it, the buttons with prices and the note about what is missing |
 | `CharacterWindow` | An `OfferWindow` about one pawn or commander. The same on every screen, only its end differs: an action, or a note and the prices |
+| `NewItems` | What the player has just bought, over the whole screen with the turning rays. The same after a purchase in the shop and in the loadout |
 | `WindowButtons` | The main and the second button at the bottom of a window |
 | `FoldLine` | A line with an arrow that unfolds and folds the text above it |
 | `CharacterCard` | Drawn card of a character. Dark when nothing can be done with it on this screen. In a match without a name |
@@ -73,7 +74,7 @@ Each is used in one module, some of them on several screens of it. Move it here 
 | `Menu` | `LanguageWindow`, `ModeWindow` | Two `TitledWindow`s with a choice |
 | `LoadoutView` | `CollectionCard`, `PawnCase` | A card with its state or price, and the case with the loadout and its tabs |
 | `ShopView` | `ShopPage` | The `SpringPage` of the shop |
-| `ShopView` | `Wall`, `NewItems`, `SetWindow` | The wall of the shop, what the player has just bought, and the window of a set |
+| `ShopView` | `Wall`, `SetWindow` | The wall of the shop, and the window of a set |
 | `MatchView` | `PlayerBanner`, `OpponentRow`, `CommanderButton` | A player during a match, all opponents, and the viewer's commander |
 | `MatchView` | `PlayerPlate`, `ResultRow` | Players before and after a match |
 | `MatchView` | `CardRow`, `PlayingCard`, `PawnCard` | The pawns of the player during a match, and what one of them can do |

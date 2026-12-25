@@ -12,10 +12,5 @@
   "shop.whole_set": "Whole set",
   "shop.buy.set": "All the missing pawns at once, cheaper than one by one.",
   "shop.buy.separately": "One by one: {0}",
-  "shop.new.pawn": "New pawn!",
-  "shop.new.pawns": "New pawns!",
-  "shop.new.commander": "New commander!",
-  "shop.new.bonus": "Set complete: +{0}",
-  "shop.new.to_loadout": "To the loadout",
-  "shop.new.back": "Back"
+  "shop.to_loadout": "To the loadout"
 }

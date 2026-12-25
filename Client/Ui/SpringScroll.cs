@@ -35,6 +35,7 @@ internal sealed partial class SpringScroll : ScrollContainer
         switch (input)
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } press:
+                _touch = Touch.None;
                 if (!IsVisibleInTree() || !GetGlobalRect().HasPoint(press.Position)) break;
                 _spring?.Kill();
                 (_touch, _start, _startScroll) = (Touch.Undecided, press.Position, ScrollVertical);
@@ -45,10 +46,12 @@ internal sealed partial class SpringScroll : ScrollContainer
                 drag.Relative = OneWay(drag);
                 break;
             case InputEventMouseMotion motion when _touch != Touch.None:
-                OnMove(motion.Position - _start);
+                OnMove(motion.Position);
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false }:
-                _touch = Touch.None;
+                // Pages that take a sideways swipe release the pressed button while the finger is still down. The list has to stand still
+                // until the next touch, not only until this release.
+                if (_touch != Touch.Sideways) _touch = Touch.None;
                 Release();
                 break;
         }
@@ -60,7 +63,10 @@ internal sealed partial class SpringScroll : ScrollContainer
 
     private void Decide(Vector2 moved)
     {
-        if (_touch == Touch.Undecided && Swipe.IsDecided(moved)) _touch = Swipe.IsSideways(moved) ? Touch.Sideways : Touch.Dragging;
+        if (_touch != Touch.Undecided || !Swipe.IsDecided(moved)) return;
+        _touch = Swipe.IsSideways(moved) ? Touch.Sideways : Touch.Dragging;
+        // The list has not moved until now, so the finger pulls it from here.
+        _start += moved;
     }
 
     /// <summary>What is left of the movement. Only the first finger scrolls.</summary>
@@ -68,16 +74,18 @@ internal sealed partial class SpringScroll : ScrollContainer
     {
         (not 0, _) => Vector2.Zero,
         (_, Touch.Dragging) => new Vector2(0, drag.Relative.Y),
+        // Nothing moves before the direction is known.
+        (_, Touch.Undecided) => Vector2.Zero,
         (_, Touch.Sideways) => new Vector2(drag.Relative.X, 0),
         _ => drag.Relative,
     };
 
-    private void OnMove(Vector2 moved)
+    private void OnMove(Vector2 position)
     {
-        Decide(moved);
+        Decide(position - _start);
         if (_touch != Touch.Dragging) return;
 
-        var wanted = _startScroll - moved.Y;
+        var wanted = _startScroll - (position.Y - _start.Y);
         var beyond = wanted - Math.Clamp(wanted, 0, End);
         // The list has to be at that end, which it is not when the finger went there faster than the list.
         if (beyond > 0 && ScrollVertical < End - 1 || beyond < 0 && ScrollVertical > 1) beyond = 0;

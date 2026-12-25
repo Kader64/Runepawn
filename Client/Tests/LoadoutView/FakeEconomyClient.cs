@@ -13,6 +13,8 @@ internal sealed class FakeEconomyClient : IEconomyClient
     public ErrorCode? Failure { get; set; }
     /// <summary>When set, a purchase waits for this task.</summary>
     public Task? PurchaseGate { get; set; }
+    /// <summary>Runes that come with the next purchase, as for a completed set.</summary>
+    public int SetReward { get; set; }
     public int Requests { get; private set; }
     public int Purchases { get; private set; }
 
@@ -41,6 +43,7 @@ internal sealed class FakeEconomyClient : IEconomyClient
         if (amount != (isCrowns ? prices[id] : prices[id] / 10)) return Result<ShopResponse>.Fail(ErrorCode.PriceChanged);
         if (amount > (isCrowns ? Wallet.Crowns : Wallet.Runes)) return Result<ShopResponse>.Fail(ErrorCode.NotEnoughCurrency);
         Wallet = isCrowns ? Wallet with { Crowns = Wallet.Crowns - amount } : Wallet with { Runes = Wallet.Runes - amount };
+        Wallet = Wallet with { Runes = Wallet.Runes + SetReward };
         prices.Remove(id);
         return Result<ShopResponse>.Ok(Shop());
     }

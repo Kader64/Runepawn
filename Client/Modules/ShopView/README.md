@@ -30,10 +30,10 @@ The shop: today's offers and gift, the sets of pawns and the commanders, on the 
 | --- | --- |
 | `ShopState` | Everything the shop knows and does, without Godot types |
 | `ShopScreen` | The list and the strip with balances |
-| `SetWindow`, `NewItems` | The window that sells a whole set and the page after a purchase, both over the whole screen |
+| `SetWindow` | The window that sells a whole set |
 | `ShopPage`, `Wall` | The page of the list and the wall behind it |
 
-The window of a character, cards, plates, buttons and the list are shared components from [`Client/Ui`](../../Ui/README.md).
+The window of a character, the page after a purchase (`NewItems`), cards, plates, buttons and the list are shared components from [`Client/Ui`](../../Ui/README.md).
 
 The distances are in [`Docs/ui-style.md`](../../../Docs/ui-style.md).
 
