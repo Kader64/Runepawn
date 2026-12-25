@@ -33,6 +33,8 @@ namespace Runepawn.Contracts.Game;
 [JsonDerivedType(typeof(RunePlaced), "runePlaced")]
 [JsonDerivedType(typeof(RuneUsed), "runeUsed")]
 [JsonDerivedType(typeof(RuneRemoved), "runeRemoved")]
+[JsonDerivedType(typeof(FirePlaced), "firePlaced")]
+[JsonDerivedType(typeof(FireRemoved), "fireRemoved")]
 [JsonDerivedType(typeof(PlayerFinished), "playerFinished")]
 public abstract record GameEvent;
 
@@ -114,8 +116,6 @@ public enum EffectRemovalReason
     /// <summary>The player cured the pawn after rolling a 6.</summary>
     Cured,
     EnteredHomeLane,
-    /// <summary>The pawn moved, or what caused the effect is gone.</summary>
-    Escaped,
     Captured,
     ReachedHome,
 }
@@ -149,6 +149,12 @@ public sealed record RuneUsed(PawnRef Owner, int TrackIndex, PawnRef Pawn) : Gam
 
 /// <summary>The rune disappeared without being used.</summary>
 public sealed record RuneRemoved(PawnRef Owner, int TrackIndex) : GameEvent;
+
+/// <summary>A pawn left a burning tile behind it. What lay there comes as removed first.</summary>
+public sealed record FirePlaced(PawnRef Owner, int TrackIndex) : GameEvent;
+
+/// <summary>The fire went out or something else was placed there. Capturing a pawn does not put it out.</summary>
+public sealed record FireRemoved(PawnRef Owner, int TrackIndex) : GameEvent;
 
 /// <summary>The player brought all pawns to Home and has no more turns.</summary>
 /// <param name="Place">1 is the winner. The match goes on until only one player has not finished.</param>

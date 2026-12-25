@@ -50,7 +50,9 @@ internal static class Samples
 
     private static readonly RuneState[] Runes = [new(Mine, 14)];
 
-    private static readonly GameView View = new(0, 0, 9, TurnPhase.ChooseMove, 6, Seats, Traps, [1], Mine) { Runes = Runes, Round = 5, DoubleMovesFromRound = 31, LastRound = 60 };
+    private static readonly FireState[] Fires = [new(Mine, 16, 2)];
+
+    private static readonly GameView View = new(0, 0, 9, TurnPhase.ChooseMove, 6, Seats, Traps, [1], Mine) { Runes = Runes, Fires = Fires, Round = 5, DoubleMovesFromRound = 31, LastRound = 60 };
 
     public static IReadOnlyList<GameAction> Actions { get; } =
     [
@@ -72,7 +74,7 @@ internal static class Samples
         new CaptureBlocked(Mine, Theirs, CaptureCause.Poison), new PawnReborn(Mine, Tile),
         new WaitingEffectAdded(0, StatusEffects.Speed, Mine), new WaitingEffectUsed(0, StatusEffects.Speed, Mine),
         new TrapTriggered(Mine, 17, Theirs), new TrapRemoved(Mine, 17),
-        new RunePlaced(Mine, 14), new RuneUsed(Mine, 14, new PawnRef(0, 2)), new RuneRemoved(Mine, 14), new PlayerFinished(1, 2),
+        new RunePlaced(Mine, 14), new RuneUsed(Mine, 14, new PawnRef(0, 2)), new RuneRemoved(Mine, 14), new FirePlaced(Mine, 16), new FireRemoved(Mine, 16), new PlayerFinished(1, 2),
     ];
 
     public static IReadOnlyList<ServerMessage> ServerMessages { get; } =
@@ -114,7 +116,7 @@ internal static class Samples
     /// <summary>Not messages, but GameSession may persist them to be able to replay a match.</summary>
     public static IReadOnlyList<object> Persisted { get; } =
     [
-        new GameState(0, 9, TurnPhase.ChooseMove, 6, true, Seats, Traps, [1], Mine) { Runes = Runes, StartingSeat = 1, Round = 5, Places = [1, 0] },
+        new GameState(0, 9, TurnPhase.ChooseMove, 6, true, Seats, Traps, [1], Mine) { Runes = Runes, Fires = Fires, StartingSeat = 1, Round = 5, Places = [1, 0] },
         new MatchSetup([new MatchLoadout([Wizard, Wolf], Oracle)], 0),
     ];
 }

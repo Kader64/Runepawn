@@ -11,6 +11,7 @@ internal sealed class BoardBuilder(int players = 2, bool hasDoubleMoves = false)
     private readonly PawnState[][] _pawns =
         [.. Enumerable.Range(0, players).Select(seat => Enumerable.Range(0, 4).Select(slot => Pawn(players, seat, slot, null, Plain)).ToArray())];
     private readonly List<TrapState> _traps = [];
+    private FireState? _fire;
 
     /// <param name="steps">Tiles from the pawn's own start tile, <c>null</c> for StartBase.</param>
     public BoardBuilder With(int seat, int slot, int? steps, PawnTypeId? type = null, int? poison = null)
@@ -43,10 +44,17 @@ internal sealed class BoardBuilder(int players = 2, bool hasDoubleMoves = false)
         return this;
     }
 
+    /// <summary>The only fire on the board, lit by the first pawn of seat 1.</summary>
+    public BoardBuilder WithFire(int track)
+    {
+        _fire = new FireState(new PawnRef(1, 0), track, 3);
+        return this;
+    }
+
     public GameView View(TurnPhase phase, int? roll = null) => new(
         0, 0, 1, phase, roll,
         [.. _pawns.Select((pawns, seat) => new SeatState(seat, Commanders.Oracle, 1, pawns))],
-        _traps, []) { Round = hasDoubleMoves ? 31 : 1, DoubleMovesFromRound = 31 };
+        _traps, []) { Round = hasDoubleMoves ? 31 : 1, DoubleMovesFromRound = 31, Fires = _fire is { } fire ? [fire] : [] };
 
     public static PawnRef Own(int slot) => new(0, slot);
 

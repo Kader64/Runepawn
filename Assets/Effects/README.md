@@ -34,7 +34,7 @@ The root node of every `ability_*` and `commander_*` scene describes itself in i
 | `ability_toxic_shot` | The target; the dart flies in inside the scene | 1.7 s | 0.3 s, the dart hits |
 | `ability_place_trap` | Tile with the trap, for both players | 1.5 s | 0.36 s, the trap snaps |
 | `ability_backstab` | Where the Assassin vanishes and where it lands | 1.2 s | 0.1 s |
-| `ability_eternal_flame` | The Inferno, when its fire captures a pawn and grows | 1.7 s | 0.1 s, the fire bursts out |
+| `ability_eternal_flame` | The pawn that stops on a burning tile | 1.7 s | 0.1 s, the fire bursts out |
 | `ability_soul_harvest` | The Soul Collector, when it gets its extra roll | 1.7 s | 0.85 s, it swallows the souls |
 | `ability_charge` | Tile the Cavalry charges from | 1.2 s | 0.1 s, the pawn may start moving |
 | `ability_starvation` | The Famine, when it enters home | 2.1 s | 0.55 s, the wheat withers and the pawns disappear |
@@ -61,7 +61,7 @@ A `status_*` scene shows an effect that stays on a pawn. All characters share th
 | `status_shield` | Light blue `#6fd0ff` | Ring and bubble |
 | `status_rage` | Red `#ff3b30` | Jagged ring |
 
-The icons `Client/Assets/Ui/effect_<id>.svg` use the same colors: `stunned`, `shield`, `rage`, `poison`, `burning`, `speed` and `renewal`.
+The icons `Client/Assets/Ui/effect_<id>.svg` use the same colors: `stunned`, `shield`, `rage`, `poison`, `speed` and `renewal`.
 
 `button_press` is the click of every button in the game.
 

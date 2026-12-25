@@ -36,20 +36,6 @@ public sealed class StunAndHomeLaneTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Stunned_inferno_burns_nobody(bool stunned)
-    {
-        var game = new Scenario([Inferno]);
-        var enemy = game.Theirs(Wizard);
-        game.OnTrack(game.Mine(Inferno), 40).OnTrack(enemy, 41).OnTrack(game.Mine(Poisoner), 5);
-        game.Set(game[game.Mine(Poisoner)] with { AbilityUsesLeft = 0 });
-        if (stunned) game.Set(game[game.Mine(Inferno)] with { Effects = [new(StatusEffects.Stunned, 2, enemy)] });
-        game.Roll(1).Move(game.Mine(Poisoner));
-        Assert.Equal(!stunned, game[enemy].Effects.Any(effect => effect.Id == StatusEffects.Burning));
-    }
-
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
     public void Stunned_phoenix_is_not_reborn(bool stunned)
     {
         var game = new Scenario([Phoenix]) { Draws = _ => 0 };
@@ -97,19 +83,6 @@ public sealed class StunAndHomeLaneTests
         game.AssertOnTrack(enemy, LastTile);
         StartMyTurn(game);
         game.AssertOnTrack(enemy, LastTile);
-    }
-
-    [Theory]
-    [InlineData(0, true)]
-    [InlineData(1, true)]
-    [InlineData(2, false)]
-    public void Fire_from_the_home_lane_is_shorter_the_deeper_inferno_stands(int depth, bool burns)
-    {
-        var game = new Scenario([Inferno]);
-        var (enemy, other) = (game.Theirs(Wizard), game.Mine(Trapper));
-        game.At(game.Mine(Inferno), Places.FirstLaneStep + depth).OnTrack(enemy, depth == 0 ? LastTile - 1 : LastTile).OnTrack(other, 5);
-        game.Set(game[other] with { AbilityUsesLeft = 0 }).Roll(1).Move(other);
-        Assert.Equal(burns, game[enemy].Effects.Any(effect => effect.Id == StatusEffects.Burning));
     }
 
     [Fact]

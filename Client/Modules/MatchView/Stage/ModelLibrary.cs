@@ -30,6 +30,7 @@ internal static class ModelLibrary
         {
             BoardObjectKind.Trap => ModelNames.Trap,
             BoardObjectKind.Rune => ModelNames.Rune,
+            BoardObjectKind.Fire => ModelNames.Fire,
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
         var shape = Models.Load(name) ?? Models.Shape(new TorusMesh { InnerRadius = 0.26f, OuterRadius = 0.36f }, 0.04f, owner);

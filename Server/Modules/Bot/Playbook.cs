@@ -53,7 +53,6 @@ internal sealed class Playbook
             [PawnTypes.Poisoner] = new() { Ability = new HarmEnemy(StatusEffects.Poison, balance.PoisonTurns) },
             [PawnTypes.Trapper] = new() { Ability = new SetTrap() },
             [PawnTypes.Assassin] = new() { Ability = new Reposition() },
-            [PawnTypes.Inferno] = new() { Threats = [new FireAround(balance)], StackWorth = weights.Stack },
             [PawnTypes.SoulCollector] = new() { StackWorth = weights.Stack, CollectsStacks = balance.Souls },
             [PawnTypes.Chivalry] = new() { Ability = new Rush(balance.StunTurns), Threats = [new ChargeAhead(weights)] },
             [PawnTypes.Famine] = new() { Threats = [new CaptureOnReachingHome(weights, balance)] },

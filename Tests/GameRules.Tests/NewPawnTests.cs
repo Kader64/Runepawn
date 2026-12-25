@@ -9,94 +9,147 @@ using Abilities = Runepawn.Contracts.Common.Abilities;
 
 public sealed class EternalFlameTests
 {
-    private readonly Scenario _game = new([Inferno], [Jester]);
+    private readonly Scenario _game = new([Inferno, Trapper], [Jester, Runemage]);
     private PawnRef Fire => _game.Mine(Inferno);
     private PawnRef Enemy => _game.Theirs(Wizard);
-    private PawnRef Other => _game.Theirs(Poisoner);
 
-    /// <summary>Seat 0 moves a pawn far from the fire, then seat 1 moves <paramref name="mover"/>.</summary>
-    private void Round(PawnRef mover)
+    private int[] Burning => [.. _game.State.Fires.Select(fire => fire.TrackIndex)];
+
+    private Scenario Lit(int tile, int turns = 3)
     {
-        _game.Roll(1).Move(_game.Mine(Trapper));
-        _game.Roll(1).Move(mover);
-        if (_game.State.ActiveSeat == 1) _game.Do(new EndTurn());
+        _game.State = _game.State with { Fires = [.. _game.State.Fires, new FireState(Fire, tile, turns)] };
+        return _game;
     }
 
-    private int? BurnTurns(PawnRef pawn) => _game[pawn].Effects.SingleOrDefault(e => e.Id == StatusEffects.Burning)?.TurnsLeft;
-
-    public EternalFlameTests() =>
-        _game.OnTrack(_game.Mine(Trapper), 2).Set(_game[_game.Mine(Trapper)] with { AbilityUsesLeft = 0 });
+    /// <summary>Starts a turn of the seat. Nobody moves.</summary>
+    private void StartTurnOf(int seat)
+    {
+        _game.State = _game.State with { ActiveSeat = 1 - seat, Phase = TurnPhase.AfterMove, RollOnlyFor = null };
+        _game.Do(new EndTurn());
+    }
 
     [Fact]
-    public void Captures_after_three_turns_without_a_move_and_grows()
+    public void Leaves_fire_only_on_the_tile_where_it_stood()
     {
-        _game.OnTrack(Fire, 40).OnTrack(Enemy, 42).At(Other, 0);
-        Round(Other);
-        Assert.Equal(2, BurnTurns(Enemy));
-        Round(Other);
-        Assert.Equal(1, BurnTurns(Enemy));
-        Round(Other);
+        _game.OnTrack(Fire, 40).Roll(3).Move(Fire);
+        Assert.Equal([new FireState(Fire, 40, 3)], _game.State.Fires);
+        Assert.Equal(new FirePlaced(Fire, 40), _game.Single<FirePlaced>());
+    }
+
+    [Fact]
+    public void Burns_for_three_turns_of_every_opponent()
+    {
+        _game.OnTrack(Fire, 40).Roll(3).Move(Fire);
+        foreach (var left in new[] { 2, 1 })
+        {
+            StartTurnOf(0);
+            Assert.Equal(left, Assert.Single(_game.State.Fires).TurnsLeft);
+            StartTurnOf(1);
+        }
+        StartTurnOf(0);
+        Assert.Empty(_game.State.Fires);
+        Assert.Equal(new FireRemoved(Fire, 40), _game.Single<FireRemoved>());
+    }
+
+    [Fact]
+    public void Captures_an_enemy_that_stops_on_it_and_keeps_burning()
+    {
+        Lit(32).OnTrack(Fire, 40).OnTrack(Enemy, 30).TurnOf(1).Roll(2);
+        Assert.Empty(_game.Preview(new MovePawn(Enemy)).Captures);
+        _game.Move(Enemy);
 
         _game.AssertInBase(Enemy);
-        Assert.Equal((CaptureCause.Fire, Fire), (_game.Single<PawnCaptured>().Cause, _game.Single<PawnCaptured>().CapturedBy));
-        Assert.Equal(new StacksChanged(Fire, 1), _game.Single<StacksChanged>());
-        Assert.Equal(1, _game[Fire].Stacks);
-    }
-
-    [Theory]
-    [InlineData(37, 0, false)]
-    [InlineData(38, 0, true)]
-    [InlineData(42, 0, true)]
-    [InlineData(43, 0, false)]
-    [InlineData(43, 1, true)]
-    [InlineData(37, 1, true)]
-    public void Reaches_two_tiles_both_ways_and_one_more_for_each_stack(int tile, int stacks, bool burns)
-    {
-        _game.OnTrack(Fire, 40).Set(_game[Fire] with { Stacks = stacks }).OnTrack(Enemy, tile).Roll(1).Move(_game.Mine(Trapper));
-        Assert.Equal(burns ? 3 : null, BurnTurns(Enemy));
-    }
-
-    [Fact]
-    public void Moving_within_the_fire_starts_the_count_again()
-    {
-        _game.OnTrack(Fire, 40).OnTrack(Enemy, 38);
-        Round(Enemy);
-        Assert.Equal(EffectRemovalReason.Escaped, _game.Events.OfType<EffectRemoved>().Single().Reason);
-        Assert.Null(BurnTurns(Enemy));
-
-        _game.Roll(1).Move(_game.Mine(Trapper));
-        Assert.Equal(3, BurnTurns(Enemy));
-    }
-
-    [Fact]
-    public void Burning_ends_when_the_fire_moves_away()
-    {
-        _game.OnTrack(Fire, 40).OnTrack(Enemy, 38).At(Other, 0);
-        Round(Other);
-        _game.Roll(6).Move(Fire);
-        Assert.Null(BurnTurns(Enemy));
-        Assert.Single(_game.Events.OfType<EffectRemoved>());
-    }
-
-    [Fact]
-    public void Capturing_the_inferno_ends_the_fire_and_its_stacks()
-    {
-        _game.OnTrack(Fire, 40).Set(_game[Fire] with { Stacks = 2 }).OnTrack(Enemy, 38).OnTrack(Other, 39);
-        _game.Roll(1).Move(_game.Mine(Trapper)).Roll(1).Move(Other);
-
-        _game.AssertInBase(Fire);
+        Assert.Equal(new AbilityUsed(Fire, Abilities.EternalFlame, Enemy), _game.Single<AbilityUsed>());
+        Assert.Equal(new PawnCaptured(Enemy, new(PawnZone.Track, 32), Fire, CaptureCause.Fire), _game.Single<PawnCaptured>());
+        Assert.Equal([32], Burning);
         Assert.Equal(0, _game[Fire].Stacks);
-        Assert.Null(BurnTurns(Enemy));
     }
 
     [Fact]
-    public void Does_not_burn_the_jester_or_allies()
+    public void Does_nothing_to_allies_the_jester_and_those_who_pass()
     {
-        var jester = _game.Theirs(Jester);
-        _game.OnTrack(Fire, 40).OnTrack(jester, 41).OnTrack(_game.Mine(Wizard), 39).Roll(1).Move(_game.Mine(Trapper));
-        Assert.Null(BurnTurns(jester));
+        var (jester, ally) = (_game.Theirs(Jester), _game.Mine(Wizard));
+        Lit(32).OnTrack(Fire, 40).OnTrack(ally, 31).Roll(1).Move(ally);
+        _game.AssertOnTrack(ally, 32);
+
+        Lit(35).OnTrack(jester, 34).OnTrack(Enemy, 33).TurnOf(1);
+        _game.State = _game.State with { Phase = TurnPhase.BeforeRoll };
         _game.Roll(1).Move(jester);
-        Assert.Null(BurnTurns(_game.Mine(Wizard)));
+        _game.AssertOnTrack(jester, 35);
+        _game.TurnOf(1);
+        _game.State = _game.State with { Phase = TurnPhase.BeforeRoll };
+        _game.Roll(3).Move(Enemy);
+        _game.AssertOnTrack(Enemy, 36);
+    }
+
+    [Fact]
+    public void Goes_out_when_inferno_is_captured()
+    {
+        Lit(20).OnTrack(Fire, 32).OnTrack(Enemy, 30).TurnOf(1).Roll(2).Move(Enemy);
+        _game.AssertInBase(Fire);
+        Assert.Empty(_game.State.Fires);
+    }
+
+    [Fact]
+    public void Goes_out_when_inferno_enters_home()
+    {
+        Lit(20).At(Fire, Places.LastTrackStep).Roll(6).Move(Fire);
+        Assert.Equal(PawnZone.Home, _game[Fire].Location.Zone);
+        Assert.Empty(_game.State.Fires);
+    }
+
+    [Fact]
+    public void Leaves_no_fire_on_a_start_tile_or_the_home_lane()
+    {
+        _game.OnTrack(Fire, Places.EnemyStart).Roll(3).Move(Fire);
+        Assert.Empty(_game.State.Fires);
+
+        var other = new Scenario([Inferno]);
+        other.At(other.Mine(Inferno), Places.FirstLaneStep).Roll(1).Move(other.Mine(Inferno));
+        Assert.Empty(other.State.Fires);
+    }
+
+    [Fact]
+    public void Last_track_tile_burns_when_inferno_enters_the_home_lane()
+    {
+        _game.At(Fire, Places.LastTrackStep).Roll(1).Move(Fire);
+        Assert.Equal([Places.LastTrackStep], Burning);
+    }
+
+    [Fact]
+    public void Fire_replaces_a_rune_of_the_enemy()
+    {
+        var runemage = _game.Theirs(Runemage);
+        _game.OnTrack(Fire, 40).OnTrack(runemage, 10);
+        _game.State = _game.State with { Runes = [new RuneState(runemage, 40)] };
+        _game.Roll(3).Move(Fire);
+
+        Assert.Empty(_game.State.Runes);
+        Assert.Equal(new RuneRemoved(runemage, 40), _game.Single<RuneRemoved>());
+        Assert.Equal([40], Burning);
+    }
+
+    [Fact]
+    public void Own_rune_shields_inferno_and_then_fire_takes_its_tile()
+    {
+        var game = new Scenario([Inferno, Runemage]);
+        var (inferno, runemage) = (game.Mine(Inferno), game.Mine(Runemage));
+        game.OnTrack(inferno, 38).OnTrack(runemage, 10);
+        game.State = game.State with { Runes = [new RuneState(runemage, 40)] };
+        game.Roll(2).Move(inferno);
+        Assert.Empty(game.State.Runes);
+        Assert.Contains(game[inferno].Effects, effect => effect.Id == StatusEffects.Shield);
+        Assert.Equal([38], game.State.Fires.Select(fire => fire.TrackIndex));
+    }
+
+    [Fact]
+    public void Trap_replaces_fire_but_not_another_trap_of_the_same_player()
+    {
+        var trapper = _game.Mine(Trapper);
+        Lit(32).OnTrack(Fire, 40).OnTrack(trapper, 32).Use(trapper);
+        Assert.Empty(_game.State.Fires);
+        Assert.Equal([new TrapState(trapper, 32)], _game.State.Traps);
+        Assert.False(_game.Can(new UseAbility(trapper, null)));
     }
 }
 

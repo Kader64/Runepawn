@@ -122,12 +122,14 @@ public sealed class ShamanAndMagesTests
     }
 
     [Fact]
-    public void Rune_needs_a_tile_that_is_empty_and_no_start_tile()
+    public void Rune_replaces_a_trap_and_needs_no_start_tile()
     {
         var game = new Scenario([Runemage, Trapper]);
         var runemage = game.Mine(Runemage);
         Assert.False(game.OnTrack(runemage, EnemyStart).Can(new UseAbility(runemage, null)));
-        Assert.False(game.WithTrap(game.Mine(Trapper), 8).OnTrack(runemage, 8).Can(new UseAbility(runemage, null)));
-        Assert.True(game.OnTrack(runemage, 9).Can(new UseAbility(runemage, null)));
+        game.WithTrap(game.Mine(Trapper), 8).OnTrack(runemage, 8).Use(runemage);
+        Assert.Empty(game.State.Traps);
+        Assert.Equal([new RuneState(runemage, 8)], game.State.Runes);
+        Assert.Equal([typeof(AbilityUsed), typeof(TrapRemoved), typeof(RunePlaced)], game.Events.Select(e => e.GetType()));
     }
 }

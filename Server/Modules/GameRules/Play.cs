@@ -2,6 +2,7 @@ using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 using Runepawn.Server.GameRules.Abilities;
 using Runepawn.Server.GameRules.Abilities.Passive;
+using Runepawn.Server.GameRules.BoardObjects;
 using Runepawn.Server.GameRules.Statuses;
 
 namespace Runepawn.Server.GameRules;
@@ -63,15 +64,13 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
     public void Update(SeatState seat) => State = State with { Seats = Replace(State.Seats, seat.Seat, seat) };
 
     /// <summary>
-    /// Puts the pawn on the given step of its own path. Ends the statuses that a move ends, without other consequences.
+    /// Puts the pawn on the given step of its own path, without other consequences.
     /// </summary>
     public PawnLocation Place(PawnRef pawn, int steps)
     {
         var location = Locate(pawn.Seat, steps);
         Update(Pawn(pawn) with { Steps = steps, Location = location });
         CountPawnsOnBoard(pawn.Seat);
-        foreach (var effect in Pawn(pawn).Effects.Where(effect => StatusOf(effect).EndsOnMove))
-            RemoveEffect(pawn, effect.Id, EffectRemovalReason.Escaped);
         return location;
     }
 
@@ -198,8 +197,18 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         Emit(new StacksChanged(pawn, stacks));
     }
 
-    /// <summary>Something already lies on the tile.</summary>
-    public bool HasObject(int trackIndex) => rules.Objects.Any(kind => kind.IsOn(this, trackIndex));
+    /// <summary>A tile has room for one thing, so the new one replaces what lies there, whoever left it.</summary>
+    public void PutObject(BoardObject thing, PawnRef owner, int trackIndex)
+    {
+        foreach (var kind in rules.Objects) kind.Remove(this, trackIndex);
+        thing.Place(this, owner, trackIndex);
+    }
+
+    /// <summary>Lets the things on the board react to a new turn.</summary>
+    public void StartTurnOfObjects()
+    {
+        foreach (var kind in rules.Objects) kind.OnTurnStarted(this);
+    }
 
     /// <summary>Lets the things on the board work on a pawn that has just stopped on a new tile.</summary>
     /// <returns><c>true</c> when the pawn was captured, which ends its move.</returns>

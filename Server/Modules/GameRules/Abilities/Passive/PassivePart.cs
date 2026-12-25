@@ -17,6 +17,10 @@ internal abstract class PassivePart
     /// <summary>After a dice move that did not end in home. The roll is only for this pawn, and only one per turn.</summary>
     public virtual bool GivesExtraRoll(Play play, PawnState pawn) => false;
 
+    /// <summary>Called after a dice move of the pawn that did not end in home, unless something on its new tile captured it.</summary>
+    /// <param name="before">The pawn as it was before the move, on the track or the home lane.</param>
+    public virtual void OnMoved(Play play, PawnState before) { }
+
     /// <summary>Called for a pawn on the track or the home lane when a turn of any player starts, before <see cref="OnTurnStarted"/>. Moves other pawns.</summary>
     public virtual void MovePawnsAtTurnStart(Play play, PawnState pawn) { }
 

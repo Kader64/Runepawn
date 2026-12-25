@@ -332,7 +332,7 @@ public sealed class PlaceTrapTests
         Assert.False(_game.At(MyTrapper, steps).Can(new UseAbility(MyTrapper, null)));
 
     [Fact]
-    public void Only_one_trap_per_tile()
+    public void Only_one_trap_of_a_player_per_tile()
     {
         _game.OnTrack(MyTrapper, 5).WithTrap(MyTrapper, 5);
         Assert.False(_game.Can(new UseAbility(MyTrapper, null)));

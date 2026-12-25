@@ -28,6 +28,8 @@ public static class ModelNames
     public const string Trap = "trap";
     /// <summary>A protective rune on a tile. Its ring has the color of the owner.</summary>
     public const string Rune = "rune";
+    /// <summary>A burning tile. Its ring has the color of the owner.</summary>
+    public const string Fire = "fire";
 
     /// <summary>Node in the base model to which the head is attached.</summary>
     public const string HeadSocket = "HeadSocket";
@@ -191,7 +193,6 @@ public static class UiNames
 
     /// <summary>Icons of the statuses, see <see cref="Effect"/>.</summary>
     public const string EffectPoison = "effect_poison.svg";
-    public const string EffectBurning = "effect_burning.svg";
     public const string EffectStunned = "effect_stunned.svg";
     public const string EffectShield = "effect_shield.svg";
     public const string EffectRage = "effect_rage.svg";

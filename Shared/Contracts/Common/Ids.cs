@@ -126,7 +126,6 @@ public static class StatusEffects
 {
     public static readonly StatusEffectId Poison = new("poison");
     /// <summary>The pawn stands in an enemy Inferno's fire.</summary>
-    public static readonly StatusEffectId Burning = new("burning");
     /// <summary>The pawn cannot move or use its ability.</summary>
     public static readonly StatusEffectId Stunned = new("stunned");
     /// <summary>The pawn cannot be captured in any way.</summary>
@@ -138,5 +137,5 @@ public static class StatusEffects
     /// <summary>The next moved pawn gets its ability back. Only as a waiting effect of a player.</summary>
     public static readonly StatusEffectId Renewal = new("renewal");
 
-    public static readonly IReadOnlyList<StatusEffectId> All = [Poison, Burning, Stunned, Shield, Rage, Speed, Renewal];
+    public static readonly IReadOnlyList<StatusEffectId> All = [Poison, Stunned, Shield, Rage, Speed, Renewal];
 }

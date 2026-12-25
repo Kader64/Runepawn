@@ -166,7 +166,11 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 
         var objects = BoardObject.In(view).ToList();
         foreach (var index in _marks.Objects.Except(objects.Select(thing => thing.TrackIndex))) RemoveObject(index);
-        foreach (var (kind, index, owner) in objects) PutObject(kind, index, owner);
+        foreach (var (kind, index, owner, turnsLeft) in objects)
+        {
+            PutObject(kind, index, owner);
+            _marks.SetTurnsLeft(index, turnsLeft);
+        }
 
         if (view.ActiveSeat == view.ViewerSeat) _dice.Visible = false;
         else PlaceDice(view.ActiveSeat, view.Roll ?? DiceValue);
@@ -346,6 +350,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 
         _effects.WarmUp(InsideBoard,
             () => ModelLibrary.CreateObject(BoardObjectKind.Trap, UiColors.Cream), () => ModelLibrary.CreateObject(BoardObjectKind.Rune, UiColors.Cream),
+            () => ModelLibrary.CreateObject(BoardObjectKind.Fire, UiColors.Cream),
             EffectCounter.CreateSample, _marks.CreateSampleRing, _marks.CreateSampleDisc);
     }
 

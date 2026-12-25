@@ -17,7 +17,7 @@ public sealed class WeightedBotPlayerTests
 
     /// <summary>Fixed here, so that a change of the balance file does not break the tests.</summary>
     private static readonly BotBalance Balance = new(
-        PoisonTurns: 6, FireRadius: 2, BurningTurns: 3, PullRange: 5, Souls: new Dictionary<int, int> { [2] = 3, [3] = 5, [4] = 7 }, StunTurns: 1,
+        PoisonTurns: 6, PullRange: 5, Souls: new Dictionary<int, int> { [2] = 3, [3] = 5, [4] = 7 }, StunTurns: 1,
         SnowballStunTurns: 1, RageTurns: 3, RebirthChance: stacks => Math.Min(1, 0.25 + stacks * 0.25), PushSteps: 3, RuneShieldTurns: 1,
         StarvationCaptures: total => (total + 1) / 2);
 
@@ -227,24 +227,13 @@ public sealed class WeightedBotPlayerTests
     }
 
     [Fact]
-    public void Pawn_leaves_the_fire_before_it_is_captured()
+    public void Pawn_does_not_stop_in_a_fire()
     {
-        // Inferno stands 2 tiles ahead of the burning pawn. The other pawn moves as far.
-        var board = new BoardBuilder().With(0, 0, EnemyStart + 10).With(0, 1, 5).With(1, 0, 12, PawnTypes.Inferno);
-        var moves = new[] { Move(0, EnemyStart + 15), Move(1, 10) };
+        var board = new BoardBuilder().With(0, 0, 5).With(0, 1, 15).With(1, 0, EnemyStart + 2, PawnTypes.Inferno);
+        var moves = new[] { Move(0, 8), Move(1, 18) };
 
-        AlwaysChooses(moves[0], board.WithEffect(0, 0, StatusEffects.Burning, 1).View(TurnPhase.ChooseMove, 5), moves[1]);
-    }
-
-    [Fact]
-    public void Fire_grows_with_the_stacks()
-    {
-        // Both moves end the same distance behind an Inferno, but only one fire reaches that far.
-        var view = new BoardBuilder().With(0, 0, 5).With(0, 1, 13)
-            .With(1, 0, Board.TrackLength - EnemyStart + 12, PawnTypes.Inferno).WithStacks(1, 0, 4)
-            .View(TurnPhase.ChooseMove, 1);
-
-        AlwaysChooses(Move(1, 19), view, Move(0, 11));
+        AlwaysChooses(moves[0], board.WithFire(18).View(TurnPhase.ChooseMove, 3), moves[1]);
+        AlwaysChooses(moves[1], board.WithFire(8).View(TurnPhase.ChooseMove, 3), moves[0]);
     }
 
     [Fact]

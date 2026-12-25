@@ -65,7 +65,6 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
                 throw new ArgumentException($"Unsupported action: {action}", nameof(action));
         }
 
-        EndStatusesWithoutCause(play);
         PassWhenNothingLeft(play);
         return Result<RulesOutcome>.Ok(new RulesOutcome(play.State, play.Events));
     }
@@ -81,6 +80,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         state.FinishedSeats,
         state.RollOnlyFor) { 
         Runes = state.Runes,
+        Fires = state.Fires,
         Round = state.Round,
         DoubleMovesFromRound = rules.Rules.DoubleMovesFromRound,
         LastRound = rules.Rules.LastRound(state.Seats.Count),
@@ -243,17 +243,18 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             // The trap works first, so it also protects the pawn standing on it.
             if (play.EnterTile(pawn.Pawn)) return;
             CaptureOccupant(play, pawn.Pawn, plan);
-            GrantOwnExtraRoll();
+            AfterMove();
             return;
         }
 
         foreach (var effect in play.Pawn(pawn.Pawn).Effects.Where(effect => play.StatusOf(effect).EndsOnHomeLane))
             play.RemoveEffect(pawn.Pawn, effect.Id, EffectRemovalReason.EnteredHomeLane);
         if (plan.Destination.Zone == PawnZone.Home) ReachHome(play, pawn.Pawn);
-        else GrantOwnExtraRoll();
+        else AfterMove();
 
-        void GrantOwnExtraRoll()
+        void AfterMove()
         {
+            foreach (var passive in play.PassivesOf(play.Pawn(pawn.Pawn))) passive.OnMoved(play, pawn);
             var moved = play.Pawn(pawn.Pawn);
             if (!wasExtraRollForPawn && (moved.Effects.Any(effect => play.StatusOf(effect).GivesExtraRoll)
                 || play.PassivesOf(moved).Any(passive => passive.GivesExtraRoll(play, moved))))
@@ -352,7 +353,6 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
     private void FinishTurn(Play play)
     {
         var seat = play.State.ActiveSeat;
-        EndStatusesWithoutCause(play);
         foreach (var pawn in play.State.Seats[seat].Pawns) TickEffects(play, pawn.Pawn);
         foreach (var pawn in play.State.Seats[seat].Pawns.Where(pawn => pawn.LeftBaseThisTurn))
             play.Update(pawn with { LeftBaseThisTurn = false });
@@ -378,6 +378,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         };
         TickCooldowns(play, play.State.ActiveSeat);
         play.Emit(new TurnStarted(play.State.ActiveSeat, play.State.TurnNumber, play.State.Round));
+        play.StartTurnOfObjects();
         play.ForPassivesOnBoard((passive, pawn) => passive.MovePawnsAtTurnStart(play, pawn));
         play.ForPassivesOnBoard((passive, pawn) => passive.OnTurnStarted(play, pawn));
     }
@@ -389,13 +390,6 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
 
     /// <summary>0 for the seat that began the match. It keeps its place in the order also after it has finished.</summary>
     private static int OrderInRound(GameState state, int seat) => (seat - state.StartingSeat + state.Seats.Count) % state.Seats.Count;
-
-    private static void EndStatusesWithoutCause(Play play)
-    {
-        foreach (var pawn in play.Pawns.ToList())
-            foreach (var effect in pawn.Effects.Where(effect => !play.StatusOf(effect).StillHolds(play, pawn, effect)))
-                play.RemoveEffect(pawn.Pawn, effect.Id, EffectRemovalReason.Escaped);
-    }
 
     private static void TickCooldowns(Play play, int seat)
     {

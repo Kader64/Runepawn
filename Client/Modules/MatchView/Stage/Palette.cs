@@ -32,8 +32,7 @@ internal static class Palette
 
     /// <summary>Color of the counter above a pawn. Every effect has one color everywhere, see <c>Docs/effect-dictionary.md</c>.</summary>
     public static Color Effect(StatusEffectId effect) =>
-        effect == StatusEffects.Burning ? new Color("ff9d3b")
-        : effect == StatusEffects.Stunned ? new Color("e0a010")
+        effect == StatusEffects.Stunned ? new Color("e0a010")
         : effect == StatusEffects.Shield ? new Color("6fd0ff")
         : effect == StatusEffects.Rage ? new Color("ff3b30")
         : effect == StatusEffects.Poison ? Poison

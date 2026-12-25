@@ -91,12 +91,12 @@
       "ability": {
         "id": "eternal_flame",
         "kind": "Passive",
-        "name": { "en": "Eternal Flame", "pl": "Wieczny płomień" },
+        "name": { "en": "Fire Trail", "pl": "Ognisty ślad" },
         "description": {
-          "en": "Sets **Fire** to {radius} tiles ahead and behind.\n- An enemy that stays on one burning tile for {burningTurns} turns is captured.\n- Each such capture extends the Fire by 1 tile each way.\n- Resets when Inferno is captured.",
-          "pl": "Podpala **ogniem** {radius} pola przed sobą i za sobą.\n- Przeciwnik, który stoi na tym samym płonącym polu {burningTurns} tury, zostaje zbity.\n- Każde takie zbicie wydłuża ogień o 1 pole w obie strony.\n- Zbicie Inferna cofa ogień do początku."
+          "en": "After each move leaves **Fire** on the tile where it stood.\n- The Fire burns for {fireTurns} turns and captures every enemy that stops on it.\n- It replaces a trap or a rune on that tile.\n- Not on start tiles.\n- Goes out when Inferno is captured or enters home.",
+          "pl": "Po każdym ruchu zostawia **ogień** na polu, na którym stało.\n- Ogień płonie {fireTurns} tury i zbija każdego przeciwnika, który na nim stanie.\n- Zastępuje pułapkę lub runę na tym polu.\n- Nie na polach startowych.\n- Gaśnie, gdy Inferno zostanie zbite lub wejdzie do bazy."
         },
-        "values": { "radius": 2, "burningTurns": 3 }
+        "values": { "fireTurns": 3 }
       }
     },
     {

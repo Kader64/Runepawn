@@ -27,7 +27,7 @@ Host finds the module by itself and registers it with `AddGameRules()`.
 | `Abilities/Passive/` | parts that work on their own, some under a `Condition` |
 | `Commander` | a commander: reroll, an order to a pawn, passive parts |
 | `Statuses/` | what stays on a pawn, e.g. poison, and `WaitingEffect`: what waits for the next moved pawn. See the [effect dictionary](../../../Docs/effect-dictionary.md) |
-| `BoardObjects/` | what pawns leave on the board, a trap or a rune |
+| `BoardObjects/` | what pawns leave on the board, a trap, a rune or fire |
 
 ## Adding a pawn
 
@@ -48,7 +48,7 @@ A commander is an entry in `Rulebook` too, made of the same parts as pawns:
 
 ## Adding a thing on the board
 
-A `BoardObject` says what happens to a pawn that stops on its tile, and what is left when its owner is gone. A trap keeps its state in `GameState.Traps` and a rune in `GameState.Runes`. A tile has room for one thing. A new kind needs its own state and events in the contracts, a class in `BoardObjects/` and an entry in `Rulebook.Objects`.
+A `BoardObject` says what happens to a pawn that stops on its tile, and what is left when its owner is gone. A trap keeps its state in `GameState.Traps` a rune in `GameState.Runes` and fire in `GameState.Fires`. A tile has room for one thing, so `Play.PutObject` first removes what lies there. A new kind needs its own state and events in the contracts, a class in `BoardObjects/` and an entry in `Rulebook.Objects`.
 
 ## Limits of use
 
@@ -84,9 +84,9 @@ Agreed with Kader on December 23, 2026:
 
 The rules of the other characters are in `Docs/project-description.md`. Details of the engine:
 
-- A Siren pulls at the start of her owner's turn, so the enemies always have a whole turn after her move. A pulled pawn changes its tile, so its count in the fire starts again.
+- A Siren pulls at the start of her owner's turn, so the enemies always have a whole turn after her move. A pawn pulled into a trap or fire is captured.
 - A Siren pulls the nearest pawns first, so they make room for those behind them.
-- A status is removed right after the action that removes its cause, e.g. when Inferno moves away.
+- Fires count down at the start of their owner's turn, before a Siren pulls. A fire is lit after the move, when nothing on the new tile has captured Inferno.
 - Double moves double only the die.
 - A pawn that would overshoot home enters it, whether because of the die, Scent or speed.
 - Passive abilities work on the track and on the home lane, and not while the pawn is stunned (`Play.PassivesOf`). A stunned pawn that is captured counts as stunned, so a Phoenix does not return.

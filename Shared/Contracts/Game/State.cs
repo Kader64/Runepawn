@@ -120,6 +120,10 @@ public sealed record TrapState(PawnRef Owner, int TrackIndex);
 /// <summary>A rune that gives a shield to the first pawn of its owner's player that stops on it.</summary>
 public sealed record RuneState(PawnRef Owner, int TrackIndex);
 
+/// <summary>A burning tile that an Inferno left behind. It captures every enemy that stops on it.</summary>
+/// <param name="TurnsLeft">Decreases when a turn of the owner's player starts. The fire goes out at 0.</param>
+public sealed record FireState(PawnRef Owner, int TrackIndex, int TurnsLeft);
+
 [JsonConverter(typeof(JsonStringEnumConverter<TurnPhase>))]
 public enum TurnPhase
 {
@@ -153,6 +157,8 @@ public sealed record GameState(
 {
     public IReadOnlyList<RuneState> Runes { get; init; } = [];
 
+    public IReadOnlyList<FireState> Fires { get; init; } = [];
+
     /// <summary>Every round begins with this seat, or with the next one still playing.</summary>
     public int StartingSeat { get; init; }
 
@@ -184,6 +190,9 @@ public sealed record GameView(
 {
     /// <summary>Runes of all players.</summary>
     public IReadOnlyList<RuneState> Runes { get; init; } = [];
+
+    /// <summary>Burning tiles of all players.</summary>
+    public IReadOnlyList<FireState> Fires { get; init; } = [];
 
     /// <summary>
     /// Number of the current round, from 1, the same for everyone. In a round every player who has not finished has one turn, also

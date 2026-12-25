@@ -12,7 +12,6 @@ Counted in turns of the pawn's owner. The number shown is right from the first m
 | Shield (osłona) | `shield` | Light blue `#6fd0ff` | The pawn cannot be captured in any way: by a move, a trap, poison, fire, a charge, a Siren, a Famine or the end of a rage. An enemy cannot end a move on its tile | Alchemist, Runemage |
 | Rage (szał) | `rage` | Red `#ff3b30` | A move of the pawn gives it an extra roll, once per turn. The pawn is captured when the rage ends on the track | Berserker |
 | Poison (trucizna) | `poison` | Green `#7bd957` | The pawn is captured when the counter ends. The home lane and a cure with a 6 remove it | Poisoner |
-| Burning (ogień) | `burning` | Orange `#ff9d3b` | The pawn is captured when the counter ends. Any change of its tile removes it | Inferno |
 
 ## Effects that wait for a move
 
@@ -28,9 +27,9 @@ Speed is the same number for every character: `effects.speedSteps` in [`characte
 
 ## Rules for all effects
 
-- **Colors have one meaning.** Gold is stun, light blue is protection, red is rage, green is poison, orange is fire. A new effect gets a color that no other has.
+- **Colors have one meaning.** Gold is stun, light blue is protection, red is rage, green is poison, orange is fire, which lies on tiles and not on pawns. A new effect gets a color that no other has.
 - **Same effect, same look.** The loop around the pawn is `status_<id>.tscn` and the icon is `effect_<id>.svg`. A character has a scene only for its ability, never for the effect that follows. Above the pawn stands the icon with the turns left, the shortest effect at the bottom, in columns of three, at most nine. The next ones appear when a place is free. All icons are as high as their field.
-- **Stacks**, i.e. what an ability collects (souls, captures, a growing fire), are not an effect, but stand in the lowest row with them. All characters share the icon `effect_stacks.svg`, and a limit follows the number in a smaller size, e.g. 1/3. Without a limit, as for Inferno, there is only the number.
+- **Stacks**, i.e. what an ability collects (souls, captures), are not an effect, but stand in the lowest row with them. All characters share the icon `effect_stacks.svg`, and a limit follows the number in a smaller size, e.g. 1/3. Without a limit, as for Inferno, there is only the number.
 - **Only the track.** Abilities can be aimed only at pawns on the track.
 - **The same effect again** replaces the old one, so times do not add up.
 - **Immunity:** the Jester cannot be aimed at by enemy abilities, so it cannot be stunned or poisoned by them.

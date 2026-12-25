@@ -9,8 +9,6 @@ namespace Runepawn.Server.Bot;
 /// contain them.
 /// </summary>
 /// <param name="PoisonTurns">Turns until poison captures a pawn.</param>
-/// <param name="FireRadius">Fire of an Inferno without stacks, in tiles on each side.</param>
-/// <param name="BurningTurns">Turns in which a pawn can still leave the fire.</param>
 /// <param name="PullRange">How far a Siren reaches, in tiles.</param>
 /// <param name="Souls">Souls of a full collection by the number of players in the match.</param>
 /// <param name="StunTurns">Turns that a pawn loses after a charge that captures nobody.</param>
@@ -21,7 +19,7 @@ namespace Runepawn.Server.Bot;
 /// <param name="RuneShieldTurns">Rounds that the shield from a rune lasts.</param>
 /// <param name="StarvationCaptures">How many of the given number of pawns a Famine captures.</param>
 internal sealed record BotBalance(
-    int PoisonTurns, int FireRadius, int BurningTurns, int PullRange, IReadOnlyDictionary<int, int> Souls, int StunTurns,
+    int PoisonTurns, int PullRange, IReadOnlyDictionary<int, int> Souls, int StunTurns,
     int SnowballStunTurns, int RageTurns, Func<int, double> RebirthChance, int PushSteps, int RuneShieldTurns,
     Func<int, int> StarvationCaptures)
 {
@@ -43,8 +41,6 @@ internal sealed record BotBalance(
 
         return new BotBalance(
             Number(Abilities.ToxicShot, "poisonTurns"),
-            Number(Abilities.EternalFlame, "radius"),
-            Number(Abilities.EternalFlame, "burningTurns"),
             Number(Abilities.CallOfTheSea, "range"),
             Enumerable.Range(Board.MinPlayers, Board.MaxPlayers - Board.MinPlayers + 1)
                 .ToDictionary(players => players, players => Number(Abilities.SoulHarvest, $"soulsFor{players}Players")),
