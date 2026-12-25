@@ -30,11 +30,13 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `CharacterWindow` | An `OfferWindow` about one pawn or commander. The same on every screen, only its end differs: an action, or a note and the prices |
 | `WindowButtons` | The main and the second button at the bottom of a window |
 | `FoldLine` | A line with an arrow that unfolds and folds the text above it |
-| `CharacterCard` | Drawn card of a character. Dark when nothing can be done with it on this screen |
+| `CharacterCard` | Drawn card of a character. Dark when nothing can be done with it on this screen. In a match without a name |
+| `RoundPortrait` | The commander of a player in a circle with a colored rim, dark or with a light around it |
 | `CommanderPortrait` | Oblong picture of the commander of a loadout in a gold frame, or an empty recess of the same size |
 | `ScreenHeader` | The bar at the top of a screen: the title, and the balances where something is for sale |
 | `ScreenMessage` | What a screen shows until its content is loaded, and the button to try again after an error |
-| `ConnectionBar` | No connection, the game is restoring it. Above the panel at the bottom, in the menu and in a match |
+| `ConnectionBar` | No connection, the game is restoring it. Above the panel at the bottom of the menu |
+| `MessageBar` | The one place for messages over a game: a decision, news or a problem, each in its color |
 | `SectionHeading` | The name of a section with the ornament line after it |
 | `VolumeSliders` | The volume of the music and of the effects |
 | `ChoiceCard` | A wide button with an icon, a name, a line of explanation and a mark |
@@ -72,10 +74,11 @@ Each is used in one module, some of them on several screens of it. Move it here 
 | `LoadoutView` | `CollectionCard`, `PawnCase` | A card with its state or price, and the case with the loadout and its tabs |
 | `ShopView` | `ShopPage` | The `SpringPage` of the shop |
 | `ShopView` | `Wall`, `NewItems`, `SetWindow` | The wall of the shop, what the player has just bought, and the window of a set |
-| `MatchView` | `OpponentRow`, `EnemyBanner`, `OpponentTile`, `PlayerPlate`, `ResultRow` | Plates of the players |
-| `MatchView` | `CardRow`, `PortraitCard`, `Portrait`, `PawnCard` | The pawns of the player during a match |
-| `MatchView` | `UseMarks`, `HomeRow`, `WaitingEffects` | Uses of an ability, pawns in home, effects that wait |
-| `MatchView` | `TurnPanel`, `TurnTimer`, `RoundPlate` | The large button of the turn, its time, and the number of the round |
+| `MatchView` | `PlayerBanner`, `OpponentRow`, `CommanderButton` | A player during a match, all opponents, and the viewer's commander |
+| `MatchView` | `PlayerPlate`, `ResultRow` | Players before and after a match |
+| `MatchView` | `CardRow`, `PlayingCard`, `PawnCard` | The pawns of the player during a match, and what one of them can do |
+| `MatchView` | `UseMarks`, `HomeRow`, `EffectIcon`, `EffectSheet` | Uses of an ability, pawns in home, an effect that waits, and the list of them |
+| `MatchView` | `TurnSlot`, `SlotDie`, `TurnTimer`, `RoundPlate` | The place for the die or a button, the die, the time of the turn, and the number of the round |
 | `MatchView` | `MenuWindow`, `LeaveWindow`, `DisconnectedWindow`, `FinishedWindow`, `MessageWindow` | `TitledWindow`s of the match |
 | `MatchView` | `IntroOverlay`, `ResultOverlay` | The players before a match and who starts, which opens like a gate, and the result |
 

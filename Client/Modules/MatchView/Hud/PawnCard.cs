@@ -1,42 +1,40 @@
 using Godot;
 using Runepawn.Client.MatchView.Logic;
-using Runepawn.Client.MatchView.Stage;
 using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
+using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.MatchView.Hud;
 
-/// <summary>What a pawn can do, with buttons for its legal actions. Replaces the cards and the big button while a pawn is selected.</summary>
-internal sealed partial class PawnCard : PanelContainer
+/// <summary>What a pawn can do, with buttons for its legal actions. It takes the place of the cards while a pawn is selected.</summary>
+internal sealed partial class PawnCard : HBoxContainer
 {
-    private const int PictureWidth = 210, FrameEdge = 48;
-    /// <summary>What the picture leaves, so that the card is as wide as the other panels.</summary>
-    private const int TextWidth = Spacing.ScreenContent - 2 * FrameEdge - PictureWidth - Spacing.Parts;
-    /// <summary>On the shortest screen.</summary>
-    private const int DescriptionHeight = 162;
+    private const int CardWidth = 240;
+    private const int TextWidth = Spacing.ScreenContent - CardWidth - Spacing.Parts;
+    /// <summary>What the name of the ability always leaves for the kind and the state of the pawn.</summary>
+    private const int NameWidth = 420;
     private const int LineSpacing = -8;
-    private const int ButtonHeight = 144;
+    private const int ButtonHeight = Spacing.WindowButton;
+    private const int SmallestText = 26;
 
-    private readonly PortraitStudio _portraits;
     private readonly ILocalizer _localizer;
     private readonly Func<string, string> _translate;
 
-    private readonly Portrait _picture = new(1.35f) { CustomMinimumSize = new Vector2(PictureWidth, 290) };
-    private readonly Label _title = new() { ThemeTypeVariation = ThemeVariations.HeadingLabel, AutoTranslateMode = AutoTranslateModeEnum.Disabled };
-    private readonly UseMarks _uses = new(TextSize.Text);
-    private readonly Label _details = HudStyle.Text(TextSize.Note);
+    private readonly Control _picture = new() { CustomMinimumSize = new Vector2(CardWidth, 0), MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Label _title = HudStyle.Outlined(HudStyle.Text(TextSize.Strong), 16);
+    private readonly Label _details = HudStyle.Text(TextSize.Note, HorizontalAlignment.Right);
     private readonly Label _description = HudStyle.Text(TextSize.Text);
-    private readonly Button _use = Action("matchview.card.use", ThemeVariations.PrimaryButton, TextSize.Strong, weight: 2);
-    private readonly Button _move = Action("matchview.card.move", ThemeVariations.PrimaryButton, TextSize.Strong, weight: 2);
-    private readonly Button _cure = Action("matchview.card.cure", ThemeVariations.PrimaryButton, TextSize.Strong, weight: 2);
-    private readonly Button _close = Action("matchview.card.back", "", TextSize.Strong, weight: 1);
-    private int _descriptionHeight = DescriptionHeight;
+    private readonly Button _use = Action("matchview.card.use", ThemeVariations.PrimaryButton);
+    private readonly Button _move = Action("matchview.card.move", ThemeVariations.PrimaryButton);
+    private readonly Button _cure = Action("matchview.card.cure", ThemeVariations.PrimaryButton);
+    private readonly Button _close = Action("matchview.card.back", "");
+    private UseMarks? _uses;
+    private (PawnTypeId, PawnSetId?)? _shown;
 
-    public PawnCard(PortraitStudio portraits, ILocalizer localizer, Func<string, string> translate) =>
-        (_portraits, _localizer, _translate) = (portraits, localizer, translate);
+    public PawnCard(ILocalizer localizer, Func<string, string> translate) => (_localizer, _translate) = (localizer, translate);
 
     public event Action? UsePressed;
     public event Action? MovePressed;
@@ -45,39 +43,31 @@ internal sealed partial class PawnCard : PanelContainer
 
     public override void _Ready()
     {
-        ThemeTypeVariation = ThemeVariations.SheetPanel;
+        HudStyle.Spaced(this, Spacing.Parts);
+        AddChild(_picture);
         var column = HudStyle.Spaced(new VBoxContainer(), Spacing.Small);
+        column.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         AddChild(column);
 
-        var top = HudStyle.Spaced(new HBoxContainer(), Spacing.Parts);
+        var top = HudStyle.Spaced(new HBoxContainer(), Spacing.Label);
         column.AddChild(top);
-        top.AddChild(_picture);
-
-        var texts = HudStyle.Spaced(new VBoxContainer(), 0);
-        texts.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        top.AddChild(texts);
-        HudStyle.Sized(_title, TextSize.Strong);
         _title.AddThemeColorOverride("font_color", UiColors.Amber);
-        // Not ClipText, which also cuts the outline of the first letter.
-        _title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        texts.AddChild(_title);
-
-        var state = HudStyle.Spaced(new HBoxContainer(), Spacing.Label);
-        state.AddChild(_uses);
+        top.AddChild(_title);
         _details.AddThemeColorOverride("font_color", UiColors.Coral);
         _details.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _details.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        state.AddChild(_details);
-        texts.AddChild(state);
+        top.AddChild(_details);
 
         _description.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _description.VerticalAlignment = VerticalAlignment.Center;
-        _description.CustomMinimumSize = new Vector2(TextWidth, _descriptionHeight);
+        _description.SizeFlagsVertical = SizeFlags.ExpandFill;
+        _description.ClipText = true;
+        _description.CustomMinimumSize = new Vector2(TextWidth, 0);
         _description.AddThemeConstantOverride("line_spacing", LineSpacing);
-        texts.AddChild(_description);
+        // Taller screens give the description more room, so its letters can be larger.
+        _description.Resized += FitDescription;
+        column.AddChild(_description);
 
         var buttons = HudStyle.Spaced(new HBoxContainer(), Spacing.Parts);
-        buttons.SizeFlagsVertical = SizeFlags.ExpandFill;
         column.AddChild(buttons);
         foreach (var button in new[] { _use, _move, _cure, _close }) buttons.AddChild(button);
         _use.Pressed += () => UsePressed?.Invoke();
@@ -86,22 +76,14 @@ internal sealed partial class PawnCard : PanelContainer
         _close.Pressed += () => ClosePressed?.Invoke();
     }
 
-    /// <summary>Taller screens give the description more room, so its letters can be larger.</summary>
-    public void SetExtraHeight(float height)
-    {
-        _descriptionHeight = DescriptionHeight + (int)height;
-        _description.CustomMinimumSize = new Vector2(TextWidth, _descriptionHeight);
-        ShowDescription(_description.Text);
-    }
-
     public bool CanUse => _use.Visible;
 
     /// <param name="definition"><c>null</c> until the catalog is loaded.</param>
-    public void Update(PawnState pawn, Color owner, PawnDefinition? definition, TurnInput input)
+    public void Update(PawnState pawn, PawnSetId? set, PawnDefinition? definition, TurnInput input)
     {
-        _picture.Texture = _portraits.Pawn(pawn.Type, owner);
+        ShowPicture(pawn, set);
         _title.Text = _translate(definition?.Ability.NameKey ?? CatalogTexts.PawnName(pawn.Type));
-        _uses.Show(pawn.AbilityUsesLeft, pawn.AbilityUses, pawn.AbilityCooldownTurns is not null, pawn.AbilityCooldownLeft);
+        Look.Fit(_title, TextSize.Strong, NameWidth);
 
         var details = new List<string>();
         if (definition is not null) details.Add(_localizer.Translate("matchview.kind." + definition.Ability.Kind));
@@ -110,42 +92,55 @@ internal sealed partial class PawnCard : PanelContainer
         foreach (var effect in pawn.Effects) details.Add(_localizer.Translate($"matchview.card.{effect.Id}", effect.TurnsLeft));
         _details.Text = string.Join(" · ", details);
 
-        ShowDescription(input.IsTargeting
-            ? _localizer.Translate("matchview.hint.target")
-            : definition is null ? "" : Effect(_translate(definition.Ability.DescriptionKey)));
+        _description.Text = definition is null ? "" : Effect(_translate(definition.Ability.DescriptionKey));
+        FitDescription();
 
-        _use.Visible = input.CanUseSelected && !input.IsTargeting;
-        _move.Visible = input.SelectedMove is not null && !input.IsTargeting;
-        _cure.Visible = input.SelectedCure is not null && !input.IsTargeting;
-        _close.Text = input.IsTargeting ? "matchview.card.cancel" : "matchview.card.back";
+        _use.Visible = input.CanUseSelected;
+        _move.Visible = input.SelectedMove is not null;
+        _cure.Visible = input.SelectedCure is not null;
+    }
+
+    /// <summary>The same card as in the row, with the uses in the place of the name.</summary>
+    private void ShowPicture(PawnState pawn, PawnSetId? set)
+    {
+        if (_shown != (pawn.Type, set))
+        {
+            _shown = (pawn.Type, set);
+            Look.Clear(_picture);
+            _picture.AddChild(CharacterCard.ForPlay(pawn.Type, set, CardWidth));
+            _uses = new UseMarks(TextSize.Text) { GrowVertical = GrowDirection.Both };
+            _picture.AddChild(_uses);
+            _uses.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+            _uses.OffsetTop = _uses.OffsetBottom = CharacterCard.HeightFor(CardWidth) * PlayingCard.FooterMiddle;
+        }
+        _uses!.Show(pawn.AbilityUsesLeft, pawn.AbilityUses, pawn.AbilityCooldownTurns is not null, pawn.AbilityCooldownLeft);
     }
 
     /// <summary>The first line of a description says what the ability does. The rules below it are read before the match.</summary>
     private static string Effect(string description) => description.Split('\n')[0].Replace("**", "");
 
     /// <summary>Long descriptions get smaller letters instead of losing their end.</summary>
-    private void ShowDescription(string text)
+    private void FitDescription()
     {
+        if (_description.Size.Y <= 0) return;
         var font = _description.GetThemeFont("font");
-        var size = 44;
-        while (size > 26 && Height(size) > _descriptionHeight) size -= 2;
+        var size = TextSize.Text;
+        while (size > SmallestText && Height(size) > _description.Size.Y) size -= 2;
         HudStyle.Sized(_description, size);
-        _description.Text = text;
 
         float Height(int size)
         {
-            var height = font.GetMultilineStringSize(text, HorizontalAlignment.Left, TextWidth, size).Y;
+            var height = font.GetMultilineStringSize(_description.Text, HorizontalAlignment.Left, TextWidth, size).Y;
             return height + LineSpacing * (height / font.GetHeight(size) - 1);
         }
     }
 
-    private static Button Action(string key, string variation, int fontSize, int weight) => HudStyle.Sized(new Button
+    private static Button Action(string key, string variation) => HudStyle.Sized(new Button
     {
         Text = key,
         CustomMinimumSize = new Vector2(0, ButtonHeight),
         ThemeTypeVariation = variation,
         SizeFlagsHorizontal = SizeFlags.ExpandFill,
-        SizeFlagsStretchRatio = weight,
         FocusMode = FocusModeEnum.None,
-    }, fontSize);
+    }, TextSize.Button);
 }

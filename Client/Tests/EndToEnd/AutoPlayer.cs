@@ -281,12 +281,15 @@ internal sealed partial class AutoPlayer : Control
         var hud = match.Hud;
         switch (action)
         {
-            case RollDice or EndTurn:
-                await ClickAsync(hud.Primary);
+            case RollDice:
+                await ClickAsync(hud.Slot.Roll);
+                break;
+            case EndTurn:
+                await ClickAsync(hud.Slot.EndTurn);
                 break;
             case RerollDice:
                 await ShotAsync("reroll-offer");
-                await ClickAsync(hud.Cards.Commander!);
+                await ClickAsync(hud.Commander!);
                 break;
             case MovePawn move:
                 await ShotAsync("choose-move");

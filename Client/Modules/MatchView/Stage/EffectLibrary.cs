@@ -104,7 +104,11 @@ internal sealed partial class EffectLibrary : Node3D
             FreeLater(effect);
         }
 
-        if (!withSound) return;
+        if (withSound) PlaySound(name);
+    }
+
+    public void PlaySound(string name)
+    {
         foreach (var extension in new[] { "ogg", "wav" })
         {
             var soundPath = $"{AssetFolders.Sounds}{name}.{extension}";

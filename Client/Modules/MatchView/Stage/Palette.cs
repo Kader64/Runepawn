@@ -17,6 +17,11 @@ internal static class Palette
     public static readonly Color Gold = new("ffd166");
     /// <summary>Marks of possible moves. No tile of the board has this color.</summary>
     public static readonly Color Move = new("4dff7c");
+    /// <summary>The light over the board, and over the die next to the player's banner.</summary>
+    public static readonly Color AmbientLight = new("d9d6f5"), Sun = new("fff1d8");
+
+    /// <summary>Marks of pawns whose ability can be used, as on their cards.</summary>
+    public static readonly Color Use = new("ffb52e");
     public static readonly Color Target = new("ff5a4f");
     public static readonly Color Poison = new("7bd957");
     public static readonly Color Magic = new("b388ff");

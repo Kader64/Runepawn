@@ -24,7 +24,7 @@ public sealed class MatchSessionTests : IDisposable
 
     public MatchSessionTests()
     {
-        _hud = new FakeHud(_stage.Timeline);
+        _hud = new FakeHud(_stage);
         _session = new MatchSession(_server, _server, _bus, _stage, _hud, () => _left = true, () => _now);
     }
 

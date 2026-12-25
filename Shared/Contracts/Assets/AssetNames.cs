@@ -111,6 +111,20 @@ public static class UiNames
     /// <summary>Diamond between two opponents, without the letters.</summary>
     public const string Versus = "versus.svg";
 
+    /// <summary>Round rims of portraits in the colors of the players, 240 x 240. The picture lies on them, 26 from the edge.</summary>
+    public const string PortraitBlue = "portrait_blue.svg";
+    public const string PortraitRed = "portrait_red.svg";
+    public const string PortraitGreen = "portrait_green.svg";
+    public const string PortraitYellow = "portrait_yellow.svg";
+    /// <summary>The ability of the commander can be used.</summary>
+    public const string PortraitReady = "portrait_ready.svg";
+    /// <summary>Soft round light behind a thing that waits for a touch.</summary>
+    public const string Light = "light.svg";
+    /// <summary>Frame with light around a character card of 252 x 338, 30 larger on every side: the pawn can move.</summary>
+    public const string CardLightMove = "card_light_move.svg";
+    /// <summary>As <c>CardLightMove</c>: the ability can be used.</summary>
+    public const string CardLightUse = "card_light_use.svg";
+
     /// <summary>Behind the commander of the loadout, 246 x 216.</summary>
     public const string CommanderPortrait = "commander_portrait.svg";
     /// <summary>The gold frame, which goes over the commander.</summary>
@@ -198,14 +212,8 @@ public static class ThemeVariations
     public const string ChoiceButton = "ChoiceButton";
     /// <summary>Square button with an icon.</summary>
     public const string CloseButton = "CloseButton";
-    /// <summary>The commander's ability can be used.</summary>
-    public const string CommanderCardReady = "CommanderCardReady";
     /// <summary>Toggle button in a row of filters.</summary>
     public const string FilterButton = "FilterButton";
-    /// <summary>Card of an own pawn in the match.</summary>
-    public const string MatchCard = "MatchCard";
-    /// <summary>The pawn can move or use its ability.</summary>
-    public const string MatchCardReady = "MatchCardReady";
     public const string PawnCard = "PawnCard";
     public const string PawnCardChosen = "PawnCardChosen";
     public const string PrimaryButton = "PrimaryButton";
@@ -218,6 +226,10 @@ public static class ThemeVariations
     public const string AvatarPanel = "AvatarPanel";
     /// <summary>Avatars in the colors of the players who wait for a match of four.</summary>
     public const string BlueAvatarPanel = "BlueAvatarPanel";
+    /// <summary>Plate of 80 for the sign of an ability, on the lower edge of the viewer's round portrait.</summary>
+    public const string BadgePanel = "BadgePanel";
+    /// <summary>As <c>BadgePanel</c>, when the ability can be used.</summary>
+    public const string BadgeReadyPanel = "BadgeReadyPanel";
     public const string CardPanel = "CardPanel";
     /// <summary>Dark glass in the pawn case, under the commander.</summary>
     public const string CaseFeltPanel = "CaseFeltPanel";
@@ -239,6 +251,8 @@ public static class ThemeVariations
     /// <summary>The green player of four.</summary>
     public const string GreenPanel = "GreenPanel";
     public const string InfoPanel = "InfoPanel";
+    /// <summary>Ribbon that fades out to both sides, for the messages of a match.</summary>
+    public const string MessageBarPanel = "MessageBarPanel";
     public const string NamePlateEmptyPanel = "NamePlateEmptyPanel";
     public const string NamePlatePanel = "NamePlatePanel";
     /// <summary>The player, next to <c>EnemyPanel</c> of the opponent.</summary>
@@ -255,7 +269,7 @@ public static class ThemeVariations
     public const string RedAvatarPanel = "RedAvatarPanel";
     /// <summary>As <c>CrownsPanel</c>, for Runes.</summary>
     public const string RunesPanel = "RunesPanel";
-    /// <summary>The number of the round in a match, 72 high.</summary>
+    /// <summary>The number of the round in a match, 88 high.</summary>
     public const string RoundPanel = "RoundPanel";
     /// <summary>As <c>RoundPanel</c>, when the die counts twice. Its text is dark.</summary>
     public const string RoundDoublePanel = "RoundDoublePanel";

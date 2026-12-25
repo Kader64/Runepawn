@@ -4,7 +4,6 @@ namespace Runepawn.Client.MatchView.Logic;
 internal static class MatchTuning
 {
     public const double StepSeconds = 0.17;
-    public const double DiceSeconds = 0.9;
     public const double DiceRestSeconds = 0.35;
     public const double AppearSeconds = 0.25;
     public const double ObjectSeconds = 0.5;

@@ -30,6 +30,8 @@ public sealed class TextsTests
             .. Enum.GetValues<CaptureCause>().Select(EventPlayer.CaptureText),
             .. Enum.GetValues<AbilityKind>().Select(kind => $"matchview.kind.{kind}"),
             .. effects.Select(effect => $"matchview.card.{effect}"),
+            .. effects.Select(effect => $"matchview.effect.{effect}"),
+            .. effects.Select(effect => $"matchview.effect.{effect}_text"),
             .. WaitingEffects.Select(EventPlayer.WaitingText),
             .. WaitingEffects.Select(EventPlayer.EffectText),
             .. WaitingEffects.Select(EventPlayer.GivenText),

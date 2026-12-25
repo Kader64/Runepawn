@@ -46,7 +46,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
                     Equal(pawn.Location, piece.Location);
                     Check(Mathf.IsEqualApprox(piece.Scale.X, pawn.Location.Zone == PawnZone.Home ? 0.5f : 1), $"{pawn.Pawn} has size {piece.Scale.X}.");
                 }
-                if (update.View.Roll is { } roll) Equal(roll, _screen.Stage.DiceValue);
+                if (update.View.Roll is { } roll) Equal(roll, update.View.ActiveSeat == seat ? _screen.Hud.Slot.Die.Face : _screen.Stage.DiceValue);
             }
 
             var winner = ((MatchEnded)messages[^1]).WinnerSeat;
@@ -121,14 +121,14 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         Equal(1, hud.Round.Shown.ToDouble);
 
         Check(hud.ShowRound(31), "Double moves must be announced.");
-        Equal("Double moves!", hud.AnnouncementText);
+        Equal("Double moves!", hud.Messages.Shown?.Title);
         Equal(RoundStage.Double, hud.Round.Shown.Stage);
         Check(!hud.ShowRound(31), "The next turn of the round brings nothing new.");
         Check(!hud.ShowRound(32), "Round 32 brings nothing new.");
 
         hud.ShowState(update.View with { Round = 59, DoubleMovesFromRound = 31, LastRound = 60 }, [], 0);
         Check(hud.ShowRound(60), "The last round must be announced.");
-        Equal("Last round!", hud.AnnouncementText);
+        Equal("Last round!", hud.Messages.Shown?.Title);
 
         await NextFrameAsync();
         Check(hud.Round.GetGlobalRect().Position.Y >= hud.Opponents.GetGlobalRect().End.Y, "The counter covers the opponents.");
@@ -182,6 +182,34 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task Banner_shows_the_time_the_effects_or_the_pawns_and_opens_the_list()
+    {
+        await OpenAsync(1, 0, players: 4);
+        var hud = _screen.Hud;
+        var banner = hud.Opponents.Panels[0];
+
+        hud.ShowActiveSeat(1);
+        banner.ShowEffects([]);
+        Equal(BannerState.Homes, banner.State);
+        Check(!banner.GetNode<Button>("Effects").IsVisibleInTree(), "There is no list to open.");
+
+        banner.ShowEffects([new(StatusEffects.Speed, 2), new(StatusEffects.Shield, null, PawnTypes.Wizard), new(StatusEffects.Renewal), new(StatusEffects.Poison, 3)]);
+        Equal(BannerState.Effects, banner.State);
+        await NextFrameAsync();
+        var icons = banner.FindChildren("*", "", owned: false).OfType<EffectIcon>().ToList();
+        Check(icons.Count > 0 && icons.All(icon => banner.GetGlobalRect().Encloses(icon.GetGlobalRect())), "The effects do not fit on the banner.");
+
+        banner.GetNode<Button>("Effects").EmitSignal(BaseButton.SignalName.Pressed);
+        Check(hud.Effects.Visible && !hud.Cards.Visible, "The list must take the place of the cards.");
+        banner.GetNode<Button>("Effects").EmitSignal(BaseButton.SignalName.Pressed);
+        Check(!hud.Effects.Visible && hud.Cards.Visible, "The cards must be back.");
+
+        hud.ShowActiveSeat(0);
+        Equal(BannerState.Time, banner.State);
+        Equal(BannerState.Homes, hud.Own!.State);
+    }
+
+    [EngineTest]
     public async Task Die_rolls_inside_the_base_without_touching_the_pawns()
     {
         await OpenAsync(1, 0, players: 4);
@@ -199,11 +227,11 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     {
         await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is RollDice));
 
-        Check(_screen.Hud.Primary.Visible, "The roll button must be there.");
-        _screen.Hud.Primary.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(_screen.Hud.Slot.Roll.IsVisibleInTree(), "The die must wait for a touch.");
+        _screen.Hud.Slot.Roll.EmitSignal(BaseButton.SignalName.Pressed);
 
         Equal(new RollDice(), _server.Submitted.Single().Action);
-        Check(!_screen.Hud.Primary.IsVisibleInTree(), "Only one action may be sent for one decision.");
+        Check(!_screen.Hud.Slot.Roll.IsVisibleInTree(), "Only one action may be sent for one decision.");
     }
 
     [EngineTest]
@@ -225,10 +253,10 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         _server.SubmitResult = () => Task.FromResult(Result.Fail(ErrorCode.NoConnection));
         await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is RollDice));
 
-        _screen.Hud.Primary.EmitSignal(BaseButton.SignalName.Pressed);
+        _screen.Hud.Slot.Roll.EmitSignal(BaseButton.SignalName.Pressed);
         await NextFrameAsync();
 
-        var text = _screen.Hud.AnnouncementText;
+        var text = _screen.Hud.Messages.Shown?.Title ?? "";
         Check(text != "" && !text.StartsWith("error."), $"The player sees '{text}'.");
     }
 
@@ -237,7 +265,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     {
         var update = await OpenAsync(0, m => m.Prompt is { } prompt && prompt.LegalActions.Any(a => a.Action is MovePawn));
         var move = (MovePawn)update.Prompt!.LegalActions.First(a => a.Action is MovePawn).Action;
-        Check(!_screen.Hud.Primary.Visible, "There is nothing to roll now.");
+        Check(_screen.Hud.Slot is { Roll.Visible: false, Die.Visible: true } && _screen.Hud.Slot.Die.Value == update.View.Roll, "The die must lie with its value until the move.");
 
         _screen.Hud.Cards.Of(move.Pawn).EmitSignal(BaseButton.SignalName.Pressed);
 
@@ -327,20 +355,21 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
-    public async Task Short_break_shows_a_bar_and_a_longer_one_the_window()
+    public async Task Short_break_shows_a_message_and_a_longer_one_the_window()
     {
         await OpenAsync(0, m => m.Prompt is not null);
-        var (bar, window) = (_screen.Hud.Offline, _screen.Hud.Disconnected);
+        var (messages, window) = (_screen.Hud.Messages, _screen.Hud.Disconnected);
 
         _events.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting));
-        Check(bar.Visible && !window.Visible, "A short break must not cover the board.");
+        Check(messages.Shown is { Tone: MessageTone.Problem } && !window.Visible, "A short break must not cover the board.");
         for (var waited = 0; waited < 50 && !window.Visible; waited++) await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
         Check(window.Visible, "A longer break must open the window.");
-        Check(!bar.Visible, "The window replaces the bar.");
+        await NextFrameAsync();
+        Check(messages.Shown is null, "The window replaces the message.");
         Check(!((Button)window.FindChild("Return", owned: false)).IsVisibleInTree(), "There is nothing to press without a connection.");
 
         _events.Publish(new ConnectionStateChanged(ConnectionState.Connected));
-        Check(!bar.Visible && !window.Visible, "Everything must disappear with the connection.");
+        Check(messages.Shown is not { Tone: MessageTone.Problem } && !window.Visible, "Everything must disappear with the connection.");
     }
 
     [EngineTest]
@@ -377,7 +406,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
 
         var (top, bottom) = _screen.Hud.FreeArea;
         var height = _screen.GetViewportRect().Size.Y;
-        Check(top is > 100 and < 340, $"The opponent's banner and the round end at {top}.");
+        Check(top is > 100 and < 520, $"The banners, the round and the messages end at {top}.");
         Check(bottom > height * 0.55f, $"The controls start at {bottom} of {height}.");
         foreach (var pawn in Enumerable.Range(0, 2).SelectMany(s => Enumerable.Range(0, Board.PawnsPerPlayer).Select(i => new PawnRef(s, i))))
             Check(_screen.Stage.ScreenPosition(pawn).Y > top && _screen.Stage.ScreenPosition(pawn).Y < bottom, $"A panel covers {pawn}.");

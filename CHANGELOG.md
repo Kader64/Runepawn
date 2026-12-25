@@ -11,7 +11,12 @@ What players notice in each version, newest first. Every such change adds its li
 - The screen before a match is new. In 1v1 the players slide in from both sides and the VS sign appears, with more players they slide in one after another. Then everyone but the player who starts gets dark, and the screen opens between the players like a gate.
 - The whole game is 30% quieter at the same position of the volume sliders.
 - You have 10 seconds for a turn instead of 20, and every action, such as a roll, a move or an ability, starts the time again.
-- Without a connection a bar appears on every tab of the menu and in a match. After 3 seconds in a match a window says that you were disconnected, and it closes by itself when you are back.
+- The match screen is new. Your commander stands in a circle over four larger pawn cards, the same as in the loadout. A green frame marks a pawn that can move, and a gold one an ability that can be used.
+- Your die stands next to your name. Touch it to roll. It is thrown in place and shows its value until you move a pawn, and then the button that ends the turn takes its place. The dice of the others roll in their bases.
+- The value of the die says what is added to it, e.g. 4 + 2 with speed.
+- Every opponent is shown with their commander. The banner of a player shows the time during their turn, otherwise the effects that wait for them, and without any their pawns in home. Touch the effects to read what they do.
+- All messages of a match stand in one place over the board: gold says what you can do, white what has happened, and red that something is wrong.
+- Without a connection a bar appears on every tab of the menu and a message in a match. After 3 seconds in a match a window says that you were disconnected, and it closes by itself when you are back.
 - When a bot takes over for you, a window says that you were disconnected and lets you return. Whoever does not return before the end of the match gets no reward, also when the bot wins.
 
 ## 0.7.0 (2026-12-24)

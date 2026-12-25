@@ -23,7 +23,7 @@ internal sealed partial class CharacterCard : Control
     private static readonly Color Unknown = new(0.45f, 0.4f, 0.62f);
     private static readonly Color Silhouette = new(0, 0, 0, 0.55f);
 
-    private Label _name = null!;
+    private Label? _name;
 
     // Godot needs a constructor without parameters.
     public CharacterCard() => MouseFilter = MouseFilterEnum.Ignore;
@@ -58,18 +58,23 @@ internal sealed partial class CharacterCard : Control
         return card;
     }
 
+    /// <summary>A pawn that plays: without a name and an icon, because its uses stand in the place of the name.</summary>
+    public static CharacterCard ForPlay(PawnTypeId pawn, PawnSetId? set, float width) =>
+        Create(width, set, Look.CardLayer(CardNames.Figure(pawn)), Window, null);
+
     /// <param name="picture">Something else than a character, on the orange card.</param>
     public static CharacterCard ForThing(Texture2D picture, string name, float width) => Create(width, null, picture, ThingPlace, name);
 
     /// <summary>A label grows to the text it had before the theme and the font size came, but never shrinks back on its own.</summary>
     public override void _Ready()
     {
+        if (_name is null) return;
         Look.Fit(_name, NameSize, NamePlace.Size.X);
         _name.Size = NamePlace.Size;
     }
 
     /// <param name="set"><c>null</c> gives the orange card of the commanders.</param>
-    private static CharacterCard Create(float width, PawnSetId? set, Texture2D? figure, Rect2 figurePlace, string name)
+    private static CharacterCard Create(float width, PawnSetId? set, Texture2D? figure, Rect2 figurePlace, string? name)
     {
         var background = set is { } id ? Look.CardLayer(CardNames.Background(id)) : null;
         var frame = set is { } other ? Look.CardLayer(CardNames.Frame(other)) : null;
@@ -77,6 +82,7 @@ internal sealed partial class CharacterCard : Control
         card.AddChild(Look.Picture(background ?? Look.CardLayer(CardNames.CommanderBackground), Window));
         card.AddChild(Look.Picture(figure, figurePlace));
         card.AddChild(Look.Picture(frame ?? Look.CardLayer(CardNames.CommanderFrame), new Rect2(Vector2.Zero, Field)));
+        if (name is null) return card;
         card._name = Look.Line(name, ThemeVariations.SubheadingLabel, NamePlace, NameSize);
         // The outline of the theme is for a larger text.
         card._name.AddThemeConstantOverride("outline_size", 10);
@@ -84,6 +90,9 @@ internal sealed partial class CharacterCard : Control
         card.AddChild(card._name);
         return card;
     }
+
+    /// <summary>For a card whose state changes while it is shown.</summary>
+    public void SetDark(bool dark) => Tint(dark ? Dark : Colors.White);
 
     /// <summary>Colors the layers that the card has so far. The name stays readable.</summary>
     private void Tint(Color color)

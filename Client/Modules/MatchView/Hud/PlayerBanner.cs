@@ -1,0 +1,172 @@
+using Godot;
+using Runepawn.Client.MatchView.Logic;
+using Runepawn.Client.Ui;
+using Runepawn.Contracts.Assets;
+using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
+
+namespace Runepawn.Client.MatchView.Hud;
+
+internal enum BannerState
+{
+    /// <summary>How many pawns are home, when there is nothing more important.</summary>
+    Homes,
+    /// <summary>What waits for the next turns of the player.</summary>
+    Effects,
+    /// <summary>It is the player's turn.</summary>
+    Time,
+}
+
+/// <summary>
+/// A player during the match: the commander in a circle and a plate with two rows. The first one is the name, and the second one
+/// shows the most important thing of the moment. A touch of the plate opens the list of effects, when there are any.
+/// </summary>
+internal sealed partial class PlayerBanner : Control
+{
+    /// <summary>The viewer's banner is larger and stands over the cards.</summary>
+    private sealed record Measures(int Portrait, int Plate, int Name, int NameOutline, int Row, int Left, int Right, int Seconds);
+
+    private static readonly Measures Own = new(OwnHeight, 176, TextSize.Button, 14, 56, 16, 32, TextSize.Screen);
+    private static readonly Measures Opponent = new(OpponentHeight, OpponentHeight, TextSize.Note, 12, 40, 12, 20, TextSize.Heading);
+
+    public const int OwnHeight = 232, OwnWidth = 680;
+    public const int OpponentHeight = 152, OpponentWidth = 328, DuelWidth = 504;
+
+    /// <summary>The bar of the theme cannot be drawn this low without a scale.</summary>
+    private const float TimeScale = 0.5f;
+    /// <summary>The frame of the plate at the top, and with its lower edge at the bottom.</summary>
+    private const int PlateTop = 6, PlateBottom = 14;
+    /// <summary>Of the font size: what a line of capital letters takes.</summary>
+    private const float Letters = 0.68f;
+    private const float PawnShape = 58 / 70f;
+
+    private readonly Measures _measures;
+    private readonly PanelContainer _plate = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Label _name;
+    private readonly TextureRect _bot;
+    private readonly HBoxContainer _homes = HudStyle.Spaced(new HBoxContainer(), Spacing.Small);
+    private readonly TextureRect[] _pawns;
+    private readonly HBoxContainer _icons = HudStyle.Spaced(new HBoxContainer(), Spacing.Small);
+    private readonly TurnTimer _timer;
+    private readonly CardButton _touch = new() { Name = "Effects", FocusMode = FocusModeEnum.None, Visible = false };
+
+    public PlayerBanner(SeatInfo player)
+    {
+        Player = player;
+        _measures = player.Style.IsOwn ? Own : Opponent;
+        MouseFilter = MouseFilterEnum.Ignore;
+        CustomMinimumSize = new Vector2(player.Style.IsOwn ? OwnWidth : OpponentWidth, _measures.Portrait);
+        _plate.ThemeTypeVariation = player.Style.Banner;
+        _name = HudStyle.Outlined(HudStyle.Text(_measures.Name), _measures.NameOutline);
+        _name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        _name.Text = player.Name;
+        _bot = Look.Picture(Look.Ui(UiNames.IconBot), default);
+        _bot.Visible = false;
+        // Four pawns are as wide as the effects that fit there.
+        var height = _measures.Row;
+        _pawns = [.. Enumerable.Range(0, Board.PawnsPerPlayer).Select(_ => Look.Symbol(null, new Vector2(Mathf.Floor(height * PawnShape) - (player.Style.IsOwn ? 0 : 4), height)))];
+        foreach (var pawn in _pawns) _homes.AddChild(pawn);
+        _timer = new TurnTimer(_measures.Seconds) { Scale = Vector2.One * TimeScale };
+    }
+
+    public SeatInfo Player { get; }
+    public RoundPortrait Portrait { get; } = new();
+    public IReadOnlyList<PlayerEffect> Effects { get; private set; } = [];
+    public bool IsActive { get; private set; }
+    public BannerState State => IsActive ? BannerState.Time : Effects.Count > 0 ? BannerState.Effects : BannerState.Homes;
+
+    /// <summary>The player wants to read what the effects do.</summary>
+    public event Action? Pressed;
+
+    public override void _Ready()
+    {
+        foreach (var part in new Control[] { _plate, _name, _bot, _homes, _icons, _timer, _touch, Portrait }) AddChild(part);
+        _touch.Pressed += () => Pressed?.Invoke();
+        Portrait.Show(null, Player.Style.Rim);
+        ShowHomes(0);
+        Resized += () => { ShowIcons(); Arrange(); };
+        ShowIcons();
+        Update();
+    }
+
+    public void ShowCommander(CommanderId commander) => Portrait.Show(commander, Player.Style.Rim);
+
+    public void ShowHomes(int count)
+    {
+        for (var i = 0; i < _pawns.Length; i++)
+            _pawns[i].Texture = Look.Ui(i < count ? Player.Style.HomeIcon : UiNames.IconPawnNotHome);
+    }
+
+    public void ShowEffects(IReadOnlyList<PlayerEffect> effects)
+    {
+        if (effects.SequenceEqual(Effects)) return;
+        Effects = effects;
+        ShowIcons();
+        Update();
+    }
+
+    /// <param name="isStandIn">A bot plays for a player who is away or left. A bot from the start needs no such note.</param>
+    public void ShowBot(bool isStandIn)
+    {
+        _bot.Visible = isStandIn;
+        Arrange();
+    }
+
+    public void ShowTime(long leftMs) => _timer.ShowTime(leftMs);
+
+    public void SetActive(bool active)
+    {
+        IsActive = active;
+        Update();
+    }
+
+    private void Update()
+    {
+        _timer.Visible = State == BannerState.Time;
+        _icons.Visible = State == BannerState.Effects;
+        _homes.Visible = State == BannerState.Homes;
+        _touch.Visible = Effects.Count > 0;
+        Arrange();
+    }
+
+    /// <summary>What is really seen of the second row, so the spaces around it are equal in every state.</summary>
+    private float RowHeight => State switch
+    {
+        BannerState.Time => _measures.Seconds * TimeScale * Letters,
+        BannerState.Homes => _pawns[0].CustomMinimumSize.X / PawnShape,
+        _ => _measures.Row,
+    };
+
+    private float ContentWidth => Size.X - _measures.Portrait - _measures.Left - _measures.Right;
+
+    private void ShowIcons()
+    {
+        Look.Clear(_icons);
+        foreach (var icon in EffectIcon.Row(Effects, _measures.Row, ContentWidth)) _icons.AddChild(icon);
+    }
+
+    private void Arrange()
+    {
+        var side = _measures.Portrait;
+        var top = (side - _measures.Plate) / 2f;
+        (Portrait.Position, Portrait.Size) = (Vector2.Zero, Vector2.One * side);
+        // It starts behind the middle of the portrait.
+        (_plate.Position, _plate.Size) = (new Vector2(side / 2f, top), new Vector2(Size.X - side / 2f, _measures.Plate));
+        (_touch.Position, _touch.Size) = (new Vector2(side, top), new Vector2(Size.X - side, _measures.Plate));
+
+        // The same space above, between and below the rows.
+        var letters = _measures.Name * Letters;
+        var gap = (_measures.Plate - PlateTop - PlateBottom - letters - RowHeight) / 3;
+        var (left, width) = (side + _measures.Left, ContentWidth);
+        var line = _name.GetThemeFont("font").GetHeight(_measures.Name);
+        var bot = _bot.Visible ? _measures.Name + Spacing.Small : 0;
+        (_name.Position, _name.Size) = (new Vector2(left, top + PlateTop + gap + (letters - line) / 2), new Vector2(width - bot, line));
+        (_bot.Position, _bot.Size) = (new Vector2(left + width - _measures.Name, top + PlateTop + gap + (letters - _measures.Name) / 2), Vector2.One * _measures.Name);
+
+        var row = top + PlateTop + gap + letters + gap;
+        foreach (var part in new Control[] { _homes, _icons })
+            (part.Position, part.Size) = (new Vector2(left, row + (RowHeight - _measures.Row) / 2), new Vector2(width, _measures.Row));
+        var time = _timer.GetCombinedMinimumSize().Y;
+        (_timer.Position, _timer.Size) = (new Vector2(left, row + (RowHeight - time * TimeScale) / 2), new Vector2(width / TimeScale, time));
+    }
+}
