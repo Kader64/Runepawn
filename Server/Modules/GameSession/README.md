@@ -20,6 +20,8 @@ Runs a match from `MatchFound` to the saved result: whose decision it is, dice r
 - **Turn limit:** when the rules end the match after its last round, the reason is `RoundLimit`, and the rules place those who still had pawns on the way.
 - **Places:** first those who brought their pawns home, then those who stayed, then those who left earlier, the first of them last. The last ones stay last also when the bot brings their pawns home. A player who has finished has no more turns, so they get no warning.
 - **End:** players get `MatchEnded`, then the result is saved, then `MatchCompleted` is published with the places and with those who forfeited and get no reward: they left before bringing their pawns home, or the bot was playing for them at the end, also when it won or when the others left. If saving fails or takes over 5 s, the result goes to the log and the players are released anyway.
+- **Results:** `MatchCompleted` also has the mode, the rounds, and for each player the loadout and the pawns captured, lost and brought home. Counting stops when the player leaves for good, so what the bot does later is not theirs.
+- **Archive:** `IMatchArchive` gives the saved matches, which have only the players, places and times.
 - **Errors:** an exception in the rules ends the match as `Aborted`, without a winner. When the bot fails, the server plays as for a player whose time ran out.
 
 Matches in progress are kept in memory. A server restart ends them without a result, and `JoinMatch` then returns `MatchNotFound`. A finished match returns `MatchAlreadyEnded` to its players.
@@ -39,7 +41,7 @@ Matches in progress are kept in memory. A server restart ends them without a res
 
 | Implements | Calls | Publishes | Handles |
 | --- | --- | --- | --- |
-| `IGameSessionService` | `IGameRules`, `IBotPlayer`, `ILoadoutService`, `IPlayerDirectory`, `IPlayerNotifier`, `IServerEventBus` | `MatchCreationFailed`, `PlayerLeftMatch`, `MatchCompleted` | `MatchFound` |
+| `IGameSessionService`, `IMatchArchive` | `IGameRules`, `IBotPlayer`, `ILoadoutService`, `IPlayerDirectory`, `IPlayerNotifier`, `IServerEventBus` | `MatchCreationFailed`, `PlayerLeftMatch`, `MatchCompleted` | `MatchFound` |
 
 It sends `MatchReady`, `MatchSnapshot`, `MatchUpdate`, `InactivityWarning`, `SeatControlChanged` and `MatchEnded`.
 

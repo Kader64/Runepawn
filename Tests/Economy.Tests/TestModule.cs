@@ -7,6 +7,7 @@ using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
 using Runepawn.Contracts.Server;
 
 namespace Runepawn.Server.Economy.Tests;
@@ -81,7 +82,8 @@ internal sealed class TestModule : IPlayerNotifier, IAsyncDisposable
 
     /// <summary>Everyone in <paramref name="places"/> is in the match, <c>null</c> is a bot.</summary>
     public static MatchCompleted Match(params PlayerId?[] places) => new(
-        MatchId.New(), [.. places.OfType<PlayerId>()], places[0], MatchEndReason.AllPawnsHome, DateTimeOffset.UnixEpoch, places, []);
+        MatchId.New(), [.. places.OfType<PlayerId>()], places[0], MatchEndReason.AllPawnsHome, DateTimeOffset.UnixEpoch, places, [],
+        GameMode.Duel1v1, DateTimeOffset.UnixEpoch, 1, []);
 
     public Task SendAsync(PlayerId player, ServerMessage message, CancellationToken cancellationToken = default)
     {

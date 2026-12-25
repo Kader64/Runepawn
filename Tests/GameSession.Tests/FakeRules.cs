@@ -22,6 +22,9 @@ internal sealed class FakeRules : IGameRules
     /// <summary>The match ends after this turn, and the later seats take the better places.</summary>
     public int? LastTurn { get; set; }
 
+    /// <summary>Added to the events of the next move.</summary>
+    public List<GameEvent> WithNextMove { get; } = [];
+
     public RulesOutcome CreateGame(MatchSetup setup)
     {
         if (IsBroken) throw new InvalidOperationException("Broken on purpose.");
@@ -59,10 +62,17 @@ internal sealed class FakeRules : IGameRules
         return Result<RulesOutcome>.Ok(action switch
         {
             RollDice => new(state with { Phase = TurnPhase.ChooseMove, Roll = dice }, [new(new DiceRolled(seat, dice!.Value, false))]),
-            MovePawn move => Move(state, move.Pawn),
+            MovePawn move => AddTo(Move(state, move.Pawn)),
             UseAbility use => new(state, [new(new AbilityUsed(use.Pawn, Abilities.PlaceTrap, null), seat)]),
             _ => EndTurn(state),
         });
+    }
+
+    private RulesOutcome AddTo(RulesOutcome outcome)
+    {
+        EmittedEvent[] added = [.. WithNextMove.Select(e => new EmittedEvent(e))];
+        WithNextMove.Clear();
+        return outcome with { Events = [.. added, .. outcome.Events] };
     }
 
     private RulesOutcome EndTurn(GameState state)

@@ -23,6 +23,7 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 | `IEconomyService` | Economy | Host |
 | `IMatchmakingService` | Matchmaking | Host |
 | `IGameSessionService` | GameSession | Host |
+| `IMatchArchive` | GameSession | Statistics |
 | `IGameRules` | GameRules | GameSession |
 | `IBotPlayer` | Bot | GameSession |
 | `IClientEventBus`, `IScreenNavigator`, `ILocalizer` | App | client modules |
