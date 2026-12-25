@@ -40,13 +40,13 @@ public sealed class FullMatchTests(GameServer server, ITestOutputHelper output) 
     {
         var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
         await using var running = server.Start(clock);
-        await using var gone = await TestPlayer.LogInAsync(running.Address, seed: 1);
-        await using var idle = await TestPlayer.LogInAsync(running.Address, seed: 2);
-        await Task.WhenAll(gone.FindMatchAsync(), idle.FindMatchAsync());
-        await gone.DisconnectAsync();
+        await using var first = await TestPlayer.LogInAsync(running.Address, seed: 1);
+        await using var second = await TestPlayer.LogInAsync(running.Address, seed: 2);
+        await Task.WhenAll(first.FindMatchAsync(), second.FindMatchAsync());
 
-        var watching = idle.WatchAsync();
-        var (ended, messages) = await HurryAsync(clock, watching, realMilliseconds: 1);
+        // Only one of them learns about the end: a player whose time to return has passed gets no more messages.
+        var watching = Task.WhenAny(first.WatchAsync(), second.WatchAsync());
+        var (ended, messages) = await await HurryAsync(clock, watching, realMilliseconds: 1);
         Assert.Equal(MatchEndReason.PlayersLeft, ended.Reason);
         Assert.Single(messages.OfType<InactivityWarning>());
         Assert.Equal(2, messages.OfType<SeatControlChanged>().Count(change => change.Controller == SeatController.Bot));
