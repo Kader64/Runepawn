@@ -129,7 +129,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     public void ShowMarks(TurnInput input)
     {
         _marks.Clear();
-        foreach (var pawn in input.MovablePawns) Ring(pawn, input.IsOrdering ? Palette.Use : Palette.Move);
+        foreach (var pawn in input.MovablePawns) Ring(pawn, input.IsOrdering ? Palette.Use : MoveColor(pawn));
         foreach (var pawn in input.UsablePawns) Ring(pawn, Palette.Use);
         foreach (var pawn in input.Targets) Ring(pawn, Palette.Target);
         if (input.Selected is { } selected && !input.MovablePawns.Contains(selected) && !input.UsablePawns.Contains(selected)) Ring(selected, UiColors.Cream);
@@ -139,9 +139,11 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         foreach (var move in moves)
         {
             if (move.Action is MovePawn { Pawn: var pawn })
-                _marks.AddDisc(PositionOf(pawn, move.Destination!.Value), Palette.Move);
+                _marks.AddDisc(PositionOf(pawn, move.Destination!.Value), MoveColor(pawn));
             foreach (var captured in move.Captures) Ring(captured, Palette.Target);
         }
+
+        Color MoveColor(PawnRef pawn) => input.IsLeaving(pawn) ? Palette.Leave : Palette.Move;
 
         void Ring(PawnRef pawn, Color color)
         {

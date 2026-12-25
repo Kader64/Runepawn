@@ -58,7 +58,7 @@ A section of the loadout has its name on the left and the line with gems after i
 - The name of a player in a match that does not fit ends with `…`, also when only a few letters are left.
 - The plate with the uses of a commander is 80 high with symbols of 40, so there is at least 8 of the plate around them.
 - Effects on a banner are icons with a dark edge and without a plate. An opponent has them in the second row, and the viewer next to the name all the time. An effect that works on one pawn has the head of this pawn before the icon. A number under the icon says how many turns it lasts, and `+2` that two more did not fit.
-- A frame of light around a card, a commander or a pawn means that it can be used now: green `#4dff7c` for a move, gold `#ffb52e` for an ability. Nothing else in a match is lit like this. Cards without a frame are dark.
+- A frame of light around a card, a commander or a pawn means that it can be used now: green `#4dff7c` for a move, light blue `#3de8ff` for leaving the start base, gold `#ffb52e` for an ability. Nothing else in a match is lit like this. Cards without a frame are dark.
 - All messages of a match stand in the `MessageBar` over the board. Gold is a decision of the player and stays until it is made. Cream is something that has happened and disappears by itself. Coral is a problem and stays until it is over. The second line only adds a detail, and never lists what else can be done.
 - The place on the right of the viewer's banner holds one thing: the die, the button that ends the turn, or the one that takes a choice back.
 - An empty place is a plain flat recess, exactly in the shape and size of the card or picture that belongs there, without a picture or text in it.

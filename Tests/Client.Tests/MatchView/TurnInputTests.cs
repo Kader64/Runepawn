@@ -23,6 +23,18 @@ public sealed class TurnInputTests
     }
 
     [Fact]
+    public void Only_a_pawn_in_the_start_base_leaves_it()
+    {
+        PawnState Pawn(PawnRef pawn, PawnZone zone) => new(pawn, PawnTypes.Wolf, new(zone, 0), null, null, false, []);
+        var seat = new SeatState(0, Commanders.Oracle, null, [Pawn(Wolf, PawnZone.StartBase), Pawn(Trapper, PawnZone.Track)]);
+        _input.Update(new GameView(0, 0, 1, TurnPhase.BeforeRoll, null, [seat], [], []), [Move(Wolf), Move(Trapper)]);
+
+        Assert.True(_input.IsLeaving(Wolf));
+        Assert.False(_input.IsLeaving(Trapper));
+        Assert.False(_input.IsLeaving(Enemy));
+    }
+
+    [Fact]
     public void Pawn_that_can_move_or_be_cured_opens_its_card()
     {
         Legal(Move(Wolf), new(new CurePawn(Wolf), null, []));

@@ -135,7 +135,7 @@ def match():
 
     # 30 wider than a card of 252 x 338 on every side. The light is made of strokes, because a blur is not drawn the same everywhere.
     outline = octagon(38, 38, 236, 322, 36)
-    for name, color in [("move", "#4dff7c"), ("use", "#ffb52e")]:
+    for name, color in [("move", "#4dff7c"), ("leave", "#3de8ff"), ("use", "#ffb52e")]:
         light = "".join(f'<path d="{outline}" fill="none" stroke="{color}" stroke-width="{width}" stroke-opacity=".09" stroke-linejoin="round"/>' for width in range(24, 72, 6))
         save(f"card_light_{name}", svg(312, 398, f'{light}<path d="{outline}" fill="none" stroke="{OUTLINE}" stroke-width="22"/><path d="{outline}" fill="none" stroke="{color}" stroke-width="12"/>'))
     save("light", svg(300, 300, '<circle cx="150" cy="150" r="150" fill="url(#light)"/>', '<radialGradient id="light"><stop offset=".45" stop-color="#ffc85c" stop-opacity=".75"/>'

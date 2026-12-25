@@ -20,7 +20,7 @@
   "ui.new.back": "Wróć",
   "ui.status.coming": "Wkrótce",
   "ui.retry": "Spróbuj ponownie",
-  "ui.offline": "Brak połączenia. Łączenie ponownie…",
+  "ui.offline": "Utracono połączenie. Ponowne łączenie…",
   "ui.volume.music": "Muzyka",
   "ui.volume.effects": "Efekty"
 }

@@ -6,6 +6,8 @@ What players notice in each version, newest first. Every such change adds its li
 
 - After buying a character in the loadout the same screen appears as in the shop, with the new card in turning rays of light. Then its window comes back, where you can put it into the loadout.
 - A finger moves the screen in one direction only, chosen at the start of the movement. The list no longer goes up or down while you swipe between the tabs.
+- A pawn that can leave the start base has a light blue frame and ring, and so has the tile it goes to. Green now means only a move on the board.
+- The button in the window after a disconnection is in the middle, and the messages about a lost connection are shorter and clearer.
 
 ## 0.8.0 (2026-12-25)
 

@@ -438,6 +438,28 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         }
     }
 
+    /// <summary>A text that is too long pushes the right edge of the button, which then stands out of the middle.</summary>
+    [EngineTest]
+    public async Task Main_buttons_of_windows_are_as_wide_as_their_place_in_every_language()
+    {
+        var rows = new VBoxContainer();
+        AddChild(rows);
+        foreach (var (module, key) in new[]
+        {
+            ("MatchView", "matchview.away.return"), ("MatchView", "matchview.finished.watch"), ("MatchView", "matchview.leave.stay"),
+            ("MatchView", "matchview.menu.back"), ("MatchView", "matchview.result.menu"), ("Menu", "menu.mode.choose"), ("ShopView", "shop.to_loadout"),
+        })
+            foreach (var locale in new[] { "pl", "en" })
+            {
+                var texts = Json.ParseString(FileAccess.GetFileAsString($"res://Modules/{module}/Translations/{locale}.json")).AsGodotDictionary<string, string>();
+                var button = WindowButtons.AddMain(rows, "Main", texts[key], () => { });
+                await NextFrameAsync();
+                var place = button.GetParent<Control>().Size.X;
+                Check(button.Size.X * button.Scale.X <= place + 1, $"{locale} {key}: {button.Size.X * button.Scale.X} in {place}.");
+            }
+        rows.Free();
+    }
+
     [EngineTest]
     public async Task Panels_fit_on_the_screen()
     {

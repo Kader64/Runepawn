@@ -122,6 +122,8 @@ public static class UiNames
     public const string Light = "light.svg";
     /// <summary>Frame with light around a character card of 252 x 338, 30 larger on every side: the pawn can move.</summary>
     public const string CardLightMove = "card_light_move.svg";
+    /// <summary>As <c>CardLightMove</c>: the pawn can leave the start base.</summary>
+    public const string CardLightLeave = "card_light_leave.svg";
     /// <summary>As <c>CardLightMove</c>: the ability can be used.</summary>
     public const string CardLightUse = "card_light_use.svg";
 

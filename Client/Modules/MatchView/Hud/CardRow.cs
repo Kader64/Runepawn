@@ -36,5 +36,6 @@ internal sealed partial class CardRow : HBoxContainer
     private static CardLight LightOf(PawnRef pawn, TurnInput input) =>
         input.UsablePawns.Contains(pawn) ? CardLight.Use
         : !input.MovablePawns.Contains(pawn) ? CardLight.Off
-        : input.IsOrdering ? CardLight.Use : CardLight.Move;
+        : input.IsOrdering ? CardLight.Use
+        : input.IsLeaving(pawn) ? CardLight.Leave : CardLight.Move;
 }

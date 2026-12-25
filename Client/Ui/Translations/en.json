@@ -20,7 +20,7 @@
   "ui.new.back": "Back",
   "ui.status.coming": "Soon",
   "ui.retry": "Try again",
-  "ui.offline": "No connection. Reconnecting…",
+  "ui.offline": "Connection lost. Reconnecting…",
   "ui.volume.music": "Music",
   "ui.volume.effects": "Effects"
 }
