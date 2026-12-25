@@ -37,7 +37,7 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `ScreenHeader` | The bar at the top of a screen: the title, and the balances where something is for sale |
 | `ScreenMessage` | What a screen shows until its content is loaded, and the button to try again after an error |
 | `ConnectionBar` | No connection, the game is restoring it. Above the panel at the bottom of the menu |
-| `MessageBar` | The one place for messages over a game: a decision, news or a problem, each in its color |
+| `MessageBar` | The one place for messages over a game: a decision, news or a problem, each in its color. The screen draws its upper line |
 | `SectionHeading` | The name of a section with the ornament line after it |
 | `VolumeSliders` | The volume of the music and of the effects |
 | `ChoiceCard` | A wide button with an icon, a name, a line of explanation and a mark |
@@ -79,7 +79,7 @@ Each is used in one module, some of them on several screens of it. Move it here 
 | `MatchView` | `PlayerPlate`, `ResultRow` | Players before and after a match |
 | `MatchView` | `CardRow`, `PlayingCard`, `PawnCard` | The pawns of the player during a match, and what one of them can do |
 | `MatchView` | `UseMarks`, `HomeRow`, `EffectIcon`, `EffectSheet` | Uses of an ability, pawns in home, an effect that waits, and the list of them |
-| `MatchView` | `TurnSlot`, `SlotDie`, `TurnTimer`, `RoundPlate` | The place for the die or a button, the die, the time of the turn, and the number of the round |
+| `MatchView` | `TurnSlot`, `SlotDie`, `TurnTimer`, `RoundLine` | The place for the die or a button, the die, the time of the turn, and the number of the round in a gold line |
 | `MatchView` | `MenuWindow`, `LeaveWindow`, `DisconnectedWindow`, `FinishedWindow`, `MessageWindow` | `TitledWindow`s of the match |
 | `MatchView` | `IntroOverlay`, `ResultOverlay` | The players before a match and who starts, which opens like a gate, and the result. Both are a `DesignedOverlay` |
 

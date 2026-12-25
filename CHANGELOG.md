@@ -8,6 +8,7 @@ What players notice in each version, newest first. Every such change adds its li
 - A finger moves the screen in one direction only, chosen at the start of the movement. The list no longer goes up or down while you swipe between the tabs.
 - A pawn that can leave the start base has a light blue frame and ring, and so has the tile it goes to. Green now means only a move on the board.
 - What an ability has collected, e.g. souls, stands above the pawn with its effects, with its own icon and a number such as ×2.
+- The number of the round stands in the gold line over the messages, so the board is higher and larger on short phones. It is gold when moves count twice, orange in the last 10 rounds and red in the last 3.
 - In the choice of the game mode the mark of the chosen mode, the icon and the text are on one level.
 - The button in the window after a disconnection is in the middle, and the messages about a lost connection are shorter and clearer.
 

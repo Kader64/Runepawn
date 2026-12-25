@@ -32,7 +32,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly TurnInput _input;
 
     private readonly OpponentRow _opponents = new();
-    private readonly RoundPlate _round;
+    private readonly RoundLine _round;
     private readonly MessageBar _messages = new();
     private readonly PanelContainer _controls = new() { ThemeTypeVariation = ThemeVariations.ControlsPanel, MouseFilter = MouseFilterEnum.Stop };
     /// <summary>The banner, the die and the button of the turn, over the panel.</summary>
@@ -82,7 +82,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public MatchHud(ILocalizer localizer, Timeline timeline, TurnInput input, ISettingsStore? settings, Func<long> now, Func<bool> isBoardPrepared)
     {
         (_localizer, _input, _now) = (localizer, input, now);
-        _round = new RoundPlate(localizer);
+        _round = new RoundLine(localizer);
         _slot = new TurnSlot(timeline);
         _card = new PawnCard(localizer, Translate);
         _effects = new EffectSheet(localizer);
@@ -117,7 +117,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     }
 
     public OpponentRow Opponents => _opponents;
-    public RoundPlate Round => _round;
+    public RoundLine Round => _round;
     public CardRow Cards => _cards;
     public PlayerBanner? Own => _own;
     public CommanderButton? Commander => _commander;
@@ -380,7 +380,15 @@ internal sealed partial class MatchHud : Control, IMatchHud
     }
 
     /// <summary>The way back is there only while the board is enlarged.</summary>
-    public void ShowZoomed(bool zoomed) => _wholeBoard.Visible = zoomed;
+    public void ShowZoomed(bool zoomed)
+    {
+        _wholeBoard.Visible = zoomed;
+        KeepMessagesClear();
+    }
+
+    /// <summary>The menu button of a match of four and the way back to the whole board stand on the bar.</summary>
+    private void KeepMessagesClear() =>
+        _messages.Sides = _wholeBoard.Visible || !_opponents.HasRoomForMenu ? HudStyle.MenuButton.X + Spacing.Label : 0;
 
     public void ShowProblem(MatchProblem? problem, ErrorCode? error = null)
     {
@@ -655,14 +663,17 @@ internal sealed partial class MatchHud : Control, IMatchHud
         var top = Mathf.Round(Mathf.Lerp(Spacing.Label, 56, air));
         FromTop(_opponents, 0, content, top, OpponentRow.Height);
         var besideOpponents = top + (OpponentRow.Height - HudStyle.MenuButton.Y) / 2;
-        top += OpponentRow.Height + Spacing.Parts;
-        FromTop(_round, content / 2, 0, top + (HudStyle.MenuButton.Y - RoundPlate.Height) / 2, RoundPlate.Height);
-        _round.GrowHorizontal = GrowDirection.Both;
-        FromTop(_wholeBoard, 0, HudStyle.MenuButton.X, top, HudStyle.MenuButton.Y);
-        FromTop(_openMenu, content - HudStyle.MenuButton.X, HudStyle.MenuButton.X, _opponents.HasRoomForMenu ? besideOpponents : top, HudStyle.MenuButton.Y);
-        top += HudStyle.MenuButton.Y + Mathf.Lerp(Spacing.Small, Spacing.Loose, air);
+        top += OpponentRow.Height + Mathf.Round(Mathf.Lerp(Spacing.Small, Spacing.Parts, air));
+        FromTop(_round, -Spacing.ScreenEdge, content + 2 * Spacing.ScreenEdge, top, RoundLine.Height);
+        // Its middle is the upper line of the messages.
+        top += (RoundLine.Height - MessageBar.LineHeight) / 2;
+        var messagesHeight = isLow ? MessageBar.LowHeight : MessageBar.Height;
         _messages.IsLow = isLow;
-        FromTop(_messages, -Spacing.ScreenEdge, content + 2 * Spacing.ScreenEdge, top, isLow ? MessageBar.LowHeight : MessageBar.Height);
+        FromTop(_messages, -Spacing.ScreenEdge, content + 2 * Spacing.ScreenEdge, top, messagesHeight);
+        var onMessages = top + (messagesHeight - HudStyle.MenuButton.Y) / 2;
+        FromTop(_wholeBoard, 0, HudStyle.MenuButton.X, onMessages, HudStyle.MenuButton.Y);
+        FromTop(_openMenu, content - HudStyle.MenuButton.X, HudStyle.MenuButton.X, _opponents.HasRoomForMenu ? besideOpponents : onMessages, HudStyle.MenuButton.Y);
+        KeepMessagesClear();
 
         // The panel goes to the edge of the screen, also under the part that is not safe for buttons.
         var (height, edge) = isLow ? (LowPanelHeight, LowPanelEdge) : (PanelHeight, PanelEdge);

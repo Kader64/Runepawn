@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2fbyg7rsebji"
-path="res://.godot/imported/round_gold.svg-ae60d249ea764ebc9f958dca96576d4a.ctex"
+uid="uid://cbo115lfbuyge"
+path="res://.godot/imported/round_line.svg-41d713886effafa690dbec1ce2e29e38.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Ui/round_gold.svg"
-dest_files=["res://.godot/imported/round_gold.svg-ae60d249ea764ebc9f958dca96576d4a.ctex"]
+source_file="res://Assets/Ui/round_line.svg"
+dest_files=["res://.godot/imported/round_line.svg-41d713886effafa690dbec1ce2e29e38.ctex"]
 
 [params]
 
