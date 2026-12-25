@@ -6,9 +6,9 @@ using Runepawn.Contracts.Common;
 namespace Runepawn.Client.MatchView.Stage;
 
 /// <summary>
-/// A row above a pawn for each effect: its icon and the turns left. The effect that ends first is at the bottom, right above the pawn.
+/// A row above a pawn for each effect: its icon and the turns left. Effects without an end are at the bottom, right above the pawn, and then the one that ends first.
 /// More rows are smaller, so that the pawns around stay visible. A full column is followed by another one on its right.
-/// What the ability of the pawn has collected always has the lowest row, and after the number a smaller limit when there is one, e.g. 1/3.
+/// What the ability of the pawn has collected always has the lowest row of all, and after the number a smaller limit when there is one, e.g. 1/3.
 /// Effects beyond <see cref="MaxShown"/> wait, unseen, until one of the shown ones is gone.
 /// </summary>
 internal sealed partial class EffectCounter : Node3D
@@ -62,7 +62,7 @@ internal sealed partial class EffectCounter : Node3D
         }
         var before = Shown.Select(row => row.Effect).ToHashSet();
         // The same order every time, also for effects that end together.
-        var ordered = effects.OrderBy(effect => effect.Value ?? int.MaxValue).ThenBy(effect => effect.Key.Value, StringComparer.Ordinal).ToList();
+        var ordered = effects.OrderBy(effect => effect.Value ?? 0).ThenBy(effect => effect.Key.Value, StringComparer.Ordinal).ToList();
         // A new effect does not push out one that is already seen.
         var places = ordered.OrderByDescending(effect => before.Contains(effect.Key)).Take(MaxShown - (stacks > 0 ? 1 : 0)).Select(effect => effect.Key).ToHashSet();
         Shown = [.. ordered.Where(effect => places.Contains(effect.Key))

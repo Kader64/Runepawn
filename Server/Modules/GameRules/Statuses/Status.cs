@@ -19,6 +19,9 @@ internal abstract class Status
     /// <summary>After a dice move that did not end in home. The roll is only for this pawn, and only one per turn.</summary>
     public virtual bool GivesExtraRoll => false;
 
+    /// <summary>What the status does comes at its end, so the one that ends sooner is the stronger one.</summary>
+    public virtual bool IsStrongerWhenShorter => false;
+
     /// <summary>Called when the counter reaches zero, after the status is removed.</summary>
     public virtual void OnExpired(Play play, PawnState pawn, StatusEffect effect) { }
 }
@@ -28,6 +31,7 @@ internal sealed class Poison : Status
 {
     public override bool IsCuredBySix => true;
     public override bool EndsOnHomeLane => true;
+    public override bool IsStrongerWhenShorter => true;
 
     public override void OnExpired(Play play, PawnState pawn, StatusEffect effect) =>
         play.Capture(pawn.Pawn, effect.Source, CaptureCause.Poison);

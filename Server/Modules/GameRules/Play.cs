@@ -235,10 +235,10 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         foreach (var kind in rules.Objects) kind.OnOwnerLeft(this, owner);
     }
 
-    /// <summary>A pawn has every status at most once. Of two the one that lasts longer stays, and the new one when they end together.</summary>
+    /// <summary>A pawn has every status at most once. Of two the stronger one stays, and the new one when they are equal.</summary>
     public void AddEffect(PawnRef pawn, StatusEffect effect)
     {
-        if (Pawn(pawn).Effects.Any(old => old.Id == effect.Id && Length(old) > Length(effect))) return;
+        if (Pawn(pawn).Effects.Any(old => old.Id == effect.Id && Strength(old) > Strength(effect))) return;
 
         RemoveEffect(pawn, effect.Id, EffectRemovalReason.Expired);
         var current = Pawn(pawn);
@@ -246,11 +246,15 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         Emit(new EffectApplied(pawn, effect));
     }
 
-    /// <summary>The pawn does not have this effect, or it has one that ends sooner.</summary>
-    public bool IsLongerThanNow(PawnRef pawn, StatusEffect effect) => Pawn(pawn).Effects.All(old => old.Id != effect.Id || Length(old) < Length(effect));
+    /// <summary>The pawn does not have this effect, or it has a weaker one.</summary>
+    public bool IsStrongerThanNow(PawnRef pawn, StatusEffect effect) => Pawn(pawn).Effects.All(old => old.Id != effect.Id || Strength(old) < Strength(effect));
 
-    /// <summary>Ends of the owner's turn until the status is over.</summary>
-    private static double Length(StatusEffect effect) => effect.TurnsLeft + (effect.FromNextTurn ? 1 : 0) ?? double.PositiveInfinity;
+    /// <summary>To compare two effects of the same kind: usually the longer one is stronger.</summary>
+    private double Strength(StatusEffect effect)
+    {
+        var endsOfTurn = effect.TurnsLeft + (effect.FromNextTurn ? 1 : 0) ?? double.PositiveInfinity;
+        return StatusOf(effect).IsStrongerWhenShorter ? -endsOfTurn : endsOfTurn;
+    }
 
     public void RemoveEffect(PawnRef pawn, StatusEffectId effect, EffectRemovalReason reason)
     {

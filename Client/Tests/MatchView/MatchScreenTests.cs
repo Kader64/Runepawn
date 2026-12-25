@@ -96,7 +96,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         Equal(5, counter.GetChildren().OfType<Sprite3D>().Count());
         Check(counter.RowHeight < single, "More rows must be smaller.");
         counter.Show(new Dictionary<StatusEffectId, int?> { [StatusEffects.ExtraRoll] = null, [StatusEffects.Poison] = 6 });
-        Check(counter.Shown.SequenceEqual([(StatusEffects.Poison, "6"), (StatusEffects.ExtraRoll, EffectCounter.EndlessSign)]), "An effect without an end comes last.");
+        Check(counter.Shown.SequenceEqual([(StatusEffects.ExtraRoll, EffectCounter.EndlessSign), (StatusEffects.Poison, "6")]), "An effect without an end is at the bottom.");
         Check(ThemeDB.GetProjectTheme().DefaultFont.HasChar(EffectCounter.EndlessSign[0]), "The font of the game needs the sign of an effect without an end.");
         Check(counter.Width < 1.2f, $"The counter is {counter.Width} wide and covers the next pawn.");
 

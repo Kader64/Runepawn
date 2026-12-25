@@ -2,6 +2,10 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+- Effects without an end stand at the bottom above a pawn, right over what its ability has collected.
+
 ## 0.9.0 (2026-12-25)
 
 The app and the server have to be updated together.
