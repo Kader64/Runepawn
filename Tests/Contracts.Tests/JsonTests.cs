@@ -94,18 +94,18 @@ public class JsonTests
         var request = new SubmitActionRequest(match, 7, new UseAbility(new PawnRef(0, 1), null));
 
         Assert.Equal(
-            """{"match":"0198a000-0000-7000-8000-000000000003","actionNumber":7,"action":{"type":"useAbility","pawn":{"seat":0,"slot":1},"target":null},"version":6}""",
+            """{"match":"0198a000-0000-7000-8000-000000000003","actionNumber":7,"action":{"type":"useAbility","pawn":{"seat":0,"slot":1},"target":null},"version":7}""",
             JsonSerializer.Serialize(request, ContractsJson.Options));
         Assert.Contains("\"code\":\"IllegalAction\"",
             JsonSerializer.Serialize(new HubReply(new Error(ErrorCode.IllegalAction)), ContractsJson.Options));
     }
 
     [Theory]
-    [InlineData("""{"version":6,"match":"0198a000-0000-7000-8000-000000000003","actionNumber":1}""")]
-    [InlineData("""{"version":6,"match":"0198a000-0000-7000-8000-000000000003","actionNumber":1,"action":null}""")]
-    [InlineData("""{"version":6,"match":"0198a000-0000-7000-8000-000000000003","actionNumber":1,"action":{"type":"cheat"}}""")]
-    [InlineData("""{"version":6,"match":"0198a000-0000-7000-8000-000000000003","actionNumber":1,"action":{"type":"movePawn"}}""")]
-    [InlineData("""{"version":6,"match":"to-nie-guid","actionNumber":1,"action":{"type":"rollDice"}}""")]
+    [InlineData("""{"version":7,"match":"0198a000-0000-7000-8000-000000000003","actionNumber":1}""")]
+    [InlineData("""{"version":7,"match":"0198a000-0000-7000-8000-000000000003","actionNumber":1,"action":null}""")]
+    [InlineData("""{"version":7,"match":"0198a000-0000-7000-8000-000000000003","actionNumber":1,"action":{"type":"cheat"}}""")]
+    [InlineData("""{"version":7,"match":"0198a000-0000-7000-8000-000000000003","actionNumber":1,"action":{"type":"movePawn"}}""")]
+    [InlineData("""{"version":7,"match":"to-nie-guid","actionNumber":1,"action":{"type":"rollDice"}}""")]
     public void Malformed_action_is_rejected(string json) =>
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<SubmitActionRequest>(json, ContractsJson.Options));
 
@@ -113,7 +113,7 @@ public class JsonTests
     public void Discriminator_does_not_have_to_come_first()
     {
         var action = JsonSerializer.Deserialize<SubmitActionRequest>(
-            """{"action":{"pawn":{"slot":2,"seat":1},"type":"movePawn"},"actionNumber":1,"match":"0198a000-0000-7000-8000-000000000003","version":6}""",
+            """{"action":{"pawn":{"slot":2,"seat":1},"type":"movePawn"},"actionNumber":1,"match":"0198a000-0000-7000-8000-000000000003","version":7}""",
             ContractsJson.Options)!.Action;
 
         Assert.Equal(new MovePawn(new PawnRef(1, 2)), action);

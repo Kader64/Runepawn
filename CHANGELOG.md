@@ -2,7 +2,9 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
-## Next version
+## 0.9.0 (2026-12-25)
+
+The app and the server have to be updated together.
 
 - A new set of pawns, the Pirate Crew. The Trapper moves there from the Barbarian Clan, and two new pawns join it:
   - **Cannoneer:** Cannonball takes the turn and hits the first pawn up to 6 tiles ahead, if it is an enemy. The enemy goes back 2 tiles and is stunned for 1 turn, and the recoil moves the Cannoneer back 1 tile. Ready again after 3 turns.
