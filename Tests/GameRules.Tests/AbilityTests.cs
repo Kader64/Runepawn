@@ -62,12 +62,12 @@ public sealed class ScentTests
     }
 
     [Theory]
-    [InlineData(4, true)]
-    [InlineData(5, false)]
-    public void Wolf_cannot_move_when_the_bonus_would_overshoot_home(int roll, bool allowed)
+    [InlineData(4)]
+    [InlineData(5)]
+    public void Wolf_enters_home_when_the_bonus_would_overshoot_it(int roll)
     {
-        _game.At(MyWolf, Places.LastTrackStep).At(_game.Mine(Wizard), Places.FirstLaneStep).OnTrack(_game.Theirs(Wizard), 30).Roll(roll);
-        Assert.Equal(allowed, _game.Can(new MovePawn(MyWolf)));
+        _game.At(MyWolf, Places.LastTrackStep).At(_game.Mine(Wizard), Places.FirstLaneStep).OnTrack(_game.Theirs(Wizard), 30).Roll(roll).Move(MyWolf);
+        Assert.Equal(PawnZone.Home, _game[MyWolf].Location.Zone);
     }
 }
 
@@ -238,10 +238,11 @@ public sealed class ToxicShotTests
     [Fact]
     public void Blocked_pawn_can_still_be_cured()
     {
-        // Each pawn is six tiles behind the next one, and the first one would overshoot home.
+        // Each pawn is six tiles behind the next one, and the first one is stunned.
         var (ally, last) = (_game.Theirs(Trapper), _game.Theirs(Poisoner));
         _game.TurnOf(1).At(_game.Theirs(Assassin), Board.HomeSteps);
-        _game.At(ally, Board.HomeSteps - 3).At(Victim, Board.HomeSteps - 9).At(last, Board.HomeSteps - 15).WithPoison(Victim, Shooter).Roll(6);
+        _game.At(ally, 30).At(Victim, 24).At(last, 18).WithPoison(Victim, Shooter);
+        _game.Set(_game[ally] with { Effects = [new(StatusEffects.Stunned, 1, Shooter)] }).Roll(6);
 
         Assert.Equal([new CurePawn(Victim), new EndTurn()], _game.Legal.Select(l => l.Action));
     }

@@ -36,14 +36,12 @@ public sealed class MovementTests
     [Theory]
     [InlineData(2, false)]
     [InlineData(3, true)]
-    [InlineData(4, false)]
-    public void Home_needs_an_exact_roll(int roll, bool reachesHome)
+    [InlineData(4, true)]
+    [InlineData(6, true)]
+    public void Home_needs_no_exact_roll(int roll, bool reachesHome)
     {
-        _game.At(Mover, Board.HomeSteps - 3).At(_game.Mine(Trapper), 0).Roll(roll);
-        Assert.Equal(roll <= 3, _game.Can(new MovePawn(Mover)));
-        if (roll > 3) return;
-
-        _game.Move(Mover);
+        _game.At(Mover, Board.HomeSteps - 3).At(_game.Mine(Trapper), 0).Roll(roll).Move(Mover);
+        Assert.Equal(Math.Min(roll, 3), _game.Single<PawnMoved>().Steps);
         Assert.Equal(reachesHome, _game.Events.OfType<PawnReachedHome>().Any());
         Assert.Equal(reachesHome ? PawnZone.Home : PawnZone.HomeLane, _game[Mover].Location.Zone);
     }

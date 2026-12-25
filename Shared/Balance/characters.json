@@ -35,8 +35,8 @@
         "kind": "ActiveTurn",
         "name": { "en": "Teleport", "pl": "Teleportacja" },
         "description": {
-          "en": "Swaps places with another of your pawns on the track.\n- Only before the roll.",
-          "pl": "Zamienia się miejscami z innym twoim pionkiem na trasie.\n- Tylko przed rzutem."
+          "en": "Swaps places with another of your pawns on the track.\n- Only before the roll.\n- Not on the home lane.",
+          "pl": "Zamienia się miejscami z innym twoim pionkiem na trasie.\n- Tylko przed rzutem.\n- Nie na ostatniej prostej."
         },
         "usesPerLife": 2
       }
@@ -107,8 +107,8 @@
         "kind": "Passive",
         "name": { "en": "Soul Harvest", "pl": "Żniwa dusz" },
         "description": {
-          "en": "Collects a **Soul** for every pawn captured while it is on the track.\n- With {soulsFor2Players} Souls ({soulsFor3Players} with 3 players, {soulsFor4Players} with 4), its move gives an **Extra Roll**, once per turn.\n- Only it can use that roll, and must stay on the track.\n- Loses all Souls when captured.",
-          "pl": "Zbiera **duszę** za każdy pionek zbity, gdy sam stoi na trasie.\n- Gdy ma {soulsFor2Players} dusze ({soulsFor3Players} przy 3 graczach, {soulsFor4Players} przy 4), jego ruch daje **dodatkowy rzut**, raz na turę.\n- Tylko on może go użyć i musi zostać na trasie.\n- Po zbiciu traci wszystkie dusze."
+          "en": "Collects a **Soul** for every pawn captured while it is on the board.\n- With {soulsFor2Players} Souls ({soulsFor3Players} with 3 players, {soulsFor4Players} with 4), its move gives an **Extra Roll**, once per turn.\n- Only it can use that roll.\n- Loses all Souls when captured.",
+          "pl": "Zbiera **duszę** za każdy pionek zbity, gdy sam jest na planszy.\n- Gdy ma {soulsFor2Players} dusze ({soulsFor3Players} przy 3 graczach, {soulsFor4Players} przy 4), jego ruch daje **dodatkowy rzut**, raz na turę.\n- Tylko on może go użyć.\n- Po zbiciu traci wszystkie dusze."
         },
         "values": { "soulsFor2Players": 3, "soulsFor3Players": 5, "soulsFor4Players": 7 }
       }
@@ -121,8 +121,8 @@
         "kind": "ActiveTurn",
         "name": { "en": "Charge!", "pl": "Szarża!" },
         "description": {
-          "en": "Runs to the nearest pawn or corner and captures an enemy.\n- Stops before your own pawn or a Jester.\n- At a corner it is **Stunned** for {stunTurns} turn.\n> **Stunned:** cannot move or use its ability.",
-          "pl": "Biegnie do najbliższego pionka lub rogu i zbija przeciwnika.\n- Staje przed twoim pionkiem i przed Błaznem.\n- Na rogu zostaje **ogłuszona** na {stunTurns} turę.\n> **Ogłuszenie:** bez ruchu i umiejętności."
+          "en": "Runs to the nearest pawn or corner and captures an enemy.\n- Stops before your own pawn or a Jester.\n- At a corner it is **Stunned** for {stunTurns} turn.\n> **Stunned:** cannot move, and its ability does not work.",
+          "pl": "Biegnie do najbliższego pionka lub rogu i zbija przeciwnika.\n- Staje przed twoim pionkiem i przed Błaznem.\n- Na rogu zostaje **ogłuszona** na {stunTurns} turę.\n> **Ogłuszenie:** pionek nie rusza się, a jego umiejętność nie działa."
         },
         "usesPerLife": 1,
         "values": { "stunTurns": 1 }
@@ -179,8 +179,8 @@
         "kind": "Active",
         "name": { "en": "Snowball", "pl": "Śnieżka" },
         "description": {
-          "en": "**Stuns** any enemy pawn on the track for {stunTurns} turn.\n> **Stunned:** cannot move or use its ability.",
-          "pl": "**Ogłusza** dowolny pionek przeciwnika na trasie na {stunTurns} turę.\n> **Ogłuszenie:** bez ruchu i umiejętności."
+          "en": "**Stuns** any enemy pawn on the track for {stunTurns} turn.\n> **Stunned:** cannot move, and its ability does not work.",
+          "pl": "**Ogłusza** dowolny pionek przeciwnika na trasie na {stunTurns} turę.\n> **Ogłuszenie:** pionek nie rusza się, a jego umiejętność nie działa."
         },
         "cooldownTurns": 3,
         "values": { "stunTurns": 1 }
@@ -223,8 +223,8 @@
         "kind": "Passive",
         "name": { "en": "Ancestral Spirits", "pl": "Duchy przodków" },
         "description": {
-          "en": "When an opponent captures another of your pawns, the next pawn you move gets **Speed**.\n- Only while the Shaman is on the track.\n- Leaving the start base does not use it up.\n- It does not add up.\n> **Speed:** moves {speedSteps} tiles further.",
-          "pl": "Gdy przeciwnik zbije inny twój pionek, następny pionek, którym się ruszysz, dostaje **szybkość**.\n- Tylko gdy Szaman stoi na trasie.\n- Wyjście z bazy startowej jej nie zużywa.\n- Nie sumuje się.\n> **Szybkość:** idzie o {speedSteps} pola dalej."
+          "en": "When an opponent captures another of your pawns, the next pawn you move gets **Speed**.\n- Only while the Shaman is on the board.\n- Leaving the start base does not use it up.\n- It does not add up.\n> **Speed:** moves {speedSteps} tiles further.",
+          "pl": "Gdy przeciwnik zbije inny twój pionek, następny pionek, którym się ruszysz, dostaje **szybkość**.\n- Tylko gdy Szaman jest na planszy.\n- Wyjście z bazy startowej jej nie zużywa.\n- Nie sumuje się.\n> **Szybkość:** idzie o {speedSteps} pola dalej."
         }
       }
     },

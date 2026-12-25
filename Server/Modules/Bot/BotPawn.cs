@@ -21,6 +21,9 @@ internal sealed record BotPawn(
 {
     public bool IsOnTrack => Steps < Board.TrackTilesPerPawn;
 
+    /// <summary>On the track or the home lane, where passive abilities work.</summary>
+    public bool IsOnBoard => Steps < Board.HomeSteps;
+
     /// <summary>Only for a pawn on the track.</summary>
     public int Tile => TileAt(Steps!.Value);
 
@@ -35,11 +38,14 @@ internal sealed record BotPawn(
         return distance >= 0 && steps + distance < Board.TrackTilesPerPawn ? distance : null;
     }
 
-    /// <summary>The shorter way round between two pawns on the track, whatever their paths are.</summary>
-    public static int TilesBetween(BotPawn first, BotPawn second)
+    /// <summary>The shorter way round between two pawns, whatever their paths are. A home lane is reached through the last track tile.</summary>
+    /// <param name="source">On the track or the home lane.</param>
+    /// <param name="victim">On the track.</param>
+    public static int TilesBetween(BotPawn source, BotPawn victim)
     {
-        var distance = Math.Abs(first.Tile - second.Tile);
-        return Math.Min(distance, Board.TrackLength - distance);
+        var onTrack = Math.Min(source.Steps!.Value, Board.TrackTilesPerPawn - 1);
+        var distance = Math.Abs(source.TileAt(onTrack) - victim.Tile);
+        return Math.Min(distance, Board.TrackLength - distance) + source.Steps.Value - onTrack;
     }
 
     public int TileAt(int steps) => (StartTile + steps) % Board.TrackLength;

@@ -40,9 +40,9 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
 
     public bool IsImmune(PawnState pawn) => PassivesOf(pawn).Any(passive => passive.GivesImmunity);
 
-    /// <summary>Of the pawn itself and of its player's commander.</summary>
+    /// <summary>Of the pawn itself, unless it is stunned, and of its player's commander.</summary>
     public IEnumerable<PassivePart> PassivesOf(PawnState pawn) =>
-        AbilityOf(pawn).Passives.Concat(rules.Commanders[State.Seats[pawn.Pawn.Seat].Commander].Passives);
+        (CanAct(pawn) ? AbilityOf(pawn).Passives : []).Concat(rules.Commanders[State.Seats[pawn.Pawn.Seat].Commander].Passives);
 
     /// <summary>Only one pawn may stand on a tile.</summary>
     public PawnState? PawnOnTrack(int trackIndex) =>
@@ -92,13 +92,28 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         Emit(new PawnMoved(pawn, before.Location, to, steps - before.Steps!.Value, bonusSteps));
     }
 
-    /// <summary>Calls the passive parts of every pawn that is on the track when its turn comes.</summary>
-    public void ForPassivesOnTrack(Action<PassivePart, PawnState> call)
+    /// <summary>Calls the passive parts of every pawn that is on the track or the home lane when its turn comes.</summary>
+    public void ForPassivesOnBoard(Action<PassivePart, PawnState> call)
     {
         foreach (var pawn in Pawns.Select(pawn => pawn.Pawn).ToList())
             foreach (var passive in PassivesOf(Pawn(pawn)))
-                if (Pawn(pawn).Location.Zone == PawnZone.Track)
+                if (Pawn(pawn).Location.Zone is PawnZone.Track or PawnZone.HomeLane)
                     call(passive, Pawn(pawn));
+    }
+
+    /// <summary>
+    /// The shorter way between two pawns: positive when <paramref name="to"/> is ahead. A home lane is reached through the last track
+    /// tile of its player, so nothing on the track is closer to a pawn there than that tile.
+    /// </summary>
+    /// <param name="from">Stands on the track.</param>
+    /// <param name="to">Stands on the track or its home lane.</param>
+    public int Distance(PawnState from, PawnState to)
+    {
+        if (to.Location.Zone == PawnZone.Track) return Track.Distance(from.Location.Index, to.Location.Index);
+
+        var toEntrance = Track.Distance(from.Location.Index, Locate(to.Pawn.Seat, Board.TrackTilesPerPawn - 1).Index);
+        var inLane = to.Location.Index + 1;
+        return toEntrance >= 0 ? toEntrance + inLane : toEntrance - inLane;
     }
 
     /// <summary>Looks forward along the track, up to the first pawn.</summary>
@@ -111,7 +126,7 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         return null;
     }
 
-    /// <summary>The die counts twice, and a pawn that would overshoot home enters it.</summary>
+    /// <summary>The die counts twice.</summary>
     private bool HasDoubleMoves => State.Round >= rules.Rules.DoubleMovesFromRound;
 
     /// <summary>Checks a dice move. Returns <c>null</c> when the pawn cannot make it.</summary>
@@ -122,23 +137,14 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         var leavesBase = pawn.Steps is null;
         if (leavesBase && roll != 6) return null;
 
-        // The bonus is not optional: a pawn that would overshoot home because of it cannot move.
         var bonus = pawn.Location.Zone == PawnZone.Track ? PassivesOf(pawn).Sum(passive => passive.BonusSteps(this, pawn)) : 0;
-        var waiting = WaitingEffectsOf(pawn).Sum(effect => effect.BonusSteps);
         var target = 0;
         if (pawn.Steps is { } steps)
         {
             var rolled = steps + (HasDoubleMoves ? 2 * roll : roll);
-            target = rolled + bonus;
-            // A potion that waits for a move must not keep the last pawn out of home for good, so it does not work past it.
-            if (HasDoubleMoves || target + waiting <= Board.HomeSteps) target += waiting;
-            if (target > Board.HomeSteps)
-            {
-                // Double moves need no exact roll.
-                if (!HasDoubleMoves) return null;
-                target = Board.HomeSteps;
-                bonus = Math.Clamp(target - rolled, 0, bonus);
-            }
+            // Home needs no exact roll: a pawn that would go past it enters it.
+            target = Math.Min(Board.HomeSteps, rolled + bonus + WaitingEffectsOf(pawn).Sum(effect => effect.BonusSteps));
+            bonus = Math.Clamp(target - rolled, 0, bonus);
         }
 
         var destination = Locate(pawn.Pawn.Seat, target);
@@ -180,8 +186,8 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         Emit(new PawnCaptured(victim, pawn.Location, capturedBy, cause));
         foreach (var effect in pawn.Effects) Emit(new EffectRemoved(victim, effect.Id, EffectRemovalReason.Captured));
         LeaveObjects(victim);
-        ForPassivesOnTrack((passive, other) => passive.OnPawnCaptured(this, other, victim, capturedBy));
-        foreach (var passive in PassivesOf(Pawn(victim))) passive.OnCaptured(this, pawn);
+        ForPassivesOnBoard((passive, other) => passive.OnPawnCaptured(this, other, victim, capturedBy));
+        foreach (var passive in PassivesOf(pawn)) passive.OnCaptured(this, pawn);
         return true;
     }
 

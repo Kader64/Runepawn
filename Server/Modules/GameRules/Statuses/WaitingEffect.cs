@@ -6,7 +6,7 @@ namespace Runepawn.Server.GameRules.Statuses;
 /// <summary>An effect of the whole player that works on the next pawn moved by a roll and is gone after it.</summary>
 internal abstract class WaitingEffect
 {
-    /// <summary>Tiles added to the move. The player cannot skip them, but they are not added when the pawn would overshoot home.</summary>
+    /// <summary>Tiles added to the move. The player cannot skip them.</summary>
     public virtual int BonusSteps => 0;
 
     /// <summary>The status that the pawn gets with the move, before anything on the new tile works. <c>null</c> when there is none.</summary>

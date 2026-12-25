@@ -243,18 +243,22 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             // The trap works first, so it also protects the pawn standing on it.
             if (play.EnterTile(pawn.Pawn)) return;
             CaptureOccupant(play, pawn.Pawn, plan);
-            var moved = play.Pawn(pawn.Pawn);
-            if (!wasExtraRollForPawn && (GivesStatusExtraRoll() || play.PassivesOf(moved).Any(passive => passive.GivesExtraRoll(play, moved))))
-                GrantExtraRoll(play, onlyFor: pawn.Pawn);
+            GrantOwnExtraRoll();
             return;
         }
 
         foreach (var effect in play.Pawn(pawn.Pawn).Effects.Where(effect => play.StatusOf(effect).EndsOnHomeLane))
             play.RemoveEffect(pawn.Pawn, effect.Id, EffectRemovalReason.EnteredHomeLane);
         if (plan.Destination.Zone == PawnZone.Home) ReachHome(play, pawn.Pawn);
-        else if (!wasExtraRollForPawn && GivesStatusExtraRoll()) GrantExtraRoll(play, onlyFor: pawn.Pawn);
+        else GrantOwnExtraRoll();
 
-        bool GivesStatusExtraRoll() => play.Pawn(pawn.Pawn).Effects.Any(effect => play.StatusOf(effect).GivesExtraRoll);
+        void GrantOwnExtraRoll()
+        {
+            var moved = play.Pawn(pawn.Pawn);
+            if (!wasExtraRollForPawn && (moved.Effects.Any(effect => play.StatusOf(effect).GivesExtraRoll)
+                || play.PassivesOf(moved).Any(passive => passive.GivesExtraRoll(play, moved))))
+                GrantExtraRoll(play, onlyFor: pawn.Pawn);
+        }
     }
 
     /// <summary>The next move uses up everything that waited for it, whether it helps this pawn or not.</summary>
@@ -374,8 +378,8 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         };
         TickCooldowns(play, play.State.ActiveSeat);
         play.Emit(new TurnStarted(play.State.ActiveSeat, play.State.TurnNumber, play.State.Round));
-        play.ForPassivesOnTrack((passive, pawn) => passive.MovePawnsAtTurnStart(play, pawn));
-        play.ForPassivesOnTrack((passive, pawn) => passive.OnTurnStarted(play, pawn));
+        play.ForPassivesOnBoard((passive, pawn) => passive.MovePawnsAtTurnStart(play, pawn));
+        play.ForPassivesOnBoard((passive, pawn) => passive.OnTurnStarted(play, pawn));
     }
 
     /// <summary>Players who have finished have no more turns.</summary>

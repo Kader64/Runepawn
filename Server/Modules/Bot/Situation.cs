@@ -99,7 +99,7 @@ internal sealed class Situation
         _pawns[pawn] = _pawns[pawn] with { Steps = null, Stacks = 0, Effects = ImmutableDictionary<StatusEffectId, int>.Empty };
         _traps.RemoveAll(trap => trap.Owner == pawn);
         _runes.RemoveAll(rune => rune.Owner == pawn);
-        foreach (var other in _pawns.Values.Where(other => other.IsOnTrack && other.Stacks < other.Traits.CollectsStacks?[_players]).ToList())
+        foreach (var other in _pawns.Values.Where(other => other.IsOnBoard && !other.Effects.ContainsKey(StatusEffects.Stunned) && other.Stacks < other.Traits.CollectsStacks?[_players]).ToList())
             _pawns[other.Ref] = other with { Stacks = other.Stacks + 1 };
     }
 
@@ -129,7 +129,7 @@ internal sealed class Situation
         { } steps => steps,
     };
 
-    private static double StackWorth(BotPawn pawn) => pawn.IsOnTrack ? pawn.Stacks * pawn.Traits.StackWorth : 0;
+    private static double StackWorth(BotPawn pawn) => pawn.IsOnBoard ? pawn.Stacks * pawn.Traits.StackWorth : 0;
 
     /// <summary>What the owner loses when the pawn is captured.</summary>
     private double Loss(BotPawn pawn) =>

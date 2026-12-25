@@ -2,6 +2,13 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+- A pawn no longer needs an exact roll to enter home. Speed and the bonus of the Wolf always work there too.
+- A stun also turns off passive abilities: the fire of Inferno goes out, the Siren pulls nobody and the Phoenix does not return.
+- Abilities also work on the home lane. Only those that need a tile of the track do not: the Wizard, Trapper, Runemage, Assassin and Cavalry.
+- Higher rewards. In 1v1 a win gives 200 Crowns and a loss 80. With four players the places give 600, 400, 280 and 180. A win against bots gives 50.
+
 ## 0.8.1 (2026-12-25)
 
 The app and the server have to be updated together.

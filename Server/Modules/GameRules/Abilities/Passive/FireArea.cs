@@ -16,12 +16,14 @@ internal sealed class FireArea(int radius, int turns) : PassivePart
         if (play.State.ActiveSeat == pawn.Pawn.Seat) return;
 
         foreach (var enemy in play.State.Seats[play.State.ActiveSeat].Pawns)
-            if (Covers(radius, pawn, enemy) && !play.IsImmune(enemy) && enemy.Effects.All(effect => effect.Id != StatusEffects.Burning))
+            if (Covers(play, radius, pawn, enemy) && !play.IsImmune(enemy) && enemy.Effects.All(effect => effect.Id != StatusEffects.Burning))
                 play.AddEffect(enemy.Pawn, new StatusEffect(StatusEffects.Burning, turns, pawn.Pawn));
     }
 
-    public static bool Covers(int radius, PawnState source, PawnState pawn) =>
-        source.Location.Zone == PawnZone.Track
+    /// <summary>A stunned source does not burn.</summary>
+    public static bool Covers(Play play, int radius, PawnState source, PawnState pawn) =>
+        source.Location.Zone is PawnZone.Track or PawnZone.HomeLane
+        && play.CanAct(source)
         && pawn.Location.Zone == PawnZone.Track
-        && Math.Abs(Track.Distance(source.Location.Index, pawn.Location.Index)) <= radius + source.Stacks;
+        && Math.Abs(play.Distance(pawn, source)) <= radius + source.Stacks;
 }

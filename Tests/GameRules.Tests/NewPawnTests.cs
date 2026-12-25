@@ -123,7 +123,7 @@ public sealed class SoulHarvestTests
     }
 
     [Fact]
-    public void Does_not_collect_above_the_limit_or_outside_the_track()
+    public void Does_not_collect_above_the_limit_but_does_on_the_home_lane()
     {
         _game.OnTrack(Collector, 40).OnTrack(Ally, 5).OnTrack(Enemy, 8);
         WithSouls(3).Roll(3).Move(Ally);
@@ -132,7 +132,7 @@ public sealed class SoulHarvestTests
         var other = new Scenario([SoulCollector]);
         other.At(other.Mine(SoulCollector), Places.FirstLaneStep).OnTrack(other.Mine(Wizard), 5).OnTrack(other.Theirs(Wizard), 8);
         other.Roll(3).Move(other.Mine(Wizard));
-        Assert.Equal(0, other[other.Mine(SoulCollector)].Stacks);
+        Assert.Equal(1, other[other.Mine(SoulCollector)].Stacks);
     }
 
     [Fact]

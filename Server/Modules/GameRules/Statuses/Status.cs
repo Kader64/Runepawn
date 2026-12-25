@@ -14,7 +14,7 @@ internal abstract class Status
     /// <summary>Ends when the pawn changes its tile in any way.</summary>
     public virtual bool EndsOnMove => false;
 
-    /// <summary>The pawn cannot move by a roll or use its ability.</summary>
+    /// <summary>The pawn cannot move by a roll or use its ability, and its passive ability does not work.</summary>
     public virtual bool PreventsActing => false;
 
     /// <summary>Nothing can capture the pawn.</summary>
@@ -46,7 +46,7 @@ internal sealed class Burning(int radius) : Status
     public override bool EndsOnMove => true;
 
     public override bool StillHolds(Play play, PawnState pawn, StatusEffect effect) =>
-        FireArea.Covers(radius, play.Pawn(effect.Source), pawn);
+        FireArea.Covers(play, radius, play.Pawn(effect.Source), pawn);
 
     public override void OnExpired(Play play, PawnState pawn, StatusEffect effect)
     {
