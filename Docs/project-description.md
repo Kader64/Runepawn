@@ -92,7 +92,9 @@ A player without a pawn on the board, which means on the track or the home lane,
 - When time runs out, the server rolls and moves the most advanced pawn that can move.
 - After a turn with no action, the player sees a warning with a 30 s countdown. The game continues meanwhile.
 - After 30 s the player is disconnected: the bot takes control, the opponent is informed, and the player sees a window with a button to return.
-- The player can return and regain control until the match ends. During the warning, touching the screen anywhere is enough.
+- From then on the player has 2 minutes to return. The opponents see "Bot" and the time left instead of the name. Every absence gives the whole 2 minutes again.
+- After 2 minutes the player is out of the match, exactly as if they had left it: a duel is won by the opponent, a match of four goes on with the bot in that seat, and it ends when only one of the players who stayed still has pawns on the way. A match against bots ends, without a penalty.
+- The player can return and regain control during that time. During the warning, touching the screen anywhere is enough.
 - A player who has not returned before the end of the match gets no reward, also when the bot wins it for them.
 
 ### Leaving a match

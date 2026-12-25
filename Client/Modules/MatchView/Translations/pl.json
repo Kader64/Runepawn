@@ -92,6 +92,7 @@
   "matchview.away.title": "Rozłączono",
   "matchview.away.text": "Bot gra w Twoim zastępstwie.",
   "matchview.away.no_reward": "Wróć przed końcem meczu, aby otrzymać nagrodę.",
+  "matchview.away.return_in": "Wróć w ciągu {0}, aby nie przegrać.",
   "matchview.away.return": "Wróć do gry",
   "matchview.result.away_text": "Mecz dokończył bot. Brak nagrody.",
   "matchview.problem.load": "Nie udało się wczytać meczu",

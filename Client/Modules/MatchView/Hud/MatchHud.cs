@@ -51,7 +51,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly MenuWindow _menu;
     private readonly LeaveWindow _leave = new();
     private readonly FinishedWindow _finished;
-    private readonly DisconnectedWindow _disconnected = new();
+    private readonly DisconnectedWindow _disconnected;
     /// <summary>The player has already decided to watch the others.</summary>
     private bool _finishedShown;
 
@@ -66,6 +66,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private long _turnEndsAt;
     private long? _warningEndsAt;
     private bool _botPlaysForViewer;
+    /// <summary>When the players who are away can no longer return, by their seats.</summary>
+    private readonly Dictionary<int, long> _returnEndsAt = [];
     private int? _activeSeat;
     /// <summary>Thrown already, but the state after it has not come yet.</summary>
     private int? _rolled;
@@ -89,12 +91,15 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _intro = new IntroOverlay(timeline, localizer, isBoardPrepared);
         _menu = new MenuWindow(settings);
         _finished = new FinishedWindow(localizer);
+        _disconnected = new DisconnectedWindow(localizer);
     }
 
     public event Action<GameAction>? ActionChosen;
     /// <summary>The selection changed, so the marks on the board must change too.</summary>
     public event Action? SelectionChanged;
     public event Action? PresenceConfirmed;
+    /// <summary>The viewer did not return in time.</summary>
+    public event Action? ReturnTimePassed;
     public event Action? RetryPressed;
     /// <summary>The match is over for the player, who goes back to the menu.</summary>
     public event Action? Left;
@@ -191,8 +196,23 @@ internal sealed partial class MatchHud : Control, IMatchHud
         var left = _turnEndsAt - _now();
         _own?.ShowTime(left);
         _opponents.ShowTime(left);
+        ShowReturnTime();
         ShowAbsence();
         ShowMessage();
+    }
+
+    private void ShowReturnTime()
+    {
+        foreach (var (seat, endsAt) in _returnEndsAt)
+        {
+            var left = Math.Max(0, endsAt - _now());
+            if (seat == _viewerSeat) _disconnected.ShowTime(left);
+            else Banner(seat)?.ShowReturnTime(left);
+        }
+        // The server decides, and its message takes a moment.
+        if (!_returnEndsAt.TryGetValue(_viewerSeat, out var ends) || _now() < ends) return;
+        _returnEndsAt.Remove(_viewerSeat);
+        ReturnTimePassed?.Invoke();
     }
 
     /// <summary>
@@ -228,7 +248,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         Arrange();
         foreach (var seat in seats)
         {
-            ShowController(seat.Seat, seat.Controller);
+            ShowController(seat.Seat, seat.Controller, seat.ReturnTimeLeftMs);
         }
     }
 
@@ -339,8 +359,10 @@ internal sealed partial class MatchHud : Control, IMatchHud
         ShowMessage();
     }
 
-    public void ShowController(int seat, SeatController controller)
+    public void ShowController(int seat, SeatController controller, int? returnTimeLeftMs)
     {
+        if (returnTimeLeftMs is { } left) _returnEndsAt[seat] = _now() + left;
+        else _returnEndsAt.Remove(seat);
         if (seat != _viewerSeat)
         {
             Banner(seat)?.ShowBot(controller == SeatController.Bot && !_seats.First(s => s.Seat == seat).IsBot);

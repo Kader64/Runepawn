@@ -131,7 +131,9 @@ internal sealed class MatchSession(
         if (_closing.IsCancellationRequested) return;
         if (result.Error is { } error)
         {
-            hud.ShowError(error.Code);
+            // The player came back too late.
+            if (error.Code is ErrorCode.MatchNotFound or ErrorCode.MatchAlreadyEnded) await CheckStillActiveAsync();
+            else hud.ShowError(error.Code);
             return;
         }
         HideWarning();
@@ -406,7 +408,7 @@ internal sealed class MatchSession(
     private void OnControlChanged(SeatControlChanged changed)
     {
         if (changed.Seat == _viewerSeat) HideWarning();
-        hud.ShowController(changed.Seat, changed.Controller);
+        hud.ShowController(changed.Seat, changed.Controller, changed.ReturnTimeLeftMs);
     }
 
     private void OnConnection(ConnectionState state)
@@ -426,7 +428,8 @@ internal sealed class MatchSession(
         _ = _match is null ? EnterAsync() : CheckStillActiveAsync();
     }
 
-    private async Task CheckStillActiveAsync()
+    /// <summary>Also when the time to return has passed, because the server sends nothing to a player who is out of the match.</summary>
+    public async Task CheckStillActiveAsync()
     {
         var active = await client.GetActiveMatchAsync(_closing.Token);
         if (_closing.IsCancellationRequested || _ended || active.Value is not { } value) return;

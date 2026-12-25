@@ -32,6 +32,9 @@ internal sealed partial class PlayerBanner : Control
     public const int OwnHeight = 232, OwnWidth = 680;
     public const int OpponentHeight = 152, OpponentWidth = 328;
 
+    /// <summary>The same in every language, like the names of the bots from the server.</summary>
+    private const string BotName = "Bot";
+
     /// <summary>The bar of the theme cannot be drawn this low without a scale.</summary>
     private const float TimeScale = 0.5f;
     /// <summary>The frame of the plate at the top, and with its lower edge at the bottom.</summary>
@@ -117,9 +120,25 @@ internal sealed partial class PlayerBanner : Control
     public void ShowBot(bool isStandIn)
     {
         _bot.Visible = isStandIn;
+        _name.Text = isStandIn ? BotName : Player.Name;
         ShowIcons();
         Arrange();
     }
+
+    /// <summary>How long the player whom the bot replaces may still return.</summary>
+    public void ShowReturnTime(long leftMs)
+    {
+        // Three opponents have narrow banners, so the time takes the place of the sign.
+        if (_bot.Visible)
+        {
+            _bot.Visible = false;
+            Arrange();
+        }
+        _name.Text = $"{BotName} {Clock(leftMs)}";
+    }
+
+    /// <summary>Minutes and seconds, rounded up.</summary>
+    public static string Clock(long leftMs) => $"{(leftMs + 999) / 60_000}:{(leftMs + 999) / 1000 % 60:00}";
 
     public void ShowTime(long leftMs) => _timer.ShowTime(leftMs);
 

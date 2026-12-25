@@ -301,6 +301,18 @@ public sealed class MatchSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Player_who_returns_too_late_learns_that_the_match_is_over()
+    {
+        await EnterAsync();
+        _bus.Publish(new SeatControlChanged(Match, 0, SeatController.Bot, 120_000));
+        _server.Active = Result<ActiveMatchResponse>.Ok(new((MatchId?)null));
+
+        await _session.CheckStillActiveAsync();
+
+        Assert.Equal(MatchProblem.EndedWhileAway, _hud.Problem);
+    }
+
+    [Fact]
     public async Task Match_that_ended_offline_has_a_message()
     {
         await EnterAsync();

@@ -256,7 +256,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             own.ShowBot(isActive);
             await NextFrameAsync();
             Equal(isActive ? BannerState.Time : BannerState.Homes, own.State);
-            var name = own.FindChildren("*", nameof(Label), owned: false).Cast<Label>().First(label => label.Text == own.Player.Name).GetGlobalRect();
+            var name = own.FindChildren("*", nameof(Label), owned: false).Cast<Label>().First(label => label.Text == (isActive ? "Bot" : own.Player.Name)).GetGlobalRect();
             Check(Icons().Count > 0 && Icons().All(icon => own.GetGlobalRect().Encloses(icon.GetGlobalRect()) && !name.Intersects(icon.GetGlobalRect())), "The effects do not fit next to the name.");
         }
     }
@@ -404,6 +404,27 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         Check(!_screen.Hud.IsWarningVisible && _screen.Hud.Disconnected.Visible, "The player must see that they were disconnected.");
         _events.Publish(new SeatControlChanged(update.Match, 0, SeatController.Player));
         Check(!_screen.Hud.Disconnected.Visible, "The window must disappear.");
+    }
+
+    [EngineTest]
+    public async Task Banner_and_window_count_down_the_time_to_return()
+    {
+        var update = await OpenAsync(0, m => m.Prompt is not null);
+        var banner = _screen.Hud.Opponents.Panels[1];
+
+        _events.Publish(new SeatControlChanged(update.Match, 1, SeatController.Bot, 120_000));
+        await NextFrameAsync();
+        await NextFrameAsync();
+        Check(HasText(banner, "Bot 2:00") || HasText(banner, "Bot 1:59"), "The banner must show the time instead of the name.");
+        _events.Publish(new SeatControlChanged(update.Match, 1, SeatController.Bot));
+        await NextFrameAsync();
+        await NextFrameAsync();
+        Check(HasText(banner, "Bot"), "Nobody can return, so there is no time.");
+        _events.Publish(new SeatControlChanged(update.Match, 1, SeatController.Player));
+        await NextFrameAsync();
+        Check(HasText(banner, banner.Player.Name), "The name must come back with the player.");
+
+        static bool HasText(Node node, string text) => node.FindChildren("*", nameof(Label), owned: false).Cast<Label>().Any(label => label.Text == text);
     }
 
     [EngineTest]

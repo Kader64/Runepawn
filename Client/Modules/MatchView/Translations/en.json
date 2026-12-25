@@ -92,6 +92,7 @@
   "matchview.away.title": "Disconnected",
   "matchview.away.text": "A bot is playing in your place.",
   "matchview.away.no_reward": "Return before the match ends to claim your reward.",
+  "matchview.away.return_in": "Return within {0} or you lose.",
   "matchview.away.return": "Rejoin match",
   "matchview.result.away_text": "A bot finished the match. No reward earned.",
   "matchview.problem.load": "The match could not be loaded",
