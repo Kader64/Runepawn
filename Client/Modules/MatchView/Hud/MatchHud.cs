@@ -14,22 +14,12 @@ namespace Runepawn.Client.MatchView.Hud;
 /// <summary>All panels over the board. Reports what the player pressed and shows what the session tells it.</summary>
 internal sealed partial class MatchHud : Control, IMatchHud
 {
-    /// <summary>The panel with the cards: the usual one, and the one of short phones.</summary>
-    private const int PanelHeight = 432, LowPanelHeight = 384;
-    private const int PanelEdge = 40, LowPanelEdge = 24;
-    /// <summary>Shorter screens give everything they can to the board.</summary>
-    private const int LowScreen = 1860;
-    /// <summary>The viewer's banner stands this much over the panel.</summary>
-    private const int BannerRaise = Spacing.Parts;
-    /// <summary>Height that the board needs to be as wide as the screen of a phone.</summary>
-    private const int SmallestBoard = 754;
     private static readonly Vector2 IconSize = new(64, 64);
-    /// <summary>The bar with messages may lie on the wall of the board.</summary>
-    private const int MessageOverlap = 18;
 
     private readonly ILocalizer _localizer;
     private readonly Func<long> _now;
     private readonly TurnInput _input;
+    private readonly TurnMessages _texts;
 
     private readonly OpponentRow _opponents = new();
     private readonly RoundLine _round;
@@ -53,6 +43,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly FinishedWindow _finished;
     private readonly DisconnectedWindow _disconnected;
     private readonly LastPlayerWindow _last = new();
+    private readonly HudLayout _layout;
     /// <summary>The player has decided to play on against the bots.</summary>
     private bool _playsOn;
     /// <summary>The player has already decided to watch the others.</summary>
@@ -88,6 +79,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public MatchHud(ILocalizer localizer, Timeline timeline, TurnInput input, ISettingsStore? settings, Func<long> now, Func<bool> isBoardPrepared)
     {
         (_localizer, _input, _now) = (localizer, input, now);
+        _texts = new TurnMessages(localizer, input);
         _round = new RoundLine(localizer);
         _slot = new TurnSlot(timeline);
         _card = new PawnCard(localizer, Translate);
@@ -96,6 +88,11 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _menu = new MenuWindow(settings);
         _finished = new FinishedWindow(localizer);
         _disconnected = new DisconnectedWindow(localizer);
+        _layout = new HudLayout(this)
+        {
+            Opponents = _opponents, Round = _round, Messages = _messages, WholeBoard = _wholeBoard, OpenMenu = _openMenu,
+            Controls = _controls, OwnRow = _ownRow, Cards = _cards, Card = _card, Effects = _effects, Overlays = Overlays,
+        };
     }
 
     public event Action<GameAction>? ActionChosen;
@@ -116,16 +113,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>The viewer's die is thrown. <c>true</c> when the 6 was guaranteed.</summary>
     public event Action<bool>? DieThrown;
 
-    /// <summary>The part of the screen that is free for the board, in viewport pixels.</summary>
-    public (float Top, float Bottom) FreeArea
-    {
-        get
-        {
-            var bottom = _ownRow.GetGlobalRect().Position.Y - Spacing.Small / 2f;
-            // On the shortest screens the board keeps its size, and the messages lie on its wall.
-            return (Mathf.Max(_opponents.GetGlobalRect().End.Y, Mathf.Min(_messages.GetGlobalRect().End.Y - MessageOverlap, bottom - SmallestBoard)), bottom);
-        }
-    }
+    /// <inheritdoc cref="HudLayout.FreeArea"/>
+    public (float Top, float Bottom) FreeArea => _layout.FreeArea;
 
     public OpponentRow Opponents => _opponents;
     public RoundLine Round => _round;
@@ -173,8 +162,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
             AddChild(window);
         }
 
-        Resized += Arrange;
-        Arrange();
+        Resized += _layout.Arrange;
+        _layout.Arrange();
 
         _slot.Roll.Pressed += () => Choose(_input.Roll);
         _slot.EndTurn.Pressed += () => Choose(_input.EndTurn);
@@ -257,7 +246,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         if (_own?.Player != Info(viewerSeat)) BuildOwn(Info(viewerSeat));
         _opponents.ShowSeats([.. Enumerable.Range(1, seats.Count - 1).Select(turn => (viewerSeat + turn) % seats.Count).Select(seat => (seat, Info(seat)))]);
         // The place of the menu button depends on the number of opponents.
-        Arrange();
+        _layout.Arrange();
         foreach (var seat in seats)
         {
             ShowController(seat.Seat, seat.Controller, seat.ReturnTimeLeftMs);
@@ -438,12 +427,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public void ShowZoomed(bool zoomed)
     {
         _wholeBoard.Visible = zoomed;
-        KeepMessagesClear();
+        _layout.KeepMessagesClear();
     }
-
-    /// <summary>The menu button of a match of four and the way back to the whole board stand on the bar.</summary>
-    private void KeepMessagesClear() =>
-        _messages.Sides = _wholeBoard.Visible || !_opponents.HasRoomForMenu ? HudStyle.MenuButton.X + Spacing.Label : 0;
 
     public void ShowProblem(MatchProblem? problem, ErrorCode? error = null)
     {
@@ -469,35 +454,12 @@ internal sealed partial class MatchHud : Control, IMatchHud
             return;
         }
 
-        var duel = places.Count == 2;
-        var place = PlaceOf(places, _viewerSeat);
-        var look = place == 1 ? ResultLook.Victory : place == places.Count ? ResultLook.Defeat : ResultLook.Place;
-        var winner = Info(places[0]).Name;
-        // A player who left is last, so the match can end while the player before them still has pawns on the way.
-        var text = _botPlaysForViewer ? _localizer.Translate("matchview.result.away_text")
-            : look != ResultLook.Defeat && Homes(_viewerSeat) == Board.PawnsPerPlayer ? _localizer.Translate("matchview.result.won_text")
-            : reason == MatchEndReason.RoundLimit ? look == ResultLook.Victory
-                ? _localizer.Translate("matchview.result.limit_won_text")
-                : _localizer.Translate("matchview.result.limit_text", winner)
-            : look != ResultLook.Defeat && reason == MatchEndReason.PlayersLeft ? _localizer.Translate("matchview.result.won_left_text")
-            : duel || look != ResultLook.Defeat ? _localizer.Translate("matchview.result.lost_text", winner)
-            : _localizer.Translate("matchview.result.lost_place_text", _localizer.Translate($"matchview.place.{place}"), winner);
-        // The player's own pawns stand on the podium, unless somebody else took it from them.
-        var shown = look == ResultLook.Defeat ? places[0] : _viewerSeat;
-        // Two players keep their order, so the own row is always in the same place.
-        var rows = duel ? [_viewerSeat, 1 - _viewerSeat] : places;
+        var summary = ResultSummary.Of(_localizer, _view, places, reason, _botPlaysForViewer, seat => Info(seat).Name);
         _result.Open(
-            look,
-            look switch
-            {
-                ResultLook.Victory => "matchview.result.won",
-                ResultLook.Defeat => "matchview.result.lost",
-                _ => $"matchview.place.{place}",
-            },
-            text,
-            _view.Seats.First(s => s.Seat == shown).Pawns.Select(p => p.Type),
-            Info(shown).Style.Color,
-            [.. rows.Select(seat => new ResultPlayer(Info(seat), Homes(seat), duel ? null : PlaceOf(places, seat), reason == MatchEndReason.RoundLimit ? TilesLeft(seat) : null))]);
+            summary.Look, summary.TitleKey, summary.Text,
+            _view.Seats.First(s => s.Seat == summary.PodiumSeat).Pawns.Select(p => p.Type),
+            Info(summary.PodiumSeat).Style.Color,
+            [.. summary.Rows.Select(row => new ResultPlayer(Info(row.Seat), row.Homes, row.Place, row.Note))]);
     }
 
     /// <summary>Closes the window that is open, or opens the menu. A place waits for the player's choice.</summary>
@@ -543,7 +505,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>Opens once, when the player gets a place and at least two others still play.</summary>
     private void ShowFinished(GameView view)
     {
-        var place = PlaceOf(view.FinishedSeats, _viewerSeat);
+        var place = ResultSummary.PlaceOf(view.FinishedSeats, _viewerSeat);
         var playing = view.Seats.Count - view.FinishedSeats.Count;
         if (_finishedShown || place == 0 || playing < 2) return;
         _finishedShown = true;
@@ -555,20 +517,6 @@ internal sealed partial class MatchHud : Control, IMatchHud
     {
         var info = _seats.First(s => s.Seat == seat);
         return new SeatInfo(info.Player.DisplayName, info.IsBot, SeatStyle.Of(seat, _viewerSeat, _seats.Count));
-    }
-
-    /// <summary>From 1. Zero when the seat is not on the list.</summary>
-    private static int PlaceOf(IReadOnlyList<int> places, int seat) => places.ToList().IndexOf(seat) + 1;
-
-    private int Homes(int seat) =>
-        _view?.Seats.First(s => s.Seat == seat).Pawns.Count(p => p.Location.Zone == PawnZone.Home) ?? 0;
-
-    /// <summary>How far the pawns of a player still are from home, which decides between players with the same number of pawns there.</summary>
-    private string? TilesLeft(int seat)
-    {
-        // A pawn in the start base also has to come out.
-        var tiles = _view!.Seats.First(s => s.Seat == seat).Pawns.Sum(p => Board.HomeSteps - (p.Steps ?? -1));
-        return tiles == 0 ? null : _localizer.Translate(Plurals.Key("matchview.result.tiles", tiles), tiles);
     }
 
     private string Translate(string key) => CatalogTexts.Readable(key, _localizer.Translate(key));
@@ -655,105 +603,6 @@ internal sealed partial class MatchHud : Control, IMatchHud
     {
         if (_news is not null && _now() >= _newsEndsAt) _news = null;
         var isOver = _message.Visible || _result.Visible || _disconnected.Visible;
-        _messages.Show(isOver ? null : Problem() ?? _news ?? Decision());
-    }
-
-    private BarMessage? Problem() =>
-        _offlineSince is not null ? new BarMessage(_localizer.Translate("matchview.offline.title"), _localizer.Translate("matchview.offline.text"), MessageTone.Problem)
-        : _warningEndsAt is { } endsAt ? new BarMessage(_localizer.Translate("matchview.warning.title"),
-            _localizer.Translate("matchview.warning.countdown", Math.Max(0, (endsAt - _now() + 999) / 1000)), MessageTone.Problem)
-        : null;
-
-    private BarMessage? Decision()
-    {
-        if (_view is not { } view || _input.LegalActions.Count == 0) return null;
-        if (_input.IsOrdering)
-            return Say(_input.Ordered is null ? "matchview.turn.order_pawn" : "matchview.hint.target",
-                Translate(CatalogTexts.CommanderName(view.Seats.First(s => s.Seat == _viewerSeat).Commander)));
-        if (_input.IsTargeting) return Say("matchview.hint.target", AbilityName(view));
-        if (_input.Roll is not null) return Say("matchview.action.roll", SureSix(view));
-        if (_input.EndTurn is not null)
-            return Say("matchview.turn.after_move", view.Phase == TurnPhase.ChooseMove ? _localizer.Translate("matchview.turn.no_move", view.Roll ?? 0) : "");
-        return _input.OnlyMove is not null ? Say("matchview.turn.only_move") : Say("matchview.turn.choose", Waiting(view));
-
-        BarMessage Say(string key, string detail = "") => new(_localizer.Translate(key), detail, MessageTone.Decision);
-    }
-
-    private string AbilityName(GameView view)
-    {
-        var type = view.Seats.SelectMany(s => s.Pawns).First(p => p.Pawn == _input.Selected).Type;
-        return _catalog?.Pawns.FirstOrDefault(p => p.Id == type) is { } pawn ? Translate(pawn.Ability.NameKey) : "";
-    }
-
-    /// <summary>Potions that wait say what the chosen pawn gets.</summary>
-    private string Waiting(GameView view)
-    {
-        var waiting = view.Seats.First(s => s.Seat == _viewerSeat).WaitingEffects;
-        return waiting.Count == 0 ? ""
-            : _localizer.Translate("matchview.turn.choose_waiting", string.Join(", ", waiting.Distinct().Select(effect => _localizer.Translate(EventPlayer.GivenText(effect)))));
-    }
-
-    /// <summary>How far the guaranteed 6 is, while the player waits for a pawn to leave the base.</summary>
-    private string SureSix(GameView view) => view.Seats.First(s => s.Seat == _viewerSeat).TurnsToSureSix switch
-    {
-        null => "",
-        0 => _localizer.Translate("matchview.turn.sure_six"),
-        var turns => _localizer.Translate("matchview.turn.sure_six_in", turns),
-    };
-
-    /// <summary>Tall screens get some air around the panels. Short ones give it to the board.</summary>
-    private void Arrange()
-    {
-        var viewport = GetViewportRect().Size;
-        var safe = GetGlobalRect();
-        var air = Mathf.Clamp((Size.Y - 1920) / 480, 0, 1);
-        var isLow = Size.Y < LowScreen;
-
-        // The dark cover hides the whole screen, also behind the camera hole and the gesture bar.
-        foreach (var overlay in Overlays)
-        {
-            overlay.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            (overlay.OffsetLeft, overlay.OffsetTop) = (-safe.Position.X, -safe.Position.Y);
-            (overlay.OffsetRight, overlay.OffsetBottom) = (viewport.X - safe.End.X, viewport.Y - safe.End.Y);
-        }
-
-        const float content = Spacing.ScreenContent;
-        var top = Mathf.Round(Mathf.Lerp(Spacing.Label, 56, air));
-        FromTop(_opponents, 0, content, top, OpponentRow.Height);
-        var besideOpponents = top + (OpponentRow.Height - HudStyle.MenuButton.Y) / 2;
-        top += OpponentRow.Height + Mathf.Round(Mathf.Lerp(Spacing.Small, Spacing.Parts, air));
-        FromTop(_round, -Spacing.ScreenEdge, content + 2 * Spacing.ScreenEdge, top, RoundLine.Height);
-        // Its middle is the upper line of the messages.
-        top += (RoundLine.Height - MessageBar.LineHeight) / 2;
-        var messagesHeight = isLow ? MessageBar.LowHeight : MessageBar.Height;
-        _messages.IsLow = isLow;
-        FromTop(_messages, -Spacing.ScreenEdge, content + 2 * Spacing.ScreenEdge, top, messagesHeight);
-        var onMessages = top + (messagesHeight - HudStyle.MenuButton.Y) / 2;
-        FromTop(_wholeBoard, 0, HudStyle.MenuButton.X, onMessages, HudStyle.MenuButton.Y);
-        FromTop(_openMenu, content - HudStyle.MenuButton.X, HudStyle.MenuButton.X, _opponents.HasRoomForMenu ? besideOpponents : onMessages, HudStyle.MenuButton.Y);
-        KeepMessagesClear();
-
-        // The panel goes to the edge of the screen, also under the part that is not safe for buttons.
-        var (height, edge) = isLow ? (LowPanelHeight, LowPanelEdge) : (PanelHeight, PanelEdge);
-        _controls.SetAnchorsPreset(LayoutPreset.BottomWide);
-        (_controls.OffsetLeft, _controls.OffsetRight) = (-safe.Position.X, viewport.X - safe.End.X);
-        (_controls.OffsetTop, _controls.OffsetBottom) = (-height, Mathf.Max(0, viewport.Y - safe.End.Y));
-        FromBottom(_ownRow, height + BannerRaise + PlayerBanner.OwnHeight, PlayerBanner.OwnHeight);
-        foreach (var part in new Control[] { _cards, _card }) FromBottom(part, height - edge, PlayingCard.Height);
-        FromBottom(_effects, height - edge, height - edge - Spacing.Small);
-
-        static void FromTop(Control part, float left, float width, float top, float height)
-        {
-            part.SetAnchorsPreset(LayoutPreset.CenterTop);
-            (part.OffsetLeft, part.OffsetRight) = (left - content / 2, left + width - content / 2);
-            (part.OffsetTop, part.OffsetBottom) = (top, top + height);
-        }
-
-        static void FromBottom(Control part, float top, float height)
-        {
-            part.SetAnchorsPreset(LayoutPreset.CenterBottom);
-            (part.OffsetLeft, part.OffsetRight) = (-content / 2, content / 2);
-            (part.OffsetTop, part.OffsetBottom) = (-top, height - top);
-        }
+        _messages.Show(isOver ? null : _texts.Problem(_offlineSince is not null, _warningEndsAt, _now()) ?? _news ?? _texts.Decision(_view, _catalog));
     }
 }
