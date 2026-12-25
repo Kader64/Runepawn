@@ -16,6 +16,8 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private const int LoadoutTab = 1;
     private const int BattleTab = 2;
     private const int SettingsTab = 3;
+    /// <summary>The height on the podium below the pawns, so that nothing covers their faces.</summary>
+    private const float FrontOfPodium = 0.76f;
 
     private readonly CancellationTokenSource _closed = new();
     private IScreenNavigator _navigator = null!;
@@ -30,6 +32,8 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private ILocalizer _texts = null!;
     private ConnectionStatus _connection = null!;
     private readonly ConnectionBar _offline = new();
+    private MatchEarnings _earnings = null!;
+    private readonly EarnedCurrency _earned = new() { Name = "Earned" };
     private IDisposable? _tabRequests;
 
     private TabPager _pager = null!;
@@ -68,6 +72,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _storage = services.GetRequiredService<MenuStorage>();
         _texts = services.GetRequiredService<ILocalizer>();
         _connection = services.GetRequiredService<ConnectionStatus>();
+        _earnings = services.GetRequiredService<MatchEarnings>();
         _search = ActivatorUtilities.CreateInstance<MatchSearch>(services);
     }
 
@@ -113,6 +118,10 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
             var index = i;
             _tabs[i].Pressed += () => _pager.GoTo(index);
         }
+        // Over the page and under the search.
+        AddChild(_earned);
+        MoveChild(_earned, _overlay.GetIndex());
+        _earnings.Arrived += ShowEarnings;
         _pager.PageChanged += OnPageChanged;
         _pager.GoTo(BattleTab, animate: false);
 
@@ -179,6 +188,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     {
         _closed.Cancel();
         _connection.Changed -= ShowConnection;
+        _earnings.Arrived -= ShowEarnings;
         _tabRequests?.Dispose();
         _loadoutSaves?.Dispose();
         _search.Dispose();
@@ -189,13 +199,25 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private void OnPageChanged(int page)
     {
         for (var i = 0; i < _tabs.Length; i++) _tabs[i].SetChosen(i == page);
+        // The balances leave the screen with the page.
+        _earned.Finish();
         if (page != BattleTab) _search.ClearError();
         // The player may have just changed the loadout or bought something in the other tabs.
         else
         {
             ScreenTask.Run(RefreshShowcaseAsync());
             ScreenTask.Run(RefreshBalancesAsync());
+            ShowEarnings();
         }
+    }
+
+    /// <summary>What the last match gave flies to the balances. On another tab it waits for the return to this one.</summary>
+    private void ShowEarnings()
+    {
+        if (_pager.Page != BattleTab || _earnings.Take() is not { } match) return;
+        _earned.Play(_showcase, FrontOfPodium,
+            (_crowns, match.Rewards.Sum(reward => reward.Crowns), match.Wallet.Crowns),
+            (_runes, match.Rewards.Sum(reward => reward.Runes), match.Wallet.Runes));
     }
 
     private void OpenTab(ScreenId tab)
@@ -214,7 +236,8 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private async Task RefreshBalancesAsync()
     {
         var result = await _economy.GetWalletAsync(_closed.Token);
-        if (_closed.IsCancellationRequested || !result.IsSuccess) return;
+        // What is flying to the balances already ends with the newest ones.
+        if (_closed.IsCancellationRequested || !result.IsSuccess || _earned.IsPlaying) return;
         _crowns.Show(result.Value.Wallet.Crowns);
         _runes.Show(result.Value.Wallet.Runes);
     }

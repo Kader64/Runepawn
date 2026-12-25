@@ -6,6 +6,7 @@ using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
@@ -388,6 +389,45 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         pager.GoTo(2, animate: false);
         await NextFrameAsync();
         Equal(("250", "0"), (_menu.Find<BalancePlate>("Crowns").Text, _menu.Find<BalancePlate>("Runes").Text));
+    }
+
+    [EngineTest]
+    public async Task Rewards_of_a_match_fly_to_the_balances_in_the_menu()
+    {
+        _menu.Services.GetRequiredService<MatchEarnings>();
+        _menu.Server.Wallet = new(1250, 40);
+        // They arrive during the match, before the menu opens.
+        _menu.Events.Publish(Rewarded(new(RewardReason.Match, 80, 0), new(RewardReason.LevelUp, 100, 10)));
+        await NextFrameAsync();
+        await ShowHomeAsync();
+        var earned = _menu.Screen.GetNode<EarnedCurrency>("Earned");
+        Check(earned.IsPlaying, "The rewards must be shown.");
+        Equal(("1\u00a0070", "30"), Balances());
+
+        await UntilAsync(() => !earned.IsPlaying, "The animation must end.");
+        Equal(("1\u00a0250", "40"), Balances());
+
+        // Later than the player, who is already looking at another tab.
+        var pager = _menu.Find<TabPager>("Pager");
+        pager.GoTo(0, animate: false);
+        _menu.Server.Wallet = new(1300, 40);
+        _menu.Events.Publish(Rewarded(new Reward(RewardReason.Match, 50, 0)));
+        await NextFrameAsync();
+        Check(!earned.IsPlaying, "It must wait for the Battle tab.");
+        pager.GoTo(2, animate: false);
+        Check(earned.IsPlaying, "The rewards must be shown after the return.");
+        pager.GoTo(0, animate: false);
+        Check(!earned.IsPlaying, "It must end with the page.");
+        Equal(("1\u00a0300", "40"), Balances());
+
+        // The daily limit of matches against bots is used up.
+        pager.GoTo(2, animate: false);
+        _menu.Events.Publish(Rewarded());
+        await NextFrameAsync();
+        Check(!earned.IsPlaying, "Nothing was earned.");
+
+        (string, string) Balances() => (_menu.Find<BalancePlate>("Crowns").Text, _menu.Find<BalancePlate>("Runes").Text);
+        MatchRewarded Rewarded(params Reward[] rewards) => new(MatchId.New(), rewards, 0, _menu.Server.Wallet, new PlayerLevel(1, 0, 200));
     }
 
     [EngineTest]

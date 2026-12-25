@@ -23,6 +23,7 @@ Everything between launching the game and entering a match: loading, guest entry
 | `ILoadoutClient` | Only `GetLoadoutAsync`, to show the player's pawns on the Battle tab. While a pawn or the commander is missing, Play is blocked, the line below it says what is missing, and a touch opens the loadout. |
 | `LoadoutSaved` | Updates the pawns and the Play button at once after a change in the loadout tab. |
 | `IEconomyClient` | Only `GetWalletAsync`, to show both balances each time the Battle tab opens. Without an answer the last ones stay. |
+| `MatchRewarded` | `MatchEarnings` keeps it until the Battle tab is open. Then the Crowns and Runes of the match fly to the balances (`EarnedCurrency` from `Client/Ui`). |
 | `TabRequested` | A tab asks for another one, for example the shop for the loadout. Ignored during a search. |
 | `IScreenNavigator` | Changes screens and mounts `Shop`, `Loadout` and `Settings` as tabs. |
 | `IBackButtonHandler` | On `Home`, back cancels a search, lets the mounted Shop or Loadout tab close what it has open, or returns to the Battle tab. On the Battle tab App closes the game. |
@@ -71,6 +72,7 @@ godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8
 | `--login-error=NoConnection`, `--join-error=LoadoutIncomplete` | The fake server refuses with this `ErrorCode` |
 | `--pawns=2`, `--no-commander=1` | The loadout is incomplete |
 | `--opponent-after=8` | Seconds until an opponent is found |
+| `--earned=180`, `--earned-runes=10` | The player returns from a match that gave this much. With `--screen=Home` |
 | `--offline=1` | The connection breaks after two seconds. With `--tab=0` to `3` on this tab |
 | `--top-inset=100` | Leaves a strip free at the top, as on a phone with a camera hole |
 | `--bottom-inset=60` | Leaves a strip free at the bottom, as on a phone with a navigation bar |

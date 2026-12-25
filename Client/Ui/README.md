@@ -50,6 +50,7 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `CardButton`, `TouchButton` | A card that reacts to the finger, and a button with a touch area larger than its look |
 | `ActionButton`, `Refusal` | A button that can be blocked. It then looks switched off, but a touch moves it a little and tints the reason. Use it instead of `Disabled` whenever the player could wonder why nothing happens |
 | `Plates`, `BalancePlate` | Price, state, ribbon of a set, and how much of a currency the player has |
+| `EarnedCurrency` | What the player has earned: the amounts, and coins and crystals that fly from them to the `BalancePlate`s |
 | `SpringScroll`, `SpringPage` | A list that can be pulled a little beyond its ends and springs back, and the page in it. A finger moves it or something sideways, never both |
 | `Swipe` | When a touch becomes a movement, and whether it goes sideways |
 | `RuleText` | A description in the scheme from [`Shared/Balance`](../../Shared/Balance/README.md#descriptions) |
