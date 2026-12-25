@@ -8,7 +8,7 @@ internal static class Errors
 {
     public static int StatusOf(ErrorCode code) => code switch
     {
-        ErrorCode.InvalidRequest or ErrorCode.UnsupportedVersion => StatusCodes.Status400BadRequest,
+        ErrorCode.InvalidRequest or ErrorCode.UnsupportedVersion or ErrorCode.InvalidName => StatusCodes.Status400BadRequest,
         ErrorCode.Unauthorized or ErrorCode.InvalidDeviceCredentials or ErrorCode.InvalidRefreshToken =>
             StatusCodes.Status401Unauthorized,
         ErrorCode.NotMatchParticipant => StatusCodes.Status403Forbidden,

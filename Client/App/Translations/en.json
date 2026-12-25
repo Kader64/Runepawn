@@ -17,6 +17,8 @@
   "error.Unauthorized": "Please log in again.",
   "error.InvalidDeviceCredentials": "This device could not be recognized.",
   "error.InvalidRefreshToken": "Your session has expired. Please log in again.",
+  "error.InvalidName": "The name must have 3 to 14 letters or digits.",
+  "error.NameChangeBlocked": "You can change the name once a day.",
   "error.LoadoutIncomplete": "Your loadout needs 4 pawns and a commander.",
   "error.LoadoutDuplicatePawn": "Every pawn in the loadout must be different.",
   "error.PawnNotOwned": "You do not own this pawn yet.",

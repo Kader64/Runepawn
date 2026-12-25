@@ -27,6 +27,9 @@ public sealed class RestTests : IAsyncLifetime
     public static TheoryData<string, string> ProtectedRoutes => new()
     {
         { "POST", ApiRoutes.Logout },
+        { "GET", ApiRoutes.Profile },
+        { "PUT", ApiRoutes.ProfileName },
+        { "GET", ApiRoutes.Statistics },
         { "GET", ApiRoutes.Catalog },
         { "GET", ApiRoutes.Collection },
         { "GET", ApiRoutes.Loadout },

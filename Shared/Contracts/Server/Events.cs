@@ -83,6 +83,10 @@ public sealed record MatchCompleted(
 public sealed record PlayerResult(
     PlayerId Player, CommanderId Commander, IReadOnlyList<PawnTypeId> Pawns, int Captured, int Lost, int Home);
 
+/// <summary>Published by Economy for each player it has paid for a match. It can come before or after other modules handle <see cref="MatchCompleted"/>.</summary>
+/// <param name="Points">Points for the level, 0 when the player has used up today's rewards for matches against bots.</param>
+public sealed record MatchPaid(MatchId Match, PlayerId Player, int Points) : IServerEvent;
+
 /// <summary>A match as GameSession saved it. Older ones have less data than <see cref="MatchCompleted"/>.</summary>
 /// <param name="Players">Without the bots.</param>
 /// <param name="Winner"><c>null</c> when a bot won.</param>

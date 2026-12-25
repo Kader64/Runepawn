@@ -34,6 +34,10 @@
     <Project Path="Server/Modules/Matchmaking/Runepawn.Server.Matchmaking.csproj" />
     <Project Path="Tests/Matchmaking.Tests/Runepawn.Server.Matchmaking.Tests.csproj" />
   </Folder>
+  <Folder Name="/Server/Statistics/">
+    <Project Path="Server/Modules/Statistics/Runepawn.Server.Statistics.csproj" />
+    <Project Path="Tests/Statistics.Tests/Runepawn.Server.Statistics.Tests.csproj" />
+  </Folder>
   <Folder Name="/Shared/">
     <Project Path="Shared/Contracts/Runepawn.Contracts.csproj" />
   </Folder>

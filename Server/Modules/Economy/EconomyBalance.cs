@@ -20,8 +20,10 @@ internal sealed record ShopBalance(
 internal sealed record BotMatchBalance(int WinCrowns, int OtherCrowns, int WinPoints, int OtherPoints, int RewardedPerDay);
 
 /// <param name="CrownsByPlace">From the first place to the last, for each number of players.</param>
+/// <param name="PointsByPlace">Points for the level, in the same way.</param>
 internal sealed record MatchBalance(
-    IReadOnlyDictionary<int, IReadOnlyList<int>> CrownsByPlace, int WinPoints, int OtherPoints, int FirstWinCrowns, BotMatchBalance AgainstBots);
+    IReadOnlyDictionary<int, IReadOnlyList<int>> CrownsByPlace, IReadOnlyDictionary<int, IReadOnlyList<int>> PointsByPlace,
+    int FirstWinCrowns, BotMatchBalance AgainstBots);
 
 /// <param name="Crowns">For reaching a level, unless <paramref name="CrownsForLevel"/> has another number for it.</param>
 internal sealed record LevelBalance(
@@ -68,14 +70,16 @@ internal sealed record EconomyBalance(Wallet NewPlayer, Prices Prices, ShopBalan
         var (shop, matches, levels) = (balance.Shop, balance.Matches, balance.Levels);
         if (new[] { shop.CheaperPawnPercent, shop.WholeSetPercent }.Any(percent => percent is < 0 or >= 100))
             throw Invalid("a discount must be from 0 to 99 percent");
-        if (matches.CrownsByPlace.Any(entry => entry.Value.Count != entry.Key))
-            throw Invalid("crownsByPlace needs one number for every place");
+        if (matches.CrownsByPlace.Concat(matches.PointsByPlace).Any(entry => entry.Value.Count != entry.Key))
+            throw Invalid("crownsByPlace and pointsByPlace need one number for every place");
+        if (!matches.CrownsByPlace.Keys.ToHashSet().SetEquals(matches.PointsByPlace.Keys))
+            throw Invalid("crownsByPlace and pointsByPlace need the same numbers of players");
         if (levels.FirstLevelPoints <= 0 || levels.MorePointsPerLevel < 0) throw Invalid("a level must take points");
 
         int[] amounts =
         [
             balance.NewPlayer.Crowns, balance.NewPlayer.Runes, shop.GiftCrowns, shop.CheaperPawnsPerDay, shop.CompleteSetRunes,
-            .. matches.CrownsByPlace.Values.SelectMany(crowns => crowns), matches.WinPoints, matches.OtherPoints, matches.FirstWinCrowns,
+            .. matches.CrownsByPlace.Values.SelectMany(crowns => crowns), .. matches.PointsByPlace.Values.SelectMany(points => points), matches.FirstWinCrowns,
             matches.AgainstBots.WinCrowns, matches.AgainstBots.OtherCrowns, matches.AgainstBots.WinPoints, matches.AgainstBots.OtherPoints,
             matches.AgainstBots.RewardedPerDay, levels.Crowns, levels.Runes, .. levels.CrownsForLevel.Values,
         ];

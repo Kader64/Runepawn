@@ -5,6 +5,7 @@ using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
+using Runepawn.Contracts.Statistics;
 using Runepawn.Server.Host.Auth;
 
 namespace Runepawn.Server.Host.Rest;
@@ -29,6 +30,16 @@ internal static class RestApi
                 await identity.Service.LogoutAsync(user.GetPlayerId(), request, cancellationToken) is { Error: { } error }
                     ? Errors.ToResponse(error)
                     : Results.NoContent());
+
+        api.MapGet(ApiRoutes.Profile,
+            async (ClaimsPrincipal user, Module<IIdentityService> identity, CancellationToken cancellationToken) =>
+                Respond(await identity.Service.GetProfileAsync(user.GetPlayerId(), cancellationToken)));
+        api.MapPut(ApiRoutes.ProfileName,
+            async (ChangeNameRequest request, ClaimsPrincipal user, Module<IIdentityService> identity, CancellationToken cancellationToken) =>
+                Respond(await identity.Service.ChangeNameAsync(user.GetPlayerId(), request, cancellationToken)));
+        api.MapGet(ApiRoutes.Statistics,
+            async (ClaimsPrincipal user, Module<IStatisticsService> statistics, CancellationToken cancellationToken) =>
+                Respond(await statistics.Service.GetStatisticsAsync(user.GetPlayerId(), cancellationToken)));
 
         api.MapGet(ApiRoutes.Catalog,
             (Module<ILoadoutService> loadout, CancellationToken cancellationToken) =>

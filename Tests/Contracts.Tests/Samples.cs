@@ -5,6 +5,7 @@ using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
+using Runepawn.Contracts.Statistics;
 
 namespace Runepawn.Contracts.Tests;
 
@@ -94,6 +95,12 @@ internal static class Samples
         new GuestLoginRequest(Guid.Parse("0198a000-0000-7000-8000-000000000004"), "sekret"),
         new RefreshTokenRequest("odswiezanie"), new LogoutRequest("odswiezanie"),
         new AuthResponse(Player, "Gość 1", "dostep", Time, "odswiezanie"),
+        new ProfileResponse("Żółw 7", Time, 86_400_000), new ChangeNameRequest("Żółw 7"),
+        new StatisticsResponse(
+            [new(GameMode.Duel1v1, 5, 3, 1, 2, []), new(GameMode.FourPlayers, 4, 1, 0, 1, [1, 2, 0, 1])], new(12, 9, 14),
+            new(PawnTypes.Wolf, 9, 44), new(PawnTypes.Wizard, 10, 60), new(Commanders.Oracle, 9),
+            [new(GameMode.BotMatch, 2, 1, 600, Time, 25), new(GameMode.FourPlayers, 0, null, 1500, Time, null)]),
+        new StatisticsResponse([], new(0, 0, 0), null, null, null, []),
         new CatalogResponse([Wizard, Wolf], [Oracle], [new(Mages, "set.mages.name", "#3f86f5", [PawnTypes.Wizard], ["pawn.runemage.name"])]), new CollectionResponse(PawnTypes.Mvp, Commanders.Mvp),
         new LoadoutResponse(Loadout, 2, [Loadout, Loadout]), new SaveLoadoutRequest(Loadout, 2), new SaveLoadoutRequest(Loadout),
         new WalletResponse(Wallet, Level),

@@ -279,6 +279,11 @@ Every module is done when it builds without other modules, its tests pass, the a
 - Currencies, player levels, offers of the shop, purchases and rewards for matches.
 - Done when nothing can be bought twice or below its price, a paid item always reaches the player, and a match pays once.
 
+**17. Statistics** (`Server/Modules/Statistics`)
+
+- Matches of every player and what the profile shows from them.
+- Done when a match counts once, a forfeited one is lost, and the matches from before the module are there.
+
 ### Client
 
 **10. Network** (`features/client-network`)
