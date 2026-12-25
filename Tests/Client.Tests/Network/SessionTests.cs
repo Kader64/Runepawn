@@ -124,8 +124,9 @@ public sealed class SessionTests
         Assert.Equal(ErrorCode.NoConnection, (await network.Match.GetActiveMatchAsync()).Error?.Code);
         Assert.Equal(ErrorCode.NoConnection, (await network.Matchmaking.JoinQueueAsync(default)).Error?.Code);
         Assert.Equal(ErrorCode.NoConnection, (await network.Matchmaking.LeaveQueueAsync()).Error?.Code);
-        Assert.Equal([ConnectionState.Connecting, ConnectionState.Disconnected], network.Bus.States);
+        Assert.Equal([ConnectionState.Connecting, ConnectionState.Connected, ConnectionState.Reconnecting], network.Bus.States);
         Assert.True((await network.Session.LogoutAsync()).IsSuccess);
+        Assert.Equal(ConnectionState.Disconnected, network.Bus.States[^1]);
         Assert.Null(network.Session.CurrentPlayer);
     }
 

@@ -43,7 +43,12 @@ internal static class NetworkModule
         services.AddSingleton<SessionClient>();
         services.AddSingleton<GameConnection>();
 
-        services.AddSingleton<ISessionClient>(s => s.GetRequiredService<SessionClient>());
+        services.AddSingleton<ISessionClient>(s =>
+        {
+            // It opens the connection after the login, so it has to exist by then.
+            s.GetRequiredService<GameConnection>();
+            return s.GetRequiredService<SessionClient>();
+        });
         services.AddSingleton<ILoadoutClient, LoadoutClient>();
         services.AddSingleton<IEconomyClient, EconomyClient>();
         services.AddSingleton<IMatchmakingClient>(s => s.GetRequiredService<GameConnection>());

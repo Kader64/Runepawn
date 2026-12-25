@@ -12,8 +12,8 @@ using Runepawn.Contracts.Matchmaking;
 namespace Runepawn.Client.Network;
 
 /// <summary>
-/// The SignalR connection for matchmaking and the match. It opens on the first search or match and then stays open until
-/// the session ends. When it breaks, it is opened again and the player returns to the match.
+/// The SignalR connection for matchmaking and the match. It opens after the login, so that the player learns about
+/// a lost connection also in the menu, and stays open until the session ends. When it breaks, it is opened again and the player returns to the match.
 /// </summary>
 /// <remarks>
 /// SignalR's own automatic reconnection is not used: it gives no control over the token
@@ -57,6 +57,7 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
     public GameConnection(SessionClient session, IClientEventBus events, NetworkOptions options)
     {
         (_session, _events, _options) = (session, events, options);
+        session.Started += Open;
         session.Ended += Close;
     }
 
@@ -137,6 +138,7 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
 
     public async ValueTask DisposeAsync()
     {
+        _session.Started -= Open;
         _session.Ended -= Close;
         HubConnection? hub;
         lock (_lock) hub = Reset();
@@ -407,6 +409,25 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
         {
             // The session ended.
         }
+    }
+
+    private void Open()
+    {
+        CancellationToken session;
+        lock (_lock) session = _sessionLifetime.Token;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var result = await ConnectAsync(session);
+                lock (_lock)
+                    if (!session.IsCancellationRequested && result.Error?.Code is (ErrorCode.NoConnection or ErrorCode.ServerUnavailable)) Recover();
+            }
+            catch (OperationCanceledException)
+            {
+                // The session ended.
+            }
+        }, session);
     }
 
     private void Close()

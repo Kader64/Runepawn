@@ -88,11 +88,12 @@ A player without a pawn on the board, which means on the track or the home lane,
 
 ### Time and inactivity
 
-- A turn lasts 20 s. An extra roll resets this time.
+- A turn lasts 10 s. Every action of the player, such as a roll, a move or an ability, starts this time again.
 - When time runs out, the server rolls and moves the most advanced pawn that can move.
 - After a turn with no action, the player sees a warning with a 30 s countdown. The game continues meanwhile.
-- After 30 s the bot takes control and the opponent is informed.
-- The player can return and regain control until the match ends. Touching the screen anywhere is enough, both during the warning and while the bot plays.
+- After 30 s the player is disconnected: the bot takes control, the opponent is informed, and the player sees a window with a button to return.
+- The player can return and regain control until the match ends. During the warning, touching the screen anywhere is enough.
+- A player who has not returned before the end of the match gets no reward, also when the bot wins it for them.
 
 ### Leaving a match
 
@@ -141,7 +142,7 @@ The game has 18 pawns and two commanders. The “Clarification” column complet
 
 **Balance and texts:** numbers, names and descriptions of all characters are in one file, `Shared/Balance/characters.json`.
 
-**Oracle:** lets the player repeat a dice roll before choosing a move, with a cooldown of 3 turns. The second result is final. After a roll with no possible move, using an `ACTIVE` ability closes that roll, so it can no longer be repeated (not confirmed by Kader).
+**Oracle:** lets the player repeat a dice roll before choosing a move, with a cooldown of 3 turns. The second result is always different from the first, each of the other five with the same chance, and it is final. After a roll with no possible move, using an `ACTIVE` ability closes that roll, so it can no longer be repeated (not confirmed by Kader).
 
 **Herald (Herold in Polish):** passive. Every first roll of a turn is a guaranteed 6 while the player has no pawns on the board, also at the start of the match.
 
@@ -156,7 +157,7 @@ The game has 18 pawns and two commanders. The “Clarification” column complet
 | Heralds of Doom | Famine, Soul Collector | two pawns without a name |
 
 - A pawn or commander costs Crowns or Runes, whichever the player chooses. Each day two pawns are cheaper in Crowns and there is a small gift. The missing pawns of a set are cheaper together in Runes, and a complete set gives Runes.
-- Matches give Crowns and level points by place. The first win of the day and every new level give more. Matches against bots give little, and only the first five a day. A player who forfeits a match gets nothing.
+- Matches give Crowns and level points by place. The first win of the day and every new level give more. Matches against bots give little, and only the first five a day. A player who forfeits a match, or for whom the bot plays at its end, gets nothing.
 - All numbers are in `Shared/Balance/economy.json`.
 - A new player starts with Wolf, Wizard, Snowman, Poisoner and Oracle. Accounts from before the shop keep everything they own.
 
@@ -294,7 +295,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 **13. MatchView** (`features/client-match`)
 
-- 3D board, player banner, starting order draw, die, highlighted allowed moves, ability buttons, timer, inactivity warning, result.
+- 3D board, player banner, screen with the players and who starts, die, highlighted allowed moves, ability buttons, timer, inactivity warning, result.
 - Plays server events in order and does not compute the rules itself.
 - Done when a recorded match plays back correctly without a server.
 

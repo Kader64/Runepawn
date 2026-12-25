@@ -24,6 +24,7 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | --- | --- |
 | `WindowLayer` | The base of everything that covers the whole screen: the shade, and no swipes for the menu under it |
 | `SheetWindow` | A `WindowLayer` with a window over the whole screen with a shade and a cross. Keeps clear of the camera hole and system bars |
+| `Middle` | Keeps its child in the middle without growing with it. `SheetWindow` uses it |
 | `TitledWindow` | A `SheetWindow` with a title, a line and up to two buttons, for questions, choices and messages. The windows of the menu and of the match are such windows |
 | `OfferWindow` | A `SheetWindow` that can take a payment: the balances above it, the buttons with prices and the note about what is missing |
 | `CharacterWindow` | An `OfferWindow` about one pawn or commander. The same on every screen, only its end differs: an action, or a note and the prices |
@@ -33,11 +34,13 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `CommanderPortrait` | Oblong picture of the commander of a loadout in a gold frame, or an empty recess of the same size |
 | `ScreenHeader` | The bar at the top of a screen: the title, and the balances where something is for sale |
 | `ScreenMessage` | What a screen shows until its content is loaded, and the button to try again after an error |
+| `ConnectionBar` | No connection, the game is restoring it. Above the panel at the bottom, in the menu and in a match |
 | `SectionHeading` | The name of a section with the ornament line after it |
 | `VolumeSliders` | The volume of the music and of the effects |
 | `ChoiceCard` | A wide button with an icon, a name, a line of explanation and a mark |
 | `Avatar` | The first letter of a player's name, or a robot, in a frame |
 | `PawnPodium` | Four pawns on the stone podium, in the color of a player or of the model |
+| `Rays` | Slowly turning rays of light behind something won or bought |
 | `Models` | Loads 3D models and builds a pawn from its base and head |
 | `DesignedPage` | A page that places its parts by a design for a tall and for a short screen |
 | `ButtonSound` | The only click of the game, for all buttons of a screen, also of the ones added later. Every screen adds one. The cards of characters are silent |
@@ -73,7 +76,7 @@ Each is used in one module, some of them on several screens of it. Move it here 
 | `MatchView` | `CardRow`, `PortraitCard`, `Portrait`, `PawnCard` | The pawns of the player during a match |
 | `MatchView` | `UseMarks`, `HomeRow`, `WaitingEffects` | Uses of an ability, pawns in home, effects that wait |
 | `MatchView` | `TurnPanel`, `TurnTimer`, `RoundPlate` | The large button of the turn, its time, and the number of the round |
-| `MatchView` | `MenuWindow`, `LeaveWindow`, `FinishedWindow`, `MessageWindow` | `TitledWindow`s of the match |
-| `MatchView` | `IntroOverlay`, `ResultOverlay` | The draw of the starting player and the result |
+| `MatchView` | `MenuWindow`, `LeaveWindow`, `DisconnectedWindow`, `FinishedWindow`, `MessageWindow` | `TitledWindow`s of the match |
+| `MatchView` | `IntroOverlay`, `ResultOverlay` | The players before a match and who starts, which opens like a gate, and the result |
 
 The tests of `ShopView` and `LoadoutView` in `Client/Tests` cover them on real screens.

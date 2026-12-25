@@ -129,6 +129,7 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
             return;
         }
 
+        _audio.RestartMusic();
         _navigator.Show(ScreenId.Login);
     }
 }

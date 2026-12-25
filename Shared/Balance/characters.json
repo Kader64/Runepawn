@@ -264,8 +264,8 @@
       "id": "oracle",
       "name": { "en": "Oracle", "pl": "Wyrocznia" },
       "description": {
-        "en": "Repeats your dice roll.\n- Before you choose a move.\n- The second result is final.",
-        "pl": "Powtarza twój rzut kostką.\n- Zanim wybierzesz ruch.\n- Drugi wynik jest ostateczny."
+        "en": "Repeats your dice roll.\n- Before you choose a move.\n- The second result is always different and final.",
+        "pl": "Powtarza twój rzut kostką.\n- Zanim wybierzesz ruch.\n- Drugi wynik jest zawsze inny i ostateczny."
       },
       "cooldownTurns": 3
     },

@@ -16,11 +16,11 @@ internal sealed partial class BattlePage : DesignedPage
         ["Logo"] = new(new(42, 256, 996, 290), new(170, 186, 740, 215), 0.3f),
         ["Ornament"] = new(new(250, 552, 580, 34), new(250, 408, 580, 34), 0.3f),
         ["Showcase"] = new(new(40, 610, 1000, 1000 / 1.2f), new(150, 410, 780, 650), 0.6f),
-        ["Mode"] = new(new(160, 1536, 760, 168), new(160, 1100, 760, 168), 0.8f),
-        ["Play"] = new(new(200, 1744, 680, 206), new(200, 1296, 680, 206), 0.9f),
+        ["Mode"] = new(new(160, 1536, 760, 168), new(160, 1080, 760, 168), 0.8f),
+        ["Play"] = new(new(200, 1744, 680, 206), new(200, 1264, 680, 206), 0.9f),
         // In the place of Play.
-        ["Block"] = new(new(200, 1744, 680, 206), new(200, 1296, 680, 206), 0.9f),
-        ["PlayNote"] = new(new(40, 1968, 1000, 54), new(40, 1510, 1000, 54), 0.9f),
+        ["Block"] = new(new(200, 1744, 680, 206), new(200, 1264, 680, 206), 0.9f),
+        ["PlayNote"] = new(new(40, 1968, 1000, 54), new(40, 1472, 1000, 54), 0.9f),
     };
 
     /// <summary>The message lies over the podium, so nothing moves when it appears.</summary>

@@ -321,13 +321,30 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         _events.Publish(new InactivityWarning(update.Match, 30_000));
         Check(_screen.Hud.IsWarningVisible, "No warning.");
         _events.Publish(new SeatControlChanged(update.Match, 0, SeatController.Bot));
-        Check(_screen.Hud.IsWarningVisible, "The way back must stay while the bot is playing.");
+        Check(!_screen.Hud.IsWarningVisible && _screen.Hud.Disconnected.Visible, "The player must see that they were disconnected.");
         _events.Publish(new SeatControlChanged(update.Match, 0, SeatController.Player));
-        Check(!_screen.Hud.IsWarningVisible, "The warning must disappear.");
+        Check(!_screen.Hud.Disconnected.Visible, "The window must disappear.");
     }
 
     [EngineTest]
-    public async Task Touching_the_screen_takes_the_match_back_from_the_bot()
+    public async Task Short_break_shows_a_bar_and_a_longer_one_the_window()
+    {
+        await OpenAsync(0, m => m.Prompt is not null);
+        var (bar, window) = (_screen.Hud.Offline, _screen.Hud.Disconnected);
+
+        _events.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting));
+        Check(bar.Visible && !window.Visible, "A short break must not cover the board.");
+        for (var waited = 0; waited < 50 && !window.Visible; waited++) await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
+        Check(window.Visible, "A longer break must open the window.");
+        Check(!bar.Visible, "The window replaces the bar.");
+        Check(!((Button)window.FindChild("Return", owned: false)).IsVisibleInTree(), "There is nothing to press without a connection.");
+
+        _events.Publish(new ConnectionStateChanged(ConnectionState.Connected));
+        Check(!bar.Visible && !window.Visible, "Everything must disappear with the connection.");
+    }
+
+    [EngineTest]
+    public async Task Touch_answers_the_warning_and_the_button_takes_the_match_back_from_the_bot()
     {
         var update = await OpenAsync(0, m => m.Prompt is not null);
         Touch();
@@ -339,6 +356,8 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
 
         _events.Publish(new SeatControlChanged(update.Match, 0, SeatController.Bot));
         Touch();
+        Equal(1, _server.Confirmations);
+        ((Button)_screen.Hud.Disconnected.FindChild("Return", owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
         Equal(2, _server.Confirmations);
 
         void Touch()

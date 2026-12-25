@@ -2,6 +2,18 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+- Logging out starts the menu music from the beginning, and the old music no longer plays under it.
+- After buying a character in the loadout its window stays in the middle of the screen.
+- The rays of light behind what you have just bought and behind the pawns of a won match turn slowly.
+- The second roll of the Oracle never gives the same result as the first.
+- The screen before a match is new. In 1v1 the players slide in from both sides and the VS sign appears, with more players they slide in one after another. Then everyone but the player who starts gets dark, and the screen opens between the players like a gate.
+- The whole game is 30% quieter at the same position of the volume sliders.
+- You have 10 seconds for a turn instead of 20, and every action, such as a roll, a move or an ability, starts the time again.
+- Without a connection a bar appears on every tab of the menu and in a match. After 3 seconds in a match a window says that you were disconnected, and it closes by itself when you are back.
+- When a bot takes over for you, a window says that you were disconnected and lets you return. Whoever does not return before the end of the match gets no reward, also when the bot wins.
+
 ## 0.7.0 (2026-12-24)
 
 The app and the server have to be updated together.

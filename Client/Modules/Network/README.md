@@ -22,7 +22,7 @@ Connects the client to the server: REST, SignalR, tokens and reconnection. It kn
 
 ## Connection
 
-The hub connection opens on the first search or match and stays open until the logout.
+The hub connection opens after the login and stays open until the logout, so a break is noticed also in the menu.
 
 | When the connection breaks | What happens |
 | --- | --- |

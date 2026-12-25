@@ -44,12 +44,14 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private readonly MenuWindow _menu;
     private readonly LeaveWindow _leave = new();
     private readonly FinishedWindow _finished;
+    private readonly DisconnectedWindow _disconnected = new();
     /// <summary>The player has already decided to watch the others.</summary>
     private bool _finishedShown;
 
     private readonly PanelContainer _warning = new() { ThemeTypeVariation = ThemeVariations.PlaquePanel, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _warningText = HudStyle.Text(TextSize.Note, HorizontalAlignment.Center);
-    private readonly PanelContainer _offline = new() { ThemeTypeVariation = ThemeVariations.InfoPanel, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+    private readonly ConnectionBar _offline = new();
+    private long? _offlineSince;
     private readonly Label _announcement = HudStyle.Outlined(HudStyle.Text(TextSize.Heading, HorizontalAlignment.Center), 22);
     private Tween? _announcementFade;
 
@@ -60,8 +62,12 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private long _turnEndsAt;
     private long? _warningEndsAt;
     private bool _botPlaysForViewer;
+    /// <summary>Why the window about the disconnection is open.</summary>
+    private AbsenceReason? _absence;
 
-    /// <param name="isBoardPrepared">The draw of the starting player waits for it.</param>
+    private enum AbsenceReason { Offline, Bot }
+
+    /// <param name="isBoardPrepared">The players slide in only then.</param>
     public MatchHud(ILocalizer localizer, Timeline timeline, PortraitStudio portraits, TurnInput input, ISettingsStore? settings, Func<long> now, Func<bool> isBoardPrepared)
     {
         (_localizer, _portraits, _input, _now) = (localizer, portraits, input, now);
@@ -111,6 +117,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public Button Primary => _turnPanel.Button;
     public Button WholeBoard => _wholeBoard;
     public string AnnouncementText => _announcement.Text;
+    public DisconnectedWindow Disconnected => _disconnected;
+    public ConnectionBar Offline => _offline;
     public bool IsWarningVisible => _warning.Visible;
 
     // Before any button is inside the tree, so the ones added later are heard too.
@@ -157,7 +165,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         (lines.Position, lines.Size) = (new Vector2(35, 30), new Vector2(90, 90));
 
         BuildWarning();
-        BuildOffline();
+        AddChild(_offline);
         foreach (var overlay in Overlays) AddChild(overlay);
         foreach (var window in Windows)
         {
@@ -181,6 +189,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _menu.LeavePressed += AskToLeave;
         _leave.LeaveConfirmed += () => LeaveConfirmed?.Invoke();
         _finished.LeavePressed += () => LeaveConfirmed?.Invoke();
+        _disconnected.ReturnPressed += () => PresenceConfirmed?.Invoke();
         _message.Left += () => Left?.Invoke();
         _message.RetryPressed += () => RetryPressed?.Invoke();
         _result.Left += () => Left?.Invoke();
@@ -192,16 +201,17 @@ internal sealed partial class MatchHud : Control, IMatchHud
         var left = _turnEndsAt - _now();
         _timer.ShowTime(left);
         _opponents.ShowTime(left);
+        ShowAbsence();
         if (_warningEndsAt is { } endsAt)
             _warningText.Text = _localizer.Translate("matchview.warning.countdown", Math.Max(0, (endsAt - _now() + 999) / 1000));
     }
 
     /// <summary>
-    /// Any touch shows that the player is back. The touch still does what it was meant for, e.g. rolls the die.
+    /// Any touch during the warning shows that the player is here. The touch still does what it was meant for, e.g. rolls the die.
     /// </summary>
     public override void _Input(InputEvent input)
     {
-        if (input is InputEventMouseButton { Pressed: true } && _warning.Visible && !_offline.Visible && !_message.Visible && !_result.Visible)
+        if (input is InputEventMouseButton { Pressed: true } && _warning.Visible && _offlineSince is null && !_message.Visible && !_result.Visible)
             PresenceConfirmed?.Invoke();
     }
 
@@ -296,7 +306,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public void ShowInactivityWarning(long? endsAt)
     {
         _warningEndsAt = endsAt;
-        RefreshWarning();
+        _warning.Visible = endsAt is not null;
     }
 
     public void ShowController(int seat, SeatController controller)
@@ -307,10 +317,38 @@ internal sealed partial class MatchHud : Control, IMatchHud
             return;
         }
         _botPlaysForViewer = controller == SeatController.Bot;
-        RefreshWarning();
+        ShowAbsence();
     }
 
-    public void ShowOnline(bool online) => _offline.Visible = !online;
+    public void ShowOnline(bool online)
+    {
+        _offlineSince = online ? null : _offlineSince ?? _now();
+        ShowAbsence();
+    }
+
+    /// <summary>The bar at once, and the window after a longer break or when the bot plays. A result and a problem have their own windows.</summary>
+    private void ShowAbsence()
+    {
+        var isOver = _message.Visible || _result.Visible;
+        // Nothing more can happen to a player who already has a place.
+        var isPlaying = _seats.Count > 0 && _view?.FinishedSeats.Contains(_viewerSeat) != true;
+        var isOffline = _offlineSince is not null;
+        var isLong = _now() - _offlineSince >= MatchTuning.OfflineWindowMs;
+        AbsenceReason? reason = isOver || !isPlaying ? null
+            : isLong ? AbsenceReason.Offline
+            : _botPlaysForViewer ? AbsenceReason.Bot : null;
+
+        _offline.Visible = isOffline && !isOver && reason != AbsenceReason.Offline;
+        if (reason == _absence) return;
+        _absence = reason;
+        if (reason is null)
+        {
+            _disconnected.Close();
+            return;
+        }
+        CloseWindows();
+        _disconnected.Open(isOffline: reason == AbsenceReason.Offline);
+    }
 
     /// <summary>The way back is there only while the board is enlarged.</summary>
     public void ShowZoomed(bool zoomed) => _wholeBoard.Visible = zoomed;
@@ -348,7 +386,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
         var look = place == 1 ? ResultLook.Victory : place == places.Count ? ResultLook.Defeat : ResultLook.Place;
         var winner = Info(places[0]).Name;
         // A player who left is last, so the match can end while the player before them still has pawns on the way.
-        var text = look != ResultLook.Defeat && Homes(_viewerSeat) == Board.PawnsPerPlayer ? _localizer.Translate("matchview.result.won_text")
+        var text = _botPlaysForViewer ? _localizer.Translate("matchview.result.away_text")
+            : look != ResultLook.Defeat && Homes(_viewerSeat) == Board.PawnsPerPlayer ? _localizer.Translate("matchview.result.won_text")
             : reason == MatchEndReason.RoundLimit ? look == ResultLook.Victory
                 ? _localizer.Translate("matchview.result.limit_won_text")
                 : _localizer.Translate("matchview.result.limit_text", winner)
@@ -376,7 +415,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>Closes the window that is open, or opens the menu. A place waits for the player's choice.</summary>
     public void PressBack()
     {
-        if (_finished.Visible) return;
+        if (_finished.Visible || _disconnected.Visible) return;
         if (_leave.Visible || _menu.Visible) CloseWindows();
         else if (!_intro.Visible && !_message.Visible && !_result.Visible) _menu.Open();
     }
@@ -384,7 +423,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>They cover the whole screen, the later ones on top.</summary>
     private Control[] Overlays => [_intro, _result];
     /// <summary>Above the overlays.</summary>
-    private SheetWindow[] Windows => [_finished, _menu, _leave, _message];
+    private SheetWindow[] Windows => [_finished, _menu, _leave, _disconnected, _message];
 
     private void CloseWindows()
     {
@@ -532,6 +571,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _controls.OffsetBottom = below;
         _controls.OffsetTop = below - (ControlsHeight + extra + below);
         _card.SetExtraHeight(extra);
+        _offline.PlaceAbove(ControlsHeight + extra);
 
         _round.SetAnchorsPreset(LayoutPreset.CenterTop);
         _round.GrowHorizontal = GrowDirection.Both;
@@ -571,19 +611,5 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _warning.CustomMinimumSize = new Vector2(Spacing.ScreenContent, 180);
         _warningText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _warning.AddChild(_warningText);
-    }
-
-    private void RefreshWarning()
-    {
-        _warning.Visible = _warningEndsAt is not null || _botPlaysForViewer;
-        if (_warningEndsAt is null) _warningText.Text = _localizer.Translate("matchview.warning.bot");
-    }
-
-    private void BuildOffline()
-    {
-        AddChild(_offline);
-        _offline.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
-        (_offline.GrowHorizontal, _offline.GrowVertical) = (GrowDirection.Both, GrowDirection.Both);
-        _offline.AddChild(new Label { Text = "matchview.offline", ThemeTypeVariation = ThemeVariations.SubheadingLabel });
     }
 }

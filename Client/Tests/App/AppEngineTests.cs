@@ -176,6 +176,7 @@ internal sealed partial class AppEngineTests : EngineTestCase
     {
         Check(AudioServer.GetBusIndex(AudioBuses.Music) > 0, "No Music bus.");
         Check(AudioServer.GetBusIndex(AudioBuses.Effects) > 0, "No Effects bus.");
+        Check(Mathf.Abs(AudioServer.GetBusVolumeLinear(0) - 0.7f) < 0.01f, "The whole game plays at 70% of the full volume.");
     }
 
     private ScreenNavigator Navigator(Dictionary<ScreenId, string> scenes)

@@ -59,7 +59,7 @@ public sealed record PlayerLeftMatch(
 /// <param name="Players">Without the bots.</param>
 /// <param name="Winner"><c>null</c> when a bot won or the match was aborted.</param>
 /// <param name="Places">All seats from the first place to the last, <c>null</c> for a bot. Empty when the match was aborted.</param>
-/// <param name="Forfeited">Players who left, or were away at the end, before bringing their pawns home.</param>
+/// <param name="Forfeited">Players who get nothing for the match: they left before bringing their pawns home, or the bot was playing for them at the end, also when it won.</param>
 public sealed record MatchCompleted(
     MatchId Match,
     IReadOnlyList<PlayerId> Players,
