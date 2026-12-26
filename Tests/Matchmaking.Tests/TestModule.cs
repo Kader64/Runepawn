@@ -71,6 +71,27 @@ internal sealed class TestModule : IPlayerNotifier, IServerEventBus, IPlayerDire
     }
 
     /// <returns>The error code or <c>null</c> on success.</returns>
+    public async Task<ErrorCode?> StartNowAsync(PlayerId player)
+    {
+        await using var scope = _services.CreateAsyncScope();
+        return (await scope.ServiceProvider.GetRequiredService<IMatchmakingService>().StartNowAsync(player)).Error?.Code;
+    }
+
+    /// <returns>The error code or <c>null</c> on success.</returns>
+    public async Task<ErrorCode?> RoomAsync(Func<IRoomService, Task<Result>> call)
+    {
+        await using var scope = _services.CreateAsyncScope();
+        return (await call(scope.ServiceProvider.GetRequiredService<IRoomService>())).Error?.Code;
+    }
+
+    /// <summary>For a match that starts after some time and not within a call.</summary>
+    public async Task<MatchFound> WaitForMatchAsync()
+    {
+        for (var i = 0; i < 500 && Matches.IsEmpty; i++) await Task.Delay(10);
+        return Matches.Last();
+    }
+
+    /// <returns>The error code or <c>null</c> on success.</returns>
     public async Task<ErrorCode?> LeaveAsync(PlayerId player)
     {
         await using var scope = _services.CreateAsyncScope();

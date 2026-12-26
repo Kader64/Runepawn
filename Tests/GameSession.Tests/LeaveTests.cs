@@ -1,6 +1,7 @@
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
 using Runepawn.Contracts.Server;
 using Runepawn.Tests;
 using Xunit;
@@ -33,7 +34,7 @@ public sealed class LeaveTests(Database database) : IClassFixture<Database>
         Assert.Equal([match.B, match.A], completed.Places);
         Assert.Equal([match.A], completed.Forfeited);
         Assert.Equal(
-            [new PlayerLeftMatch(match.Id, match.A, HasFinished: false, AgainstPlayers: true, module.Clock.GetUtcNow()), completed],
+            [new PlayerLeftMatch(match.Id, match.A, HasFinished: false, AgainstPlayers: true, module.Clock.GetUtcNow(), GameMode.Duel1v1), completed],
             module.Published);
     }
 

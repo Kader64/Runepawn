@@ -63,7 +63,7 @@ internal sealed class LiveMatches(
     {
         lock (_lock) Remove(leaver.Player, match);
         return events.PublishAsync(
-            new PlayerLeftMatch(match.Id, leaver.Player, leaver.HasFinished, leaver.AgainstPlayers, clock.GetUtcNow()));
+            new PlayerLeftMatch(match.Id, leaver.Player, leaver.HasFinished, leaver.AgainstPlayers, clock.GetUtcNow(), match.Mode));
     }
 
     private async Task FinishAsync(LiveMatch match)
@@ -95,9 +95,9 @@ internal sealed class LiveMatches(
             _matches.Remove(match.Id);
             foreach (var player in match.Players) Remove(player, match);
         }
-        var (mode, rounds, played) = match.Summary;
+        var (rounds, played) = match.Summary;
         await events.PublishAsync(new MatchCompleted(
             match.Id, match.Players, winner, ending.Reason, endedAt, places, match.Forfeiters,
-            mode, match.StartedAt, rounds, played));
+            match.Mode, match.StartedAt, rounds, played));
     }
 }

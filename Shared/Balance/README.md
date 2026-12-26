@@ -82,7 +82,7 @@ Leave a line out to turn the rule off for good. To turn it off only for a compar
 | `shop.cheaperPawnsPerDay`, `cheaperPawnPercent` | How many pawns are cheaper each day, and by how much. Only in Crowns |
 | `shop.wholeSetPercent` | How much cheaper the missing pawns of a set are when bought together in Runes |
 | `shop.completeSetRunes` | Runes for a complete set, once |
-| `matches.crownsByPlace` | Crowns for the first, second... place in a match of 2 or 4 players |
+| `matches.crownsByPlace` | Crowns for the first, second... place in a match of 2, 3 or 4 players |
 | `matches.pointsByPlace` | Level points from the first place to the last, for matches of 2 and of 4 players |
 | `matches.firstWinCrowns` | Added for the first win of a day against players |
 | `matches.againstBots` | The same for matches against bots. Only `rewardedPerDay` of them pay each day |

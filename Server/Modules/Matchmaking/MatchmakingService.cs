@@ -7,7 +7,7 @@ using Runepawn.Contracts.Server;
 namespace Runepawn.Server.Matchmaking;
 
 internal sealed class MatchmakingService(
-    MatchQueue queue, LeaveHistory leaves, LeavePenalty penalty, ILoadoutService loadouts, IPlayerDirectory directory,
+    MatchQueue queue, Rooms rooms, LeaveHistory leaves, LeavePenalty penalty, ILoadoutService loadouts, IPlayerDirectory directory,
     IPlayerNotifier notifier, IServerEventBus events, TimeProvider clock) : IMatchmakingService
 {
     public async Task<Result> JoinQueueAsync(PlayerId player, JoinQueueRequest request, CancellationToken cancellationToken)
@@ -21,6 +21,8 @@ internal sealed class MatchmakingService(
         var ready = false;
         try
         {
+            if (rooms.Contains(player)) return Result.Fail(ErrorCode.AlreadyInRoom);
+
             // The penalty protects other players, so matches against bots stay open.
             if (request.Mode != GameMode.BotMatch)
             {
@@ -57,9 +59,8 @@ internal sealed class MatchmakingService(
         return Result.Ok;
     }
 
-    // Not offered yet.
     public Task<Result> StartNowAsync(PlayerId player, CancellationToken cancellationToken) =>
-        Task.FromResult(Result.Fail(ErrorCode.InvalidRequest));
+        Task.FromResult(queue.AgreeToStart(player) is { } refusal ? Result.Fail(refusal) : Result.Ok);
 
     public async Task<LeavePenaltyResponse> GetLeavePenaltyAsync(PlayerId player, CancellationToken cancellationToken)
     {

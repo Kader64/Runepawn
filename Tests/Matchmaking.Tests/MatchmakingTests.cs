@@ -272,7 +272,103 @@ public sealed class MatchmakingTests(Database database) : IClassFixture<Database
         Assert.Empty(_module.Matches);
     }
 
+    [Fact]
+    public async Task Two_of_four_can_agree_to_start_a_duel_after_ten_seconds()
+    {
+        await _module.JoinAsync(_anna, GameMode.FourPlayers);
+        await _module.JoinAsync(_bartek, GameMode.FourPlayers);
+        Assert.Equal((null, 30_000), Offer(_anna));
+        Assert.Equal(ErrorCode.InvalidRequest, await _module.StartNowAsync(_anna));
+        Assert.Equal(ErrorCode.NotInQueue, await _module.StartNowAsync(_celina));
+
+        _module.Clock.Advance(TimeSpan.FromSeconds(10));
+        Assert.Equal(("", 20_000), Offer(_bartek));
+
+        Assert.Null(await _module.StartNowAsync(_anna));
+        Assert.Null(await _module.StartNowAsync(_anna));
+        Assert.Equal(($"{_anna}", 20_000), Offer(_bartek));
+        Assert.Empty(_module.Matches);
+
+        Assert.Null(await _module.StartNowAsync(_bartek));
+        var match = await _module.WaitForMatchAsync();
+        Assert.Equal([_anna, _bartek], match.Players);
+        Assert.Equal((GameMode.Duel1v1, 0), (match.Mode, match.Bots));
+        Assert.Equal(ErrorCode.AlreadyInMatch, await _module.JoinAsync(_anna));
+    }
+
+    [Fact]
+    public async Task New_player_must_agree_too_and_the_one_who_does_not_may_leave()
+    {
+        foreach (var player in new[] { _anna, _bartek, _celina }) await _module.JoinAsync(player, GameMode.FourPlayers);
+        _module.Clock.Advance(TimeSpan.FromSeconds(12));
+        await _module.StartNowAsync(_anna);
+        await _module.LeaveAsync(_bartek);
+        await _module.StartNowAsync(_celina);
+
+        var match = await _module.WaitForMatchAsync();
+        Assert.Equal([_anna, _celina], match.Players);
+        await _module.PublishAsync(Completed(match));
+        _module.Matches.Clear();
+
+        await _module.JoinAsync(_anna, GameMode.FourPlayers);
+        await _module.JoinAsync(_bartek, GameMode.FourPlayers);
+        _module.Clock.Advance(TimeSpan.FromSeconds(12));
+        await _module.StartNowAsync(_anna);
+        await _module.JoinAsync(_celina, GameMode.FourPlayers);
+        await _module.StartNowAsync(_celina);
+        Assert.Empty(_module.Matches);
+        // The only one who has not agreed.
+        await _module.LeaveAsync(_bartek);
+        Assert.Equal([_anna, _celina], (await _module.WaitForMatchAsync()).Players);
+    }
+
+    [Fact]
+    public async Task Three_who_agree_play_without_bots()
+    {
+        foreach (var player in new[] { _anna, _bartek, _celina }) await _module.JoinAsync(player, GameMode.FourPlayers);
+        _module.Clock.Advance(TimeSpan.FromSeconds(10));
+        foreach (var player in new[] { _anna, _bartek, _celina }) await _module.StartNowAsync(player);
+
+        var match = await _module.WaitForMatchAsync();
+        Assert.Equal((GameMode.FourPlayers, 3, 0), (match.Mode, match.Players.Count, match.Bots));
+    }
+
     [Theory]
+    [InlineData(1, GameMode.BotMatch)]
+    [InlineData(2, GameMode.FourPlayers)]
+    [InlineData(3, GameMode.FourPlayers)]
+    public async Task Bots_take_the_free_places_after_thirty_seconds(int waiting, GameMode mode)
+    {
+        PlayerId[] players = [.. new[] { _anna, _bartek, _celina }.Take(waiting)];
+        foreach (var player in players)
+        {
+            await _module.JoinAsync(player, GameMode.FourPlayers);
+            // The one who waits the longest decides.
+            _module.Clock.Advance(TimeSpan.FromSeconds(9));
+        }
+        _module.Clock.Advance(TimeSpan.FromSeconds(29 - waiting * 9));
+        await Task.Delay(50);
+        Assert.Empty(_module.Matches);
+        _module.Clock.Advance(TimeSpan.FromSeconds(1));
+
+        var match = await _module.WaitForMatchAsync();
+        Assert.Equal(players, match.Players);
+        Assert.Equal((mode, 4 - waiting), (match.Mode, match.Bots));
+    }
+
+    [Fact]
+    public async Task Duel_waits_for_a_player_without_end()
+    {
+        await _module.JoinAsync(_anna);
+        _module.Clock.Advance(TimeSpan.FromMinutes(5));
+        await Task.Delay(50);
+
+        Assert.Empty(_module.Matches);
+        Assert.Equal(ErrorCode.InvalidRequest, await _module.StartNowAsync(_anna));
+    }
+
+    [Theory]
+    [InlineData(GameMode.Friends, 0)]
     [InlineData(GameMode.BotMatch, 0)]
     [InlineData(GameMode.BotMatch, JoinQueueRequest.MaxBots + 1)]
     [InlineData(GameMode.Duel1v1, 1)]
@@ -307,6 +403,13 @@ public sealed class MatchmakingTests(Database database) : IClassFixture<Database
         Assert.Null(await _module.JoinAsync(first));
         Assert.Null(await _module.JoinAsync(second));
         return _module.Matches.Last();
+    }
+
+    /// <summary>Who agreed to start now, or <c>null</c> when it is not offered, and the time until bots join.</summary>
+    private (string? Ready, int? BotsJoinInMs) Offer(PlayerId player)
+    {
+        var progress = Assert.IsType<SearchProgress>(_module.SentTo(player).Last());
+        return (progress.ReadyToStart is { } ready ? string.Join(' ', ready) : null, progress.BotsJoinInMs);
     }
 
     private void AssertProgress(PlayerId receiver, params PlayerId[] waiting)

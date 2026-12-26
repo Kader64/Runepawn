@@ -44,6 +44,7 @@ internal sealed class Account
     /// <summary>Pays for a finished match, also for the levels reached with it.</summary>
     /// <param name="place">From 0.</param>
     /// <param name="players">Number of seats in the match.</param>
+    /// <param name="againstPlayers">Against opponents found by the search. A match with friends pays as one against bots, so that nobody can earn by losing to a friend.</param>
     public (IReadOnlyList<Reward> Rewards, int Points) AddMatch(EconomyBalance balance, int place, int players, bool againstPlayers)
     {
         var matches = balance.Matches;

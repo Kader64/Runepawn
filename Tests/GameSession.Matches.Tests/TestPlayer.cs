@@ -175,7 +175,38 @@ internal sealed class TestPlayer : IAsyncDisposable
         return reply.Error;
     }
 
-    private async Task<ServerMessage> ReceiveAsync() => await _messages.Reader.ReadAsync().AsTask().WaitAsync(Patience);
+    /// <summary>The room is kept aside, because it can come between any other messages.</summary>
+    private async Task<ServerMessage> ReceiveAsync()
+    {
+        while (true)
+        {
+            var message = await _messages.Reader.ReadAsync().AsTask().WaitAsync(Patience);
+            if (message is not RoomChanged changed) return message;
+            Room = changed.Room;
+        }
+    }
+
+    /// <summary>The last known room.</summary>
+    public Room? Room { get; private set; }
+
+    /// <summary>Connects, unless it has been done, and calls a method that has to succeed.</summary>
+    public async Task RoomCallAsync(string method, Message request)
+    {
+        if (_hub is null) await ConnectAsync();
+        Assert.Null(await CallAsync(method, request));
+    }
+
+    /// <summary>Waits for a room in which something is true.</summary>
+    public async Task WaitForRoomAsync(Func<Room, bool> condition)
+    {
+        while (Room is null || !condition(Room))
+        {
+            var message = await _messages.Reader.ReadAsync().AsTask().WaitAsync(Patience);
+            if (message is RoomChanged changed) Room = changed.Room;
+        }
+    }
+
+    public async Task WaitForReadyMatchAsync() => _match = Assert.IsType<MatchReady>(await ReceiveAsync()).Match;
 
     /// <returns><c>Joined</c> is <c>false</c> when the match has already ended.</returns>
     private async Task<(bool Joined, ActionPrompt? Prompt)> JoinAsync()

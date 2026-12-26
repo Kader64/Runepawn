@@ -11,7 +11,7 @@ using Runepawn.Contracts.Statistics;
 namespace Runepawn.Server.Host.Tests;
 
 /// <summary>Stands in for all modules. Records the calls as text and answers with <see cref="Error"/> when it is set.</summary>
-internal sealed class FakeModules : IIdentityService, ILoadoutService, IEconomyService, IMatchmakingService, IGameSessionService, IStatisticsService
+internal sealed class FakeModules : IIdentityService, ILoadoutService, IEconomyService, IMatchmakingService, IRoomService, IGameSessionService, IStatisticsService
 {
     public static readonly PlayerLoadout SavedLoadout = new([.. PawnTypes.Mvp.Take(4)], Commanders.Oracle);
     public static readonly ShopResponse Shop = new ShopResponse(new Wallet(500, 10), new PlayerLevel(1, 0, 200), [], [], [], [], null, 1000);
@@ -28,6 +28,7 @@ internal sealed class FakeModules : IIdentityService, ILoadoutService, IEconomyS
         .AddSingleton<ILoadoutService>(this)
         .AddSingleton<IEconomyService>(this)
         .AddSingleton<IMatchmakingService>(this)
+        .AddSingleton<IRoomService>(this)
         .AddSingleton<IGameSessionService>(this)
         .AddSingleton<IStatisticsService>(this);
 
@@ -94,6 +95,15 @@ internal sealed class FakeModules : IIdentityService, ILoadoutService, IEconomyS
     public Task<Result> LeaveQueueAsync(PlayerId player, CancellationToken cancellationToken) => Answer($"leaveQueue {player}");
 
     public Task<Result> StartNowAsync(PlayerId player, CancellationToken cancellationToken) => Answer($"startNow {player}");
+
+    public Task<Result> CreateRoomAsync(PlayerId player, CancellationToken cancellationToken) => Answer("createRoom");
+    public Task<Result> JoinRoomAsync(PlayerId player, JoinRoomRequest request, CancellationToken cancellationToken) => Answer($"joinRoom {request.Code}");
+    public Task<Result> LeaveRoomAsync(PlayerId player, CancellationToken cancellationToken) => Answer("leaveRoom");
+    public Task<Result> SetReadyAsync(PlayerId player, SetReadyRequest request, CancellationToken cancellationToken) => Answer($"setReady {request.Ready}");
+    public Task<Result> SetBotsAsync(PlayerId player, SetRoomBotsRequest request, CancellationToken cancellationToken) => Answer($"setBots {request.Bots}");
+    public Task<Result> RemovePlayerAsync(PlayerId player, RemoveFromRoomRequest request, CancellationToken cancellationToken) =>
+        Answer($"removePlayer {request.Player}");
+    public Task<Result> StartRoomAsync(PlayerId player, CancellationToken cancellationToken) => Answer("startRoom");
 
     public Task<Result> JoinMatchAsync(PlayerId player, JoinMatchRequest request, CancellationToken cancellationToken) =>
         Answer($"joinMatch {player} {request.Match}");

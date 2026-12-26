@@ -477,7 +477,8 @@ internal sealed class MatchFlow
         _rules.GetView(_state, seat.Index),
         seat.LastEvent,
         TurnTimeLeft(now),
-        PromptFor(seat)));
+        PromptFor(seat),
+        Mode));
 
     private ActionPrompt? PromptFor(Seat seat) => seat == Active ? _prompt : null;
 
