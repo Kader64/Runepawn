@@ -21,7 +21,7 @@ Read only the README of the module you change. Each module is independent, so th
 
 ## What works
 
-Version 1.0.0 is the last test release: guest login, profile and statistics, three loadouts, sets of pawns, the shop with two currencies, matchmaking, 1v1, 1v1v1v1, matches with 1 to 3 bots, rooms for friends, leaving with penalties. The [CHANGELOG.md](../CHANGELOG.md) lists what is new in each version. The server runs in Docker on Kader's computer.
+Version 1.1.0 is the last test release: guest login, profile and statistics, three loadouts, sets of pawns, the shop with two currencies, matchmaking, 1v1, 1v1v1v1, matches with 1 to 3 bots, rooms for friends, leaving with penalties. The [CHANGELOG.md](../CHANGELOG.md) lists what is new in each version. The server runs in Docker on Kader's computer.
 
 The whole game uses the Compatibility renderer. Kader tried it on a phone and chose it. A truly weak phone has not been tested, and there is no option for low graphics.
 
@@ -31,7 +31,7 @@ The whole game uses the Compatibility renderer. Kader tried it on a phone and ch
 2. **Rewards on the result screen.** It does not show the Crowns and Runes earned in the match yet.
 3. **HTTPS for the server** before any public release.
 
-The login with Google, asked for by Kader for version 1.0, is not in the test release 1.0.0 yet. The profile of a guest has to move to the new account.
+The login with Google, asked for by Kader for version 1.0, is not in the test releases yet. The profile of a guest has to move to the new account.
 
 Later, without a date: sorting the collection instead of filtering it (by kind of ability, set, owned and missing), two more pawns for Heralds of Doom, daily tasks, pawns from challenges, base skins for sets, real-money packs, and a Windows release with landscape screens.
 
