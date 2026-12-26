@@ -11,7 +11,7 @@ from paths import SOUNDS
 
 RATE = 44100
 LOUDNESS = 0.17  # of the loudest 0.3 s
-QUIETER = {"pawn_move": 0.6, "dice_roll": 0.8, "button_press": 0.22, "turn_start": 0.4, "player_joined": 0.55, "confetti": 0.7}  # heard all the time
+QUIETER = {"pawn_move": 0.6, "dice_roll": 0.8, "button_press": 0.22, "turn_start": 0.24, "player_joined": 0.55, "confetti": 0.7}  # heard all the time
 SOUND = {}
 
 
