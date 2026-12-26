@@ -371,11 +371,11 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 
     private Vector3 TrackPosition(int index) => _layout.Position(default, new PawnLocation(PawnZone.Track, index));
 
-    private void Put(PawnPiece piece, PawnLocation location, float scale = 1)
+    private void Put(PawnPiece piece, PawnLocation location, float? scale = null)
     {
         piece.Location = location;
         piece.Position = PositionOf(piece.Pawn, location);
-        piece.Scale = Vector3.One * (scale);
+        piece.Scale = Vector3.One * (scale ?? BoardLayout.PawnScale(location));
         piece.FacePlayer();
     }
 

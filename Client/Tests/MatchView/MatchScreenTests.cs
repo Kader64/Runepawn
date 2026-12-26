@@ -44,7 +44,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
                 {
                     var piece = _screen.Stage.Piece(pawn.Pawn);
                     Equal(pawn.Location, piece.Location);
-                    Check(Mathf.IsEqualApprox(piece.Scale.X, 1), $"{pawn.Pawn} has size {piece.Scale.X}.");
+                    Check(Mathf.IsEqualApprox(piece.Scale.X, BoardLayout.PawnScale(pawn.Location)), $"{pawn.Pawn} has size {piece.Scale.X}.");
                 }
                 if (update.View.Roll is { } roll) Equal(roll, update.View.ActiveSeat == seat ? _screen.Hud.Slot.Die.Face : _screen.Stage.DiceValue);
             }
@@ -317,7 +317,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         foreach (var pawn in Enumerable.Range(0, 4).SelectMany(s => Enumerable.Range(0, Board.PawnsPerPlayer).Select(i => new PawnRef(s, i))))
         {
             var distance = _screen.Stage.Piece(pawn).Position.DistanceTo(layout.DiceTray(pawn.Seat));
-            Check(distance is > 1 and < 1.2f, $"{pawn} stands {distance} from the die.");
+            Check(distance is > 1.2f and < 1.3f, $"{pawn} stands {distance} from the die.");
         }
     }
 

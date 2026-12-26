@@ -7,7 +7,7 @@ What players notice in each version, newest first. Every such change adds its li
 The app and the server have to be updated together.
 
 - The board is smaller: 40 tiles instead of 48, the same for 2, 3 and 4 players. The start tiles are 10 tiles apart with 3 and 4 players, and 20 with 2.
-- The safe last stretch before home is gone. The four coloured tiles are home itself now: a pawn goes there straight from the track, takes the farthest free tile and stays. Until then it can be captured. The first player with four pawns there wins.
+- The safe last stretch before home is gone. The four coloured tiles are home itself now: a pawn goes there straight from the track, takes the farthest free tile, gets smaller and stays. Until then it can be captured. The first player with four pawns there wins.
 - A pawn in home is turned off: its abilities do not work any more.
 - A new kind of ability, **In home**, with a tower as its icon and a filter in the collection. Famine is the first pawn that has it: it captures enemies when it enters home, as before.
 - The die no longer counts twice after 30 turns. A match still ends after 60 turns with 2 players and 75 with 3 or 4.
