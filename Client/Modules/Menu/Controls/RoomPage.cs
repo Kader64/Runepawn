@@ -117,12 +117,12 @@ internal sealed partial class RoomPage : DesignedPage
         const float face = CodeHeight - RoomRow.FaceTop - RoomRow.FaceBottom, copyLeft = Spacing.ScreenContent - Spacing.Loose - CopyWidth;
         const float width = copyLeft - Spacing.Parts - Spacing.Loose;
         var block = new Panel { Name = "Code", ThemeTypeVariation = ThemeVariations.BlockPanel, MouseFilter = MouseFilterEnum.Ignore };
-        var (note, code) = (Look.LetterHeight(TextSize.Note), Look.LetterHeight(TextSize.Screen));
+        var (note, code) = (Look.LetterHeight(TextSize.Note), Look.LetterHeight(TextSize.Strong));
         var top = RoomRow.FaceTop + (face - note - Spacing.Parts - code) / 2;
         var name = Look.Letters("menu.room.code", ThemeVariations.NoteLabel, Spacing.Loose, top, width, TextSize.Note);
         name.AutoTranslateMode = AutoTranslateModeEnum.Inherit;
         block.AddChild(name);
-        _code = Look.Letters("", ThemeVariations.HeadingLabel, Spacing.Loose, top + note + Spacing.Parts, width, TextSize.Screen);
+        _code = Look.Letters("", ThemeVariations.HeadingLabel, Spacing.Loose, top + note + Spacing.Parts, width, TextSize.Strong);
         _code.Name = "RoomCode";
         _code.AddThemeColorOverride("font_color", UiColors.Amber);
         block.AddChild(_code);
