@@ -137,6 +137,8 @@ ICONS = {
     **_EFFECTS,
     "icon_duel": _pawns((-1, 18, 62, _BLUE), (39, 18, 62, _RED)),
     "icon_four_players": _pawns((1, 0, 48, _GREEN), (51, 0, 48, _YELLOW), (1, 48, 48, _BLUE), (51, 48, 48, _RED)),
+    # Two in front and the place for one more.
+    "icon_friends": _pawns((40, 0, 58, _GREEN), (0, 24, 72, _BLUE)) + _line("M78 60V94M61 77H95", "#ffc85c", 26, 12),
     "icon_bot": f'<path d="M50 26V12" {O}/><circle cx="50" cy="12" r="8" fill="{CYAN}" {O}/><path d="M5 48H16V70H5ZM84 48H95V70H84Z" fill="#8f84b3" {O}/>'
                 f'<path d="M25 26H75L87 38V82L77 92H23L13 82V38Z" fill="#c3b8dc" {O}/><path d="M27 44H73V63H27Z" fill="{OUTLINE}"/>'
                 f'<circle cx="39" cy="53.5" r="7" fill="{CYAN}"/><circle cx="61" cy="53.5" r="7" fill="{CYAN}"/><path d="M37 77H63" {O}/>',

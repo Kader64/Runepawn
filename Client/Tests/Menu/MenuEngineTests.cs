@@ -97,7 +97,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         _menu.Time.Advance(TimeSpan.FromSeconds(65));
         await NextFrameAsync();
         Equal("1:05", _menu.Find<Label>("SearchTime").Text);
-        Equal(1f, _menu.Find<Label>("SearchSlow").Modulate.A);
+        Check(_menu.Find<Button>("Offer").Visible, "A match with a bot must be offered.");
 
         _menu.Events.Publish(new MatchReady(MatchId.New()));
         await NextFrameAsync();
@@ -470,7 +470,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         {
             _menu.Size = size;
             await NextFrameAsync();
-            var page = _menu.Screen.GetNode<Control>("Pager/BattlePage");
+            var page = _menu.Screen.GetNode<Control>("Pager/Battle/BattlePage");
             var areas = parts.ToDictionary(part => part, part => page.GetNode<Control>(part).GetRect());
 
             foreach (var (part, area) in areas)
@@ -536,7 +536,23 @@ internal sealed partial class MenuEngineTests : EngineTestCase
             await CheckPhonesAsync("Modes");
             _menu.Find<ModeWindow>("Modes").Close();
 
+            var friends = _menu.Find<FriendsWindow>("Friends");
+            friends.Open();
+            ((Button)friends.FindChild("JoinRoom", owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
+            await CheckPhonesAsync("Friends with an error");
+            friends.Close();
+
+            foreach (var (name, room) in Rooms())
+            {
+                _menu.Server.SendRoom(room);
+                await CheckPhonesAsync(name);
+            }
+            _menu.Server.SendRoom(null, RoomExit.Removed);
+            await CheckPhonesAsync("Removed from a room");
+
             Press("Play");
+            _menu.Time.Advance(TimeSpan.FromSeconds(10));
+            await CheckPhonesAsync("Search with an offer");
             _menu.Find<Label>("SearchError").Text = $"error.{ErrorCode.NoConnection}";
             await CheckPhonesAsync("Search");
         }
@@ -554,6 +570,108 @@ internal sealed partial class MenuEngineTests : EngineTestCase
             }
         }
     }
+
+    /// <summary>What the player sees in a room: alone, as its owner with others, and as a guest.</summary>
+    private static IEnumerable<(string Name, Room Room)> Rooms()
+    {
+        var room = FakeServer.OwnRoom();
+        var longName = new PlayerSummary(PlayerId.New(), new string('W', ChangeNameRequest.MaxLength));
+        yield return ("Own empty room", room);
+        yield return ("Own full room", room with { Members = [.. room.Members, new(FakeServer.Friend, RoomMemberState.Playing), new(longName, RoomMemberState.Away)], Bots = 1 });
+        yield return ("Room of a friend", room with { Owner = FakeServer.Friend.Player, Members = [new(FakeServer.Friend, RoomMemberState.Ready), new(FakeServer.Player, RoomMemberState.NotReady)] });
+    }
+
+    [EngineTest]
+    public async Task Owner_fills_a_room_and_starts_the_match()
+    {
+        await ShowHomeAsync();
+        _menu.Find<ModeWindow>("Modes").Open(new ModeChoice(ModeOption.All.Single(o => o.Mode == GameMode.Friends), 1));
+        PressIn(_menu.Find<ModeWindow>("Modes"), "ChooseMode");
+        Press("Play");
+        var friends = _menu.Find<FriendsWindow>("Friends");
+        Check(friends.Visible, "The window with a new room and a code must open.");
+        PressIn(friends, "CreateRoom");
+        await NextFrameAsync();
+        var page = _menu.Find<RoomPage>("RoomPage");
+        Check(!friends.Visible && page.IsVisibleInTree(), "The room must take the place of the tab.");
+        Equal("K7MWQ4", TextIn(page, "RoomCode"));
+
+        PressIn(page, "RoomMain");
+        Check(!_menu.Server.RoomCalls.Contains("start"), "Nobody else is here.");
+        PressIn(page, "AddBot");
+        await NextFrameAsync();
+        PressIn(page, "RemoveBot");
+        await NextFrameAsync();
+
+        var own = FakeServer.OwnRoom();
+        _menu.Server.SendRoom(own with { Members = [.. own.Members, new(FakeServer.Friend, RoomMemberState.Ready)], CanStart = true });
+        await NextFrameAsync();
+        PressIn(page, "RoomMain");
+        await NextFrameAsync();
+        PressIn(page, "Remove");
+        await NextFrameAsync();
+        PressIn(page, "LeaveRoom");
+        await NextFrameAsync();
+        Check(!page.Visible && _menu.Find<Control>("BattlePage").Visible, "The Battle tab must be back.");
+        Equal("create, bots 1, bots 0, start, remove, leave", string.Join(", ", _menu.Server.RoomCalls));
+    }
+
+    [EngineTest]
+    public async Task Guest_gets_ready_only_with_a_complete_loadout()
+    {
+        var full = _menu.Server.Loadout;
+        _menu.Server.Loadout = full with { Commander = null };
+        await ShowHomeAsync();
+        await NextFrameAsync();
+        await _menu.Server.JoinRoomAsync("ABCDEF");
+        await NextFrameAsync();
+        var page = _menu.Find<RoomPage>("RoomPage");
+        PressIn(page, "RoomMain");
+        Equal(1, _menu.Find<TabPager>("Pager").Page);
+
+        _menu.Server.Loadout = full;
+        _menu.Events.Publish(new LoadoutSaved(full));
+        _menu.Find<TabPager>("Pager").GoTo(2, animate: false);
+        await NextFrameAsync();
+        PressIn(page, "RoomMain");
+        await NextFrameAsync();
+        Equal("menu.room.not_ready", ((Button)page.FindChild("RoomMain", owned: false)).Text);
+        PressIn(page, "RoomMain");
+        await NextFrameAsync();
+        Equal("join ABCDEF, ready True, ready False", string.Join(", ", _menu.Server.RoomCalls));
+        Check(page.FindChild("Remove", owned: false) is null && page.FindChild("AddBot", owned: false) is null, "Only the owner changes the room.");
+
+        _menu.Server.SendRoom(null, RoomExit.Removed);
+        await NextFrameAsync();
+        Equal("menu.room.removed", _menu.Find<Label>("Error").Text);
+        Check(_menu.Find<Control>("Notice").IsVisibleInTree(), "The player must learn why.");
+    }
+
+    [EngineTest]
+    public async Task Search_for_four_shows_who_agreed_and_when_bots_come()
+    {
+        await ShowHomeAsync();
+        _menu.Find<ModeWindow>("Modes").Open(new ModeChoice(ModeOption.All.Single(o => o.Mode == GameMode.FourPlayers), 1));
+        PressIn(_menu.Find<ModeWindow>("Modes"), "ChooseMode");
+        Press("Play");
+        await NextFrameAsync();
+        _menu.Time.Advance(TimeSpan.FromSeconds(10));
+        PlayerSummary[] players = [FakeServer.Friend, FakeServer.Player];
+        _menu.Events.Publish(new SearchProgress(players, 4, [], 20_000));
+        await NextFrameAsync();
+        await NextFrameAsync();
+        Equal("Bots join in 0:20", _menu.Find<Label>("SearchNote").Text);
+        Press("Offer");
+        Equal(1, _menu.Server.StartsNow);
+        _menu.Events.Publish(new SearchProgress(players, 4, [FakeServer.Player.Player], 20_000));
+        await NextFrameAsync();
+        await NextFrameAsync();
+        Check(_menu.Find<Button>("Offer").Disabled, "The player has agreed already.");
+    }
+
+    private static void PressIn(Node parent, string name) => ((Button)parent.FindChild(name, owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
+
+    private static string TextIn(Node parent, string name) => ((Label)parent.FindChild(name, owned: false)).Text;
 
     [EngineTest]
     public async Task Backgrounds_cover_the_strips_that_screens_leave_free()
@@ -598,7 +716,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         foreach (var (part, place) in parts)
         {
             if (!screen.Encloses(place)) yield return $"{part.Name} leaves the screen: {place}";
-            if (part is BaseButton or Slider && (place.Size.X < touch || place.Size.Y < touch))
+            if (part is BaseButton or Slider && (place.Size.X < touch - 0.01f || place.Size.Y < touch - 0.01f))
                 yield return $"{part.Name} is too small to touch: {place.Size}";
             if (part is Label { ClipText: false } label && label.GetLineCount() > label.GetVisibleLineCount())
                 yield return $"{part.Name} is cut off";

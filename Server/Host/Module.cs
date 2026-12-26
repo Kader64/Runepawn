@@ -23,7 +23,7 @@ internal static class ModuleContracts
 {
     private static readonly Type[] Required =
     [
-        typeof(IIdentityService), typeof(IPlayerDirectory), typeof(ILoadoutService), typeof(IEconomyService), typeof(IMatchmakingService),
+        typeof(IIdentityService), typeof(IPlayerDirectory), typeof(ILoadoutService), typeof(IEconomyService), typeof(IMatchmakingService), typeof(IRoomService),
         typeof(IGameSessionService), typeof(IStatisticsService), typeof(IGameRules), typeof(IBotPlayer),
     ];
 

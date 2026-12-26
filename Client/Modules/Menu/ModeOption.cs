@@ -11,6 +11,7 @@ internal sealed record ModeOption(string Icon, string NameKey, string InfoKey, G
     [
         new(UiNames.IconDuel, "menu.mode.duel", "menu.mode.duel_info", GameMode.Duel1v1),
         new(UiNames.IconFourPlayers, "menu.mode.four", "menu.mode.four_info", GameMode.FourPlayers),
+        new(UiNames.IconFriends, "menu.mode.friends", "menu.mode.friends_info", GameMode.Friends),
         new(UiNames.IconBot, "menu.mode.bots", "menu.mode.bots_info", GameMode.BotMatch),
     ];
 }

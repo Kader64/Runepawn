@@ -35,13 +35,77 @@ public sealed class MatchSearchTests : IDisposable
 
         reply.SetResult();
         await start;
-        _time.Advance(TimeSpan.FromSeconds(59));
+        _time.Advance(TimeSpan.FromSeconds(9));
         Assert.Equal(SearchState.Searching, _search.State);
-        Assert.False(_search.IsSlow);
+        Assert.False(_search.OffersBot);
 
         _time.Advance(TimeSpan.FromSeconds(1));
-        Assert.True(_search.IsSlow);
+        Assert.True(_search.OffersBot);
         Assert.Equal(SearchState.Searching, _search.State);
+    }
+
+    [Fact]
+    public async Task Player_tired_of_waiting_for_a_duel_plays_with_one_bot()
+    {
+        await _search.StartAsync(GameMode.Duel1v1);
+        await _search.PlayWithBotAsync();
+        Assert.Equal(0, _server.Leaves);
+
+        _time.Advance(TimeSpan.FromSeconds(10));
+        var states = new List<SearchState>();
+        _search.Changed += () => states.Add(_search.State);
+        await _search.PlayWithBotAsync();
+
+        Assert.Equal((1, (GameMode.BotMatch, 1)), (_server.Leaves, _server.Joined));
+        Assert.Equal(SearchState.Searching, _search.State);
+        // The menu must not show between the two searches.
+        Assert.DoesNotContain(SearchState.Idle, states);
+    }
+
+    [Theory]
+    [InlineData(ErrorCode.ServerUnavailable, 1)]
+    // Found just now, and the server answers the second search with AlreadyInMatch.
+    [InlineData(ErrorCode.NotInQueue, 2)]
+    public async Task Refused_change_to_a_bot(ErrorCode code, int joins)
+    {
+        await _search.StartAsync(GameMode.Duel1v1);
+        _time.Advance(TimeSpan.FromSeconds(10));
+        (_server.LeaveError, _server.JoinError) = (code, ErrorCode.AlreadyInMatch);
+        await _search.PlayWithBotAsync();
+
+        Assert.Equal(joins, _server.Joins);
+        Assert.Equal(joins == 1 ? SearchState.Searching : SearchState.Found, _search.State);
+    }
+
+    [Fact]
+    public async Task Four_players_may_start_early_when_the_server_offers_it()
+    {
+        await _search.StartAsync(GameMode.FourPlayers);
+        await _search.StartNowAsync();
+        Assert.Equal((false, 0), (_search.OffersStart, _server.StartsNow));
+
+        _time.Advance(TimeSpan.FromSeconds(10));
+        _events.Publish(new SearchProgress([FakeServer.Friend, FakeServer.Player], 4, [], 20_000));
+        await _search.StartNowAsync();
+        Assert.Equal((true, 1, false), (_search.OffersStart, _server.StartsNow, _search.OffersBot));
+
+        // Someone left in the same moment.
+        _server.RoomError = ErrorCode.InvalidRequest;
+        await _search.StartNowAsync();
+        Assert.Null(_search.Error);
+    }
+
+    [Fact]
+    public async Task Bots_are_counted_down_from_the_last_message()
+    {
+        await _search.StartAsync(GameMode.FourPlayers);
+        _events.Publish(new SearchProgress([FakeServer.Player], 4, null, 30_000));
+        _time.Advance(TimeSpan.FromSeconds(9));
+        Assert.Null(_search.BotsJoinIn);
+        _time.Advance(TimeSpan.FromSeconds(3));
+        Assert.Equal(TimeSpan.FromSeconds(18), _search.BotsJoinIn);
+        _time.Advance(TimeSpan.FromSeconds(60));
+        Assert.Equal(TimeSpan.Zero, _search.BotsJoinIn);
     }
 
     [Fact]
@@ -149,27 +213,5 @@ public sealed class MatchSearchTests : IDisposable
 
         Assert.Equal(SearchState.Idle, _search.State);
         Assert.Equal(ErrorCode.NoConnection, _search.Error?.Code);
-    }
-
-    private sealed class FakeBus : IClientEventBus
-    {
-        private readonly List<(Type Type, Action<IClientEvent> Handler)> _handlers = [];
-
-        public void Publish(IClientEvent clientEvent)
-        {
-            foreach (var (_, handler) in _handlers.Where(h => h.Type == clientEvent.GetType()).ToList()) handler(clientEvent);
-        }
-
-        public IDisposable Subscribe<TEvent>(Action<TEvent> handler) where TEvent : IClientEvent
-        {
-            var entry = (typeof(TEvent), (Action<IClientEvent>)(e => handler((TEvent)e)));
-            _handlers.Add(entry);
-            return new Unsubscribe(() => _handlers.Remove(entry));
-        }
-
-        private sealed class Unsubscribe(Action action) : IDisposable
-        {
-            public void Dispose() => action();
-        }
     }
 }

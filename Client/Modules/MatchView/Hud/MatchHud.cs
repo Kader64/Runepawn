@@ -56,6 +56,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private GameView? _view;
     private CatalogResponse? _catalog;
     private IReadOnlyList<MatchSeat> _seats = [];
+    private bool _amongFriends;
     private int _viewerSeat;
     private long _turnEndsAt;
     private long? _warningEndsAt;
@@ -244,9 +245,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>The Use button on the open card.</summary>
     public void UseSelected() => Choose(_input.UseSelected());
 
-    public void ShowSeats(IReadOnlyList<MatchSeat> seats, int viewerSeat)
+    public void ShowSeats(IReadOnlyList<MatchSeat> seats, int viewerSeat, bool amongFriends = false)
     {
-        (_seats, _viewerSeat) = (seats, viewerSeat);
+        (_seats, _viewerSeat, _amongFriends) = (seats, viewerSeat, amongFriends);
         if (_own?.Player != Info(viewerSeat)) BuildOwn(Info(viewerSeat));
         _opponents.ShowSeats([.. Enumerable.Range(1, seats.Count - 1).Select(turn => (viewerSeat + turn) % seats.Count).Select(seat => (seat, Info(seat)))]);
         // The place of the menu button depends on the number of opponents.
@@ -502,7 +503,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         var others = _seats.Where(s => s.Seat != _viewerSeat).ToList();
         _leave.Open(
             others.Count == 1 ? _localizer.Translate("matchview.leave.opponent_wins") : _localizer.Translate($"matchview.leave.place_{_seats.Count}"),
-            penalty: others.Any(s => !s.IsBot));
+            penalty: !_amongFriends && others.Any(s => !s.IsBot));
     }
 
     /// <summary>Opens once, when the player gets a place and at least two others still play.</summary>

@@ -12,7 +12,7 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 - home screen with a Play button and Clash Royale style navigation: a bottom bar with four tabs (shop, loadout, battle, settings), swiped with a finger,
 - loadout: browsing and choosing pawns and the commander,
 - matchmaking that can be cancelled,
-- online matches with reconnection: 1v1, 1v1v1v1, and one player against 1 to 3 bots,
+- online matches with reconnection: 1v1, 1v1v1v1, one player against 1 to 3 bots, and a room with a code for 2 to 4 friends and bots,
 - a simple bot that replaces an inactive player,
 - pawn sets, two currencies, player levels and prices on the server, a set filter in the loadout and a shop,
 - settings: volume, language (English by default, Polish), log out.
@@ -103,7 +103,7 @@ A player without a pawn on the board, which means on the track, rolls a sure 6 a
 - When everybody else has left and nobody has finished, the last player has won. A window lets them take the win now or play on against the bots, which changes neither the result nor the reward. The menu opens the same window later. If they stop playing, the match ends with their win after the usual warning.
 - A match against bots ends when the player leaves.
 - Leaving blocks the search for the next match: 2 minutes for the first time, 10 for the second, 30 for the third and 2 hours for every further one, counting the leaves of the last 24 hours.
-- There is no penalty for leaving after bringing all pawns home, or for leaving a match against bots. A disconnected player gets none if they return before the end of the match.
+- There is no penalty for leaving after bringing all pawns home, for leaving a match against bots, or for leaving one with friends. A disconnected player gets none if they return before the end of the match.
 
 ### Targets of abilities
 
@@ -164,7 +164,7 @@ The game has 20 pawns and two commanders. The “Clarification” column complet
 | Pirate Crew | Trapper, Cannoneer, Boatswain | one pawn without a name |
 
 - A pawn or commander costs Crowns or Runes, whichever the player chooses. Each day two pawns are cheaper in Crowns and there is a small gift. The missing pawns of a set are cheaper together in Runes, and a complete set gives Runes.
-- Matches give Crowns and level points by place. The first win of the day and every new level give more. Matches against bots give little, and only the first five a day. A player who forfeits a match, or for whom the bot plays at its end, gets nothing.
+- Matches give Crowns and level points by place. The first win of the day and every new level give more. Matches against bots or with friends give little, and only the first five a day, both kinds together. A player who forfeits a match, or for whom the bot plays at its end, gets nothing.
 - All numbers are in `Shared/Balance/economy.json`.
 - A new player starts with Wolf, Wizard, Snowman, Poisoner and Oracle. Accounts from before the shop keep everything they own.
 
@@ -254,7 +254,11 @@ Every module is done when it builds without other modules, its tests pass, the a
 
 **6. Matchmaking** (`features/matchmaking`)
 
-- Separate queues for 1v1 and 1v1v1v1, ordered by request time. Those who wait for four players see who is already there. A match against bots starts at once. The search lasts until an opponent is found, the player cancels, or an error occurs, which the player is told about.
+- Separate queues for 1v1 and 1v1v1v1, ordered by request time. Those who wait for four players see who is already there. A match against bots starts at once.
+- When 2 or 3 players have waited for 1v1v1v1 for 10 s, they can start without the missing ones, once all of them agree. Two then play a normal 1v1. After 30 s bots take the free places, and a player who is still alone plays a match against bots, with its rewards.
+- After 10 s without an opponent in 1v1 the client offers a match with a bot.
+- Rooms for friends: a code of 6 characters, 4 places, at least 2 people, and bots in as many of the other places as the owner wants. The owner also removes players and starts when everyone is ready. Any change of who plays takes the readiness back. When the owner leaves, the one who joined first takes over. A player who loses the connection keeps the place for 5 minutes. The room stays open after the match. The block after leaving a match does not apply here. The times are in `Shared/Balance/matchmaking.json`.
+- The search lasts until an opponent is found, the player cancels, or an error occurs, which the player is told about.
 - Publishes the `MatchFound` event after pairing.
 - Blocks the search for a while after the player leaves a match. The times are in `Shared/Balance/leave-penalty.json`.
 - Done when a player cannot be in two matches at once and disconnecting removes them from the queue.

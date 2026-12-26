@@ -12,14 +12,14 @@ using Runepawn.Contracts.Matchmaking;
 namespace Runepawn.Client.Network;
 
 /// <summary>
-/// The SignalR connection for matchmaking and the match. It opens after the login, so that the player learns about
+/// The SignalR connection for matchmaking, rooms and the match. It opens after the login, so that the player learns about
 /// a lost connection also in the menu, and stays open until the session ends. When it breaks, it is opened again and the player returns to the match.
 /// </summary>
 /// <remarks>
 /// SignalR's own automatic reconnection is not used: it gives no control over the token
 /// and does not cover the first connection, and returning to a match needs both.
 /// </remarks>
-internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncDisposable
+internal sealed class GameConnection : IMatchmakingClient, IRoomClient, IMatchClient, IAsyncDisposable
 {
     private enum Search
     {
@@ -93,6 +93,27 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
     public Task<Result> StartNowAsync(CancellationToken cancellationToken = default) =>
         QueueCallAsync(() => InvokeAsync(GameHub.StartNow, new StartNowRequest()), cancellationToken);
 
+    public Task<Result> CreateRoomAsync(CancellationToken cancellationToken = default) =>
+        EnterRoomAsync(GameHub.CreateRoom, new CreateRoomRequest(), cancellationToken);
+
+    public Task<Result> JoinRoomAsync(string code, CancellationToken cancellationToken = default) =>
+        EnterRoomAsync(GameHub.JoinRoom, new JoinRoomRequest(code), cancellationToken);
+
+    public Task<Result> LeaveRoomAsync(CancellationToken cancellationToken = default) =>
+        QueueCallAsync(() => InvokeAsync(GameHub.LeaveRoom, new LeaveRoomRequest()), cancellationToken);
+
+    public Task<Result> SetReadyAsync(bool ready, CancellationToken cancellationToken = default) =>
+        QueueCallAsync(() => InvokeAsync(GameHub.SetReady, new SetReadyRequest(ready)), cancellationToken);
+
+    public Task<Result> SetBotsAsync(int bots, CancellationToken cancellationToken = default) =>
+        QueueCallAsync(() => InvokeAsync(GameHub.SetRoomBots, new SetRoomBotsRequest(bots)), cancellationToken);
+
+    public Task<Result> RemovePlayerAsync(PlayerId player, CancellationToken cancellationToken = default) =>
+        QueueCallAsync(() => InvokeAsync(GameHub.RemoveFromRoom, new RemoveFromRoomRequest(player)), cancellationToken);
+
+    public Task<Result> StartRoomAsync(CancellationToken cancellationToken = default) =>
+        QueueCallAsync(() => InvokeAsync(GameHub.StartRoom, new StartRoomRequest()), cancellationToken);
+
     public Task<Result<LeavePenaltyResponse>> GetLeavePenaltyAsync(CancellationToken cancellationToken = default) =>
         Task.Run(() => _session.SendAsync<LeavePenaltyResponse>(HttpMethod.Get, ApiRoutes.LeavePenalty, null, cancellationToken),
             cancellationToken);
@@ -148,8 +169,15 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
         if (hub is not null) await DisposeQuietlyAsync(hub);
     }
 
+    private Task<Result> EnterRoomAsync(string method, Message request, CancellationToken cancellationToken) =>
+        QueueCallAsync(async () =>
+        {
+            var connected = await ConnectAsync(cancellationToken);
+            return connected.IsSuccess ? await InvokeAsync(method, request) : connected;
+        }, cancellationToken);
+
     /// <summary>
-    /// Joining and leaving the queue wait for each other, so a quick cancel cannot overtake the search it cancels. The place in the line is
+    /// Calls about the queue and the room wait for each other, so a quick cancel cannot overtake the search it cancels. The place in the line is
     /// taken before the thread pool gets the work, because the pool may start a later call first.
     /// </summary>
     private Task<Result> QueueCallAsync(Func<Task<Result>> call, CancellationToken cancellationToken)

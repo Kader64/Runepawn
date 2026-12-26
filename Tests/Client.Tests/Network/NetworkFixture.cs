@@ -24,6 +24,7 @@ internal sealed class NetworkFixture : IAsyncDisposable
     public ISessionClient Session => _services.GetRequiredService<ISessionClient>();
     public ILoadoutClient Loadout => _services.GetRequiredService<ILoadoutClient>();
     public IProfileClient Profile => _services.GetRequiredService<IProfileClient>();
+    public IRoomClient Rooms => _services.GetRequiredService<IRoomClient>();
     public IMatchmakingClient Matchmaking => _services.GetRequiredService<IMatchmakingClient>();
     public IMatchClient Match => _services.GetRequiredService<IMatchClient>();
 

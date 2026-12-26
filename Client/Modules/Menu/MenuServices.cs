@@ -11,6 +11,7 @@ internal static class MenuServices
         .AddSingleton<MenuAudio>()
         .AddSingleton<ConnectionStatus>()
         .AddSingleton<MatchEarnings>()
+        .AddSingleton<FriendsRoom>()
         .AddTransient<GameEntry>()
         .AddSingleton(TimeProvider.System);
 }

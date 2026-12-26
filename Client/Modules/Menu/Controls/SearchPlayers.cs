@@ -7,7 +7,7 @@ namespace Runepawn.Client.Menu;
 /// <summary>The players who already wait for the same match, and the free places.</summary>
 internal sealed partial class SearchPlayers : Control
 {
-    private const int Side = 128, Gap = Spacing.Parts;
+    private const int Side = 128, Mark = 72, Gap = Spacing.Parts;
 
     private static readonly string[] Avatars = [ThemeVariations.BlueAvatarPanel, ThemeVariations.RedAvatarPanel, ThemeVariations.GreenAvatarPanel];
 
@@ -29,7 +29,8 @@ internal sealed partial class SearchPlayers : Control
     }
 
     /// <param name="names">The player's own name first.</param>
-    public void ShowPlayers(IReadOnlyList<string> names, int needed)
+    /// <param name="ready">Who of them agreed to start now. Empty while it is not offered.</param>
+    public void ShowPlayers(IReadOnlyList<string> names, int needed, IReadOnlyList<bool> ready)
     {
         foreach (var old in _players) old.QueueFree();
         _players.Clear();
@@ -38,6 +39,7 @@ internal sealed partial class SearchPlayers : Control
             var player = new Avatar { Size = Vector2.One * Side };
             AddChild(player);
             player.Show(name, frame: avatar);
+            if (ready.ElementAtOrDefault(_players.Count)) player.AddChild(Look.Picture(Look.Ui(UiNames.IconCheck), new Rect2(Vector2.One * (Side - Mark * 0.75f), Vector2.One * Mark)));
             _players.Add(player);
         }
         _needed = needed;

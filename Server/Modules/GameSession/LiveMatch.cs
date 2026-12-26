@@ -31,6 +31,7 @@ internal sealed class LiveMatch : IDisposable
         (_flow, _clock, _notifier, _onEnded, _onLeft, _logger) = (flow, clock, notifier, onEnded, onLeft, logger);
         Id = flow.Id;
         Players = flow.Players;
+        Mode = flow.Mode;
         StartedAt = clock.GetUtcNow();
         _created = clock.GetTimestamp();
         _sending = Players.ToDictionary(player => player, _ => Task.CompletedTask);
@@ -39,6 +40,7 @@ internal sealed class LiveMatch : IDisposable
 
     public MatchId Id { get; }
     public IReadOnlyList<PlayerId> Players { get; }
+    public GameMode Mode { get; }
     public DateTimeOffset StartedAt { get; }
 
     /// <summary><c>null</c> while the match is running.</summary>
@@ -60,9 +62,9 @@ internal sealed class LiveMatch : IDisposable
     }
 
     /// <summary>What only the flow knows about an ended match.</summary>
-    public (GameMode Mode, int Rounds, IReadOnlyList<PlayerResult> Results) Summary
+    public (int Rounds, IReadOnlyList<PlayerResult> Results) Summary
     {
-        get { lock (_lock) return (_flow.Mode, _flow.Round, _flow.Results); }
+        get { lock (_lock) return (_flow.Round, _flow.Results); }
     }
 
     /// <summary>Completes when everything about the players who have left so far is done.</summary>

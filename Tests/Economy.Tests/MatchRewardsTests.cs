@@ -1,6 +1,7 @@
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
 using Runepawn.Contracts.Server;
 using Runepawn.Tests;
 using Xunit;
@@ -42,6 +43,19 @@ public sealed class MatchRewardsTests(Database database) : IClassFixture<Databas
         Assert.Equal([200, 130, 90, 60], players.Select(player => SentTo(player).Rewards[0].Crowns));
         Assert.Equal([250, 190, 150, 120], players.Select(player => SentTo(player).Points));
         Assert.Equal([250, 190, 150, 120], _module.Published.Cast<MatchPaid>().Select(paid => paid.Points));
+    }
+
+    [Fact]
+    public async Task Match_with_a_friend_pays_as_one_against_bots_and_shares_its_limit()
+    {
+        await _module.CompleteAsync(TestModule.Match(_a, _b, null) with { Mode = GameMode.Friends });
+        Assert.Equal([new Reward(RewardReason.Match, 20, 0)], SentTo(_a).Rewards);
+        Assert.Equal([new Reward(RewardReason.Match, 10, 0)], SentTo(_b).Rewards);
+
+        await _module.CompleteAsync(TestModule.Match(_a, null));
+        await _module.CompleteAsync(TestModule.Match(_a, _b) with { Mode = GameMode.Friends });
+        Assert.Empty(SentTo(_a).Rewards);
+        Assert.NotEmpty(SentTo(_b).Rewards);
     }
 
     [Fact]

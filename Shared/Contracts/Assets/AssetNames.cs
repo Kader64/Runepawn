@@ -98,6 +98,8 @@ public static class UiNames
     public const string BackgroundLoadout = "background_loadout.svg";
     /// <summary>The runes of the loadout without its light, behind many blocks of text.</summary>
     public const string BackgroundRunes = "background_runes.svg";
+    /// <summary>The landscape of the menu later in the evening, behind the room of friends.</summary>
+    public const string BackgroundRoom = "background_room.svg";
     public const string BackgroundMatch = "background_match.svg";
 
     /// <summary>The name of the game.</summary>
@@ -156,6 +158,7 @@ public static class UiNames
     /// <summary>Game modes.</summary>
     public const string IconDuel = "icon_duel.svg";
     public const string IconFourPlayers = "icon_four_players.svg";
+    public const string IconFriends = "icon_friends.svg";
     public const string IconBot = "icon_bot.svg";
     /// <summary>Button which shows the whole board again after zooming.</summary>
     public const string IconWholeBoard = "icon_whole_board.svg";

@@ -64,6 +64,26 @@ public sealed class GameConnectionTests
         await network.Bus.WaitForAsync<MatchSnapshot>();
     }
 
+    [Fact]
+    public async Task Calls_about_a_room_reach_the_server_in_order()
+    {
+        await using var network = await NetworkFixture.CreateLoggedInAsync();
+        var player = PlayerId.New();
+
+        Task<Result>[] calls =
+        [
+            network.Rooms.CreateRoomAsync(), network.Rooms.JoinRoomAsync("K7MWQ4"), network.Rooms.SetReadyAsync(true), network.Rooms.SetBotsAsync(2),
+            network.Rooms.RemovePlayerAsync(player), network.Rooms.StartRoomAsync(), network.Rooms.LeaveRoomAsync(), network.Matchmaking.StartNowAsync(),
+        ];
+        Assert.All(await Task.WhenAll(calls), result => Assert.True(result.IsSuccess));
+
+        Assert.Equal(["createRoom", "joinRoom K7MWQ4", "setReady True", "setRoomBots 2", $"removeFromRoom {player}", "startRoom", "leaveRoom", "startNow"],
+            network.Server.Calls.Where(call => call.Contains("oom") || call.StartsWith("setReady") || call == "startNow"));
+
+        network.Server.HubError = ErrorCode.RoomFull;
+        Assert.Equal(ErrorCode.RoomFull, (await network.Rooms.JoinRoomAsync("K7MWQ4")).Error?.Code);
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData(ErrorCode.MatchAlreadyEnded)]
