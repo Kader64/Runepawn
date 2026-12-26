@@ -26,6 +26,7 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `SheetWindow` | A `WindowLayer` with a window over the whole screen with a shade and a cross. Keeps clear of the camera hole and system bars |
 | `Middle` | Keeps its child in the middle without growing with it. `SheetWindow` uses it |
 | `TitledWindow` | A `SheetWindow` with a title, a line and up to two buttons, for questions, choices and messages. The windows of the menu and of the match are such windows |
+| `InputWindow` | A `TitledWindow` with a line to write in, which stays above the keyboard of the phone |
 | `OfferWindow` | A `SheetWindow` that can take a payment: the balances above it, the buttons with prices and the note about what is missing |
 | `CharacterWindow` | An `OfferWindow` about one pawn or commander. The same on every screen, only its end differs: an action, or a note and the prices |
 | `NewItems` | What the player has just bought, over the whole screen with the turning rays. The same after a purchase in the shop and in the loadout |
@@ -70,15 +71,17 @@ Each is used in one module, some of them on several screens of it. Move it here 
 | Module | Part | What it is |
 | --- | --- | --- |
 | `Menu` | `TabPager`, `MenuTab` | Pages that change with a swipe, and a button of the tab bar |
-| `Menu` | `WelcomePage`, `BattlePage`, `SearchPage` | `DesignedPage`s: loading and login, the Battle tab, and the search |
-| `Menu` | `SearchOverlay` | Covers the menu during a search and shows its time |
+| `Menu` | `WelcomePage`, `BattlePage`, `SearchPage`, `RoomPage` | `DesignedPage`s: loading and login, the Battle tab, the search, and the room of friends |
+| `Menu` | `SearchOverlay` | Covers the menu during a search, shows its time and what the player can do instead |
+| `Menu` | `RoomRow` | A place in a room: a player with a state, a bot or a free place, and a button |
+| `Menu` | `FriendsWindow` | The `InputWindow` that opens a room or joins one with a code |
 | `Menu` | `RuneRing`, `Runes` | The ring that shows the time of the search, and the shapes of the runes |
 | `Menu` | `SearchBlock`, `SearchPlayers` | The time until the player may search again, and the players who wait |
 | `Menu` | `LanguageWindow`, `ModeWindow` | Two `TitledWindow`s with a choice |
 | `LoadoutView` | `CollectionCard`, `PawnCase` | A card with its state or price, and the case with the loadout and its tabs |
 | `ShopView` | `ShopPage` | The `SpringPage` of the shop |
 | `ShopView` | `Wall`, `SetWindow` | The wall of the shop, and the window of a set |
-| `ProfileView` | `NameWindow` | The `TitledWindow` with a new name, which stays above the keyboard of the phone |
+| `ProfileView` | `NameWindow` | The `InputWindow` with a new name |
 | `MatchView` | `PlayerBanner`, `OpponentRow`, `CommanderButton` | A player during a match, all opponents, and the viewer's commander |
 | `MatchView` | `PlayerPlate`, `ResultRow` | Players before and after a match |
 | `MatchView` | `CardRow`, `PlayingCard`, `PawnCard` | The pawns of the player during a match, and what one of them can do |

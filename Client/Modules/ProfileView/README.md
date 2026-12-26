@@ -18,6 +18,7 @@ The player's own profile: name, level, collection, statistics, favorite characte
 
 - **Fresh data:** everything is read again each time the profile opens. After a failure the last known numbers stay.
 - **Modes:** the list starts with the mode played last and keeps the choice of the player.
+- **Friends:** matches from a room have their own tab, and do not count anywhere else but in the last matches.
 - **Favorites and the board** count only matches against other players, as the server does. A missing character leaves an empty place.
 - **Points of a match** are missing when the server does not know them, or when the player left.
 - **Name:** the server checks it. While the next change has to wait, the window only says how long. The menu learns the new name from `NameChanged`, which Network publishes.

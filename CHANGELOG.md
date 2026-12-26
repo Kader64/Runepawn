@@ -2,6 +2,14 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+The app and the server have to be updated together.
+
+- A new mode, **Play with friends**. Create a room and send its code, or join a room with a code. Bots can take the free places. The owner starts when everyone is ready, and after the match you are all back in the room. These matches pay like matches with bots, have no penalty for leaving and their own statistics.
+- In 1v1v1v1 you can start after 10 seconds with those who already wait, when all of them agree. After 30 seconds bots take the free places.
+- When nobody has come for a duel after 10 seconds, you can play with a bot instead.
+
 ## 0.9.1 (2026-12-25)
 
 The app and the server have to be updated together.

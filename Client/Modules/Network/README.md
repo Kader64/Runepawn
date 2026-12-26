@@ -6,7 +6,7 @@ Connects the client to the server: REST, SignalR, tokens and reconnection. It kn
 
 | Contract | How Network uses it |
 | --- | --- |
-| `ISessionClient`, `ILoadoutClient`, `IEconomyClient`, `IProfileClient`, `IMatchmakingClient`, `IMatchClient` | Implements |
+| `ISessionClient`, `ILoadoutClient`, `IEconomyClient`, `IProfileClient`, `IMatchmakingClient`, `IRoomClient`, `IMatchClient` | Implements |
 | `IClientEventBus` | Publishes only |
 | `ServerMessage` | Publishes every message from the server unchanged, under its own type |
 | `ConnectionStateChanged`, `SessionExpired` | Publishes |
@@ -36,7 +36,8 @@ The hub connection opens after the login and stays open until the logout, so a b
 - After `LeaveMatchAsync` Network no longer returns to that match. When the reply is lost, it asks the server again after reconnecting: the player is either back in the match and can leave again, or already out.
 - An action is never sent again. The new snapshot has the current prompt.
 - Network does not check `FirstEventNumber`. The module that plays the events does.
-- Cancelling a call works until it is sent. `LeaveQueueAsync` waits for a `JoinQueueAsync` in progress.
+- Cancelling a call works until it is sent. Calls about the queue and the room wait for each other, so `LeaveQueueAsync` cannot overtake `JoinQueueAsync`.
+- Network keeps nothing about a room. The server sends `RoomChanged` after every connection.
 
 ## Tests
 
