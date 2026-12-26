@@ -32,7 +32,8 @@ internal abstract partial class InputWindow : TitledWindow
 
     public override void _Process(double delta)
     {
-        if (!IsOpen) return;
+        // Without such a keyboard, as on a computer, every question about it writes a warning.
+        if (!IsOpen || !DisplayServer.HasFeature(DisplayServer.Feature.VirtualKeyboard)) return;
         // The keyboard of the phone slides in after the window is there.
         var keyboard = DisplayServer.VirtualKeyboardGetHeight();
         if (keyboard == _keyboard) return;
