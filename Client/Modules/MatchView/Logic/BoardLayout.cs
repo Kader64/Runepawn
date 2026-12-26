@@ -47,15 +47,15 @@ internal sealed class BoardLayout(int viewerSeat, int players)
         FromSeat(seat, players == Board.MinPlayers ? new Vector3(2.9f, 0, 2.9f) : BaseCentre);
 
     /// <summary>The die is smaller when it rolls between the pawns in a start base.</summary>
-    public float DiceSize => players == Board.MinPlayers ? 0.92f : 0.78f;
+    public float DiceSize => players == Board.MinPlayers ? 0.92f : 0.71f;
 
-    /// <summary>Pawns that wait in the start base or have come home are smaller, so that they are not taken for pawns on the track.</summary>
-    public static float PawnScale(PawnLocation location) => location.Zone == PawnZone.Track ? 1 : 0.7f;
+    /// <summary>Pawns in home are smaller, so that they are not taken for pawns on the track.</summary>
+    public static float PawnScale(PawnLocation location) => location.Zone == PawnZone.Home ? 0.7f : 1;
 
     public Vector3 Position(PawnRef pawn, PawnLocation location) => location.Zone switch
     {
         PawnZone.Track => FromSeat(0, Track[location.Index]),
-        PawnZone.StartBase => FromSeat(pawn.Seat, BaseCentre + Corner(pawn.Slot) * 0.75f),
+        PawnZone.StartBase => FromSeat(pawn.Seat, BaseCentre + Corner(pawn.Slot) * 0.79f),
         PawnZone.Home => FromSeat(pawn.Seat, new Vector3(0, 0.05f, 1 + location.Index)),
         _ => throw new ArgumentOutOfRangeException(nameof(location)),
     };

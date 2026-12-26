@@ -69,7 +69,7 @@ if None not in track:
 
 for name in (f"side_{side}" for side in SIDES):
     mesh, _, nodes = load(name)
-    expect_tray(mesh, name, (-3.5, -3.5), .44)
+    expect_tray(mesh, name, (-3.5, -3.5), .4)
     for group, count in (("StartBase", 4), ("Home", 4)):
         expect(all(f"{group}_{k}" in nodes for k in range(count)), f"{name}: {group} needs {count} places")
     for sign, at in SIGNS.items():
