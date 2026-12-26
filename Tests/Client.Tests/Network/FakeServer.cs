@@ -187,6 +187,14 @@ internal sealed class FakeServer : IAsyncDisposable
         public Task<HubReply> SubmitAction(SubmitActionRequest request) =>
             ReplyAsync($"submitAction {request.ActionNumber} {request.Action.GetType().Name}");
 
+        public Task<HubReply> StartNow(StartNowRequest _) => ReplyAsync("startNow");
+        public Task<HubReply> CreateRoom(CreateRoomRequest _) => ReplyAsync("createRoom");
+        public Task<HubReply> JoinRoom(JoinRoomRequest request) => ReplyAsync($"joinRoom {request.Code}");
+        public Task<HubReply> LeaveRoom(LeaveRoomRequest _) => ReplyAsync("leaveRoom");
+        public Task<HubReply> SetReady(SetReadyRequest request) => ReplyAsync($"setReady {request.Ready}");
+        public Task<HubReply> SetRoomBots(SetRoomBotsRequest request) => ReplyAsync($"setRoomBots {request.Bots}");
+        public Task<HubReply> RemoveFromRoom(RemoveFromRoomRequest request) => ReplyAsync($"removeFromRoom {request.Player}");
+        public Task<HubReply> StartRoom(StartRoomRequest _) => ReplyAsync("startRoom");
         public Task<HubReply> ConfirmPresence(ConfirmPresenceRequest _) => ReplyAsync("confirmPresence");
         public Task<HubReply> LeaveMatch(LeaveMatchRequest request) => ReplyAsync($"leaveMatch {request.Match}");
 

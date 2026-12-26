@@ -17,7 +17,7 @@ internal sealed partial class ProfileScreen : Control, IScreen, IBackButtonHandl
     private const float Inset = Spacing.Loose;
     private const float LevelBar = 44, PlaceBar = 32, PlaceStep = 56;
     private static readonly (GameMode Mode, string Name)[] Modes =
-        [(GameMode.Duel1v1, "profile.mode.duel"), (GameMode.FourPlayers, "profile.mode.four"), (GameMode.BotMatch, "profile.mode.bots")];
+        [(GameMode.Duel1v1, "profile.mode.duel"), (GameMode.FourPlayers, "profile.mode.four"), (GameMode.Friends, "profile.mode.friends"), (GameMode.BotMatch, "profile.mode.bots")];
 
     private readonly CancellationTokenSource _closed = new();
     private readonly NameWindow _name = new() { Name = "NameWindow" };

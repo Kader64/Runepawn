@@ -20,6 +20,7 @@ internal sealed class FakeServer : IProfileClient, ILoadoutClient, IEconomyClien
         [
             new(GameMode.Duel1v1, 31, 17, 1, 5, []),
             new(GameMode.FourPlayers, 20, 9, 2, 4, [9, 5, 4, 2]),
+            new(GameMode.Friends, 8, 3, 0, 2, []),
             new(GameMode.BotMatch, 12, 11, 7, 7, []),
         ],
         new BoardStatistics(164, 121, 139),
@@ -27,7 +28,7 @@ internal sealed class FakeServer : IProfileClient, ILoadoutClient, IEconomyClien
         [
             new(GameMode.FourPlayers, 0, 1, 1440, Now, 250), new(GameMode.Duel1v1, 0, 2, 540, Now, 60),
             new(GameMode.Duel1v1, 0, 1, 480, Now.AddDays(-1), 100), new(GameMode.BotMatch, 2, 1, 720, Now.AddDays(-1), 0),
-            new(GameMode.FourPlayers, 0, 3, 1260, Now.AddDays(-3), 150), new(GameMode.BotMatch, 1, null, 1260, Now.AddDays(-86), null),
+            new(GameMode.Friends, 1, 3, 1260, Now.AddDays(-3), 0), new(GameMode.BotMatch, 1, null, 1260, Now.AddDays(-86), null),
         ]);
 
     /// <summary>A player who has just joined.</summary>

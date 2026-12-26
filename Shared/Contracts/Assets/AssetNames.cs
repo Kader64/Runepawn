@@ -156,6 +156,7 @@ public static class UiNames
     /// <summary>Game modes.</summary>
     public const string IconDuel = "icon_duel.svg";
     public const string IconFourPlayers = "icon_four_players.svg";
+    public const string IconFriends = "icon_friends.svg";
     public const string IconBot = "icon_bot.svg";
     /// <summary>Button which shows the whole board again after zooming.</summary>
     public const string IconWholeBoard = "icon_whole_board.svg";

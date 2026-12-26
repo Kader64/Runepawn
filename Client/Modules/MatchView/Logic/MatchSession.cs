@@ -3,6 +3,7 @@ using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Client.MatchView.Logic;
 
@@ -237,7 +238,7 @@ internal sealed class MatchSession(
         _sending = null;
         _view = null;
         hud.ShowProblem(null);
-        hud.ShowSeats(snapshot.Seats, _viewerSeat);
+        hud.ShowSeats(snapshot.Seats, _viewerSeat, snapshot.Mode == GameMode.Friends);
         if (snapshot.Seats.FirstOrDefault(s => s.Seat == _viewerSeat)?.Controller == SeatController.Player) HideWarning();
 
         _queue.Enqueue(new Received(snapshot, now()));

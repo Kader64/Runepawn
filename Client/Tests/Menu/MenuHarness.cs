@@ -39,6 +39,7 @@ internal sealed partial class MenuHarness : Control
             .AddSingleton<ILoadoutClient>(Server)
             .AddSingleton<IEconomyClient>(Server)
             .AddSingleton<IMatchmakingClient>(Server)
+            .AddSingleton<IRoomClient>(Server)
             .AddSingleton<IMatchClient>(Server)
             .AddSingleton<TimeProvider>(Time)
             .AddSingleton(new MenuStorage(settingsPath))

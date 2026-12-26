@@ -49,6 +49,7 @@ internal sealed class ProfileTexts(ILocalizer texts, Func<DateTimeOffset>? now =
     {
         GameMode.Duel1v1 => texts.Translate("profile.mode.duel"),
         GameMode.FourPlayers => texts.Translate("profile.mode.four"),
+        GameMode.Friends => texts.Translate("profile.match.friends"),
         _ => texts.Translate(Plurals.Key("profile.match.bots", match.Bots), match.Bots),
     };
 

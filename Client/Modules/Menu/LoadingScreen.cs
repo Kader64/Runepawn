@@ -25,9 +25,10 @@ internal sealed partial class LoadingScreen : Control, IScreen
         _entry = services.GetRequiredService<GameEntry>();
         _navigator = services.GetRequiredService<IScreenNavigator>();
         _audio = services.GetRequiredService<MenuAudio>();
-        // They have to exist before the first break of the connection and before the end of a match that is resumed.
+        // They have to exist before the first break of the connection, before the end of a match that is resumed and before the login.
         services.GetRequiredService<ConnectionStatus>();
         services.GetRequiredService<MatchEarnings>();
+        services.GetRequiredService<FriendsRoom>();
     }
 
     public override void _EnterTree() => AddChild(new ButtonSound(this));
