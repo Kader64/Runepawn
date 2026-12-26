@@ -48,7 +48,6 @@ public static class EffectNames
     public const string PawnMove = "pawn_move";
     public const string PawnCapture = "pawn_capture";
     public const string PawnLeaveBase = "pawn_leave_base";
-    public const string PawnEnterHome = "pawn_enter_home";
     /// <summary>Over the home of a player who has a place.</summary>
     public const string Confetti = "confetti";
     /// <summary>Played where the die lands, from the start of the roll.</summary>
@@ -74,6 +73,8 @@ public static class SoundNames
     public const string MatchFound = "match_found";
     /// <summary>The turn of the player begins. Quiet, because it is heard all the time.</summary>
     public const string TurnStart = "turn_start";
+    /// <summary>A pawn is in home and gets smaller.</summary>
+    public const string PawnEnterHome = "pawn_enter_home";
     public const string Victory = "victory";
     public const string Defeat = "defeat";
     /// <summary>Somebody has come to a room of friends or to the search for four players.</summary>

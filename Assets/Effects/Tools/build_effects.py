@@ -69,24 +69,6 @@ def pawn_leave_base():
     e.save()
 
 
-def pawn_enter_home():
-    e = Effect("pawn_enter_home", 2.4)
-    e.particles("Beam", e.picture("beam", BEAM, True, False), [(0, GOLD, 0), (.2, GOLD, .8), (.7, ORANGE, .55), (1, ORANGE, 0)], 2.0,
-                size=(3.2, 3.2), grow=((0, .3), (.21, 1), (1, .9)), at=(0.0, .02, 0.0))
-    ground_ring(e, "RingSmall", GOLD, 2.0, .5)
-    ground_ring(e, "RingBig", GOLD, 4.0, .7, start=.42)
-    flash(e, GOLD, 3.2, .4, start=.42, height=1.0)
-    e.particles("Stars", e.picture("star", SPRITE, False, True), [(0, CREAM, 1), (.4, GOLD, 1), (1, ORANGE, 1)], 1.35, 14, (.28, .5), POP,
-                (0.0, 1.0, 0.0), .42, spread=42, speed=(3.2, 4.8), gravity=-5.5, spin=240, turn=(0, 360), uneven=.25)
-    paper = e.solid("BoxMesh", size=(1.0, .12, .6))
-    for name, code in (("Pink", "#ff4f8f"), ("Teal", "#22d3b8"), ("Blue", "#4a8dff")):
-        e.particles("Confetti" + name, paper, [(0, code, 1), (1, code, 1)], 1.6, 9, (.10, .16), ((0, 1), (.8, 1), (1, 0)), (0.0, 1.0, 0.0), .42,
-                    spread=38, speed=(3.0, 5.2), gravity=-5, damping=1.2, along=True, flat=True, spin=300, turn=(0, 360), uneven=.2)
-    e.particles("Sparkles", e.picture("sparkle", SPRITE, True, True), FADE(WHITE, GOLD), .7, 22, (.3, .55), POP, (0.0, .9, 0.0), .5,
-                spread_out=.0, speed=(.2, .6), spread=180, area=("ball", .9), uneven=.3)
-    e.save()
-
-
 def confetti():
     e = Effect("confetti", 2.4)
     flash(e, CREAM, 2.4, .3, height=.8)
@@ -587,7 +569,7 @@ def dice_lucky():
     e.save()
 
 
-for build in (pawn_move, pawn_capture, pawn_leave_base, pawn_enter_home, confetti, ability_scent, ability_fools_immunity,
+for build in (pawn_move, pawn_capture, pawn_leave_base, confetti, ability_scent, ability_fools_immunity,
               ability_teleport, ability_toxic_shot, ability_place_trap, ability_backstab,
               ability_eternal_flame, ability_soul_harvest, ability_charge, ability_starvation, ability_call_of_the_sea,
               dice_roll, commander_oracle, status_stunned, status_shield, status_rage, status_poison, ability_rage, ability_snowball, ability_rebirth, ability_brew,

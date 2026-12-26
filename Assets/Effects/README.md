@@ -4,8 +4,8 @@ Effect scenes and sounds for Runepawn. The game files contain no code. The modul
 
 | Folder in `Client/Assets/` | Contents |
 | --- | --- |
-| `Effects/<name>.tscn` | 33 effect scenes, with their textures in `Textures/` |
-| `Sounds/<name>.wav` | One sound for every effect except the `status_*` loops, under the same name, and the sounds without a scene: `button_press`, `match_found`, `player_joined`, `turn_start`, `victory`, `defeat` and `level_up` |
+| `Effects/<name>.tscn` | 32 effect scenes, with their textures in `Textures/` |
+| `Sounds/<name>.wav` | One sound for every effect except the `status_*` loops, under the same name, and the sounds without a scene: `button_press`, `match_found`, `pawn_enter_home`, `player_joined`, `turn_start`, `victory`, `defeat` and `level_up` |
 
 ## Playing an effect
 
@@ -27,7 +27,6 @@ The root node of every `ability_*` and `commander_*` scene describes itself in i
 | `pawn_move` | Tile the pawn lands on | 0.7 s | 0 s |
 | `pawn_capture` | Tile where the pawn was captured | 1.4 s | 0.1 s, pawn disappears |
 | `pawn_leave_base` | Start tile | 1.5 s | 0.42 s, pawn appears |
-| `pawn_enter_home` | Place in home | 2.4 s | 0.42 s, pawn appears |
 | `ability_scent` | The Wolf, when it gets the bonus | 1.2 s | 0 s |
 | `ability_fools_immunity` | The Jester, when an ability is blocked | 1.3 s | 0.15 s |
 | `ability_teleport` | Both swapped pawns | 1.5 s | 0.52 s, pawns change places |

@@ -302,7 +302,6 @@ internal sealed partial class MatchHud : Control, IMatchHud
         if (isNew && seat != _viewerSeat) Announce("matchview.turn.opponent", Info(seat).Name);
         ShowSlot();
         if (!isNew || seat != _viewerSeat) return;
-        _own?.Pulse();
         _slot.Pulse();
         UiSound.Play(this, SoundNames.TurnStart);
     }

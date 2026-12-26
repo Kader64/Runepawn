@@ -17,7 +17,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     private const float Hidden = 0.01f;
     /// <summary>Under the tiles, in view of the camera.</summary>
     private static readonly Vector3 InsideBoard = new(0, -0.2f, 0);
-    private const float HopHeight = 0.45f, HomeHopHeight = 1.2f;
+    private const float HopHeight = 0.45f;
     private const float GrowOvershoot = 1.7f;
 
     /// <summary>How many tiles the last scene shows from the left to the right, and how far its middle is above the home, so that a text fits over it.</summary>
@@ -285,17 +285,12 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         await ScaleAsync([piece], Hidden, 1, MatchTuning.AppearSeconds, cancellation);
     }
 
-    /// <summary>The pawn jumps up in its place and gets smaller on the way down, because it does not play any more.</summary>
+    /// <summary>The pawn gets smaller in its place, because it does not play any more.</summary>
     public async Task ReachHomeAsync(PawnRef pawn, CancellationToken cancellation)
     {
         var piece = _pawns[pawn];
-        var (place, from, to) = (piece.Position, piece.Scale.X, BoardLayout.PawnScale(piece.Location));
-        _effects.Play(EffectNames.PawnEnterHome, place, Palette.Gold);
-        await _timeline.PlayAsync(MatchTuning.EnterHomeMoment, t =>
-        {
-            piece.Position = place + Vector3.Up * Arc(HomeHopHeight, t);
-            piece.Scale = Vector3.One * Mathf.Lerp(from, to, Mathf.SmoothStep(0.3f, 1, t));
-        }, cancellation);
+        _effects.PlaySound(SoundNames.PawnEnterHome);
+        await ScaleAsync([piece], piece.Scale.X, BoardLayout.PawnScale(piece.Location), MatchTuning.EnterHomeSeconds, cancellation);
     }
 
     public void Celebrate(int seat) => _effects.Play(EffectNames.Confetti, HomeOf(seat), Palette.Gold);

@@ -52,11 +52,9 @@ internal sealed partial class PlayerBanner : Control
     private const float PawnShape = 58 / 70f;
     /// <summary>A pawn that has just come home jumps this high, in parts of its picture, and shines.</summary>
     private const float HomeHop = 0.35f, HomeShine = 1.2f;
-    /// <summary>How much larger the banner gets when the turn begins.</summary>
-    private const float TurnScale = 1.05f;
 
     private readonly Measures _measures;
-    private readonly Motion _turn = new(), _arrival = new();
+    private readonly Motion _arrival = new();
     /// <summary><c>null</c> until the first state.</summary>
     private int? _homeCount;
     /// <summary>Pawns that came home while their row could not be seen.</summary>
@@ -101,7 +99,6 @@ internal sealed partial class PlayerBanner : Control
     public override void _Ready()
     {
         foreach (var part in new Control[] { _plate, _name, _bot, _homes, _icons, _timer, _touch, Portrait }) AddChild(part);
-        AddChild(_turn);
         AddChild(_arrival);
         _touch.Pressed += () => Pressed?.Invoke();
         Portrait.Show(null, Player.Style.Rim);
@@ -121,9 +118,6 @@ internal sealed partial class PlayerBanner : Control
         ShowPictures(count);
         CelebrateHomes();
     }
-
-    /// <summary>The turn of this player begins.</summary>
-    public void Pulse() => _turn.Pulse(this, TurnScale);
 
     /// <summary>The pawns that have just come home jump and shine, as soon as the player can see them.</summary>
     private void CelebrateHomes()
