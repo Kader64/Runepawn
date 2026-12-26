@@ -1,8 +1,8 @@
-"""Sides of the board: a corner, a start tile, a home lane and a podium, drawn for the bottom side of the screen.
+"""Sides of the board: a corner, a start tile and the four places of home, drawn for the bottom side of the screen.
 
 Every player colour has its own side, with a landscape and a sign, and a grove fills a side where nobody plays.
 The game turns a side to its place, and turns SignBase and SignStart back so that they can be read.
-The other nodes: StartBase_0..3, HomeLane_0..4, Home_0..3.
+The other nodes: StartBase_0..3, Home_0..3.
 """
 import math
 import random
@@ -14,8 +14,9 @@ from meshkit import METAL, PAINTED, SIGNS, Builder, ball, lathe, mix, polar, scr
 
 MID = Vector((-4.5, -4.5, 0))  # centre of the corner
 BASE_RADIUS, CENTRE_RADIUS = 2.72, .744
-START, LANE = Vector((-1, 1 - REACH, 0)), [place((REACH, 2 * REACH - 1 - k)) for k in range(REACH - 2)]
-HOME_HEIGHT, HOME_SCALE = .10, .5  # finished pawns stand on a podium at half size
+START = Vector((-1, 1 - REACH, 0))
+HOME = [place((REACH, REACH + 1 + k)) for k in range(REACH - 1)]  # from the middle of the board, where the first pawn goes
+HOME_HEIGHT = .05
 GROUND = -.05  # height of the lawn, the water and so on
 # The corner is drawn for a 6 x 6 one around MID and then shrunk to its place.
 CORNER = Vector((-(REACH + 2) / 2, -(REACH + 2) / 2, 0))
@@ -242,7 +243,7 @@ def build_side(mats, color):
     b.add(*tube([(math.cos(a) * CENTRE_RADIUS, math.sin(a) * CENTRE_RADIUS, .002) for a in (2 * math.pi * k / 48 for k in range(48))],
                 .035, 5, closed=True), PAINTED, ring, matrix=m, sharp=80)
     b.transform = None
-    nodes, homes = {}, {}
+    nodes = {}
     for k, (x, y) in enumerate(((-SLOT, -SLOT), (SLOT, -SLOT), (-SLOT, SLOT), (SLOT, SLOT))):
         nodes[f"StartBase_{k}"] = CORNER + Vector((x, y, .05))
         p = Matrix.Translation(CORNER + Vector((x, y, -.01))) @ Matrix.Diagonal((.86, .86, 1, 1))
@@ -250,22 +251,19 @@ def build_side(mats, color):
         b.add(*tube([(.575 * math.cos(t), .575 * math.sin(t), .045) for t in (2 * math.pi * j / 28 for j in range(28))],
                     .028, 5, closed=True), PAINTED, ring, matrix=p, sharp=80)
 
-    # Start tile, home lane and podium.
+    # Start tile and home: a raised strip with a golden edge and a round place for every pawn.
     tile(b, START, light)
-    for k, at in enumerate(LANE):
-        nodes[f"HomeLane_{k}"] = at
-        tile(b, at, main)
-    v, f = block(-.47, -1.47, .47, -.53, -.16, .05)
+    v, f = block(-.47, HOME[-1].y - .47, .47, HOME[0].y + .47, -.16, .02)
     b.add(v, f, METAL, GOLD, bevel=.045, sharp=30)
-    v, f = block(-.41, -1.41, .41, -.59, 0, HOME_HEIGHT)
-    b.add(v, f, PAINTED, main, bevel=.02, sharp=30)
-    for k, (x, y) in enumerate(((-.225, -.775), (.225, -.775), (-.225, -1.225), (.225, -1.225))):
-        homes[f"Home_{k}"] = at = Vector((x, y, HOME_HEIGHT))
-        b.add(*lathe([(.185, -.01), (.185, .004), (.160, .006), (.155, -.004)], 20), PAINTED, ring, matrix=Matrix.Translation(at))
+    for k, at in enumerate(HOME):
+        v, f = block(-.41, at.y - .455, .41, at.y + .455, 0, HOME_HEIGHT)
+        b.add(v, f, PAINTED, main, bevel=.02, sharp=30)
+        nodes[f"Home_{k}"] = at = at + Vector((0, 0, HOME_HEIGHT))
+        b.add(*lathe([(.36, -.01), (.36, .004), (.31, .006), (.30, .002), (.02, .002)], 32), PAINTED,
+              lambda c: light if c.xy.length < .305 else ring, matrix=Matrix.Translation(at), sharp=40)
 
     obj = b.finish(ao_distance=.45, ao_strength=.5)
     add_nodes(obj, nodes)
-    add_nodes(obj, homes, HOME_SCALE)
     sign(mats, "SignBase", obj, CORNER + Vector((0, 0, -.006)), color, .38, 0)
     sign(mats, "SignStart", obj, START, color, .21, .36)
     return obj
@@ -287,7 +285,7 @@ def build_grove(mats):
         mushroom(b, scatter(rng, .2) + low, rng.uniform(.8, 1.2))
     b.transform = None
     tile(b, START, SAND2)
-    for at in [*LANE, place((REACH, REACH + 1))]:
+    for at in HOME:
         tile(b, at, STONE)
     return b.finish(ao_distance=.45, ao_strength=.5)
 
