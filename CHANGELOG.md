@@ -6,6 +6,9 @@ What players notice in each version, newest first. Every such change adds its li
 
 The app and the server have to be updated together.
 
+- A new mode, **Play with friends**. Create a room and send its code, or join a room with a code. Bots can take the free places. The owner starts when everyone is ready, and after the match you are all back in the room. These matches pay like matches with bots, have no penalty for leaving and their own statistics.
+- In 1v1v1v1 you can start after 10 seconds with those who already wait, when all of them agree. After 30 seconds bots take the free places.
+- When nobody has come for a duel after 10 seconds, you can play with a bot instead.
 - The board is smaller: 40 tiles instead of 48, the same for 2, 3 and 4 players. The start tiles are 10 tiles apart with 3 and 4 players, and 20 with 2.
 - The safe last stretch before home is gone. The four coloured tiles are home itself now: a pawn goes there straight from the track, takes the farthest free tile, gets smaller and stays. Until then it can be captured. The first player with four pawns there wins.
 - A pawn in home is turned off: its abilities do not work any more.
@@ -15,9 +18,6 @@ The app and the server have to be updated together.
 - The Boatswain has no limit of uses. The Grappling Hook is ready again after 3 turns with 2 players, 2 with 3 and 1 with 4.
 - The Snowball of the Snowman is ready again after 5 turns with 2 players, 4 with 3 and 3 with 4, instead of always 3.
 - The potion of renewal only ends a cooldown. It no longer gives back a use.
-- A new mode, **Play with friends**. Create a room and send its code, or join a room with a code. Bots can take the free places. The owner starts when everyone is ready, and after the match you are all back in the room. These matches pay like matches with bots, have no penalty for leaving and their own statistics.
-- In 1v1v1v1 you can start after 10 seconds with those who already wait, when all of them agree. After 30 seconds bots take the free places.
-- When nobody has come for a duel after 10 seconds, you can play with a bot instead.
 - Screens change through a short fade, and windows grow and disappear instead of jumping in. The profile slides in from the bottom.
 - When an opponent is found, the ring of runes lights up with a sound before the match opens.
 - In a room of friends and in a search for four players you see and hear who arrives.
