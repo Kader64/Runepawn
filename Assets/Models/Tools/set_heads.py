@@ -4,12 +4,8 @@ import math
 from mathutils import Matrix, Vector
 
 from heads import BLACK, GOLD, eye, fur_ring, neck, pose
-from meshkit import (METAL, PAINTED, RUNE, WHITE, Builder, ball, band, curve, frame, glyph, lathe, loft, mix, on_ball, polar, shell,
+from meshkit import (METAL, PAINTED, RUNE, WHITE, Builder, ball, band, curve, frame, lathe, loft, mix, on_ball, polar, shell,
                      srgb, tube, tuft)
-
-def _rune(b, index, size, stroke, matrix):
-    b.add(*glyph(index, size, stroke, .012), RUNE, WHITE, matrix=matrix, sharp=30)
-
 
 def head_shaman(mats):
     """An old seer under the skull of a ram. The curled horns keep him apart from the other barbarians."""
@@ -95,51 +91,53 @@ def head_chronomancer(mats):
     return b.finish()
 
 
+def _shield(b, matrix, width, height, rim):
+    """A shield with a flat top and a point at the bottom, facing +Z of the matrix, with a gold rim."""
+    light, dark, steps = srgb("#6cc0fb"), srgb("#2f7fd6"), 6
+
+    def outline(size, z):
+        side = [(1 - (k / steps) ** 2.1, .72 - 1.72 * k / steps) for k in range(1, steps)]
+        points = [(-1, .72), (-.5, .80), (0, .92), (.5, .80), (1, .72)] + side + [(0, -1)] + [(-x, y) for x, y in reversed(side)]
+        return [(x * width * size, y * height * size, z) for x, y in points]
+
+    edge = outline(1, 0)
+    n = len(edge)
+    faces = [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)]
+    faces += [(n + k, 2 * n, n + (k + 1) % n) for k in range(n)] + [((k + 1) % n, 2 * n + 1, k) for k in range(n)]
+    b.add(edge + outline(.62, .045) + [(0, 0, .060), (0, 0, -.030)], faces, PAINTED,
+          lambda p: mix(dark, light, (p.y / height + .7) / 1.2), matrix=matrix, sharp=80)
+    b.add(*tube(edge, rim, 6, closed=True), METAL, GOLD, matrix=matrix, sharp=80)
+
+
 def head_runemage(mats):
-    """A stone carver whose rune stones float around her head like a crown."""
+    """A mage who protects others, with a small shield as a clip in her white hair."""
     b = Builder("Head_Runemage", mats)
     skin, hair, hair2 = srgb("#8f5a43"), srgb("#f4f1ff"), srgb("#b8b4e6")
-    cloth, cloth_dark, stone, stone_dark = srgb("#2f7fb8"), srgb("#1b3f73"), srgb("#8b93ad"), srgb("#4c5371")
+    cloth, cloth_dark = srgb("#2f7fb8"), srgb("#1b3f73")
     neck(b, skin)
     upright, tilted = pose()
     b.transform = upright
-    v, f = lathe([(.150, .150), (.250, .150), (.292, .060), (.268, -.010), (.225, .000)], 24, lambda a, i: (1, -.060 * max(0, math.cos(a)) if i < 2 else 0))
+    v, f = lathe([(.150, .150), (.250, .150), (.292, .060), (.268, -.010), (.225, .000)], 20, lambda a, i: (1, -.060 * max(0, math.cos(a)) if i < 2 else 0))
     b.add(v, f[:-2], PAINTED, lambda p: mix(cloth_dark, cloth, (p.z + .01) / .15), solid=.022, sharp=60)
-    b.add(*tube([polar(.296, 2 * math.pi * k / 28, .050) for k in range(28)], .015, 6, closed=True), METAL, GOLD, sharp=80)
+    b.add(*tube([polar(.296, 2 * math.pi * k / 24, .050) for k in range(24)], .018, 6, closed=True), METAL, GOLD, sharp=80)
 
     b.transform = tilted
     c, r = (0, 0, .300), (.232, .220, .245)
-    b.add(*ball(c, r, 22, 12), PAINTED, skin, sharp=80)
+    b.add(*ball(c, r, 20, 11), PAINTED, skin, sharp=80)
     b.add(*ball((0, -.234, .270), (.032, .034, .030), 10, 6), PAINTED, srgb("#7a4835"), sharp=80)
-    eye(b, c, r, .096, .330, .052, srgb("#19c9b4"))
-    b.add(*tuft((.035, -.232, .408), (.180, -.165, .428), .022, .020, (.3, -1, .4), .016), PAINTED, hair2, sharp=75, mirror=True)
-    b.add(*band(c, r, .058, lambda u: .172 + .022 * u * u, lambda u: .192 + .012 * u * u, .005, 12, 2), PAINTED, srgb("#c4506a"), sharp=80)
-    # White hair cut at the chin, with a fringe parted in the middle.
-    v, f, _ = shell((0, .030, .325), (.278, .262, .272), 52)
+    eye(b, c, r, .096, .330, .054, srgb("#19c9b4"))
+    b.add(*tuft((.032, -.232, .412), (.185, -.165, .430), .030, .024, (.3, -1, .4), .016), PAINTED, hair2, sharp=75, mirror=True)
+    b.add(*band(c, r, .060, lambda u: .168 + .022 * u * u, lambda u: .194 + .010 * u * u, .005, 10, 2), PAINTED, srgb("#c4506a"), sharp=80)
+    # White hair in a few large locks, parted in the middle.
+    v, f, _ = shell((0, .030, .325), (.278, .262, .272), 52, 24, 8)
     b.add(v, f, PAINTED, lambda p: mix(hair2, hair, (p.z - .20) / .22), sharp=75)
-    for root, tip, w, tone in (((-.006, -.170, .560), (.225, -.190, .395), .105, hair), ((.120, -.150, .530), (.282, -.120, .290), .100, hair2),
-                               ((.230, -.080, .400), (.262, -.165, .110), .095, hair), ((.250, .010, .360), (.312, -.055, .080), .100, hair2)):
-        b.add(*tuft(root, tip, w, .050, (.4, -1, .3), .030), PAINTED, tone, sharp=75, mirror=True)
-    for i in range(6):
-        a = math.radians(105 + i * 30)
-        b.add(*tuft(polar(.215, a, .330), polar(.320, a, .075), .125, .055, polar(1, a, .3), .03), PAINTED, hair2 if i % 2 else hair, sharp=75)
-    # Gold circlet with a gem.
-    b.add(*tube([Vector((.256 * math.sin(t), .030 - .266 * math.cos(t), .462 + .034 * math.cos(t))) for t in (2 * math.pi * k / 30 for k in range(30))], .017, 6,
-                closed=True), METAL, GOLD, sharp=80)
-    b.add(*lathe([(.040, -.01), (.040, .014), (.018, .034)], 6), RUNE, WHITE, sharp=20, matrix=frame((0, -.250, .496), (0, -1, .35), (0, 0, 1)))
-
-    # Five stones in an arch, the largest at the top. They lean back, so that the signs are readable from above.
-    outline = [(-.62, -1), (.55, -1), (.80, -.35), (.70, .60), (.18, 1), (-.45, .86), (-.80, .25)]
-    for i, (angle, size) in enumerate(((0, .125), (42, .105), (-42, .105), (80, .088), (-80, .088))):
-        t = math.radians(angle)
-        m = Matrix.Translation((.375 * math.sin(t), .050, .375 + .375 * math.cos(t))) @ Matrix.Rotation(t, 4, "Y") @ Matrix.Rotation(math.radians(66), 4, "X")
-        pts = [(x * size * .74, z * size) for x, z in outline]
-        n = len(pts)
-        b.add([(x, y, d) for d in (-.040, .040) for x, y in pts],
-              [tuple(range(n)), tuple(range(n, 2 * n))] + [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)], PAINTED,
-              lambda p, s=size: mix(stone_dark, stone, (p.y + s) / (1.4 * s)), matrix=m, bevel=.012, sharp=30)
-        for turn in (0, 180):  # the sign is on both sides
-            _rune(b, (5, 1, 3, 6, 2)[i], size * .56, .013, m @ Matrix.Rotation(math.radians(turn), 4, "Y") @ Matrix.Translation((0, 0, .041)))
+    for root, tip, w in (((-.006, -.170, .560), (.235, -.190, .395), .115), ((.225, -.090, .420), (.275, -.150, .100), .110)):
+        b.add(*tuft(root, tip, w, .055, (.4, -1, .3), .030), PAINTED, hair, sharp=75, mirror=True)
+    for i in range(5):
+        a = math.radians(110 + i * 35)
+        b.add(*tuft(polar(.215, a, .330), polar(.320, a, .075), .145, .060, polar(1, a, .3), .03), PAINTED, hair2 if i % 2 else hair, sharp=75)
+    # A small shield holds the hair above the forehead like a clip.
+    _shield(b, frame((0, -.258, .520), (0, -1, .60), (0, 0, 1)), .076, .092, .017)
     return b.finish()
 
 

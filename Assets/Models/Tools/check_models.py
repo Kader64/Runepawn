@@ -13,6 +13,8 @@ MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
 HEADS = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin", "inferno", "soul_collector", "chivalry", "famine",
          "siren", "berserker", "snowman", "phoenix", "alchemist", "shaman", "chronomancer", "runemage", "cannoneer", "boatswain")
 COMMANDERS = ("oracle", "herald")
+# Heads have to be simple, because on a phone they are about 60 pixels wide. These are older than the limit. Do not add new ones.
+MOST_TRIANGLES, OLDER_HEADS = 6000, ("siren", "berserker", "cannoneer", "alchemist", "boatswain", "shaman", "famine")
 COLLAR_RADIUS, NECK_DEPTH = 0.124, 0.021
 SIDES = ("blue", "red", "green", "yellow")
 SIGNS = {"SignBase": Vector((-3.5, -3.5)), "SignStart": Vector((-1, -4))}
@@ -40,6 +42,8 @@ expect("HeadSocket" in nodes, "pawn_base: no HeadSocket node")
 expect(max(mesh.dimensions[:2]) <= .94, "pawn_base: wider than a tile")
 for head in HEADS:
     mesh, _, _ = load(f"head_{head}")
+    mesh.data.calc_loop_triangles()
+    expect(head in OLDER_HEADS or len(mesh.data.loop_triangles) <= MOST_TRIANGLES, f"head_{head}: more than {MOST_TRIANGLES} triangles, too detailed for a phone")
     points = [mesh.matrix_world @ v.co for v in mesh.data.vertices]
     neck = [p for p in points if p.xy.length <= COLLAR_RADIUS]
     expect(-NECK_DEPTH <= min(p.z for p in neck) < 0, f"head_{head}: the neck does not reach into the collar")

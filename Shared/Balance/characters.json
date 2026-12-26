@@ -245,14 +245,14 @@
     },
     {
       "id": "runemage",
-      "name": { "en": "Runemage", "pl": "Runista" },
+      "name": { "en": "Warden", "pl": "Strażniczka" },
       "ability": {
         "id": "rune_of_protection",
         "kind": "Active",
         "name": { "en": "Rune of Protection", "pl": "Runa ochronna" },
         "description": {
-          "en": "Gives a **Shield** to any of your pawns on the track for {shieldTurns} turns.\n- Also to the Runemage itself.\n> **Shield:** the pawn cannot be captured.",
-          "pl": "Daje **osłonę** dowolnemu twojemu pionkowi na trasie na {shieldTurns} tury.\n- Także samemu Runiście.\n> **Osłona:** pionka nie można zbić."
+          "en": "Gives a **Shield** to any of your pawns on the track for {shieldTurns} turns.\n- Also to the Warden itself.\n> **Shield:** the pawn cannot be captured.",
+          "pl": "Daje **osłonę** dowolnemu twojemu pionkowi na trasie na {shieldTurns} tury.\n- Także samej Strażniczce.\n> **Osłona:** pionka nie można zbić."
         },
         "cooldownTurns": 7,
         "values": { "shieldTurns": 2 }

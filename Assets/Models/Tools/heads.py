@@ -249,13 +249,6 @@ def head_poisoner(mats):
     v, f, rim = shell((0, .02, .305), (.292, .278, .305), 50, warp=peak)
     b.add(v, f, PAINTED, lambda p: mix(hood, hood_dark, (p.y + .05) / .5), sharp=75)
     b.add(*tube(rim, .026, 6, closed=True), PAINTED, hood_dark, sharp=80)
-    # Vials strapped to the hood.
-    for side in (1, -1):
-        m = Matrix.Translation((side * .315, -.02, .27)) @ Matrix.Rotation(math.radians(side * -8), 4, "Y")
-        b.add(*lathe([(.020, -.085), (.052, -.070), (.058, -.02), (.052, .02), (.024, .045), (.024, .075)], 12),
-              PAINTED, lambda p: toxic if p.z < .01 else srgb("#dff3e6"), matrix=m, sharp=60)
-        b.add(*lathe([(.030, .070), (.030, .105), (.022, .112)], 10), PAINTED, srgb("#a8743f"), matrix=m)
-        b.add(*lathe([(.026, .040), (.034, .046), (.034, .060), (.026, .066)], 10), METAL, GOLD, matrix=m)
     return b.finish()
 
 
@@ -454,15 +447,6 @@ def head_soul_collector(mats):
     v, f, rim = shell((0, .035, .315), (.300, .280, .300), 60, warp=slump)
     b.add(v, f, PAINTED, lambda p: mix(hood, hood_dark, (p.y - .02) / .35), sharp=75)
     b.add(*tube(rim, .025, 6, closed=True), PAINTED, srgb("#5f8e92"), sharp=80)
-    # Three souls circling above the hood, one for each soul needed in 1v1.
-    for k in range(3):
-        a = math.radians(-60 + 120 * k)
-        at = polar(.315, a, .665 + .025 * k) + Vector((0, .04, 0))
-        b.add(*ball(at, (.052, .052, .055), 12, 7), RUNE, WHITE, sharp=80)
-        b.add(*tube(curve(at, polar(.350, a - .40, .690 + .025 * k) + Vector((0, .04, 0)), polar(.300, a - .85, .640 + .025 * k) + Vector((0, .04, 0)), 6),
-                    lambda t: .044 * (1 - t) + .003, 7), RUNE, WHITE, sharp=80)
-        for s in (1, -1):
-            b.add(*ball(at + Vector((s * .021, -.044, .010)), (.011, .011, .015), 7, 4), PAINTED, socket, sharp=80)
     return b.finish()
 
 
