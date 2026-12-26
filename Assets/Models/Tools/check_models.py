@@ -11,7 +11,8 @@ from mathutils import Matrix, Vector
 
 MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
 HEADS = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin", "inferno", "soul_collector", "chivalry", "famine",
-         "siren", "berserker", "snowman", "phoenix", "alchemist", "shaman", "chronomancer", "runemage", "cannoneer", "boatswain")
+         "siren", "berserker", "snowman", "phoenix", "alchemist", "shaman", "chronomancer", "runemage", "cannoneer", "boatswain",
+         "captain")
 COMMANDERS = ("oracle", "herald")
 # Heads have to be simple, because on a phone they are about 60 pixels wide. These are older than the limit. Do not add new ones.
 MOST_TRIANGLES, OLDER_HEADS = 6000, ("siren", "berserker", "cannoneer", "alchemist", "boatswain", "shaman", "famine")

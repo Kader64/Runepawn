@@ -8,7 +8,7 @@
 | File | Contents | Triangles |
 | --- | --- | --- |
 | `pawn_base` | Shared base of the Runestone set, with the `HeadSocket` node | 5.6k |
-| `head_wolf`, `head_jester`, `head_wizard`, `head_poisoner`, `head_trapper`, `head_assassin`, `head_inferno`, `head_soul_collector`, `head_chivalry`, `head_famine`, `head_siren`, `head_berserker`, `head_snowman`, `head_phoenix`, `head_alchemist`, `head_shaman`, `head_chronomancer`, `head_runemage`, `head_cannoneer`, `head_boatswain` | Interchangeable heads. `head_runemage` is the Warden | 2.9k–8.9k, new ones up to 6k |
+| `head_wolf`, `head_jester`, `head_wizard`, `head_poisoner`, `head_trapper`, `head_assassin`, `head_inferno`, `head_soul_collector`, `head_chivalry`, `head_famine`, `head_siren`, `head_berserker`, `head_snowman`, `head_phoenix`, `head_alchemist`, `head_shaman`, `head_chronomancer`, `head_runemage`, `head_cannoneer`, `head_boatswain`, `head_captain` | Interchangeable heads. `head_runemage` is the Warden | 2.9k–8.9k, new ones up to 6k |
 | `board` | Track, rim and the crystal in the middle, without the four sides | 3.5k |
 | `side_blue`, `side_red`, `side_green`, `side_yellow` | Side of a player: start base with its surroundings, start tile and the four home tiles | 10.2k–11.4k |
 | `side_grove` | Side where nobody plays, with a stone circle for the die | 6.7k |
