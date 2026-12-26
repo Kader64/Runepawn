@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://Ui/SpringScroll.cs" id="5"]
 [ext_resource type="Script" path="res://Ui/SpringPage.cs" id="6"]
 [ext_resource type="Script" path="res://Ui/ScreenHeader.cs" id="7"]
-[ext_resource type="Script" path="res://Ui/TouchButton.cs" id="8"]
+[ext_resource type="Script" path="res://Ui/HeaderButton.cs" id="8"]
 
 [node name="ProfileScreen" type="Control"]
 layout_mode = 3
@@ -77,14 +77,6 @@ Title = "profile.title"
 
 [node name="Back" type="Button" parent="Header"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = 300.0
-offset_top = 16.0
-offset_right = 516.0
-offset_bottom = 112.0
-focus_mode = 0
+layout_mode = 0
 script = ExtResource("8")
 text = "profile.back"

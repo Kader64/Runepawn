@@ -8,7 +8,7 @@ internal partial class TouchButton : Button
     /// <summary>48 dp on a phone 360 dp wide.</summary>
     public const int SmallestTouch = 144;
 
-    public Rect2 TouchArea
+    public virtual Rect2 TouchArea
     {
         get
         {

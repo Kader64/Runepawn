@@ -12,7 +12,7 @@ Runepawn is a multiplayer mobile game for Android (iOS later) that combines Ludo
 - home screen with a Play button and Clash Royale style navigation: a bottom bar with four tabs (shop, loadout, battle, settings), swiped with a finger,
 - loadout: browsing and choosing pawns and the commander,
 - matchmaking that can be cancelled,
-- online matches with reconnection: 1v1, 1v1v1v1, one player against 1 to 3 bots, and a room with a code for 2 to 4 friends and bots,
+- online matches with reconnection: 1v1, 1v1v1v1, one player against 1 to 3 bots, and a room with a code for up to 4 friends and bots,
 - a simple bot that replaces an inactive player,
 - pawn sets, two currencies, player levels and prices on the server, a set filter in the loadout and a shop,
 - settings: volume, language (English by default, Polish), log out.
@@ -257,7 +257,7 @@ Every module is done when it builds without other modules, its tests pass, the a
 - Separate queues for 1v1 and 1v1v1v1, ordered by request time. Those who wait for four players see who is already there. A match against bots starts at once.
 - When 2 or 3 players have waited for 1v1v1v1 for 10 s, they can start without the missing ones, once all of them agree. Two then play a normal 1v1. After 30 s bots take the free places, and a player who is still alone plays a match against bots, with its rewards.
 - After 10 s without an opponent in 1v1 the client offers a match with a bot.
-- Rooms for friends: a code of 6 characters, 4 places, at least 2 people, and bots in as many of the other places as the owner wants. The owner also removes players and starts when everyone is ready. Any change of who plays takes the readiness back. When the owner leaves, the one who joined first takes over. A player who loses the connection keeps the place for 5 minutes. The room stays open after the match. The block after leaving a match does not apply here. The times are in `Shared/Balance/matchmaking.json`.
+- Rooms for friends: a code of 6 characters, 4 places, and bots in as many of the free places as the owner wants. A match needs the owner and at least one more player or bot. The owner also removes players and starts when everyone is ready. Any change of who plays takes the readiness back. When the owner leaves, the one who joined first takes over. A player who loses the connection keeps the place for 5 minutes. The room stays open after the match. The block after leaving a match does not apply here. The times are in `Shared/Balance/matchmaking.json`.
 - The search lasts until an opponent is found, the player cancels, or an error occurs, which the player is told about.
 - Publishes the `MatchFound` event after pairing.
 - Blocks the search for a while after the player leaves a match. The times are in `Shared/Balance/leave-penalty.json`.
