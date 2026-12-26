@@ -13,7 +13,7 @@ from board import GOLD, REACH, SAND2, STONE, STONE_LIGHT, add_nodes, block, plac
 from meshkit import METAL, PAINTED, SIGNS, Builder, ball, lathe, mix, polar, screen, strokes, tube, tuft
 
 MID = Vector((-4.5, -4.5, 0))  # centre of the corner
-BASE_RADIUS, FLOOR_RADIUS, CENTRE_RADIUS = 2.90, 2.74, .60  # the ring, its inner edge and the place of the die
+BASE_RADIUS, FLOOR_RADIUS, CENTRE_RADIUS = 2.81, 2.65, .672  # the ring, its inner edge and the place of the die
 START = Vector((-1, 1 - REACH, 0))
 HOME = [place((REACH, REACH + 1 + k)) for k in range(REACH - 1)]  # from the middle of the board, where the first pawn goes
 HOME_HEIGHT = .05
@@ -21,8 +21,9 @@ GROUND = -.05  # height of the lawn, the water and so on
 # The corner is drawn for a 6 x 6 one around MID and then shrunk to its place.
 CORNER = Vector((-(REACH + 2) / 2, -(REACH + 2) / 2, 0))
 FIT = Matrix.Translation(CORNER + Vector((0, 0, GROUND))) @ Matrix.Scale((REACH - 1) / 6, 4) @ Matrix.Translation(-MID - Vector((0, 0, GROUND)))
-# Places of the pawns, from the centre of the corner along each axis: close to the ring, to leave room for the die.
-SLOT = .88
+CENTRE_EDGE = .035
+# Places of the pawns, from the centre of the corner along each axis: the same gap to the ring as to the place of the die.
+SLOT = (FLOOR_RADIUS + CENTRE_RADIUS + CENTRE_EDGE) / 2 * (REACH - 1) / 6 / math.sqrt(2)
 
 
 # Three tones of one colour: the player's colour on tiles, a light circle, and one dark tone for the sign and every ring. Then the ground around the circle.
@@ -235,11 +236,11 @@ def build_side(mats, color):
     # Light circle in a raised ring, with a flat centre for the die.
     m = Matrix.Translation(MID)
     b.add(*lathe([(BASE_RADIUS, -.08), (BASE_RADIUS, 0), (BASE_RADIUS - .05, .03), (FLOOR_RADIUS + .03, .03), (FLOOR_RADIUS, -.03), (.02, -.03)], 64), PAINTED, ring, matrix=m, sharp=40)
-    v, f = lathe([(FLOOR_RADIUS, -.06), (FLOOR_RADIUS, -.012), *((r / 100, -.012) for r in range(260, 60, -10)), (.56, -.012), (.56, -.06), (FLOOR_RADIUS, -.06)], 64)
+    v, f = lathe([(FLOOR_RADIUS, -.06), (FLOOR_RADIUS, -.012), *((r / 100, -.012) for r in range(260, 60, -10)), (.63, -.012), (.63, -.06), (FLOOR_RADIUS, -.06)], 64)
     b.add(v, f[:-2], PAINTED, light, matrix=m)
-    b.add(*lathe([(CENTRE_RADIUS, -.05), (CENTRE_RADIUS, 0), (.48, 0), (.02, 0)], 48), PAINTED, mix(light, WHITE, .35), matrix=m)
+    b.add(*lathe([(CENTRE_RADIUS, -.05), (CENTRE_RADIUS, 0), (.54, 0), (.02, 0)], 48), PAINTED, mix(light, WHITE, .35), matrix=m)
     b.add(*tube([(math.cos(a) * CENTRE_RADIUS, math.sin(a) * CENTRE_RADIUS, .002) for a in (2 * math.pi * k / 48 for k in range(48))],
-                .035, 5, closed=True), PAINTED, ring, matrix=m, sharp=80)
+                CENTRE_EDGE, 5, closed=True), PAINTED, ring, matrix=m, sharp=80)
     b.transform = None
     nodes = {}
     for k, (x, y) in enumerate(((-SLOT, -SLOT), (SLOT, -SLOT), (-SLOT, SLOT), (SLOT, SLOT))):
@@ -262,7 +263,7 @@ def build_side(mats, color):
 
     obj = b.finish(ao_distance=.45, ao_strength=.5)
     add_nodes(obj, nodes)
-    sign(mats, "SignBase", obj, CORNER + Vector((0, 0, -.006)), color, .32, 0)
+    sign(mats, "SignBase", obj, CORNER + Vector((0, 0, -.006)), color, .35, 0)
     sign(mats, "SignStart", obj, START, color, .21, .36)
     return obj
 
