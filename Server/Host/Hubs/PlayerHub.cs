@@ -44,6 +44,10 @@ internal sealed class PlayerHub(
     public Task<HubReply> LeaveQueue(LeaveQueueRequest request) =>
         Calls.RunAsync(() => matchmaking.Service.LeaveQueueAsync(Player));
 
+    [HubMethodName(GameHub.StartNow)]
+    public Task<HubReply> StartNow(StartNowRequest request) =>
+        Calls.RunAsync(() => matchmaking.Service.StartNowAsync(Player));
+
     [HubMethodName(GameHub.JoinMatch)]
     public Task<HubReply> JoinMatch(JoinMatchRequest request) =>
         Calls.RunAsync(() => matches.Service.JoinMatchAsync(Player, request));

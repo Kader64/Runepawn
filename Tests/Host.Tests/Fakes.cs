@@ -93,6 +93,8 @@ internal sealed class FakeModules : IIdentityService, ILoadoutService, IEconomyS
 
     public Task<Result> LeaveQueueAsync(PlayerId player, CancellationToken cancellationToken) => Answer($"leaveQueue {player}");
 
+    public Task<Result> StartNowAsync(PlayerId player, CancellationToken cancellationToken) => Answer($"startNow {player}");
+
     public Task<Result> JoinMatchAsync(PlayerId player, JoinMatchRequest request, CancellationToken cancellationToken) =>
         Answer($"joinMatch {player} {request.Match}");
 

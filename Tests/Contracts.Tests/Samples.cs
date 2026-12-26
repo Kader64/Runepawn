@@ -80,10 +80,14 @@ internal static class Samples
 
     public static IReadOnlyList<ServerMessage> ServerMessages { get; } =
     [
-        new SearchStarted(GameMode.Duel1v1), new SearchProgress([new PlayerSummary(Player, "Gość 1")], 4), new SearchCancelled(), new SearchFailed(SomeError), new MatchReady(Match),
+        new SearchStarted(GameMode.Duel1v1), new SearchProgress([new PlayerSummary(Player, "Gość 1")], 4),
+        new SearchProgress([new PlayerSummary(Player, "Gość 1"), new PlayerSummary(Opponent, "Gość 2")], 4, [Player], 20_000), new SearchCancelled(), new SearchFailed(SomeError), new MatchReady(Match),
+        new RoomChanged(new Room("K7MPXQ", Player,
+            [new(new PlayerSummary(Player, "Gość 1"), RoomMemberState.Ready), new(new PlayerSummary(Opponent, "Gość 2"), RoomMemberState.Away)], 1, false)),
+        new RoomChanged(null, RoomExit.Removed), new RoomChanged(null),
         new MatchSnapshot(Match,
             [new MatchSeat(0, new PlayerSummary(Player, "Gość 1"), SeatController.Player), new MatchSeat(1, new PlayerSummary(Opponent, "Gość 2"), SeatController.Bot, true)],
-            View, 41, 20_000, Prompt),
+            View, 41, 20_000, Prompt, GameMode.Friends),
         new MatchUpdate(Match, 42, Events, View, 18_500, null),
         new InactivityWarning(Match, 30_000), new SeatControlChanged(Match, 1, SeatController.Bot, 120_000),
         new MatchEnded(Match, [1, 0], MatchEndReason.AllPawnsHome), new MatchEnded(Match, [], MatchEndReason.Aborted),
@@ -112,7 +116,9 @@ internal static class Samples
         new ShopResponse(Wallet, Level, [], [], [], [], null, 0),
         new BuyPawnRequest(PawnTypes.Jester, Currency.Crowns, 400), new BuyCommanderRequest(Commanders.Herald, Currency.Runes, 100),
         new BuySetRequest(Mages, 160), new TakeGiftRequest(),
-        new JoinQueueRequest(GameMode.Duel1v1), new JoinQueueRequest(GameMode.BotMatch, 3), new LeaveQueueRequest(),
+        new JoinQueueRequest(GameMode.Duel1v1), new JoinQueueRequest(GameMode.BotMatch, 3), new LeaveQueueRequest(), new StartNowRequest(),
+        new CreateRoomRequest(), new JoinRoomRequest("K7MPXQ"), new LeaveRoomRequest(), new SetReadyRequest(true), new SetRoomBotsRequest(2),
+        new RemoveFromRoomRequest(Opponent), new StartRoomRequest(),
         new JoinMatchRequest(Match), new ConfirmPresenceRequest(Match), new LeaveMatchRequest(Match),
         new LeavePenaltyResponse(90_000, 600_000),
         new ActiveMatchResponse(Match), new ActiveMatchResponse((MatchId?)null),

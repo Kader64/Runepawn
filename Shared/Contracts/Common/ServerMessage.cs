@@ -14,6 +14,7 @@ namespace Runepawn.Contracts.Common;
 [JsonDerivedType(typeof(SearchProgress), "searchProgress")]
 [JsonDerivedType(typeof(SearchCancelled), "searchCancelled")]
 [JsonDerivedType(typeof(SearchFailed), "searchFailed")]
+[JsonDerivedType(typeof(RoomChanged), "roomChanged")]
 [JsonDerivedType(typeof(MatchReady), "matchReady")]
 [JsonDerivedType(typeof(MatchSnapshot), "matchSnapshot")]
 [JsonDerivedType(typeof(MatchUpdate), "matchUpdate")]

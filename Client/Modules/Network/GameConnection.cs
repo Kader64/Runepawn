@@ -90,6 +90,9 @@ internal sealed class GameConnection : IMatchmakingClient, IMatchClient, IAsyncD
             return result;
         }, cancellationToken);
 
+    public Task<Result> StartNowAsync(CancellationToken cancellationToken = default) =>
+        QueueCallAsync(() => InvokeAsync(GameHub.StartNow, new StartNowRequest()), cancellationToken);
+
     public Task<Result<LeavePenaltyResponse>> GetLeavePenaltyAsync(CancellationToken cancellationToken = default) =>
         Task.Run(() => _session.SendAsync<LeavePenaltyResponse>(HttpMethod.Get, ApiRoutes.LeavePenalty, null, cancellationToken),
             cancellationToken);

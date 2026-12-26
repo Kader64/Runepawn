@@ -47,21 +47,22 @@ public sealed class StatisticsTests(Database database) : IClassFixture<Database>
         [
             Match(GameMode.Duel1v1, [_a, _b]), Match(GameMode.Duel1v1, [_a, _b]), Match(GameMode.Duel1v1, [_b, _a]),
             Match(GameMode.Duel1v1, [_a, _b]), Match(GameMode.FourPlayers, [_b, c, _a, d]), Match(GameMode.BotMatch, [_a, null, null]),
-            Match(GameMode.Duel1v1, []) with { Players = [_a, _b], Reason = MatchEndReason.Aborted },
+            Match(GameMode.Friends, [_a, _b, null]), Match(GameMode.Duel1v1, []) with { Players = [_a, _b], Reason = MatchEndReason.Aborted },
         ];
         await PublishAsync(services, new MatchPaid(matches[5].Match, _a, 25));
         foreach (var match in matches.Append(matches[0])) await PublishAsync(services, match);
 
         var statistics = await GetAsync(services, _a);
 
-        Assert.Equal([(4, 3, 1, 2), (1, 0, 0, 0), (1, 1, 1, 1)],
+        Assert.Equal([(4, 3, 1, 2), (1, 0, 0, 0), (1, 1, 1, 1), (1, 1, 1, 1)],
             statistics.Modes.Select(mode => (mode.Played, mode.Won, mode.Streak, mode.BestStreak)));
         Assert.Equal([0, 0, 1, 0], statistics.Modes[1].Places);
-        // Every player captured 3, lost 2 and brought 1 home in each match. The one against bots does not count.
+        // Every player captured 3, lost 2 and brought 1 home in each match. Those against bots and with friends do not count.
         Assert.Equal(new BoardStatistics(15, 10, 5), statistics.Board);
-        Assert.Equal(6, statistics.Recent.Count);
-        Assert.Equal(new PlayedMatch(GameMode.BotMatch, 2, 1, 600, matches[5].EndedAt, 25), statistics.Recent[0]);
-        Assert.Equal(new PlayedMatch(GameMode.FourPlayers, 0, 3, 600, matches[4].EndedAt, null), statistics.Recent[1]);
+        Assert.Equal(7, statistics.Recent.Count);
+        Assert.Equal(new PlayedMatch(GameMode.Friends, 1, 1, 600, matches[6].EndedAt, null), statistics.Recent[0]);
+        Assert.Equal(new PlayedMatch(GameMode.BotMatch, 2, 1, 600, matches[5].EndedAt, 25), statistics.Recent[1]);
+        Assert.Equal(new PlayedMatch(GameMode.FourPlayers, 0, 3, 600, matches[4].EndedAt, null), statistics.Recent[2]);
     }
 
     [Fact]
