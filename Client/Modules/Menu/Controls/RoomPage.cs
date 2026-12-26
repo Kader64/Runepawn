@@ -27,7 +27,7 @@ internal sealed partial class RoomPage : DesignedPage
     private PlayerId? _own;
     private bool _lacksLoadout;
     private int _copies;
-    private readonly Motion _mainMotion = new(), _copyMotion = new();
+    private readonly Motion _copyMotion = new();
 
     public event Action? LeavePressed, StartPressed, LoadoutNeeded;
     public event Action<bool>? ReadyPressed;
@@ -63,7 +63,6 @@ internal sealed partial class RoomPage : DesignedPage
         AddChild(_places);
         AddChild(_main);
         AddChild(_note);
-        AddChild(_mainMotion);
         AddChild(_copyMotion);
         _main.Activated += () =>
         {
@@ -101,26 +100,17 @@ internal sealed partial class RoomPage : DesignedPage
 
     private void Animate(Room before, Room now)
     {
-        var (hasJoined, isReady) = (false, false);
+        // Getting ready does not move or play anything, because a player can do it again and again.
+        var hasJoined = false;
         for (var place = 0; place < now.Members.Count; place++)
         {
             var member = now.Members[place];
-            var old = before.Members.FirstOrDefault(m => m.Player.Player == member.Player.Player);
-            if (old is null)
-            {
-                Row(place).Arrive();
-                hasJoined = true;
-            }
-            else if (member.State == RoomMemberState.Ready && old.State == RoomMemberState.NotReady)
-            {
-                Row(place).Cheer();
-                isReady = true;
-            }
+            if (before.Members.Any(m => m.Player.Player == member.Player.Player)) continue;
+            Row(place).Arrive();
+            hasJoined = true;
         }
         for (var bot = before.Bots; bot < now.Bots; bot++) Row(now.Members.Count + bot).Arrive();
         if (hasJoined) UiSound.Play(this, SoundNames.PlayerJoined);
-        else if (isReady) UiSound.Play(this, SoundNames.PlayerReady);
-        if (IsOwner && now.CanStart && !before.CanStart) _mainMotion.Pulse(_main, ButtonPulse);
 
         RoomRow Row(int place) => _places.GetChild<RoomRow>(place);
     }

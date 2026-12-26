@@ -76,8 +76,6 @@ public static class SoundNames
     public const string Defeat = "defeat";
     /// <summary>Somebody has come to a room of friends or to the search for four players.</summary>
     public const string PlayerJoined = "player_joined";
-    /// <summary>Somebody in a room of friends is ready.</summary>
-    public const string PlayerReady = "player_ready";
     /// <summary>The player has a new level.</summary>
     public const string LevelUp = "level_up";
 }

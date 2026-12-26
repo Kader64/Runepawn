@@ -11,7 +11,7 @@ The app and the server have to be updated together.
 - When nobody has come for a duel after 10 seconds, you can play with a bot instead.
 - Screens change through a short fade, and windows grow and disappear instead of jumping in. The profile slides in from the bottom.
 - When an opponent is found, the ring of runes lights up with a sound before the match opens.
-- In a room of friends and in a search for four players you see and hear who arrives and who is ready.
+- In a room of friends and in a search for four players you see and hear who arrives.
 - A new level is shown with its number and reward before the Crowns and Runes fly to the balance.
 - A pawn added to the loadout jumps into its place.
 - When your turn starts, your banner and the die move once and a quiet sound plays.

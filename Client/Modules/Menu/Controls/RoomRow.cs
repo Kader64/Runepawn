@@ -11,13 +11,11 @@ internal sealed partial class RoomRow : Panel
     public const float FaceTop = 14, FaceBottom = 22;
     private const float PictureSide = 112, ButtonWidth = 312, ButtonHeight = 112;
 
-    /// <summary>How much larger and brighter the player gets on becoming ready.</summary>
-    private const float ReadyScale = 1.12f, ReadyShine = 0.6f;
 
     private readonly HBoxContainer _row = null!;
     private readonly Motion _motion = new();
     private Avatar? _picture;
-    private Control? _texts, _state;
+    private Control? _texts;
 
     public RoomRow()
     {
@@ -60,7 +58,7 @@ internal sealed partial class RoomRow : Panel
         state.Name = "State";
         texts.AddChild(state);
         _row.AddChild(texts);
-        (_picture, _texts, _state) = (picture, texts, state);
+        (_picture, _texts) = (picture, texts);
     }
 
     /// <summary>The player or the bot has just taken the place.</summary>
@@ -71,20 +69,6 @@ internal sealed partial class RoomRow : Panel
         {
             Motion.Arrive(_picture, t);
             Motion.Fade(_texts, t);
-        });
-    }
-
-    /// <summary>The player has just become ready.</summary>
-    public void Cheer()
-    {
-        if (_picture is null || _state is null) return;
-        _motion.Play(Motion.PulseSeconds, t =>
-        {
-            var strength = Motion.Bump(t);
-            var light = 1 + ReadyShine * strength;
-            _picture.Modulate = new Color(light, light, light);
-            Motion.Shift(_picture, Vector2.Zero, 1 + (ReadyScale - 1) * strength);
-            Motion.Shift(_state, Vector2.Zero, 1 + (ReadyScale - 1) * strength, new Vector2(0, _state.Size.Y / 2));
         });
     }
 

@@ -643,8 +643,8 @@ internal sealed partial class MenuEngineTests : EngineTestCase
 
         _menu.Server.SendRoom(withFriend with { Members = [.. own.Members, new(FakeServer.Friend, RoomMemberState.Ready)], CanStart = true });
         await NextFrameAsync();
-        Equal(1, Moving());
-        await UntilAsync(() => Moving() == 0 && page.Modulate == Colors.White, "The room must come to rest.");
+        Equal(0, Moving());
+        await UntilAsync(() => page.Modulate == Colors.White, "The room must come to rest.");
 
         int Moving() => page.FindChildren("*", owned: false).OfType<RoomRow>().Count(row => row.GetChildren().OfType<Motion>().Any(motion => motion.IsPlaying));
     }
