@@ -246,7 +246,7 @@ def build_side(mats, color):
     for k, (x, y) in enumerate(((-SLOT, -SLOT), (SLOT, -SLOT), (-SLOT, SLOT), (SLOT, SLOT))):
         nodes[f"StartBase_{k}"] = CORNER + Vector((x, y, .05))
         p = Matrix.Translation(CORNER + Vector((x, y, -.01))) @ Matrix.Diagonal((.86, .86, 1, 1))
-        b.add(*lathe([(.62, -.05), (.62, .02), (.56, .06), (.01, .06)], 28), PAINTED, screen("#bcb3dc"), matrix=p, sharp=40)
+        b.add(*lathe([(.62, -.05), (.62, .02), (.56, .06), (.50, .06), (.02, .06)], 28), PAINTED, mix(light, WHITE, .35), matrix=p, sharp=40)
         b.add(*tube([(.575 * math.cos(t), .575 * math.sin(t), .045) for t in (2 * math.pi * j / 28 for j in range(28))],
                     .028, 5, closed=True), PAINTED, ring, matrix=p, sharp=80)
 
