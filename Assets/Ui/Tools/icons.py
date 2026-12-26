@@ -87,12 +87,16 @@ _EFFECTS = {
     "effect_poison": f'<path d="M50 6C66 30 84 46 84 64A34 31 0 0 1 16 64C16 46 34 30 50 6Z" fill="#7bd957" {O}/>'
                      '<path d="M50 20C61 38 74 50 74 64A24 22 0 0 1 50 86Z" fill="#fff" fill-opacity=".3"/>'
                      f'<circle cx="41" cy="67" r="10" fill="#e4ffd2" stroke="{OUTLINE}" stroke-width="5"/><circle cx="60" cy="50" r="6.5" fill="#e4ffd2" stroke="{OUTLINE}" stroke-width="5"/>',
-    "effect_rage": f'<path d="M50 5L60 24L80 14L77 36L96 42L81 56L92 76L70 74L64 95L50 80L36 95L30 74L8 76L19 56L4 42L23 36L20 14L40 24Z" fill="#ff3b30" {O}/>'
-                   f'<path d="M34 42L46 49M66 42L54 49M42 63H58" stroke="{OUTLINE}" stroke-width="6.5" stroke-linecap="round"/>',
+    # Two drops, so that it is not taken for the poison without its color.
+    "effect_bleeding": f'<path d="M38 5C52 32 70 50 70 66A32 29 0 0 1 6 66C6 50 24 32 38 5Z" fill="#ff3b30" {O}/>'
+                       '<path d="M38 22C47 40 60 54 60 66A22 20 0 0 1 38 86Z" fill="#fff" fill-opacity=".3"/>'
+                       f'<path d="M79 8C85 20 94 28 94 37A15 14 0 0 1 64 37C64 28 73 20 79 8Z" fill="#ff3b30" {O}/>',
     # A die that shows one dot, with a plus.
     "effect_extra_roll": f'<rect x="6" y="26" width="68" height="68" rx="14" fill="#ff6ec7" {O}/><circle cx="36" cy="64" r="11" fill="#fff" stroke="{OUTLINE}" stroke-width="5"/>'
                          + _line("M71 16V42M58 29H84", "#ffffff", 27, 14),
     "effect_speed": f'<path d="M6 10H30L53 50L30 90H6L27 50Z" fill="#ffffff" {O}/><path d="M47 10H71L94 50L71 90H47L68 50Z" fill="#ffffff" {O}/>',
+    # Speed the other way round.
+    "effect_slowed": f'<path d="M94 10H70L47 50L70 90H94L73 50Z" fill="#ff9a3c" {O}/><path d="M53 10H29L6 50L29 90H53L32 50Z" fill="#ff9a3c" {O}/>',
     # Three layers, one on another, for whatever an ability collects.
     "effect_stacks": "".join(f'<path d="M50 {y}L94 {y + 24}L50 {y + 48}L6 {y + 24}Z" fill="{color}" {O}/>' for y, color in ((47, "#a9763f"), (26, "#dfb377"), (5, "#fff3d6"))),
     "effect_renewal": _line("M74 27A33 33 0 1 0 84 56", "#a35bff", 30, 16) + f'<path d="M91 6V42L55 37Z" fill="#a35bff" {O}/>',

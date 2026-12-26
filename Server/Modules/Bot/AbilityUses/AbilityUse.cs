@@ -45,16 +45,16 @@ internal sealed class HarmEnemy(StatusEffectId status, int turns) : AbilityUse
     }
 }
 
-/// <summary>Puts a status on the pawn itself. What it is worth follows from the status.</summary>
-/// <param name="turns">How long the status lasts.</param>
-internal sealed class StrengthenItself(StatusEffectId status, int turns) : AbilityUse
+/// <summary>Puts statuses on the pawn itself, good and bad. What it is worth follows from them.</summary>
+/// <param name="statuses">Each with how long it lasts.</param>
+internal sealed class ChangeItself(params (StatusEffectId Id, int Turns)[] statuses) : AbilityUse
 {
     /// <summary>The current turn counts, so it is wasted after the move.</summary>
     public override bool IsGoodMoment(TurnPhase phase) => phase == TurnPhase.BeforeRoll;
 
     public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
     {
-        after.SetEffect(use.Pawn, status, turns);
+        foreach (var (id, turns) in statuses) after.SetEffect(use.Pawn, id, turns);
         return true;
     }
 }
@@ -95,13 +95,27 @@ internal sealed class ShieldAlly(int turns) : AbilityUse
     }
 }
 
-/// <summary>Moves an enemy back.</summary>
-internal sealed class SendBack(int steps) : AbilityUse
+/// <summary>Makes the next move of an own pawn longer and gives it its ability back. The worth is not lost on the last tiles before home.</summary>
+/// <param name="tiles">Added to the move.</param>
+internal sealed class SpeedUpAlly(int tiles, BotWeights weights) : AbilityUse
 {
     public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
     {
-        if (use.Target is not { } enemy) return false;
-        after.MoveBack(enemy, steps);
+        if (use.Target is not { } target || after[target] is not { IsOnTrack: true, Steps: { } steps } ally) return false;
+        // Any roll moves the pawn at least 1 tile, and home stops it. A pawn that is already fast gets nothing more.
+        var gained = ally.TurnsOf(StatusEffects.Speed) is null ? Math.Min(tiles, Board.HomeSteps - steps - 1) : 0;
+        after.AddWorth(gained * weights.SpeedTile + (ally is { AbilityReady: false, ComesBack: true } ? weights.Renewal : 0));
+        return true;
+    }
+}
+
+/// <summary>Sends an enemy back to where it stood before its last move.</summary>
+internal sealed class TurnBackMove : AbilityUse
+{
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        if (use.Target is not { } enemy || after[enemy] is not { Steps: { } steps, StepsBeforeMove: { } before }) return false;
+        after.MoveBack(enemy, steps - before);
         return true;
     }
 }
@@ -134,11 +148,13 @@ internal sealed class PullPast : AbilityUse
     }
 }
 
-/// <summary>Takes the pawn to another tile without using the turn.</summary>
-internal sealed class Reposition : AbilityUse
+/// <summary>Takes the pawn to another tile without using the turn, and slows the target.</summary>
+internal sealed class JumpAndSlow(int slowMoves) : AbilityUse
 {
     public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
     {
+        if (use.Target is not { } enemy) return false;
+        if (!after[enemy].Traits.IsImmune) after.SetEffect(enemy, StatusEffects.Slowed, slowMoves);
         after.Move(use.Pawn, legal.Destination);
         return true;
     }

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Json;
 using Runepawn.Contracts.Loadout;
 
@@ -24,6 +25,8 @@ internal sealed class GameBalance
         if (Rules is { TurnLimitFor2Players: < 1 } or { TurnLimitForMorePlayers: < 1 })
             throw new InvalidDataException($"{FileName}: a turn limit must be above zero.");
         Effects = file.Effects;
+        if (Effects is { SpeedSteps: < 1 } or { SlowSteps: < 1 })
+            throw new InvalidDataException($"{FileName}: speed and slowness must change a move by at least 1.");
     }
 
     public RulesEntry Rules { get; }
@@ -64,7 +67,7 @@ internal sealed record RulesEntry(int SureSixAfterTurns, int? TurnLimitFor2Playe
 }
 
 /// <summary>Numbers of the effects that are the same for every character that gives them.</summary>
-internal sealed record EffectsEntry(int SpeedSteps);
+internal sealed record EffectsEntry(int SpeedSteps, int SlowSteps);
 
 /// <summary>Settings of one ability or commander.</summary>
 /// <param name="Kind">For a commander only when it gives orders.</param>
@@ -74,6 +77,10 @@ internal sealed record BalanceEntry(string Id, AbilityKind Kind = AbilityKind.Pa
         Find(name) is { ValueKind: JsonValueKind.Number } value && value.TryGetInt32(out var number)
             ? number
             : throw Missing(name, "a whole number");
+
+    /// <summary>One number for each number of players, e.g. <c>soulsFor2Players</c>. They have separate names, so that a description can show them.</summary>
+    public IReadOnlyDictionary<int, int> ByPlayers(string name) => Enumerable.Range(Board.MinPlayers, Board.MaxPlayers - Board.MinPlayers + 1)
+        .ToDictionary(players => players, players => Value($"{name}For{players}Players"));
 
     public Amount Amount(string name) =>
         (Find(name) is { } value ? GameRules.Amount.Parse(value) : null) ?? throw Missing(name, "a number above zero, \"half\" or \"all\"");

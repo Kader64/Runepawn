@@ -321,6 +321,18 @@ def rage():
     return from_alpha(body / .02, .62 + np.clip(body / .09, 0, 1) * .38)
 
 
+def drop():
+    """A falling drop with a light on its side."""
+    n = 128
+    y, x = np.mgrid[0:n, 0:n] / (n / 2) - 1 + 1 / n
+    round_part = np.hypot(x, (y - .36)) - .54
+    # Above the middle of the round part the sides run together to a point.
+    half = .54 * np.clip((y + .92) / 1.28, 0, 1) ** 1.5
+    body = np.where(y < .36, np.abs(x) - half, round_part)
+    shine = np.exp(-(((x + .20) / .12) ** 2 + ((y - .30) / .22) ** 2))
+    return from_alpha(np.clip(-body / .05, 0, 1), np.clip(.72 + shine * .28, 0, 1))
+
+
 def clock():
     """A dial without hands, seen from above."""
     def shape(draw, cx, cy):
@@ -351,6 +363,13 @@ def hook():
     return drawn(128, shape)
 
 
+def chevron():
+    """A thick arrow that points up, like the ones of the speed icon."""
+    def shape(draw, c, r):
+        draw.polygon([(c + x * r, c + y * r) for x, y in ((0, -.72), (.80, .06), (.80, .62), (0, -.14), (-.80, .62), (-.80, .06))], fill=255)
+    return drawn(128, shape)
+
+
 for texture in (glow, ring, sparkle, star, impact, beam, magic_circle, bubble, jester_shield, paw, eye, slash,
-                flame, ear, note, horseshoe, snowflake, flask, shield, band, rage, clock, hook):
+                flame, ear, note, horseshoe, snowflake, flask, shield, band, rage, drop, clock, hook, chevron):
     save_texture(texture(), TEXTURES / f"{texture.__name__}.png")

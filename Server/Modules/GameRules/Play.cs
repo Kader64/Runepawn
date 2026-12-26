@@ -53,6 +53,9 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         return isInHome ? own : own.Concat(rules.Commanders[State.Seats[pawn.Pawn.Seat].Commander].Passives);
     }
 
+    /// <summary>Call it before the pawn's own player moves the pawn, see <see cref="PawnState.StepsBeforeMove"/>.</summary>
+    public void RememberTile(PawnRef pawn) => Update(Pawn(pawn) with { StepsBeforeMove = Pawn(pawn).Steps });
+
     /// <summary>The tile that many steps back is free and not before the start tile of the pawn.</summary>
     /// <param name="pawn">Stands on the track.</param>
     public bool CanStepBack(PawnState pawn, int steps) =>
@@ -145,10 +148,14 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         var target = 0;
         if (pawn.Steps is { } steps)
         {
-            var rolled = steps + roll;
+            // Speed that waited for the pawn does not add up with speed that it already has.
+            var waiting = WaitingEffectsOf(pawn).Select(effect => effect.DuringMove).OfType<StatusEffectId>().Except(pawn.Effects.Select(effect => effect.Id));
+            var rolled = roll + pawn.Effects.Sum(effect => StatusOf(effect).AddedSteps * effect.Power) + waiting.Sum(status => rules.Statuses[status].AddedSteps);
+            // A slowed pawn has nowhere to go after a 1.
+            if (rolled + bonus <= 0) return null;
             // Home needs no exact roll: a pawn that would go past it enters it.
-            target = Math.Min(Board.HomeSteps, rolled + bonus + WaitingEffectsOf(pawn).Sum(effect => effect.BonusSteps));
-            bonus = Math.Clamp(target - rolled, 0, bonus);
+            target = Math.Min(Board.HomeSteps, steps + rolled + bonus);
+            bonus = Math.Clamp(target - steps - rolled, 0, bonus);
         }
 
         var destination = Locate(pawn.Pawn.Seat, target);
@@ -177,7 +184,7 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
             return false;
         }
 
-        Update(pawn with { Location = Track.StartBase, Steps = null, LeftBaseThisTurn = false, Effects = [], AbilityUsesLeft = pawn.AbilityUses, AbilityCooldownLeft = 0, Stacks = 0 });
+        Update(pawn with { Location = Track.StartBase, Steps = null, LeftBaseThisTurn = false, Effects = [], AbilityUsesLeft = pawn.AbilityUses, AbilityCooldownLeft = 0, Stacks = 0, StepsBeforeMove = null });
         CountPawnsOnBoard(victim.Seat);
         if (capturedBy.Seat != victim.Seat) Update(State.Seats[capturedBy.Seat] with { Captures = State.Seats[capturedBy.Seat].Captures + 1 });
         Emit(new PawnCaptured(victim, pawn.Location, capturedBy, cause));
@@ -226,7 +233,7 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
     /// <summary>A pawn has every status at most once. Of two the stronger one stays, and the new one when they are equal.</summary>
     public void AddEffect(PawnRef pawn, StatusEffect effect)
     {
-        if (Pawn(pawn).Effects.Any(old => old.Id == effect.Id && Strength(old) > Strength(effect))) return;
+        if (Pawn(pawn).Effects.Any(old => old.Id == effect.Id && Strength(old).CompareTo(Strength(effect)) > 0)) return;
 
         RemoveEffect(pawn, effect.Id, EffectRemovalReason.Expired);
         var current = Pawn(pawn);
@@ -235,13 +242,29 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
     }
 
     /// <summary>The pawn does not have this effect, or it has a weaker one.</summary>
-    public bool IsStrongerThanNow(PawnRef pawn, StatusEffect effect) => Pawn(pawn).Effects.All(old => old.Id != effect.Id || Strength(old) < Strength(effect));
+    public bool IsStrongerThanNow(PawnRef pawn, StatusEffect effect) => Pawn(pawn).Effects.All(old => old.Id != effect.Id || Strength(old).CompareTo(Strength(effect)) < 0);
 
-    /// <summary>To compare two effects of the same kind: usually the longer one is stronger.</summary>
-    private double Strength(StatusEffect effect)
+    /// <summary>To compare two effects of the same kind: first by the power, and then the longer one is usually stronger.</summary>
+    private (int Power, double Length) Strength(StatusEffect effect)
     {
         var endsOfTurn = effect.TurnsLeft + (effect.FromNextTurn ? 1 : 0) ?? double.PositiveInfinity;
-        return StatusOf(effect).IsStrongerWhenShorter ? -endsOfTurn : endsOfTurn;
+        return (effect.Power, StatusOf(effect).IsStrongerWhenShorter ? -endsOfTurn : endsOfTurn);
+    }
+
+    public void EndCooldown(PawnRef pawn) => Update(Pawn(pawn) with { AbilityCooldownLeft = 0 });
+
+    /// <summary>Takes one turn or move from an effect with an end, and ends it after the last one.</summary>
+    public void CountDown(PawnRef pawn, StatusEffect effect)
+    {
+        if (effect.TurnsLeft is not { } left) return;
+
+        var current = Pawn(pawn);
+        Update(current with { Effects = [.. current.Effects.Select(e => e.Id == effect.Id ? effect with { TurnsLeft = left - 1 } : e)] });
+        Emit(new EffectTicked(pawn, effect.Id, left - 1));
+        if (left > 1) return;
+
+        RemoveEffect(pawn, effect.Id, EffectRemovalReason.Expired);
+        StatusOf(effect).OnExpired(this, Pawn(pawn), effect);
     }
 
     public void RemoveEffect(PawnRef pawn, StatusEffectId effect, EffectRemovalReason reason)

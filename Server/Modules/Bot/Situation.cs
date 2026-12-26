@@ -31,7 +31,7 @@ internal sealed class Situation
         _traps = [.. view.Traps];
         _pawns = view.Seats.SelectMany(seat => seat.Pawns).ToDictionary(
             pawn => pawn.Pawn,
-            pawn => new BotPawn(pawn.Pawn, startTiles[pawn.Pawn.Seat], playbook.Of(pawn.Type), pawn.Steps, pawn.Stacks,
+            pawn => new BotPawn(pawn.Pawn, startTiles[pawn.Pawn.Seat], playbook.Of(pawn.Type), pawn.Steps, pawn.StepsBeforeMove, pawn.Stacks,
                 pawn is { AbilityUsesLeft: null or > 0, AbilityCooldownLeft: 0 },
                 pawn is { AbilityUses: null, AbilityCooldownTurns: not null },
                 pawn.Effects.ToImmutableDictionary(effect => effect.Id, effect => effect.TurnsLeft + (effect.FromNextTurn ? 1 : 0) ?? BotPawn.Endless)));
@@ -106,7 +106,7 @@ internal sealed class Situation
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int turns) =>
         _pawns[pawn] = _pawns[pawn] with { Effects = _pawns[pawn].Effects.SetItem(effect, turns) };
 
-    /// <summary>A 6 cures only poison.</summary>
+    /// <summary>A 6 cures poison, but not bleeding.</summary>
     public void Cure(PawnRef pawn) => RemoveEffect(pawn, StatusEffects.Poison);
 
     public void PlaceTrap(PawnRef owner)
@@ -129,7 +129,10 @@ internal sealed class Situation
     private double Score(BotPawn pawn) => Progress(pawn) + StackWorth(pawn) + StatusWorth(pawn) - (pawn.IsOnTrack && !IsShielded(pawn) ? Loss(pawn) * Risk(pawn) : 0);
 
     private double StatusWorth(BotPawn pawn) =>
-        (pawn.TurnsOf(StatusEffects.Rage) ?? 0) * _weights.RageTurn - (pawn.TurnsOf(StatusEffects.Stunned) ?? 0) * _weights.StunnedTurn;
+        // An endless extra roll is worth as much as the collection that gave it.
+        (pawn.TurnsOf(StatusEffects.ExtraRoll) is { } rolls and not BotPawn.Endless ? rolls * _weights.ExtraRoll : 0)
+        - (pawn.TurnsOf(StatusEffects.Stunned) ?? 0) * _weights.StunnedTurn
+        - (pawn.TurnsOf(StatusEffects.Slowed) ?? 0) * _weights.SlowedMove;
 
     private double Progress(BotPawn pawn) => pawn.Steps switch
     {

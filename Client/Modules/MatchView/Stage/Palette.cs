@@ -34,9 +34,10 @@ internal static class Palette
     public static Color Effect(StatusEffectId effect) =>
         effect == StatusEffects.Stunned ? new Color("e0a010")
         : effect == StatusEffects.Shield ? new Color("6fd0ff")
-        : effect == StatusEffects.Rage ? new Color("ff3b30")
+        : effect == StatusEffects.Bleeding ? new Color("ff3b30")
         : effect == StatusEffects.Poison ? Poison
         : effect == StatusEffects.ExtraRoll ? new Color("ff6ec7")
+        : effect == StatusEffects.Slowed ? new Color("ff9a3c")
         : UiColors.Cream;
 
     /// <summary>In a duel.</summary>

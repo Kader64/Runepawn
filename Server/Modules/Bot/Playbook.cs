@@ -44,26 +44,27 @@ internal sealed class Playbook
     public Playbook(BotWeights weights, BotBalance balance, IReadOnlyDictionary<CommanderId, AbilityUse>? orders = null)
     {
         _orders = orders ?? new Dictionary<CommanderId, AbilityUse>();
-        Risks = [new EnemyRoll(weights), new PoisonRunsOut(weights), new RageRunsOut(), new TrapsAhead(weights)];
+        Risks = [new EnemyRoll(weights), new PoisonRunsOut(weights), new BleedingRunsOut(), new TrapsAhead(weights)];
         _pawns = new Dictionary<PawnTypeId, PawnTraits>
         {
             [PawnTypes.Jester] = new() { CannotCapture = true, IsImmune = true },
             [PawnTypes.Wizard] = new() { Ability = new SwapWithAlly() },
             [PawnTypes.Poisoner] = new() { Ability = new HarmEnemy(StatusEffects.Poison, balance.PoisonTurns) },
             [PawnTypes.Trapper] = new() { Ability = new SetTrap() },
-            [PawnTypes.Assassin] = new() { Ability = new Reposition() },
+            [PawnTypes.Assassin] = new() { Ability = new JumpAndSlow(balance.BackstabSlowMoves) },
             [PawnTypes.SoulCollector] = new() { StackWorth = weights.Stack, CollectsStacks = balance.Souls },
             [PawnTypes.Chivalry] = new() { Ability = new Rush(balance.StunTurns), Threats = [new ChargeAhead(weights)] },
             [PawnTypes.Famine] = new() { Threats = [new CaptureOnReachingHome(weights, balance)] },
             [PawnTypes.Siren] = new() { Threats = [new PullTowards(weights, balance)] },
-            [PawnTypes.Berserker] = new() { Ability = new StrengthenItself(StatusEffects.Rage, balance.RageTurns) },
+            [PawnTypes.Berserker] = new() { Ability = new ChangeItself((StatusEffects.ExtraRoll, balance.RageRolls), (StatusEffects.Bleeding, balance.BleedingTurns)) },
             [PawnTypes.Snowman] = new() { Ability = new HarmEnemy(StatusEffects.Stunned, balance.SnowballStunTurns) },
             [PawnTypes.Phoenix] = new() { StackWorth = weights.Stack, RebirthChance = balance.RebirthChance },
             [PawnTypes.Alchemist] = new() { Ability = new HelpNextMove(weights.Potion) },
-            [PawnTypes.Chronomancer] = new() { Ability = new SendBack(balance.PushSteps) },
+            [PawnTypes.Chronomancer] = new() { Ability = new TurnBackMove() },
             [PawnTypes.Runemage] = new() { Ability = new ShieldAlly(balance.RuneShieldTurns) },
             [PawnTypes.Cannoneer] = new() { Ability = new ShootBack(balance.CannonPushSteps, balance.CannonStunTurns) },
             [PawnTypes.Boatswain] = new() { Ability = new PullPast() },
+            [PawnTypes.Captain] = new() { Ability = new SpeedUpAlly(balance.OrderTiles, weights) },
         };
     }
 

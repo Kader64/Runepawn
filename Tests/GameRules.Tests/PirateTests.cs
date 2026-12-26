@@ -6,7 +6,7 @@ using static Runepawn.Server.GameRules.Tests.Places;
 
 namespace Runepawn.Server.GameRules.Tests;
 
-/// <summary>Cannoneer and Boatswain.</summary>
+/// <summary>Cannoneer, Boatswain and Captain.</summary>
 public sealed class PirateTests
 {
     // Cannoneer
@@ -19,19 +19,17 @@ public sealed class PirateTests
     [Theory]
     [InlineData(6)]
     [InlineData(3)]
-    // The recoil makes room for the enemy.
-    [InlineData(2)]
-    public void Cannonball_sends_the_enemy_back_stuns_it_and_moves_the_Cannoneer_back(int distance)
+    public void Cannonball_sends_the_enemy_back_and_stuns_it_while_the_Cannoneer_stays(int distance)
     {
         _cannon.OnTrack(Gun, 22).OnTrack(Target, 22 + distance);
-        Assert.Equal(new PawnLocation(PawnZone.Track, 21), _cannon.Preview(Shot).Destination);
+        Assert.Null(_cannon.Preview(Shot).Destination);
 
         _cannon.Do(Shot);
-        _cannon.AssertOnTrack(Gun, 21);
+        _cannon.AssertOnTrack(Gun, 22);
         _cannon.AssertOnTrack(Target, 20 + distance);
         Assert.Equal(new StatusEffect(StatusEffects.Stunned, 1, Gun), Assert.Single(_cannon[Target].Effects));
         Assert.Equal((1, 3), (_cannon.State.ActiveSeat, _cannon[Gun].AbilityCooldownLeft));
-        Assert.Equal([-1, -2], _cannon.Events.OfType<PawnMoved>().Select(moved => moved.Steps));
+        Assert.Equal(-2, _cannon.Single<PawnMoved>().Steps);
     }
 
     [Fact]
@@ -44,11 +42,9 @@ public sealed class PirateTests
     }
 
     [Fact]
-    public void Pawns_that_have_no_tile_to_go_to_stay_and_the_enemy_is_still_stunned()
+    public void Enemy_that_has_no_tile_to_go_to_stays_and_is_still_stunned()
     {
         _cannon.At(Gun, 0).OnTrack(Target, 2);
-        Assert.Null(_cannon.Preview(Shot).Destination);
-
         _cannon.Do(Shot);
         _cannon.AssertOnTrack(Gun, 0);
         _cannon.AssertOnTrack(Target, 2);
@@ -64,12 +60,11 @@ public sealed class PirateTests
     }
 
     [Fact]
-    public void Cannonball_can_send_the_enemy_into_a_trap_and_the_recoil_too()
+    public void Cannonball_can_send_the_enemy_into_a_trap()
     {
-        var (mine, theirs) = (_cannon.Mine(Trapper), _cannon.Theirs(Trapper));
-        _cannon.OnTrack(mine, 10).WithTrap(mine, 25).OnTrack(theirs, 32).WithTrap(theirs, 21).OnTrack(Gun, 22).OnTrack(Target, 27).Do(Shot);
+        var trapper = _cannon.Mine(Trapper);
+        _cannon.OnTrack(trapper, 10).WithTrap(trapper, 25).OnTrack(Gun, 22).OnTrack(Target, 27).Do(Shot);
 
-        _cannon.AssertInBase(Gun);
         _cannon.AssertInBase(Target);
         Assert.Empty(_cannon.Events.OfType<EffectApplied>());
     }
@@ -181,5 +176,78 @@ public sealed class PirateTests
         _hook.OnTrack(trapper, 10).WithTrap(trapper, 25).OnTrack(Puller, 26).OnTrack(Enemy, 30).Do(Pull);
         _hook.AssertInBase(Enemy);
         Assert.Equal(CaptureCause.Trap, _hook.Single<PawnCaptured>().Cause);
+    }
+
+    // Captain
+
+    private readonly Scenario _order = new([Captain, Snowman], [Wizard, Jester, Poisoner, Trapper]);
+    private PawnRef Leader => _order.Mine(Captain);
+    private PawnRef Ally => _order.Mine(Snowman);
+
+    /// <summary>One speed is 2 tiles here, see <see cref="Characters.Pinned"/>.</summary>
+    private static StatusEffect Fast(PawnRef source, int power = 3, int moves = 1) => new(StatusEffects.Speed, moves, source) { Power = power };
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Order_makes_one_move_of_an_own_pawn_much_longer(bool itself)
+    {
+        var target = itself ? Leader : Ally;
+        _order.OnTrack(Leader, 5).OnTrack(Ally, 15).Use(Leader, target);
+        Assert.Equal(Fast(Leader), Assert.Single(_order[target].Effects));
+        Assert.Equal(1, _order[Leader].AbilityUsesLeft);
+        Assert.Equal(TurnPhase.BeforeRoll, _order.State.Phase);
+
+        var from = _order[target].Location.Index;
+        _order.Roll(2).Move(target);
+        _order.AssertOnTrack(target, from + 8);
+        Assert.Empty(_order[target].Effects);
+    }
+
+    [Fact]
+    public void Order_also_ends_a_cooldown()
+    {
+        _order.OnTrack(Leader, 5).OnTrack(Ally, 15).Set(_order[Ally] with { AbilityCooldownLeft = 2 }).Use(Leader, Ally);
+        Assert.Equal(0, _order[Ally].AbilityCooldownLeft);
+    }
+
+    [Fact]
+    public void Order_waits_for_the_pawn_while_another_one_moves()
+    {
+        _order.OnTrack(Leader, 5).OnTrack(Ally, 15).Use(Leader, Ally).Roll(2).Move(Leader);
+        _order.AssertOnTrack(Leader, 7);
+        Assert.Equal(Fast(Leader), Assert.Single(_order[Ally].Effects));
+    }
+
+    [Fact]
+    public void Order_reaches_only_own_pawns_on_the_track_that_gain_something()
+    {
+        _order.OnTrack(Leader, 5).OnTrack(_order.Theirs(Wizard), 25);
+        Assert.False(_order.Can(new UseAbility(Leader, Ally)));
+        Assert.False(_order.Can(new UseAbility(Leader, _order.Theirs(Wizard))));
+
+        _order.OnTrack(Ally, 15).Set(_order[Ally] with { Effects = [Fast(Ally)] });
+        Assert.False(_order.Can(new UseAbility(Leader, Ally)));
+        _order.Set(_order[Ally] with { AbilityCooldownLeft = 1 });
+        Assert.True(_order.Can(new UseAbility(Leader, Ally)));
+    }
+
+    [Theory]
+    [InlineData(1, 3, 3)]
+    [InlineData(3, 1, 3)]
+    [InlineData(4, 1, 4)]
+    public void Stronger_speed_stays_whatever_its_length(int power, int moves, int left)
+    {
+        _order.OnTrack(Leader, 5).OnTrack(Ally, 15).Set(_order[Ally] with { AbilityCooldownLeft = 1, Effects = [Fast(Ally, power, moves)] }).Use(Leader, Ally);
+        Assert.Equal(left, Assert.Single(_order[Ally].Effects).Power);
+    }
+
+    [Fact]
+    public void Waiting_speed_does_not_add_up_with_the_order()
+    {
+        _order.OnTrack(Leader, 5).OnTrack(Ally, 15).Use(Leader, Ally);
+        _order.State = _order.State with { Seats = [_order.State.Seats[0] with { WaitingEffects = [StatusEffects.Speed] }, .. _order.State.Seats.Skip(1)] };
+        _order.Roll(1).Move(Ally);
+        _order.AssertOnTrack(Ally, 22);
     }
 }

@@ -41,6 +41,7 @@ public sealed class CatalogTests
                 (PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active),
                 (PawnTypes.Cannoneer, Abilities.Cannonball, AbilityKind.ActiveTurn),
                 (PawnTypes.Boatswain, Abilities.GrapplingHook, AbilityKind.Active),
+                (PawnTypes.Captain, Abilities.ForwardOrder, AbilityKind.Active),
             ],
             Catalog.Load().Pawns.Select(p => (p.Id, p.Ability.Id, p.Ability.Kind)));
     }

@@ -70,7 +70,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
 
         Press(SetFilters[0]);
         Press(_screen.GetNode("%Filters").GetChild<Button>(0));
-        Equal(20, Cards("%PawnGrid").Count);
+        Equal(21, Cards("%PawnGrid").Count);
         Check(!_screen.GetNode<Control>("%SetHeader").Visible, "The ribbon leaves with the set.");
     }
 

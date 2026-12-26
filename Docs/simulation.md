@@ -14,7 +14,17 @@ It plays that many matches between bots with 2, 3 and 4 players, in about a minu
 
 ## Baseline
 
-Not measured yet for version 1.0, which has 40 tiles, no home lane and no double moves. The numbers of the old board, for comparison:
+26 December 2026, 40 tiles, 4000 matches each, before and after slowness, bleeding, speed of 1 tile and the new Chronomancer. The Captain came later and has not been simulated, because Kader did not need it:
+
+| Players | Turns on average | Minutes at 5 s | Matches that reach the limit | Winner chosen by the limit |
+| --- | --- | --- | --- | --- |
+| 2 | 113, then 114 | 9 | 50%, then 54% | 50%, then 54% |
+| 3 | 215, then 216 | 18 | 77%, then 80% | 40%, then 46% |
+| 4 | 297, then 297 | 25 | 99%, then 99% | 69%, then 72% |
+
+The Siren gained the most in duels, from 54% to 59% of wins, and is now first there, before Trapper (57%) and Poisoner (55%). Kader then took 1 tile from her range, to 4, and the cure with a 6 from bleeding. Neither has been simulated. The other changes are too small to tell apart from chance.
+
+The numbers of the old board, for comparison:
 
 24 December 2026, 48 tiles and 4 of the home lane, with the guaranteed 6, double moves after 30 rounds and the turn limit of 60 or 75, 2000 matches each:
 

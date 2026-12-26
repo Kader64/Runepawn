@@ -55,7 +55,7 @@ public sealed record PawnLeftBase(PawnRef Pawn, PawnLocation To) : GameEvent;
 
 /// <summary>A pawn walked along the track: by a roll, a charge, pulled by a Siren, sent back by a Chronomancer, moved by a cannon shot, or by a Boatswain's hook.</summary>
 /// <param name="Steps">All tiles travelled, including every bonus. Negative when the pawn went back.</param>
-/// <param name="BonusSteps">The part that comes from the pawn's own ability, e.g. Scent. The one from a potion has its own <see cref="WaitingEffectUsed"/>.</param>
+/// <param name="BonusSteps">The part that comes from the pawn's own ability, e.g. Scent. Speed and slowness are effects and not a part of it.</param>
 public sealed record PawnMoved(PawnRef Pawn, PawnLocation From, PawnLocation To, int Steps, int BonusSteps) : GameEvent;
 
 public sealed record PawnTeleported(PawnRef Pawn, PawnLocation From, PawnLocation To) : GameEvent;
@@ -75,8 +75,7 @@ public enum CaptureCause
     Starvation,
     /// <summary>Pulled to a Siren.</summary>
     Siren,
-    /// <summary>The end of a Berserker's rage.</summary>
-    Rage,
+    Bleeding,
     /// <summary>Pulled onto a Boatswain.</summary>
     Hook,
 }

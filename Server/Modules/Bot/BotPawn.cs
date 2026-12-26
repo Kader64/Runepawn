@@ -7,6 +7,7 @@ namespace Runepawn.Server.Bot;
 /// <summary>A pawn in the bot's working copy of the board.</summary>
 /// <param name="StartTile">Tile where the path of the pawn begins.</param>
 /// <param name="Steps">As <see cref="PawnState.Steps"/>.</param>
+/// <param name="StepsBeforeMove">As <see cref="PawnState.StepsBeforeMove"/>.</param>
 /// <param name="ComesBack">The ability has only a cooldown, so a use is not lost for good.</param>
 /// <param name="Effects">Ends of the owner's turn until each status is over, <see cref="Endless"/> when it does not end by itself.</param>
 internal sealed record BotPawn(
@@ -14,6 +15,7 @@ internal sealed record BotPawn(
     int StartTile,
     PawnTraits Traits,
     int? Steps,
+    int? StepsBeforeMove,
     int Stacks,
     bool AbilityReady,
     bool ComesBack,

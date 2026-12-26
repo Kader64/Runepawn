@@ -53,13 +53,20 @@ public readonly record struct PawnRef(int Seat, int Slot);
 
 /// <param name="TurnsLeft">
 /// Turns of the owner of the affected pawn, the number that players see. Decreases at the end of their turn, so an effect applied in that
-/// turn counts it too, unless <see cref="FromNextTurn"/>. <c>null</c> when it does not end by itself.
+/// turn counts it too, unless <see cref="FromNextTurn"/>. An effect that works on the next moves of the pawn, such as speed, has the number of
+/// those moves here instead, and only they decrease it. <c>null</c> when it does not end by itself.
 /// </param>
 /// <param name="Source">Pawn that applied the effect.</param>
 public sealed record StatusEffect(StatusEffectId Id, int? TurnsLeft, PawnRef Source)
 {
     /// <summary>Applied in the turn of the pawn's owner, but this turn does not count. <c>false</c> again when it ends.</summary>
     public bool FromNextTurn { get; init; }
+
+    /// <summary>
+    /// How many times stronger the effect is than usual, e.g. 3 for speed that adds 3 times as many tiles. Players see it as x3, and nothing for 1.
+    /// It does not change while the effect lasts.
+    /// </summary>
+    public int Power { get; init; } = 1;
 }
 
 /// <param name="Steps">Tiles travelled from the start tile: 0 is the start tile, <see cref="Board.HomeSteps"/> is Home, <c>null</c> is StartBase.</param>
@@ -87,6 +94,12 @@ public sealed record PawnState(
 {
     /// <summary>The most stacks the pawn can have in this match. <c>null</c> when there is no limit or its ability collects nothing.</summary>
     public int? MaxStacks { get; init; }
+
+    /// <summary>
+    /// <see cref="Steps"/> before the last move that the pawn's own player made with it: by a roll, a charge or a teleport. What enemies do to the
+    /// pawn is not such a move. <c>null</c> when it has not moved since it left StartBase, or when that move was turned back.
+    /// </summary>
+    public int? StepsBeforeMove { get; init; }
 }
 
 /// <param name="CommanderUsesLeft">For the rest of the match. <c>null</c> as in <see cref="PawnState.AbilityUsesLeft"/>.</param>

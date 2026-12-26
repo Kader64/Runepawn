@@ -357,8 +357,9 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 
     public void SetStacks(PawnRef pawn, int stacks) => _pawns[pawn].SetStacks(stacks);
 
-    public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft) =>
-        _pawns[pawn].SetEffect(effect, turnsLeft);
+    public void SetEffect(PawnRef pawn, StatusEffect effect) => _pawns[pawn].SetEffect(effect);
+
+    public void CountEffect(PawnRef pawn, StatusEffectId effect, int turnsLeft) => _pawns[pawn].CountEffect(effect, turnsLeft);
 
     public void RemoveEffect(PawnRef pawn, StatusEffectId effect) => _pawns[pawn].RemoveEffect(effect);
 

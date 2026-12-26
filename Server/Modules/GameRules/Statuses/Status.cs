@@ -14,6 +14,15 @@ internal abstract class Status
     /// <summary>Nothing can capture the pawn.</summary>
     public virtual bool PreventsCapture => false;
 
+    /// <summary>
+    /// The counter holds moves of the pawn by a roll and not turns, so it waits as long as the pawn stands. An extra roll counts only the
+    /// moves that gave one.
+    /// </summary>
+    public virtual bool CountsMoves => false;
+
+    /// <summary>Tiles added to a move by a roll that starts on the track, for each point of <see cref="StatusEffect.Power"/>. The player cannot skip them.</summary>
+    public virtual int AddedSteps => 0;
+
     /// <summary>After a dice move that did not end in home. The roll is only for this pawn, and only one per turn.</summary>
     public virtual bool GivesExtraRoll => false;
 
@@ -24,14 +33,14 @@ internal abstract class Status
     public virtual void OnExpired(Play play, PawnState pawn, StatusEffect effect) { }
 }
 
-/// <summary>Captures the pawn at the end.</summary>
-internal sealed class Poison : Status
+/// <summary>Captures the pawn at the end: poison, which a 6 cures, and bleeding, which it does not.</summary>
+internal sealed class CapturesAtEnd(CaptureCause cause, bool isCuredBySix) : Status
 {
-    public override bool IsCuredBySix => true;
+    public override bool IsCuredBySix => isCuredBySix;
     public override bool IsStrongerWhenShorter => true;
 
     public override void OnExpired(Play play, PawnState pawn, StatusEffect effect) =>
-        play.Capture(pawn.Pawn, effect.Source, CaptureCause.Poison);
+        play.Capture(pawn.Pawn, effect.Source, cause);
 }
 
 internal sealed class Stunned : Status
@@ -45,16 +54,16 @@ internal sealed class Shield : Status
     public override bool PreventsCapture => true;
 }
 
-/// <summary>Extra rolls that cost nothing.</summary>
 internal sealed class ExtraRoll : Status
 {
+    public override bool CountsMoves => true;
     public override bool GivesExtraRoll => true;
 }
 
-/// <summary>Extra rolls for a while. The pawn is captured at the end, unless it has entered home by then.</summary>
-internal sealed class Rage : Status
+/// <summary>Speed or slowness.</summary>
+/// <param name="steps">Below zero for a shorter move. A pawn that would not move at all has to stay.</param>
+internal sealed class ChangedMove(int steps) : Status
 {
-    public override bool GivesExtraRoll => true;
-
-    public override void OnExpired(Play play, PawnState pawn, StatusEffect effect) => play.Capture(pawn.Pawn, pawn.Pawn, CaptureCause.Rage);
+    public override bool CountsMoves => true;
+    public override int AddedSteps => steps;
 }

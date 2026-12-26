@@ -131,7 +131,7 @@ internal sealed partial record Catalog(
     private sealed record RulesEntry(
         int SureSixAfterTurns, int? TurnLimitFor2Players = null, int? TurnLimitForMorePlayers = null);
 
-    private sealed record EffectsEntry(int SpeedSteps);
+    private sealed record EffectsEntry(int SpeedSteps, int SlowSteps);
 
     private sealed record PawnEntry(PawnTypeId Id, Texts Name, AbilityEntry Ability);
 

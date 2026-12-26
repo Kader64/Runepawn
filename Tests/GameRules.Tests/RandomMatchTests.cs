@@ -110,13 +110,19 @@ public sealed class RandomMatchTests
     private static void CheckState(GameBalance balance, GameState state)
     {
         var souls = balance.Of(Abilities.SoulHarvest).Value($"soulsFor{state.Seats.Count}Players");
-        var longestEffect = new[]
+        var longestMoves = new Dictionary<StatusEffectId, int>
+        {
+            [StatusEffects.ExtraRoll] = balance.Of(Abilities.Rage).Value("extraRolls"),
+            [StatusEffects.Speed] = balance.Of(Abilities.ForwardOrder).Value("speedMoves"),
+            [StatusEffects.Slowed] = Math.Max(balance.Of(Abilities.CallOfTheSea).Value("slowMoves"), balance.Of(Abilities.Backstab).Value("slowMoves")),
+        };
+        var longestTurns = new[]
         {
             balance.Of(Abilities.ToxicShot).Value("poisonTurns"),
             balance.Of(Abilities.Charge).Value("stunTurns") + 1,
             balance.Of(Abilities.Snowball).Value("stunTurns"),
             balance.Of(Abilities.Brew).Value("shieldTurns") + 1,
-            balance.Of(Abilities.Rage).Value("rageTurns"),
+            balance.Of(Abilities.Rage).Value("bleedingTurns"),
             balance.Of(Abilities.RuneOfProtection).Value("shieldTurns") + 1,
         }.Max();
         var rebirth = balance.Of(Abilities.Rebirth);
@@ -131,18 +137,19 @@ public sealed class RandomMatchTests
                 { } steps => Track.Locate(state.Seats.Count, pawn.Pawn.Seat, steps),
             }, pawn.Location);
             Assert.InRange(pawn.Location.Zone == PawnZone.Home ? pawn.Location.Index : 0, 0, Board.PawnsPerPlayer - 1);
+            Assert.True(pawn.StepsBeforeMove is null || pawn.Steps is not null);
             Assert.True(pawn.AbilityUsesLeft is null or >= 0 && pawn.AbilityUsesLeft <= (pawn.AbilityUses ?? 0) || pawn.AbilityUses is null);
             Assert.True(!pawn.LeftBaseThisTurn || pawn.Pawn.Seat == state.ActiveSeat);
             Assert.True(pawn.Effects.Count == 0 || pawn.Location.Zone == PawnZone.Track);
-            Assert.All(pawn.Effects, effect => Assert.True(pawn.Type != Jester || effect.Id == StatusEffects.Shield));
-            Assert.True(pawn.Type == Berserker || pawn.Effects.All(effect => effect.Id != StatusEffects.Rage));
+            Assert.All(pawn.Effects, effect => Assert.True(pawn.Type != Jester || effect.Id == StatusEffects.Shield || effect.Id == StatusEffects.Speed));
+            Assert.True(pawn.Type == Berserker || pawn.Effects.All(effect => effect.Id != StatusEffects.Bleeding));
             Assert.Equal(pawn.Effects.Count, pawn.Effects.DistinctBy(effect => effect.Id).Count());
             Assert.Equal(pawn.Type == SoulCollector ? souls : pawn.Type == Phoenix ? (int?)stacksOfPhoenix : null, pawn.MaxStacks);
             Assert.True(pawn.Stacks == 0 || (pawn.Location.Zone != PawnZone.StartBase && ((pawn.Type == SoulCollector && pawn.Stacks < souls) || (pawn.Type == Phoenix && pawn.Stacks <= stacksOfPhoenix))));
             Assert.All(pawn.Effects, effect =>
             {
-                Assert.Equal(effect.Id == StatusEffects.ExtraRoll, effect.TurnsLeft is null);
-                if (effect.TurnsLeft is { } turns) Assert.InRange(turns, 1, longestEffect);
+                Assert.Equal((SoulCollector, StatusEffects.ExtraRoll) == (pawn.Type, effect.Id), effect.TurnsLeft is null);
+                if (effect.TurnsLeft is { } left) Assert.InRange(left, 1, longestMoves.GetValueOrDefault(effect.Id, longestTurns));
                 else Assert.Equal((SoulCollector, StatusEffects.ExtraRoll, 0), (pawn.Type, effect.Id, pawn.Stacks));
             });
         }
@@ -156,7 +163,7 @@ public sealed class RandomMatchTests
 
         var objects = state.Traps.Select(trap => (trap.Owner, trap.TrackIndex, Type: Trapper))
             .Concat(state.Fires.Select(fire => (fire.Owner, fire.TrackIndex, Type: Inferno))).ToArray();
-        Assert.All(state.Fires, fire => Assert.InRange(fire.TurnsLeft, 1, balance.Of(Abilities.EternalFlame).Value("fireTurns")));
+        Assert.All(state.Fires, fire => Assert.InRange(fire.TurnsLeft, 1, balance.Of(Abilities.EternalFlame).ByPlayers("fireTurns")[state.Seats.Count]));
         foreach (var (ownerRef, trackIndex, type) in objects)
         {
             var owner = state.Seats[ownerRef.Seat].Pawns[ownerRef.Slot];

@@ -26,15 +26,21 @@ internal sealed class BoardBuilder(int players = 2)
         return this;
     }
 
+    public BoardBuilder MovedFrom(int seat, int slot, int steps)
+    {
+        _pawns[seat][slot] = _pawns[seat][slot] with { StepsBeforeMove = steps };
+        return this;
+    }
+
     public BoardBuilder WithEffect(int seat, int slot, StatusEffectId effect, int turns)
     {
         _pawns[seat][slot] = _pawns[seat][slot] with { Effects = [new StatusEffect(effect, turns, new PawnRef(seat == 0 ? 1 : 0, 0))] };
         return this;
     }
 
-    public BoardBuilder WithCooldownAbility(int seat, int slot)
+    public BoardBuilder WithCooldownAbility(int seat, int slot, int left = 0)
     {
-        _pawns[seat][slot] = _pawns[seat][slot] with { AbilityCooldownTurns = 3 };
+        _pawns[seat][slot] = _pawns[seat][slot] with { AbilityCooldownTurns = 3, AbilityCooldownLeft = left };
         return this;
     }
 

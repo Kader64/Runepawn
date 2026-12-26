@@ -444,6 +444,20 @@ def ability_grappling_hook():
 
 
 @sound
+def ability_forward_order():
+    m = Mix(1.45, 37)
+    # Three rising notes of a bosun's whistle, then a rush of air.
+    for i, pitch in enumerate((1050, 1320, 1760)):
+        at, seconds = .04 + i * .15, .15 if i < 2 else .42
+        m.add(at, swell(glide(pitch * .92, pitch, seconds, .3), .3), .42)
+        m.add(at, swell(glide(pitch * 1.84, pitch * 2, seconds, .3), .3), .10)
+        m.add(at, swell(m.noise(seconds, 1800, 6000), .2), .07)
+    m.add(.36, swell(m.noise(.6, 400, 3200), .25), .45)
+    m.add(.40, decay(glide(170, 75, .3), .08), .7)
+    return room(m.data, .6)
+
+
+@sound
 def commander_herald():
     m = Mix(1.8, 23)
     for at, length, step in ((0, .12, -12), (.15, .12, -12), (.30, .20, -5), (.55, .85, 0)):  # a fanfare in two voices

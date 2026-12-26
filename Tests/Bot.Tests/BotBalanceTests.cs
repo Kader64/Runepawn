@@ -9,7 +9,7 @@ public sealed class BotBalanceTests
     {
         var balance = BotBalance.Load();
 
-        Assert.All([balance.PoisonTurns, balance.PullRange, balance.StunTurns, balance.SnowballStunTurns, balance.RageTurns, balance.PushSteps, balance.RuneShieldTurns, balance.CannonPushSteps, balance.CannonStunTurns, .. balance.Souls.Values],
+        Assert.All([balance.PoisonTurns, balance.PullRange, balance.StunTurns, balance.SnowballStunTurns, balance.RageRolls, balance.BleedingTurns, balance.BackstabSlowMoves, balance.RuneShieldTurns, balance.CannonPushSteps, balance.CannonStunTurns, balance.OrderTiles, .. balance.Souls.Values],
             number => Assert.True(number > 0));
         Assert.InRange(balance.StarvationCaptures(3), 1, 3);
     }
@@ -29,20 +29,24 @@ public sealed class BotBalanceTests
                 { "ability": { "id": "soul_harvest", "values": { "soulsFor2Players": 15, "soulsFor3Players": 25, "soulsFor4Players": 35 } } },
                 { "ability": { "id": "charge", "values": { "stunTurns": 16 } } },
                 { "ability": { "id": "snowball", "values": { "stunTurns": 17 } } },
-                { "ability": { "id": "rage", "values": { "rageTurns": 18 } } },
+                { "ability": { "id": "rage", "values": { "extraRolls": 18, "bleedingTurns": 19 } } },
+                { "ability": { "id": "backstab", "values": { "slowMoves": 20 } } },
                 { "ability": { "id": "rebirth", "values": { "chance": 20, "chancePerStack": 30 } } },
                 { "ability": { "id": "starvation", "values": { "captures": {{captures}} } } },
-                { "ability": { "id": "turn_back_time", "values": { "steps": 21 } } },
                 { "ability": { "id": "rune_of_protection", "values": { "shieldTurns": 22 } } },
-                { "ability": { "id": "cannonball", "values": { "pushSteps": 23, "stunTurns": 24 } } }
-              ]
+                { "ability": { "id": "cannonball", "values": { "pushSteps": 23, "stunTurns": 24 } } },
+                { "ability": { "id": "forward_order", "values": { "speedPower": 3, "speedMoves": 2 } } }
+              ],
+              "effects": { "speedSteps": 5 }
             }
             """);
 
         Assert.Equal((11, 14, 15, 16),
             (balance.PoisonTurns, balance.PullRange, balance.Souls[2], balance.StunTurns));
-        Assert.Equal((17, 18, 0.2, 0.8, 1), (balance.SnowballStunTurns, balance.RageTurns, balance.RebirthChance(0), balance.RebirthChance(2), balance.RebirthChance(3)));
-        Assert.Equal((21, 22, 23, 24), (balance.PushSteps, balance.RuneShieldTurns, balance.CannonPushSteps, balance.CannonStunTurns));
+        Assert.Equal((18, 19, 20), (balance.RageRolls, balance.BleedingTurns, balance.BackstabSlowMoves));
+        Assert.Equal((17, 0.2, 0.8, 1), (balance.SnowballStunTurns, balance.RebirthChance(0), balance.RebirthChance(2), balance.RebirthChance(3)));
+        Assert.Equal((22, 23, 24), (balance.RuneShieldTurns, balance.CannonPushSteps, balance.CannonStunTurns));
+        Assert.Equal(30, balance.OrderTiles);
         Assert.Equal((25, 35), (balance.Souls[3], balance.Souls[4]));
         Assert.Equal(captured, balance.StarvationCaptures(pawns));
     }

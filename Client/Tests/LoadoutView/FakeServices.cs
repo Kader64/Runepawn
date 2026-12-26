@@ -37,6 +37,7 @@ internal static class FakeServices
             FakeLoadoutClient.Pawn(PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active, null, 7),
             FakeLoadoutClient.Pawn(PawnTypes.Cannoneer, Abilities.Cannonball, AbilityKind.ActiveTurn, null, 3),
             FakeLoadoutClient.Pawn(PawnTypes.Boatswain, Abilities.GrapplingHook, AbilityKind.Active, null, 3, 2, 1),
+            FakeLoadoutClient.Pawn(PawnTypes.Captain, Abilities.ForwardOrder, AbilityKind.Active, 2),
         ]);
         client.OwnedPawns.AddRange(client.MorePawns.Select(pawn => pawn.Id));
     }
@@ -49,7 +50,7 @@ internal static class FakeServices
         new(new PawnSetId("mages"), "set.mages.name", "#3f86f5", [PawnTypes.Wizard, PawnTypes.Alchemist, PawnTypes.Chronomancer, PawnTypes.Runemage], []),
         new(new PawnSetId("court"), "set.court.name", "#f2b04a", [PawnTypes.Poisoner, PawnTypes.Jester, PawnTypes.Assassin, PawnTypes.Chivalry], []),
         new(new PawnSetId("doom"), "set.doom.name", "#6b7ea8", [PawnTypes.Famine, PawnTypes.SoulCollector], []),
-        new(new PawnSetId("pirates"), "set.pirates.name", "#1f9fa8", [PawnTypes.Trapper, PawnTypes.Cannoneer, PawnTypes.Boatswain], []),
+        new(new PawnSetId("pirates"), "set.pirates.name", "#1f9fa8", [PawnTypes.Trapper, PawnTypes.Cannoneer, PawnTypes.Boatswain, PawnTypes.Captain], []),
     ]);
 
     private static bool _textsLoaded;

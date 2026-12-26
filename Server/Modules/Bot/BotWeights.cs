@@ -40,11 +40,20 @@ internal sealed record BotWeights
     /// <summary>What a turn lost by a stunned pawn costs its owner.</summary>
     public double StunnedTurn { get; init; } = 1;
 
+    /// <summary>What a shorter move costs the owner of a slowed pawn: the lost tile, and the chance that the pawn cannot move at all.</summary>
+    public double SlowedMove { get; init; } = 1.2;
+
+    /// <summary>What each tile of a longer move is worth: the tile, and one more move that may capture.</summary>
+    public double SpeedTile { get; init; } = 1.2;
+
+    /// <summary>What it is worth to have an ability back before the end of its cooldown.</summary>
+    public double Renewal { get; init; } = 2;
+
     /// <summary>What a potion of the Alchemist is worth.</summary>
     public double Potion { get; init; } = 2;
 
-    /// <summary>What the chance of an extra roll is worth to a raging Berserker, for each turn.</summary>
-    public double RageTurn { get; init; } = 1.5;
+    /// <summary>What an extra roll with an end is worth, for each move that gives one.</summary>
+    public double ExtraRoll { get; init; } = 1.5;
 
     /// <summary>Extra cost of an ability that takes the place of the roll.</summary>
     public double LostTurn { get; init; } = 6;

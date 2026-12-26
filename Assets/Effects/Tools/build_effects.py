@@ -349,13 +349,21 @@ def status_shield():
     e.save()
 
 
-def status_rage():
-    e = Effect("status_rage", 1.2, loop=True)
-    part(e, "Ring", e.picture("rage", FLAT, False, False, (RAGE, 1)), at=(0.0, .05, 0.0), size=1.42)
-    e.track("Ring", "rotation", [(0, (0.0, 0.0, 0.0)), (1.2, (0.0, -2 * math.pi / 14 * 3, 0.0))])
-    pulse(e, "Ring", 1.36, 1.52)
-    part(e, "Beam", e.picture("beam", BEAM, True, False, (RAGE, .55)), at=(0.0, .02, 0.0), size=1.6)
-    pulse(e, "Beam", 1.45, 1.8)
+def status_bleeding():
+    e = Effect("status_bleeding", 1.8, loop=True)
+    # No ring: a red ring already means a pawn that can be aimed at.
+    part(e, "Glow", e.picture("glow", FLAT, False, False, ("#a3122a", 1)), at=(0.0, .05, 0.0), size=2.8)
+    part(e, "Beam", e.picture("beam", BEAM, True, False, (RAGE, .5)), at=(0.0, .02, 0.0), size=1.6)
+    pulse(e, "Beam", 1.45, 1.75)
+    drop, count, steps = e.picture("drop", SPRITE, False, False, (RAGE, 1)), 6, 12
+    for i in range(count):
+        a, way = 2 * math.pi * i * 2 / count + i, []
+        part(e, f"Drop{i}", drop, size=.3)
+        for step in range(steps + 1):  # each one falls once in a loop, faster and faster, and starts again while it is too small to be seen
+            phase = (step / steps + round(i * steps / count) / steps) % 1
+            way.append((1.8 * step / steps, phase))
+        e.track(f"Drop{i}", "position", [(t, (.54 * math.sin(a), 1.2 - 1.1 * p * p, .54 * math.cos(a))) for t, p in way])
+        e.track(f"Drop{i}", "scale", [(t, (max(.01, math.sin(math.pi * p)) * (.26 + .05 * (i % 3)),) * 3) for t, p in way])
     e.save()
 
 
@@ -535,6 +543,23 @@ def ability_grappling_hook():
     e.save()
 
 
+def ability_forward_order():
+    e = Effect("ability_forward_order", 1.5, .4, "target")
+    # Gold arrows shoot up through the pawn, one after another, and leave it light and fast.
+    ground_ring(e, "RingStart", GOLD, 2.2, .4)
+    for i in range(3):
+        start = .08 + i * .16
+        part(e, f"Arrow{i}", e.picture("chevron", SPRITE, False, True, (GOLD if i < 2 else WHITE, 1)), at=(0.0, .3, 0.0))
+        e.track(f"Arrow{i}", "position", [(0, (0.0, .3, 0.0)), (start, (0.0, .3, 0.0)), (start + .5, (0.0, 2.3, 0.0), .6)])
+        e.track(f"Arrow{i}", "scale", [(0, (.2, .2, .2)), (start, (.2, .2, .2)), (start + .14, (1.25, 1.25, 1.25)), (start + .34, (1.25, 1.25, 1.25)), (start + .5, (.1, .1, .1))])
+        e.track(f"Arrow{i}", "visible", [(0, "false"), (start, "true"), (start + .5, "false")], steps=True)
+    flash(e, GOLD, 2.6, .35, start=.4)
+    ground_ring(e, "Ring", SPEED, 3.0, .5, start=.42)
+    e.particles("Sparkles", e.picture("sparkle", SPRITE, True, True), FADE(WHITE, GOLD), .8, 12, (.28, .45), POP, (0.0, .2, 0.0), .4, spread=14,
+                speed=(1.8, 3.0), area=("ring", .5, .3, .05), uneven=.2)
+    e.save()
+
+
 def commander_herald():
     e = Effect("commander_herald", 1.8, .55)
     # Three waves of the horn, then the light in which the next die falls.
@@ -572,7 +597,7 @@ def dice_lucky():
 for build in (pawn_move, pawn_capture, pawn_leave_base, confetti, ability_scent, ability_fools_immunity,
               ability_teleport, ability_toxic_shot, ability_place_trap, ability_backstab,
               ability_eternal_flame, ability_soul_harvest, ability_charge, ability_starvation, ability_call_of_the_sea,
-              dice_roll, commander_oracle, status_stunned, status_shield, status_rage, status_poison, ability_rage, ability_snowball, ability_rebirth, ability_brew,
-              ability_ancestral_spirits, ability_turn_back_time, ability_rune_of_protection, ability_cannonball, ability_grappling_hook,
+              dice_roll, commander_oracle, status_stunned, status_shield, status_bleeding, status_poison, ability_rage, ability_snowball, ability_rebirth, ability_brew,
+              ability_ancestral_spirits, ability_turn_back_time, ability_rune_of_protection, ability_cannonball, ability_grappling_hook, ability_forward_order,
               commander_herald, dice_lucky):
     build()

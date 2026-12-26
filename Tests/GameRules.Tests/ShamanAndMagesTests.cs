@@ -40,40 +40,75 @@ public sealed class ShamanAndMagesTests
     // Chronomancer
 
     [Fact]
-    public void Chronomancer_sends_an_enemy_back_and_does_not_use_the_turn()
+    public void Chronomancer_turns_back_the_last_move_whatever_was_rolled()
     {
         var game = new Scenario([Chronomancer]);
         var (chronomancer, enemy) = (game.Mine(Chronomancer), game.Theirs(Wizard));
-        game.OnTrack(chronomancer, 5).OnTrack(enemy, 32).Use(chronomancer, enemy);
+        game.OnTrack(chronomancer, 5).OnTrack(enemy, 26).TurnOf(1).Roll(5).Move(enemy);
+        if (game.State.ActiveSeat == 1) game.Do(new EndTurn());
+        game.Use(chronomancer, enemy);
 
-        game.AssertOnTrack(enemy, 29);
-        Assert.Equal(-3, game.Single<PawnMoved>().Steps);
+        game.AssertOnTrack(enemy, 26);
+        Assert.Equal(-5, game.Single<PawnMoved>().Steps);
         Assert.Equal((0, 0), (game.State.ActiveSeat, game[chronomancer].AbilityUsesLeft));
+        Assert.Null(game[enemy].StepsBeforeMove);
     }
 
     [Fact]
-    public void Chronomancer_cannot_aim_before_the_start_tile_at_a_taken_tile_or_at_a_Jester()
+    public void Chronomancer_can_aim_only_at_a_move_forward_from_a_free_tile_and_not_at_a_Jester()
     {
         var game = new Scenario([Chronomancer], [Jester, Wizard, Poisoner, Trapper]);
-        game.OnTrack(game.Mine(Chronomancer), 5)
-            .OnTrack(game.Theirs(Jester), 32)
-            .At(game.Theirs(Wizard), 2)
-            .OnTrack(game.Theirs(Poisoner), 35)
-            .At(game.Theirs(Trapper), 3);
+        var trapper = game.Theirs(Trapper);
+        game.OnTrack(game.Mine(Chronomancer), 5);
+        // The Jester is immune, the tile of the Wizard is taken by the Trapper, and the Poisoner has jumped back or been pushed.
+        Moved(game, game.Theirs(Jester), 12, 9);
+        Moved(game, game.Theirs(Wizard), 8, 3);
+        Moved(game, game.Theirs(Poisoner), 15, 16);
+        Moved(game, trapper, 3, 0);
 
-        Assert.Equal([game.Theirs(Trapper)], game.Legal.Select(legal => legal.Action).OfType<UseAbility>().Select(use => use.Target!.Value));
-        game.Use(game.Mine(Chronomancer), game.Theirs(Trapper)).AssertOnTrack(game.Theirs(Trapper), EnemyStart);
+        Assert.Equal([trapper], game.Legal.Select(legal => legal.Action).OfType<UseAbility>().Select(use => use.Target!.Value));
+        game.Use(game.Mine(Chronomancer), trapper).AssertOnTrack(trapper, EnemyStart);
+    }
+
+    [Fact]
+    public void Pawn_that_has_just_left_the_base_has_no_move_to_turn_back()
+    {
+        var game = new Scenario([Chronomancer]);
+        var enemy = game.Theirs(Wizard);
+        game.OnTrack(game.Mine(Chronomancer), 5).TurnOf(1).Roll(6).Move(enemy);
+        Assert.Null(game[enemy].StepsBeforeMove);
+
+        game.Roll(2).Move(enemy);
+        Assert.Equal(0, game[enemy].StepsBeforeMove);
+    }
+
+    [Fact]
+    public void Charge_and_teleport_are_moves_too()
+    {
+        var game = new Scenario([Chivalry, Wizard]);
+        game.OnTrack(game.Mine(Chivalry), 4).Use(game.Mine(Chivalry));
+        Assert.Equal(4, game[game.Mine(Chivalry)].StepsBeforeMove);
+
+        game.TurnOf(0).OnTrack(game.Mine(Wizard), 15).Use(game.Mine(Wizard), game.Mine(Chivalry));
+        Assert.Equal(15, game[game.Mine(Wizard)].StepsBeforeMove);
     }
 
     [Fact]
     public void Chronomancer_can_send_an_enemy_into_a_trap()
     {
         var game = new Scenario([Chronomancer, Trapper]);
-        game.OnTrack(game.Mine(Chronomancer), 5).OnTrack(game.Mine(Trapper), 10).WithTrap(game.Mine(Trapper), 29)
-            .OnTrack(game.Theirs(Wizard), 32).Use(game.Mine(Chronomancer), game.Theirs(Wizard));
+        var enemy = game.Theirs(Wizard);
+        game.OnTrack(game.Mine(Chronomancer), 5).OnTrack(game.Mine(Trapper), 10).WithTrap(game.Mine(Trapper), EnemyStart + 9);
+        Moved(game, enemy, 12, 9).Use(game.Mine(Chronomancer), enemy);
 
-        game.AssertInBase(game.Theirs(Wizard));
+        game.AssertInBase(enemy);
         Assert.Equal(CaptureCause.Trap, game.Single<PawnCaptured>().Cause);
+    }
+
+    private static Scenario Moved(Scenario game, PawnRef pawn, int steps, int before)
+    {
+        game.At(pawn, steps);
+        return game.Set(game[pawn] with { StepsBeforeMove = before });
     }
 
     // Runemage

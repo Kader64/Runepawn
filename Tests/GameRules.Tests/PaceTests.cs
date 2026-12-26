@@ -80,9 +80,9 @@ public sealed class PaceTests
 
         var game = new Scenario([Berserker]);
         var berserker = game.Mine(Berserker);
-        game.OnTrack(berserker, 5).Set(game[berserker] with { Effects = [new StatusEffect(StatusEffects.Rage, 1, berserker)], AbilityUsesLeft = 0 })
-            .Roll(1).Move(berserker).Roll(1).Move(berserker);
-        Assert.Equal(CaptureCause.Rage, game.Single<PawnCaptured>().Cause);
+        game.OnTrack(berserker, 5).Set(game[berserker] with { Effects = [new StatusEffect(StatusEffects.Bleeding, 1, berserker)], AbilityUsesLeft = 0 })
+            .Roll(1).Move(berserker);
+        Assert.Equal(CaptureCause.Bleeding, game.Single<PawnCaptured>().Cause);
         Assert.Equal([0, 0], game.State.Seats.Select(seat => seat.Captures));
     }
 
