@@ -87,6 +87,24 @@ def runes():
     return svg(W, H, f'<rect width="{W}" height="{H}" fill="#231640"/>' + _rune_pattern())
 
 
+def bricks():
+    """A straight brick wall in the colors of the shop, behind the room of friends. It is quiet, because blocks lie over it."""
+    stone, light, dark, joint, edge = "#2f6468", "#3a7476", "#28585c", "#1d4549", "#5a9a96"
+    width, height, gap, cut = 216, 100, 8, 10
+    rnd = random.Random(5)
+    body = f'<rect width="{W}" height="{H}" fill="{joint}"/>'
+    for row in range(H // height):
+        for column in range(-1, W // width + 1):
+            x, y = column * width + row % 2 * width // 2, row * height
+            left, right, top, bottom = x + gap / 2, x + width - gap / 2, y + gap / 2, y + height - gap / 2
+            fill = rnd.choices((stone, light, dark), (5, 2, 2))[0]
+            body += (f'<path d="M{left + cut} {top}H{right - cut}L{right} {top + cut}V{bottom - cut}L{right - cut} {bottom}H{left + cut}L{left} {bottom - cut}V{top + cut}Z" fill="{fill}"/>'
+                     f'<path d="M{left + cut} {top + 3}H{right - cut}" stroke="{edge}" stroke-width="4" stroke-opacity=".4" stroke-linecap="round"/>')
+    defs = ('<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">'
+            + "".join(f'<stop offset="{o}" stop-color="{OUTLINE}" stop-opacity="{a}"/>' for o, a in ((0, .45), (.35, .12), (.65, .12), (1, .6))) + "</linearGradient>")
+    return svg(W, H, body + f'<rect width="{W}" height="{H}" fill="url(#shade)"/>', defs)
+
+
 def loadout():
     defs = ('<linearGradient id="base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a48"/><stop offset="1" stop-color="#1b1133"/></linearGradient>'
             '<radialGradient id="light" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#5a3a8c"/><stop offset="1" stop-color="#5a3a8c" stop-opacity="0"/></radialGradient>')

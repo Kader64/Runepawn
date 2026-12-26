@@ -47,6 +47,7 @@ internal sealed partial class RoomPage : DesignedPage
 
     public override void _Ready()
     {
+        AddChild(new ScreenBackground { Name = "Background", Texture = Look.Ui(UiNames.BackgroundBricks), MovesWithPage = true });
         var header = new ScreenHeader { Name = "Header", Title = "menu.room.title" };
         AddChild(header);
         var leave = new TouchButton { Name = "LeaveRoom", Text = "menu.room.leave", FocusMode = FocusModeEnum.None };

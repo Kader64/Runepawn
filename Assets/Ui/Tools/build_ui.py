@@ -377,7 +377,7 @@ def theme():
 
 if __name__ == "__main__":
     UI.mkdir(parents=True, exist_ok=True)
-    for name in ("menu", "loadout", "runes", "match"):
+    for name in ("menu", "loadout", "runes", "bricks", "match"):
         save(f"background_{name}", getattr(backgrounds, name)())
     for name in icons.ICONS:
         save(name, icons.icon(name), scale=2.0 if name != "slider_knob" else 1.0)
