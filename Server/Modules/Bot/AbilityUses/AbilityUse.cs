@@ -95,6 +95,20 @@ internal sealed class ShieldAlly(int turns) : AbilityUse
     }
 }
 
+/// <summary>Makes the next move of an own pawn longer and gives it its ability back. The worth is not lost on the last tiles before home.</summary>
+/// <param name="tiles">Added to the move.</param>
+internal sealed class SpeedUpAlly(int tiles, BotWeights weights) : AbilityUse
+{
+    public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
+    {
+        if (use.Target is not { } target || after[target] is not { IsOnTrack: true, Steps: { } steps } ally) return false;
+        // Any roll moves the pawn at least 1 tile, and home stops it. A pawn that is already fast gets nothing more.
+        var gained = ally.TurnsOf(StatusEffects.Speed) is null ? Math.Min(tiles, Board.HomeSteps - steps - 1) : 0;
+        after.AddWorth(gained * weights.SpeedTile + (ally is { AbilityReady: false, ComesBack: true } ? weights.Renewal : 0));
+        return true;
+    }
+}
+
 /// <summary>Sends an enemy back to where it stood before its last move.</summary>
 internal sealed class TurnBackMove : AbilityUse
 {

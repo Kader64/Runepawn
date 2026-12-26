@@ -33,5 +33,5 @@ internal sealed class ShieldMovedPawn(int turns) : WaitingEffect
 /// <summary>Ends the cooldown of the pawn's ability. It does nothing for a pawn without one.</summary>
 internal sealed class RenewAbility : WaitingEffect
 {
-    public override void Apply(Play play, PawnRef pawn) => play.Update(play.Pawn(pawn) with { AbilityCooldownLeft = 0 });
+    public override void Apply(Play play, PawnRef pawn) => play.EndCooldown(pawn);
 }

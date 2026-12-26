@@ -149,8 +149,8 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         if (pawn.Steps is { } steps)
         {
             // Speed that waited for the pawn does not add up with speed that it already has.
-            var statuses = pawn.Effects.Select(effect => effect.Id).Union(WaitingEffectsOf(pawn).Select(effect => effect.DuringMove).OfType<StatusEffectId>());
-            var rolled = roll + statuses.Sum(status => rules.Statuses[status].AddedSteps);
+            var waiting = WaitingEffectsOf(pawn).Select(effect => effect.DuringMove).OfType<StatusEffectId>().Except(pawn.Effects.Select(effect => effect.Id));
+            var rolled = roll + pawn.Effects.Sum(effect => StatusOf(effect).AddedSteps * effect.Power) + waiting.Sum(status => rules.Statuses[status].AddedSteps);
             // A slowed pawn has nowhere to go after a 1.
             if (rolled + bonus <= 0) return null;
             // Home needs no exact roll: a pawn that would go past it enters it.
@@ -233,7 +233,7 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
     /// <summary>A pawn has every status at most once. Of two the stronger one stays, and the new one when they are equal.</summary>
     public void AddEffect(PawnRef pawn, StatusEffect effect)
     {
-        if (Pawn(pawn).Effects.Any(old => old.Id == effect.Id && Strength(old) > Strength(effect))) return;
+        if (Pawn(pawn).Effects.Any(old => old.Id == effect.Id && Strength(old).CompareTo(Strength(effect)) > 0)) return;
 
         RemoveEffect(pawn, effect.Id, EffectRemovalReason.Expired);
         var current = Pawn(pawn);
@@ -242,14 +242,16 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
     }
 
     /// <summary>The pawn does not have this effect, or it has a weaker one.</summary>
-    public bool IsStrongerThanNow(PawnRef pawn, StatusEffect effect) => Pawn(pawn).Effects.All(old => old.Id != effect.Id || Strength(old) < Strength(effect));
+    public bool IsStrongerThanNow(PawnRef pawn, StatusEffect effect) => Pawn(pawn).Effects.All(old => old.Id != effect.Id || Strength(old).CompareTo(Strength(effect)) < 0);
 
-    /// <summary>To compare two effects of the same kind: usually the longer one is stronger.</summary>
-    private double Strength(StatusEffect effect)
+    /// <summary>To compare two effects of the same kind: first by the power, and then the longer one is usually stronger.</summary>
+    private (int Power, double Length) Strength(StatusEffect effect)
     {
         var endsOfTurn = effect.TurnsLeft + (effect.FromNextTurn ? 1 : 0) ?? double.PositiveInfinity;
-        return StatusOf(effect).IsStrongerWhenShorter ? -endsOfTurn : endsOfTurn;
+        return (effect.Power, StatusOf(effect).IsStrongerWhenShorter ? -endsOfTurn : endsOfTurn);
     }
+
+    public void EndCooldown(PawnRef pawn) => Update(Pawn(pawn) with { AbilityCooldownLeft = 0 });
 
     /// <summary>Takes one turn or move from an effect with an end, and ends it after the last one.</summary>
     public void CountDown(PawnRef pawn, StatusEffect effect)

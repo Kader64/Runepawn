@@ -93,6 +93,9 @@ internal sealed class Characters
         Value(Contracts.Common.Abilities.Cannonball, "stunTurns", 1);
         Limit(Contracts.Common.Abilities.GrapplingHook, uses: 2);
         Value(Contracts.Common.Abilities.GrapplingHook, "range", 5);
+        Limit(Contracts.Common.Abilities.ForwardOrder, uses: 2);
+        Value(Contracts.Common.Abilities.ForwardOrder, "speedPower", 3);
+        Value(Contracts.Common.Abilities.ForwardOrder, "speedMoves", 1);
         file["effects"]!["speedSteps"] = 2;
         file["effects"]!["slowSteps"] = 1;
         file["rules"]!["sureSixAfterTurns"] = 3;

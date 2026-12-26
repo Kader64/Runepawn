@@ -84,12 +84,12 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
                 break;
 
             case EffectApplied applied:
-                stage.SetEffect(applied.Pawn, applied.Effect.Id, applied.Effect.TurnsLeft);
+                stage.SetEffect(applied.Pawn, applied.Effect);
                 await stage.WaitAsync(MatchTuning.EffectSeconds, cancellation);
                 break;
 
             case EffectTicked ticked:
-                stage.SetEffect(ticked.Pawn, ticked.Effect, ticked.TurnsLeft);
+                stage.CountEffect(ticked.Pawn, ticked.Effect, ticked.TurnsLeft);
                 break;
 
             case EffectRemoved removed:

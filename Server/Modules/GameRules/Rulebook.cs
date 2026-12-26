@@ -78,6 +78,8 @@ internal sealed record Rulebook(
                 balance.Of(AbilityIds.Cannonball).Value("stunTurns"))),
             [PawnTypes.Boatswain] = Active(AbilityIds.GrapplingHook, Targets.EnemiesOnTrack,
                 new PullPast(balance.Of(AbilityIds.GrapplingHook).Value("range"))),
+            [PawnTypes.Captain] = Active(AbilityIds.ForwardOrder, Targets.OwnOnTrack,
+                new SpeedUpAlly(balance.Of(AbilityIds.ForwardOrder).Value("speedPower"), balance.Of(AbilityIds.ForwardOrder).Value("speedMoves"))),
         };
         var commanders = new Dictionary<CommanderId, Commander>
         {

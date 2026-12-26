@@ -61,6 +61,12 @@ public sealed record StatusEffect(StatusEffectId Id, int? TurnsLeft, PawnRef Sou
 {
     /// <summary>Applied in the turn of the pawn's owner, but this turn does not count. <c>false</c> again when it ends.</summary>
     public bool FromNextTurn { get; init; }
+
+    /// <summary>
+    /// How many times stronger the effect is than usual, e.g. 3 for speed that adds 3 times as many tiles. Players see it as x3, and nothing for 1.
+    /// It does not change while the effect lasts.
+    /// </summary>
+    public int Power { get; init; } = 1;
 }
 
 /// <param name="Steps">Tiles travelled from the start tile: 0 is the start tile, <see cref="Board.HomeSteps"/> is Home, <c>null</c> is StartBase.</param>

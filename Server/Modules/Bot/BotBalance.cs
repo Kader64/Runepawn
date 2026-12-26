@@ -20,11 +20,12 @@ namespace Runepawn.Server.Bot;
 /// <param name="BackstabSlowMoves">Moves of an enemy that an Assassin makes shorter.</param>
 /// <param name="CannonPushSteps">Tiles that a cannonball sends an enemy back.</param>
 /// <param name="CannonStunTurns">Turns that a pawn hit by a cannonball loses.</param>
+/// <param name="OrderTiles">Tiles that a Captain adds to the next moves of a pawn, all together.</param>
 /// <param name="StarvationCaptures">How many of the given number of pawns a Famine captures.</param>
 internal sealed record BotBalance(
     int PoisonTurns, int PullRange, IReadOnlyDictionary<int, int> Souls, int StunTurns,
     int SnowballStunTurns, int RageRolls, int BleedingTurns, Func<int, double> RebirthChance, int RuneShieldTurns,
-    int BackstabSlowMoves, int CannonPushSteps, int CannonStunTurns,
+    int BackstabSlowMoves, int CannonPushSteps, int CannonStunTurns, int OrderTiles,
     Func<int, int> StarvationCaptures)
 {
     private const string FileName = "characters.json";
@@ -57,6 +58,7 @@ internal sealed record BotBalance(
             Number(Abilities.Backstab, "slowMoves"),
             Number(Abilities.Cannonball, "pushSteps"),
             Number(Abilities.Cannonball, "stunTurns"),
+            Number(Abilities.ForwardOrder, "speedPower") * Number(Abilities.ForwardOrder, "speedMoves") * file.RootElement.GetProperty("effects").GetProperty("speedSteps").GetInt32(),
             Amount(Value(Abilities.Starvation, "captures")));
 
         JsonElement Value(AbilityId ability, string name) => abilities[ability].GetProperty("values").GetProperty(name);

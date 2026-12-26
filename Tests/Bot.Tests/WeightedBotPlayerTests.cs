@@ -335,6 +335,21 @@ public sealed class WeightedBotPlayerTests
     }
 
     [Fact]
+    public void Captain_speeds_up_a_pawn_that_can_use_it()
+    {
+        // The other pawn is right before home and gains nothing.
+        var view = new BoardBuilder().With(0, 0, Home - 1, PawnTypes.Captain).With(0, 1, 12).View(TurnPhase.BeforeRoll);
+        AlwaysChooses(Ability(0, Own(1)), view, Ability(0, Own(0)), Roll);
+
+        // Renewal matters when both can use the speed.
+        var waiting = new BoardBuilder().With(0, 0, 5, PawnTypes.Captain).With(0, 1, 12, PawnTypes.Snowman).WithCooldownAbility(0, 1, 3).View(TurnPhase.BeforeRoll);
+        AlwaysChooses(Ability(0, Own(1)), waiting, Ability(0, Own(0)), Roll);
+
+        var fast = new BoardBuilder().With(0, 0, 5, PawnTypes.Captain).WithEffect(0, 0, StatusEffects.Speed, 1).View(TurnPhase.BeforeRoll);
+        AlwaysChooses(Roll, fast, Ability(0, Own(0)));
+    }
+
+    [Fact]
     public void Cannoneer_shoots_only_when_it_saves_a_pawn()
     {
         // The enemy ahead is about to capture an advanced pawn, which the shot stuns it out of.

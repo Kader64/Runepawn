@@ -81,7 +81,8 @@ internal sealed class FakeStage : IMatchStage
 
     public Task UseCommanderAsync(int seat, CommanderId commander, PawnRef? pawn, PawnRef? target, CancellationToken cancellation) => Play($"commander {commander}", cancellation);
 
-    public void SetEffect(PawnRef pawn, StatusEffectId effect, int? turnsLeft) => Effects[(pawn, effect)] = turnsLeft;
+    public void SetEffect(PawnRef pawn, StatusEffect effect) => Effects[(pawn, effect.Id)] = effect.TurnsLeft;
+    public void CountEffect(PawnRef pawn, StatusEffectId effect, int turnsLeft) => Effects[(pawn, effect)] = turnsLeft;
 
     public void RemoveEffect(PawnRef pawn, StatusEffectId effect) => Effects.Remove((pawn, effect));
 

@@ -14,7 +14,7 @@ internal sealed partial class PawnPiece : Node3D
 
     private readonly EffectCounter _counter = new() { Position = new Vector3(0, 1.98f, 0.2f) };
     private int _stacks;
-    private readonly Dictionary<StatusEffectId, int?> _effects = [];
+    private readonly Dictionary<StatusEffectId, StatusEffect> _effects = [];
     /// <summary>The scenes around the pawn, only for effects that have one.</summary>
     private readonly Dictionary<StatusEffectId, Node3D> _loops = [];
     private readonly Node3D _model;
@@ -53,11 +53,17 @@ internal sealed partial class PawnPiece : Node3D
     /// <summary>At rest every pawn looks at the player, so its head can be recognized.</summary>
     public void FacePlayer() => Face(Vector3.Back);
 
-    /// <param name="turnsLeft"><c>null</c> when the effect does not end by itself.</param>
-    public void SetEffect(StatusEffectId effect, int? turnsLeft)
+    public void SetEffect(StatusEffect effect)
     {
-        _effects[effect] = turnsLeft;
-        ShowLoop(effect);
+        _effects[effect.Id] = effect;
+        ShowLoop(effect.Id);
+        ShowCounter();
+    }
+
+    public void CountEffect(StatusEffectId effect, int turnsLeft)
+    {
+        if (!_effects.TryGetValue(effect, out var counted)) return;
+        _effects[effect] = counted with { TurnsLeft = turnsLeft };
         ShowCounter();
     }
 
@@ -72,7 +78,7 @@ internal sealed partial class PawnPiece : Node3D
     public void ShowEffects(IReadOnlyList<StatusEffect> effects)
     {
         foreach (var gone in _effects.Keys.Except(effects.Select(effect => effect.Id)).ToList()) RemoveEffect(gone);
-        foreach (var effect in effects) SetEffect(effect.Id, effect.TurnsLeft);
+        foreach (var effect in effects) SetEffect(effect);
     }
 
     public void ClearEffects() => ShowEffects([]);
@@ -103,8 +109,8 @@ internal sealed partial class PawnPiece : Node3D
     /// <summary>Nothing happens to a pawn in home anymore, so nothing is counted above it.</summary>
     private void ShowCounter()
     {
-        if (Location.Zone == PawnZone.Home) _counter.Show(new Dictionary<StatusEffectId, int?>());
-        else _counter.Show(_effects, _stacks, MaxStacks);
+        if (Location.Zone == PawnZone.Home) _counter.Show([]);
+        else _counter.Show([.. _effects.Values], _stacks, MaxStacks);
     }
 
     private void ShowLoop(StatusEffectId effect)

@@ -90,7 +90,11 @@ internal sealed partial class PawnCard : HBoxContainer
         if (definition is not null) details.Add(_localizer.Translate("matchview.kind." + definition.Ability.Kind));
         if (pawn.AbilityCooldownLeft > 0) details.Add(_localizer.Translate("matchview.card.cooldown", pawn.AbilityCooldownLeft));
         if (pawn.Stacks > 0 && pawn.Location.Zone != PawnZone.Home) details.Add(_localizer.Translate("matchview.card.stacks", pawn.MaxStacks is { } max ? $"{pawn.Stacks}/{max}" : pawn.Stacks));
-        foreach (var effect in pawn.Effects) details.Add(_localizer.Translate($"matchview.card.{effect.Id}", effect.TurnsLeft?.ToString() ?? EffectCounter.EndlessSign));
+        foreach (var effect in pawn.Effects)
+        {
+            var turns = effect.TurnsLeft?.ToString() ?? EffectCounter.EndlessSign;
+            details.Add(_localizer.Translate($"matchview.card.{effect.Id}", effect.Power > 1 ? $"{turns} ({EffectCounter.PowerSign}{effect.Power})" : turns));
+        }
         _details.Text = string.Join(" · ", details);
 
         _description.Text = definition is null ? "" : Effect(_translate(definition.Ability.DescriptionKey));

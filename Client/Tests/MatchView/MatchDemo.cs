@@ -64,7 +64,7 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
                     0 => [new(StatusEffects.ExtraRoll, null, p.Pawn), new(StatusEffects.Poison, 4, p.Pawn)],
                     1 => [new(StatusEffects.ExtraRoll, 3, p.Pawn), new(StatusEffects.Bleeding, 3, p.Pawn)],
                     2 => [new(StatusEffects.Slowed, 1, p.Pawn)],
-                    _ => [new(StatusEffects.Shield, 1, p.Pawn), new(StatusEffects.Speed, 1, p.Pawn)],
+                    _ => [new(StatusEffects.Shield, 1, p.Pawn), new(StatusEffects.Speed, 1, p.Pawn) { Power = 3 }],
                 },
             })] })] } };
 

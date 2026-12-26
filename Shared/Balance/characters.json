@@ -286,6 +286,21 @@
         "cooldownTurns": { "2": 3, "3": 2, "4": 1 },
         "values": { "range": 5 }
       }
+    },
+    {
+      "id": "captain",
+      "name": { "en": "Captain", "pl": "Kapitan" },
+      "ability": {
+        "id": "forward_order",
+        "kind": "Active",
+        "name": { "en": "Order: Forward!", "pl": "Rozkaz: Naprzód!" },
+        "description": {
+          "en": "Gives any of your pawns on the track **Speed x{speedPower}** and **Renewal**.\n- Also to the Captain itself.\n- **Speed x{speedPower}:** its next move is {speedPower} tiles longer.\n> **Renewal:** ends the cooldown of the pawn's ability.",
+          "pl": "Daje dowolnemu twojemu pionkowi na trasie **szybkość x{speedPower}** i **odnowienie**.\n- Także samemu Kapitanowi.\n- **Szybkość x{speedPower}:** jego następny ruch jest o {speedPower} pola dłuższy.\n> **Odnowienie:** kończy odliczanie umiejętności pionka."
+        },
+        "usesPerLife": 2,
+        "values": { "speedPower": 3, "speedMoves": 1 }
+      }
     }
   ],
   "commanders": [
@@ -343,7 +358,7 @@
       "id": "pirates",
       "name": { "en": "Pirate Crew", "pl": "Załoga piratów" },
       "color": "#1f9fa8",
-      "pawns": ["trapper", "cannoneer", "boatswain"]
+      "pawns": ["trapper", "cannoneer", "boatswain", "captain"]
     }
   ],
   "rules": {

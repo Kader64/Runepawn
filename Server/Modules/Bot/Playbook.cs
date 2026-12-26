@@ -64,6 +64,7 @@ internal sealed class Playbook
             [PawnTypes.Runemage] = new() { Ability = new ShieldAlly(balance.RuneShieldTurns) },
             [PawnTypes.Cannoneer] = new() { Ability = new ShootBack(balance.CannonPushSteps, balance.CannonStunTurns) },
             [PawnTypes.Boatswain] = new() { Ability = new PullPast() },
+            [PawnTypes.Captain] = new() { Ability = new SpeedUpAlly(balance.OrderTiles, weights) },
         };
     }
 

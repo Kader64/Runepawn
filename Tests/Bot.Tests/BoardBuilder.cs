@@ -38,9 +38,9 @@ internal sealed class BoardBuilder(int players = 2)
         return this;
     }
 
-    public BoardBuilder WithCooldownAbility(int seat, int slot)
+    public BoardBuilder WithCooldownAbility(int seat, int slot, int left = 0)
     {
-        _pawns[seat][slot] = _pawns[seat][slot] with { AbilityCooldownTurns = 3 };
+        _pawns[seat][slot] = _pawns[seat][slot] with { AbilityCooldownTurns = 3, AbilityCooldownLeft = left };
         return this;
     }
 

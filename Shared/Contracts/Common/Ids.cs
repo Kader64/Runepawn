@@ -80,9 +80,10 @@ public static class PawnTypes
 
     public static readonly PawnTypeId Cannoneer = new("cannoneer");
     public static readonly PawnTypeId Boatswain = new("boatswain");
+    public static readonly PawnTypeId Captain = new("captain");
 
     public static readonly IReadOnlyList<PawnTypeId> Mvp = [Wolf, Jester, Wizard, Poisoner, Trapper, Assassin];
-    public static readonly IReadOnlyList<PawnTypeId> All = [.. Mvp, Inferno, SoulCollector, Chivalry, Famine, Siren, Berserker, Snowman, Phoenix, Alchemist, Shaman, Chronomancer, Runemage, Cannoneer, Boatswain];
+    public static readonly IReadOnlyList<PawnTypeId> All = [.. Mvp, Inferno, SoulCollector, Chivalry, Famine, Siren, Berserker, Snowman, Phoenix, Alchemist, Shaman, Chronomancer, Runemage, Cannoneer, Boatswain, Captain];
 }
 
 public static class Abilities
@@ -111,9 +112,10 @@ public static class Abilities
 
     public static readonly AbilityId Cannonball = new("cannonball");
     public static readonly AbilityId GrapplingHook = new("grappling_hook");
+    public static readonly AbilityId ForwardOrder = new("forward_order");
 
     public static readonly IReadOnlyList<AbilityId> Mvp = [Scent, FoolsImmunity, Teleport, ToxicShot, PlaceTrap, Backstab];
-    public static readonly IReadOnlyList<AbilityId> All = [.. Mvp, EternalFlame, SoulHarvest, Charge, Starvation, CallOfTheSea, Rage, Snowball, Rebirth, Brew, AncestralSpirits, TurnBackTime, RuneOfProtection, Cannonball, GrapplingHook];
+    public static readonly IReadOnlyList<AbilityId> All = [.. Mvp, EternalFlame, SoulHarvest, Charge, Starvation, CallOfTheSea, Rage, Snowball, Rebirth, Brew, AncestralSpirits, TurnBackTime, RuneOfProtection, Cannonball, GrapplingHook, ForwardOrder];
 }
 
 public static class Commanders

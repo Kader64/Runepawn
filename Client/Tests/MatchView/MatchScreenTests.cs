@@ -86,43 +86,44 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         var counter = new EffectCounter();
         AddChild(counter);
 
-        counter.Show(new Dictionary<StatusEffectId, int?> { [StatusEffects.Poison] = 3 });
+        counter.Show([Effect(StatusEffects.Poison, 3)]);
         Equal((StatusEffects.Poison, "3"), counter.Shown.Single());
         var single = counter.RowHeight;
-        counter.Show(new Dictionary<StatusEffectId, int?>
-        {
-            [StatusEffects.Poison] = 3, [StatusEffects.Shield] = 1, [new("future")] = 2, [StatusEffects.Stunned] = 4, [StatusEffects.Bleeding] = 5,
-        });
+        counter.Show([Effect(StatusEffects.Poison, 3), Effect(StatusEffects.Shield, 1), Effect(new("future"), 2), Effect(StatusEffects.Stunned, 4), Effect(StatusEffects.Bleeding, 5)]);
         Check(counter.Shown.SequenceEqual([(StatusEffects.Shield, "1"), (new("future"), "2"), (StatusEffects.Poison, "3"), (StatusEffects.Stunned, "4"), (StatusEffects.Bleeding, "5")]), "The effects that end first come first.");
         Equal(5, counter.GetChildren().OfType<Sprite3D>().Count());
         Check(counter.RowHeight < single, "More rows must be smaller.");
-        counter.Show(new Dictionary<StatusEffectId, int?> { [StatusEffects.ExtraRoll] = null, [StatusEffects.Poison] = 6 });
+        counter.Show([Effect(StatusEffects.ExtraRoll, null), Effect(StatusEffects.Poison, 6)]);
         Check(counter.Shown.SequenceEqual([(StatusEffects.ExtraRoll, EffectCounter.EndlessSign), (StatusEffects.Poison, "6")]), "An effect without an end is at the bottom.");
         Check(ThemeDB.GetProjectTheme().DefaultFont.HasChar(EffectCounter.EndlessSign[0]), "The font of the game needs the sign of an effect without an end.");
         Check(counter.Width < 1.2f, $"The counter is {counter.Width} wide and covers the next pawn.");
 
-        var many = Enumerable.Range(1, EffectCounter.MaxShown).ToDictionary(i => new StatusEffectId($"future{i}"), i => (int?)(i + 1));
+        var many = Enumerable.Range(1, EffectCounter.MaxShown).Select(i => Effect(new($"future{i}"), i + 1)).ToList();
         counter.Show(many);
         Check(counter.Width < 1.45f, $"The counter is {counter.Width} wide and covers the next pawns.");
-        many[StatusEffects.Shield] = 1;
+        many.Add(Effect(StatusEffects.Shield, 1));
         counter.Show(many);
         Equal(EffectCounter.MaxShown, counter.Shown.Count);
         Check(counter.Shown.All(row => row.Effect != StatusEffects.Shield), "An effect without a place must wait.");
-        many.Remove(new StatusEffectId("future5"));
+        many.RemoveAll(effect => effect.Id.Value == "future5");
         counter.Show(many);
         Equal(StatusEffects.Shield, counter.Shown[0].Effect);
         counter.Show(many, stacks: 2);
         Equal(EffectCounter.MaxShown, counter.GetChildren().OfType<Sprite3D>().Count());
-        counter.Show(new Dictionary<StatusEffectId, int?>(), stacks: 2);
+        counter.Show([], stacks: 2);
         Equal("2", counter.GetChildren().OfType<Label3D>().Single().Text);
-        counter.Show(new Dictionary<StatusEffectId, int?>(), stacks: 2, maxStacks: 3);
+        counter.Show([], stacks: 2, maxStacks: 3);
         Check(counter.GetChildren().OfType<Label3D>().Select(label => label.Text).Order().SequenceEqual(new[] { "2", "/3" }.Order()), "The number of stacks needs its limit.");
-        counter.Show(new Dictionary<StatusEffectId, int?> { [StatusEffects.Poison] = 4, [StatusEffects.Shield] = 1 }, stacks: 2, maxStacks: 3);
+        counter.Show([Effect(StatusEffects.Poison, 4), Effect(StatusEffects.Shield, 1)], stacks: 2, maxStacks: 3);
         var middles = counter.GetChildren().OfType<Label3D>().Where(label => label.Text != "/3").Select(label => label.Offset.X * label.PixelSize).ToList();
         Check(middles.Count == 3 && middles.Max() - middles.Min() < 0.001f, $"The numbers must be below each other: {string.Join(", ", middles)}.");
-        counter.Show(new Dictionary<StatusEffectId, int?>());
+        counter.Show([Effect(StatusEffects.Speed, 1) with { Power = 3 }]);
+        Check(counter.GetChildren().OfType<Label3D>().Select(label => label.Text).Order().SequenceEqual(new[] { "1", "x3" }.Order()), "A stronger effect needs its power.");
+        counter.Show([]);
         Check(!counter.Visible, "Without effects there is nothing to show.");
         counter.QueueFree();
+
+        static StatusEffect Effect(StatusEffectId id, int? turns) => new(id, turns, new PawnRef(0, 0));
     }
 
     [EngineTest]

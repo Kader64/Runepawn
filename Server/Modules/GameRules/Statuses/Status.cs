@@ -20,7 +20,7 @@ internal abstract class Status
     /// </summary>
     public virtual bool CountsMoves => false;
 
-    /// <summary>Tiles added to a move by a roll that starts on the track. The player cannot skip them.</summary>
+    /// <summary>Tiles added to a move by a roll that starts on the track, for each point of <see cref="StatusEffect.Power"/>. The player cannot skip them.</summary>
     public virtual int AddedSteps => 0;
 
     /// <summary>After a dice move that did not end in home. The roll is only for this pawn, and only one per turn.</summary>

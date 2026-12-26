@@ -2,11 +2,13 @@ using Godot;
 using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
 
 namespace Runepawn.Client.MatchView.Stage;
 
 /// <summary>
-/// A row above a pawn for each effect: its icon and the turns left. Effects without an end are at the bottom, right above the pawn, and then the one that ends first.
+/// A row above a pawn for each effect: its icon and the turns left. An effect stronger than usual has its power on the icon, e.g. x3.
+/// Effects without an end are at the bottom, right above the pawn, and then the one that ends first.
 /// More rows are smaller, so that the pawns around stay visible. A full column is followed by another one on its right.
 /// What the ability of the pawn has collected always has the lowest row of all, and after the number a smaller limit when there is one, e.g. 1/3.
 /// Effects beyond <see cref="MaxShown"/> wait, unseen, until one of the shown ones is gone.
@@ -21,11 +23,17 @@ internal sealed partial class EffectCounter : Node3D
     /// <summary>In parts of a number. The font draws the sign as high as a small letter.</summary>
     private const float EndlessScale = 1.25f;
     private const string LimitSign = "/";
+    /// <summary>Before the power of an effect.</summary>
+    public const string PowerSign = "x";
     /// <summary>Of the limit, in parts of the number. It stands after the column of the numbers, so that all of them are below each other.</summary>
     private const float LimitScale = 0.6f;
     /// <summary>In parts of the number, because the edges of both may cover each other.</summary>
     private const float LimitOverlap = 0.14f;
     private const float IconSize = 0.46f;
+    /// <summary>Of the power, in parts of the number of turns. It covers the lower edge of the icon.</summary>
+    private const float PowerScale = 0.62f;
+    /// <summary>From the middle of the icon to the middle of the power, in parts of the icon.</summary>
+    private const float PowerDrop = 0.34f;
     private const float Gap = 0.02f;
     private const float ColumnGap = 0.08f;
     /// <summary>In tiles, so that the counters of pawns next to each other rarely meet.</summary>
@@ -49,10 +57,10 @@ internal sealed partial class EffectCounter : Node3D
     /// <summary>Height of one row in tiles.</summary>
     public float RowHeight { get; private set; }
 
-    /// <param name="effects">Turns left, <c>null</c> when the effect does not end by itself.</param>
+    /// <param name="effects">Each kind once.</param>
     /// <param name="stacks">What the ability of the pawn has collected.</param>
     /// <param name="maxStacks"><c>null</c> without a limit.</param>
-    public void Show(IReadOnlyDictionary<StatusEffectId, int?> effects, int stacks = 0, int? maxStacks = null)
+    public void Show(IReadOnlyList<StatusEffect> effects, int stacks = 0, int? maxStacks = null)
     {
         Stacks = stacks;
         foreach (var part in GetChildren())
@@ -62,13 +70,13 @@ internal sealed partial class EffectCounter : Node3D
         }
         var before = Shown.Select(row => row.Effect).ToHashSet();
         // The same order every time, also for effects that end together.
-        var ordered = effects.OrderBy(effect => effect.Value ?? 0).ThenBy(effect => effect.Key.Value, StringComparer.Ordinal).ToList();
+        var ordered = effects.OrderBy(effect => effect.TurnsLeft ?? 0).ThenBy(effect => effect.Id.Value, StringComparer.Ordinal).ToList();
         // A new effect does not push out one that is already seen.
-        var places = ordered.OrderByDescending(effect => before.Contains(effect.Key)).Take(MaxShown - (stacks > 0 ? 1 : 0)).Select(effect => effect.Key).ToHashSet();
-        Shown = [.. ordered.Where(effect => places.Contains(effect.Key))
-            .Select(effect => (effect.Key, effect.Value?.ToString() ?? EndlessSign))];
-        var rows = Shown.Select(row => (Icon: UiNames.Effect(row.Effect), Number: Number(row.Turns, Palette.Effect(row.Effect)))).ToList();
-        if (stacks > 0) rows.Insert(0, (UiNames.EffectStacks, Number(stacks.ToString(), UiColors.Cream)));
+        var places = ordered.OrderByDescending(effect => before.Contains(effect.Id)).Take(MaxShown - (stacks > 0 ? 1 : 0)).Select(effect => effect.Id).ToHashSet();
+        var shown = ordered.Where(effect => places.Contains(effect.Id)).ToList();
+        Shown = [.. shown.Select(effect => (effect.Id, effect.TurnsLeft?.ToString() ?? EndlessSign))];
+        var rows = Shown.Zip(shown, (row, effect) => (Icon: UiNames.Effect(row.Effect), Number: Number(row.Turns, Palette.Effect(row.Effect)), effect.Power)).ToList();
+        if (stacks > 0) rows.Insert(0, (UiNames.EffectStacks, Number(stacks.ToString(), UiColors.Cream), 1));
         Visible = rows.Count > 0;
         if (!Visible) return;
 
@@ -100,6 +108,14 @@ internal sealed partial class EffectCounter : Node3D
             // Only the first column has the limit.
             if (i >= RowsInColumn) left += limitWidth;
             Add(Icon(rows[i].Icon, icon), new Vector2(left + icon / 2, middle));
+            if (rows[i].Power > 1)
+            {
+                var power = Number(PowerSign + rows[i].Power, numbers[i].Modulate);
+                power.PixelSize *= scale * PowerScale;
+                // In front of its icon.
+                (power.RenderPriority, power.OutlineRenderPriority) = (PawnPiece.NumberPriority + 2, PawnPiece.NumberPriority + 1);
+                Add(power, new Vector2(left + icon / 2, middle - PowerDrop * icon));
+            }
             Add(numbers[i], new Vector2(left + column - numberWidth / 2, middle));
             if (i == 0 && limit is not null)
             {
@@ -114,7 +130,7 @@ internal sealed partial class EffectCounter : Node3D
     {
         var sample = new Node3D();
         var digits = PawnPiece.Number(Vector3.Zero);
-        (digits.Text, digits.Visible) = ("0123456789" + LimitSign + EndlessSign, true);
+        (digits.Text, digits.Visible) = ("0123456789" + LimitSign + PowerSign + EndlessSign, true);
         sample.AddChild(digits);
         foreach (var icon in EffectsOnPawns.Select(UiNames.Effect).Append(UiNames.EffectStacks)) sample.AddChild(Icon(icon, IconSize));
         return sample;

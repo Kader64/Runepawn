@@ -43,6 +43,12 @@ internal sealed record BotWeights
     /// <summary>What a shorter move costs the owner of a slowed pawn: the lost tile, and the chance that the pawn cannot move at all.</summary>
     public double SlowedMove { get; init; } = 1.2;
 
+    /// <summary>What each tile of a longer move is worth: the tile, and one more move that may capture.</summary>
+    public double SpeedTile { get; init; } = 1.2;
+
+    /// <summary>What it is worth to have an ability back before the end of its cooldown.</summary>
+    public double Renewal { get; init; } = 2;
+
     /// <summary>What a potion of the Alchemist is worth.</summary>
     public double Potion { get; init; } = 2;
 

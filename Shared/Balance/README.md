@@ -66,6 +66,8 @@ Leave a line out to turn the rule off for good. To turn it off only for a compar
 | `cannonball` | `pushSteps` | Tiles that the enemy goes back |
 | `cannonball` | `stunTurns` | Turns that the hit pawn loses |
 | `grappling_hook` | `range` | How far the Boatswain reaches in each direction, in tiles |
+| `forward_order` | `speedPower` | Power of the speed: how many times `effects.speedSteps` the pawn goes further |
+| `forward_order` | `speedMoves` | Next moves of the pawn that are longer |
 
 | Commander | Value | Meaning |
 | --- | --- | --- |
