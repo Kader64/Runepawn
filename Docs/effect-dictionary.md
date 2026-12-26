@@ -11,7 +11,7 @@ Keywords for everything that a character can put on a pawn or a player. An effec
 | Effect | Id | Color | Meaning | Used by |
 | --- | --- | --- | --- | --- |
 | Stunned (ogłuszenie) | `stunned` | Dark gold `#e0a010` | The pawn cannot move, and its ability does not work, also a passive one. It can still be captured | Cavalry, Snowman, Cannoneer |
-| Shield (osłona) | `shield` | Light blue `#6fd0ff` | The pawn cannot be captured in any way: by a move, a trap, poison, fire, a charge, a Siren, a Famine or bleeding. An enemy cannot end a move on its tile | Alchemist, Runemage |
+| Shield (osłona) | `shield` | Light blue `#6fd0ff` | The pawn cannot be captured in any way: by a move, a trap, poison, fire, a charge, a Siren, a Famine or bleeding. An enemy cannot end a move on its tile | Alchemist, Warden |
 | Poison (trucizna) | `poison` | Green `#7bd957` | The pawn is captured when the counter ends. It is a normal capture, so a shield stops it. Entering home and a cure with a 6 remove it | Poisoner |
 | Bleeding (krwawienie) | `bleeding` | Red `#ff3b30` | The same as poison. It is a separate effect, because it tells another story and may change later | Berserker, on itself |
 | Speed (szybkość) | `speed` | White icon | The next move of the pawn is 1 tile longer | Nobody puts it on a pawn yet, see below |

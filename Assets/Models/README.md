@@ -8,7 +8,7 @@
 | File | Contents | Triangles |
 | --- | --- | --- |
 | `pawn_base` | Shared base of the Runestone set, with the `HeadSocket` node | 5.6k |
-| `head_wolf`, `head_jester`, `head_wizard`, `head_poisoner`, `head_trapper`, `head_assassin`, `head_inferno`, `head_soul_collector`, `head_chivalry`, `head_famine`, `head_siren`, `head_berserker`, `head_snowman`, `head_phoenix`, `head_alchemist`, `head_shaman`, `head_chronomancer`, `head_runemage`, `head_cannoneer`, `head_boatswain` | Interchangeable heads | 2.9k–8.9k |
+| `head_wolf`, `head_jester`, `head_wizard`, `head_poisoner`, `head_trapper`, `head_assassin`, `head_inferno`, `head_soul_collector`, `head_chivalry`, `head_famine`, `head_siren`, `head_berserker`, `head_snowman`, `head_phoenix`, `head_alchemist`, `head_shaman`, `head_chronomancer`, `head_runemage`, `head_cannoneer`, `head_boatswain` | Interchangeable heads. `head_runemage` is the Warden | 2.9k–8.9k, new ones up to 6k |
 | `board` | Track, rim and the crystal in the middle, without the four sides | 3.5k |
 | `side_blue`, `side_red`, `side_green`, `side_yellow` | Side of a player: start base with its surroundings, start tile and the four home tiles | 10.2k–11.4k |
 | `side_grove` | Side where nobody plays, with a stone circle for the die | 6.7k |
@@ -17,6 +17,17 @@
 | `fire` | Inferno's fire on a tile, a flame in a magic circle | 1.5k |
 | `commander_oracle` | Oracle | 11.9k |
 | `commander_herald` | Herald | 12.2k |
+
+## Made for a phone
+
+On a phone 1080 pixels wide a tile is about 88 pixels, so a head is about 60 pixels wide. Every new or changed model keeps to this:
+
+- One big idea in the silhouette says who the pawn is or what it does, e.g. a hat, a shield or horns. A second one only competes with it.
+- Every part is at least 0.06 units in its longest direction, which is 5 pixels, and lines are at least 0.03 thick. Only the light and the pupil of an eye may be smaller. Leave out stitches, scales, small bones, signs and thin sticks.
+- A few large shapes instead of many small ones: five locks of hair, not eleven.
+- Nothing floats around the head, because it hides the pawns and tiles behind it and looks like an effect.
+- A head has at most 6000 triangles, better about 4000. `check_models.py` checks this. The older heads over the limit are listed there: when one of them is changed, simplify it and take it off the list.
+- Look at the model from the game camera at its real size before you show it, not only from near.
 
 ## Units and orientation
 

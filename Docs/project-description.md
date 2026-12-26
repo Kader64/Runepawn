@@ -136,7 +136,7 @@ The game has 20 pawns and two commanders. The “Clarification” column complet
 | Alchemist | Brew | ACTIVE | cooldown 3 | Draws one of three potions for the next pawn that its owner moves: **speed**, **shield** for 1 turn or **renewal**, which ends a cooldown | Works on any own pawn. Leaving the start base does not use a potion up. Potions wait as long as needed, and the next move uses all of them, also a renewal by a pawn without a cooldown |
 | Shaman | Ancestral Spirits | PASSIVE | unlimited | When an opponent captures another of its owner's pawns, the next pawn the owner moves gets **speed** | Only while the Shaman is on the board. Speed does not add up. Leaving the start base does not use it up |
 | Chronomancer | Turn Back Time | ACTIVE | 1 | Sends an enemy pawn on the track back to the tile where it stood before its last move | No distance limit. The last move is the one that its own player made: by a roll, a charge or a teleport, and of two moves in a turn the second one. Pulls and pushes do not count. The tile must be free and behind the pawn. A pawn that has not moved since it left the start base cannot be chosen, and the same move cannot be turned back twice. Does not capture, but can push into a trap or fire. Cannot target a Jester |
-| Runemage | Rune of Protection | ACTIVE | cooldown 7 | Gives a **shield** for 2 turns to any own pawn on the track, also to itself | No distance limit. The turn in which it is given does not count, so it holds for 2 rounds of the opponents. A pawn whose shield already lasts as long cannot be chosen |
+| Warden (`runemage` in the code) | Rune of Protection | ACTIVE | cooldown 7 | Gives a **shield** for 2 turns to any own pawn on the track, also to itself | No distance limit. The turn in which it is given does not count, so it holds for 2 rounds of the opponents. A pawn whose shield already lasts as long cannot be chosen |
 | Cannoneer | Cannonball | ACTIVE_TURN | cooldown 3 | Hits an enemy in its line of sight within 6 tiles: moves it back 2 tiles and **stuns** it for 1 turn | The Cannoneer stays where it is. An enemy whose tile is taken or before its start tile stays too, and is still stunned. Does not capture, but the enemy can end up in a trap or fire. A shield does not stop it. Cannot target a Jester |
 | Boatswain | Grappling Hook | ACTIVE | cooldown 3, 2 or 1 in a match of 2, 3 or 4 players | Pulls the nearest enemy within 5 tiles ahead or behind to its other side: from the front 1 tile behind the Boatswain, from behind 1 tile ahead. When that tile is taken, the enemy is captured | Another pawn in between blocks the hook. Traps and fire work on the pulled pawn. It cannot be pulled before its start tile or past its last track tile. A shielded enemy can be pulled only to a free tile. Cannot target a Jester |
 
@@ -158,7 +158,7 @@ The game has 20 pawns and two commanders. The “Clarification” column complet
 | --- | --- | --- |
 | Mythical Creatures | Snowman, Siren, Inferno, Phoenix | |
 | Barbarian Clan | Wolf, Berserker, Shaman | one pawn without a name |
-| Circle of Mages | Wizard, Alchemist, Chronomancer, Runemage | |
+| Circle of Mages | Wizard, Alchemist, Chronomancer, Warden | |
 | Royal Court | Poisoner, Jester, Assassin, Cavalry | |
 | Heralds of Doom | Famine, Soul Collector | two pawns without a name |
 | Pirate Crew | Trapper, Cannoneer, Boatswain | one pawn without a name |
