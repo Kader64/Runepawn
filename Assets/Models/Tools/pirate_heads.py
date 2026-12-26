@@ -130,4 +130,58 @@ def head_boatswain(mats):
     return b.finish()
 
 
-PIRATE_HEADS = {"cannoneer": head_cannoneer, "boatswain": head_boatswain}
+def _bicorne(b, hat, dark, z=.455, half=.39, height=.275):
+    """A wide hat turned up at the front and the back, with a gold edge and one large button."""
+    b.add(*ball((0, .03, z), (.236, .226, .15), 18, 9), PAINTED, dark, sharp=80)
+    steps, rows = 18, 2
+    for side in (-1, 1):
+        points = []
+        for j in range(rows + 1):
+            for k in range(steps + 1):
+                u, t = 2 * k / steps - 1, j / rows
+                droop = .055 * u * u
+                low, high = z + .020 - droop, z + .030 + height * (1 - abs(u) ** 2.6) ** .75 - droop
+                y = .03 + side * (.225 * math.sqrt(max(0, 1 - abs(u) ** 2.2)) + .020 - .075 * t * (1 - u * u))
+                points.append((half * u, y, low + (high - low) * t))
+        row = steps + 1
+        faces = [(j * row + k, j * row + k + 1, (j + 1) * row + k + 1, (j + 1) * row + k) for j in range(rows) for k in range(steps)]
+        b.add(points, faces, PAINTED, lambda p: mix(dark, hat, (p.z - z) / .16), solid=.030, sharp=70)
+        b.add(*tube(points[-row:], .021, 6), METAL, GOLD, sharp=80)
+    b.add(*lathe([(.066, -.012), (.066, .012), (.036, .030)], 14), METAL, GOLD, matrix=frame((0, -.215, z + .150), (0, -1, .30), (0, 0, 1)), sharp=60)
+
+
+def head_captain(mats):
+    """The captain gives orders from under a wide hat with a white feather, which keeps him apart from the Boatswain."""
+    b = Builder("Head_Captain", mats)
+    skin, beard, beard2 = srgb("#dc9a6e"), srgb("#2a2230"), srgb("#4a3d52")
+    coat, coat_dark = srgb("#c8283c"), srgb("#7c1530")
+    neck(b, skin)
+    upright, tilted = pose()
+    b.transform = upright
+    v, f = lathe([(.150, .150), (.262, .165), (.300, .070), (.272, -.010), (.225, .000)], 20, lambda a, i: (1, -.090 * max(0, math.cos(a)) if i < 2 else 0))
+    b.add(v, f[:-2], PAINTED, lambda p: mix(coat_dark, coat, (p.z + .01) / .15), solid=.022, sharp=60)
+    b.add(*tube([polar(.304, 2 * math.pi * k / 24, .060) for k in range(24)], .020, 6, closed=True), METAL, GOLD, sharp=80)
+
+    b.transform = tilted
+    c, r = (0, 0, .285), (.236, .224, .240)
+    b.add(*ball(c, r, 18, 10), PAINTED, skin, sharp=80)
+    b.add(*ball((0, -.250, .262), (.054, .060, .050), 10, 6), PAINTED, srgb("#c9764f"), sharp=80)
+    eye(b, c, r, .096, .330, .052, srgb("#3f9a4c"))
+    b.add(*tuft((.024, -.242, .388), (.215, -.160, .428), .046, .036, (.3, -1, .4), .020), PAINTED, beard, sharp=75, mirror=True)
+    # A black beard in five large locks and a moustache with raised ends.
+    for root, tip, w, tone in (((.215, -.040, .270), (.285, -.090, .040), .105, beard2), ((.120, -.140, .170), (.165, -.250, -.060), .115, beard)):
+        b.add(*tuft(root, tip, w, .060, (.4, -1, .2), .030), PAINTED, tone, sharp=75, mirror=True)
+    b.add(*tuft((0, -.175, .150), (0, -.300, -.120), .105, .065, (0, -1, .2), .035), PAINTED, beard2, sharp=75)
+    b.add(*tube(curve((.012, -.268, .212), (.170, -.265, .140), (.245, -.190, .262), 7), lambda t: .036 * (1 - t) ** .6 + .008, 7), PAINTED, beard,
+          sharp=80, mirror=True)
+    for i in range(4):
+        a = math.radians(120 + i * 40)
+        b.add(*tuft(polar(.200, a, .340), polar(.300, a, .070), .150, .060, polar(1, a, .3), .03), PAINTED, beard2 if i % 2 else beard, sharp=75)
+
+    for x, z, w, tone in ((.330, .950, .175, srgb("#fff6e6")), (.450, .770, .140, srgb("#e7d9c6"))):
+        b.add(*tuft((.110, .060, .560), (x, .120, z), w, .060, (-.2, -1, .2), -.06), PAINTED, tone, sharp=75)
+    _bicorne(b, srgb("#3a2f4d"), srgb("#1f182e"))
+    return b.finish()
+
+
+PIRATE_HEADS = {"cannoneer": head_cannoneer, "boatswain": head_boatswain, "captain": head_captain}

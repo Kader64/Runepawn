@@ -17,7 +17,7 @@ MODELS = Path(__file__).resolve().parents[3] / "Client" / "Assets" / "Models"
 HEAD_NAMES = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin")
 NEXT_HEADS = ("berserker", "snowman", "phoenix", "alchemist")
 SET_HEADS = ("shaman", "chronomancer", "runemage")
-PIRATE_HEADS = ("trapper", "cannoneer", "boatswain")
+PIRATE_HEADS = ("cannoneer", "boatswain", "captain")
 NEW_HEADS = ("inferno", "soul_collector", "chivalry", "famine", "siren")
 
 
