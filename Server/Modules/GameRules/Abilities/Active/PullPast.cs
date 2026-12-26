@@ -30,15 +30,13 @@ internal sealed class PullPast(int range) : ActiveEffect
 
     private Route? Plan(Play play, PawnState user, PawnState target)
     {
-        if (user.Location.Zone != PawnZone.Track) return null;
-
         int toUser;
         if (play.LookAhead(user, range) is { } ahead && ahead.Pawn.Pawn == target.Pawn) toUser = -ahead.Distance;
         else if (play.LookBehind(user, range) is { } behind && behind.Pawn.Pawn == target.Pawn) toUser = behind.Distance;
         else return null;
 
         var past = target.Steps!.Value + toUser + Math.Sign(toUser);
-        // Both tiles have to be on the path of the enemy: after its start tile and before its home lane.
+        // Both tiles have to be on the path of the enemy: after its start tile and before its home.
         if (past is < 0 or >= Board.TrackTilesPerPawn) return null;
         if (play.PawnOnTrack(play.Locate(target.Pawn.Seat, past).Index) is null) return new Route(past, false);
         return play.IsShielded(target) ? null : new Route(past - Math.Sign(toUser), true);

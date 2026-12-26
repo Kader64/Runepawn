@@ -9,6 +9,7 @@
   "loadout.no_commander": "No commander",
   "loadout.filter.all": "All",
   "loadout.filter.passive": "Passive",
+  "loadout.filter.in_home": "In home",
   "loadout.filter.charges": "Charges",
   "loadout.filter.cooldown": "Cooldown",
   "loadout.filter.all_sets": "All sets",

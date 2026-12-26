@@ -38,9 +38,9 @@ public sealed class GeometryTests
     {
         var layout = new BoardLayout(viewer, players);
 
-        Assert.Equal(new Vector3(-1, 0, 5), layout.Position(default, new(PawnZone.Track, Board.StartTiles[players][viewer])));
+        Assert.Equal(new Vector3(-1, 0, 4), layout.Position(default, new(PawnZone.Track, Board.StartTiles[players][viewer])));
         // Clockwise: left, top, right.
-        Vector3[] sides = [new(-5, 0, -1), new(1, 0, -5), new(5, 0, 1)];
+        Vector3[] sides = [new(-4, 0, -1), new(1, 0, -4), new(4, 0, 1)];
         var others = Enumerable.Range(0, players).Where(seat => seat != viewer)
             .Select(seat => layout.Position(default, new(PawnZone.Track, Board.StartTiles[players][seat])));
         Assert.All(others, start => Assert.Contains(start, sides));
@@ -61,10 +61,9 @@ public sealed class GeometryTests
 
         var path = layout.Path(seat, start, new(PawnZone.Home, 0));
 
-        Assert.Equal(Board.HomeSteps, path.Count);
         Assert.Equal(Board.TrackTilesPerPawn - 1, path.Count(l => l.Zone == PawnZone.Track));
-        Assert.Equal(Board.HomeLaneLength, path.Count(l => l.Zone == PawnZone.HomeLane));
-        var tiles = path.SkipLast(1).Prepend(start).Select(l => layout.Position(new PawnRef(seat, 0), l)).ToList();
+        Assert.Equal([3, 2, 1, 0], path.Where(l => l.Zone == PawnZone.Home).Select(l => l.Index));
+        var tiles = path.Prepend(start).Select(l => layout.Position(new PawnRef(seat, 0), l) with { Y = 0 }).ToList();
         for (var i = 1; i < tiles.Count; i++) Assert.Equal(1, tiles[i].DistanceTo(tiles[i - 1]), 3);
     }
 
@@ -79,7 +78,7 @@ public sealed class GeometryTests
     {
         var layout = new BoardLayout(viewer, players);
         var homes = Enumerable.Range(0, players).SelectMany(seat => Enumerable.Range(0, Board.PawnsPerPlayer)
-            .Select(slot => layout.Position(new PawnRef(seat, slot), new(PawnZone.Home, 0)))).ToList();
+            .Select(place => layout.Position(new PawnRef(seat, 0), new(PawnZone.Home, place)))).ToList();
 
         Assert.Equal(homes.Count, homes.Distinct().Count());
         Assert.All(homes, home => Assert.All(Track, tile => Assert.True(home.DistanceTo(layout.Position(default, tile)) > 0.7f)));
@@ -118,11 +117,11 @@ public sealed class GeometryTests
         var layout = new BoardLayout(0, 2);
         var tiles = Track.Select(tile => Project(layout.Position(default, tile))).ToList();
         Assert.All(tiles, p => Assert.InRange(p.X, 20, width - 20));
-        var (far, near) = (Project(new Vector3(0, 1.5f, -7.2f)).Y, Project(new Vector3(0, 0, 7.2f)).Y);
+        var (far, near) = (Project(new Vector3(0, 1.5f, -6.2f)).Y, Project(new Vector3(0, 0, 6.2f)).Y);
         Assert.InRange(far, top - 1, near);
         Assert.InRange(near, far, height - bottomPanels + 1);
         // It touches the sides or the panels, so no space is wasted.
-        Assert.True(Project(new Vector3(6.6f, 0, 4)).X > width * 0.98f || near - far > (height - bottomPanels - top) * 0.97f);
+        Assert.True(Project(new Vector3(5.65f, 0, 3.5f)).X > width * 0.98f || near - far > (height - bottomPanels - top) * 0.97f);
 
         Vector2 Project(Vector3 point)
         {

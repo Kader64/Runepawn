@@ -59,7 +59,7 @@
   "matchview.kind.Passive": "Passive",
   "matchview.kind.Active": "Active",
   "matchview.kind.ActiveTurn": "Ends your turn",
-  "matchview.event.double_moves": "Double moves!",
+  "matchview.kind.Home": "In home",
   "matchview.event.last_round": "Last round!",
   "matchview.event.extra_roll": "Extra roll!",
   "matchview.event.bonus": "Bonus: +{0}",

@@ -11,7 +11,7 @@ namespace Runepawn.Client.MatchView.Stage;
 internal static class ModelLibrary
 {
     /// <summary>The board without its sides. It looks the same from everywhere.</summary>
-    public static Node3D CreateBoard() => Models.Load(ModelNames.Board) ?? Models.Shape(new BoxMesh { Size = new Vector3(13, 0.4f, 13) }, -0.2f, new Color("c9b48a"));
+    public static Node3D CreateBoard() => Models.Load(ModelNames.Board) ?? Models.Shape(new BoxMesh { Size = new Vector3(11, 0.4f, 11) }, -0.2f, new Color("c9b48a"));
 
     /// <param name="quarters">Clockwise quarter turns from the bottom of the screen.</param>
     public static Node3D CreateSide(string name, int quarters)

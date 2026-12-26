@@ -13,7 +13,7 @@ internal sealed record AbilityOption(PawnRef? Target, PawnLocation? Destination,
 /// </summary>
 internal sealed record ActivePart(Targeting Targets, ActiveEffect Effect)
 {
-    /// <param name="user">Stands on the track or the home lane.</param>
+    /// <param name="user">Stands on the track.</param>
     public IEnumerable<AbilityOption> GetOptions(Play play, PawnState user) =>
         from target in Targets(play, user)
         where !(Effect.IsNegative && target is not null && play.IsImmune(target)) && Effect.CanApply(play, user, target)

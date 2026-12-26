@@ -59,7 +59,7 @@
   "matchview.kind.Passive": "Pasywna",
   "matchview.kind.Active": "Aktywna",
   "matchview.kind.ActiveTurn": "Kończy turę",
-  "matchview.event.double_moves": "Podwójny ruch!",
+  "matchview.kind.Home": "W bazie",
   "matchview.event.last_round": "Ostatnia tura!",
   "matchview.event.extra_roll": "Dodatkowy rzut!",
   "matchview.event.bonus": "Premia: +{0}",

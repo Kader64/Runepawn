@@ -27,7 +27,6 @@ internal sealed class Situation
         _fires = [.. view.Fires];
         (_weights, _playbook, _seat, _players) = (weights, playbook, view.ViewerSeat, view.Seats.Count);
         _ownMoveAhead = view.Phase == TurnPhase.BeforeRoll;
-        TilesPerDot = view.Round >= view.DoubleMovesFromRound ? 2 : 1;
         var startTiles = Board.StartTiles[_players];
         _traps = [.. view.Traps];
         _pawns = view.Seats.SelectMany(seat => seat.Pawns).ToDictionary(
@@ -37,9 +36,6 @@ internal sealed class Situation
                 pawn is { AbilityUses: null, AbilityCooldownTurns: not null },
                 pawn.Effects.ToImmutableDictionary(effect => effect.Id, effect => effect.TurnsLeft + (effect.FromNextTurn ? 1 : 0) ?? BotPawn.Endless)));
     }
-
-    /// <summary>Tiles for each dot of the die: 2 once double moves have started.</summary>
-    public int TilesPerDot { get; }
 
     public BotPawn this[PawnRef pawn] => _pawns[pawn];
 
@@ -98,10 +94,10 @@ internal sealed class Situation
 
     public void Capture(PawnRef pawn)
     {
-        _pawns[pawn] = _pawns[pawn] with { Steps = null, Stacks = 0, Effects = ImmutableDictionary<StatusEffectId, int>.Empty };
+        _pawns[pawn] = _pawns[pawn] with { Steps = null, Stacks = 0, AbilityReady = true, Effects = ImmutableDictionary<StatusEffectId, int>.Empty };
         _traps.RemoveAll(trap => trap.Owner == pawn);
         _fires.RemoveAll(fire => fire.Owner == pawn);
-        foreach (var other in _pawns.Values.Where(other => other.IsOnBoard && !other.Effects.ContainsKey(StatusEffects.Stunned) && other.Traits.CollectsStacks is not null && !HasFullCollection(other)).ToList())
+        foreach (var other in _pawns.Values.Where(other => other.IsOnTrack && !other.Effects.ContainsKey(StatusEffects.Stunned) && other.Traits.CollectsStacks is not null && !HasFullCollection(other)).ToList())
             _pawns[other.Ref] = other.Stacks + 1 < other.Traits.CollectsStacks![_players]
                 ? other with { Stacks = other.Stacks + 1 }
                 : other with { Stacks = 0, Effects = other.Effects.SetItem(StatusEffects.ExtraRoll, BotPawn.Endless) };
@@ -144,7 +140,7 @@ internal sealed class Situation
 
     /// <summary>A full collection has turned into an effect, which is worth as much as its stacks.</summary>
     private double StackWorth(BotPawn pawn) =>
-        pawn.IsOnBoard ? (HasFullCollection(pawn) ? pawn.Traits.CollectsStacks![_players] : pawn.Stacks) * pawn.Traits.StackWorth : 0;
+        pawn.IsOnTrack ? (HasFullCollection(pawn) ? pawn.Traits.CollectsStacks![_players] : pawn.Stacks) * pawn.Traits.StackWorth : 0;
 
     private static bool HasFullCollection(BotPawn pawn) => pawn.Traits.CollectsStacks is not null && pawn.TurnsOf(StatusEffects.ExtraRoll) == BotPawn.Endless;
 

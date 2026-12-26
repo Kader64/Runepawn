@@ -12,6 +12,7 @@ internal sealed record AbilityFilter(string NameKey, string Icon, Func<AbilityDe
     public static readonly IReadOnlyList<AbilityFilter> Kinds =
     [
         new("loadout.filter.passive", UiNames.IconPassive, ability => ability.Kind == AbilityKind.Passive),
+        new("loadout.filter.in_home", UiNames.IconInHome, ability => ability.Kind == AbilityKind.Home),
         new("loadout.filter.charges", UiNames.IconCharges, ability => ability.Uses is not null),
         new("loadout.filter.cooldown", UiNames.IconCooldown, ability => ability.CooldownTurns is not null),
     ];

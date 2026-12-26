@@ -5,7 +5,7 @@ namespace Runepawn.Server.GameRules.Abilities.Active;
 
 /// <summary>
 /// Runs along the track to the nearest pawn or the next corner. An enemy is captured. The pawn stops right before an ally, an
-/// immune or a shielded pawn. At a corner it is stunned. It does not turn into its home lane: its last track tile works like a corner.
+/// immune or a shielded pawn. At a corner it is stunned. It does not enter home: its last track tile works like a corner.
 /// </summary>
 /// <param name="stunTurns">The owner's next turns that the pawn loses.</param>
 internal sealed class ChargeForward(int stunTurns) : ActiveEffect
@@ -35,8 +35,6 @@ internal sealed class ChargeForward(int stunTurns) : ActiveEffect
 
     private static Route? Plan(Play play, PawnState user)
     {
-        if (user.Location.Zone != PawnZone.Track) return null;
-
         for (var steps = user.Steps!.Value + 1; steps < Board.TrackTilesPerPawn; steps++)
         {
             var tile = play.Locate(user.Pawn.Seat, steps).Index;

@@ -32,7 +32,7 @@ public sealed class RulebookTests
     {
         var game = new Scenario(rules: Changed("\"poisonTurns\":6", "\"poisonTurns\":2"));
         var (poisoner, enemy) = (game.Mine(Poisoner), game.Theirs(Wizard));
-        game.OnTrack(poisoner, 5).OnTrack(enemy, 40).Use(poisoner, enemy);
+        game.OnTrack(poisoner, 5).OnTrack(enemy, 32).Use(poisoner, enemy);
 
         Assert.Equal(2, game.Single<EffectApplied>().Effect.TurnsLeft);
     }
@@ -77,7 +77,7 @@ public sealed class RulebookTests
     {
         var game = Order(AbilityKind.Active, new ActivePart(Targets.EnemiesOnTrack, new ApplyStatus(StatusEffects.Poison, 3)));
         var (trapper, enemy) = (game.Mine(Trapper), game.Theirs(Wizard));
-        game.OnTrack(trapper, 5).OnTrack(enemy, 40).WithRerolls(1);
+        game.OnTrack(trapper, 5).OnTrack(enemy, 32).WithRerolls(1);
 
         game.Do(new UseCommander(trapper, enemy));
 
@@ -108,7 +108,7 @@ public sealed class RulebookTests
     {
         var game = Order(AbilityKind.Active, new ActivePart(Targets.EnemiesOnTrack, new ApplyStatus(StatusEffects.Poison, 3)));
         var (trapper, enemy) = (game.Mine(Trapper), game.Theirs(Wizard));
-        game.OnTrack(trapper, 5).OnTrack(enemy, 40).WithRerolls(1)
+        game.OnTrack(trapper, 5).OnTrack(enemy, 32).WithRerolls(1)
             .Set(game[trapper] with { Effects = [new StatusEffect(StatusEffects.Stunned, 1, trapper)] });
 
         Assert.DoesNotContain(game.Legal, legal => legal.Action is UseCommander);
@@ -119,11 +119,11 @@ public sealed class RulebookTests
     {
         var game = Order(AbilityKind.Active, new ActivePart(Targets.None, new LeaveOnTile(new Trap())));
         var (wizard, enemy) = (game.Mine(Wizard), game.Theirs(Wizard));
-        game.OnTrack(wizard, 32).OnTrack(enemy, 30).WithRerolls(1);
+        game.OnTrack(wizard, 24).OnTrack(enemy, 22).WithRerolls(1);
 
         game.Do(new UseCommander(wizard, null));
 
-        Assert.Equal(new TrapPlaced(wizard, 32), game.Single<TrapPlaced>());
+        Assert.Equal(new TrapPlaced(wizard, 24), game.Single<TrapPlaced>());
         game.TurnOf(1).Roll(2).Move(enemy).AssertInBase(enemy);
         // The Wizard spent the commander's use, so the trap does not give it one of its own.
         Assert.Equal(2, game[wizard].AbilityUsesLeft);

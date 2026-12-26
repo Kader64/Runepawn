@@ -9,8 +9,8 @@
 | --- | --- | --- |
 | `pawn_base` | Shared base of the Runestone set, with the `HeadSocket` node | 5.6k |
 | `head_wolf`, `head_jester`, `head_wizard`, `head_poisoner`, `head_trapper`, `head_assassin`, `head_inferno`, `head_soul_collector`, `head_chivalry`, `head_famine`, `head_siren`, `head_berserker`, `head_snowman`, `head_phoenix`, `head_alchemist`, `head_shaman`, `head_chronomancer`, `head_runemage`, `head_cannoneer`, `head_boatswain` | Interchangeable heads | 2.9k–8.9k |
-| `board` | Track, rim and the crystal in the middle, without the four sides | 4.2k |
-| `side_blue`, `side_red`, `side_green`, `side_yellow` | Side of a player: start base with its surroundings, start tile, home lane and podium | 9.9k–11.1k |
+| `board` | Track, rim and the crystal in the middle, without the four sides | 3.5k |
+| `side_blue`, `side_red`, `side_green`, `side_yellow` | Side of a player: start base with its surroundings, start tile and the four home tiles | 10.2k–11.4k |
 | `side_grove` | Side where nobody plays, with a stone circle for the die | 6.7k |
 | `dice` | Die | 4.7k |
 | `trap` | Trapper's open bear trap | 1.3k |
@@ -28,7 +28,7 @@ One unit is one board tile. The front of a figure is +Z in Godot (-Y in Blender)
 - **Commander:** the origin is under the feet.
 - **Trap and fire:** the origin is the centre on the tile surface. A pawn can stand in it.
 - **Die:** the origin is the centre, the side is 1. At zero rotation: +Y = 1, +Z = 2, +X = 3, -X = 4, -Z = 5, -Y = 6.
-- **Board and sides:** the origin is the centre of the board, the top of the tiles is y = 0, tile centres are at whole coordinates from -6 to 6. A side is made for the bottom of the screen (+Z). Turn it by quarter turns to put it elsewhere.
+- **Board and sides:** the origin is the centre of the board, the top of the tiles is y = 0, tile centres are at whole coordinates from -5 to 5. A side is made for the bottom of the screen (+Z). Turn it by quarter turns to put it elsewhere.
 
 ## Board
 
@@ -36,13 +36,12 @@ A match uses one `board` and four sides. Every colour has an element: blue is wa
 
 | Node | Model | Position |
 | --- | --- | --- |
-| `Track_00`–`Track_47` | `board` | Track tiles, clockwise. The start tiles 0, 12, 24 and 36 belong to the sides |
-| `HomeLane_0`–`3` | sides of players | Home lane, in the direction of movement |
+| `Track_00`–`Track_39` | `board` | Track tiles, clockwise. The start tiles 0, 10, 20 and 30 belong to the sides |
 | `StartBase_0`–`3` | sides of players | Places in the start base |
-| `Home_0`–`3` | sides of players | Places on the podium at the end of the home lane, y = 0.1. The node scale is 0.5: finished pawns stand there at half size |
+| `Home_0`–`3` | sides of players | The four home tiles with a gold edge. 0 is the farthest one, next to the crystal, and is taken first. y = 0.05. The game shows finished pawns there at 0.7 of their size |
 | `SignBase`, `SignStart` | sides of players | Signs in the start base and on the start tile. Turn them back by the turn of the side, so that they stay upright |
 
-The die rolls on a flat place: in the middle of a start base (radius 0.55, centred at (-4, 0, 4) in Godot) or on the stone circle of a grove (radius 1.15, centred at (-3.25, 0, 3.25)).
+The die rolls on a flat place: in the middle of a start base (radius 0.4, centred at (-3.5, 0, 3.5) in Godot) or on the stone circle of a grove (radius 0.8, centred at (-2.9, 0, 2.9)).
 
 **Colours of a side** are in `TONES` in `Tools/sides.py`: one for the tiles, a light one for the circle, and one dark tone for the sign and every ring. Keep to these, so that the board stays calm on a small screen. `screen()` turns a colour as seen in the match into a vertex colour, for the light set in `BoardStage`.
 
@@ -73,4 +72,4 @@ blender --background --python Assets/Models/Tools/render_preview.py -- <output d
 
 The build overwrites the `.blend` and `.glb` files, including manual edits made in Blender.
 
-`check_models.py` checks names, materials, the fit of every head, the die size, the places for the die, the signs, and that the track and the home lanes have no gaps.
+`check_models.py` checks names, materials, the fit of every head, the die size, the places for the die, the signs, and that the track and the home tiles have no gaps.

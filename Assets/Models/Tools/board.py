@@ -1,6 +1,6 @@
-"""The board without its sides, on a 13 x 13 grid. The top of the tiles is z = 0, the origin is the centre.
+"""The board without its sides, on an 11 x 11 grid. The top of the tiles is z = 0, the origin is the centre.
 
-The four sides are separate models from sides.py. The nodes Track_00..47 mark the track, clockwise from the bottom left arm.
+The four sides are separate models from sides.py. The nodes Track_00..39 mark the track, clockwise from the bottom left arm.
 """
 import math
 import random
@@ -14,7 +14,7 @@ GOLD, SAND, SAND2 = screen("#ffc850"), screen("#f3e6c8"), screen("#e6d3ab")
 STONE, STONE_LIGHT, NIGHT, CRYSTAL = screen("#8a80ad"), screen("#a89ec9"), screen("#30245a"), screen("#c3a0ff")
 
 
-REACH = 6  # from the middle tile to the outermost one: 6 gives a track of 48 tiles, 7 gives 56
+REACH = 5  # from the middle tile to the outermost one: 5 gives a track of 40 tiles, 6 gives 48
 TILES_PER_SIDE = 4 * (REACH - 1) // 2 + 2
 
 
@@ -90,8 +90,8 @@ def build_board(mats):
     return obj
 
 
-def add_nodes(obj, nodes, scale=1):
+def add_nodes(obj, nodes):
     for name, at in nodes.items():
         e = bpy.data.objects.new(name, None)
         bpy.context.collection.objects.link(e)
-        e.empty_display_size, e.location, e.parent, e.scale = .2, at, obj, (scale,) * 3
+        e.empty_display_size, e.location, e.parent = .2, at, obj

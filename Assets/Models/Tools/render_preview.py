@@ -157,26 +157,26 @@ def main():
         for spot, name, mats, turn in (
                 ("StartBase_0_0", "jester", blue, 0), ("StartBase_0_3", "trapper", blue, 0), ("Track_04", "wolf", blue, 0),
                 ("Track_37", "wizard", blue, 0), ("StartBase_2_1", "poisoner", red, 0), ("StartBase_2_2", "wizard", red, 0),
-                ("Track_08", "assassin", red, 0), ("HomeLane_2_2", "trapper", red, 0)):
+                ("Track_08", "assassin", red, 0), ("Home_2_3", "trapper", red, 0)):
             pawn(name, mats, at=spots[spot], turn=turn)
         for spot, name, mats in (("Home_0_0", "poisoner", blue), ("Home_0_1", "assassin", blue), ("Home_2_0", "wolf", red)):
-            pawn(name, mats, at=spots[spot]).scale = (.5,) * 3
+            pawn(name, mats, at=spots[spot])
         for o in load("dice", blue):
             o.location, o.rotation_euler = (3.25, -3.25, .575), (0, 0, .5)
             o.scale = (1.15,) * 3
         stage((1080, 1500), (0, -21.5, 25), (0, -.6, 0), 62, samples, floor=-.8, power=9)
     elif shot == "new_game":
         spots = load_board()
-        for spot, name, mats in (("Track_02", "inferno", blue), ("Track_05", "soul_collector", blue), ("HomeLane_0_2", "chivalry", blue),
-                                 ("Track_42", "famine", red), ("Track_44", "siren", red), ("Track_40", "chivalry", red)):
+        for spot, name, mats in (("Track_02", "inferno", blue), ("Track_05", "soul_collector", blue), ("Home_0_3", "chivalry", blue),
+                                 ("Track_35", "famine", red), ("Track_37", "siren", red), ("Track_33", "chivalry", red)):
             pawn(name, mats, at=spots[spot])
         stage((1200, 1300), (0, -15.5, 15), (0, -2.6, .3), 66, samples, floor=-.8, power=6)
     elif shot in ("traps", "corner", "enemy"):
         spots = load_board()
-        for spot, mats in (("Track_02", blue), ("Track_46", red), ("Track_44", blue), ("Track_42", red)):
+        for spot, mats in (("Track_02", blue), ("Track_39", red), ("Track_37", blue), ("Track_35", red)):
             for o in load("trap", mats):
                 o.location = spots[spot]
-        pawn("trapper", blue, at=spots["Track_44"])
+        pawn("trapper", blue, at=spots["Track_37"])
         pawn("wolf", blue, at=spots["StartBase_0_3"])
         if shot == "traps":
             stage((1200, 1000), (0, -12.5, 7.5), (0, -4.4, .1), 78, samples, floor=-.8, power=5)
@@ -188,9 +188,9 @@ def main():
     elif shot == "home":
         spots = load_board()
         for i, name in enumerate(("wolf", "jester", "wizard", "trapper")):
-            pawn(name, blue, at=spots[f"Home_0_{i}"]).scale = (.5,) * 3
+            pawn(name, blue, at=spots[f"Home_0_{i}"])
         for i, name in enumerate(("poisoner", "assassin", "wolf")):
-            pawn(name, red, at=spots[f"Home_2_{i}"]).scale = (.5,) * 3
+            pawn(name, red, at=spots[f"Home_2_{i}"])
         pawn("trapper", red, at=spots["Track_04"])
         pawn("jester", red, at=spots["Track_16"])
         stage((1200, 1100), (0, -8.5, 9), (0, -.1, .1), 62, samples, floor=-.8, power=3)

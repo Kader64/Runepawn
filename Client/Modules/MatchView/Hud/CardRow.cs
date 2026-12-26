@@ -4,6 +4,7 @@ using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.MatchView.Hud;
 
@@ -19,7 +20,7 @@ internal sealed partial class CardRow : HBoxContainer
     public PlayingCard Of(PawnRef pawn) => _cards[pawn];
 
     /// <param name="setOf"><c>null</c> for a pawn until the catalog is loaded.</param>
-    public void Update(SeatState seat, TurnInput input, Func<PawnTypeId, PawnSetId?> setOf)
+    public void Update(SeatState seat, TurnInput input, Func<PawnTypeId, PawnSetId?> setOf, Func<PawnTypeId, AbilityKind?> kindOf)
     {
         foreach (var pawn in seat.Pawns)
         {
@@ -29,7 +30,7 @@ internal sealed partial class CardRow : HBoxContainer
                 card.Pressed += () => PawnPressed?.Invoke(pawn.Pawn);
                 AddChild(card);
             }
-            card.Show(pawn, setOf(pawn.Type), LightOf(pawn.Pawn, input));
+            card.Show(pawn, setOf(pawn.Type), kindOf(pawn.Type), LightOf(pawn.Pawn, input));
         }
     }
 

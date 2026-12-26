@@ -20,7 +20,6 @@ internal sealed class JumpBehind(int sightRange) : ActiveEffect
 
     private int? StepsBehind(Play play, PawnState user, PawnState target)
     {
-        if (user.Location.Zone != PawnZone.Track) return null;
         if (play.LookAhead(target, sightRange) is not { } sight || sight.Pawn.Pawn != user.Pawn) return null;
         if (play.PawnOnTrack(Track.Offset(target.Location.Index, -1)) is not null) return null;
 

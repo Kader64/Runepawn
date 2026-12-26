@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Loadout;
@@ -44,8 +45,15 @@ internal sealed class Characters
         var ability = pawn["ability"]!;
         return new PawnDefinition(new PawnTypeId((string)pawn["id"]!), "", new AbilityDefinition(
             new AbilityId((string)ability["id"]!), "", "", Enum.Parse<AbilityKind>((string)ability["kind"]!),
-            (int?)ability["usesPerLife"], (int?)ability["cooldownTurns"]));
+            (int?)ability["usesPerLife"], Cooldown(ability["cooldownTurns"])));
     }
+
+    private static Dictionary<int, int>? Cooldown(JsonNode? turns) => turns switch
+    {
+        null => null,
+        JsonObject each => each.ToDictionary(entry => int.Parse(entry.Key, CultureInfo.InvariantCulture), entry => (int)entry.Value!),
+        _ => new() { [2] = (int)turns, [3] = (int)turns, [4] = (int)turns },
+    };
 
     private static string Pin(string json)
     {
@@ -66,17 +74,17 @@ internal sealed class Characters
         Value(Contracts.Common.Abilities.CallOfTheSea, "pullSteps", 1);
         Limit(Contracts.Common.Abilities.Rage, uses: 1);
         Value(Contracts.Common.Abilities.Rage, "rageTurns", 3);
-        Cooldown(Contracts.Common.Abilities.Snowball, turns: 3);
+        Ready(Contracts.Common.Abilities.Snowball, turns: 3);
         Value(Contracts.Common.Abilities.Snowball, "stunTurns", 1);
         Value(Contracts.Common.Abilities.Rebirth, "chance", 25);
         Value(Contracts.Common.Abilities.Rebirth, "chancePerStack", 25);
-        Cooldown(Contracts.Common.Abilities.Brew, turns: 3);
+        Ready(Contracts.Common.Abilities.Brew, turns: 3);
         Value(Contracts.Common.Abilities.Brew, "shieldTurns", 1);
         Limit(Contracts.Common.Abilities.TurnBackTime, uses: 1);
         Value(Contracts.Common.Abilities.TurnBackTime, "steps", 3);
-        Cooldown(Contracts.Common.Abilities.RuneOfProtection, turns: 7);
+        Ready(Contracts.Common.Abilities.RuneOfProtection, turns: 7);
         Value(Contracts.Common.Abilities.RuneOfProtection, "shieldTurns", 2);
-        Cooldown(Contracts.Common.Abilities.Cannonball, turns: 3);
+        Ready(Contracts.Common.Abilities.Cannonball, turns: 3);
         Value(Contracts.Common.Abilities.Cannonball, "sightRange", 6);
         Value(Contracts.Common.Abilities.Cannonball, "pushSteps", 2);
         Value(Contracts.Common.Abilities.Cannonball, "recoilSteps", 1);
@@ -85,7 +93,6 @@ internal sealed class Characters
         Value(Contracts.Common.Abilities.GrapplingHook, "range", 5);
         file["effects"]!["speedSteps"] = 2;
         file["rules"]!["sureSixAfterTurns"] = 3;
-        file["rules"]!["doubleMovesAfterTurns"] = 30;
         file["rules"]!["turnLimitFor2Players"] = 60;
         file["rules"]!["turnLimitForMorePlayers"] = 75;
         file["commanders"]!.AsArray().Single(commander => (string)commander!["id"]! == "herald")!["values"]!["sureSixAfterTurns"] = 0;
@@ -101,7 +108,7 @@ internal sealed class Characters
             ability.Remove("cooldownTurns");
         }
 
-        void Cooldown(AbilityId id, int turns)
+        void Ready(AbilityId id, int turns)
         {
             var ability = Ability(id);
             ability["cooldownTurns"] = turns;

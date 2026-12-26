@@ -31,15 +31,15 @@ public sealed class EternalFlameTests
     [Fact]
     public void Leaves_fire_only_on_the_tile_where_it_stood()
     {
-        _game.OnTrack(Fire, 40).Roll(3).Move(Fire);
-        Assert.Equal([new FireState(Fire, 40, 3)], _game.State.Fires);
-        Assert.Equal(new FirePlaced(Fire, 40), _game.Single<FirePlaced>());
+        _game.OnTrack(Fire, 32).Roll(3).Move(Fire);
+        Assert.Equal([new FireState(Fire, 32, 3)], _game.State.Fires);
+        Assert.Equal(new FirePlaced(Fire, 32), _game.Single<FirePlaced>());
     }
 
     [Fact]
     public void Burns_for_three_turns_of_every_opponent()
     {
-        _game.OnTrack(Fire, 40).Roll(3).Move(Fire);
+        _game.OnTrack(Fire, 32).Roll(3).Move(Fire);
         foreach (var left in new[] { 2, 1 })
         {
             StartTurnOf(0);
@@ -48,20 +48,20 @@ public sealed class EternalFlameTests
         }
         StartTurnOf(0);
         Assert.Empty(_game.State.Fires);
-        Assert.Equal(new FireRemoved(Fire, 40), _game.Single<FireRemoved>());
+        Assert.Equal(new FireRemoved(Fire, 32), _game.Single<FireRemoved>());
     }
 
     [Fact]
     public void Captures_an_enemy_that_stops_on_it_and_keeps_burning()
     {
-        Lit(32).OnTrack(Fire, 40).OnTrack(Enemy, 30).TurnOf(1).Roll(2);
+        Lit(24).OnTrack(Fire, 32).OnTrack(Enemy, 22).TurnOf(1).Roll(2);
         Assert.Empty(_game.Preview(new MovePawn(Enemy)).Captures);
         _game.Move(Enemy);
 
         _game.AssertInBase(Enemy);
         Assert.Equal(new AbilityUsed(Fire, Abilities.EternalFlame, Enemy), _game.Single<AbilityUsed>());
-        Assert.Equal(new PawnCaptured(Enemy, new(PawnZone.Track, 32), Fire, CaptureCause.Fire), _game.Single<PawnCaptured>());
-        Assert.Equal([32], Burning);
+        Assert.Equal(new PawnCaptured(Enemy, new(PawnZone.Track, 24), Fire, CaptureCause.Fire), _game.Single<PawnCaptured>());
+        Assert.Equal([24], Burning);
         Assert.Equal(0, _game[Fire].Stacks);
     }
 
@@ -69,23 +69,23 @@ public sealed class EternalFlameTests
     public void Does_nothing_to_allies_the_jester_and_those_who_pass()
     {
         var (jester, ally) = (_game.Theirs(Jester), _game.Mine(Wizard));
-        Lit(32).OnTrack(Fire, 40).OnTrack(ally, 31).Roll(1).Move(ally);
-        _game.AssertOnTrack(ally, 32);
+        Lit(24).OnTrack(Fire, 32).OnTrack(ally, 23).Roll(1).Move(ally);
+        _game.AssertOnTrack(ally, 24);
 
-        Lit(35).OnTrack(jester, 34).OnTrack(Enemy, 33).TurnOf(1);
+        Lit(27).OnTrack(jester, 26).OnTrack(Enemy, 25).TurnOf(1);
         _game.State = _game.State with { Phase = TurnPhase.BeforeRoll };
         _game.Roll(1).Move(jester);
-        _game.AssertOnTrack(jester, 35);
+        _game.AssertOnTrack(jester, 27);
         _game.TurnOf(1);
         _game.State = _game.State with { Phase = TurnPhase.BeforeRoll };
         _game.Roll(3).Move(Enemy);
-        _game.AssertOnTrack(Enemy, 36);
+        _game.AssertOnTrack(Enemy, 28);
     }
 
     [Fact]
     public void Goes_out_when_inferno_is_captured()
     {
-        Lit(20).OnTrack(Fire, 32).OnTrack(Enemy, 30).TurnOf(1).Roll(2).Move(Enemy);
+        Lit(20).OnTrack(Fire, 24).OnTrack(Enemy, 22).TurnOf(1).Roll(2).Move(Enemy);
         _game.AssertInBase(Fire);
         Assert.Empty(_game.State.Fires);
     }
@@ -99,30 +99,19 @@ public sealed class EternalFlameTests
     }
 
     [Fact]
-    public void Leaves_no_fire_on_a_start_tile_or_the_home_lane()
+    public void Leaves_no_fire_on_a_start_tile()
     {
         _game.OnTrack(Fire, Places.EnemyStart).Roll(3).Move(Fire);
         Assert.Empty(_game.State.Fires);
-
-        var other = new Scenario([Inferno]);
-        other.At(other.Mine(Inferno), Places.FirstLaneStep).Roll(1).Move(other.Mine(Inferno));
-        Assert.Empty(other.State.Fires);
-    }
-
-    [Fact]
-    public void Last_track_tile_burns_when_inferno_enters_the_home_lane()
-    {
-        _game.At(Fire, Places.LastTrackStep).Roll(1).Move(Fire);
-        Assert.Equal([Places.LastTrackStep], Burning);
     }
 
     [Fact]
     public void Trap_replaces_fire_but_not_another_trap_of_the_same_player()
     {
         var trapper = _game.Mine(Trapper);
-        Lit(32).OnTrack(Fire, 40).OnTrack(trapper, 32).Use(trapper);
+        Lit(24).OnTrack(Fire, 32).OnTrack(trapper, 24).Use(trapper);
         Assert.Empty(_game.State.Fires);
-        Assert.Equal([new TrapState(trapper, 32)], _game.State.Traps);
+        Assert.Equal([new TrapState(trapper, 24)], _game.State.Traps);
         Assert.False(_game.Can(new UseAbility(trapper, null)));
     }
 }
@@ -142,7 +131,7 @@ public sealed class SoulHarvestTests
     [Fact]
     public void Collects_a_soul_for_any_captured_pawn_up_to_the_limit()
     {
-        _game.OnTrack(Collector, 40).OnTrack(Ally, 5).OnTrack(Enemy, 8).Roll(3).Move(Ally);
+        _game.OnTrack(Collector, 32).OnTrack(Ally, 5).OnTrack(Enemy, 8).Roll(3).Move(Ally);
         Assert.Equal(1, _game[Collector].Stacks);
 
         // Also for the player's own pawn.
@@ -155,7 +144,7 @@ public sealed class SoulHarvestTests
     [Fact]
     public void Full_collection_turns_into_an_extra_roll_without_an_end()
     {
-        _game.OnTrack(Collector, 40).OnTrack(Ally, 5).OnTrack(Enemy, 8);
+        _game.OnTrack(Collector, 32).OnTrack(Ally, 5).OnTrack(Enemy, 8);
         WithSouls(2).Roll(3).Move(Ally);
 
         Assert.Equal([3, 0], _game.Events.OfType<StacksChanged>().Select(e => e.Stacks));
@@ -168,16 +157,16 @@ public sealed class SoulHarvestTests
     }
 
     [Fact]
-    public void Collects_no_more_after_a_full_collection_but_does_on_the_home_lane()
+    public void Collects_no_more_after_a_full_collection_or_in_home()
     {
-        _game.OnTrack(Collector, 40).OnTrack(Ally, 5).OnTrack(Enemy, 8);
+        _game.OnTrack(Collector, 32).OnTrack(Ally, 5).OnTrack(Enemy, 8);
         WithFullCollection().Roll(3).Move(Ally);
         Assert.Equal(0, _game[Collector].Stacks);
 
         var other = new Scenario([SoulCollector]);
-        other.At(other.Mine(SoulCollector), Places.FirstLaneStep).OnTrack(other.Mine(Wizard), 5).OnTrack(other.Theirs(Wizard), 8);
+        other.At(other.Mine(SoulCollector), Board.HomeSteps).OnTrack(other.Mine(Wizard), 5).OnTrack(other.Theirs(Wizard), 8);
         other.Roll(3).Move(other.Mine(Wizard));
-        Assert.Equal(1, other[other.Mine(SoulCollector)].Stacks);
+        Assert.Equal(0, other[other.Mine(SoulCollector)].Stacks);
     }
 
     [Fact]
@@ -222,7 +211,7 @@ public sealed class SoulHarvestTests
     [Fact]
     public void Extra_roll_that_the_collector_cannot_use_passes_the_turn()
     {
-        _game.At(Collector, Places.LastTrackStep - 2).At(_game.Mine(Poisoner), Places.LastTrackStep + 2).OnTrack(Ally, 20);
+        _game.At(Collector, Places.LastTrackStep - 6).At(_game.Mine(Poisoner), Places.LastTrackStep - 2).OnTrack(Ally, 20);
         WithFullCollection().Roll(1).Move(Collector).Roll(3);
         Assert.Equal(1, _game.State.ActiveSeat);
     }
@@ -230,7 +219,7 @@ public sealed class SoulHarvestTests
     [Fact]
     public void Capture_takes_the_extra_roll()
     {
-        _game.OnTrack(Collector, 32).OnTrack(Enemy, 30);
+        _game.OnTrack(Collector, 24).OnTrack(Enemy, 22);
         WithFullCollection().TurnOf(1).Roll(2).Move(Enemy);
         Assert.Empty(_game[Collector].Effects);
     }
@@ -246,13 +235,13 @@ public sealed class ChargeTests
     [Fact]
     public void Captures_the_first_enemy_and_stops_there()
     {
-        _game.OnTrack(Rider, 11).OnTrack(Enemy, 14).OnTrack(_game.Theirs(Poisoner), 15);
+        _game.OnTrack(Rider, 9).OnTrack(Enemy, 12).OnTrack(_game.Theirs(Poisoner), 13);
         var preview = _game.Preview(Charge);
-        Assert.Equal(new PawnLocation(PawnZone.Track, 14), preview.Destination);
+        Assert.Equal(new PawnLocation(PawnZone.Track, 12), preview.Destination);
         Assert.Equal([Enemy], preview.Captures);
 
         _game.Do(Charge);
-        _game.AssertOnTrack(Rider, 14);
+        _game.AssertOnTrack(Rider, 12);
         _game.AssertInBase(Enemy);
         Assert.Equal(CaptureCause.Charge, _game.Single<PawnCaptured>().Cause);
         Assert.Empty(_game[Rider].Effects);
@@ -262,8 +251,8 @@ public sealed class ChargeTests
     [Fact]
     public void Stops_stunned_at_the_corner_for_one_turn()
     {
-        _game.OnTrack(Rider, 11).Do(Charge);
-        _game.AssertOnTrack(Rider, 16);
+        _game.OnTrack(Rider, 9).Do(Charge);
+        _game.AssertOnTrack(Rider, 13);
         Assert.Equal(1, Assert.Single(_game[Rider].Effects).TurnsLeft);
 
         _game.Set(_game[Rider] with { AbilityUsesLeft = 1 }).PassTurn();
@@ -278,22 +267,22 @@ public sealed class ChargeTests
     }
 
     [Theory]
-    [InlineData(9, 11)]
-    [InlineData(4, 9)]
-    [InlineData(3, 4)]
-    [InlineData(45, 46)]
-    public void Runs_to_the_next_corner_or_to_the_turn_into_the_home_lane(int from, int to) =>
+    [InlineData(7, 9)]
+    [InlineData(3, 7)]
+    [InlineData(2, 3)]
+    [InlineData(37, 38)]
+    public void Runs_to_the_next_corner_or_to_the_last_tile_before_home(int from, int to) =>
         Assert.Equal(new PawnLocation(PawnZone.Track, to), _game.OnTrack(Rider, from).Preview(Charge).Destination);
 
     [Theory]
-    [InlineData(true, 14)]
-    [InlineData(false, 14)]
-    [InlineData(true, 16)]
-    [InlineData(false, 16)]
+    [InlineData(true, 12)]
+    [InlineData(false, 12)]
+    [InlineData(true, 13)]
+    [InlineData(false, 13)]
     public void Stops_before_a_pawn_that_it_cannot_capture_without_a_stun(bool own, int tile)
     {
         var obstacle = own ? _game.Mine(Wizard) : _game.Theirs(Jester);
-        _game.OnTrack(Rider, 11).OnTrack(obstacle, tile).OnTrack(Enemy, 17);
+        _game.OnTrack(Rider, 9).OnTrack(obstacle, tile).OnTrack(Enemy, 15);
         Assert.Empty(_game.Preview(Charge).Captures);
 
         _game.Do(Charge);
@@ -307,31 +296,31 @@ public sealed class ChargeTests
     [InlineData(true)]
     [InlineData(false)]
     public void Needs_room_before_a_pawn_that_it_cannot_capture(bool own) =>
-        Assert.False(_game.OnTrack(Rider, 11).OnTrack(own ? _game.Mine(Wizard) : _game.Theirs(Jester), 12).Can(Charge));
+        Assert.False(_game.OnTrack(Rider, 9).OnTrack(own ? _game.Mine(Wizard) : _game.Theirs(Jester), 10).Can(Charge));
 
     [Fact]
     public void Captures_on_a_start_tile()
     {
-        _game.OnTrack(Rider, 23).OnTrack(Enemy, Places.EnemyStart).Do(Charge);
+        _game.OnTrack(Rider, 19).OnTrack(Enemy, Places.EnemyStart).Do(Charge);
         _game.AssertOnTrack(Rider, Places.EnemyStart);
         _game.AssertInBase(Enemy);
     }
 
     [Theory]
     [InlineData(Places.LastTrackStep)]
-    [InlineData(Places.FirstLaneStep)]
+    [InlineData(Board.HomeSteps)]
     public void Needs_track_ahead(int steps) => Assert.False(_game.At(Rider, steps).Can(Charge));
 
     [Fact]
     public void Trap_at_the_end_captures_the_rider_and_protects_the_enemy()
     {
         var trapper = _game.Theirs(Trapper);
-        _game.OnTrack(Rider, 11).OnTrack(trapper, 14).WithTrap(trapper, 14);
+        _game.OnTrack(Rider, 9).OnTrack(trapper, 12).WithTrap(trapper, 12);
         Assert.Empty(_game.Preview(Charge).Captures);
 
         _game.Do(Charge);
         _game.AssertInBase(Rider);
-        _game.AssertOnTrack(trapper, 14);
+        _game.AssertOnTrack(trapper, 12);
         Assert.Empty(_game[Rider].Effects);
     }
 
@@ -339,8 +328,8 @@ public sealed class ChargeTests
     public void Traps_on_the_way_are_jumped_over()
     {
         var trapper = _game.Theirs(Trapper);
-        _game.OnTrack(Rider, 11).OnTrack(trapper, 40).WithTrap(trapper, 13).Do(Charge);
-        _game.AssertOnTrack(Rider, 16);
+        _game.OnTrack(Rider, 9).OnTrack(trapper, 32).WithTrap(trapper, 11).Do(Charge);
+        _game.AssertOnTrack(Rider, 13);
     }
 }
 
@@ -361,7 +350,7 @@ public sealed class StarvationTests
     {
         var game = Game(captures);
         var (first, second, third) = (game.Theirs(Wizard), game.Theirs(Poisoner), game.Theirs(Trapper));
-        EnterHome(game.At(third, 10).At(first, 40).At(second, 20).At(game.Theirs(Jester), 50));
+        EnterHome(game.At(third, 10).At(first, 30).At(second, 20).At(game.Theirs(Jester), 38));
 
         Assert.Equal(new[] { first, second, third }.Take(expected), game.Events.OfType<PawnCaptured>().Select(e => e.Pawn));
         Assert.All(game.Events.OfType<PawnCaptured>(), e => Assert.Equal(CaptureCause.Starvation, e.Cause));
@@ -369,10 +358,10 @@ public sealed class StarvationTests
     }
 
     [Fact]
-    public void Pawns_on_the_home_lane_and_the_jester_are_safe()
+    public void Pawns_in_home_and_the_jester_are_safe()
     {
         var game = Game("\"all\"");
-        EnterHome(game.At(game.Theirs(Wizard), Places.FirstLaneStep).At(game.Theirs(Jester), 20));
+        EnterHome(game.At(game.Theirs(Wizard), Board.HomeSteps).At(game.Theirs(Jester), 20));
         Assert.Empty(game.Events.OfType<PawnCaptured>());
         Assert.Empty(game.Events.OfType<AbilityUsed>());
     }
@@ -408,33 +397,33 @@ public sealed class CallOfTheSeaTests
     [Fact]
     public void Enemy_has_a_whole_turn_to_get_away()
     {
-        _game.OnTrack(MySiren, 38).OnTrack(Enemy, 41).Roll(2).Move(MySiren);
-        _game.AssertOnTrack(Enemy, 41);
+        _game.OnTrack(MySiren, 30).OnTrack(Enemy, 33).Roll(2).Move(MySiren);
+        _game.AssertOnTrack(Enemy, 33);
         Assert.Equal(1, _game.State.ActiveSeat);
 
         _game.Roll(6).Move(Enemy);
         Assert.Equal(0, _game.State.ActiveSeat);
-        _game.AssertOnTrack(Enemy, 47);
+        _game.AssertOnTrack(Enemy, 39);
     }
 
     [Fact]
     public void Enemy_that_stays_is_captured_at_the_start_of_her_turn()
     {
         var other = _game.Theirs(Poisoner);
-        _game.OnTrack(MySiren, 38).OnTrack(Enemy, 41).OnTrack(other, 5).Set(_game[other] with { AbilityUsesLeft = 0 }).Roll(2).Move(MySiren);
+        _game.OnTrack(MySiren, 30).OnTrack(Enemy, 33).OnTrack(other, 5).Set(_game[other] with { AbilityUsesLeft = 0 }).Roll(2).Move(MySiren);
         _game.Roll(1).Move(other);
         if (_game.State.ActiveSeat == 1) _game.Do(new EndTurn());
         _game.AssertInBase(Enemy);
     }
 
     [Theory]
-    [InlineData(35, 36)]
-    [InlineData(45, 44)]
-    [InlineData(34, 34)]
-    [InlineData(46, 46)]
+    [InlineData(27, 28)]
+    [InlineData(37, 36)]
+    [InlineData(26, 26)]
+    [InlineData(38, 38)]
     public void Pulls_enemies_within_five_tiles_by_one_tile(int from, int to)
     {
-        _game.OnTrack(MySiren, 40).OnTrack(Enemy, from);
+        _game.OnTrack(MySiren, 32).OnTrack(Enemy, from);
         StartMyTurn();
         _game.AssertOnTrack(Enemy, to);
         Assert.Equal((0, TurnPhase.BeforeRoll), (_game.State.ActiveSeat, _game.State.Phase));
@@ -442,11 +431,11 @@ public sealed class CallOfTheSeaTests
     }
 
     [Theory]
-    [InlineData(39)]
-    [InlineData(41)]
+    [InlineData(31)]
+    [InlineData(33)]
     public void Captures_a_pawn_that_reaches_her(int tile)
     {
-        _game.OnTrack(MySiren, 40).OnTrack(Enemy, tile);
+        _game.OnTrack(MySiren, 32).OnTrack(Enemy, tile);
         StartMyTurn();
         _game.AssertInBase(Enemy);
         Assert.Equal(new PawnCaptured(Enemy, new(PawnZone.Track, tile), MySiren, CaptureCause.Siren), _game.Single<PawnCaptured>());
@@ -456,29 +445,29 @@ public sealed class CallOfTheSeaTests
     public void Nearer_pawns_make_room_and_an_obstacle_stops()
     {
         var (near, blocked) = (_game.Theirs(Poisoner), _game.Theirs(Trapper));
-        _game.OnTrack(MySiren, 40).OnTrack(near, 38).OnTrack(Enemy, 37).OnTrack(_game.Mine(Poisoner), 42).OnTrack(blocked, 43);
+        _game.OnTrack(MySiren, 32).OnTrack(near, 30).OnTrack(Enemy, 29).OnTrack(_game.Mine(Poisoner), 34).OnTrack(blocked, 35);
         StartMyTurn();
 
-        _game.AssertOnTrack(near, 39);
-        _game.AssertOnTrack(Enemy, 38);
-        _game.AssertOnTrack(blocked, 43);
+        _game.AssertOnTrack(near, 31);
+        _game.AssertOnTrack(Enemy, 30);
+        _game.AssertOnTrack(blocked, 35);
     }
 
     [Fact]
     public void Pulls_from_a_start_tile_but_not_the_jester()
     {
         var jester = _game.Theirs(Jester);
-        _game.OnTrack(MySiren, 27).OnTrack(jester, 29).OnTrack(Enemy, Places.EnemyStart);
+        _game.OnTrack(MySiren, 23).OnTrack(jester, 25).OnTrack(Enemy, Places.EnemyStart);
         StartMyTurn();
-        _game.AssertOnTrack(jester, 29);
+        _game.AssertOnTrack(jester, 25);
         _game.AssertOnTrack(Enemy, Places.EnemyStart + 1);
     }
 
     [Fact]
-    public void Does_not_pull_past_the_turn_into_the_home_lane()
+    public void Does_not_pull_past_the_last_tile_before_home()
     {
-        // The last track tile of seat 1 is 22. The Siren stands behind it on the way around the board.
-        _game.OnTrack(MySiren, 25).At(Enemy, Places.LastTrackStep);
+        // The last tile of seat 1 is 18. The Siren stands behind it on the way around the board.
+        _game.OnTrack(MySiren, 21).At(Enemy, Places.LastTrackStep);
         StartMyTurn();
         Assert.Equal(Places.LastTrackStep, _game[Enemy].Steps);
     }
@@ -487,7 +476,7 @@ public sealed class CallOfTheSeaTests
     public void Pulled_pawn_falls_into_a_trap()
     {
         var trapper = _game.Mine(Trapper);
-        _game.OnTrack(MySiren, 40).OnTrack(trapper, 20).WithTrap(trapper, 37).OnTrack(Enemy, 36);
+        _game.OnTrack(MySiren, 32).OnTrack(trapper, 20).WithTrap(trapper, 29).OnTrack(Enemy, 28);
         StartMyTurn();
         _game.AssertInBase(Enemy);
         Assert.Equal(CaptureCause.Trap, _game.Single<PawnCaptured>().Cause);

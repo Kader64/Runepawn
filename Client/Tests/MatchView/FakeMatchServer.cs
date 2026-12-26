@@ -72,17 +72,17 @@ internal sealed class FakeMatchServer : IMatchClient, ILoadoutClient
             Pawn(PawnTypes.Inferno, Abilities.EternalFlame, AbilityKind.Passive, null),
             Pawn(PawnTypes.SoulCollector, Abilities.SoulHarvest, AbilityKind.Passive, null),
             Pawn(PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1),
-            Pawn(PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive, null),
+            Pawn(PawnTypes.Famine, Abilities.Starvation, AbilityKind.Home, null),
             Pawn(PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive, null),
             Pawn(PawnTypes.Berserker, Abilities.Rage, AbilityKind.Active, 1),
-            Pawn(PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active, null, cooldown: 3),
+            Pawn(PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active, null, cooldown: 5),
             Pawn(PawnTypes.Phoenix, Abilities.Rebirth, AbilityKind.Passive, null),
             Pawn(PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active, null, cooldown: 3),
             Pawn(PawnTypes.Shaman, Abilities.AncestralSpirits, AbilityKind.Passive, null),
             Pawn(PawnTypes.Chronomancer, Abilities.TurnBackTime, AbilityKind.Active, 1),
             Pawn(PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active, null, cooldown: 7),
             Pawn(PawnTypes.Cannoneer, Abilities.Cannonball, AbilityKind.ActiveTurn, null, cooldown: 3),
-            Pawn(PawnTypes.Boatswain, Abilities.GrapplingHook, AbilityKind.Active, 2),
+            Pawn(PawnTypes.Boatswain, Abilities.GrapplingHook, AbilityKind.Active, null, cooldown: 3),
         ],
         [
             new CommanderDefinition(Commanders.Oracle, "commander.oracle.name", "commander.oracle.description", null, CooldownTurns: 3),
@@ -101,5 +101,6 @@ internal sealed class FakeMatchServer : IMatchClient, ILoadoutClient
     }
 
     private static PawnDefinition Pawn(PawnTypeId pawn, AbilityId ability, AbilityKind kind, int? uses, int? cooldown = null) => new(pawn, $"pawn.{pawn}.name",
-        new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses, cooldown));
+        new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses,
+            cooldown is { } turns ? new Dictionary<int, int> { [2] = turns, [3] = turns, [4] = turns } : null));
 }

@@ -4,7 +4,7 @@ using Runepawn.Contracts.Game;
 namespace Runepawn.Server.Bot.Tests;
 
 /// <summary>Builds the view and the legal actions that GameSession would pass to the bot. The bot always sits on seat 0.</summary>
-internal sealed class BoardBuilder(int players = 2, bool hasDoubleMoves = false)
+internal sealed class BoardBuilder(int players = 2)
 {
     public static readonly PawnTypeId Plain = new("plain");
 
@@ -54,7 +54,7 @@ internal sealed class BoardBuilder(int players = 2, bool hasDoubleMoves = false)
     public GameView View(TurnPhase phase, int? roll = null) => new(
         0, 0, 1, phase, roll,
         [.. _pawns.Select((pawns, seat) => new SeatState(seat, Commanders.Oracle, 1, pawns))],
-        _traps, []) { Round = hasDoubleMoves ? 31 : 1, DoubleMovesFromRound = 31, Fires = _fire is { } fire ? [fire] : [] };
+        _traps, []) { Fires = _fire is { } fire ? [fire] : [] };
 
     public static PawnRef Own(int slot) => new(0, slot);
 
@@ -76,7 +76,6 @@ internal sealed class BoardBuilder(int players = 2, bool hasDoubleMoves = false)
     {
         null => new(PawnZone.StartBase, 0),
         Board.HomeSteps => new(PawnZone.Home, 0),
-        >= Board.TrackTilesPerPawn => new(PawnZone.HomeLane, steps.Value - Board.TrackTilesPerPawn),
         _ => new(PawnZone.Track, (Board.StartTiles[players][seat] + steps.Value) % Board.TrackLength),
     };
 }

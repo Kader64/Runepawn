@@ -20,7 +20,7 @@ public sealed class EffectTests
     [InlineData(null, null)]
     public void Of_two_same_effects_the_longer_one_stays(int? had, int? left)
     {
-        _game.OnTrack(Other, 30).OnTrack(Ally, 5).Set(_game[Ally] with { Effects = [new(StatusEffects.Shield, had, Ally)] });
+        _game.OnTrack(Other, 22).OnTrack(Ally, 5).Set(_game[Ally] with { Effects = [new(StatusEffects.Shield, had, Ally)] });
         _game.State = _game.State with { Seats = [_game.State.Seats[0] with { WaitingEffects = [StatusEffects.Shield] }, .. _game.State.Seats.Skip(1)] };
         _game.Roll(3).Move(Ally);
         // The turn has ended: the new shield has not counted it, and an old one has.
@@ -44,7 +44,7 @@ public sealed class EffectTests
     [Fact]
     public void Extra_roll_for_leaving_the_base_is_for_any_pawn_and_not_an_effect()
     {
-        _game.OnTrack(Other, 30).Roll(6).Move(Ally);
+        _game.OnTrack(Other, 22).Roll(6).Move(Ally);
         Assert.Empty(_game[Ally].Effects);
         Assert.Null(_game.State.RollOnlyFor);
 

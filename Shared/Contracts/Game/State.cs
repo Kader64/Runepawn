@@ -7,16 +7,15 @@ namespace Runepawn.Contracts.Game;
 /// <summary>Board dimensions, shared by GameRules, Bot and MatchView.</summary>
 public static class Board
 {
-    public const int TrackLength = 48;
+    public const int TrackLength = 40;
     /// <summary>Track tiles on one pawn's path, including the start tile.</summary>
-    public const int TrackTilesPerPawn = 47;
-    public const int HomeLaneLength = 4;
+    public const int TrackTilesPerPawn = 39;
     /// <summary>Value of <see cref="PawnState.Steps"/> in Home.</summary>
-    public const int HomeSteps = TrackTilesPerPawn + HomeLaneLength;
+    public const int HomeSteps = TrackTilesPerPawn;
     public const int PawnsPerPlayer = 4;
 
     /// <summary>Track tiles where the path turns.</summary>
-    public static readonly IReadOnlyList<int> TrackCorners = [4, 9, 11, 16, 21, 23, 28, 33, 35, 40, 45, 47];
+    public static readonly IReadOnlyList<int> TrackCorners = [3, 7, 9, 13, 17, 19, 23, 27, 29, 33, 37, 39];
 
     public const int MinPlayers = 2;
     public const int MaxPlayers = 4;
@@ -27,9 +26,9 @@ public static class Board
     /// </summary>
     public static readonly IReadOnlyDictionary<int, IReadOnlyList<int>> StartTiles = new Dictionary<int, IReadOnlyList<int>>
     {
-        [2] = [0, 24],
-        [3] = [0, 12, 24],
-        [4] = [0, 12, 24, 36],
+        [2] = [0, 20],
+        [3] = [0, 10, 20],
+        [4] = [0, 10, 20, 30],
     };
 
     /// <summary>Start tiles in 1v1. The list index is the seat number.</summary>
@@ -41,11 +40,10 @@ public enum PawnZone
 {
     StartBase,
     Track,
-    HomeLane,
     Home,
 }
 
-/// <param name="Index">0–47 on the Track, 0–3 on the HomeLane, always 0 in StartBase and Home.</param>
+/// <param name="Index">0–39 on the Track. 0–3 in Home, in the order in which the pawns of the player came there. Always 0 in StartBase.</param>
 public readonly record struct PawnLocation(PawnZone Zone, int Index);
 
 /// <summary>A specific pawn in a match.</summary>
@@ -68,9 +66,9 @@ public sealed record StatusEffect(StatusEffectId Id, int? TurnsLeft, PawnRef Sou
 /// <param name="AbilityUsesLeft"><c>null</c> means unlimited, and in <see cref="GameView"/> it can also be a value hidden from the viewer.</param>
 /// <param name="LeftBaseThisTurn">The pawn left StartBase this turn, so it cannot use its ability.</param>
 /// <param name="AbilityUses">Uses the pawn gets back when it is captured. <c>null</c> means unlimited.</param>
-/// <param name="AbilityCooldownTurns">Length of the cooldown that starts with each use, <c>null</c> when there is none.</param>
+/// <param name="AbilityCooldownTurns">Length of the cooldown that starts with each use in this match, <c>null</c> when there is none.</param>
 /// <param name="AbilityCooldownLeft">
-/// The owner's turns until the ability can be used again, 0 when it is ready. Decreases at the start of their turn.
+/// The owner's turns until the ability can be used again, 0 when it is ready. Decreases at the start of their turn. A capture ends it.
 /// In <see cref="GameView"/> it is always 0 for an enemy ability whose use is hidden.
 /// </param>
 /// <param name="Stacks">Collected by the pawn's ability, e.g. souls. A capture sets it to 0.</param>
@@ -191,9 +189,6 @@ public sealed record GameView(
     /// one lost to a stun. An extra roll belongs to the same turn.
     /// </summary>
     public int Round { get; init; } = 1;
-
-    /// <summary>The first round in which the die counts twice, until the end of the match. <c>null</c> when it never does.</summary>
-    public int? DoubleMovesFromRound { get; init; }
 
     /// <summary>The match ends after this round. <c>null</c> when it has no limit.</summary>
     public int? LastRound { get; init; }
