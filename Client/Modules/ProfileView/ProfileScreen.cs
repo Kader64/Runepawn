@@ -89,14 +89,13 @@ internal sealed partial class ProfileScreen : Control, IScreen, IBackButtonHandl
         column.AddChild(PlayerCard());
         column.AddChild(Section("Collection", "profile.collection", CollectionRow()));
         column.AddChild(Section("Matches", "profile.matches", ModeTabs(), MatchBlocks()));
-        column.AddChild(Section("Board", "profile.board", BoardRow()));
         column.AddChild(Section("Favorites", "profile.favorites", Favorites()));
         column.AddChild(Section("Recent", "profile.recent", RecentMatches()));
     }
 
     private Control PlayerCard()
     {
-        const float avatar = 160, buttonWidth = 216;
+        const float avatar = 160, buttonWidth = 224, buttonHeight = 112;
         const float right = Spacing.ScreenContent - Inset, bottom = PlayerHeight - FaceBottom;
         const float space = (bottom - FaceTop - avatar - LevelBar) / 3;
         const float avatarTop = FaceTop + space, barTop = bottom - space - LevelBar;
@@ -113,9 +112,9 @@ internal sealed partial class ProfileScreen : Control, IScreen, IBackButtonHandl
         name.Name = "PlayerName";
         name.Ready += () => Look.Fit(name, TextSize.Heading);
         card.AddChild(name);
-        card.AddChild(Look.Letters(_texts.Since(_state.Profile.JoinedAt), ThemeVariations.NoteLabel, textLeft, top + nameHeight + Spacing.Parts, right - textLeft, TextSize.Note));
+        card.AddChild(Look.Letters(_texts.Since(_state.Profile.JoinedAt), ThemeVariations.NoteLabel, textLeft, top + nameHeight + Spacing.Parts, buttonLeft - Spacing.Parts - textLeft, TextSize.Note));
 
-        var change = new TouchButton { Name = "ChangeName", Text = "profile.change", FocusMode = FocusModeEnum.None, MouseFilter = MouseFilterEnum.Pass, Position = new Vector2(buttonLeft, avatarTop), Size = new Vector2(buttonWidth, TabHeight) };
+        var change = new TouchButton { Name = "ChangeName", Text = "profile.change", FocusMode = FocusModeEnum.None, MouseFilter = MouseFilterEnum.Pass, Position = new Vector2(buttonLeft, avatarTop + (avatar - buttonHeight) / 2), Size = new Vector2(buttonWidth, buttonHeight) };
         change.Pressed += () => _name.Open(_state.Profile.DisplayName, _state.NameBlockedFor);
         card.AddChild(change);
 
@@ -144,12 +143,6 @@ internal sealed partial class ProfileScreen : Control, IScreen, IBackButtonHandl
     {
         var owned = _state.Collection;
         return Stats(($"{owned.Pawns}/{owned.AllPawns}", "profile.collection.pawns"), ($"{owned.Commanders}/{owned.AllCommanders}", "profile.collection.commanders"));
-    }
-
-    private HBoxContainer BoardRow()
-    {
-        var board = _state.Statistics.Board;
-        return Stats((_texts.Number(board.Captured), "profile.board.captured"), (_texts.Number(board.Lost), "profile.board.lost"), (_texts.Number(board.Home), "profile.board.home"));
     }
 
     private HBoxContainer ModeTabs()

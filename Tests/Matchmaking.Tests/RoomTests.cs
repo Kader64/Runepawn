@@ -121,13 +121,19 @@ public sealed class RoomTests(Database database) : IClassFixture<Database>, IAsy
     }
 
     [Fact]
-    public async Task Room_without_another_player_cannot_start()
+    public async Task Owner_alone_needs_at_least_one_bot_to_start()
     {
         await OpenAsync(_anna);
-        await _module.RoomAsync(rooms => rooms.SetBotsAsync(_anna, new(3)));
-
         Assert.False(RoomOf(_anna).CanStart);
         Assert.Equal(ErrorCode.RoomNotReady, await StartAsync(_anna));
+
+        await _module.RoomAsync(rooms => rooms.SetBotsAsync(_anna, new(1)));
+        Assert.True(RoomOf(_anna).CanStart);
+        Assert.Null(await StartAsync(_anna));
+
+        var match = Assert.Single(_module.Matches);
+        Assert.Equal([_anna], match.Players);
+        Assert.Equal((GameMode.Friends, 1), (match.Mode, match.Bots));
     }
 
     [Fact]

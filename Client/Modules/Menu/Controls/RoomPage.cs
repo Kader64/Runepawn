@@ -13,7 +13,7 @@ namespace Runepawn.Client.Menu;
 /// </summary>
 internal sealed partial class RoomPage : DesignedPage
 {
-    private const float LeaveWidth = 216, LeaveHeight = 96, CodeHeight = 192, CopyWidth = 312, CopyHeight = 112;
+    private const float CodeHeight = 192, CopyWidth = 312, CopyHeight = 112;
     private const double CopiedSeconds = 2;
     private const float ButtonPulse = 1.05f;
     private static readonly string[] OtherFrames = [ThemeVariations.RedAvatarPanel, ThemeVariations.GreenAvatarPanel, ThemeVariations.AvatarPanel];
@@ -52,11 +52,8 @@ internal sealed partial class RoomPage : DesignedPage
         AddChild(new ScreenBackground { Name = "Background", Texture = Look.Ui(UiNames.BackgroundRoom), MovesWithPage = true });
         var header = new ScreenHeader { Name = "Header", Title = "menu.room.title" };
         AddChild(header);
-        var leave = new TouchButton { Name = "LeaveRoom", Text = "menu.room.leave", FocusMode = FocusModeEnum.None };
+        var leave = new HeaderButton { Name = "LeaveRoom", Text = "menu.room.leave" };
         header.AddChild(leave);
-        leave.SetAnchorsPreset(LayoutPreset.CenterTop);
-        (leave.OffsetLeft, leave.OffsetTop) = (Spacing.ScreenContent / 2f - LeaveWidth, Spacing.Label);
-        (leave.OffsetRight, leave.OffsetBottom) = (Spacing.ScreenContent / 2f, Spacing.Label + LeaveHeight);
         leave.Pressed += () => LeavePressed?.Invoke();
 
         AddChild(CodeBlock());
@@ -132,7 +129,7 @@ internal sealed partial class RoomPage : DesignedPage
         _note.Text = problem ?? (IsOwner, room.CanStart) switch
         {
             (true, true) => "menu.room.can_start",
-            (true, false) => room.Members.Count < Room.MinPlayers ? "menu.room.needs_players" : "menu.room.waits_for_ready",
+            (true, false) => room.Members.Count + room.Bots < Room.MinPlaces ? "menu.room.needs_players" : "menu.room.waits_for_ready",
             (false, _) => takesBack ? "menu.room.waits_for_owner" : "menu.room.not_ready_yet",
         };
     }

@@ -14,6 +14,10 @@ The app and the server have to be updated together.
 - The Assassin also slows the enemy behind which it jumps for 1 move.
 - The fire of Inferno burns for 5 turns with 2 players, 4 with 3 and 3 with 4, instead of always 3.
 - The Cannoneer no longer moves back after a shot.
+- The Chronomancer sends an enemy back to the tile where it stood before its last move, instead of 3 tiles.
+- In **Play with friends** you can also start alone with bots. One other player or one bot is enough.
+- The profile is shorter: the section "On the board" is gone.
+- The buttons to go back and to leave a room stand in line with the title, and the button that changes the name in line with the picture.
 
 ## 1.0.0 (2026-12-26)
 
