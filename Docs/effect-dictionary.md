@@ -13,7 +13,7 @@ Keywords for everything that a character can put on a pawn or a player. An effec
 | Stunned (ogłuszenie) | `stunned` | Dark gold `#e0a010` | The pawn cannot move, and its ability does not work, also a passive one. It can still be captured | Cavalry, Snowman, Cannoneer |
 | Shield (osłona) | `shield` | Light blue `#6fd0ff` | The pawn cannot be captured in any way: by a move, a trap, poison, fire, a charge, a Siren, a Famine or bleeding. An enemy cannot end a move on its tile | Alchemist, Warden |
 | Poison (trucizna) | `poison` | Green `#7bd957` | The pawn is captured when the counter ends. It is a normal capture, so a shield stops it. Entering home and a cure with a 6 remove it | Poisoner |
-| Bleeding (krwawienie) | `bleeding` | Red `#ff3b30` | The same as poison. It is a separate effect, because it tells another story and may change later | Berserker, on itself |
+| Bleeding (krwawienie) | `bleeding` | Red `#ff3b30` | As poison, but a 6 does not cure it (decided by Kader). Only a shield and home save the pawn | Berserker, on itself |
 | Speed (szybkość) | `speed` | White icon | The next move of the pawn is 1 tile longer. With a power, e.g. **x3**, it is that many tiles longer | Captain with x3, and see below |
 | Slowed (spowolnienie) | `slowed` | Orange `#ff9a3c` | The next move of the pawn is 1 tile shorter. After a 1 the pawn cannot move, and stays slowed | Siren, Assassin |
 | Extra roll (dodatkowy rzut) | `extra_roll` | Pink `#ff6ec7` | A move of the pawn gives it an extra roll, once per turn. Only this pawn can use it | Berserker, Soul Collector without an end |

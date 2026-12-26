@@ -173,13 +173,16 @@ public sealed class NewCharacterTests
     }
 
     [Fact]
-    public void A_6_stops_the_bleeding_instead_of_a_move()
+    public void A_6_does_not_cure_bleeding_but_still_cures_poison()
     {
-        var game = Raging(turnsLeft: 1, steps: 20);
-        game.Roll(6).Do(new CurePawn(game.Mine(Berserker)));
+        var game = Raging(turnsLeft: 2, steps: 20);
+        var berserker = game.Mine(Berserker);
+        Assert.False(game.Roll(6).Can(new CurePawn(berserker)));
 
-        game.AssertOnTrack(game.Mine(Berserker), 20);
-        Assert.Equal((1, StatusEffects.ExtraRoll), (game.State.ActiveSeat, Assert.Single(game[game.Mine(Berserker)].Effects).Id));
+        game = Raging(turnsLeft: 2, steps: 20);
+        game.Set(game[berserker] with { Effects = [new(StatusEffects.Bleeding, 2, berserker), new(StatusEffects.Poison, 4, game.Theirs(Poisoner))] })
+            .Roll(6).Do(new CurePawn(berserker));
+        Assert.Equal(new StatusEffect(StatusEffects.Bleeding, 1, berserker), Assert.Single(game[berserker].Effects));
     }
 
     [Fact]

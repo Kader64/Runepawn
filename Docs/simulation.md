@@ -22,7 +22,7 @@ It plays that many matches between bots with 2, 3 and 4 players, in about a minu
 | 3 | 215, then 216 | 18 | 77%, then 80% | 40%, then 46% |
 | 4 | 297, then 297 | 25 | 99%, then 99% | 69%, then 72% |
 
-The Siren gained the most in duels, from 54% to 59% of wins, and is now first there, before Trapper (57%) and Poisoner (55%). The other changes are too small to tell apart from chance.
+The Siren gained the most in duels, from 54% to 59% of wins, and is now first there, before Trapper (57%) and Poisoner (55%). Kader then took 1 tile from her range, to 4, and the cure with a 6 from bleeding. Neither has been simulated. The other changes are too small to tell apart from chance.
 
 The numbers of the old board, for comparison:
 

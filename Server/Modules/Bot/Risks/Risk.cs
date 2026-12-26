@@ -47,7 +47,7 @@ internal sealed class PoisonRunsOut(BotWeights weights) : Risk
     }
 }
 
-/// <summary>The pawn does not reach home before its bleeding ends. Without the cure, which costs a 6 that would take it closer.</summary>
+/// <summary>The pawn does not reach home before its bleeding ends.</summary>
 internal sealed class BleedingRunsOut : Risk
 {
     public override double For(Situation situation, BotPawn victim)

@@ -33,10 +33,10 @@ internal abstract class Status
     public virtual void OnExpired(Play play, PawnState pawn, StatusEffect effect) { }
 }
 
-/// <summary>Captures the pawn at the end: poison and bleeding, which differ only in the story they tell.</summary>
-internal sealed class CapturesAtEnd(CaptureCause cause) : Status
+/// <summary>Captures the pawn at the end: poison, which a 6 cures, and bleeding, which it does not.</summary>
+internal sealed class CapturesAtEnd(CaptureCause cause, bool isCuredBySix) : Status
 {
-    public override bool IsCuredBySix => true;
+    public override bool IsCuredBySix => isCuredBySix;
     public override bool IsStrongerWhenShorter => true;
 
     public override void OnExpired(Play play, PawnState pawn, StatusEffect effect) =>

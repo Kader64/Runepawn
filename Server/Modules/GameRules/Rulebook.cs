@@ -88,10 +88,10 @@ internal sealed record Rulebook(
         };
         var statuses = new Dictionary<StatusEffectId, Status>
         {
-            [StatusEffects.Poison] = new CapturesAtEnd(CaptureCause.Poison),
+            [StatusEffects.Poison] = new CapturesAtEnd(CaptureCause.Poison, isCuredBySix: true),
             [StatusEffects.Stunned] = new Stunned(),
             [StatusEffects.Shield] = new Shield(),
-            [StatusEffects.Bleeding] = new CapturesAtEnd(CaptureCause.Bleeding),
+            [StatusEffects.Bleeding] = new CapturesAtEnd(CaptureCause.Bleeding, isCuredBySix: false),
             [StatusEffects.ExtraRoll] = new ExtraRoll(),
             [StatusEffects.Speed] = new ChangedMove(balance.Effects.SpeedSteps),
             [StatusEffects.Slowed] = new ChangedMove(-balance.Effects.SlowSteps),

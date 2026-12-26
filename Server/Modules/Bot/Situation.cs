@@ -106,12 +106,8 @@ internal sealed class Situation
     public void SetEffect(PawnRef pawn, StatusEffectId effect, int turns) =>
         _pawns[pawn] = _pawns[pawn] with { Effects = _pawns[pawn].Effects.SetItem(effect, turns) };
 
-    /// <summary>A 6 cures poison and bleeding.</summary>
-    public void Cure(PawnRef pawn)
-    {
-        RemoveEffect(pawn, StatusEffects.Poison);
-        RemoveEffect(pawn, StatusEffects.Bleeding);
-    }
+    /// <summary>A 6 cures poison, but not bleeding.</summary>
+    public void Cure(PawnRef pawn) => RemoveEffect(pawn, StatusEffects.Poison);
 
     public void PlaceTrap(PawnRef owner)
     {

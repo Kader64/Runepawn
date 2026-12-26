@@ -153,7 +153,7 @@
           "en": "At the start of your turn, **pulls** enemies within {range} tiles closer by {pullSteps} and **Slows** them for {slowMoves} move.\n- Works in both directions.\n- An enemy that reaches the Siren is captured.\n- A taken tile or the end of its path stops an enemy.\n> **Slowed:** the pawn's move is {slowSteps} tile shorter, so it stays after a rolled 1.",
           "pl": "Na początku twojej tury **przyciąga** przeciwników z {range} pól o {pullSteps} pole i **spowalnia** ich na {slowMoves} ruch.\n- Działa w obie strony.\n- Przeciwnik, który dotrze do Syreny, zostaje zbity.\n- Zatrzymuje go zajęte pole lub koniec jego trasy.\n> **Spowolnienie:** ruch pionka jest o {slowSteps} pole krótszy, więc po wyrzuceniu 1 pionek stoi."
         },
-        "values": { "range": 5, "pullSteps": 1, "slowMoves": 1 }
+        "values": { "range": 4, "pullSteps": 1, "slowMoves": 1 }
       }
     },
     {
@@ -164,8 +164,8 @@
         "kind": "Active",
         "name": { "en": "Rage", "pl": "Szał" },
         "description": {
-          "en": "Gets an **Extra Roll** for {extraRolls} moves and **Bleeds** for {bleedingTurns} turns.\n- Only before the roll. The current turn counts.\n- **Extra Roll:** once per turn its move gives it another roll.\n- Cured by giving up the move after a rolled 6.\n> **Bleeding:** captures the pawn when it ends. A Shield saves it.",
-          "pl": "Dostaje **dodatkowy rzut** na {extraRolls} ruchy i **krwawi** przez {bleedingTurns} tury.\n- Tylko przed rzutem, a bieżąca tura też się liczy.\n- **Dodatkowy rzut:** raz na turę jego ruch daje mu jeszcze jeden rzut.\n- Leczy je rezygnacja z ruchu po wyrzuceniu 6.\n> **Krwawienie:** gdy się skończy, zbija pionka. Osłona go ratuje."
+          "en": "Gets an **Extra Roll** for {extraRolls} moves and **Bleeds** for {bleedingTurns} turns.\n- Only before the roll. The current turn counts.\n- **Extra Roll:** once per turn its move gives it another roll.\n> **Bleeding:** captures the pawn when it ends. A Shield saves it.",
+          "pl": "Dostaje **dodatkowy rzut** na {extraRolls} ruchy i **krwawi** przez {bleedingTurns} tury.\n- Tylko przed rzutem, a bieżąca tura też się liczy.\n- **Dodatkowy rzut:** raz na turę jego ruch daje mu jeszcze jeden rzut.\n> **Krwawienie:** gdy się skończy, zbija pionka. Osłona go ratuje."
         },
         "usesPerLife": 1,
         "values": { "extraRolls": 3, "bleedingTurns": 3 }

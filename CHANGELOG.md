@@ -6,11 +6,11 @@ What players notice in each version, newest first. Every such change adds its li
 
 The app and the server have to be updated together.
 
-- Two new effects. **Slowed:** the pawn's next move is 1 tile shorter, and after a 1 it cannot move. **Bleeding** captures the pawn when it ends, like poison, and a shield or giving up the move after a 6 stops it.
+- Two new effects. **Slowed:** the pawn's next move is 1 tile shorter, and after a 1 it cannot move. **Bleeding** captures the pawn when it ends, like poison, but a 6 does not cure it. Only a shield or home saves the pawn.
 - Speed is 1 tile instead of 2 everywhere.
 - An extra roll, speed and slowness wait until the pawn moves. Moving another pawn no longer uses them up.
 - The rage of the Berserker is now an extra roll for 3 moves and bleeding for 3 turns.
-- The Siren also slows the pawns that she pulls for 1 move.
+- The Siren also slows the pawns that she pulls for 1 move, but reaches 4 tiles instead of 5.
 - The Assassin also slows the enemy behind which it jumps for 1 move.
 - The fire of Inferno burns for 5 turns with 2 players, 4 with 3 and 3 with 4, instead of always 3.
 - The Cannoneer no longer moves back after a shot.

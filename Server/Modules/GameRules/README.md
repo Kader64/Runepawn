@@ -94,7 +94,7 @@ The rules of the other characters are in `Docs/project-description.md`. Details 
 - `Play.AddEffect` keeps the stronger of two same effects: the longer one, or the shorter one when `Status.IsStrongerWhenShorter`, as for poison. `TurnsLeft` is `null` for an effect that does not end by itself, and it is not counted down.
 - The roll for leaving the start base belongs to the player, so no pawn gets `extra_roll` for it. That effect always means a roll only for its pawn.
 - `Status.CountsMoves`: speed, slowness and an extra roll count moves of the pawn by a roll, right after the pawn has moved. Change it to `false` to count turns.
-- Poison and bleeding are the same `CapturesAtEnd` with another cause, so a 6 cures both.
+- Poison and bleeding are the same `CapturesAtEnd` with another cause, but a 6 cures only poison.
 - `Ability.IsOnlyBeforeRoll`: an `ACTIVE_TURN` ability, and Rage, because the turn in which it starts counts. Neither can be used before a roll that is meant for one pawn.
 - The end of the last turn still counts down effects, so poison can capture a pawn before the places are settled.
 - `GameState.Places` has the places of all seats once the match is over.
