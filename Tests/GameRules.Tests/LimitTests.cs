@@ -16,7 +16,7 @@ public sealed class UsesPerLifeTests
     {
         var game = new Scenario();
         var (pawn, enemy) = (game.Mine(new PawnTypeId(type)), game.Theirs(Wizard));
-        game.OnTrack(pawn, 32).OnTrack(enemy, 30).Set(game[pawn] with { AbilityUsesLeft = 0 }).TurnOf(1);
+        game.OnTrack(pawn, 24).OnTrack(enemy, 22).Set(game[pawn] with { AbilityUsesLeft = 0 }).TurnOf(1);
         Assert.Equal(0, game[pawn].AbilityUsesLeft);
 
         game.Roll(2).Move(enemy);
@@ -30,7 +30,7 @@ public sealed class UsesPerLifeTests
     {
         var game = new Scenario();
         var (poisoner, enemy) = (game.Mine(Poisoner), game.Theirs(Wizard));
-        game.OnTrack(poisoner, 5).OnTrack(enemy, 40).Use(poisoner, enemy).Roll(6).Move(poisoner).Roll(1).Move(enemy);
+        game.OnTrack(poisoner, 5).OnTrack(enemy, 32).Use(poisoner, enemy).Roll(6).Move(poisoner).Roll(1).Move(enemy);
 
         Assert.Equal((0, 0), (game.State.ActiveSeat, game[poisoner].AbilityUsesLeft));
     }
@@ -40,13 +40,13 @@ public sealed class UsesPerLifeTests
     {
         var game = new Scenario();
         var (poisoner, victim, enemy) = (game.Mine(Poisoner), game.Theirs(Wizard), game.Theirs(Trapper));
-        game.OnTrack(poisoner, 32).OnTrack(victim, 45).WithPoison(victim, poisoner).OnTrack(enemy, 30).TurnOf(1).Roll(2).Move(enemy);
+        game.OnTrack(poisoner, 24).OnTrack(victim, 37).WithPoison(victim, poisoner).OnTrack(enemy, 22).TurnOf(1).Roll(2).Move(enemy);
 
         Assert.Single(game[victim].Effects);
     }
 }
 
-/// <summary>No character has a cooldown yet, so the tests give one to the Wizard and the Oracle.</summary>
+/// <summary>The tests give a cooldown to the Wizard and the Oracle.</summary>
 public sealed class CooldownTests
 {
     private readonly Scenario _game = new([Wizard, Poisoner]);
@@ -76,13 +76,26 @@ public sealed class CooldownTests
     }
 
     [Fact]
-    public void Capture_does_not_shorten_the_cooldown()
+    public void Capture_ends_the_cooldown()
     {
         var enemy = _game.Theirs(Wizard);
         _game.Do(Swap).OnTrack(enemy, 8).Roll(2).Move(enemy);
 
         _game.AssertInBase(MyWizard);
-        Assert.Equal(1, _game[MyWizard].AbilityCooldownLeft);
+        Assert.Equal((2, 0), (_game[MyWizard].AbilityCooldownTurns, _game[MyWizard].AbilityCooldownLeft));
+    }
+
+    [Theory]
+    [InlineData(2, 5)]
+    [InlineData(3, 4)]
+    [InlineData(4, 3)]
+    public void Cooldown_can_depend_on_the_number_of_players(int players, int turns)
+    {
+        var snowman = Characters.Pinned.Pawn(Snowman);
+        snowman = snowman with { Ability = snowman.Ability with { CooldownTurns = new Dictionary<int, int> { [2] = 5, [3] = 4, [4] = 3 } } };
+        var loadout = Characters.Pinned.Loadout(Wizard, Poisoner, Trapper) is var rest ? rest with { Pawns = [snowman, .. rest.Pawns] } : null!;
+        var state = new GameRulesEngine(Scenario.Rulebook).CreateGame(new MatchSetup([.. Enumerable.Repeat(loadout, players)], 0)).State;
+        Assert.All(state.Seats, seat => Assert.Equal(turns, seat.Pawns[0].AbilityCooldownTurns));
     }
 
     [Fact]

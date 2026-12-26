@@ -25,7 +25,7 @@ internal sealed record Commander(CommanderId Id)
 /// <param name="Part">The same parts as those of pawns. The ordered pawn is the one that uses it.</param>
 internal sealed record CommanderOrder(AbilityKind Kind, ActivePart Part)
 {
-    public AbilityKind Kind { get; } = Kind != AbilityKind.Passive
+    public AbilityKind Kind { get; } = Kind is AbilityKind.Active or AbilityKind.ActiveTurn
         ? Kind
         : throw new ArgumentException("An order is given by the player, so it cannot be passive.", nameof(Kind));
 }

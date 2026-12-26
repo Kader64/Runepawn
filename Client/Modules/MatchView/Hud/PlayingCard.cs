@@ -3,6 +3,7 @@ using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.MatchView.Hud;
 
@@ -54,7 +55,7 @@ internal sealed partial class PlayingCard : CardButton
     public CardLight Light { get; private set; }
     public bool IsLit => Light != CardLight.Off;
 
-    public void Show(PawnState pawn, PawnSetId? set, CardLight light)
+    public void Show(PawnState pawn, PawnSetId? set, AbilityKind? kind, CardLight light)
     {
         if (_shown != (pawn.Type, set))
         {
@@ -77,7 +78,7 @@ internal sealed partial class PlayingCard : CardButton
         // In the start base it cannot be used yet, so there is nothing to look at.
         if (isReady && _wasReady == false && pawn.Location.Zone == PawnZone.Track) Flash();
         _wasReady = isReady;
-        _uses.Show(pawn.AbilityUsesLeft, pawn.AbilityUses, pawn.AbilityCooldownTurns is not null, pawn.AbilityCooldownLeft);
+        _uses.Show(pawn.AbilityUsesLeft, pawn.AbilityUses, pawn.AbilityCooldownTurns is not null, pawn.AbilityCooldownLeft, kind == AbilityKind.Home);
     }
 
     /// <summary>One golden flash.</summary>

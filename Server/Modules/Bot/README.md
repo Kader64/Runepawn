@@ -19,12 +19,12 @@ Rolling and ending the turn score zero. An ability must gain more than its cost,
 
 | Ability | When the bot uses it |
 | --- | --- |
-| Teleport | mostly to move a poisoned pawn closer to its home lane, because it costs the turn |
-| Toxic Shot | after the roll, on an enemy with much to lose and little chance to reach its home lane |
+| Teleport | mostly to move a poisoned pawn closer to its home, because it costs the turn |
+| Toxic Shot | after the roll, on an enemy with much to lose and little chance to reach its home |
 | Place trap | when enemies approach the Trapper's tile |
 | Backstab | when it takes the Assassin out of danger or sets up a capture |
 | Charge | when it captures an enemy with something to lose |
-| Rage | when the Berserker is likely to reach its home lane before the rage ends |
+| Rage | when the Berserker is likely to reach its home before the rage ends |
 | Snowball | on the enemy that threatens most or has most to lose |
 | Brew | whenever it is ready |
 | Turn Back Time | on an enemy that threatens a pawn or loses its way home, also into a trap or fire |

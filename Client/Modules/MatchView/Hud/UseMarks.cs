@@ -1,10 +1,11 @@
 using Godot;
 using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
+using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.MatchView.Hud;
 
-/// <summary>How often an ability can be used: gems for the uses, turns until it is ready again, or the sign of a passive one.</summary>
+/// <summary>How often an ability can be used: gems for the uses, turns until it is ready again, or the sign of one that works on its own.</summary>
 internal sealed partial class UseMarks : HBoxContainer
 {
     /// <summary>More gems than this do not fit on a card, so a number is shown.</summary>
@@ -27,7 +28,8 @@ internal sealed partial class UseMarks : HBoxContainer
 
     /// <param name="left"><c>null</c> means unlimited.</param>
     /// <param name="limit">All uses, when known.</param>
-    public void Show(int? left, int? limit, bool hasCooldown, int cooldownLeft)
+    /// <param name="worksInHome">The sign without any limit is the one of <see cref="AbilityKind.Home"/>.</param>
+    public void Show(int? left, int? limit, bool hasCooldown, int cooldownLeft, bool worksInHome = false)
     {
         var icons = new List<string>();
         var number = "";
@@ -38,7 +40,7 @@ internal sealed partial class UseMarks : HBoxContainer
             if (all > MostGems) (number, icons) = (uses.ToString(), [UiNames.IconUseLeft]);
             else icons = [.. Enumerable.Range(0, all).Select(i => i < uses ? UiNames.IconUseLeft : UiNames.IconUseSpent)];
         }
-        else icons = [hasCooldown ? UiNames.IconCooldown : UiNames.IconPassive];
+        else icons = [hasCooldown ? UiNames.IconCooldown : worksInHome ? UiNames.IconInHome : UiNames.IconPassive];
 
         while (_icons.Count < icons.Count)
         {

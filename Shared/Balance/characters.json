@@ -35,8 +35,8 @@
         "kind": "ActiveTurn",
         "name": { "en": "Teleport", "pl": "Teleportacja" },
         "description": {
-          "en": "Swaps places with another of your pawns on the track.\n- Only before the roll.\n- Not on the home lane.",
-          "pl": "Zamienia się miejscami z innym twoim pionkiem na trasie.\n- Tylko przed rzutem.\n- Nie na ostatniej prostej."
+          "en": "Swaps places with another of your pawns on the track.\n- Only before the roll.",
+          "pl": "Zamienia się miejscami z innym twoim pionkiem na trasie.\n- Tylko przed rzutem."
         },
         "usesPerLife": 2
       }
@@ -49,8 +49,8 @@
         "kind": "Active",
         "name": { "en": "Toxic Shot", "pl": "Zatruta strzałka" },
         "description": {
-          "en": "**Poisons** any enemy pawn on the track.\n- It is captured after {poisonTurns} of its turns.\n- Cured on the home lane, or by giving up the move after a rolled 6.",
-          "pl": "**Zatruwa** dowolny pionek przeciwnika na trasie.\n- Pionek zostaje zbity po {poisonTurns} swoich turach.\n- Leczy go ostatnia prosta albo rezygnacja z ruchu po wyrzuceniu 6."
+          "en": "**Poisons** any enemy pawn on the track.\n- It is captured after {poisonTurns} of its turns.\n- Cured by giving up the move after a rolled 6.",
+          "pl": "**Zatruwa** dowolny pionek przeciwnika na trasie.\n- Pionek zostaje zbity po {poisonTurns} swoich turach.\n- Leczy go rezygnacja z ruchu po wyrzuceniu 6."
         },
         "usesPerLife": 1,
         "values": { "poisonTurns": 6 }
@@ -133,7 +133,7 @@
       "name": { "en": "Famine", "pl": "Głód" },
       "ability": {
         "id": "starvation",
-        "kind": "Passive",
+        "kind": "Home",
         "name": { "en": "Starvation", "pl": "Klęska głodu" },
         "description": {
           "en": "Entering home, captures enemy pawns on the track: {captures}.\n- Those closest to their home go first.\n- The Jester is not counted.",
@@ -164,8 +164,8 @@
         "kind": "Active",
         "name": { "en": "Rage", "pl": "Szał" },
         "description": {
-          "en": "Falls into a **Rage** for {rageTurns} turns: its move gives an **Extra Roll**.\n- Used only before the roll, and the current turn counts.\n- Once per turn. Only the Berserker can use that roll.\n- It is captured when the Rage ends on the track. The home lane and home are safe.",
-          "pl": "Wpada w **szał** na {rageTurns} tury: jego ruch daje **dodatkowy rzut**.\n- Tylko przed rzutem, a bieżąca tura też się liczy.\n- Raz na turę. Tylko Berserker może użyć tego rzutu.\n- Gdy szał skończy się na trasie, Berserker zostaje zbity. Ostatnia prosta i baza są bezpieczne."
+          "en": "Falls into a **Rage** for {rageTurns} turns: its move gives an **Extra Roll**.\n- Used only before the roll, and the current turn counts.\n- Once per turn. Only the Berserker can use that roll.\n- It is captured when the Rage ends before it enters home.",
+          "pl": "Wpada w **szał** na {rageTurns} tury: jego ruch daje **dodatkowy rzut**.\n- Tylko przed rzutem, a bieżąca tura też się liczy.\n- Raz na turę. Tylko Berserker może użyć tego rzutu.\n- Gdy szał skończy się, zanim Berserker wejdzie do bazy, zostaje zbity."
         },
         "usesPerLife": 1,
         "values": { "rageTurns": 3 }
@@ -182,7 +182,7 @@
           "en": "**Stuns** any enemy pawn on the track for {stunTurns} turn.\n> **Stunned:** cannot move, and its ability does not work.",
           "pl": "**Ogłusza** dowolny pionek przeciwnika na trasie na {stunTurns} turę.\n> **Ogłuszenie:** pionek nie rusza się, a jego umiejętność nie działa."
         },
-        "cooldownTurns": 3,
+        "cooldownTurns": { "2": 5, "3": 4, "4": 3 },
         "values": { "stunTurns": 1 }
       }
     },
@@ -208,8 +208,8 @@
         "kind": "Active",
         "name": { "en": "Brew", "pl": "Mikstura" },
         "description": {
-          "en": "Brews a random **Potion** for the next pawn you move.\n- **Speed:** moves {speedSteps} tiles further.\n- **Shield:** cannot be captured for {shieldTurns} turn.\n- **Renewal:** gets back 1 use of its ability or ends its cooldown.\n- Leaving the start base does not use it up.",
-          "pl": "Warzy losową **miksturę** dla następnego pionka, którym się ruszysz.\n- **Szybkość:** idzie o {speedSteps} pola dalej.\n- **Osłona:** przez {shieldTurns} turę nie można go zbić.\n- **Odnowienie:** odzyskuje 1 użycie umiejętności albo kończy jej odliczanie.\n- Wyjście z bazy startowej jej nie zużywa."
+          "en": "Brews a random **Potion** for the next pawn you move.\n- **Speed:** moves {speedSteps} tiles further.\n- **Shield:** cannot be captured for {shieldTurns} turn.\n- **Renewal:** ends the cooldown of its ability.\n- Leaving the start base does not use it up.",
+          "pl": "Warzy losową **miksturę** dla następnego pionka, którym się ruszysz.\n- **Szybkość:** idzie o {speedSteps} pola dalej.\n- **Osłona:** przez {shieldTurns} turę nie można go zbić.\n- **Odnowienie:** kończy odliczanie jego umiejętności.\n- Wyjście z bazy startowej jej nie zużywa."
         },
         "cooldownTurns": 3,
         "values": { "shieldTurns": 1 }
@@ -284,7 +284,7 @@
           "en": "**Pulls** the nearest enemy within {range} tiles, ahead or behind, to its other side.\n- From the front it lands 1 tile behind the Boatswain, from behind 1 tile ahead.\n- If that tile is taken, the Boatswain captures the enemy.\n- Another pawn in between blocks the hook.\n- Cannot pull an enemy off its path.",
           "pl": "**Przyciąga** najbliższego przeciwnika do {range} pól z przodu lub z tyłu na swoją drugą stronę.\n- Z przodu trafia 1 pole za Bosmana, z tyłu 1 pole przed niego.\n- Gdy to pole jest zajęte, Bosman zbija przeciwnika.\n- Inny pionek po drodze zasłania cel.\n- Nie ściąga przeciwnika z jego trasy."
         },
-        "usesPerLife": 2,
+        "cooldownTurns": { "2": 3, "3": 2, "4": 1 },
         "values": { "range": 5 }
       }
     }
@@ -349,7 +349,6 @@
   ],
   "rules": {
     "sureSixAfterTurns": 3,
-    "doubleMovesAfterTurns": 30,
     "turnLimitFor2Players": 60,
     "turnLimitForMorePlayers": 75
   },

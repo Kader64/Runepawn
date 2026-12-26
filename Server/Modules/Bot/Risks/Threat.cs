@@ -21,7 +21,6 @@ internal sealed class PullTowards(BotWeights weights, BotBalance balance) : Thre
 {
     public override double For(Situation situation, BotPawn source, BotPawn victim)
     {
-        // From her home lane a Siren only pulls and captures nobody.
         if (!source.IsOnTrack || !situation.CanActNextTurn(source)) return 0;
 
         // A preview may put both on one tile.
@@ -56,10 +55,10 @@ internal sealed class CaptureOnReachingHome(BotWeights weights, BotBalance balan
 {
     public override double For(Situation situation, BotPawn source, BotPawn victim)
     {
-        if (source.Steps is not { } steps || Board.HomeSteps - steps is var left && (left < 1 || left > Situation.DiceSides * situation.TilesPerDot)
+        if (source.Steps is not { } steps || Board.HomeSteps - steps is var left && (left < 1 || left > Situation.DiceSides)
             || !situation.CanActNextTurn(source)) return 0;
         // Home needs no exact roll, so a higher one is good too.
-        var rolls = Situation.DiceSides - (left - 1) / situation.TilesPerDot;
+        var rolls = Situation.DiceSides - (left - 1);
         return CapturesOnReachingHome(situation, source).Contains(victim.Ref)
             ? weights.Attack(situation.IsOwn(victim)) * rolls / Situation.DiceSides
             : 0;

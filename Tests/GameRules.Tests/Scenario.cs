@@ -12,9 +12,8 @@ internal static class Places
     /// <summary>Start tile of seat 1, opposite tile 0. Checked against <see cref="Board.StartTiles"/>.</summary>
     public const int EnemyStart = Board.TrackLength / 2;
 
-    /// <summary>Steps of a pawn on its last track tile and on its first home lane tile.</summary>
+    /// <summary>Steps of a pawn on its last tile, right before home.</summary>
     public const int LastTrackStep = Board.TrackTilesPerPawn - 1;
-    public const int FirstLaneStep = Board.TrackTilesPerPawn;
 }
 
 /// <summary>
@@ -65,7 +64,9 @@ internal sealed class Scenario
     }
 
     public Scenario At(PawnRef pawn, int steps) =>
-        Set(this[pawn] with { Steps = steps, Location = Track.Locate(State.Seats.Count, pawn.Seat, steps) });
+        Set(this[pawn] with { Steps = steps, Location = steps == Board.HomeSteps
+            ? new PawnLocation(PawnZone.Home, State.Seats[pawn.Seat].Pawns.Count(other => other.Pawn != pawn && other.Location.Zone == PawnZone.Home))
+            : Track.Locate(State.Seats.Count, pawn.Seat, steps) });
 
     public Scenario Set(PawnState pawn)
     {

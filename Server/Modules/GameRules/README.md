@@ -74,7 +74,7 @@ Agreed with Kader on December 23, 2026:
 
 1. Only one pawn may stand on a tile. A pawn cannot end its move on an ally, but it can jump over one. Home has room for all four.
 2. A trap works before the capture, so it protects the pawn standing on it.
-3. The Wolf sees the whole lap of the track, also past the turn to its home lane.
+3. The Wolf sees the whole lap of the track, also past its own home.
 4. The Scent bonus is not optional.
 5. Passive abilities work right after leaving the start base. Only `ACTIVE` and `ACTIVE_TURN` wait until the end of the turn.
 6. An `ACTIVE_TURN` ability may be used instead of the extra roll.
@@ -87,10 +87,9 @@ The rules of the other characters are in `Docs/project-description.md`. Details 
 - A Siren pulls at the start of her owner's turn, so the enemies always have a whole turn after her move. A pawn pulled into a trap or fire is captured.
 - A Siren pulls the nearest pawns first, so they make room for those behind them.
 - Fires count down at the start of their owner's turn, before a Siren pulls. A fire is lit after the move, when nothing on the new tile has captured Inferno.
-- Double moves double only the die.
 - A pawn that would overshoot home enters it, whether because of the die, Scent or speed.
-- Passive abilities work on the track and on the home lane, and not while the pawn is stunned (`Play.PassivesOf`). A stunned pawn that is captured counts as stunned, so a Phoenix does not return.
-- Distances from the home lane go through the last track tile of its owner (`Play.Distance`). A Siren there pulls only up to that tile and captures nobody.
+- Abilities work on the track, and not while the pawn is stunned. In home a pawn has only the parts of an ability of the kind `Home` (`Play.PassivesOf`). A stunned pawn that is captured counts as stunned, so a Phoenix does not return.
+- `PawnZone.Home` has an index: the first pawn takes place 0, the farthest one. `Play.Locate` gives the first free one. The steps of every pawn in home are `Board.HomeSteps`.
 - A round ends when the turn passes the place of the seat that began the match, also after that player has finished.
 - `Play.AddEffect` keeps the stronger of two same effects: the longer one, or the shorter one when `Status.IsStrongerWhenShorter`, as for poison. `TurnsLeft` is `null` for an effect that does not end by itself, and it is not counted down.
 - The roll for leaving the start base belongs to the player, so no pawn gets `extra_roll` for it. That effect always means a roll only for its pawn.

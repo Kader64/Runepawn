@@ -6,6 +6,15 @@ What players notice in each version, newest first. Every such change adds its li
 
 The app and the server have to be updated together.
 
+- The board is smaller: 40 tiles instead of 48, the same for 2, 3 and 4 players. The start tiles are 10 tiles apart with 3 and 4 players, and 20 with 2.
+- The safe last stretch before home is gone. The four coloured tiles are home itself now: a pawn goes there straight from the track, takes the farthest free tile, gets smaller and stays. Until then it can be captured. The first player with four pawns there wins.
+- A pawn in home is turned off: its abilities do not work any more.
+- A new kind of ability, **In home**, with a tower as its icon and a filter in the collection. Famine is the first pawn that has it: it captures enemies when it enters home, as before.
+- The die no longer counts twice after 30 turns. A match still ends after 60 turns with 2 players and 75 with 3 or 4.
+- A captured pawn starts from the beginning. It loses its stacks, gets all uses of its ability back, and now its cooldown ends too.
+- The Boatswain has no limit of uses. The Grappling Hook is ready again after 3 turns with 2 players, 2 with 3 and 1 with 4.
+- The Snowball of the Snowman is ready again after 5 turns with 2 players, 4 with 3 and 3 with 4, instead of always 3.
+- The potion of renewal only ends a cooldown. It no longer gives back a use.
 - A new mode, **Play with friends**. Create a room and send its code, or join a room with a code. Bots can take the free places. The owner starts when everyone is ready, and after the match you are all back in the room. These matches pay like matches with bots, have no penalty for leaving and their own statistics.
 - In 1v1v1v1 you can start after 10 seconds with those who already wait, when all of them agree. After 30 seconds bots take the free places.
 - When nobody has come for a duel after 10 seconds, you can play with a bot instead.

@@ -18,7 +18,7 @@ public sealed class NewCharacterTests
     {
         var game = new Scenario([Snowman]);
         var (snowman, enemy) = (game.Mine(Snowman), game.Theirs(Wizard));
-        game.OnTrack(snowman, 5).OnTrack(enemy, 40).OnTrack(game.Theirs(Poisoner), 30).Use(snowman, enemy);
+        game.OnTrack(snowman, 5).OnTrack(enemy, 32).OnTrack(game.Theirs(Poisoner), 22).Use(snowman, enemy);
 
         Assert.Equal(new StatusEffect(StatusEffects.Stunned, 1, snowman), game.Single<EffectApplied>().Effect);
         Assert.Equal((0, 3), (game.State.ActiveSeat, game[snowman].AbilityCooldownLeft));
@@ -36,7 +36,7 @@ public sealed class NewCharacterTests
     public void Snowball_can_only_be_aimed_at_a_pawn_on_the_track_that_is_not_immune()
     {
         var game = new Scenario([Snowman], [Jester, Wizard, Poisoner, Trapper]);
-        game.OnTrack(game.Mine(Snowman), 5).OnTrack(game.Theirs(Jester), 40).At(game.Theirs(Wizard), FirstLaneStep).OnTrack(game.Theirs(Poisoner), 30);
+        game.OnTrack(game.Mine(Snowman), 5).OnTrack(game.Theirs(Jester), 32).At(game.Theirs(Wizard), Board.HomeSteps).OnTrack(game.Theirs(Poisoner), 22);
 
         Assert.Equal([game.Theirs(Poisoner)], game.Legal.Select(legal => legal.Action).OfType<UseAbility>().Select(use => use.Target!.Value));
     }
@@ -57,10 +57,10 @@ public sealed class NewCharacterTests
     public void Charge_stops_before_a_shielded_pawn()
     {
         var game = new Scenario([Chivalry]);
-        game.OnTrack(game.Mine(Chivalry), 5);
-        Shield(game, game.Theirs(Poisoner), 8).Use(game.Mine(Chivalry));
+        game.OnTrack(game.Mine(Chivalry), 3);
+        Shield(game, game.Theirs(Poisoner), 6).Use(game.Mine(Chivalry));
 
-        game.AssertOnTrack(game.Mine(Chivalry), 7);
+        game.AssertOnTrack(game.Mine(Chivalry), 5);
         Assert.Empty(game[game.Mine(Chivalry)].Effects);
     }
 
@@ -83,7 +83,7 @@ public sealed class NewCharacterTests
     public void Trap_stays_under_a_shielded_pawn()
     {
         var game = new Scenario([Wizard]);
-        Shield(game, game.Mine(Wizard), 5).WithTrap(game.Theirs(Trapper), 7).OnTrack(game.Theirs(Trapper), 30).Roll(2).Move(game.Mine(Wizard));
+        Shield(game, game.Mine(Wizard), 5).WithTrap(game.Theirs(Trapper), 7).OnTrack(game.Theirs(Trapper), 22).Roll(2).Move(game.Mine(Wizard));
 
         game.AssertOnTrack(game.Mine(Wizard), 7);
         Assert.Single(game.State.Traps);
@@ -93,19 +93,19 @@ public sealed class NewCharacterTests
     public void Siren_pulls_a_shielded_pawn_only_up_to_her()
     {
         var game = new Scenario([Wizard], [Siren]);
-        game.OnTrack(game.Theirs(Siren), 30).OnTrack(game.Mine(Poisoner), 10);
-        Shield(game, game.Mine(Wizard), 31).Roll(1).Move(game.Mine(Poisoner));
+        game.OnTrack(game.Theirs(Siren), 22).OnTrack(game.Mine(Poisoner), 10);
+        Shield(game, game.Mine(Wizard), 23).Roll(1).Move(game.Mine(Poisoner));
         if (game.Can(new EndTurn())) game.Do(new EndTurn());
 
         Assert.Equal(1, game.State.ActiveSeat);
-        game.AssertOnTrack(game.Mine(Wizard), 31);
+        game.AssertOnTrack(game.Mine(Wizard), 23);
     }
 
     [Fact]
     public void Famine_does_not_count_shielded_pawns()
     {
         var game = new Scenario([Famine]);
-        game.At(game.Mine(Famine), Board.HomeSteps - 1).OnTrack(game.Theirs(Wizard), 30);
+        game.At(game.Mine(Famine), Board.HomeSteps - 1).OnTrack(game.Theirs(Wizard), 22);
         Shield(game, game.Theirs(Poisoner), 20).Roll(1).Move(game.Mine(Famine));
 
         game.AssertInBase(game.Theirs(Wizard));
@@ -119,7 +119,7 @@ public sealed class NewCharacterTests
     {
         var game = new Scenario([Berserker]);
         var berserker = game.Mine(Berserker);
-        game.OnTrack(berserker, 5).OnTrack(game.Mine(Wizard), 40).Use(berserker);
+        game.OnTrack(berserker, 5).OnTrack(game.Mine(Wizard), 32).Use(berserker);
         Assert.Equal(3, game.Single<EffectApplied>().Effect.TurnsLeft);
 
         game.Roll(2).Move(berserker);
@@ -162,7 +162,7 @@ public sealed class NewCharacterTests
     public void Move_of_another_pawn_gives_no_extra_roll_during_the_rage()
     {
         var game = new Scenario([Berserker]);
-        game.OnTrack(game.Mine(Berserker), 5).OnTrack(game.Mine(Wizard), 40).Use(game.Mine(Berserker)).Roll(2).Move(game.Mine(Wizard));
+        game.OnTrack(game.Mine(Berserker), 5).OnTrack(game.Mine(Wizard), 32).Use(game.Mine(Berserker)).Roll(2).Move(game.Mine(Wizard));
 
         Assert.Empty(game.Events.OfType<ExtraRollGranted>());
     }
@@ -179,19 +179,9 @@ public sealed class NewCharacterTests
     }
 
     [Fact]
-    public void Berserker_on_its_home_lane_is_safe()
-    {
-        var game = Raging(turnsLeft: 1, steps: LastTrackStep);
-        game.Roll(1).Move(game.Mine(Berserker)).Roll(1).Move(game.Mine(Berserker));
-
-        Assert.Equal(PawnZone.HomeLane, game[game.Mine(Berserker)].Location.Zone);
-        Assert.Empty(game[game.Mine(Berserker)].Effects);
-    }
-
-    [Fact]
     public void Berserker_in_home_is_safe()
     {
-        var game = Raging(turnsLeft: 1, steps: LastTrackStep);
+        var game = Raging(turnsLeft: 1, steps: LastTrackStep - 1);
         game.Roll(1).Move(game.Mine(Berserker));
         Assert.Single(game.Events.OfType<ExtraRollGranted>());
         game.Roll(4).Move(game.Mine(Berserker));
@@ -279,7 +269,7 @@ public sealed class NewCharacterTests
     {
         var game = Brewed(StatusEffects.Shield);
         var wizard = game.Mine(Wizard);
-        game.OnTrack(wizard, 5).OnTrack(game.Theirs(Trapper), 30).WithTrap(game.Theirs(Trapper), 8).OnTrack(game.Theirs(Poisoner), 3).Roll(3).Move(wizard);
+        game.OnTrack(wizard, 5).OnTrack(game.Theirs(Trapper), 22).WithTrap(game.Theirs(Trapper), 8).OnTrack(game.Theirs(Poisoner), 3).Roll(3).Move(wizard);
         // The number that the player sees is right at once and does not change at the end of this turn.
         Assert.Equal(1, game.Single<EffectApplied>().Effect.TurnsLeft);
         Assert.Empty(game.Events.OfType<EffectTicked>());
@@ -292,18 +282,20 @@ public sealed class NewCharacterTests
     }
 
     [Fact]
-    public void Renewal_gives_back_one_use_and_ends_a_cooldown()
+    public void Renewal_ends_a_cooldown_and_gives_back_no_uses()
     {
         var game = Brewed(StatusEffects.Renewal);
-        var wizard = game.Mine(Wizard);
-        game.OnTrack(wizard, 5);
-        game.Set(game[wizard] with { AbilityUsesLeft = 0 }).Roll(3).Move(wizard);
-        Assert.Equal(1, game[wizard].AbilityUsesLeft);
-
-        game = Brewed(StatusEffects.Renewal);
         Assert.Equal(3, game[game.Mine(Alchemist)].AbilityCooldownLeft);
         game.Roll(3).Move(game.Mine(Alchemist));
         Assert.True(game.Can(new UseAbility(game.Mine(Alchemist), null)));
+
+        // The first moved pawn uses it up, also one without a cooldown.
+        game = Brewed(StatusEffects.Renewal);
+        var wizard = game.Mine(Wizard);
+        game.OnTrack(wizard, 5);
+        game.Set(game[wizard] with { AbilityUsesLeft = 0 }).Roll(3).Move(wizard);
+        Assert.Equal(0, game[wizard].AbilityUsesLeft);
+        Assert.Empty(game.State.Seats[0].WaitingEffects);
     }
 
     [Fact]

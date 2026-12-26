@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Contracts.Common;
@@ -134,5 +135,12 @@ public sealed class BotAgainstRandomPlayerTests(ITestOutputHelper output)
 
     private static AbilityDefinition Define(JsonNode ability) => new(
         new AbilityId((string)ability["id"]!), "", "", Enum.Parse<AbilityKind>((string)ability["kind"]!),
-        (int?)ability["usesPerLife"], (int?)ability["cooldownTurns"]);
+        (int?)ability["usesPerLife"], Cooldown(ability["cooldownTurns"]));
+
+    private static Dictionary<int, int>? Cooldown(JsonNode? turns) => turns switch
+    {
+        null => null,
+        JsonObject each => each.ToDictionary(entry => int.Parse(entry.Key, CultureInfo.InvariantCulture), entry => (int)entry.Value!),
+        _ => new() { [2] = (int)turns, [3] = (int)turns, [4] = (int)turns },
+    };
 }

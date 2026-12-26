@@ -31,7 +31,8 @@ internal sealed partial class CharacterWindow : OfferWindow
     public void Open(PawnDefinition pawn, PawnSetDefinition? set, CharacterOptions options)
     {
         var ability = pawn.Ability;
-        var tags = Limits(ability.Kind == AbilityKind.Passive, "ui.tag.charges", ability.Uses, ability.CooldownTurns);
+        var tags = ability.Kind == AbilityKind.Home ? [new(UiNames.IconInHome, Texts.Translate("ui.tag.in_home"))]
+            : Limits(ability.Kind == AbilityKind.Passive, "ui.tag.charges", ability.Uses, Cooldown(ability));
         if (ability.Kind == AbilityKind.ActiveTurn) tags.Add(new(null, Texts.Translate("ui.tag.ends_turn"), IsCost: true));
         Fill(Look.CardLayer(CardNames.Figure(pawn.Id)), set is null ? null : Look.CardLayer(CardNames.Background(set.Id)), set is null ? null : (set.NameKey, new Color(set.Color)),
             pawn.NameKey, ability.NameKey, tags, ability.DescriptionKey, options);
@@ -40,16 +41,27 @@ internal sealed partial class CharacterWindow : OfferWindow
     public void Open(CommanderDefinition commander, CharacterOptions options) =>
         // A commander whom the player uses always has a limit.
         Fill(Look.CardLayer(CardNames.Figure(commander.Id)), null, ("ui.commander", UiColors.Ember), commander.NameKey, null,
-            Limits(commander is { Uses: null, CooldownTurns: null }, "ui.tag.charges_match", commander.Uses, commander.CooldownTurns), commander.DescriptionKey, options);
+            Limits(commander is { Uses: null, CooldownTurns: null }, "ui.tag.charges_match", commander.Uses,
+                commander.CooldownTurns is { } turns ? Cooldown(turns) : null), commander.DescriptionKey, options);
 
-    private List<Tag> Limits(bool isPassive, string usesKey, int? uses, int? cooldownTurns)
+    private List<Tag> Limits(bool isPassive, string usesKey, int? uses, string? cooldown)
     {
         if (isPassive) return [new(UiNames.IconPassive, Texts.Translate("ui.tag.passive"))];
         var tags = new List<Tag>();
         if (uses is { } count) tags.Add(new(UiNames.IconCharges, Texts.Translate(usesKey, count)));
-        if (cooldownTurns is { } turns) tags.Add(new(UiNames.IconCooldown, Texts.Translate(Plurals.Key("ui.tag.cooldown", turns), turns)));
+        if (cooldown is not null) tags.Add(new(UiNames.IconCooldown, cooldown));
         if (tags.Count == 0) tags.Add(new(null, Texts.Translate("ui.tag.unlimited")));
         return tags;
+    }
+
+    private string Cooldown(int turns) => Texts.Translate(Plurals.Key("ui.tag.cooldown", turns), turns);
+
+    /// <summary>One number, or one for each number of players when they differ.</summary>
+    private string? Cooldown(AbilityDefinition ability)
+    {
+        if (ability.CooldownTurns is not { } byPlayers) return null;
+        int[] turns = [.. byPlayers.OrderBy(entry => entry.Key).Select(entry => entry.Value)];
+        return turns.Distinct().Count() == 1 ? Cooldown(turns[0]) : Texts.Translate("ui.tag.cooldown_by_players", string.Join('/', turns), string.Join('/', byPlayers.Keys.Order()));
     }
 
     /// <param name="background"><c>null</c> gives the one of the commanders.</param>

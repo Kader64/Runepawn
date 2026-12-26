@@ -12,7 +12,6 @@ public sealed class WeightedBotPlayerTests
     /// <summary>Tile where enemies start. An enemy with n steps stands n tiles further, so tests do not depend on the board size.</summary>
     private static readonly int EnemyStart = Board.StartTiles[2][1];
 
-    private const int Lane = Board.TrackTilesPerPawn;
     private const int Home = Board.HomeSteps;
 
     /// <summary>Fixed here, so that a change of the balance file does not break the tests.</summary>
@@ -94,11 +93,11 @@ public sealed class WeightedBotPlayerTests
     }
 
     [Fact]
-    public void Enemy_that_turns_into_its_home_lane_is_no_danger()
+    public void Enemy_that_enters_home_is_no_danger()
     {
         // The enemy stands on the last tile of its lap, 4 tiles behind the pawn's new tile.
         var view = new BoardBuilder().With(0, 0, EnemyStart).With(0, 1, 5)
-            .With(1, 0, Lane - 1).With(1, 1, Home).With(1, 2, Home).With(1, 3, Home).View(TurnPhase.ChooseMove, 2);
+            .With(1, 0, Home - 1).With(1, 1, Home).With(1, 2, Home).With(1, 3, Home).View(TurnPhase.ChooseMove, 2);
 
         Assert.Equal(2, Choices(view, Move(0, EnemyStart + 2), Move(1, 7)).Count);
     }
@@ -114,25 +113,25 @@ public sealed class WeightedBotPlayerTests
     [Fact]
     public void Advanced_poisoned_pawn_is_cured()
     {
-        var view = new BoardBuilder().With(0, 0, 30, poison: 1).With(0, 1, 5).View(TurnPhase.ChooseMove, 6);
+        var view = new BoardBuilder().With(0, 0, 25, poison: 1).With(0, 1, 5).View(TurnPhase.ChooseMove, 6);
 
-        AlwaysChooses(Simple(new CurePawn(Own(0))), view, Move(1, 11), Move(0, 36));
+        AlwaysChooses(Simple(new CurePawn(Own(0))), view, Move(1, 11), Move(0, 31));
     }
 
     [Fact]
-    public void Poisoned_pawn_enters_the_home_lane_instead_of_curing()
+    public void Poisoned_pawn_enters_home_instead_of_curing()
     {
-        var view = new BoardBuilder().With(0, 0, Lane - 5, poison: 1).With(0, 1, 5).View(TurnPhase.ChooseMove, 6);
+        var view = new BoardBuilder().With(0, 0, Home - 5, poison: 1).With(0, 1, 5).View(TurnPhase.ChooseMove, 6);
 
-        AlwaysChooses(Move(0, Lane + 1), view, Simple(new CurePawn(Own(0))), Move(1, 11));
+        AlwaysChooses(Move(0, Home), view, Simple(new CurePawn(Own(0))), Move(1, 11));
     }
 
     [Fact]
     public void Similar_moves_are_drawn_at_random()
     {
-        var view = new BoardBuilder().With(0, 0, 10).With(0, 1, 20).View(TurnPhase.ChooseMove, 3);
+        var view = new BoardBuilder().With(0, 0, 3).With(0, 1, 10).View(TurnPhase.ChooseMove, 3);
 
-        Assert.Equal(2, Choices(view, Move(0, 13), Move(1, 23)).Count);
+        Assert.Equal(2, Choices(view, Move(0, 6), Move(1, 13)).Count);
     }
 
     [Fact]
@@ -148,7 +147,7 @@ public sealed class WeightedBotPlayerTests
     [Fact]
     public void Toxic_shot_hits_the_enemy_with_most_to_lose_after_the_move()
     {
-        var board = new BoardBuilder().With(0, 0, 3, PawnTypes.Poisoner).With(1, 0, 2).With(1, 1, Lane - 30);
+        var board = new BoardBuilder().With(0, 0, 3, PawnTypes.Poisoner).With(1, 0, 2).With(1, 1, Home - 30);
         var shots = new[] { Ability(0, Enemy(0)), Ability(0, Enemy(1)) };
 
         AlwaysChooses(Roll, board.View(TurnPhase.BeforeRoll), shots);
@@ -158,7 +157,7 @@ public sealed class WeightedBotPlayerTests
     [Fact]
     public void Toxic_shot_is_saved_when_the_target_reaches_safety_first()
     {
-        var view = new BoardBuilder().With(0, 0, 3, PawnTypes.Poisoner).With(1, 0, Lane - 6).View(TurnPhase.AfterMove);
+        var view = new BoardBuilder().With(0, 0, 3, PawnTypes.Poisoner).With(1, 0, Home - 6).View(TurnPhase.AfterMove);
 
         AlwaysChooses(End, view, Ability(0, Enemy(0)));
     }
@@ -223,7 +222,7 @@ public sealed class WeightedBotPlayerTests
 
         AlwaysChooses(Roll, new BoardBuilder().With(0, 0, 45, PawnTypes.Wizard).With(0, 1, 20)
             .View(TurnPhase.BeforeRoll), swap);
-        AlwaysChooses(swap, new BoardBuilder().With(0, 0, Lane - 3, PawnTypes.Wizard).With(0, 1, 20, poison: 2)
+        AlwaysChooses(swap, new BoardBuilder().With(0, 0, Home - 3, PawnTypes.Wizard).With(0, 1, 20, poison: 2)
             .View(TurnPhase.BeforeRoll), Roll);
     }
 
@@ -259,11 +258,11 @@ public sealed class WeightedBotPlayerTests
     [Fact]
     public void Pawn_keeps_out_of_the_way_of_a_charge()
     {
-        // Both moves end 2 tiles ahead of an enemy. The Cavalry on tile 33 does not need a 2, because the next corner is tile 39.
-        var view = new BoardBuilder().With(0, 0, 32).With(0, 1, 44)
-            .With(1, 0, 33 - EnemyStart, PawnTypes.Chivalry).With(1, 1, 45 - EnemyStart).View(TurnPhase.ChooseMove, 3);
+        // Both moves end 2 tiles ahead of an enemy. The Cavalry on tile 29 does not need a 2, because the next corner is tile 33.
+        var view = new BoardBuilder().With(0, 0, 28).With(0, 1, 34)
+            .With(1, 0, 29 - EnemyStart, PawnTypes.Chivalry).With(1, 1, 35 - EnemyStart).View(TurnPhase.ChooseMove, 3);
 
-        AlwaysChooses(Move(1, 47), view, Move(0, 35));
+        AlwaysChooses(Move(1, 37), view, Move(0, 31));
     }
 
     [Fact]
@@ -278,20 +277,20 @@ public sealed class WeightedBotPlayerTests
     [Fact]
     public void Enemy_with_souls_is_captured_first()
     {
-        var view = new BoardBuilder().With(0, 0, EnemyStart + 6).With(0, 1, EnemyStart + 16)
-            .With(1, 0, 10, PawnTypes.SoulCollector).With(1, 1, 20).WithStacks(1, 0, 3).With(1, 2, 1)
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 4).With(0, 1, EnemyStart + 12)
+            .With(1, 0, 8, PawnTypes.SoulCollector).With(1, 1, 16).WithStacks(1, 0, 3).With(1, 2, 1)
             .View(TurnPhase.ChooseMove, 4);
-        var plain = Move(1, EnemyStart + 20, Enemy(1));
+        var plain = Move(1, EnemyStart + 16, Enemy(1));
 
-        AlwaysChooses(plain, new BoardBuilder().With(0, 0, EnemyStart + 6).With(0, 1, EnemyStart + 16).With(1, 0, 10).With(1, 1, 20)
-            .View(TurnPhase.ChooseMove, 4), Move(0, EnemyStart + 10, Enemy(0)));
-        AlwaysChooses(Move(0, EnemyStart + 10, Enemy(0)), view, plain);
+        AlwaysChooses(plain, new BoardBuilder().With(0, 0, EnemyStart + 4).With(0, 1, EnemyStart + 12).With(1, 0, 8).With(1, 1, 16)
+            .View(TurnPhase.ChooseMove, 4), Move(0, EnemyStart + 8, Enemy(0)));
+        AlwaysChooses(Move(0, EnemyStart + 8, Enemy(0)), view, plain);
     }
 
     [Fact]
     public void Order_of_a_commander_is_judged_like_an_ability()
     {
-        var view = new BoardBuilder().With(0, 0, 3).With(1, 0, 2).With(1, 1, Lane - 30).View(TurnPhase.AfterMove);
+        var view = new BoardBuilder().With(0, 0, 3).With(1, 0, 2).With(1, 1, Home - 30).View(TurnPhase.AfterMove);
         LegalAction Order(int enemy) => Simple(new UseCommander(Own(0), Enemy(enemy)));
         var playbook = new Playbook(BotWeights.Default, Balance, new Dictionary<CommanderId, AbilityUse> { [Commanders.Oracle] = new HarmEnemy(StatusEffects.Poison, 6) });
 
@@ -301,27 +300,11 @@ public sealed class WeightedBotPlayerTests
     }
 
     [Fact]
-    public void Berserker_rages_only_when_it_can_reach_its_home_lane()
+    public void Berserker_rages_only_when_it_can_reach_home()
     {
         LegalAction[] others = [Roll];
-        AlwaysChooses(Ability(0), new BoardBuilder().With(0, 0, Lane - 6, PawnTypes.Berserker).View(TurnPhase.BeforeRoll), others);
+        AlwaysChooses(Ability(0), new BoardBuilder().With(0, 0, Home - 6, PawnTypes.Berserker).View(TurnPhase.BeforeRoll), others);
         AlwaysChooses(Roll, new BoardBuilder().With(0, 0, 15, PawnTypes.Berserker).View(TurnPhase.BeforeRoll), Ability(0));
-    }
-
-    [Fact]
-    public void Bot_expects_double_moves_of_everyone()
-    {
-        // Pawn 0 stops 8 tiles ahead of an enemy, which takes a double 4, and pawn 1 stops 5 tiles ahead, which takes a single 5.
-        GameView View(bool isDouble) => new BoardBuilder(hasDoubleMoves: isDouble).With(0, 0, EnemyStart + 5).With(0, 1, 2)
-            .With(1, 0, 6).With(1, 1, Board.TrackLength - EnemyStart + 6).View(TurnPhase.ChooseMove, 4);
-        var (first, second) = (Move(0, EnemyStart + 14), Move(1, 11));
-        AlwaysChooses(first, View(false), second);
-        AlwaysChooses(second, View(true), first);
-
-        // The rage lasts long enough only when the Berserker runs twice as fast.
-        LegalAction[] others = [Roll];
-        AlwaysChooses(Roll, new BoardBuilder().With(0, 0, Lane - 26, PawnTypes.Berserker).View(TurnPhase.BeforeRoll), Ability(0));
-        AlwaysChooses(Ability(0), new BoardBuilder(hasDoubleMoves: true).With(0, 0, Lane - 26, PawnTypes.Berserker).View(TurnPhase.BeforeRoll), others);
     }
 
     [Fact]
@@ -355,8 +338,8 @@ public sealed class WeightedBotPlayerTests
     public void Cannoneer_shoots_only_when_it_saves_a_pawn()
     {
         // The enemy ahead is about to capture an advanced pawn, which the shot stuns it out of.
-        var danger = new BoardBuilder().With(0, 0, EnemyStart + 4, PawnTypes.Cannoneer).With(0, 1, EnemyStart + 12).With(1, 0, 8);
-        var calm = new BoardBuilder().With(0, 0, EnemyStart + 4, PawnTypes.Cannoneer).With(1, 0, 8);
+        var danger = new BoardBuilder().With(0, 0, EnemyStart + 4, PawnTypes.Cannoneer).With(0, 1, EnemyStart + 14).With(1, 0, 10);
+        var calm = new BoardBuilder().With(0, 0, EnemyStart + 4, PawnTypes.Cannoneer).With(1, 0, 10);
         var shot = new LegalAction(new UseAbility(new(0, 0), Enemy(0)), new(PawnZone.Track, EnemyStart + 3), []);
 
         AlwaysChooses(shot, danger.View(TurnPhase.BeforeRoll), Roll);
@@ -376,7 +359,7 @@ public sealed class WeightedBotPlayerTests
     [Fact]
     public void Runemage_shields_the_pawn_in_the_greatest_danger()
     {
-        var safe = new BoardBuilder().With(0, 0, 20, PawnTypes.Runemage).With(0, 1, 30);
+        var safe = new BoardBuilder().With(0, 0, 5, PawnTypes.Runemage).With(0, 1, 15);
         AlwaysChooses(End, safe.View(TurnPhase.AfterMove), Ability(0, new(0, 0)), Ability(0, new(0, 1)));
 
         var chased = new BoardBuilder().With(0, 0, 5, PawnTypes.Runemage).With(0, 1, EnemyStart + 10).With(1, 0, 7);

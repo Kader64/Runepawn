@@ -14,7 +14,9 @@ It plays that many matches between bots with 2, 3 and 4 players, in about a minu
 
 ## Baseline
 
-24 December 2026, 48 tiles, with the guaranteed 6, double moves after 30 rounds and the turn limit of 60 or 75, 2000 matches each:
+Not measured yet for version 1.0, which has 40 tiles, no home lane and no double moves. The numbers of the old board, for comparison:
+
+24 December 2026, 48 tiles and 4 of the home lane, with the guaranteed 6, double moves after 30 rounds and the turn limit of 60 or 75, 2000 matches each:
 
 | Players | Turns on average | Middle 80% | Minutes at 5 s | Longest | Matches that reach the limit | Winner chosen by the limit |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -15,7 +15,7 @@ HEADS = ("wolf", "jester", "wizard", "poisoner", "trapper", "assassin", "inferno
 COMMANDERS = ("oracle", "herald")
 COLLAR_RADIUS, NECK_DEPTH = 0.124, 0.021
 SIDES = ("blue", "red", "green", "yellow")
-SIGNS = {"SignBase": Vector((-4, -4)), "SignStart": Vector((-1, -5))}
+SIGNS = {"SignBase": Vector((-3.5, -3.5)), "SignStart": Vector((-1, -4))}
 errors = []
 
 
@@ -61,26 +61,26 @@ def expect_tray(mesh, name, at, radius):
 
 
 _, _, nodes = load("board")
-track = [nodes.get(f"Track_{i:02d}") for i in range(48)]
+track = [nodes.get(f"Track_{i:02d}") for i in range(40)]
 expect(None not in track, "board: some track tiles are missing")
 if None not in track:
-    expect(all(abs((track[(i + 1) % 48] - track[i]).length - 1) < .01 for i in range(48)), "board: gap in the track")
-    expect(len({(round(p.x), round(p.y)) for p in track}) == 48, "board: overlapping track tiles")
+    expect(all(abs((track[(i + 1) % 40] - track[i]).length - 1) < .01 for i in range(40)), "board: gap in the track")
+    expect(len({(round(p.x), round(p.y)) for p in track}) == 40, "board: overlapping track tiles")
 
 for name in (f"side_{side}" for side in SIDES):
     mesh, _, nodes = load(name)
-    expect_tray(mesh, name, (-4, -4), .55)
-    for group, count in (("StartBase", 4), ("HomeLane", 4), ("Home", 4)):
+    expect_tray(mesh, name, (-3.5, -3.5), .4)
+    for group, count in (("StartBase", 4), ("Home", 4)):
         expect(all(f"{group}_{k}" in nodes for k in range(count)), f"{name}: {group} needs {count} places")
     for sign, at in SIGNS.items():
         expect(sign in bpy.data.objects and (bpy.data.objects[sign].matrix_world.translation.xy - at).length < .01, f"{name}: no {sign} in its place")
-    if None not in track and all(f"HomeLane_{k}" in nodes for k in range(4)):
+    if None not in track and all(f"Home_{k}" in nodes for k in range(4)):
         for quarter in range(4):
             turn = Matrix.Rotation(-quarter * math.pi / 2, 4, "Z")
-            path = [track[(12 * quarter + 46) % 48]] + [turn @ nodes[f"HomeLane_{k}"] for k in range(4)]
-            expect(all(abs((b - a).length - 1) < .01 for a, b in zip(path, path[1:])), f"{name}: home lane does not meet the track")
+            path = [track[(10 * quarter + 38) % 40]] + [turn @ nodes[f"Home_{k}"] for k in reversed(range(4))]
+            expect(all(abs((b - a).xy.length - 1) < .01 for a, b in zip(path, path[1:])), f"{name}: home does not meet the track")
 mesh, _, _ = load("side_grove")
-expect_tray(mesh, "side_grove", (-3.25, -3.25), 1)
+expect_tray(mesh, "side_grove", (-2.9, -2.9), .8)
 
 print("\n".join(f"FAIL {e}" for e in errors) or "All model checks passed")
 sys.exit(1 if errors else 0)

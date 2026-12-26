@@ -13,21 +13,24 @@ public enum AbilityKind
     Active,
     /// <summary>ACTIVE_TURN: only before the roll, ends the turn.</summary>
     ActiveTurn,
+    /// <summary>HOME: works on its own, but only when the pawn enters home or stands there. No other kind works in home.</summary>
+    Home,
 }
 
 /// <param name="NameKey">PL/EN text key, translated by the client.</param>
 /// <param name="Uses">Uses per life: they come back when the pawn is captured. <c>null</c> means unlimited.</param>
 /// <param name="CooldownTurns">
-/// The ability can be used again this many of the owner's turns later. It keeps counting when the pawn is captured.
-/// <c>null</c> means no cooldown.
+/// The ability can be used again this many of the owner's turns later. The key is the number of players in the match, from
+/// <c>Board.MinPlayers</c> to <c>Board.MaxPlayers</c>. A capture of the pawn ends the cooldown. <c>null</c> means no cooldown.
 /// </param>
 public sealed record AbilityDefinition(
-    AbilityId Id, string NameKey, string DescriptionKey, AbilityKind Kind, int? Uses, int? CooldownTurns = null);
+    AbilityId Id, string NameKey, string DescriptionKey, AbilityKind Kind, int? Uses,
+    IReadOnlyDictionary<int, int>? CooldownTurns = null);
 
 public sealed record PawnDefinition(PawnTypeId Id, string NameKey, AbilityDefinition Ability);
 
 /// <param name="Uses">Uses per match, <c>null</c> means unlimited.</param>
-/// <param name="CooldownTurns">As in <see cref="AbilityDefinition"/>.</param>
+/// <param name="CooldownTurns">As in <see cref="AbilityDefinition"/>, but the same for every number of players.</param>
 public sealed record CommanderDefinition(
     CommanderId Id, string NameKey, string DescriptionKey, int? Uses, int? CooldownTurns = null);
 

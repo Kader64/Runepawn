@@ -28,10 +28,12 @@ internal static class Look
 
     /// <summary>What limits the ability.</summary>
     public static string Icon(AbilityDefinition ability) =>
-        ability.Kind == AbilityKind.Passive ? UiNames.IconPassive : Icon(ability.Uses, ability.CooldownTurns);
+        ability.Kind == AbilityKind.Home ? UiNames.IconInHome
+        : ability.Kind == AbilityKind.Passive ? UiNames.IconPassive
+        : Icon(ability.Uses, ability.CooldownTurns is not null);
 
     public static string Icon(CommanderDefinition commander) =>
-        commander is { Uses: null, CooldownTurns: null } ? UiNames.IconPassive : Icon(commander.Uses, commander.CooldownTurns);
+        commander is { Uses: null, CooldownTurns: null } ? UiNames.IconPassive : Icon(commander.Uses, commander.CooldownTurns is not null);
 
     /// <summary>A picture at a fixed place, which lets touches through.</summary>
     public static TextureRect Picture(Texture2D? texture, Rect2 place, TextureRect.StretchModeEnum stretch = TextureRect.StretchModeEnum.KeepAspectCentered) => new()
@@ -118,6 +120,6 @@ internal static class Look
         }
     }
 
-    private static string Icon(int? uses, int? cooldown) =>
-        uses is not null ? UiNames.IconCharges : cooldown is not null ? UiNames.IconCooldown : UiNames.IconAll;
+    private static string Icon(int? uses, bool hasCooldown) =>
+        uses is not null ? UiNames.IconCharges : hasCooldown ? UiNames.IconCooldown : UiNames.IconAll;
 }

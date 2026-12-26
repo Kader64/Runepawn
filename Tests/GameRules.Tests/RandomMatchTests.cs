@@ -124,12 +124,16 @@ public sealed class RandomMatchTests
         var pawns = state.Seats.SelectMany(seat => seat.Pawns).ToArray();
         foreach (var pawn in pawns)
         {
-            Assert.Equal(pawn.Steps is { } steps ? Track.Locate(state.Seats.Count, pawn.Pawn.Seat, steps) : new PawnLocation(PawnZone.StartBase, 0), pawn.Location);
+            Assert.Equal(pawn.Steps switch
+            {
+                null => new PawnLocation(PawnZone.StartBase, 0),
+                Board.HomeSteps => new PawnLocation(PawnZone.Home, pawn.Location.Index),
+                { } steps => Track.Locate(state.Seats.Count, pawn.Pawn.Seat, steps),
+            }, pawn.Location);
+            Assert.InRange(pawn.Location.Zone == PawnZone.Home ? pawn.Location.Index : 0, 0, Board.PawnsPerPlayer - 1);
             Assert.True(pawn.AbilityUsesLeft is null or >= 0 && pawn.AbilityUsesLeft <= (pawn.AbilityUses ?? 0) || pawn.AbilityUses is null);
             Assert.True(!pawn.LeftBaseThisTurn || pawn.Pawn.Seat == state.ActiveSeat);
-            // Only good effects can last on the home lane.
-            Assert.All(pawn.Effects, effect => Assert.True(pawn.Location.Zone == PawnZone.Track
-                || (pawn.Location.Zone == PawnZone.HomeLane && effect.Id is var id && (id == StatusEffects.Shield || id == StatusEffects.Rage || id == StatusEffects.ExtraRoll))));
+            Assert.True(pawn.Effects.Count == 0 || pawn.Location.Zone == PawnZone.Track);
             Assert.All(pawn.Effects, effect => Assert.True(pawn.Type != Jester || effect.Id == StatusEffects.Shield));
             Assert.True(pawn.Type == Berserker || pawn.Effects.All(effect => effect.Id != StatusEffects.Rage));
             Assert.Equal(pawn.Effects.Count, pawn.Effects.DistinctBy(effect => effect.Id).Count());
@@ -157,13 +161,13 @@ public sealed class RandomMatchTests
         {
             var owner = state.Seats[ownerRef.Seat].Pawns[ownerRef.Slot];
             Assert.Equal(type, owner.Type);
-            Assert.True(owner.Location.Zone is PawnZone.Track or PawnZone.HomeLane);
+            Assert.Equal(PawnZone.Track, owner.Location.Zone);
             Assert.DoesNotContain(trackIndex, Board.StartTiles[state.Seats.Count]);
         }
         Assert.Equal(objects.Length, objects.DistinctBy(thing => thing.TrackIndex).Count());
 
-        var places = pawns.Where(pawn => pawn.Location.Zone is PawnZone.Track or PawnZone.HomeLane)
-            .Select(pawn => (pawn.Location, Lane: pawn.Location.Zone == PawnZone.HomeLane ? pawn.Pawn.Seat : -1)).ToArray();
+        var places = pawns.Where(pawn => pawn.Location.Zone is PawnZone.Track or PawnZone.Home)
+            .Select(pawn => (pawn.Location, Home: pawn.Location.Zone == PawnZone.Home ? pawn.Pawn.Seat : -1)).ToArray();
         Assert.Equal(places.Length, places.Distinct().Count());
     }
 

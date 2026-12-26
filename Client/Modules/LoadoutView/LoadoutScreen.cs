@@ -338,7 +338,8 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         var group = new ButtonGroup();
         foreach (var filter in AbilityFilter.Kinds.Prepend(AbilityFilter.All))
         {
-            var button = Filter(filter.NameKey, filter.Icon, group, filter == _filter);
+            // The word is enough, as for all sets, and five filters fit in one row.
+            var button = Filter(filter.NameKey, filter == AbilityFilter.All ? null : filter.Icon, group, filter == _filter);
             button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             button.Pressed += () =>
             {

@@ -62,7 +62,9 @@ internal sealed class FakeLoadoutClient : ILoadoutClient
     private Task<Result<T>> Reply<T>(T value) where T : class =>
         Task.FromResult(Failure is { } code ? Result<T>.Fail(code) : Result<T>.Ok(value));
 
-    public static PawnDefinition Pawn(PawnTypeId id, AbilityId ability, AbilityKind kind, int? uses, int? cooldown = null) =>
+    /// <param name="cooldown">For 2, 3 and 4 players, or one number for all of them.</param>
+    public static PawnDefinition Pawn(PawnTypeId id, AbilityId ability, AbilityKind kind, int? uses, params int[] cooldown) =>
         new(id, $"pawn.{id}.name",
-            new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses, cooldown));
+            new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses,
+            cooldown is [] ? null : new Dictionary<int, int> { [2] = cooldown[0], [3] = cooldown[cooldown.Length / 2], [4] = cooldown[^1] }));
 }

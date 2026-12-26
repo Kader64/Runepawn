@@ -48,8 +48,7 @@ services:
     volumes:
       - secrets:/secrets:ro
     environment:
-      # Switches for comparing matches, see Server/Host/README.md.
-      GameRules__DoubleMoves: ${DOUBLE_MOVES:-true}
+      # A switch for comparing matches, see Server/Host/README.md.
       GameRules__TurnLimit: ${TURN_LIMIT:-true}
     ports:
       - "8080:8080"

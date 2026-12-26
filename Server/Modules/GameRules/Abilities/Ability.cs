@@ -10,7 +10,7 @@ internal sealed record Ability
 {
     public Ability(AbilityId id, AbilityKind kind, ActivePart? active, IReadOnlyList<PassivePart> passives)
     {
-        if (kind == AbilityKind.Passive != active is null)
+        if (kind is AbilityKind.Passive or AbilityKind.Home != (active is null))
             throw new ArgumentException($"Ability {id} cannot be {kind}: {(active is null ? "there is nothing to activate" : "it is activated by the player")}.");
         (Id, Kind, Active, Passives) = (id, kind, active, passives);
     }

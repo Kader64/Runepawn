@@ -19,7 +19,7 @@ internal static class Samples
     private static readonly PawnRef Mine = new(0, 1);
     private static readonly PawnRef Theirs = new(1, 3);
     private static readonly PawnLocation Tile = new(PawnZone.Track, 17);
-    private static readonly PawnLocation Lane = new(PawnZone.HomeLane, 2);
+    private static readonly PawnLocation Home = new(PawnZone.Home, 2);
     private static readonly Error SomeError = new(ErrorCode.IllegalAction, "opis");
 
     private static readonly PawnSetId Mages = new("mages");
@@ -30,7 +30,7 @@ internal static class Samples
         [PawnTypes.Wolf, PawnTypes.Wizard, PawnTypes.Trapper, PawnTypes.Assassin], Commanders.Oracle);
 
     private static readonly PawnDefinition Wizard = new(PawnTypes.Wizard, "pawn.wizard.name",
-        new AbilityDefinition(Abilities.Teleport, "ability.teleport.name", "ability.teleport.description", AbilityKind.ActiveTurn, 2, 3));
+        new AbilityDefinition(Abilities.Teleport, "ability.teleport.name", "ability.teleport.description", AbilityKind.ActiveTurn, 2, new Dictionary<int, int> { [2] = 3, [3] = 2, [4] = 1 }));
 
     private static readonly PawnDefinition Wolf = new(PawnTypes.Wolf, "pawn.wolf.name",
         new AbilityDefinition(Abilities.Scent, "ability.scent.name", "ability.scent.description", AbilityKind.Passive, null));
@@ -52,7 +52,7 @@ internal static class Samples
 
     private static readonly FireState[] Fires = [new(Mine, 16, 2)];
 
-    private static readonly GameView View = new(0, 0, 9, TurnPhase.ChooseMove, 6, Seats, Traps, [1], Mine) { Fires = Fires, Round = 5, DoubleMovesFromRound = 31, LastRound = 60 };
+    private static readonly GameView View = new(0, 0, 9, TurnPhase.ChooseMove, 6, Seats, Traps, [1], Mine) { Fires = Fires, Round = 5, LastRound = 60 };
 
     public static IReadOnlyList<GameAction> Actions { get; } =
     [
@@ -60,13 +60,13 @@ internal static class Samples
         new UseAbility(Mine, Theirs), new UseAbility(Mine, null), new EndTurn(),
     ];
 
-    private static readonly ActionPrompt Prompt = new(5, [.. Actions.Select(a => new LegalAction(a, Lane, [Theirs])), new(new RollDice(), null, [])]);
+    private static readonly ActionPrompt Prompt = new(5, [.. Actions.Select(a => new LegalAction(a, Home, [Theirs])), new(new RollDice(), null, [])]);
 
     public static IReadOnlyList<GameEvent> Events { get; } =
     [
         new GameStarted(1), new TurnStarted(1, 2, 1), new TurnEnded(1), new DiceRolled(1, 6, true), new DiceRolled(0, 6, false, true), new ExtraRollGranted(1), new ExtraRollGranted(0, Mine), new StacksChanged(Mine, 2),
-        new PawnLeftBase(Mine, Tile), new PawnMoved(Mine, Tile, Lane, 5, 1), new PawnTeleported(Mine, Tile, Lane),
-        new PawnsSwapped(Mine, Tile, new PawnRef(0, 2), Lane), new PawnCaptured(Theirs, Tile, Mine, CaptureCause.Trap),
+        new PawnLeftBase(Mine, Tile), new PawnMoved(Mine, Tile, Home, 5, 1), new PawnTeleported(Mine, Tile, Home),
+        new PawnsSwapped(Mine, Tile, new PawnRef(0, 2), Home), new PawnCaptured(Theirs, Tile, Mine, CaptureCause.Trap),
         new PawnReachedHome(Mine), new AbilityUsed(Mine, Abilities.ToxicShot, Theirs), new AbilityUsed(Mine, Abilities.PlaceTrap, null),
         new AbilityBlocked(Theirs, Abilities.ToxicShot, Mine), new CommanderUsed(1, Commanders.Oracle), new CommanderUsed(0, Commanders.Oracle, Mine, Theirs),
         new EffectApplied(Theirs, new StatusEffect(StatusEffects.Poison, 6, Mine)), new EffectTicked(Theirs, StatusEffects.Poison, 5),

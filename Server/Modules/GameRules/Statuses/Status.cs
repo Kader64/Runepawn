@@ -8,8 +8,6 @@ internal abstract class Status
     /// <summary>After rolling a 6 the owner may remove it instead of moving.</summary>
     public virtual bool IsCuredBySix => false;
 
-    public virtual bool EndsOnHomeLane => false;
-
     /// <summary>The pawn cannot move by a roll or use its ability, and its passive ability does not work.</summary>
     public virtual bool PreventsActing => false;
 
@@ -30,7 +28,6 @@ internal abstract class Status
 internal sealed class Poison : Status
 {
     public override bool IsCuredBySix => true;
-    public override bool EndsOnHomeLane => true;
     public override bool IsStrongerWhenShorter => true;
 
     public override void OnExpired(Play play, PawnState pawn, StatusEffect effect) =>
@@ -54,14 +51,10 @@ internal sealed class ExtraRoll : Status
     public override bool GivesExtraRoll => true;
 }
 
-/// <summary>Extra rolls for a while. The pawn is captured at the end, unless it is on its home lane or in home by then.</summary>
+/// <summary>Extra rolls for a while. The pawn is captured at the end, unless it has entered home by then.</summary>
 internal sealed class Rage : Status
 {
     public override bool GivesExtraRoll => true;
 
-    // As everywhere, there is no capturing on the home lane.
-    public override void OnExpired(Play play, PawnState pawn, StatusEffect effect)
-    {
-        if (pawn.Location.Zone == PawnZone.Track) play.Capture(pawn.Pawn, pawn.Pawn, CaptureCause.Rage);
-    }
+    public override void OnExpired(Play play, PawnState pawn, StatusEffect effect) => play.Capture(pawn.Pawn, pawn.Pawn, CaptureCause.Rage);
 }
