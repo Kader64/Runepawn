@@ -5,7 +5,7 @@ What players notice in each version, newest first. Every such change adds its li
 ## Next version
 
 - The Poisoner no longer has potions at its ears.
-- The Soul Collector has a new, simpler face, and no souls fly around its head.
+- No souls fly around the head of the Soul Collector any more.
 - The Runemage is now called the Warden, because it protects your pawns. It wears a small shield in its hair instead of the rune stones.
 
 ## 1.0.0 (2026-12-26)

@@ -405,41 +405,48 @@ def head_inferno(mats):
 
 
 def head_soul_collector(mats):
-    """A stern skull in a wide hood. Only big shapes: the eyes, the nose and a wide grin."""
     b = Builder("Head_SoulCollector", mats)
-    bone, socket = srgb("#f1ebdc"), srgb("#101722")
-    hood, hood_dark = srgb("#2f5560"), srgb("#142a35")
+    bone, bone_dark = srgb("#efe9da"), srgb("#b8ae9c")
+    hood, hood_dark, socket = srgb("#2f5560"), srgb("#142a35"), srgb("#101722")
     neck(b, hood_dark)
     upright, tilted = pose()
     b.transform = upright
-    fur_ring(b, 9, .10, .295, .15, .000, .115, .030, lambda i, a: hood_dark if i % 2 else hood, bend=.03)
+    # Torn cape edge and a chain of small bones.
+    fur_ring(b, 11, .10, .295, .15, .000, .095, .026, lambda i, a: hood_dark if i % 2 else hood, bend=.03)
+    for k in range(9):
+        a = math.radians(-64 + 16 * k)
+        b.add(*ball(polar(.232, a, .088 - .030 * math.cos(a)), (.026, .026, .030), 8, 5), PAINTED, bone if k % 2 else bone_dark, sharp=80)
 
     b.transform = tilted
-    # Skull with a smooth jaw and one wide, dark grin.
-    c, r = (0, 0, .350), (.232, .215, .200)
-    jaw, jaw_size = (0, -.020, .208), (.176, .190, .134)
-    b.add(*ball(c, r, 22, 12), PAINTED, bone, sharp=80)
-    b.add(*ball(jaw, jaw_size, 20, 12), PAINTED, bone, sharp=80)
-    b.add(*tuft((0, -.202, .252), (0, -.222, .315), .040, .020, (0, -1, 0)), PAINTED, socket, sharp=80)
-    b.add(*band(jaw, jaw_size, .146, lambda u: .146 + .092 * u * u, lambda u: .198 + .046 * u * u, .006, 14, 2), PAINTED, socket, sharp=80)
-    # Slanted sockets, flat at the top like an angry brow, with the light of a soul.
-    steps = 14
-    rim = [(math.cos(t), math.sin(t)) for t in (2 * math.pi * k / steps for k in range(steps))]
-    rim = [(.090 * x, .078 * (.55 * y if y > 0 else y), .004) for x, y in rim]
+    # Skull with cheekbones and a jaw with teeth.
+    c, r = (0, 0, .325), (.215, .212, .200)
+    b.add(*ball(c, r, 20, 11), PAINTED, bone, sharp=80)
+    b.add(*loft([(-.02, .175, .135, .070, .060), (-.12, .172, .128, .070, .058), (-.185, .172, .098, .062, .050),
+                 (-.212, .172, .060, .045, .036)], 14, 2.8), PAINTED, bone, subdiv=1, sharp=75)
+    b.add(*ball((.130, -.130, .232), (.060, .055, .036), 10, 6), PAINTED, bone, sharp=80, mirror=True)
+    b.add(*tube([(.092 * math.sin(t), -.080 - .140 * math.cos(t), .168 + .012 * (1 - math.cos(t))) for t in
+                 (math.radians(-62 + 124 * k / 10) for k in range(11))], .008, 5), PAINTED, socket, sharp=80)
+    for k in range(-3, 4):
+        t = math.radians(k * 16)
+        x, y = .094 * math.sin(t), -.083 - .140 * math.cos(t)
+        b.add(*tube([(x, y, .136), (x, y, .204)], .0055, 4), PAINTED, socket, sharp=80)
+    # Deep sockets with small soul lights.
     for side in (1, -1):
-        at, n = on_ball(c, r, .096, .368)
-        m = Matrix.Scale(side, 4, (1, 0, 0)) @ frame(at, n, (0, 0, 1)) @ Matrix.Rotation(math.radians(24), 4, "Z")
-        b.add(rim + [(0, -.008, .016)], [(k, (k + 1) % steps, steps) for k in range(steps)], PAINTED, socket, matrix=m, solid=.012, sharp=80)
-        b.add(*ball((-.006, -.014, .018), (.036, .030, .014), 10, 6), RUNE, WHITE, matrix=m, sharp=80)
-
+        flip = Matrix.Scale(side, 4, (1, 0, 0))
+        at, n = on_ball(c, r, .088, .322, .000)
+        m = flip @ frame(at, n, (0, 0, 1)) @ Matrix.Rotation(math.radians(14), 4, "Z")
+        b.add(*ball((0, 0, 0), (.066, .060, .014), 14, 6), PAINTED, socket, matrix=m, sharp=80)
+        b.add(*ball((-.004, -.004, .012), (.026, .026, .012), 10, 5), RUNE, WHITE, matrix=m, sharp=80)
+        b.add(*tuft((side * .012, -.222, .268), (side * .020, -.232, .222), .013, .010, (0, -1, 0)), PAINTED, socket, sharp=80)
     # Wide hood, open enough to show the whole skull.
+
     def slump(p):
         k = max(0, (p.z - .46) / .18) * max(0, (p.y + .15) / .4)
         return p + Vector((0, .20 * k, .02 * k))
 
     v, f, rim = shell((0, .035, .315), (.300, .280, .300), 60, warp=slump)
     b.add(v, f, PAINTED, lambda p: mix(hood, hood_dark, (p.y - .02) / .35), sharp=75)
-    b.add(*tube(rim, .030, 6, closed=True), PAINTED, srgb("#5f8e92"), sharp=80)
+    b.add(*tube(rim, .025, 6, closed=True), PAINTED, srgb("#5f8e92"), sharp=80)
     return b.finish()
 
 
