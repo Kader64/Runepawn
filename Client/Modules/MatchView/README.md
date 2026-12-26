@@ -12,7 +12,7 @@ The match screen: 3D board, players, die, legal moves, abilities, turn time, ina
 | `IClientEventBus` | `MatchSnapshot`, `MatchUpdate`, `MatchEnded`, `InactivityWarning`, `SeatControlChanged`, `ConnectionStateChanged` |
 | `IScreenNavigator` | Shows `Home` after the match, or when there is none |
 | `ILocalizer` | Own texts under `matchview.`. Texts of the catalog come from LoadoutView |
-| `Board` | Size of the track, home lane and start tiles |
+| `Board` | Size of the track and the start tiles |
 | `ModelNames`, `EffectNames`, `SoundNames`, `AudioBuses.Effects` | Assets. A missing one has a simple replacement |
 | `UiNames`, `ThemeVariations` | Common look of the panels, buttons and symbols |
 
@@ -44,7 +44,7 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 - **Messages:** `MatchHud.ShowMessage` chooses the most important one for the `MessageBar`: a problem, then what has just happened, then what to do next.
 - **Effects:** a pawn shows the loop of every effect from `EffectNames.StatusLoops` and above it `EffectCounter`: a row with the icon and the turns for each, the one that ends first at the bottom. An effect without an end has ∞ in the place of the turns and stands below them, right above the stacks. More rows are smaller, and after every three effects there is another column. At most `EffectCounter.MaxShown` (9) are seen, and the next ones wait until a place is free. A pawn in home has no counter. What an ability has collected is the lowest row, with the icon `effect_stacks`, the number and `PawnState.MaxStacks` after it, e.g. 1/3. `PlayerEffect` is an effect that waits for the next turns of a player. The banner and `EffectSheet` also have room for ones that last several turns or work on one pawn, which the rules do not have yet.
 - **Only move:** when the only legal action is a move and `ClientSettings.AutoMove` is on, the session sends it after `OnlyMoveSeconds`. An ability, a cure or a reroll that can still be used stops this, and so does an inactivity warning.
-- **Rounds:** `RoundLine` shows `GameView.Round` in the upper line of the `MessageBar`, which it also draws. Both appear and disappear together. `RoundInfo` turns it into a stage with `DoubleMovesFromRound` and `LastRound` of the view, so changed limits need no code here. Double moves and the last round are announced with the first turn of their round. On the shortest screens the messages lie on the wall of the board, which keeps its size.
+- **Rounds:** `RoundLine` shows `GameView.Round` in the upper line of the `MessageBar`, which it also draws. Both appear and disappear together. `RoundInfo` turns it into a stage with `LastRound` of the view, so a changed limit needs no code here. The last round is announced with its first turn. On the shortest screens the messages lie on the wall of the board, which keeps its size.
 - **Guaranteed 6:** the message says how many turns are left. Such a roll plays `dice_lucky` together with the normal one.
 - **Early finish:** `FinishedWindow` opens once, when the player gets a place and at least two others still play. From then on leaving has no penalty, so the menu does not ask. The window has no cross and the back button does not close it, because the player has to choose.
 - **Result:** `ResultOverlay` covers the match when somebody has won. The places come only from `MatchEnded.Places`, because a player who left is last even when the bot brings the pawns home. A match without a winner and problems use the window `MessageWindow`.

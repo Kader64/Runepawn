@@ -6,10 +6,10 @@
 | --- | --- |
 | `id` | Fixed name used in code and in asset files. Do not change it |
 | `name`, `description` | Texts for the player in English (`en`) and Polish (`pl`) |
-| `kind` | `Passive`: works on its own. `Active`: does not use the turn. `ActiveTurn`: used instead of the roll, ends the turn. For a commander only when it gives orders to pawns |
+| `kind` | `Passive`: works on its own. `Active`: does not use the turn. `ActiveTurn`: used instead of the roll, ends the turn. `Home`: works on its own, but only when the pawn enters home or stands in it. For a commander only when it gives orders to pawns |
 | `usesPerLife` | Uses of a pawn's ability until it is captured, which gives them all back. Leave out when there is no limit |
 | `usesPerMatch` | The same for a commander, but the uses never come back |
-| `cooldownTurns` | The ability is ready again this many of the owner's turns later. Leave out when there is no cooldown |
+| `cooldownTurns` | The ability is ready again this many of the owner's turns later. For a pawn also a number for each number of players: `{ "2": 5, "3": 4, "4": 3 }`. Leave out when there is no cooldown |
 | `values` | Settings that belong only to this ability, listed below |
 | `words` | Texts for the values that are words, used in descriptions |
 | `rules` | Rules for every player: `sureSixAfterTurns`, the turns without a pawn on the board before a guaranteed 6, and the [pace of a match](#pace-of-a-match) |
@@ -35,11 +35,10 @@ These numbers are under `rules` in `characters.json`. All count the turns of eac
 
 | Field | Meaning |
 | --- | --- |
-| `doubleMovesAfterTurns` | After this many turns the die counts twice |
 | `turnLimitFor2Players` | The match ends after this many turns in 1v1 |
 | `turnLimitForMorePlayers` | The same with 3 or 4 players |
 
-Leave a line out to turn the rule off for good. To turn it off only for a comparison, use the [switches of the server](../../Server/Host/README.md#comparing-matches-without-a-rule). After a change only the server has to be rebuilt, with `docker compose up --build`: the client gets these numbers from it. Matches in progress end with a restart. [Simulate](../../Docs/simulation.md) the change to see how long matches will take.
+Leave a line out to turn the rule off for good. To turn it off only for a comparison, use the [switch of the server](../../Server/Host/README.md#comparing-matches-without-a-rule). After a change only the server has to be rebuilt, with `docker compose up --build`: the client gets these numbers from it. Matches in progress end with a restart. [Simulate](../../Docs/simulation.md) the change to see how long matches will take.
 
 ## Values
 

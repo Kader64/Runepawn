@@ -15,7 +15,7 @@ namespace Runepawn.Client.Tests.MatchView;
 /// <c>godot --path Client res://Tests/MatchView/match_demo.tscn -- --at=40 --screenshot=/tmp/a.png</c>.
 /// Arguments: <c>seat</c> (0 or 1), <c>players</c> (3 or 4, seen from seat 1), <c>at</c> (message to start from), <c>play</c> (how many messages to play after it),
 /// <c>select</c> (slot of the viewer's pawn), <c>use</c>, <c>zoom</c> (e.g. 2), <c>cutout</c> and <c>bar</c> (unsafe pixels at the top and the bottom),
-/// <c>round</c> (with double moves from 31 and the usual limit), <c>stacks</c> (what every pawn on the track has collected; every second one also has effects), <c>effects</c> (some players have effects waiting), <c>show</c> (effects: the list of effects of all kinds, next: the round after <c>round</c>, limit, warning, bot, away, last, offline, problem, won, bot_won, lost, menu, leave, and for four players: away4, last4, found, finished, place1 to place4), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
+/// <c>round</c> (with the usual limit), <c>stacks</c> (what every pawn on the track has collected; every second one also has effects), <c>effects</c> (some players have effects waiting), <c>show</c> (effects: the list of effects of all kinds, next: the round after <c>round</c>, limit, warning, bot, away, last, offline, problem, won, bot_won, lost, menu, leave, and for four players: away4, last4, found, finished, place1 to place4), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
 /// </summary>
 internal sealed partial class MatchDemo : Control, IScreenNavigator
 {
@@ -51,7 +51,7 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
             ? first with { View = update.View, Prompt = update.Prompt, LastEventNumber = update.FirstEventNumber + update.Events.Count - 1 }
             : first;
         if (CommandLine.Value("round") is { } round)
-            start = start with { View = start.View with { Round = round.ToInt(), DoubleMovesFromRound = 31, LastRound = players == 2 ? 60 : 75 } };
+            start = start with { View = start.View with { Round = round.ToInt(), LastRound = players == 2 ? 60 : 75 } };
 
         if (CommandLine.Value("effects") is not null)
             start = start with { View = start.View with { Seats = [.. start.View.Seats.Select(s => s.Seat % 2 == 1 ? s with { WaitingEffects = [StatusEffects.Speed, StatusEffects.Shield] } : s)] } };

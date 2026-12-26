@@ -23,7 +23,7 @@ internal sealed class FakeShop : ILoadoutClient, IEconomyClient
         Pawn(PawnTypes.Wizard, Abilities.Teleport, AbilityKind.ActiveTurn, 2), Pawn(PawnTypes.Poisoner, Abilities.ToxicShot, AbilityKind.Active, 1),
         Pawn(PawnTypes.Trapper, Abilities.PlaceTrap, AbilityKind.Active, 3), Pawn(PawnTypes.Assassin, Abilities.Backstab, AbilityKind.Active, 1),
         Pawn(PawnTypes.Inferno, Abilities.EternalFlame, AbilityKind.Passive), Pawn(PawnTypes.SoulCollector, Abilities.SoulHarvest, AbilityKind.Passive),
-        Pawn(PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1), Pawn(PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive),
+        Pawn(PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1), Pawn(PawnTypes.Famine, Abilities.Starvation, AbilityKind.Home),
         Pawn(PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive), Pawn(PawnTypes.Berserker, Abilities.Rage, AbilityKind.Active, 1),
         Pawn(PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active, null, 3), Pawn(PawnTypes.Phoenix, Abilities.Rebirth, AbilityKind.Passive),
         Pawn(PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active, null, 3),
@@ -127,5 +127,6 @@ internal sealed class FakeShop : ILoadoutClient, IEconomyClient
     private Task<Result<T>> Reply<T>(T value) where T : class => Task.FromResult(Failure is { } code ? Result<T>.Fail(code) : Result<T>.Ok(value));
 
     private static PawnDefinition Pawn(PawnTypeId id, AbilityId ability, AbilityKind kind, int? uses = null, int? cooldown = null) =>
-        new(id, $"pawn.{id}.name", new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses, cooldown));
+        new(id, $"pawn.{id}.name", new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses,
+            cooldown is { } turns ? new Dictionary<int, int> { [2] = turns, [3] = turns, [4] = turns } : null));
 }

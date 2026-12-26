@@ -3,6 +3,7 @@ using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Loadout;
 
 namespace Runepawn.Client.MatchView.Hud;
 
@@ -47,7 +48,7 @@ internal sealed partial class PlayingCard : CardButton
     public CardLight Light { get; private set; }
     public bool IsLit => Light != CardLight.Off;
 
-    public void Show(PawnState pawn, PawnSetId? set, CardLight light)
+    public void Show(PawnState pawn, PawnSetId? set, AbilityKind? kind, CardLight light)
     {
         if (_shown != (pawn.Type, set))
         {
@@ -65,6 +66,6 @@ internal sealed partial class PlayingCard : CardButton
         });
         _card!.SetDark(!IsLit);
         _uses.Modulate = IsLit ? Colors.White : UiColors.Dimmed;
-        _uses.Show(pawn.AbilityUsesLeft, pawn.AbilityUses, pawn.AbilityCooldownTurns is not null, pawn.AbilityCooldownLeft);
+        _uses.Show(pawn.AbilityUsesLeft, pawn.AbilityUses, pawn.AbilityCooldownTurns is not null, pawn.AbilityCooldownLeft, kind == AbilityKind.Home);
     }
 }

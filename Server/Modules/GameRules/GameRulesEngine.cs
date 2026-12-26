@@ -81,7 +81,6 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         state.RollOnlyFor) { 
         Fires = state.Fires,
         Round = state.Round,
-        DoubleMovesFromRound = rules.Rules.DoubleMovesFromRound,
         LastRound = rules.Rules.LastRound(state.Seats.Count),
     };
 
@@ -106,7 +105,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             throw new ArgumentException($"The definition of {definition.Id} does not match the ability {ability.Id} ({ability.Kind}).");
 
         return new PawnState(pawn, definition.Id, Track.StartBase, null, definition.Ability.Uses, false, [],
-            definition.Ability.Uses, definition.Ability.CooldownTurns) { MaxStacks = ability.Passives.Select(passive => passive.MaxStacks(players)).FirstOrDefault(max => max is not null) };
+            definition.Ability.Uses, definition.Ability.CooldownTurns?[players]) { MaxStacks = ability.Passives.Select(passive => passive.MaxStacks(players)).FirstOrDefault(max => max is not null) };
     }
 
     private List<LegalAction> GetLegalActions(Play play)
@@ -238,27 +237,19 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         play.Walk(pawn.Pawn, plan.Steps, plan.BonusSteps);
         foreach (var effect in waiting) effect.Apply(play, pawn.Pawn);
 
-        if (plan.Destination.Zone == PawnZone.Track)
+        if (plan.Destination.Zone == PawnZone.Home)
         {
-            // The trap works first, so it also protects the pawn standing on it.
-            if (play.EnterTile(pawn.Pawn)) return;
-            CaptureOccupant(play, pawn.Pawn, plan);
-            AfterMove();
+            ReachHome(play, pawn.Pawn);
             return;
         }
 
-        foreach (var effect in play.Pawn(pawn.Pawn).Effects.Where(effect => play.StatusOf(effect).EndsOnHomeLane))
-            play.RemoveEffect(pawn.Pawn, effect.Id, EffectRemovalReason.EnteredHomeLane);
-        if (plan.Destination.Zone == PawnZone.Home) ReachHome(play, pawn.Pawn);
-        else AfterMove();
-
-        void AfterMove()
-        {
-            foreach (var passive in play.PassivesOf(play.Pawn(pawn.Pawn))) passive.OnMoved(play, pawn);
-            var moved = play.Pawn(pawn.Pawn);
-            if (!wasExtraRollForPawn && moved.Effects.Any(effect => play.StatusOf(effect).GivesExtraRoll))
-                GrantExtraRoll(play, onlyFor: pawn.Pawn);
-        }
+        // The trap works first, so it also protects the pawn standing on it.
+        if (play.EnterTile(pawn.Pawn)) return;
+        CaptureOccupant(play, pawn.Pawn, plan);
+        foreach (var passive in play.PassivesOf(play.Pawn(pawn.Pawn))) passive.OnMoved(play, pawn);
+        var moved = play.Pawn(pawn.Pawn);
+        if (!wasExtraRollForPawn && moved.Effects.Any(effect => play.StatusOf(effect).GivesExtraRoll))
+            GrantExtraRoll(play, onlyFor: pawn.Pawn);
     }
 
     /// <summary>The next move uses up everything that waited for it, whether it helps this pawn or not.</summary>

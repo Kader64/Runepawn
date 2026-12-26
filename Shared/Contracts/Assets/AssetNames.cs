@@ -166,6 +166,8 @@ public static class UiNames
     /// <summary>All kinds of abilities, in the filter of the collection.</summary>
     public const string IconAll = "icon_all.svg";
     public const string IconPassive = "icon_passive.svg";
+    /// <summary>Ability which works when the pawn enters home or stands there.</summary>
+    public const string IconInHome = "icon_in_home.svg";
     /// <summary>Ability with a limited number of uses.</summary>
     public const string IconCharges = "icon_charges.svg";
     /// <summary>Ability which has to wait after a use.</summary>

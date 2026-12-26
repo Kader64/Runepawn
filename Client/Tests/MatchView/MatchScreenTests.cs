@@ -45,7 +45,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
                 {
                     var piece = _screen.Stage.Piece(pawn.Pawn);
                     Equal(pawn.Location, piece.Location);
-                    Check(Mathf.IsEqualApprox(piece.Scale.X, pawn.Location.Zone == PawnZone.Home ? 0.5f : 1), $"{pawn.Pawn} has size {piece.Scale.X}.");
+                    Check(Mathf.IsEqualApprox(piece.Scale.X, BoardLayout.PawnScale(pawn.Location)), $"{pawn.Pawn} has size {piece.Scale.X}.");
                 }
                 if (update.View.Roll is { } roll) Equal(roll, update.View.ActiveSeat == seat ? _screen.Hud.Slot.Die.Face : _screen.Stage.DiceValue);
             }
@@ -132,7 +132,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         var pawn = new PawnPiece(new PawnRef(0, 0), PawnTypes.Phoenix, Colors.Blue) { MaxStacks = 3 };
         AddChild(pawn);
         var counter = pawn.GetChildren().OfType<EffectCounter>().Single();
-        pawn.Location = new PawnLocation(PawnZone.HomeLane, 3);
+        pawn.Location = new PawnLocation(PawnZone.Track, 3);
         pawn.SetStacks(1);
         Check(counter.Visible, "A pawn on the board shows its stacks.");
         pawn.Location = new PawnLocation(PawnZone.Home, 0);
@@ -143,20 +143,16 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
-    public async Task Rounds_are_counted_and_new_rules_are_announced_once()
+    public async Task Rounds_are_counted_and_the_last_one_is_announced_once()
     {
         var update = await OpenAsync(0, m => m.Prompt is not null);
         var hud = _screen.Hud;
-        hud.ShowState(update.View with { Round = 30, DoubleMovesFromRound = 31, LastRound = 60 }, [], 0);
+        hud.ShowState(update.View with { Round = 30, LastRound = 60 }, [], 0);
         Equal("Round 30", hud.Round.Text);
 
-        Check(hud.ShowRound(31), "Double moves must be announced.");
-        Equal("Double moves!", hud.Messages.Shown?.Title);
-        Equal(RoundStage.Double, hud.Round.Shown.Stage);
-        Check(!hud.ShowRound(31), "The next turn of the round brings nothing new.");
-        Check(!hud.ShowRound(32), "Round 32 brings nothing new.");
+        Check(!hud.ShowRound(31), "Round 31 brings nothing new.");
 
-        hud.ShowState(update.View with { Round = 59, DoubleMovesFromRound = 31, LastRound = 60 }, [], 0);
+        hud.ShowState(update.View with { Round = 59, LastRound = 60 }, [], 0);
         Equal("Round 59/60", hud.Round.Text);
         Check(hud.ShowRound(60), "The last round must be announced.");
         Equal("Last round!", hud.Messages.Shown?.Title);
@@ -322,7 +318,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         foreach (var pawn in Enumerable.Range(0, 4).SelectMany(s => Enumerable.Range(0, Board.PawnsPerPlayer).Select(i => new PawnRef(s, i))))
         {
             var distance = _screen.Stage.Piece(pawn).Position.DistanceTo(layout.DiceTray(pawn.Seat));
-            Check(distance is > 1.2f and < 1.6f, $"{pawn} stands {distance} from the die.");
+            Check(distance is > 1.1f and < 1.2f, $"{pawn} stands {distance} from the die.");
         }
     }
 
@@ -649,7 +645,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
             CheckButtons("turn");
             Check(board.Bottom - board.Top > 750, $"{size}: the board has only {board}.");
             // The far edge of the tiles, under messages that come back over a board that was moved up.
-            var tiles = GetViewport().GetCamera3D().UnprojectPosition(new Vector3(0, 0, -6.5f)).Y - hud.BoardLift;
+            var tiles = GetViewport().GetCamera3D().UnprojectPosition(new Vector3(0, 0, -5.5f)).Y - hud.BoardLift;
             var messages = hud.GetChildren().OfType<MessageBar>().Single().GetGlobalRect().End.Y;
             Check(tiles > messages, $"{size}: the messages end at {messages} and cover the tiles from {tiles}.");
 

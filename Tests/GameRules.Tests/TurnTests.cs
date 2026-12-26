@@ -135,7 +135,7 @@ public sealed class TurnTests
         var enemy = game.Theirs(Wizard);
         // The pawn right ahead is stunned and stands on the only tile that the roll reaches.
         var blocker = game.Mine(Trapper);
-        game.At(poisoner, 10).At(blocker, 15).OnTrack(enemy, 30);
+        game.At(poisoner, 10).At(blocker, 15).OnTrack(enemy, 22);
         game.Set(game[blocker] with { Effects = [new(StatusEffects.Stunned, 1, enemy)] }).Roll(5);
 
         Assert.Equal(TurnPhase.AfterMove, game.State.Phase);

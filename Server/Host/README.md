@@ -22,17 +22,15 @@ The first start generates the database password and the JWT key. They stay in a 
 | `Jwt__SigningKey` | At least 32 random bytes in Base64. Required. |
 | `Jwt__Issuer`, `Jwt__Audience` | `runepawn` by default |
 | `TrustedProxy` | IP address of a proxy in front of the server. Only from it the server accepts the address of a player in `X-Forwarded-For`. Off by default. |
-| `GameRules__DoubleMoves` | `false` turns off the die that counts twice late in a match. `true` by default. |
 | `GameRules__TurnLimit` | `false` turns off the end of a match after a number of turns. `true` by default. |
 
 The server does not start when a required setting is missing or the key is too short.
 
 ### Comparing matches without a rule
 
-With Docker Compose the last two settings are called `DOUBLE_MOVES` and `TURN_LIMIT`. Create a file named `.env` next to `compose.yaml` with the lines you need:
+With Docker Compose the last setting is called `TURN_LIMIT`. Create a file named `.env` next to `compose.yaml` with this line:
 
 ```
-DOUBLE_MOVES=false
 TURN_LIMIT=false
 ```
 

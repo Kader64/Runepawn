@@ -38,17 +38,17 @@ internal sealed record Rulebook(
         var fire = new Fire(AbilityIds.EternalFlame, balance.Of(AbilityIds.EternalFlame).Value("fireTurns"));
         var abilities = new Dictionary<PawnTypeId, Ability>
         {
-            [PawnTypes.Wolf] = Passive(AbilityIds.Scent,
+            [PawnTypes.Wolf] = WorkingAlone(AbilityIds.Scent,
                 new ExtraSteps(balance.Of(AbilityIds.Scent).Value("bonusSteps"), Conditions.SeesEnemy)),
-            [PawnTypes.Jester] = Passive(AbilityIds.FoolsImmunity, new CannotCapture(), new ImmuneToNegativeEffects()),
+            [PawnTypes.Jester] = WorkingAlone(AbilityIds.FoolsImmunity, new CannotCapture(), new ImmuneToNegativeEffects()),
             [PawnTypes.Wizard] = Active(AbilityIds.Teleport, Targets.AlliesOnTrack, new SwapPlaces()),
             [PawnTypes.Poisoner] = Active(AbilityIds.ToxicShot, Targets.EnemiesOnTrack,
                 new ApplyStatus(StatusEffects.Poison, balance.Of(AbilityIds.ToxicShot).Value("poisonTurns"))),
             [PawnTypes.Trapper] = Active(AbilityIds.PlaceTrap, Targets.None, new LeaveOnTile(trap)),
             [PawnTypes.Assassin] = Active(AbilityIds.Backstab, Targets.EnemiesOnTrack,
                 new JumpBehind(balance.Of(AbilityIds.Backstab).Value("sightRange"))),
-            [PawnTypes.Inferno] = Passive(AbilityIds.EternalFlame, new LeaveBehind(fire)),
-            [PawnTypes.SoulCollector] = Passive(AbilityIds.SoulHarvest, new CollectSouls(new Dictionary<int, int>
+            [PawnTypes.Inferno] = WorkingAlone(AbilityIds.EternalFlame, new LeaveBehind(fire)),
+            [PawnTypes.SoulCollector] = WorkingAlone(AbilityIds.SoulHarvest, new CollectSouls(new Dictionary<int, int>
             {
                 [2] = balance.Of(AbilityIds.SoulHarvest).Value("soulsFor2Players"),
                 [3] = balance.Of(AbilityIds.SoulHarvest).Value("soulsFor3Players"),
@@ -56,9 +56,9 @@ internal sealed record Rulebook(
             })),
             [PawnTypes.Chivalry] = Active(AbilityIds.Charge, Targets.None,
                 new ChargeForward(balance.Of(AbilityIds.Charge).Value("stunTurns"))),
-            [PawnTypes.Famine] = Passive(AbilityIds.Starvation,
+            [PawnTypes.Famine] = WorkingAlone(AbilityIds.Starvation,
                 new CaptureOnReachingHome(AbilityIds.Starvation, balance.Of(AbilityIds.Starvation).Amount("captures"))),
-            [PawnTypes.Siren] = Passive(AbilityIds.CallOfTheSea, new PullEnemies(AbilityIds.CallOfTheSea,
+            [PawnTypes.Siren] = WorkingAlone(AbilityIds.CallOfTheSea, new PullEnemies(AbilityIds.CallOfTheSea,
                 balance.Of(AbilityIds.CallOfTheSea).Value("range"), balance.Of(AbilityIds.CallOfTheSea).Value("pullSteps"))),
             [PawnTypes.Berserker] = Active(AbilityIds.Rage, Targets.None,
                 new ApplyStatusToSelf(StatusEffects.Rage, balance.Of(AbilityIds.Rage).Value("rageTurns"))) with
@@ -68,10 +68,10 @@ internal sealed record Rulebook(
             },
             [PawnTypes.Snowman] = Active(AbilityIds.Snowball, Targets.EnemiesOnTrack,
                 new ApplyStatus(StatusEffects.Stunned, balance.Of(AbilityIds.Snowball).Value("stunTurns"))),
-            [PawnTypes.Phoenix] = Passive(AbilityIds.Rebirth, new RiseAgain(
+            [PawnTypes.Phoenix] = WorkingAlone(AbilityIds.Rebirth, new RiseAgain(
                 balance.Of(AbilityIds.Rebirth).Value("chance"), balance.Of(AbilityIds.Rebirth).Value("chancePerStack"))),
             [PawnTypes.Alchemist] = Active(AbilityIds.Brew, Targets.None, new DrawWaitingEffect([.. waiting.Keys])),
-            [PawnTypes.Shaman] = Passive(AbilityIds.AncestralSpirits, new SpeedAfterLoss(AbilityIds.AncestralSpirits)),
+            [PawnTypes.Shaman] = WorkingAlone(AbilityIds.AncestralSpirits, new SpeedAfterLoss(AbilityIds.AncestralSpirits)),
             [PawnTypes.Chronomancer] = Active(AbilityIds.TurnBackTime, Targets.EnemiesOnTrack,
                 new PushBack(balance.Of(AbilityIds.TurnBackTime).Value("steps"))),
             [PawnTypes.Runemage] = Active(AbilityIds.RuneOfProtection, Targets.OwnOnTrack,
@@ -97,7 +97,7 @@ internal sealed record Rulebook(
         };
         return new Rulebook(abilities, commanders, statuses, waiting, [trap, fire], balance.Rules);
 
-        Ability Passive(AbilityId id, params IReadOnlyList<PassivePart> parts) => new(id, balance.Of(id).Kind, null, parts);
+        Ability WorkingAlone(AbilityId id, params IReadOnlyList<PassivePart> parts) => new(id, balance.Of(id).Kind, null, parts);
         Ability Active(AbilityId id, Targeting targets, ActiveEffect effect, params IReadOnlyList<PassivePart> parts) =>
             new(id, balance.Of(id).Kind, new ActivePart(targets, effect), parts);
     }

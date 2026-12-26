@@ -2,7 +2,7 @@ using Runepawn.Contracts.Game;
 
 namespace Runepawn.Server.GameRules;
 
-/// <summary>Converts the steps travelled by a pawn into its place on the board.</summary>
+/// <summary>Converts the steps travelled by a pawn into a tile of the track.</summary>
 internal static class Track
 {
     public static readonly PawnLocation StartBase = new(PawnZone.StartBase, 0);
@@ -10,9 +10,7 @@ internal static class Track
     /// <param name="players">Number of seats in the match, which decides where each of them starts.</param>
     public static PawnLocation Locate(int players, int seat, int steps) => steps switch
     {
-        < 0 or > Board.HomeSteps => throw new ArgumentOutOfRangeException(nameof(steps), steps, null),
-        Board.HomeSteps => new PawnLocation(PawnZone.Home, 0),
-        >= Board.TrackTilesPerPawn => new PawnLocation(PawnZone.HomeLane, steps - Board.TrackTilesPerPawn),
+        < 0 or >= Board.TrackTilesPerPawn => throw new ArgumentOutOfRangeException(nameof(steps), steps, null),
         _ => new PawnLocation(PawnZone.Track, Wrap(Board.StartTiles[players][seat] + steps)),
     };
 

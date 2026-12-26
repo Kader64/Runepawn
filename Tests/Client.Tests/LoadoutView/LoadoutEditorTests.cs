@@ -330,12 +330,14 @@ public sealed class LoadoutEditorTests
 
     [Theory]
     [InlineData(AbilityKind.Passive, null, null, "loadout.filter.passive")]
+    [InlineData(AbilityKind.Home, null, null, "loadout.filter.in_home")]
     [InlineData(AbilityKind.Active, 1, null, "loadout.filter.charges")]
     [InlineData(AbilityKind.ActiveTurn, null, 3, "loadout.filter.cooldown")]
     [InlineData(AbilityKind.Active, null, null, "loadout.filter.all")]
     public void Every_ability_has_an_icon(AbilityKind kind, int? uses, int? cooldown, string expected)
     {
-        var ability = new AbilityDefinition(Abilities.Scent, "name", "description", kind, uses, cooldown);
+        var ability = new AbilityDefinition(Abilities.Scent, "name", "description", kind, uses,
+            cooldown is { } turns ? new Dictionary<int, int> { [2] = turns, [3] = turns, [4] = turns } : null);
 
         Assert.Equal(expected, AbilityFilter.Of(ability).NameKey);
     }

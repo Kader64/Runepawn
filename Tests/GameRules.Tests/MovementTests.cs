@@ -17,9 +17,6 @@ public sealed class MovementTests
     [InlineData(1, 0, PawnZone.Track, Places.EnemyStart)]
     [InlineData(1, Places.EnemyStart, PawnZone.Track, 0)]
     [InlineData(1, Places.LastTrackStep, PawnZone.Track, Places.EnemyStart - 2)]
-    [InlineData(1, Places.FirstLaneStep, PawnZone.HomeLane, 0)]
-    [InlineData(0, Board.HomeSteps - 1, PawnZone.HomeLane, Board.HomeLaneLength - 1)]
-    [InlineData(0, Board.HomeSteps, PawnZone.Home, 0)]
     public void Steps_match_the_board(int seat, int steps, PawnZone zone, int index) =>
         Assert.Equal(new PawnLocation(zone, index), Track.Locate(2, seat, steps));
 
@@ -27,10 +24,21 @@ public sealed class MovementTests
     public void Players_start_on_opposite_sides() => Assert.Equal([0, Places.EnemyStart], Board.StartTiles[2]);
 
     [Fact]
-    public void Move_enters_the_home_lane()
+    public void Pawns_take_the_places_in_home_from_the_farthest_one()
     {
-        _game.At(Mover, Places.LastTrackStep - 1).Roll(4).Move(Mover);
-        Assert.Equal(new PawnMoved(Mover, new(PawnZone.Track, Places.LastTrackStep - 1), new(PawnZone.HomeLane, 2), 4, 0), _game.Events[0]);
+        _game.At(_game.Mine(Trapper), Board.HomeSteps).At(Mover, Places.LastTrackStep).Roll(4);
+        Assert.Equal(new PawnLocation(PawnZone.Home, 1), _game.Preview(new MovePawn(Mover)).Destination);
+        _game.Move(Mover);
+        Assert.Equal(new PawnMoved(Mover, new(PawnZone.Track, Places.LastTrackStep), new(PawnZone.Home, 1), 1, 0), _game.Events[0]);
+        Assert.Equal(new PawnReachedHome(Mover), _game.Events[1]);
+    }
+
+    [Fact]
+    public void Pawn_right_before_home_can_still_be_captured()
+    {
+        var enemy = _game.Theirs(Wizard);
+        _game.At(Mover, Places.LastTrackStep).OnTrack(enemy, Places.LastTrackStep - 2).TurnOf(1).Roll(2).Move(enemy);
+        _game.AssertInBase(Mover);
     }
 
     [Theory]
@@ -43,7 +51,7 @@ public sealed class MovementTests
         _game.At(Mover, Board.HomeSteps - 3).At(_game.Mine(Trapper), 0).Roll(roll).Move(Mover);
         Assert.Equal(Math.Min(roll, 3), _game.Single<PawnMoved>().Steps);
         Assert.Equal(reachesHome, _game.Events.OfType<PawnReachedHome>().Any());
-        Assert.Equal(reachesHome ? PawnZone.Home : PawnZone.HomeLane, _game[Mover].Location.Zone);
+        Assert.Equal(reachesHome ? PawnZone.Home : PawnZone.Track, _game[Mover].Location.Zone);
     }
 
     [Fact]
@@ -101,18 +109,6 @@ public sealed class MovementTests
     }
 
     [Fact]
-    public void Own_pawn_blocks_its_home_lane_tile_but_not_home()
-    {
-        var ally = _game.Mine(Trapper);
-        _game.At(Mover, Places.LastTrackStep).At(ally, Places.LastTrackStep + 3).Roll(3);
-        Assert.False(_game.Can(new MovePawn(Mover)));
-
-        var other = new Scenario();
-        other.At(Mover, Places.LastTrackStep).At(ally, Board.HomeSteps).Roll(Board.HomeLaneLength + 1).Move(Mover);
-        Assert.Equal(PawnZone.Home, other[Mover].Location.Zone);
-    }
-
-    [Fact]
     public void Own_pawn_on_the_start_tile_blocks_leaving_the_base()
     {
         _game.OnTrack(Mover, 0).Roll(6);
@@ -153,14 +149,14 @@ public sealed class MovementTests
     }
 
     [Fact]
-    public void Captured_pawn_loses_effects_and_regains_uses()
+    public void Captured_pawn_loses_effects_and_stacks_and_its_ability_is_ready_again()
     {
         var enemy = _game.Theirs(Wizard);
         _game.OnTrack(Mover, 5).OnTrack(enemy, 8).WithPoison(enemy, _game.Mine(Poisoner));
-        _game.Set(_game[enemy] with { AbilityUsesLeft = 1 }).Roll(3).Move(Mover);
+        _game.Set(_game[enemy] with { AbilityUsesLeft = 1, AbilityCooldownTurns = 5, AbilityCooldownLeft = 4, Stacks = 2 }).Roll(3).Move(Mover);
 
         Assert.Empty(_game[enemy].Effects);
-        Assert.Equal(2, _game[enemy].AbilityUsesLeft);
+        Assert.Equal((2, 0, 0), (_game[enemy].AbilityUsesLeft, _game[enemy].AbilityCooldownLeft, _game[enemy].Stacks));
         Assert.Equal(EffectRemovalReason.Captured, _game.Single<EffectRemoved>().Reason);
     }
 }

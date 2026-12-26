@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using System.Text.RegularExpressions;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Json;
 using Runepawn.Contracts.Loadout;
 
@@ -50,7 +52,7 @@ internal sealed partial record Catalog(
         if (FindDuplicate(catalog.Pawns.Select(p => p.Ability.Id)) is { } ability) throw Invalid($"ability {ability} is repeated");
         if (FindDuplicate(catalog.Commanders.Select(c => c.Id)) is { } commander) throw Invalid($"commander {commander} is repeated");
 
-        var limits = catalog.Pawns.SelectMany(p => new[] { p.Ability.Uses, p.Ability.CooldownTurns })
+        var limits = catalog.Pawns.SelectMany(p => p.Ability.CooldownTurns?.Values.Cast<int?>().Append(p.Ability.Uses) ?? [p.Ability.Uses])
             .Concat(catalog.Commanders.SelectMany(c => new[] { c.Uses, c.CooldownTurns }));
         if (limits.Any(limit => limit <= 0)) throw Invalid("uses and cooldowns must be positive, or left out when there is no limit");
 
@@ -82,7 +84,29 @@ internal sealed partial record Catalog(
     {
         var ability = pawn.Ability;
         return new PawnDefinition(pawn.Id, $"pawn.{pawn.Id}.name", new AbilityDefinition(
-            ability.Id, $"ability.{ability.Id}.name", $"ability.{ability.Id}.description", ability.Kind, ability.UsesPerLife, ability.CooldownTurns));
+            ability.Id, $"ability.{ability.Id}.name", $"ability.{ability.Id}.description", ability.Kind, ability.UsesPerLife, CooldownOf(ability)));
+    }
+
+    /// <summary>The file has one number, or an object with one for each number of players.</summary>
+    private static Dictionary<int, int>? CooldownOf(AbilityEntry ability)
+    {
+        var players = Enumerable.Range(Board.MinPlayers, Board.MaxPlayers - Board.MinPlayers + 1);
+        try
+        {
+            switch (ability.CooldownTurns)
+            {
+                case null: return null;
+                case { ValueKind: JsonValueKind.Number } same: return players.ToDictionary(count => count, _ => same.GetInt32());
+                case { ValueKind: JsonValueKind.Object } each:
+                    var turns = each.EnumerateObject().ToDictionary(entry => int.Parse(entry.Name, CultureInfo.InvariantCulture), entry => entry.Value.GetInt32());
+                    if (turns.Keys.Order().SequenceEqual(players)) return turns;
+                    break;
+            }
+        }
+        catch (Exception exception) when (exception is FormatException or InvalidOperationException or ArgumentException)
+        {
+        }
+        throw Invalid($"the cooldown of {ability.Id} must be a whole number, or one for each of {string.Join(", ", players)} players");
     }
 
     private static CommanderDefinition Define(CommanderEntry commander) => new(
@@ -105,7 +129,7 @@ internal sealed partial record Catalog(
         RulesEntry Rules, EffectsEntry Effects, StarterContent Starter);
 
     private sealed record RulesEntry(
-        int SureSixAfterTurns, int? DoubleMovesAfterTurns = null, int? TurnLimitFor2Players = null, int? TurnLimitForMorePlayers = null);
+        int SureSixAfterTurns, int? TurnLimitFor2Players = null, int? TurnLimitForMorePlayers = null);
 
     private sealed record EffectsEntry(int SpeedSteps);
 
@@ -113,7 +137,7 @@ internal sealed partial record Catalog(
 
     private sealed record AbilityEntry(
         AbilityId Id, AbilityKind Kind, Texts Name, Texts Description,
-        int? UsesPerLife = null, int? CooldownTurns = null, IReadOnlyDictionary<string, JsonElement>? Values = null);
+        int? UsesPerLife = null, JsonElement? CooldownTurns = null, IReadOnlyDictionary<string, JsonElement>? Values = null);
 
     private sealed record CommanderEntry(
         CommanderId Id, Texts Name, Texts Description, AbilityKind? Kind = null,

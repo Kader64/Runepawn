@@ -29,12 +29,12 @@ var chivalry = Pawn(PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn
 var siren = Pawn(PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive, null);
 var jester = Pawn(PawnTypes.Jester, Abilities.FoolsImmunity, AbilityKind.Passive, null);
 var berserker = Pawn(PawnTypes.Berserker, Abilities.Rage, AbilityKind.Active, 1);
-var snowman = Pawn(PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active, null, cooldown: 3);
+var snowman = Pawn(PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active, null, new() { [2] = 5, [3] = 4, [4] = 3 });
 var phoenix = Pawn(PawnTypes.Phoenix, Abilities.Rebirth, AbilityKind.Passive, null);
-var alchemist = Pawn(PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active, null, cooldown: 3);
+var alchemist = Pawn(PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active, null, Always(3));
 var shaman = Pawn(PawnTypes.Shaman, Abilities.AncestralSpirits, AbilityKind.Passive, null);
 var chronomancer = Pawn(PawnTypes.Chronomancer, Abilities.TurnBackTime, AbilityKind.Active, 1);
-var runemage = Pawn(PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active, null, cooldown: 7);
+var runemage = Pawn(PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active, null, Always(7));
 // The first two play the duel, so together they need every ability with an event of its own.
 MatchLoadout[] allLoadouts =
 [
@@ -136,8 +136,11 @@ static double Weight(LegalAction action) => action.Action switch
 static List<GameEvent> Visible(IReadOnlyList<EmittedEvent> events, int seat) =>
     [.. events.Where(e => e.OnlyVisibleToSeat is null || e.OnlyVisibleToSeat == seat).Select(e => e.Event)];
 
-static PawnDefinition Pawn(PawnTypeId pawn, AbilityId ability, AbilityKind kind, int? uses, int? cooldown = null) => new(pawn, $"pawn.{pawn}.name",
+static PawnDefinition Pawn(PawnTypeId pawn, AbilityId ability, AbilityKind kind, int? uses, Dictionary<int, int>? cooldown = null) => new(pawn, $"pawn.{pawn}.name",
     new AbilityDefinition(ability, $"ability.{ability}.name", $"ability.{ability}.description", kind, uses, cooldown));
+
+// The same cooldown for every number of players.
+static Dictionary<int, int> Always(int turns) => new() { [2] = turns, [3] = turns, [4] = turns };
 
 static string FindRoot()
 {

@@ -11,7 +11,7 @@ Counted in turns of the pawn's owner. The number shown is right from the first m
 | Stunned (ogłuszenie) | `stunned` | Dark gold `#e0a010` | The pawn cannot move, and its ability does not work, also a passive one. It can still be captured | Cavalry, Snowman, Cannoneer |
 | Shield (osłona) | `shield` | Light blue `#6fd0ff` | The pawn cannot be captured in any way: by a move, a trap, poison, fire, a charge, a Siren, a Famine or the end of a rage. An enemy cannot end a move on its tile | Alchemist, Runemage |
 | Rage (szał) | `rage` | Red `#ff3b30` | A move of the pawn gives it an extra roll, once per turn. The pawn is captured when the rage ends on the track | Berserker |
-| Poison (trucizna) | `poison` | Green `#7bd957` | The pawn is captured when the counter ends. The home lane and a cure with a 6 remove it | Poisoner |
+| Poison (trucizna) | `poison` | Green `#7bd957` | The pawn is captured when the counter ends. Entering home and a cure with a 6 remove it | Poisoner |
 | Extra roll (dodatkowy rzut) | `extra_roll` | Pink `#ff6ec7` | A move of the pawn gives it an extra roll, once per turn. Only this pawn can use it | Soul Collector, without an end |
 
 An effect on a pawn works only for this pawn. The roll for leaving the start base can be used by any pawn of the player, so it is not an effect and nothing stands above the pawn (decided by Kader).
@@ -24,7 +24,7 @@ They belong to the player and work on the next pawn moved by a roll. A pawn leav
 | --- | --- | --- | --- | --- |
 | Speed (szybkość) | `speed` | Icon only | The pawn goes 2 tiles further | Alchemist, Shaman |
 | Shield (osłona) | `shield` | As above | The pawn gets a shield until the end of its owner's next turn | Alchemist |
-| Renewal (odnowienie) | `renewal` | Violet icon | The pawn gets back 1 use of its ability, never above its limit, or its cooldown ends | Alchemist |
+| Renewal (odnowienie) | `renewal` | Violet icon | The cooldown of the pawn ends. It does nothing for a pawn without one, and does not wait for another | Alchemist |
 
 Speed is the same number for every character: `effects.speedSteps` in [`characters.json`](../Shared/Balance/README.md). The Wolf's Scent is its own ability and not this effect.
 
