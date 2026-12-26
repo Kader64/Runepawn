@@ -110,7 +110,7 @@ def _shield(b, matrix, width, height, rim):
 
 
 def head_runemage(mats):
-    """A mage who protects others. One great shield rises behind her head, so that its use is clear on a small screen."""
+    """A mage who protects others, with a small shield as a clip in her white hair."""
     b = Builder("Head_Runemage", mats)
     skin, hair, hair2 = srgb("#8f5a43"), srgb("#f4f1ff"), srgb("#b8b4e6")
     cloth, cloth_dark = srgb("#2f7fb8"), srgb("#1b3f73")
@@ -128,7 +128,7 @@ def head_runemage(mats):
     eye(b, c, r, .096, .330, .054, srgb("#19c9b4"))
     b.add(*tuft((.032, -.232, .412), (.185, -.165, .430), .030, .024, (.3, -1, .4), .016), PAINTED, hair2, sharp=75, mirror=True)
     b.add(*band(c, r, .060, lambda u: .168 + .022 * u * u, lambda u: .194 + .010 * u * u, .005, 10, 2), PAINTED, srgb("#c4506a"), sharp=80)
-    # White hair in a few large locks, parted in the middle, with a gem.
+    # White hair in a few large locks, parted in the middle.
     v, f, _ = shell((0, .030, .325), (.278, .262, .272), 52, 24, 8)
     b.add(v, f, PAINTED, lambda p: mix(hair2, hair, (p.z - .20) / .22), sharp=75)
     for root, tip, w in (((-.006, -.170, .560), (.235, -.190, .395), .115), ((.225, -.090, .420), (.275, -.150, .100), .110)):
@@ -136,13 +136,8 @@ def head_runemage(mats):
     for i in range(5):
         a = math.radians(110 + i * 35)
         b.add(*tuft(polar(.215, a, .330), polar(.320, a, .075), .145, .060, polar(1, a, .3), .03), PAINTED, hair2 if i % 2 else hair, sharp=75)
-    b.add(*lathe([(.046, -.01), (.046, .014), (.020, .036)], 6), RUNE, WHITE, sharp=20, matrix=frame((0, -.250, .496), (0, -1, .35), (0, 0, 1)))
-
-    # The shield leans back, so that it is seen whole from above.
-    m = Matrix.Translation((0, .130, .630)) @ Matrix.Rotation(math.radians(78), 4, "X")
-    _shield(b, m, .255, .295, .030)
-    gem = [(0, .180, .030), (.095, .065, .030), (0, -.080, .030), (-.095, .065, .030), (0, .060, .085)]
-    b.add(gem, [(k, (k + 1) % 4, 4) for k in range(4)], RUNE, WHITE, matrix=m, sharp=20)
+    # A small shield holds the hair above the forehead like a clip.
+    _shield(b, frame((0, -.258, .520), (0, -1, .60), (0, 0, 1)), .076, .092, .017)
     return b.finish()
 
 

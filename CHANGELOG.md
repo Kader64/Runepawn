@@ -6,7 +6,7 @@ What players notice in each version, newest first. Every such change adds its li
 
 - The Poisoner no longer has potions at its ears.
 - The Soul Collector has a new, simpler face, and no souls fly around its head.
-- The Runemage has a great shield behind its head instead of rune stones, because it protects your pawns.
+- The Runemage wears a small shield in its hair instead of the rune stones, because it protects your pawns.
 
 ## 1.0.0 (2026-12-26)
 

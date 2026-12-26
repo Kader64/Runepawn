@@ -405,7 +405,7 @@ def head_inferno(mats):
 
 
 def head_soul_collector(mats):
-    """A stern skull in a wide hood. Only big shapes: the eyes, the nose and three teeth."""
+    """A stern skull in a wide hood. Only big shapes: the eyes, the nose and a smooth jaw."""
     b = Builder("Head_SoulCollector", mats)
     bone, socket = srgb("#f1ebdc"), srgb("#101722")
     hood, hood_dark = srgb("#2f5560"), srgb("#142a35")
@@ -415,14 +415,11 @@ def head_soul_collector(mats):
     fur_ring(b, 9, .10, .295, .15, .000, .115, .030, lambda i, a: hood_dark if i % 2 else hood, bend=.03)
 
     b.transform = tilted
-    # Skull with an upper jaw and three teeth.
+    # Skull with a smooth, closed jaw.
     c, r = (0, 0, .345), (.232, .215, .205)
     b.add(*ball(c, r, 22, 12), PAINTED, bone, sharp=80)
-    b.add(*loft([(-.02, .215, .150, .070, .060), (-.12, .212, .140, .070, .055), (-.185, .208, .108, .062, .045),
-                 (-.214, .206, .066, .045, .030)], 16, 2.4), PAINTED, bone, subdiv=1, sharp=80)
-    for x, y, z, w in ((0, -.183, .144, .036), (.076, -.174, .152, .033), (-.076, -.174, .152, .033)):
-        b.add(*ball((x, y, z), (w, .026, .050), 10, 6), PAINTED, bone, sharp=80)
-    b.add(*tuft((0, -.222, .222), (0, -.232, .282), .040, .018, (0, -1, 0)), PAINTED, socket, sharp=80)
+    b.add(*ball((0, -.020, .205), (.150, .172, .112), 18, 10), PAINTED, bone, sharp=80)
+    b.add(*tuft((0, -.196, .205), (0, -.216, .280), .044, .020, (0, -1, 0)), PAINTED, socket, sharp=80)
     # Slanted sockets, flat at the top like an angry brow, with the light of a soul.
     steps = 14
     rim = [(math.cos(t), math.sin(t)) for t in (2 * math.pi * k / steps for k in range(steps))]

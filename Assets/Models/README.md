@@ -24,7 +24,7 @@ On a phone 1080 pixels wide a tile is about 88 pixels, so a head is about 60 pix
 
 - One big idea in the silhouette says who the pawn is or what it does, e.g. a hat, a shield or horns. A second one only competes with it.
 - Every part is at least 0.06 units in its longest direction, which is 5 pixels, and lines are at least 0.03 thick. Only the light and the pupil of an eye may be smaller. Leave out stitches, scales, small bones, signs and thin sticks.
-- A few large shapes instead of many small ones: three big teeth, not ten, and five locks of hair, not eleven.
+- A few large shapes instead of many small ones: five locks of hair, not eleven, and a smooth jaw instead of a row of teeth.
 - Nothing floats around the head, because it hides the pawns and tiles behind it and looks like an effect.
 - A head has at most 6000 triangles, better about 4000. `check_models.py` checks this. The older heads over the limit are listed there: when one of them is changed, simplify it and take it off the list.
 - Look at the model from the game camera at its real size before you show it, not only from near.
