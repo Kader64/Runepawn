@@ -82,7 +82,7 @@ internal sealed partial class PawnCard : HBoxContainer
     /// <param name="definition"><c>null</c> until the catalog is loaded.</param>
     public void Update(PawnState pawn, PawnSetId? set, PawnDefinition? definition, TurnInput input)
     {
-        ShowPicture(pawn, set);
+        ShowPicture(pawn, set, definition?.Ability.Kind);
         _title.Text = _translate(definition?.Ability.NameKey ?? CatalogTexts.PawnName(pawn.Type));
         Look.Fit(_title, TextSize.Strong, NameWidth);
 
@@ -102,7 +102,7 @@ internal sealed partial class PawnCard : HBoxContainer
     }
 
     /// <summary>The same card as in the row, with the uses in the place of the name.</summary>
-    private void ShowPicture(PawnState pawn, PawnSetId? set)
+    private void ShowPicture(PawnState pawn, PawnSetId? set, AbilityKind? kind)
     {
         if (_shown != (pawn.Type, set))
         {
@@ -114,7 +114,7 @@ internal sealed partial class PawnCard : HBoxContainer
             _uses.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
             _uses.OffsetTop = _uses.OffsetBottom = CharacterCard.HeightFor(CardWidth) * PlayingCard.FooterMiddle;
         }
-        _uses!.Show(pawn.AbilityUsesLeft, pawn.AbilityUses, pawn.AbilityCooldownTurns is not null, pawn.AbilityCooldownLeft);
+        _uses!.Show(pawn.AbilityUsesLeft, pawn.AbilityUses, pawn.AbilityCooldownTurns is not null, pawn.AbilityCooldownLeft, kind == AbilityKind.Home);
     }
 
     /// <summary>The first line of a description says what the ability does. The rules below it are read before the match.</summary>

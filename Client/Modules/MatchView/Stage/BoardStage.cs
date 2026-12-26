@@ -23,7 +23,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 
     private readonly Timeline _timeline;
     private readonly Dictionary<PawnRef, PawnPiece> _pawns = [];
-    private readonly Dictionary<(PawnZone Zone, PawnRef Pawn), Vector3> _slots = [];
+    private readonly Dictionary<(PawnZone Zone, int Seat, int Place), Vector3> _slots = [];
     private readonly BoardMarks _marks = new();
     private readonly EffectLibrary _effects = new();
     private readonly Node3D _dice = new() { Visible = false };
@@ -212,7 +212,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         {
             var (start, end) = (piece.Position, PositionOf(pawn, location));
             piece.Face(end - start);
-            await HopAsync(piece, start, end, HopHeight, MatchTuning.StepSeconds, cancellation, BoardLayout.PawnScale(location));
+            await HopAsync(piece, start, end, HopHeight, MatchTuning.StepSeconds, cancellation);
             _effects.Play(EffectNames.PawnMove, end, UiColors.Cream with { A = 0.6f });
         }
         Put(piece, to);
@@ -264,9 +264,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     public Task ReachHomeAsync(PawnRef pawn, CancellationToken cancellation)
     {
         var piece = _pawns[pawn];
-        Put(piece, new PawnLocation(PawnZone.Home, 0));
         _effects.Play(EffectNames.PawnEnterHome, piece.Position, Palette.Gold);
-        return HopAsync(piece, piece.Position, piece.Position, 1.2f, MatchTuning.EnterHomeMoment, cancellation, BoardLayout.HomeScale);
+        return HopAsync(piece, piece.Position, piece.Position, 1.2f, MatchTuning.EnterHomeMoment, cancellation);
     }
 
     public Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation) =>
@@ -364,31 +363,24 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         foreach (var zone in new[] { PawnZone.StartBase, PawnZone.Home })
             for (var slot = 0; slot < Board.PawnsPerPlayer; slot++)
                 if (side.FindChild($"{zone}_{slot}", owned: false) is Node3D place)
-                    _slots[(zone, new PawnRef(seat, slot))] = ToLocal(place.GlobalPosition);
+                    _slots[(zone, seat, slot)] = ToLocal(place.GlobalPosition);
     }
 
     private Vector3 PositionOf(PawnRef pawn, PawnLocation location) =>
-        _slots.TryGetValue((location.Zone, pawn), out var slot) ? slot : _layout.Position(pawn, location);
+        _slots.TryGetValue((location.Zone, pawn.Seat, location.Zone == PawnZone.Home ? location.Index : pawn.Slot), out var slot) ? slot : _layout.Position(pawn, location);
 
     private Vector3 TrackPosition(int index) => _layout.Position(default, new PawnLocation(PawnZone.Track, index));
 
-    private void Put(PawnPiece piece, PawnLocation location, float? scale = null)
+    private void Put(PawnPiece piece, PawnLocation location, float scale = 1)
     {
         piece.Location = location;
         piece.Position = PositionOf(piece.Pawn, location);
-        piece.Scale = Vector3.One * (scale ?? BoardLayout.PawnScale(location));
+        piece.Scale = Vector3.One * (scale);
         piece.FacePlayer();
     }
 
-    private Task HopAsync(PawnPiece piece, Vector3 from, Vector3 to, float height, double seconds, CancellationToken cancellation, float scale = 1)
-    {
-        var startScale = piece.Scale.X;
-        return _timeline.PlayAsync(seconds, t =>
-        {
-            piece.Position = from.Lerp(to, t) + Vector3.Up * (4 * height * t * (1 - t));
-            piece.Scale = Vector3.One * Mathf.Lerp(startScale, scale, t);
-        }, cancellation);
-    }
+    private Task HopAsync(PawnPiece piece, Vector3 from, Vector3 to, float height, double seconds, CancellationToken cancellation) =>
+        _timeline.PlayAsync(seconds, t => piece.Position = from.Lerp(to, t) + Vector3.Up * (4 * height * t * (1 - t)), cancellation);
 
     private Task ScaleAsync(IReadOnlyList<PawnPiece> pieces, float from, float to, double seconds, CancellationToken cancellation) =>
         _timeline.PlayAsync(seconds, t =>

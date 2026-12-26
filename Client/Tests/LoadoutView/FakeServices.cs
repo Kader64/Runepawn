@@ -26,17 +26,17 @@ internal static class FakeServices
             FakeLoadoutClient.Pawn(PawnTypes.Inferno, Abilities.EternalFlame, AbilityKind.Passive, null),
             FakeLoadoutClient.Pawn(PawnTypes.SoulCollector, Abilities.SoulHarvest, AbilityKind.Passive, null),
             FakeLoadoutClient.Pawn(PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn, 1),
-            FakeLoadoutClient.Pawn(PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive, null),
+            FakeLoadoutClient.Pawn(PawnTypes.Famine, Abilities.Starvation, AbilityKind.Home, null),
             FakeLoadoutClient.Pawn(PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive, null),
             FakeLoadoutClient.Pawn(PawnTypes.Berserker, Abilities.Rage, AbilityKind.Active, 1),
-            FakeLoadoutClient.Pawn(PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active, null, 3),
+            FakeLoadoutClient.Pawn(PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active, null, 5, 4, 3),
             FakeLoadoutClient.Pawn(PawnTypes.Phoenix, Abilities.Rebirth, AbilityKind.Passive, null),
             FakeLoadoutClient.Pawn(PawnTypes.Alchemist, Abilities.Brew, AbilityKind.Active, null, 3),
             FakeLoadoutClient.Pawn(PawnTypes.Shaman, Abilities.AncestralSpirits, AbilityKind.Passive, null),
             FakeLoadoutClient.Pawn(PawnTypes.Chronomancer, Abilities.TurnBackTime, AbilityKind.Active, 1),
             FakeLoadoutClient.Pawn(PawnTypes.Runemage, Abilities.RuneOfProtection, AbilityKind.Active, null, 7),
             FakeLoadoutClient.Pawn(PawnTypes.Cannoneer, Abilities.Cannonball, AbilityKind.ActiveTurn, null, 3),
-            FakeLoadoutClient.Pawn(PawnTypes.Boatswain, Abilities.GrapplingHook, AbilityKind.Active, 2),
+            FakeLoadoutClient.Pawn(PawnTypes.Boatswain, Abilities.GrapplingHook, AbilityKind.Active, null, 3, 2, 1),
         ]);
         client.OwnedPawns.AddRange(client.MorePawns.Select(pawn => pawn.Id));
     }

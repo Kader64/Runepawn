@@ -144,6 +144,9 @@ ICONS = {
     "icon_passive": f'<path d="M50 6L88 24V52C88 74 70 88 50 95C30 88 12 74 12 52V24Z" fill="#4fd6a0" {O}/>'
                     '<path d="M50 14L80 28V52C80 58 78 63 75 68L50 14Z" fill="#fff" fill-opacity=".28"/>'
                     f'<path d="M50 28L64 50L50 72L36 50Z" fill="#e9fff5" {O}/>',
+    "icon_in_home": f'<path d="M24 44H76L84 94H16Z" fill="#f0744a" {O}/><path d="M50 48H72L78 88Z" fill="#fff" fill-opacity=".28"/>'
+                    f'<path d="M10 8H30V22H40V8H60V22H70V8H90V34L78 46H22L10 34Z" fill="#ffc85c" {O}/>'
+                    f'<path d="M50 54L62 71L50 88L38 71Z" fill="#fff3e4" {O}/>',
     "icon_charges": f'<path d="M50 6L74 40L50 62L26 40Z" fill="#ffc85c" {O}/><path d="M50 14L66 39L50 39Z" fill="#fff" fill-opacity=".45"/>'
                     f'<path d="M22 58L38 77L22 95L6 77Z" fill="#f29a34" {O}/><path d="M78 58L94 77L78 95L62 77Z" fill="#f29a34" {O}/>',
     "icon_cooldown": f'<path d="M24 14H76V24C76 40 58 44 58 50C58 56 76 60 76 76V86H24V76C24 60 42 56 42 50C42 44 24 40 24 24Z" fill="#8fd4ff" {O}/>'

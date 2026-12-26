@@ -52,16 +52,14 @@ public sealed class DieTests
     [Fact]
     public void Caption_adds_what_the_die_does_not_show()
     {
-        var view = View(roll: 4, round: 5, []);
+        var view = View(roll: 4, []);
         Assert.Equal("", RollCaption.Of(view, [Move(0, 14)]));
-        Assert.Equal("4 + 2", RollCaption.Of(View(roll: 4, round: 5, [StatusEffects.Speed]), [Move(0, 16)]));
-        Assert.Equal("4 × 2", RollCaption.Of(View(roll: 4, round: 31, []), [Move(0, 18)]));
-        Assert.Equal("4 × 2 + 2", RollCaption.Of(View(roll: 4, round: 31, [StatusEffects.Speed]), [Move(0, 20)]));
-        Assert.Equal("", RollCaption.Of(View(roll: 6, round: 5, [StatusEffects.Speed]), [Move(1, 0)]));
+        Assert.Equal("4 + 2", RollCaption.Of(View(roll: 4, [StatusEffects.Speed]), [Move(0, 16)]));
+        Assert.Equal("", RollCaption.Of(View(roll: 6, [StatusEffects.Speed]), [Move(1, 0)]));
     }
 
     /// <summary>Pawn 0 stands on the tile 10 of the viewer, and pawn 1 in the start base.</summary>
-    private static GameView View(int roll, int round, IReadOnlyList<StatusEffectId> waiting)
+    private static GameView View(int roll, IReadOnlyList<StatusEffectId> waiting)
     {
         var start = Board.StartTiles[2][0];
         PawnState[] pawns =
@@ -69,8 +67,7 @@ public sealed class DieTests
             new(new PawnRef(0, 0), PawnTypes.Wolf, new PawnLocation(PawnZone.Track, start + 10), 10, null, false, []),
             new(new PawnRef(0, 1), PawnTypes.Wizard, new PawnLocation(PawnZone.StartBase, 0), null, null, false, []),
         ];
-        return new GameView(0, 0, 9, TurnPhase.ChooseMove, roll, [new SeatState(0, Commanders.Oracle, null, pawns) { WaitingEffects = waiting }, new SeatState(1, Commanders.Oracle, null, [])], [], [])
-            with { Round = round, DoubleMovesFromRound = 31, LastRound = 60 };
+        return new GameView(0, 0, 9, TurnPhase.ChooseMove, roll, [new SeatState(0, Commanders.Oracle, null, pawns) { WaitingEffects = waiting }, new SeatState(1, Commanders.Oracle, null, [])], [], []);
     }
 
     private static LegalAction Move(int slot, int steps) =>

@@ -6,19 +6,18 @@ namespace Runepawn.Client.Tests.MatchView;
 public sealed class RoundInfoTests
 {
     [Theory]
-    [InlineData(1, "Calm", false, null)]
-    [InlineData(25, "Calm", false, null)]
-    [InlineData(30, "Calm", false, null)]
-    [InlineData(31, "Double", true, null)]
-    [InlineData(50, "Double", true, null)]
-    [InlineData(51, "Ending", true, 60)]
-    [InlineData(57, "Ending", true, 60)]
-    [InlineData(58, "Last", true, 60)]
-    [InlineData(60, "Last", true, 60)]
-    public void Counter_changes_with_double_moves_and_before_the_end(int round, string stage, bool isDouble, int? limit) =>
-        Assert.Equal(new RoundInfo(round, Enum.Parse<RoundStage>(stage), isDouble, limit), RoundInfo.Of(round, 31, 60));
+    [InlineData(1, "Calm", null)]
+    [InlineData(25, "Calm", null)]
+    [InlineData(30, "Calm", null)]
+    [InlineData(50, "Calm", null)]
+    [InlineData(51, "Ending", 60)]
+    [InlineData(57, "Ending", 60)]
+    [InlineData(58, "Last", 60)]
+    [InlineData(60, "Last", 60)]
+    public void Counter_changes_before_the_end(int round, string stage, int? limit) =>
+        Assert.Equal(new RoundInfo(round, Enum.Parse<RoundStage>(stage), limit), RoundInfo.Of(round, 60));
 
     [Fact]
-    public void Match_without_limits_only_counts() =>
-        Assert.Equal(new RoundInfo(200, RoundStage.Calm, false, null), RoundInfo.Of(200, null, null));
+    public void Match_without_a_limit_only_counts() =>
+        Assert.Equal(new RoundInfo(200, RoundStage.Calm, null), RoundInfo.Of(200, null));
 }

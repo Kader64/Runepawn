@@ -5,12 +5,9 @@ using static Runepawn.Contracts.Common.PawnTypes;
 
 namespace Runepawn.Server.GameRules.Tests;
 
-/// <summary>A stun turns passive abilities off, and the home lane turns none of them off.</summary>
-public sealed class StunAndHomeLaneTests
+/// <summary>A stun turns passive abilities off, and so does home.</summary>
+public sealed class StunAndHomeTests
 {
-    /// <summary>Seat 0 starts on tile 0, so this is its last track tile.</summary>
-    private const int LastTile = Places.LastTrackStep;
-
     private static void Stun(Scenario game, PawnRef pawn) =>
         game.Set(game[pawn] with { Effects = [new(StatusEffects.Stunned, 1, game.Theirs(Wizard))] });
 
@@ -21,13 +18,13 @@ public sealed class StunAndHomeLaneTests
     }
 
     [Theory]
-    [InlineData(false, 39)]
-    [InlineData(true, 38)]
+    [InlineData(false, 31)]
+    [InlineData(true, 30)]
     public void Stunned_siren_pulls_nobody(bool stunned, int tile)
     {
         var game = new Scenario([Siren]);
         var (siren, enemy) = (game.Mine(Siren), game.Theirs(Wizard));
-        game.OnTrack(siren, 42).OnTrack(enemy, 38);
+        game.OnTrack(siren, 34).OnTrack(enemy, 30);
         if (stunned) Stun(game, siren);
         StartMyTurn(game);
         game.AssertOnTrack(enemy, tile);
@@ -40,7 +37,7 @@ public sealed class StunAndHomeLaneTests
     {
         var game = new Scenario([Phoenix]) { Draws = _ => 0 };
         var (phoenix, enemy) = (game.Mine(Phoenix), game.Theirs(Wizard));
-        game.OnTrack(phoenix, 40).OnTrack(enemy, 38);
+        game.OnTrack(phoenix, 32).OnTrack(enemy, 30);
         if (stunned) Stun(game, phoenix);
         game.TurnOf(1).Roll(2).Move(enemy);
         Assert.Equal(stunned ? PawnZone.StartBase : PawnZone.Track, game[phoenix].Location.Zone);
@@ -62,48 +59,15 @@ public sealed class StunAndHomeLaneTests
     [Theory]
     [InlineData(PawnZone.Track, false, true)]
     [InlineData(PawnZone.Track, true, false)]
-    [InlineData(PawnZone.HomeLane, false, true)]
-    public void Shaman_helps_from_the_board_unless_stunned(PawnZone zone, bool stunned, bool helps)
+    [InlineData(PawnZone.Home, false, false)]
+    public void Shaman_helps_from_the_track_unless_stunned(PawnZone zone, bool stunned, bool helps)
     {
         var game = new Scenario([Shaman]);
         var (shaman, enemy) = (game.Mine(Shaman), game.Theirs(Wizard));
-        game.At(shaman, zone == PawnZone.Track ? 10 : Places.FirstLaneStep).OnTrack(game.Mine(Wizard), 40).OnTrack(enemy, 38);
+        game.At(shaman, zone == PawnZone.Track ? 10 : Board.HomeSteps).OnTrack(game.Mine(Wizard), 32).OnTrack(enemy, 30);
         if (stunned) Stun(game, shaman);
         game.TurnOf(1).Roll(2).Move(enemy);
         Assert.Equal(helps, game.State.Seats[0].WaitingEffects.Count > 0);
-    }
-
-    [Fact]
-    public void Siren_on_the_home_lane_pulls_up_to_the_last_track_tile_and_captures_nobody()
-    {
-        var game = new Scenario([Siren]);
-        var enemy = game.Theirs(Wizard);
-        game.At(game.Mine(Siren), Places.FirstLaneStep).OnTrack(enemy, LastTile - 1);
-        StartMyTurn(game);
-        game.AssertOnTrack(enemy, LastTile);
-        StartMyTurn(game);
-        game.AssertOnTrack(enemy, LastTile);
-    }
-
-    [Fact]
-    public void Soul_collector_gets_its_extra_roll_on_the_home_lane()
-    {
-        var game = new Scenario([SoulCollector]);
-        var collector = game.Mine(SoulCollector);
-        game.At(collector, LastTile).Set(game[collector] with { Effects = [new(StatusEffects.ExtraRoll, null, collector)] }).Roll(2).Move(collector);
-        Assert.Equal(PawnZone.HomeLane, game[collector].Location.Zone);
-        Assert.Equal(new ExtraRollGranted(0, collector), game.Single<ExtraRollGranted>());
-    }
-
-    [Fact]
-    public void Wizard_cannot_teleport_from_the_home_lane_but_the_poisoner_can_shoot()
-    {
-        var game = new Scenario();
-        var (wizard, poisoner, enemy) = (game.Mine(Wizard), game.Mine(Poisoner), game.Theirs(Wizard));
-        game.At(wizard, Places.FirstLaneStep).At(poisoner, Places.FirstLaneStep + 1).OnTrack(game.Mine(Trapper), 5).OnTrack(enemy, 30);
-        Assert.DoesNotContain(game.Legal, legal => legal.Action is UseAbility use && use.Pawn == wizard);
-        game.Roll(1).Move(game.Mine(Trapper));
-        Assert.True(game.Can(new UseAbility(poisoner, enemy)));
     }
 
     [Fact]
@@ -111,7 +75,7 @@ public sealed class StunAndHomeLaneTests
     {
         var game = new Scenario([Shaman]);
         var (mover, enemy) = (game.Mine(Poisoner), game.Theirs(Wizard));
-        game.OnTrack(game.Mine(Shaman), 10).At(mover, Board.HomeSteps - 3).OnTrack(game.Mine(Wizard), 40).OnTrack(enemy, 38);
+        game.OnTrack(game.Mine(Shaman), 10).At(mover, Board.HomeSteps - 3).OnTrack(game.Mine(Wizard), 32).OnTrack(enemy, 30);
         game.TurnOf(1).Roll(2).Move(enemy);
         if (game.State.ActiveSeat == 1) game.Do(new EndTurn());
         game.Roll(2).Move(mover);

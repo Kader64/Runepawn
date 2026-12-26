@@ -312,12 +312,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
     {
         // The view of the state before this turn. Its limits are the same during the whole match.
         if (_view is not { } view || round == _round.Shown.Round) return false;
-        _round.Show(RoundInfo.Of(round, view.DoubleMovesFromRound, view.LastRound));
-        var news = round == view.LastRound ? "matchview.event.last_round"
-            : round == view.DoubleMovesFromRound ? "matchview.event.double_moves"
-            : null;
-        if (news is null) return false;
-        Announce(news);
+        _round.Show(RoundInfo.Of(round, view.LastRound));
+        if (round != view.LastRound) return false;
+        Announce("matchview.event.last_round");
         return true;
     }
 
@@ -527,6 +524,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     private string Translate(string key) => CatalogTexts.Readable(key, _localizer.Translate(key));
 
+    private PawnDefinition? DefinitionOf(PawnTypeId pawn) => _catalog?.Pawns.FirstOrDefault(definition => definition.Id == pawn);
+
     private PawnSetId? SetOf(PawnTypeId pawn) => _catalog?.Sets.FirstOrDefault(set => set.Pawns.Contains(pawn))?.Id;
 
     /// <summary>The effects of a player with their descriptions, in the place of the cards.</summary>
@@ -551,7 +550,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         if (_view is null) return;
 
         var seat = _view.Seats.First(s => s.Seat == _viewerSeat);
-        _cards.Update(seat, _input, SetOf);
+        _cards.Update(seat, _input, SetOf, type => DefinitionOf(type)?.Ability.Kind);
         _commander?.Show(
             new CommanderState(seat.Commander, UiNames.PortraitBlue, seat.CommanderUsesLeft, _catalog?.Commanders.FirstOrDefault(c => c.Id == seat.Commander)?.Uses,
                 seat.CommanderCooldownTurns is not null, seat.CommanderCooldownLeft),
@@ -568,7 +567,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
         else if (_input is { Selected: { } selected, IsChoosing: false })
         {
             var pawn = _view.Seats.SelectMany(s => s.Pawns).First(p => p.Pawn == selected);
-            _card.Update(pawn, SetOf(pawn.Type), _catalog?.Pawns.FirstOrDefault(p => p.Id == pawn.Type), _input);
+            _card.Update(pawn, SetOf(pawn.Type), DefinitionOf(pawn.Type), _input);
             (_cards.Visible, _card.Visible) = (false, true);
         }
     }

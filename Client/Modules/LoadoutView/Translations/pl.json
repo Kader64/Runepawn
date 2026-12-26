@@ -9,6 +9,7 @@
   "loadout.no_commander": "Brak dowódcy",
   "loadout.filter.all": "Wszystkie",
   "loadout.filter.passive": "Pasywne",
+  "loadout.filter.in_home": "W bazie",
   "loadout.filter.charges": "Ładunki",
   "loadout.filter.cooldown": "Odnowienie",
   "loadout.filter.all_sets": "Wszystkie zestawy",

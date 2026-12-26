@@ -46,7 +46,6 @@ internal sealed partial class RoundLine : HBoxContainer
         (Shown, Visible) = (info, true);
         _text.AddThemeColorOverride("font_color", info.Stage switch
         {
-            RoundStage.Double => UiColors.Amber,
             RoundStage.Ending => UiColors.Ember,
             RoundStage.Last => UiColors.Danger,
             _ => UiColors.Cream,

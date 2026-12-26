@@ -30,16 +30,8 @@ internal sealed class ShieldMovedPawn(int turns) : WaitingEffect
     public override StatusEffect StatusFor(PawnRef pawn) => new(StatusEffects.Shield, turns, pawn) { FromNextTurn = true };
 }
 
-/// <summary>Gives back one use of the pawn's ability and ends its cooldown.</summary>
+/// <summary>Ends the cooldown of the pawn's ability. It does nothing for a pawn without one.</summary>
 internal sealed class RenewAbility : WaitingEffect
 {
-    public override void Apply(Play play, PawnRef pawn)
-    {
-        var state = play.Pawn(pawn);
-        play.Update(state with
-        {
-            AbilityUsesLeft = state.AbilityUses is { } all ? Math.Min(all, state.AbilityUsesLeft!.Value + 1) : null,
-            AbilityCooldownLeft = 0,
-        });
-    }
+    public override void Apply(Play play, PawnRef pawn) => play.Update(play.Pawn(pawn) with { AbilityCooldownLeft = 0 });
 }

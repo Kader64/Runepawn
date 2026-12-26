@@ -1,5 +1,6 @@
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Loadout;
 using Runepawn.Server.GameRules.Abilities;
 using Runepawn.Server.GameRules.Abilities.Passive;
 using Runepawn.Server.GameRules.BoardObjects;
@@ -41,9 +42,16 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
 
     public bool IsImmune(PawnState pawn) => PassivesOf(pawn).Any(passive => passive.GivesImmunity);
 
-    /// <summary>Of the pawn itself, unless it is stunned, and of its player's commander.</summary>
-    public IEnumerable<PassivePart> PassivesOf(PawnState pawn) =>
-        (CanAct(pawn) ? AbilityOf(pawn).Passives : []).Concat(rules.Commanders[State.Seats[pawn.Pawn.Seat].Commander].Passives);
+    /// <summary>
+    /// Of the pawn itself, unless it is stunned, and of its player's commander. In home only an ability of the kind
+    /// <see cref="AbilityKind.Home"/> works, and it works nowhere else.
+    /// </summary>
+    public IEnumerable<PassivePart> PassivesOf(PawnState pawn)
+    {
+        var isInHome = pawn.Location.Zone == PawnZone.Home;
+        var own = CanAct(pawn) && (AbilityOf(pawn).Kind == AbilityKind.Home) == isInHome ? AbilityOf(pawn).Passives : [];
+        return isInHome ? own : own.Concat(rules.Commanders[State.Seats[pawn.Pawn.Seat].Commander].Passives);
+    }
 
     /// <summary>The tile that many steps back is free and not before the start tile of the pawn.</summary>
     /// <param name="pawn">Stands on the track.</param>
@@ -54,8 +62,10 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
     public PawnState? PawnOnTrack(int trackIndex) =>
         Pawns.FirstOrDefault(pawn => pawn.Location == new PawnLocation(PawnZone.Track, trackIndex));
 
-    /// <inheritdoc cref="Track.Locate"/>
-    public PawnLocation Locate(int seat, int steps) => Track.Locate(State.Seats.Count, seat, steps);
+    /// <summary>The place after that many steps. In home it is the first free one, counted from the farthest.</summary>
+    public PawnLocation Locate(int seat, int steps) => steps == Board.HomeSteps
+        ? new PawnLocation(PawnZone.Home, State.Seats[seat].Pawns.Count(pawn => pawn.Location.Zone == PawnZone.Home))
+        : Track.Locate(State.Seats.Count, seat, steps);
 
     public bool IsStartTile(int trackIndex) => Board.StartTiles[State.Seats.Count].Contains(trackIndex);
 
@@ -96,29 +106,17 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         Emit(new PawnMoved(pawn, before.Location, to, steps - before.Steps!.Value, bonusSteps));
     }
 
-    /// <summary>Calls the passive parts of every pawn that is on the track or the home lane when its turn comes.</summary>
+    /// <summary>Calls the passive parts of every pawn that is on the track or in home when its turn comes.</summary>
     public void ForPassivesOnBoard(Action<PassivePart, PawnState> call)
     {
         foreach (var pawn in Pawns.Select(pawn => pawn.Pawn).ToList())
             foreach (var passive in PassivesOf(Pawn(pawn)))
-                if (Pawn(pawn).Location.Zone is PawnZone.Track or PawnZone.HomeLane)
+                if (Pawn(pawn).Location.Zone is PawnZone.Track or PawnZone.Home)
                     call(passive, Pawn(pawn));
     }
 
-    /// <summary>
-    /// The shorter way between two pawns: positive when <paramref name="to"/> is ahead. A home lane is reached through the last track
-    /// tile of its player, so nothing on the track is closer to a pawn there than that tile.
-    /// </summary>
-    /// <param name="from">Stands on the track.</param>
-    /// <param name="to">Stands on the track or its home lane.</param>
-    public int Distance(PawnState from, PawnState to)
-    {
-        if (to.Location.Zone == PawnZone.Track) return Track.Distance(from.Location.Index, to.Location.Index);
-
-        var toEntrance = Track.Distance(from.Location.Index, Locate(to.Pawn.Seat, Board.TrackTilesPerPawn - 1).Index);
-        var inLane = to.Location.Index + 1;
-        return toEntrance >= 0 ? toEntrance + inLane : toEntrance - inLane;
-    }
+    /// <summary>The shorter way between two pawns on the track: positive when <paramref name="to"/> is ahead.</summary>
+    public static int Distance(PawnState from, PawnState to) => Track.Distance(from.Location.Index, to.Location.Index);
 
     /// <summary>Looks forward along the track, up to the first pawn.</summary>
     /// <returns><c>null</c> when nobody stands within the range.</returns>
@@ -135,9 +133,6 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         return null;
     }
 
-    /// <summary>The die counts twice.</summary>
-    private bool HasDoubleMoves => State.Round >= rules.Rules.DoubleMovesFromRound;
-
     /// <summary>Checks a dice move. Returns <c>null</c> when the pawn cannot make it.</summary>
     public MovePlan? PlanMove(PawnState pawn, int roll)
     {
@@ -150,24 +145,17 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         var target = 0;
         if (pawn.Steps is { } steps)
         {
-            var rolled = steps + (HasDoubleMoves ? 2 * roll : roll);
+            var rolled = steps + roll;
             // Home needs no exact roll: a pawn that would go past it enters it.
             target = Math.Min(Board.HomeSteps, rolled + bonus + WaitingEffectsOf(pawn).Sum(effect => effect.BonusSteps));
             bonus = Math.Clamp(target - rolled, 0, bonus);
         }
 
         var destination = Locate(pawn.Pawn.Seat, target);
-        if (OccupantFor(pawn.Pawn.Seat, destination) is not { } occupant) return new MovePlan(target, bonus, destination, null);
+        // Home has room for all pawns of the player.
+        if (destination.Zone == PawnZone.Home || PawnOnTrack(destination.Index) is not { } occupant) return new MovePlan(target, bonus, destination, null);
         return CanCapture(pawn, occupant) ? new MovePlan(target, bonus, destination, occupant.Pawn) : null;
     }
-
-    /// <summary>The pawn that takes the only place on the tile. Home has room for everyone.</summary>
-    private PawnState? OccupantFor(int seat, PawnLocation tile) => tile.Zone switch
-    {
-        PawnZone.Track => PawnOnTrack(tile.Index),
-        PawnZone.HomeLane => State.Seats[seat].Pawns.FirstOrDefault(pawn => pawn.Location == tile),
-        _ => null,
-    };
 
     /// <summary>Effects of the player that the pawn would use up by moving now. Leaving the start base does not count as a move.</summary>
     public IEnumerable<WaitingEffect> WaitingEffectsOf(PawnState pawn) =>
@@ -178,7 +166,7 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         && !IsShielded(occupant)
         && PassivesOf(pawn).All(passive => passive.AllowsCapturing);
 
-    /// <summary>Sends the pawn back to its start base. It loses its effects, stacks and what it left on the board and gets its ability uses back.</summary>
+    /// <summary>Sends the pawn back to its start base. It loses its effects, stacks and what it left on the board, gets its ability uses back and its cooldown ends.</summary>
     /// <returns><c>false</c> when a shield saved it.</returns>
     public bool Capture(PawnRef victim, PawnRef capturedBy, CaptureCause cause)
     {
@@ -189,7 +177,7 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
             return false;
         }
 
-        Update(pawn with { Location = Track.StartBase, Steps = null, LeftBaseThisTurn = false, Effects = [], AbilityUsesLeft = pawn.AbilityUses, Stacks = 0 });
+        Update(pawn with { Location = Track.StartBase, Steps = null, LeftBaseThisTurn = false, Effects = [], AbilityUsesLeft = pawn.AbilityUses, AbilityCooldownLeft = 0, Stacks = 0 });
         CountPawnsOnBoard(victim.Seat);
         if (capturedBy.Seat != victim.Seat) Update(State.Seats[capturedBy.Seat] with { Captures = State.Seats[capturedBy.Seat].Captures + 1 });
         Emit(new PawnCaptured(victim, pawn.Location, capturedBy, cause));

@@ -30,7 +30,7 @@ public sealed class CatalogTests
                 (PawnTypes.Inferno, Abilities.EternalFlame, AbilityKind.Passive),
                 (PawnTypes.SoulCollector, Abilities.SoulHarvest, AbilityKind.Passive),
                 (PawnTypes.Chivalry, Abilities.Charge, AbilityKind.ActiveTurn),
-                (PawnTypes.Famine, Abilities.Starvation, AbilityKind.Passive),
+                (PawnTypes.Famine, Abilities.Starvation, AbilityKind.Home),
                 (PawnTypes.Siren, Abilities.CallOfTheSea, AbilityKind.Passive),
                 (PawnTypes.Berserker, Abilities.Rage, AbilityKind.Active),
                 (PawnTypes.Snowman, Abilities.Snowball, AbilityKind.Active),

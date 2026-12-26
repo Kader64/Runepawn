@@ -43,7 +43,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Press(_screen.GetNode("%Filters").GetChild<Button>(1));
         Equal(2, Cards("%PawnGrid").Count);
 
-        Press(_screen.GetNode("%Filters").GetChild<Button>(3));
+        Press(_screen.GetNode("%Filters").GetChild<Button>(4));
         Equal(0, Cards("%PawnGrid").Count);
         Check(_screen.GetNode<Control>("%NoPawns").Visible, "An empty list is explained.");
     }

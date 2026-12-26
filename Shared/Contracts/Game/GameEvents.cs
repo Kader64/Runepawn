@@ -114,7 +114,6 @@ public enum EffectRemovalReason
     Expired,
     /// <summary>The player cured the pawn after rolling a 6.</summary>
     Cured,
-    EnteredHomeLane,
     Captured,
     ReachedHome,
 }

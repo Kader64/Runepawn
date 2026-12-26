@@ -7,15 +7,12 @@ namespace Runepawn.Client.MatchView.Logic;
 /// <summary>What is added to the value of the die, so the player does not have to count why a pawn goes further.</summary>
 internal static class RollCaption
 {
-    /// <returns>E.g. <c>4 × 2 + 2</c>, or an empty text when the die says everything.</returns>
+    /// <returns>E.g. <c>4 + 2</c>, or an empty text when the die says everything.</returns>
     public static string Of(GameView view, IReadOnlyList<LegalAction> actions)
     {
         if (view.Roll is not { } roll) return "";
-        var times = RoundInfo.Of(view).IsDouble ? 2 : 1;
-        var bonus = Bonus(view, actions, roll * times);
-        if (times == 1 && bonus == 0) return "";
-        var number = CultureInfo.InvariantCulture;
-        return roll.ToString(number) + (times > 1 ? $" × {times}" : "") + (bonus > 0 ? $" + {bonus.ToString(number)}" : "");
+        var bonus = Bonus(view, actions, roll);
+        return bonus > 0 ? string.Create(CultureInfo.InvariantCulture, $"{roll} + {bonus}") : "";
     }
 
     /// <summary>The server does not send the steps of a waiting speed, but its moves already have them.</summary>

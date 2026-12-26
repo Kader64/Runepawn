@@ -13,10 +13,7 @@ public static class GameRulesModule
             var rulebook = Rulebook.Create(GameBalance.Load());
             // Tests and tools have no configuration, so they play by the balance file alone.
             var settings = provider.GetService<IConfiguration>()?.GetSection("GameRules");
-            return new GameRulesEngine(rulebook with
-            {
-                Rules = rulebook.Rules.Switch(IsOn(settings, "DoubleMoves"), IsOn(settings, "TurnLimit")),
-            });
+            return new GameRulesEngine(IsOn(settings, "TurnLimit") ? rulebook : rulebook with { Rules = rulebook.Rules.WithoutTurnLimit() });
         });
 
     private static bool IsOn(IConfigurationSection? settings, string name) => settings?[name] switch

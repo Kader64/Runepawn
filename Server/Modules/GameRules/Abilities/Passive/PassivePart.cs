@@ -15,16 +15,16 @@ internal abstract class PassivePart
     public virtual int BonusSteps(Play play, PawnState pawn) => 0;
 
     /// <summary>Called after a dice move of the pawn that did not end in home, unless something on its new tile captured it.</summary>
-    /// <param name="before">The pawn as it was before the move, on the track or the home lane.</param>
+    /// <param name="before">The pawn as it was before the move, on the track.</param>
     public virtual void OnMoved(Play play, PawnState before) { }
 
-    /// <summary>Called for a pawn on the track or the home lane when a turn of any player starts, before <see cref="OnTurnStarted"/>. Moves other pawns.</summary>
+    /// <summary>Called for a pawn on the track, or in home with an ability that works there, when a turn of any player starts, before <see cref="OnTurnStarted"/>. Moves other pawns.</summary>
     public virtual void MovePawnsAtTurnStart(Play play, PawnState pawn) { }
 
-    /// <summary>Called for a pawn on the track or the home lane when a turn of any player starts and all pawns are in their places.</summary>
+    /// <summary>Called for a pawn on the track, or in home with an ability that works there, when a turn of any player starts and all pawns are in their places.</summary>
     public virtual void OnTurnStarted(Play play, PawnState pawn) { }
 
-    /// <summary>Called for a pawn on the track or the home lane after another pawn of any player was captured.</summary>
+    /// <summary>Called for a pawn on the track, or in home with an ability that works there, after another pawn of any player was captured.</summary>
     public virtual void OnPawnCaptured(Play play, PawnState pawn, PawnRef captured, PawnRef capturedBy) { }
 
     /// <summary>Called when the pawn itself was captured and everything else about it is done.</summary>
