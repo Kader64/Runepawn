@@ -11,7 +11,7 @@ from paths import SOUNDS
 
 RATE = 44100
 LOUDNESS = 0.17  # of the loudest 0.3 s
-QUIETER = {"pawn_move": 0.6, "dice_roll": 0.8, "button_press": 0.22, "turn_start": 0.4, "player_joined": 0.55}  # heard all the time
+QUIETER = {"pawn_move": 0.6, "dice_roll": 0.8, "button_press": 0.22, "turn_start": 0.4, "player_joined": 0.55, "confetti": 0.7}  # heard all the time
 SOUND = {}
 
 
@@ -132,6 +132,18 @@ def pawn_enter_home():
     for i in range(14):  # glitter
         m.add(.5 + i * .075, bell(note(m.random.choice((12, 16, 19, 24, 28))), .09), .13 * .93 ** i)
     return room(m.data, .8)
+
+
+@sound
+def confetti():
+    m = Mix(1.3, 37)
+    m.add(0, decay(glide(260, 70, .2), .05), .9)  # the pop
+    m.add(0, decay(m.noise(.18, 500, 5000), .035), .7)
+    for i in range(16):  # paper falls
+        m.add(.12 + i * .055, decay(m.noise(.05, 3500, 9000), .012), .14 * .93 ** i)
+    for i, step in enumerate((7, 12, 16)):
+        m.add(.05 + i * .06, bell(note(step), .14), .25)
+    return room(m.data, .5)
 
 
 @sound

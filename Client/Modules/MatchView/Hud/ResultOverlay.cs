@@ -1,4 +1,5 @@
 using Godot;
+using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.MatchView.Stage;
 using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
@@ -67,7 +68,8 @@ internal sealed partial class ResultOverlay() : DesignedOverlay(shortHeight: 180
     /// <param name="text">One sentence below the title.</param>
     /// <param name="pawns">Pawns on the podium.</param>
     /// <param name="players">From the top to the bottom.</param>
-    public void Open(ResultLook look, string titleKey, string text, IEnumerable<PawnTypeId> pawns, Color pawnColor, IReadOnlyList<ResultPlayer> players)
+    /// <param name="withSound">The end of the match has not been heard yet.</param>
+    public void Open(ResultLook look, string titleKey, string text, IEnumerable<PawnTypeId> pawns, Color pawnColor, IReadOnlyList<ResultPlayer> players, bool withSound)
     {
         IsWon = look == ResultLook.Victory;
         var lost = look == ResultLook.Defeat;
@@ -89,7 +91,7 @@ internal sealed partial class ResultOverlay() : DesignedOverlay(shortHeight: 180
         }
         Arrange();
         Visible = true;
-        UiSound.Play(this, lost ? SoundNames.Defeat : SoundNames.Victory);
+        if (withSound) UiSound.Play(this, lost ? SoundNames.Defeat : SoundNames.Victory);
         Appear();
     }
 

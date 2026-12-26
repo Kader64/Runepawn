@@ -58,6 +58,13 @@ internal interface IMatchStage
     /// <summary>The thing works on the pawn that stopped on it and disappears.</summary>
     Task UseObjectAsync(int trackIndex, CancellationToken cancellation);
 
+    /// <summary>A player has brought the last pawn home.</summary>
+    void Celebrate(int seat);
+
+    /// <summary>The camera goes to the home of a player. It does not come back.</summary>
+    /// <param name="isFestive">The pawns jump in confetti.</param>
+    Task PlayEndingAsync(int seat, bool isFestive, CancellationToken cancellation);
+
     Task WaitAsync(double seconds, CancellationToken cancellation);
 
     /// <summary>Playback speed, 1 is normal.</summary>

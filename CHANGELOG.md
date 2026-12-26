@@ -25,6 +25,10 @@ The app and the server have to be updated together.
 - A pawn added to the loadout jumps into its place.
 - When your turn starts, your banner and the die move once and a quiet sound plays.
 - The icon of a pawn on the banner hops and shines when the pawn reaches home, and a card shines once when its ability is ready again.
+- A match ends on the board: the camera moves to the home of the winner. After a win your pawns hop in confetti, after a loss the board gets dark. After the last round you see "No rounds left" first. A touch skips it.
+- Confetti flies over home when a player gets a place before the end of a match.
+- Traps and fire grow into place and shrink away, and a pawn jumps into home and gets smaller on the way.
+- A poisoned pawn glows green as long as the poison lasts.
 - The result of a match opens step by step, with a different sound for a win and for a loss.
 - A match has its own calm music.
 

@@ -137,7 +137,7 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
                 break;
             case "next": screen.Hud.ShowRound(start.View.Round + 1); break;
             case "limit":
-                screen.Hud.ShowResult([.. start.View.Seats.OrderByDescending(s => s.Pawns.Sum(p => p.Steps ?? -1)).Select(s => s.Seat)], MatchEndReason.RoundLimit);
+                _events.Publish(new MatchEnded(match, [.. start.View.Seats.OrderByDescending(s => s.Pawns.Sum(p => p.Steps ?? -1)).Select(s => s.Seat)], MatchEndReason.RoundLimit));
                 break;
             case "bot_won":
                 _events.Publish(new SeatControlChanged(match, seat, SeatController.Bot));

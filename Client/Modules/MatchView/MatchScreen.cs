@@ -65,6 +65,7 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
         Hud.FinishConfirmed += () => Run(_session.FinishAsync());
         Hud.LeaveConfirmed += () => Run(_session.LeaveAsync());
         Hud.Ended += music.Leave;
+        Hud.EndingSkipped += _session.SkipEnding;
         Hud.Left += () => navigator.Show(ScreenId.Home);
         Run(_session.StartAsync());
     }

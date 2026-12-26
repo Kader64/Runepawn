@@ -92,6 +92,6 @@ Each is used in one module, some of them on several screens of it. Move it here 
 | `MatchView` | `UseMarks`, `HomeRow`, `EffectIcon`, `EffectSheet` | Uses of an ability, pawns in home, an effect that waits, and the list of them |
 | `MatchView` | `TurnSlot`, `SlotDie`, `TurnTimer`, `RoundLine` | The place for the die or a button, the die, the time of the turn, and the number of the round in a gold line |
 | `MatchView` | `MenuWindow`, `LeaveWindow`, `DisconnectedWindow`, `FinishedWindow`, `MessageWindow` | `TitledWindow`s of the match |
-| `MatchView` | `IntroOverlay`, `ResultOverlay` | The players before a match and who starts, which opens like a gate, and the result. Both are a `DesignedOverlay` |
+| `MatchView` | `IntroOverlay`, `EndingOverlay`, `ResultOverlay` | The players before a match and who starts, which opens like a gate, the words over the board at the end, and the result. All are a `DesignedOverlay` |
 
 The tests of `ShopView` and `LoadoutView` in `Client/Tests` cover them on real screens.

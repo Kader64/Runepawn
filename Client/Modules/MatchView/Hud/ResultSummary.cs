@@ -1,17 +1,10 @@
+using Runepawn.Client.MatchView.Logic;
 using Runepawn.Client.Ui;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Match;
 
 namespace Runepawn.Client.MatchView.Hud;
-
-internal enum ResultLook
-{
-    Victory,
-    /// <summary>All pawns are home, but not as the first.</summary>
-    Place,
-    Defeat,
-}
 
 /// <param name="Place"><c>null</c> in a match of two, where the title says it all.</param>
 /// <param name="Note">How far the pawns still were from home, when that decided about the places.</param>
@@ -29,8 +22,8 @@ internal sealed record ResultSummary(ResultLook Look, string TitleKey, string Te
     {
         var viewer = view.ViewerSeat;
         var duel = places.Count == 2;
-        var place = PlaceOf(places, viewer);
-        var look = place == 1 ? ResultLook.Victory : place == places.Count ? ResultLook.Defeat : ResultLook.Place;
+        var place = MatchEnding.PlaceOf(places, viewer);
+        var look = MatchEnding.LookOf(places, viewer);
         var winner = nameOf(places[0]);
         // A player who left is last, so the match can end while the player before them still has pawns on the way.
         var text = botPlayed ? localizer.Translate("matchview.result.away_text")
@@ -54,11 +47,8 @@ internal sealed record ResultSummary(ResultLook Look, string TitleKey, string Te
             // The player's own pawns, unless somebody else took the podium from them.
             look == ResultLook.Defeat ? places[0] : viewer,
             [.. rows.Select(seat => new ResultLine(
-                seat, Homes(view, seat), duel ? null : PlaceOf(places, seat), reason == MatchEndReason.RoundLimit ? TilesLeft(localizer, view, seat) : null))]);
+                seat, Homes(view, seat), duel ? null : MatchEnding.PlaceOf(places, seat), reason == MatchEndReason.RoundLimit ? TilesLeft(localizer, view, seat) : null))]);
     }
-
-    /// <summary>From 1. Zero when the seat is not on the list.</summary>
-    public static int PlaceOf(IReadOnlyList<int> places, int seat) => places.ToList().IndexOf(seat) + 1;
 
     private static int Homes(GameView view, int seat) =>
         view.Seats.First(s => s.Seat == seat).Pawns.Count(p => p.Location.Zone == PawnZone.Home);

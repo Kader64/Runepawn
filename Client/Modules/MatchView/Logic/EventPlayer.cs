@@ -138,7 +138,10 @@ internal sealed class EventPlayer(IMatchStage stage, IMatchHud hud, Func<PawnRef
                 break;
 
             case PlayerFinished finished:
-                hud.ShowFinished(finished.Seat);
+                if (!hud.ShowFinished(finished.Seat, finished.Place)) break;
+                stage.Celebrate(finished.Seat);
+                // The viewer gets a window after it.
+                if (finished.Seat == viewerSeat) await stage.WaitAsync(MatchTuning.CelebrationSeconds, cancellation);
                 break;
 
             // TurnEnded needs no picture of its own.

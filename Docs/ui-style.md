@@ -95,6 +95,8 @@ The profile is a list of blocks over `background_runes.svg`, which has one color
 - When a match is found, the whole ring of runes lights up for 0.5 s before the match opens.
 - A room of friends takes the place of the Battle tab from a little below in 0.25 s, and the tab comes back the same way. Whoever arrives in a room or in a search for four jumps in with a sound. Those who were there already do not move. Getting ready in a room has no animation and no sound, because a player can do it again and again.
 - A new level is a plate over the podium for 1.5 s with the number and the reward. The coins fly after it. The amounts of both are together in the balance.
+- A match ends on the board: the camera goes to the home of the winner in 0.8 s. A win has hopping pawns and confetti for 2 s, a defeat gets dark for 1.5 s. A touch skips it. A place before the end of the match has a small confetti for 1 s.
+- A trap or a fire grows and shrinks in 0.25 s. A pawn gets smaller during its jump into home.
 - The result of a match is complete after 1 s: the background gets bright, the pawns jump onto the podium, and the rows and the button slide in.
 - The music of a match is calmer and quieter than the one of the menu, and ends with the match.
 

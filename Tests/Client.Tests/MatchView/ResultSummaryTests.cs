@@ -1,4 +1,5 @@
 using Runepawn.Client.MatchView.Hud;
+using Runepawn.Client.MatchView.Logic;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;

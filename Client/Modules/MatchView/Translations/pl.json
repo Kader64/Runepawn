@@ -97,6 +97,8 @@
   "matchview.away.return": "Wróć do gry",
   "matchview.result.away_text": "Mecz dokończył bot. Brak nagrody.",
   "matchview.problem.load": "Nie udało się wczytać meczu",
+  "matchview.ending.won": "Zwycięstwo!",
+  "matchview.ending.time_up": "Koniec tur",
   "matchview.result.won": "Wygrana!",
   "matchview.result.won_text": "Wszystkie pionki w bazie",
   "matchview.result.won_left_text": "Reszta opuściła mecz",

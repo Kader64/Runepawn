@@ -43,21 +43,21 @@ internal sealed partial class BoardMarks : Node3D
     public Node3D CreateSampleDisc() => Mark(_disc, Vector3.Zero, DiscColor(Palette.Move));
 
     /// <param name="owner">Colour of the player who left it there.</param>
-    public void PutObject(BoardObjectKind kind, int trackIndex, Vector3 position, Color owner)
+    /// <returns>The new model, <c>null</c> when the same thing already lies there.</returns>
+    public Node3D? PutObject(BoardObjectKind kind, int trackIndex, Vector3 position, Color owner)
     {
-        if (_objects.TryGetValue(trackIndex, out var old) && (old.Kind, old.Owner) == (kind, owner)) return;
-        RemoveObject(trackIndex);
+        if (_objects.TryGetValue(trackIndex, out var old) && (old.Kind, old.Owner) == (kind, owner)) return null;
+        TakeObject(trackIndex)?.QueueFree();
 
         var shape = ModelLibrary.CreateObject(kind, owner);
         shape.Position = position;
         _objects[trackIndex] = (shape, kind, owner);
         AddChild(shape);
+        return shape;
     }
 
-    public void RemoveObject(int trackIndex)
-    {
-        if (_objects.Remove(trackIndex, out var old)) old.Shape.QueueFree();
-    }
+    /// <summary>The tile is empty from now on. The caller frees the model.</summary>
+    public Node3D? TakeObject(int trackIndex) => _objects.Remove(trackIndex, out var old) ? old.Shape : null;
 
     /// <summary>Track tiles with something on them.</summary>
     public IReadOnlyCollection<int> Objects => [.. _objects.Keys];

@@ -97,6 +97,8 @@ internal sealed class FakeStage : IMatchStage
         RemoveObject(trackIndex);
     }
 
+    public void Celebrate(int seat) => Played.Add("celebrate");
+    public Task PlayEndingAsync(int seat, bool isFestive, CancellationToken cancellation) => Play($"ending {seat}", cancellation);
     public Task WaitAsync(double seconds, CancellationToken cancellation) => Timeline.WaitAsync(seconds, cancellation);
     public void SetSpeed(float speed) => Speed = speed;
 
@@ -120,6 +122,7 @@ internal sealed class FakeHud(FakeStage stage) : IMatchHud
     public Dictionary<int, SeatController> Controllers { get; } = [];
     public bool Online { get; private set; } = true;
     public MatchProblem? Problem { get; private set; }
+    public MatchEnding? Ending { get; private set; }
     public (int? Winner, MatchEndReason Reason)? Result { get; private set; }
 
     public void ShowSeats(IReadOnlyList<MatchSeat> seats, int viewerSeat, bool amongFriends = false)
@@ -144,7 +147,9 @@ internal sealed class FakeHud(FakeStage stage) : IMatchHud
         (View, LegalActions, TurnEndsAt) = (view, legalActions, turnEndsAt);
 
     public void Announce(string key, params object[] args) { }
-    public void ShowFinished(int seat) { }
+    public bool ShowFinished(int seat, int place) => false;
+    public void ShowTimeUp() => stage.Played.Add("time up");
+    public void ShowEnding(MatchEnding ending) => Ending = ending;
     public void ShowError(ErrorCode error) => Errors.Add(error);
     public void ShowInactivityWarning(long? endsAt) => WarningEndsAt = endsAt;
     public void ShowController(int seat, SeatController controller, int? returnTimeLeftMs) => Controllers[seat] = controller;

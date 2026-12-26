@@ -778,6 +778,48 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     }
 
     [EngineTest]
+    public async Task End_is_shown_on_the_board_before_the_result()
+    {
+        foreach (var (seat, caption, skip) in new[] { (1, "matchview.ending.won", "touch"), (1, "matchview.ending.won", "back"), (0, "", null) })
+        {
+            var messages = await OpenAsync(seat, m => m.Prompt is null && m.View.Phase == TurnPhase.Finished);
+            var hud = _screen.Hud;
+            _events.Publish(new MatchEnded(messages.Match, [1, 0], MatchEndReason.AllPawnsHome));
+            await NextFrameAsync();
+            Check(hud.Ending.Visible && !hud.Result.Visible, "The board must be seen first.");
+            Equal(caption, hud.Ending.Caption);
+
+            if (skip == "touch") hud.Ending._GuiInput(new InputEventMouseButton { Pressed = true, ButtonIndex = MouseButton.Left });
+            if (skip == "back") Check(_screen.HandleBackButton(), "The back button must be used.");
+            for (var i = 0; skip is null && i < 20; i++) _screen.Timeline.Advance(0.1f);
+            for (var i = 0; i < 5 && !hud.Result.Visible; i++) await NextFrameAsync();
+            Check(hud.Result.Visible, "The result must follow.");
+            Check(!hud.Menu.IsOpen, "The menu has no use any more.");
+            await CloseAsync();
+        }
+    }
+
+    [EngineTest]
+    public async Task Things_on_the_board_grow_and_shrink()
+    {
+        await OpenAsync(1, m => m.View.Traps.Count == 0);
+        var stage = _screen.Stage;
+        stage.PutObject(BoardObjectKind.Trap, 3, 0);
+        var trap = stage.FindChildren(nameof(BoardObjectKind.Trap), nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>().Last();
+        Check(Size() < 0.5f, "It starts small.");
+        _screen.Timeline.Advance(1);
+        Check(Mathf.IsEqualApprox(Size(), 1, 0.01f), "It ends at its full size.");
+        stage.RemoveObject(3);
+        _screen.Timeline.Advance(0.15f);
+        Check(Size() < 1, "It gets smaller.");
+        _screen.Timeline.Advance(1);
+        await NextFrameAsync();
+        Check(!IsInstanceValid(trap), "Nothing may be left.");
+
+        float Size() => trap.GlobalBasis.X.Length();
+    }
+
+    [EngineTest]
     public async Task Without_a_match_the_menu_opens()
     {
         _server.Active = Result<ActiveMatchResponse>.Ok(new ActiveMatchResponse(null));

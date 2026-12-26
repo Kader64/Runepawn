@@ -367,6 +367,29 @@ public sealed class MatchSessionTests : IDisposable
         Assert.Equal((1, MatchEndReason.AllPawnsHome), _hud.Result);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task End_shows_the_home_of_the_winner_until_the_player_skips_it(bool skips)
+    {
+        await EnterAsync();
+        var view = View(3);
+        var winner = new SeatState(1, Commanders.Oracle, null, [new PawnState(new(1, 0), PawnTypes.Wolf, new(PawnZone.Home, 3), Board.HomeSteps, null, false, [])]);
+        view = view with { Seats = [.. view.Seats, winner] };
+        _bus.Publish(Update(11, view, null, new DiceRolled(1, 4, false)));
+        Finish();
+        _bus.Publish(new MatchEnded(Match, [1, 0], MatchEndReason.RoundLimit));
+
+        Assert.Equal("time up", _stage.Played[^1]);
+        Assert.Null(_hud.Ending);
+        if (skips) _session.SkipEnding();
+        Finish();
+
+        Assert.Equal(skips ? null : new MatchEnding(ResultLook.Defeat, Place: 2, Seat: 1, IsTimeUp: true), _hud.Ending);
+        Assert.Equal(!skips, _stage.Played.Contains("ending 1"));
+        Assert.Equal((1, MatchEndReason.RoundLimit), _hud.Result);
+    }
+
     [Fact]
     public async Task Messages_of_another_match_are_ignored()
     {

@@ -13,7 +13,7 @@ public sealed class EffectFilesTests
 {
     private static readonly string[] Effects =
     [
-        EffectNames.PawnMove, EffectNames.PawnCapture, EffectNames.PawnLeaveBase, EffectNames.PawnEnterHome, EffectNames.DiceRoll, EffectNames.DiceLucky,
+        EffectNames.PawnMove, EffectNames.PawnCapture, EffectNames.PawnLeaveBase, EffectNames.PawnEnterHome, EffectNames.Confetti, EffectNames.DiceRoll, EffectNames.DiceLucky,
         .. Abilities.All.Select(EffectNames.Ability), .. Commanders.All.Select(EffectNames.Commander),
     ];
 

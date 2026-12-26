@@ -42,6 +42,8 @@ internal sealed class MatchSession(
     private long? _lastEvent;
     private bool _introShown;
     private bool _ended;
+    /// <summary>Set while the scene at the end plays.</summary>
+    private CancellationTokenSource? _ending;
     /// <summary>The player is leaving, so the result of the match is no longer shown.</summary>
     private bool _leaving;
     private bool _wasOffline;
@@ -318,6 +320,7 @@ internal sealed class MatchSession(
                         _prompt = null;
                         HideWarning();
                         hud.ShowOnline(true);
+                        await PlayEndingAsync(ended, cancellation);
                         hud.ShowResult(ended.Places, ended.Reason);
                         return;
                 }
@@ -339,6 +342,40 @@ internal sealed class MatchSession(
             }
         }
     }
+
+    /// <summary>Shows on the board who has won. The player may skip it.</summary>
+    private async Task PlayEndingAsync(MatchEnded ended, CancellationToken cancellation)
+    {
+        if (_view is null || MatchEnding.Of(_view, ended.Places, ended.Reason) is not { } ending) return;
+        using var skip = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        _ending = skip;
+        try
+        {
+            if (ending.IsTimeUp)
+            {
+                hud.ShowTimeUp();
+                await stage.WaitAsync(MatchTuning.TimeUpSeconds, skip.Token);
+            }
+            hud.ShowEnding(ending);
+            await stage.PlayEndingAsync(ending.Seat, ending.Look != ResultLook.Defeat, skip.Token);
+        }
+        catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
+        {
+            // Skipped.
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // The result must come in any case.
+            Godot.GD.PushError($"Could not show the end of the match: {exception}");
+        }
+        finally
+        {
+            _ending = null;
+        }
+    }
+
+    /// <summary>Goes from the scene at the end of the match straight to the result.</summary>
+    public void SkipEnding() => _ending?.Cancel();
 
     private float PlaybackSpeed => _queue.Count > 0 && !_isIntroPlaying ? MatchTuning.CatchUpSpeed : 1;
 
