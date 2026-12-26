@@ -22,7 +22,9 @@ Texts used by several screens are in `Translations`, under keys that start with 
 
 | Part | What it is |
 | --- | --- |
-| `WindowLayer` | The base of everything that covers the whole screen: the shade, and no swipes for the menu under it |
+| `WindowLayer` | The base of everything that covers the whole screen: the shade, and no swipes for the menu under it. It appears and disappears by itself. `IsOpen` says whether it can be used, `Visible` is also true while it disappears |
+| `Motion` | One short animation of the interface, and the times and shapes that all of them use |
+| `ScreenFade` | The dark cover while one screen takes the place of another |
 | `SheetWindow` | A `WindowLayer` with a window over the whole screen with a shade and a cross. Keeps clear of the camera hole and system bars |
 | `Middle` | Keeps its child in the middle without growing with it. `SheetWindow` uses it |
 | `TitledWindow` | A `SheetWindow` with a title, a line and up to two buttons, for questions, choices and messages. The windows of the menu and of the match are such windows |
@@ -45,11 +47,12 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `SwitchRow` | A setting that is on or off: a name, a line of explanation and a switch that looks like the sliders |
 | `ChoiceCard` | A wide button with an icon, a name, a line of explanation and a mark |
 | `Avatar` | The first letter of a player's name, or a robot, in a frame |
-| `PawnPodium` | Four pawns on the stone podium, in the color of a player or of the model |
+| `PawnPodium` | Four pawns on the stone podium, in the color of a player or of the model. They can jump in one after another |
 | `Rays` | Slowly turning rays of light behind something won or bought |
 | `Models` | Loads 3D models and builds a pawn from its base and head |
 | `DesignedPage` | A page that places its parts by a design for a tall and for a short screen |
 | `ButtonSound` | The only click of the game, for all buttons of a screen, also of the ones added later. Every screen adds one. The cards of characters are silent |
+| `UiSound` | One sound that plays to its end, also when its screen is gone |
 | `CardButton`, `TouchButton` | A card that reacts to the finger, and a button with a touch area larger than its look |
 | `ActionButton`, `Refusal` | A button that can be blocked. It then looks switched off, but a touch moves it a little and tints the reason. Use it instead of `Disabled` whenever the player could wonder why nothing happens |
 | `Plates`, `BalancePlate` | Price, state, ribbon of a set, and how much of a currency the player has |
@@ -73,6 +76,7 @@ Each is used in one module, some of them on several screens of it. Move it here 
 | `Menu` | `WelcomePage`, `BattlePage`, `SearchPage` | `DesignedPage`s: loading and login, the Battle tab, and the search |
 | `Menu` | `SearchOverlay` | Covers the menu during a search and shows its time |
 | `Menu` | `RuneRing`, `Runes` | The ring that shows the time of the search, and the shapes of the runes |
+| `Menu` | `LevelBadge` | The new level and its reward, over the podium |
 | `Menu` | `SearchBlock`, `SearchPlayers` | The time until the player may search again, and the players who wait |
 | `Menu` | `LanguageWindow`, `ModeWindow` | Two `TitledWindow`s with a choice |
 | `LoadoutView` | `CollectionCard`, `PawnCase` | A card with its state or price, and the case with the loadout and its tabs |

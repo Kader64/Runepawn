@@ -114,7 +114,7 @@ internal sealed partial class IntroOverlay : DesignedOverlay
 
             await SlideInAsync(skip);
             if (players == 2)
-                await _timeline.PlayAsync(MatchTuning.IntroVersusSeconds, t => _versus.Scale = Vector2.One * Settle(t, VersusOvershoot), skip);
+                await _timeline.PlayAsync(MatchTuning.IntroVersusSeconds, t => _versus.Scale = Vector2.One * Motion.Settle(t, VersusOvershoot), skip);
             await _timeline.WaitAsync(MatchTuning.IntroPauseSeconds, skip);
             await _timeline.PlayAsync(MatchTuning.IntroDimSeconds, t => Dim(starting, Mathf.SmoothStep(0, 1, t)), skip);
             await _timeline.WaitAsync(MatchTuning.IntroResultSeconds, skip);
@@ -133,13 +133,10 @@ internal sealed partial class IntroOverlay : DesignedOverlay
         return _timeline.PlayAsync(seconds, t =>
         {
             for (var i = 0; i < _arrived.Length; i++)
-                _arrived[i] = Settle(Mathf.Clamp((float)((t * seconds - i * next) / MatchTuning.IntroSlideSeconds), 0, 1), Overshoot);
+                _arrived[i] = Motion.Settle(Mathf.Clamp((float)((t * seconds - i * next) / MatchTuning.IntroSlideSeconds), 0, 1), Overshoot);
             Arrange();
         }, cancellation);
     }
-
-    /// <summary>From 0 to 1, fast at first, a little beyond 1 and back.</summary>
-    private static float Settle(float t, float overshoot) => 1 + (overshoot + 1) * Mathf.Pow(t - 1, 3) + overshoot * Mathf.Pow(t - 1, 2);
 
     /// <summary>The sign gets small first. Then both parts of the screen leave with everything that lies on them.</summary>
     private void OpenGate(float progress, Vector2 sign)

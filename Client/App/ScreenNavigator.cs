@@ -1,13 +1,16 @@
 using Godot;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Client;
 
 namespace Runepawn.Client.App;
 
 /// <summary>Creates screens from registered scenes and keeps exactly one of them in <paramref name="host"/>.</summary>
+/// <param name="fade">Covers the change of screens. Without it the new screen is there at the end of the frame.</param>
 internal sealed class ScreenNavigator(
     Control host,
     IReadOnlyDictionary<ScreenId, string> scenes,
-    Func<IServiceProvider> services) : IScreenNavigator
+    Func<IServiceProvider> services,
+    ScreenFade? fade = null) : IScreenNavigator
 {
     private Node? _shown;
     private bool _swapQueued;
@@ -15,8 +18,8 @@ internal sealed class ScreenNavigator(
     public ScreenId Current { get; private set; } = ScreenId.Loading;
 
     /// <summary>
-    /// The swap happens at the end of the frame, so a screen may call this from its own handlers or <c>_Ready</c>.
-    /// When called several times in one frame, the last screen wins.
+    /// The swap never happens at once, so a screen may call this from its own handlers or <c>_Ready</c>.
+    /// When called several times before it, the last screen wins.
     /// </summary>
     public void Show(ScreenId screen)
     {
@@ -24,7 +27,11 @@ internal sealed class ScreenNavigator(
         Current = screen;
         if (_swapQueued) return;
         _swapQueued = true;
-        Callable.From(Swap).CallDeferred();
+        Callable.From(() =>
+        {
+            if (fade is null) Swap();
+            else fade.Change(Swap);
+        }).CallDeferred();
     }
 
     public void MountTab(ScreenId screen, string containerNodePath)

@@ -101,6 +101,10 @@ internal sealed partial class PawnCase : Control
     public void ShowPawn(int slot, PawnDefinition? pawn, PawnSetId? set, bool highlighted) =>
         _places[slot].Show(pawn, set, highlighted);
 
+    /// <summary>The player has just put a pawn in this place.</summary>
+    /// <param name="wait">Seconds until the case can be seen.</param>
+    public void JumpIn(int slot, float wait = 0) => _places[slot].JumpIn(wait);
+
     /// <summary>Nothing to report: the bar only says who stands on it.</summary>
     public void HideStatus() => ShowStatus("loadout.commander", ThemeVariations.AccentLabel, takesBar: false);
 
@@ -126,10 +130,13 @@ internal sealed partial class PawnCase : Control
         public const int Width = 246;
         /// <summary>How far the gold frame of a place to choose reaches out from the card.</summary>
         private const int Rim = 8;
+        private const float SmallCard = 0.6f, Overshoot = 1.9f;
 
         private readonly Panel _frame = new() { ThemeTypeVariation = ThemeVariations.CaseSlotChosenPanel, MouseFilter = MouseFilterEnum.Ignore };
         private TextureRect _recess = null!;
+        private readonly Motion _motion = new();
         private CharacterCard? _card;
+        private (PawnTypeId, PawnSetId?)? _shown;
 
         public Place()
         {
@@ -145,11 +152,25 @@ internal sealed partial class PawnCase : Control
             _recess = Look.Picture(Look.Ui(UiNames.CardSlot), place);
             AddChild(_recess);
             AddChild(_frame);
+            AddChild(_motion);
         }
+
+        public void JumpIn(float wait) => _motion.Play(wait + Motion.PlaceSeconds, t =>
+        {
+            // The pawn may already be gone again.
+            if (_card is null) return;
+            var came = Motion.Part(t, wait / (wait + Motion.PlaceSeconds), 1);
+            Motion.Fade(_card, Mathf.Min(came * 3, 1));
+            Motion.Shift(_card, Vector2.Zero, Mathf.Lerp(SmallCard, 1, Motion.Settle(came, Overshoot)));
+        });
 
         public void Show(PawnDefinition? pawn, PawnSetId? set, bool highlighted)
         {
             _frame.Visible = highlighted;
+            // The list is drawn again after every save, and a card that is still jumping must stay.
+            (PawnTypeId, PawnSetId?)? shown = pawn is null ? null : (pawn.Id, set);
+            if (_recess.Visible == pawn is null && _shown == shown) return;
+            _shown = shown;
             if (_card is not null)
             {
                 RemoveChild(_card);

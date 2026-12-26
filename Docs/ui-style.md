@@ -83,6 +83,18 @@ The profile is a list of blocks over `background_runes.svg`, which has one color
 - A symbol inside an icon is centered by its real edges, not by its drawing field.
 - Check the result by measuring pixels on a screenshot, not by looking.
 
+## Animations
+
+- An animation of the interface shows where something came from or what has changed. It never makes the player wait for a touch: what is new can be used from its first moment. All of them use `Motion`.
+- A screen takes the place of another through the dark in 0.3 s. A window grows from 92% in 0.15 s while the shade gets dark, and goes away the same way. The profile slides from the bottom in 0.25 s.
+- A thing that becomes important gets larger once and returns, 0.3 s: the viewer's banner and the die when the turn starts. It does not repeat.
+- A pawn that reaches home makes its icon on the banner hop and shine for 0.3 s. An ability that is ready again lights its card gold once for 0.4 s, and the frame does not stay.
+- A pawn added to the loadout jumps into its place in 0.2 s. The cards that stay do not move.
+- When a match is found, the whole ring of runes lights up for 0.5 s before the match opens.
+- A new level is a plate over the podium for 1.5 s with the number and the reward. The coins fly after it. The amounts of both are together in the balance.
+- The result of a match is complete after 1 s: the background gets bright, the pawns jump onto the podium, and the rows and the button slide in.
+- The music of a match is calmer and quieter than the one of the menu, and ends with the match.
+
 ## Shapes
 
 Every button, card and panel is the same slab with cut corners, `slab()` in `shapes.py`.

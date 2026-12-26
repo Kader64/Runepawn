@@ -41,6 +41,8 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
     {
         Stage = new BoardStage(_timeline);
         AddChild(Stage);
+        var music = new MatchMusic();
+        AddChild(music);
         Hud = new MatchHud(_services.GetRequiredService<ILocalizer>(), _timeline, _input, _services.GetService<ISettingsStore>(), Now, () => Stage.IsPrepared);
         AddChild(Hud);
         Hud.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -62,6 +64,7 @@ internal sealed partial class MatchScreen : Control, IScreen, IBackButtonHandler
         Hud.WholeBoardPressed += () => { _zoom.Reset(); ShowZoom(); };
         Hud.FinishConfirmed += () => Run(_session.FinishAsync());
         Hud.LeaveConfirmed += () => Run(_session.LeaveAsync());
+        Hud.Ended += music.Leave;
         Hud.Left += () => navigator.Show(ScreenId.Home);
         Run(_session.StartAsync());
     }

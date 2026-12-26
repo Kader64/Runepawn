@@ -39,14 +39,16 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         var player = _menu.Find<Button>("Player");
 
         player.EmitSignal(BaseButton.SignalName.Pressed);
-        Check(profile.Visible && !pager.Visible && profile.GetChildCount() == 1, "The profile must cover the tabs.");
-        Check(_menu.Navigator.HandleBackButton() && !profile.Visible && pager.Visible, "Back must close the profile.");
+        await UntilAsync(() => profile.Visible && !pager.Visible && profile.GetChildCount() == 1, "The profile must cover the tabs.");
+        Check(_menu.Navigator.HandleBackButton() && pager.Visible, "Back must close the profile.");
+        await UntilAsync(() => !profile.Visible, "The profile must slide away.");
+        Check(pager.Visible, "The tabs must stay.");
 
         player.EmitSignal(BaseButton.SignalName.Pressed);
         _menu.Events.Publish(new NameChanged("Raven"));
         _menu.Events.Publish(new TabRequested(ScreenId.Home));
-        await NextFrameAsync();
-        Check(!profile.Visible && profile.GetChildCount() == 1, "The profile must close and stay ready.");
+        await UntilAsync(() => !profile.Visible, "The profile must close.");
+        Check(pager.Visible && profile.GetChildCount() == 1, "The profile must stay ready.");
         Equal("Raven", _menu.Find<Label>("PlayerName").Text);
     }
 
@@ -101,7 +103,8 @@ internal sealed partial class MenuEngineTests : EngineTestCase
 
         _menu.Events.Publish(new MatchReady(MatchId.New()));
         await NextFrameAsync();
-        Equal(ScreenId.Match, _menu.Navigator.Current);
+        Equal(ScreenId.Home, _menu.Navigator.Current);
+        await UntilAsync(() => _menu.Navigator.Current == ScreenId.Match, "The match must open after the light of the ring.");
     }
 
     [EngineTest]
@@ -424,8 +427,11 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         var earned = _menu.Screen.GetNode<EarnedCurrency>("Earned");
         Check(earned.IsPlaying, "The rewards must be shown.");
         Equal(("1\u00a0070", "30"), Balances());
+        var level = _menu.Screen.GetNode<LevelBadge>("Level");
+        Check(level.IsPlaying && level.Visible, "The new level must be shown first.");
 
         await UntilAsync(() => !earned.IsPlaying, "The animation must end.");
+        Check(!level.IsPlaying && !level.Visible, "The new level must be gone.");
         Equal(("1\u00a0250", "40"), Balances());
 
         // Later than the player, who is already looking at another tab.
@@ -583,7 +589,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         const float touch = 144;
         var search = _menu.Screen.GetNodeOrNull<Control>("%SearchOverlay");
         // A window lies over the whole viewport, which here is not a phone, so only its size matters.
-        var window = _menu.Screen.FindChildren("*", nameof(CanvasLayer), owned: false).OfType<TitledWindow>().FirstOrDefault(window => window.Visible);
+        var window = _menu.Screen.FindChildren("*", nameof(CanvasLayer), owned: false).OfType<TitledWindow>().FirstOrDefault(window => window.IsOpen);
         var screen = window is null ? new Rect2(_menu.GlobalPosition, area).Grow(1) : _menu.GetViewportRect();
         Node root = window ?? (search is { Visible: true } ? search : (Node)_menu.Screen);
         var parts = root.FindChildren("*", "Control", owned: false).Cast<Control>()
@@ -686,9 +692,9 @@ internal sealed partial class MenuEngineTests : EngineTestCase
             Press("ChangeLanguage");
             await NextFrameAsync();
             var window = _menu.Find<LanguageWindow>("Languages");
-            Check(window.Visible, "The list of languages must be open.");
+            Check(window.IsOpen, "The list of languages must be open.");
             ((Button)window.FindChild(name, owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
-            Check(!window.Visible, "The choice must close the list.");
+            Check(!window.IsOpen, "The choice must close the list.");
         }
     }
 
@@ -699,19 +705,19 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         var modes = _menu.Find<ModeWindow>("Modes");
         Press("Mode");
         await NextFrameAsync();
-        Check(modes.Visible, "The window must be open.");
+        Check(modes.IsOpen, "The window must be open.");
 
         Swipe(new Vector2(800, 900), new Vector2(-600, 10));
         Equal(2, _menu.Find<TabPager>("Pager").Page);
 
-        Check(((IBackButtonHandler)_menu.Screen).HandleBackButton() && !modes.Visible, "Back must close the window first.");
+        Check(((IBackButtonHandler)_menu.Screen).HandleBackButton() && !modes.IsOpen, "Back must close the window first.");
         Press("Mode");
         Check(!Card("Bots2").IsVisibleInTree(), "The number of bots belongs to their mode.");
         Card("bots").EmitSignal(BaseButton.SignalName.Pressed);
         Card("Bots2").EmitSignal(BaseButton.SignalName.Pressed);
         Check(Card("Bots2").IsVisibleInTree() && Card("Bots2").ButtonPressed && !Card("Bots1").ButtonPressed, "Two bots must be chosen.");
         ((Button)modes.FindChild("ChooseMode", owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
-        Check(!modes.Visible, "The choice must close the window.");
+        Check(!modes.IsOpen, "The choice must close the window.");
         Press("Play");
         await NextFrameAsync();
         Equal((GameMode.BotMatch, 2), _menu.Server.Joined);

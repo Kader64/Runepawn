@@ -47,11 +47,12 @@ internal sealed partial class EarnedCurrency : Control
     /// <param name="source">The amounts appear over it, in the middle of its width.</param>
     /// <param name="height">Where on it: 0 is its top and 1 its bottom.</param>
     /// <param name="earned">For each balance how much was earned and how much there is with it. What is not above zero is only shown.</param>
-    public void Play(Control source, float height, params (BalancePlate Plate, int Earned, int Total)[] earned)
+    /// <param name="wait">Seconds before the amounts appear. The balances already show what there was before.</param>
+    public void Play(Control source, float height, float wait, params (BalancePlate Plate, int Earned, int Total)[] earned)
     {
         Finish();
         Look.Clear(_amounts);
-        (_source, _height, _time) = (source, height, 0);
+        (_source, _height, _time) = (source, height, -wait);
         foreach (var (plate, amount, total) in earned)
         {
             plate.Show(total - Math.Max(amount, 0));

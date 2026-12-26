@@ -473,9 +473,9 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         _events.Publish(new InactivityWarning(update.Match, 30_000));
         Check(_screen.Hud.IsWarningVisible, "No warning.");
         _events.Publish(new SeatControlChanged(update.Match, 0, SeatController.Bot));
-        Check(!_screen.Hud.IsWarningVisible && _screen.Hud.Disconnected.Visible, "The player must see that they were disconnected.");
+        Check(!_screen.Hud.IsWarningVisible && _screen.Hud.Disconnected.IsOpen, "The player must see that they were disconnected.");
         _events.Publish(new SeatControlChanged(update.Match, 0, SeatController.Player));
-        Check(!_screen.Hud.Disconnected.Visible, "The window must disappear.");
+        Check(!_screen.Hud.Disconnected.IsOpen, "The window must disappear.");
     }
 
     [EngineTest]
@@ -512,18 +512,18 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         var update = await OpenAsync(0, m => m.Prompt is not null);
         var window = _screen.Hud.LastPlayer;
         _events.Publish(new SeatControlChanged(update.Match, 1, SeatController.Bot, 120_000));
-        Check(!window.Visible, "The opponent may still return.");
+        Check(!window.IsOpen, "The opponent may still return.");
 
         _events.Publish(new SeatControlChanged(update.Match, 1, SeatController.Bot));
-        Check(window.Visible, "The player must be asked.");
+        Check(window.IsOpen, "The player must be asked.");
         Press("PlayOn");
-        Check(!window.Visible, "The match must be back.");
+        Check(!window.IsOpen, "The match must be back.");
         Equal(0, _server.Leaves);
 
         // The menu brings the same choice back.
         _screen.Hud.PressBack();
         _screen.Hud.Menu.FindChildren("*", nameof(Button), owned: false).Cast<Button>().Single(b => b.Text == "matchview.menu.leave").EmitSignal(BaseButton.SignalName.Pressed);
-        Check(window.Visible && !_screen.Hud.Leave.Visible, "There is no penalty to warn about.");
+        Check(window.IsOpen && !_screen.Hud.Leave.IsOpen, "There is no penalty to warn about.");
         Press("Finish");
         Equal(1, _server.Leaves);
         _events.Publish(new MatchEnded(update.Match, [0, 1], MatchEndReason.PlayersLeft));
@@ -540,15 +540,15 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         var (messages, window) = (_screen.Hud.Messages, _screen.Hud.Disconnected);
 
         _events.Publish(new ConnectionStateChanged(ConnectionState.Reconnecting));
-        Check(messages.Shown is { Tone: MessageTone.Problem } && !window.Visible, "A short break must not cover the board.");
-        for (var waited = 0; waited < 50 && !window.Visible; waited++) await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
-        Check(window.Visible, "A longer break must open the window.");
+        Check(messages.Shown is { Tone: MessageTone.Problem } && !window.IsOpen, "A short break must not cover the board.");
+        for (var waited = 0; waited < 50 && !window.IsOpen; waited++) await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
+        Check(window.IsOpen, "A longer break must open the window.");
         await NextFrameAsync();
         Check(messages.Shown is null, "The window replaces the message.");
         Check(!((Button)window.FindChild("Return", owned: false)).IsVisibleInTree(), "There is nothing to press without a connection.");
 
         _events.Publish(new ConnectionStateChanged(ConnectionState.Connected));
-        Check(messages.Shown is not { Tone: MessageTone.Problem } && !window.Visible, "Everything must disappear with the connection.");
+        Check(messages.Shown is not { Tone: MessageTone.Problem } && !window.IsOpen, "Everything must disappear with the connection.");
     }
 
     [EngineTest]
@@ -690,16 +690,16 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         var hud = _screen.Hud;
 
         hud.OpenMenu.EmitSignal(BaseButton.SignalName.Pressed);
-        Check(hud.Menu.Visible, "The menu must open.");
+        Check(hud.Menu.IsOpen, "The menu must open.");
         var sliders = hud.Menu.FindChildren("*", nameof(HSlider), owned: false).Cast<HSlider>().ToList();
         Check(Mathf.IsEqualApprox((float)sliders[0].Value, 0.6f), "The slider must show the volume.");
         sliders[0].Value = 0.25;
         Equal(new ClientSettings(0.25f, 0.8f, Language.English), _settings.Current);
         Press(hud.Menu, "matchview.menu.leave");
-        Check(hud.Leave.Visible && !hud.Menu.Visible, "The player must be asked first.");
+        Check(hud.Leave.IsOpen && !hud.Menu.IsOpen, "The player must be asked first.");
         Press(hud.Leave, "matchview.leave.stay");
         Equal(0, _server.Leaves);
-        Check(!hud.Leave.Visible, "The match must be back.");
+        Check(!hud.Leave.IsOpen, "The match must be back.");
 
         hud.OpenMenu.EmitSignal(BaseButton.SignalName.Pressed);
         Press(hud.Menu, "matchview.menu.leave");
@@ -716,8 +716,8 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
     {
         await OpenAsync(0, m => m.Prompt is not null);
 
-        Check(_screen.HandleBackButton() && _screen.Hud.Menu.Visible, "The menu must open.");
-        Check(_screen.HandleBackButton() && !_screen.Hud.Menu.Visible, "The menu must close.");
+        Check(_screen.HandleBackButton() && _screen.Hud.Menu.IsOpen, "The menu must open.");
+        Check(_screen.HandleBackButton() && !_screen.Hud.Menu.IsOpen, "The menu must close.");
         Equal(0, _server.Leaves);
     }
 
@@ -728,12 +728,12 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         var hud = _screen.Hud;
 
         FourPlayers.Show(hud, viewer: 1, finished: [2, 1]);
-        Check(hud.Finished.Visible, "The player has a place, so the choice must be there.");
+        Check(hud.Finished.IsOpen, "The player has a place, so the choice must be there.");
         _screen.HandleBackButton();
-        Check(hud.Finished.Visible && !hud.Finished.GetNode<Control>("Close").Visible, "The player has to choose.");
+        Check(hud.Finished.IsOpen && !hud.Finished.GetNode<Control>("Close").Visible, "The player has to choose.");
         ((Button)hud.Finished.FindChild("Watch", owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
         FourPlayers.Show(hud, viewer: 1, finished: [2, 1]);
-        Check(!hud.Finished.Visible, "The question must not come back.");
+        Check(!hud.Finished.IsOpen, "The question must not come back.");
 
         foreach (var (places, title) in new[]
                  {

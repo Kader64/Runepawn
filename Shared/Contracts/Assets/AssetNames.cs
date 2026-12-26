@@ -68,6 +68,14 @@ public static class EffectNames
 public static class SoundNames
 {
     public const string ButtonPress = "button_press";
+    /// <summary>The search has found a match.</summary>
+    public const string MatchFound = "match_found";
+    /// <summary>The turn of the player begins. Quiet, because it is heard all the time.</summary>
+    public const string TurnStart = "turn_start";
+    public const string Victory = "victory";
+    public const string Defeat = "defeat";
+    /// <summary>The player has a new level.</summary>
+    public const string LevelUp = "level_up";
 }
 
 /// <summary>

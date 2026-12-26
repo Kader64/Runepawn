@@ -1,4 +1,6 @@
 using Godot;
+using Runepawn.Client.Ui;
+using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Matchmaking;
 
@@ -7,6 +9,10 @@ namespace Runepawn.Client.Menu;
 /// <summary>Covers the menu during a search and shows its time.</summary>
 internal sealed partial class SearchOverlay : Control
 {
+    /// <summary>How long the found match is celebrated before its screen opens.</summary>
+    private const float FoundSeconds = 0.5f;
+
+    private readonly Motion _motion = new();
     private Label _title = null!;
     private Label _time = null!;
     private Label _slow = null!;
@@ -19,6 +25,7 @@ internal sealed partial class SearchOverlay : Control
 
     public override void _Ready()
     {
+        AddChild(_motion);
         _title = GetNode<Label>("%SearchTitle");
         _time = GetNode<Label>("%SearchTime");
         _slow = GetNode<Label>("%SearchSlow");
@@ -49,6 +56,14 @@ internal sealed partial class SearchOverlay : Control
         // Until the first message the player is the only one known.
         var waiting = search.Progress?.Players ?? (own is null ? [] : [own]);
         _players.ShowPlayers([.. waiting.OrderByDescending(p => p.Player == own?.Player).Select(p => p.DisplayName)], search.Progress?.PlayersNeeded ?? 4);
+    }
+
+    /// <summary>The ring shines with a sound.</summary>
+    public void ShowFound(Action done)
+    {
+        UiSound.Play(this, SoundNames.MatchFound);
+        GetNode<RuneRing>("Page/Ring").Flash(FoundSeconds);
+        _motion.Play(FoundSeconds, _ => { }, done);
     }
 
     public void ShowTime(TimeSpan elapsed, bool slow)

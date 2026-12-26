@@ -110,8 +110,8 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
 
     public bool HandleBackButton()
     {
-        if (_new.Visible) _new.Close();
-        else if (_details.Visible) _details.Close();
+        if (_new.IsOpen) _new.Close();
+        else if (_details.IsOpen) _details.Close();
         else if (_incoming is not null) SetIncoming(null);
         else return false;
         return true;
@@ -236,7 +236,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         if (_incoming is { } incoming)
         {
             _incoming = null;
-            _editor.Place(incoming, slot);
+            if (_editor.Place(incoming, slot)) _case.JumpIn(slot);
         }
         else if (_editor.Pawn(_editor.Slots[slot]) is { } pawn)
         {
@@ -264,7 +264,7 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
         }
         CharacterAction action =
             _editor.SlotOf(pawn.Id) >= 0 ? new("loadout.action.remove", false, () => _editor.Remove(pawn.Id))
-            : _editor.MissingPawns > 0 ? new("loadout.action.add", true, () => _editor.Add(pawn.Id))
+            : _editor.MissingPawns > 0 ? new("loadout.action.add", true, () => Add(pawn.Id))
             : new("loadout.action.swap", true, () => StartSwap(pawn.Id));
         _details.Open(pawn, SetOf(pawn), new CharacterOptions(action));
     }
@@ -299,11 +299,16 @@ internal sealed partial class LoadoutScreen : Control, IScreen, IBackButtonHandl
             var error = await buy(currency);
             if (error is null && !_closed.IsCancellationRequested)
             {
-                _details.Visible = false;
+                _details.CloseAfterPurchase();
                 onBought();
             }
             return error;
         }));
+    }
+
+    private void Add(PawnTypeId pawn)
+    {
+        if (_editor.Add(pawn)) _case.JumpIn(_editor.SlotOf(pawn), wait: Motion.WindowSeconds);
     }
 
     private void StartSwap(PawnTypeId pawn)

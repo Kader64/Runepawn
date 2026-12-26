@@ -4,6 +4,7 @@ using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
+using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Matchmaking;
 
@@ -34,6 +35,9 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private readonly ConnectionBar _offline = new();
     private MatchEarnings _earnings = null!;
     private readonly EarnedCurrency _earned = new() { Name = "Earned" };
+    private readonly LevelBadge _level = new() { Name = "Level" };
+    private readonly Motion _profileMotion = new();
+    private bool _isProfileOpen;
     private IDisposable? _tabRequests;
 
     private TabPager _pager = null!;
@@ -125,6 +129,9 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         // Over the page and under the search.
         AddChild(_earned);
         MoveChild(_earned, _overlay.GetIndex());
+        AddChild(_level);
+        MoveChild(_level, _overlay.GetIndex());
+        AddChild(_profileMotion);
         _earnings.Arrived += ShowEarnings;
         _pager.PageChanged += OnPageChanged;
         _pager.GoTo(BattleTab, animate: false);
@@ -167,13 +174,13 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
             return true;
         }
 
-        if (_modes.Visible)
+        if (_modes.IsOpen)
         {
             _modes.Close();
             return true;
         }
 
-        if (_profileMount.Visible)
+        if (_isProfileOpen)
         {
             if (!HandledBy(_profileMount)) CloseProfile();
             return true;
@@ -218,7 +225,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     {
         // The first time only now, because most visits to the menu do not need it.
         _navigator.MountTab(ScreenId.Profile, _profileMount.GetPath());
-        _earned.Finish();
+        FinishEarnings();
         ShowProfile(true);
     }
 
@@ -228,21 +235,37 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         ShowEarnings();
     }
 
-    /// <summary>The tabs are hidden under the profile, so they take no touches and draw nothing.</summary>
+    /// <summary>The profile slides in from the bottom and back. Once it is there, the tabs under it are hidden, so they take no touches and draw nothing.</summary>
     private void ShowProfile(bool isOpen)
     {
-        _profileMount.Visible = isOpen;
-        _pager.Visible = GetNode<Control>("TabBar").Visible = !isOpen;
+        // The end of the last movement must not hide what appears now.
+        _profileMotion.Finish();
+        _isProfileOpen = isOpen;
+        _pager.SwipeEnabled = !isOpen;
+        _profileMount.MouseBehaviorRecursive = isOpen ? MouseBehaviorRecursiveEnum.Inherited : MouseBehaviorRecursiveEnum.Disabled;
+        _profileMount.Visible = true;
+        ShowTabs(true);
         PlaceOffline();
+        _profileMotion.Play(Motion.PageSeconds, t =>
+        {
+            var hidden = isOpen ? 1 - Motion.Slow(t) : t * t;
+            Motion.Shift(_profileMount, Vector2.Down * hidden * GetViewportRect().Size.Y);
+        }, () =>
+        {
+            _profileMount.Visible = isOpen;
+            ShowTabs(!isOpen);
+        });
+
+        void ShowTabs(bool areShown) => _pager.Visible = GetNode<Control>("TabBar").Visible = areShown;
     }
 
-    private void PlaceOffline() => _offline.PlaceAbove(_profileMount.Visible ? 0 : -GetNode<Control>("TabBar").OffsetTop);
+    private void PlaceOffline() => _offline.PlaceAbove(_isProfileOpen ? 0 : -GetNode<Control>("TabBar").OffsetTop);
 
     private void OnPageChanged(int page)
     {
         for (var i = 0; i < _tabs.Length; i++) _tabs[i].SetChosen(i == page);
         // The balances leave the screen with the page.
-        _earned.Finish();
+        FinishEarnings();
         if (page != BattleTab) _search.ClearError();
         // The player may have just changed the loadout or bought something in the other tabs.
         else
@@ -253,11 +276,20 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         }
     }
 
-    /// <summary>What the last match gave flies to the balances. On another tab it waits for the return to this one.</summary>
+    private void FinishEarnings()
+    {
+        _level.Finish();
+        _earned.Finish();
+    }
+
+    /// <summary>The new level, and then what the last match gave flies to the balances. On another tab it waits for the return to this one.</summary>
     private void ShowEarnings()
     {
-        if (_pager.Page != BattleTab || _profileMount.Visible || _earnings.Take() is not { } match) return;
-        _earned.Play(_showcase, FrontOfPodium,
+        if (_pager.Page != BattleTab || _isProfileOpen || _earnings.Take() is not { } match) return;
+        var levels = match.Rewards.Where(reward => reward.Reason == RewardReason.LevelUp).ToList();
+        if (levels.Count > 0)
+            _level.Play(_showcase, match.Level.Level, new Wallet(levels.Sum(reward => reward.Crowns), levels.Sum(reward => reward.Runes)), _texts);
+        _earned.Play(_showcase, FrontOfPodium, levels.Count > 0 ? LevelBadge.Seconds : 0,
             (_crowns, match.Rewards.Sum(reward => reward.Crowns), match.Wallet.Crowns),
             (_runes, match.Rewards.Sum(reward => reward.Runes), match.Wallet.Runes));
     }
@@ -266,7 +298,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     {
         // The search has to stay on the Battle tab.
         if (_search.State != SearchState.Idle) return;
-        if (_profileMount.Visible) CloseProfile();
+        if (_isProfileOpen) CloseProfile();
         switch (tab)
         {
             case ScreenId.Shop: _pager.GoTo(ShopTab); break;
@@ -364,6 +396,6 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
 
         if (_search.State != SearchState.Found) return;
         _audio.StopMusic();
-        _navigator.Show(ScreenId.Match);
+        _overlay.ShowFound(() => _navigator.Show(ScreenId.Match));
     }
 }

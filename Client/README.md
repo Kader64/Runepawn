@@ -7,7 +7,7 @@ The Godot 4.8 project, C# only. `App/` starts the game and joins the modules. Ea
 | Contract | How App uses it |
 | --- | --- |
 | `IClientEventBus` | Implements. Events arrive on the main thread, in the order they were published. An event published inside a handler waits for the current one. |
-| `IScreenNavigator` | Implements. `Show` swaps screens at the end of the frame. `MountTab` needs a node that is already in the tree, so call it from `_Ready`. |
+| `IScreenNavigator` | Implements. `Show` darkens the picture for 0.15 s (`ScreenFade`), swaps the screens and brightens it. Tests without the fade get the swap at the end of the frame. `MountTab` needs a node that is already in the tree, so call it from `_Ready`. |
 | `ILocalizer` | Implements, with the texts from every module. |
 | `IScreen` | Calls `Initialize` before the screen enters the tree. |
 | `IBackButtonHandler` | Asks the current screen, never its mounted tabs. |

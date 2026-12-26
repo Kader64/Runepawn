@@ -2,6 +2,17 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+- Screens change through a short fade, and windows grow and disappear instead of jumping in. The profile slides in from the bottom.
+- When an opponent is found, the ring of runes lights up with a sound before the match opens.
+- A new level is shown with its number and reward before the Crowns and Runes fly to the balance.
+- A pawn added to the loadout jumps into its place.
+- When your turn starts, your banner and the die move once and a quiet sound plays.
+- The icon of a pawn on the banner hops and shines when the pawn reaches home, and a card shines once when its ability is ready again.
+- The result of a match opens step by step, with a different sound for a win and for a loss.
+- A match has its own calm music.
+
 ## 0.9.1 (2026-12-25)
 
 The app and the server have to be updated together.

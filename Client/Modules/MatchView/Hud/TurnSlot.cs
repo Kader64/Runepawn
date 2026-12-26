@@ -10,6 +10,9 @@ internal sealed partial class TurnSlot : Control
 {
     public const int Width = 328, Height = 176;
     private const int DieRaise = 16;
+    private const float TurnScale = 1.18f;
+
+    private readonly Motion _motion = new();
 
     public SlotDie Die { get; }
     public CardButton Roll { get; } = new() { Name = "Roll", FocusMode = FocusModeEnum.None, MouseFilter = MouseFilterEnum.Stop };
@@ -31,8 +34,12 @@ internal sealed partial class TurnSlot : Control
             part.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             part.Visible = false;
         }
+        AddChild(_motion);
         (Die.OffsetTop, Die.OffsetBottom) = (-DieRaise, -DieRaise);
     }
+
+    /// <summary>The die waits for the player, whose turn begins.</summary>
+    public void Pulse() => _motion.Pulse(Die, TurnScale);
 
     /// <param name="part">One of the parts, or <c>null</c> when there is nothing to do or to see.</param>
     public void Show(Control? part, bool canRoll = false)

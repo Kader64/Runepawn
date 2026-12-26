@@ -87,6 +87,8 @@ godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8
 
 `Sounds/build_sounds.py` generates the music. It loops, which is set in its `.import` file.
 
+`LevelBadge` and `SearchOverlay` play `SoundNames.LevelUp` and `SoundNames.MatchFound`. The match opens 0.5 s after `MatchReady`, when the ring has shone.
+
 ## Tests
 
 `Tests/Client.Tests/Menu` covers the order of replies and messages during login and search. `Client/Tests/Menu` runs the real screens in the engine with `FakeServer` in place of Network.

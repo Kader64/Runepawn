@@ -58,7 +58,7 @@ internal abstract partial class SheetWindow : WindowLayer
 
     protected void Appear()
     {
-        Visible = true;
+        Reveal();
         Fit();
         // A container does not get lower by itself.
         _frame.ResetSize();

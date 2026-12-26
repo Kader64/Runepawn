@@ -26,11 +26,16 @@ internal sealed partial class PlayingCard : CardButton
     private const int LightEdge = 30;
     /// <summary>The middle of the lower field of the card, in parts of its height.</summary>
     public const float FooterMiddle = 0.852f;
+    /// <summary>The ability is ready again: how long the card shines, how bright, and how far its light goes away from it.</summary>
+    private const float ReadySeconds = 0.4f, ReadyShine = 0.9f, ReadyReach = 1.15f;
 
     private readonly TextureRect _light = Look.Picture(null, new Rect2(-LightEdge, -LightEdge, Width + 2 * LightEdge, Height + 2 * LightEdge));
     private readonly Control _place = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly UseMarks _uses = new(TextSize.Text);
+    private readonly TextureRect _flash = Look.Picture(Look.Ui(UiNames.CardLightUse), new Rect2(-LightEdge, -LightEdge, Width + 2 * LightEdge, Height + 2 * LightEdge));
+    private readonly Motion _motion = new();
     private CharacterCard? _card;
+    private bool? _wasReady;
     private (PawnTypeId, PawnSetId?)? _shown;
 
     public PlayingCard()
@@ -38,7 +43,9 @@ internal sealed partial class PlayingCard : CardButton
         CustomMinimumSize = new Vector2(Width, Height);
         FocusMode = FocusModeEnum.None;
         MouseFilter = MouseFilterEnum.Stop;
-        foreach (var part in new Control[] { _place, _light, _uses }) AddChild(part);
+        foreach (var part in new Control[] { _place, _light, _uses, _flash }) AddChild(part);
+        _flash.Visible = false;
+        AddChild(_motion);
         _uses.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
         _uses.GrowVertical = GrowDirection.Both;
         _uses.OffsetTop = _uses.OffsetBottom = Height * FooterMiddle;
@@ -52,6 +59,7 @@ internal sealed partial class PlayingCard : CardButton
         if (_shown != (pawn.Type, set))
         {
             _shown = (pawn.Type, set);
+            _motion.Finish();
             Look.Clear(_place);
             _place.AddChild(_card = CharacterCard.ForPlay(pawn.Type, set, Width));
         }
@@ -65,6 +73,24 @@ internal sealed partial class PlayingCard : CardButton
         });
         _card!.SetDark(!IsLit);
         _uses.Modulate = IsLit ? Colors.White : UiColors.Dimmed;
+        var isReady = pawn is { AbilityCooldownLeft: 0, AbilityUsesLeft: not 0 };
+        // In the start base it cannot be used yet, so there is nothing to look at.
+        if (isReady && _wasReady == false && pawn.Location.Zone == PawnZone.Track) Flash();
+        _wasReady = isReady;
         _uses.Show(pawn.AbilityUsesLeft, pawn.AbilityUses, pawn.AbilityCooldownTurns is not null, pawn.AbilityCooldownLeft);
+    }
+
+    /// <summary>One golden flash.</summary>
+    private void Flash()
+    {
+        _flash.Visible = true;
+        _motion.Play(ReadySeconds, t =>
+        {
+            var light = 1 + ReadyShine * (1 - t);
+            // More red and green than blue, so that it is gold.
+            _place.Modulate = new Color(light, Mathf.Lerp(1, light, 0.8f), 1);
+            Motion.Fade(_flash, 1 - t * t);
+            Motion.Shift(_flash, Vector2.Zero, Mathf.Lerp(1, ReadyReach, Motion.Slow(t)));
+        }, () => _flash.Visible = false);
     }
 }

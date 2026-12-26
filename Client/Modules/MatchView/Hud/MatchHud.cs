@@ -105,6 +105,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public event Action? RetryPressed;
     /// <summary>The match is over for the player, who goes back to the menu.</summary>
     public event Action? Left;
+    /// <summary>The match is over for everybody, and its result appears.</summary>
+    public event Action? Ended;
     /// <summary>The player wants to leave a match that is still going on.</summary>
     public event Action? LeaveConfirmed;
     /// <summary>Everybody else has left, and the player takes the win now.</summary>
@@ -225,7 +227,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// </summary>
     public override void _Input(InputEvent input)
     {
-        if (input is InputEventMouseButton { Pressed: true } && IsWarningVisible && _offlineSince is null && !_message.Visible && !_result.Visible)
+        if (input is InputEventMouseButton { Pressed: true } && IsWarningVisible && _offlineSince is null && !_message.IsOpen && !_result.Visible)
             PresenceConfirmed?.Invoke();
     }
 
@@ -289,6 +291,10 @@ internal sealed partial class MatchHud : Control, IMatchHud
         SetActiveSeat(seat);
         if (isNew && seat != _viewerSeat) Announce("matchview.turn.opponent", Info(seat).Name);
         ShowSlot();
+        if (!isNew || seat != _viewerSeat) return;
+        _own?.Pulse();
+        _slot.Pulse();
+        UiSound.Play(this, SoundNames.TurnStart);
     }
 
     private void SetActiveSeat(int seat)
@@ -394,7 +400,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     private void ShowLastPlayer()
     {
-        if (!IsLastPlayer || _playsOn || _last.Visible || _absence is not null || _message.Visible || _result.Visible) return;
+        if (!IsLastPlayer || _playsOn || _last.IsOpen || _absence is not null || _message.IsOpen || _result.Visible) return;
         CloseWindows();
         _last.Open(isDuel: _seats.Count == Board.MinPlayers);
     }
@@ -408,7 +414,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>A message at once, and the window after a longer break or when the bot plays. A result and a problem have their own windows.</summary>
     private void ShowAbsence()
     {
-        var isOver = _message.Visible || _result.Visible;
+        var isOver = _message.IsOpen || _result.Visible;
         // Nothing more can happen to a player who already has a place.
         var isPlaying = _seats.Count > 0 && _view?.FinishedSeats.Contains(_viewerSeat) != true;
         var isLong = _now() - _offlineSince >= MatchTuning.OfflineWindowMs;
@@ -454,6 +460,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public void ShowResult(IReadOnlyList<int> places, MatchEndReason reason)
     {
         CloseWindows();
+        Ended?.Invoke();
         if (places.Count == 0 || _view is null)
         {
             _message.Open("matchview.result.aborted", _localizer.Translate("matchview.result.aborted_text"));
@@ -471,9 +478,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>Closes the window that is open, or opens the menu. A place waits for the player's choice.</summary>
     public void PressBack()
     {
-        if (_finished.Visible || _disconnected.Visible || _last.Visible) return;
-        if (_leave.Visible || _menu.Visible) CloseWindows();
-        else if (!_intro.IsPlaying && !_message.Visible && !_result.Visible) _menu.Open();
+        if (_finished.IsOpen || _disconnected.IsOpen || _last.IsOpen) return;
+        if (_leave.IsOpen || _menu.IsOpen) CloseWindows();
+        else if (!_intro.IsPlaying && !_message.IsOpen && !_result.Visible) _menu.Open();
     }
 
     /// <summary>They cover the whole screen, the later ones on top.</summary>
@@ -608,7 +615,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private void ShowMessage()
     {
         if (_news is not null && _now() >= _newsEndsAt) _news = null;
-        var isOver = _message.Visible || _result.Visible || _disconnected.Visible;
+        var isOver = _message.IsOpen || _result.Visible || _disconnected.IsOpen;
         _messages.Show(isOver ? null : _texts.Problem(_offlineSince is not null, _warningEndsAt, _now()) ?? _news ?? _texts.Decision(_view, _catalog));
     }
 }

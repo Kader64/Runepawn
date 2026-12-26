@@ -67,7 +67,7 @@ internal sealed partial class NameWindow : TitledWindow
 
     public override void _Process(double delta)
     {
-        if (!Visible) return;
+        if (!IsOpen) return;
         // The keyboard of the phone slides in after the window is there.
         var keyboard = DisplayServer.VirtualKeyboardGetHeight();
         if (keyboard == _keyboard) return;
@@ -94,7 +94,7 @@ internal sealed partial class NameWindow : TitledWindow
         _isBusy = true;
         var error = await _save(name);
         _isBusy = false;
-        if (!IsInsideTree() || !Visible) return;
+        if (!IsInsideTree() || !IsOpen) return;
         if (error is null)
         {
             Close();

@@ -14,6 +14,13 @@ internal sealed partial class ResultOverlay() : DesignedOverlay(shortHeight: 180
     /// <summary>The frame of the large button needs more height than this button has, so the whole button is made smaller.</summary>
     private const float ButtonScale = 0.8f;
 
+    /// <summary>The screen gets bright, the pawns jump onto the podium, and then the players come in one after another.</summary>
+    private const float AppearSeconds = 0.25f, RowSeconds = 0.25f, NextRow = 0.07f;
+    /// <summary>The pawns do not wait until everything is bright, and the players until the last pawn stands.</summary>
+    private const float PawnsAt = 0.15f, RowsAt = PawnsAt + PawnPodium.AllJumpsSeconds - 0.15f;
+
+    private readonly Motion _motion = new();
+
     private readonly TextureRect _background = Look.Picture(null, default, TextureRect.StretchModeEnum.KeepAspectCovered);
     private readonly Rays _rays = new();
     private readonly Label _title = HudStyle.Outlined(HudStyle.Text(TextSize.Result, HorizontalAlignment.Center), 44);
@@ -44,6 +51,7 @@ internal sealed partial class ResultOverlay() : DesignedOverlay(shortHeight: 180
         _ornament.Texture = Look.Ui(UiNames.Ornament);
         HudStyle.Sized(_menu, TextSize.LargeButton);
 
+        AddChild(_motion);
         AddChild(_background);
         _background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(_rays);
@@ -81,6 +89,26 @@ internal sealed partial class ResultOverlay() : DesignedOverlay(shortHeight: 180
         }
         Arrange();
         Visible = true;
+        UiSound.Play(this, lost ? SoundNames.Defeat : SoundNames.Victory);
+        Appear();
+    }
+
+    private void Appear()
+    {
+        _podium.JumpIn(PawnsAt);
+        var seconds = RowsAt + RowSeconds + NextRow * _rows.Count;
+        _motion.Play(seconds, t =>
+        {
+            var time = t * seconds;
+            Motion.Fade(this, Motion.Part(time, 0, AppearSeconds));
+            // The button comes after the last player.
+            foreach (var (part, i) in _rows.Append<Control>(_menu).Select((part, i) => (part, i)))
+            {
+                var came = Motion.Slow(Motion.Part(time, RowsAt + i * NextRow, RowsAt + i * NextRow + RowSeconds));
+                Motion.Fade(part, came);
+                Motion.Shift(part, (part == _menu ? Vector2.Down * Spacing.Sections : Vector2.Right * DesignWidth / 2) * (1 - came));
+            }
+        });
     }
 
     /// <summary>The overlay covers the whole screen, and its parent is the area safe for texts and buttons.</summary>

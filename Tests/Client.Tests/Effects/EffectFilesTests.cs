@@ -17,11 +17,13 @@ public sealed class EffectFilesTests
         .. Abilities.All.Select(EffectNames.Ability), .. Commanders.All.Select(EffectNames.Commander),
     ];
 
+    private static readonly string[] Interface = [.. typeof(SoundNames).GetFields().Select(field => (string)field.GetRawConstantValue()!)];
+
     [Fact]
     public void Effect_scenes_match_the_contracts() => AssertNames(Effects.Concat(EffectNames.StatusLoops.Select(EffectNames.Status)), AssetFolders.Effects, ".tscn");
 
     [Fact]
-    public void Sounds_match_the_contracts() => AssertNames(Effects.Append(SoundNames.ButtonPress), AssetFolders.Sounds, ".wav");
+    public void Sounds_match_the_contracts() => AssertNames(Effects.Concat(Interface), AssetFolders.Sounds, ".wav");
 
     [Fact]
     public void Import_settings_are_committed()
