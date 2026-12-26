@@ -41,21 +41,29 @@ def _cloud(x, y, w, color, opacity):
             f'<rect x="{x + w * .3:.0f}" y="{y + 24}" width="{w * .55:.0f}" height="26" rx="13"/></g>')
 
 
-def menu_parts():
-    """Returns (body, defs). The windows of the shop show the same view."""
-    rnd = random.Random(5)
-    sky = [(0, "#1b1133"), (.22, "#432563"), (.36, "#8a3f73"), (.45, "#d9694a"), (.53, "#ffb36b")]
-    defs = ('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in sky)
+def _star(x, y, size, opacity):
+    return (f'<path d="M{x:.0f} {y - size * 1.6:.1f}L{x + size * .5:.1f} {y:.1f}L{x:.0f} {y + size * 1.6:.1f}L{x - size * .5:.1f} {y:.1f}Z" '
+            f'fill="#ffeed2" opacity="{opacity:.2f}"/>')
+
+
+def _landscape_defs(sky):
+    return ('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in sky)
             + '</linearGradient><radialGradient id="rune"><stop offset="0" stop-color="#ffb36b" stop-opacity=".45"/>'
               '<stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></radialGradient>'
               '<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1133" stop-opacity="0"/>'
               '<stop offset="1" stop-color="#1b1133"/></linearGradient>')
+
+
+def menu_parts():
+    """Returns (body, defs). The windows of the shop show the same view."""
+    rnd = random.Random(5)
+    sky = [(0, "#1b1133"), (.22, "#432563"), (.36, "#8a3f73"), (.45, "#d9694a"), (.53, "#ffb36b")]
+    defs = _landscape_defs(sky)
     body = f'<rect width="{W}" height="{H}" fill="url(#sky)"/>'
     for _ in range(46):
         x, y = rnd.random() * W, rnd.random() ** 1.4 * 900
         s = rnd.choice([3, 4, 5, 8]) * (1 - y / 1500)
-        body += (f'<path d="M{x:.0f} {y - s * 1.6:.1f}L{x + s * .5:.1f} {y:.1f}L{x:.0f} {y + s * 1.6:.1f}L{x - s * .5:.1f} {y:.1f}Z" '
-                 f'fill="#ffeed2" opacity="{.9 - y / 1300:.2f}"/>')
+        body += _star(x, y, s, .9 - y / 1300)
 
     land = "".join(f'<circle cx="540" cy="1330" r="{r}" fill="#ffc98a" opacity="{o}"/>' for r, o in [(560, .12), (440, .16), (330, .25)])
     land += '<circle cx="540" cy="1330" r="235" fill="#ffe2b0"/>'
@@ -87,22 +95,22 @@ def runes():
     return svg(W, H, f'<rect width="{W}" height="{H}" fill="#231640"/>' + _rune_pattern())
 
 
-def bricks():
-    """A straight brick wall in the colors of the shop, behind the room of friends. It is quiet, because blocks lie over it."""
-    stone, light, dark, joint, edge = "#2f6468", "#3a7476", "#28585c", "#1d4549", "#5a9a96"
-    width, height, gap, cut = 216, 100, 8, 10
+def room():
+    """The landscape of the menu later in the evening, behind the room of friends. The sky is dark and calm behind the blocks, and the sun goes
+    down in the free place between them and the button."""
     rnd = random.Random(5)
-    body = f'<rect width="{W}" height="{H}" fill="{joint}"/>'
-    for row in range(H // height):
-        for column in range(-1, W // width + 1):
-            x, y = column * width + row % 2 * width // 2, row * height
-            left, right, top, bottom = x + gap / 2, x + width - gap / 2, y + gap / 2, y + height - gap / 2
-            fill = rnd.choices((stone, light, dark), (5, 2, 2))[0]
-            body += (f'<path d="M{left + cut} {top}H{right - cut}L{right} {top + cut}V{bottom - cut}L{right - cut} {bottom}H{left + cut}L{left} {bottom - cut}V{top + cut}Z" fill="{fill}"/>'
-                     f'<path d="M{left + cut} {top + 3}H{right - cut}" stroke="{edge}" stroke-width="4" stroke-opacity=".4" stroke-linecap="round"/>')
-    defs = ('<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">'
-            + "".join(f'<stop offset="{o}" stop-color="{OUTLINE}" stop-opacity="{a}"/>' for o, a in ((0, .45), (.35, .12), (.65, .12), (1, .6))) + "</linearGradient>")
-    return svg(W, H, body + f'<rect width="{W}" height="{H}" fill="url(#shade)"/>', defs)
+    sky = [(0, "#1b1133"), (.35, "#35205c"), (.55, "#6d3470"), (.66, "#b9566a"), (.74, "#f0905c")]
+    defs = _landscape_defs(sky)
+    body = f'<rect width="{W}" height="{H}" fill="url(#sky)"/>'
+    for _ in range(70):
+        x, y = rnd.random() * W, rnd.random() * 1200
+        body += _star(x, y, rnd.choice([3, 4, 5, 8]), .8 - .5 * y / 1200)
+    body += "".join(f'<circle cx="540" cy="1650" r="{r}" fill="#ffc98a" opacity="{o}"/>' for r, o in [(620, .08), (460, .12), (330, .2)])
+    body += '<circle cx="540" cy="1650" r="215" fill="#ffd9a0"/>'
+    body += _mountains(rnd, 1690, 110, 10, "#8c3f68", "#b9566a") + _mountains(rnd, 1790, 90, 8, "#64305f", "#864065") + _hill(1880, 30, .4, 1.1, "#4a2756")
+    body += _stone(92, 1960, 130, 360, -5, 3, 1) + _stone(988, 1960, 136, 380, 6, 6, -1)
+    body += _hill(1975, 24, 2.6, .9, "#331d4a") + _hill(2080, 24, 4.4, 1.2, "#25163c")
+    return svg(W, H, body + f'<rect y="1900" width="{W}" height="500" fill="url(#fade)"/>', defs)
 
 
 def loadout():

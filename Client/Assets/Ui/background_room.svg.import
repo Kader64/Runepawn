@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmx61pm0uhyb7"
-path="res://.godot/imported/background_bricks.svg-32ca1faac8d59c03e824f59808e8567e.ctex"
+uid="uid://b8kgt5jhuksky"
+path="res://.godot/imported/background_room.svg-54153106af1edc8539072713fae2a8a8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Ui/background_bricks.svg"
-dest_files=["res://.godot/imported/background_bricks.svg-32ca1faac8d59c03e824f59808e8567e.ctex"]
+source_file="res://Assets/Ui/background_room.svg"
+dest_files=["res://.godot/imported/background_room.svg-54153106af1edc8539072713fae2a8a8.ctex"]
 
 [params]
 

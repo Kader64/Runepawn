@@ -98,8 +98,8 @@ public static class UiNames
     public const string BackgroundLoadout = "background_loadout.svg";
     /// <summary>The runes of the loadout without its light, behind many blocks of text.</summary>
     public const string BackgroundRunes = "background_runes.svg";
-    /// <summary>A brick wall in the colors of the shop, behind the room of friends.</summary>
-    public const string BackgroundBricks = "background_bricks.svg";
+    /// <summary>The landscape of the menu later in the evening, behind the room of friends.</summary>
+    public const string BackgroundRoom = "background_room.svg";
     public const string BackgroundMatch = "background_match.svg";
 
     /// <summary>The name of the game.</summary>
