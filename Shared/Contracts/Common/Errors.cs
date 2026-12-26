@@ -44,6 +44,16 @@ public enum ErrorCode
     /// <summary>The player left matches too often and must wait for <see cref="Error.RetryAfterMs"/>.</summary>
     SearchBlocked,
 
+    // Rooms
+    /// <summary>No room has this code, or it is not a code at all.</summary>
+    RoomNotFound,
+    RoomFull,
+    AlreadyInRoom,
+    NotInRoom,
+    NotRoomOwner,
+    /// <summary>Not everyone in the room is ready, or somebody has just changed their loadout to an incomplete one.</summary>
+    RoomNotReady,
+
     // Match
     MatchNotFound,
     NotMatchParticipant,

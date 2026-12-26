@@ -21,7 +21,7 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 | `IPlayerDirectory` | Identity | GameSession, Matchmaking |
 | `ILoadoutService` | Loadout | Host, Matchmaking, GameSession, Economy |
 | `IEconomyService` | Economy | Host |
-| `IMatchmakingService` | Matchmaking | Host |
+| `IMatchmakingService`, `IRoomService` | Matchmaking | Host |
 | `IStatisticsService` | Statistics | Host |
 | `IGameSessionService` | GameSession | Host |
 | `IMatchArchive` | GameSession | Statistics |
@@ -29,14 +29,14 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 | `IBotPlayer` | Bot | GameSession |
 | `IClientEventBus`, `IScreenNavigator`, `ILocalizer` | App | client modules |
 | `ISettingsStore` | Menu | App, client modules |
-| `ISessionClient`, `ILoadoutClient`, `IEconomyClient`, `IProfileClient`, `IMatchmakingClient`, `IMatchClient` | Network | client modules |
+| `ISessionClient`, `ILoadoutClient`, `IEconomyClient`, `IProfileClient`, `IMatchmakingClient`, `IRoomClient`, `IMatchClient` | Network | client modules |
 | `IScreen` | Menu, LoadoutView, MatchView | App |
 | `IBackButtonHandler` (optional) | any screen | App |
 
 ## From the Play button to the end of a match
 
 1. The client calls `JoinQueue`. Matchmaking checks the loadout and sends `SearchStarted`.
-2. Matchmaking gathers the players of the mode and publishes `MatchFound`. In a four-player search everyone waiting gets `SearchProgress`. A bot match is found at once.
+2. Matchmaking gathers the players of the mode and publishes `MatchFound`. In a four-player search everyone waiting gets `SearchProgress`. After a while they can start with fewer players (`StartNow`), and later bots take the free places. A bot match is found at once.
 3. GameSession fetches the loadouts, creates the game through `IGameRules` and sends `MatchReady`. On an error it publishes `MatchCreationFailed`, and Matchmaking sends `SearchFailed`.
 4. The client calls `JoinMatch` and receives `MatchSnapshot`. It returns after a disconnection the same way.
 5. The active player receives an `ActionPrompt` with a number and the list of legal actions, and answers with `SubmitAction` carrying that number.
@@ -45,6 +45,10 @@ The shared language of the Runepawn modules: ids, messages, events, error codes 
 8. Economy pays the players, sends each of them `MatchRewarded` and publishes `MatchPaid`. Statistics saves the match for the profile.
 
 A player who calls `LeaveMatch` is out at once. GameSession publishes `PlayerLeftMatch`, and Matchmaking lets the player search again or blocks the search for a while: `JoinQueue` then returns `SearchBlocked` with `RetryAfterMs`.
+
+## Rooms for friends
+
+A player calls `CreateRoom` and gives its code to friends, who call `JoinRoom`. Everyone in the room gets `RoomChanged` after each change, and every player who connects gets it too, with `null` when they are in no room. When all have called `SetReady`, the owner calls `StartRoom` and Matchmaking publishes `MatchFound` with the mode `Friends`. From there the match is like any other. After it the players are in the same room again.
 
 ## Rules for modules
 
