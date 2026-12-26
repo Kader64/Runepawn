@@ -405,7 +405,7 @@ def head_inferno(mats):
 
 
 def head_soul_collector(mats):
-    """A stern skull in a wide hood. Only big shapes: the eyes, the nose and a smooth jaw."""
+    """A stern skull in a wide hood. Only big shapes: the eyes, the nose and a wide grin."""
     b = Builder("Head_SoulCollector", mats)
     bone, socket = srgb("#f1ebdc"), srgb("#101722")
     hood, hood_dark = srgb("#2f5560"), srgb("#142a35")
@@ -415,17 +415,19 @@ def head_soul_collector(mats):
     fur_ring(b, 9, .10, .295, .15, .000, .115, .030, lambda i, a: hood_dark if i % 2 else hood, bend=.03)
 
     b.transform = tilted
-    # Skull with a smooth, closed jaw.
-    c, r = (0, 0, .345), (.232, .215, .205)
+    # Skull with a smooth jaw and one wide, dark grin.
+    c, r = (0, 0, .350), (.232, .215, .200)
+    jaw, jaw_size = (0, -.020, .208), (.176, .190, .134)
     b.add(*ball(c, r, 22, 12), PAINTED, bone, sharp=80)
-    b.add(*ball((0, -.020, .205), (.150, .172, .112), 18, 10), PAINTED, bone, sharp=80)
-    b.add(*tuft((0, -.196, .205), (0, -.216, .280), .044, .020, (0, -1, 0)), PAINTED, socket, sharp=80)
+    b.add(*ball(jaw, jaw_size, 20, 12), PAINTED, bone, sharp=80)
+    b.add(*tuft((0, -.202, .252), (0, -.222, .315), .040, .020, (0, -1, 0)), PAINTED, socket, sharp=80)
+    b.add(*band(jaw, jaw_size, .146, lambda u: .146 + .092 * u * u, lambda u: .198 + .046 * u * u, .006, 14, 2), PAINTED, socket, sharp=80)
     # Slanted sockets, flat at the top like an angry brow, with the light of a soul.
     steps = 14
     rim = [(math.cos(t), math.sin(t)) for t in (2 * math.pi * k / steps for k in range(steps))]
     rim = [(.090 * x, .078 * (.55 * y if y > 0 else y), .004) for x, y in rim]
     for side in (1, -1):
-        at, n = on_ball(c, r, .096, .330)
+        at, n = on_ball(c, r, .096, .368)
         m = Matrix.Scale(side, 4, (1, 0, 0)) @ frame(at, n, (0, 0, 1)) @ Matrix.Rotation(math.radians(24), 4, "Z")
         b.add(rim + [(0, -.008, .016)], [(k, (k + 1) % steps, steps) for k in range(steps)], PAINTED, socket, matrix=m, solid=.012, sharp=80)
         b.add(*ball((-.006, -.014, .018), (.036, .030, .014), 10, 6), RUNE, WHITE, matrix=m, sharp=80)
