@@ -11,6 +11,8 @@ internal enum SearchState
     Joining,
     Searching,
     Cancelling,
+    /// <summary>Leaving the queue for a match with a bot.</summary>
+    Switching,
     /// <summary>The match screen is about to replace the menu.</summary>
     Found,
 }
@@ -21,13 +23,14 @@ internal enum SearchState
 /// </summary>
 internal sealed class MatchSearch : IDisposable
 {
-    /// <summary>After this time the player is told that the search takes longer than usual. It still goes on.</summary>
-    public static readonly TimeSpan SlowAfter = TimeSpan.FromSeconds(60);
+    /// <summary>After this time the player hears what else they can do. The search still goes on.</summary>
+    public static readonly TimeSpan OfferAfter = TimeSpan.FromSeconds(10);
 
     private readonly IMatchmakingClient _matchmaking;
     private readonly TimeProvider _time;
     private readonly IDisposable[] _subscriptions;
     private long? _startedAt;
+    private long _progressAt;
     private bool _disposed;
 
     public MatchSearch(IMatchmakingClient matchmaking, IClientEventBus events, TimeProvider time)
@@ -59,7 +62,22 @@ internal sealed class MatchSearch : IDisposable
     /// <summary>Who waits for the same match, in a search for more than one opponent.</summary>
     public SearchProgress? Progress { get; private set; }
 
-    public bool IsSlow => Elapsed >= SlowAfter;
+    /// <summary>Nobody has come for a duel yet, so the player may take a bot instead.</summary>
+    public bool OffersBot => State == SearchState.Searching && Mode == GameMode.Duel1v1 && Elapsed >= OfferAfter;
+
+    /// <summary>The others who wait may start without the missing players.</summary>
+    public bool OffersStart => State == SearchState.Searching && Progress?.ReadyToStart is not null;
+
+    /// <summary>Until bots take the free places. <c>null</c> when they will not, or when it is too early to talk about it.</summary>
+    public TimeSpan? BotsJoinIn
+    {
+        get
+        {
+            if (State != SearchState.Searching || Elapsed < OfferAfter || Progress?.BotsJoinInMs is not { } left) return null;
+            var time = TimeSpan.FromMilliseconds(left) - _time.GetElapsedTime(_progressAt);
+            return time > TimeSpan.Zero ? time : TimeSpan.Zero;
+        }
+    }
 
     /// <param name="bots">Number of opponents in <see cref="GameMode.BotMatch"/>.</param>
     public async Task StartAsync(GameMode mode, int bots = 0)
@@ -106,6 +124,34 @@ internal sealed class MatchSearch : IDisposable
         }
     }
 
+    /// <summary>Agrees to start with those who already wait.</summary>
+    public async Task StartNowAsync()
+    {
+        if (!OffersStart) return;
+        var result = await _matchmaking.StartNowAsync();
+        // Refused as invalid when someone has just left or joined. The next message about the search says what is offered now.
+        if (_disposed || State != SearchState.Searching || result.Error?.Code is null or ErrorCode.InvalidRequest) return;
+        Set(State, result.Error);
+    }
+
+    /// <summary>Leaves the queue and plays with one bot. An opponent found in the meantime is played instead.</summary>
+    public async Task PlayWithBotAsync()
+    {
+        if (!OffersBot) return;
+        Set(SearchState.Switching);
+        var result = await _matchmaking.LeaveQueueAsync();
+        if (_disposed || State != SearchState.Switching) return;
+
+        if (result.Error?.Code is not (null or ErrorCode.NotInQueue))
+        {
+            Set(SearchState.Searching, result.Error);
+            return;
+        }
+        // Without a message, so that the menu does not show for a moment.
+        State = SearchState.Idle;
+        await StartAsync(GameMode.BotMatch, 1);
+    }
+
     public void ClearError()
     {
         if (Error is not null) Set(State);
@@ -127,7 +173,7 @@ internal sealed class MatchSearch : IDisposable
     private void OnProgress(SearchProgress progress)
     {
         if (State is not (SearchState.Joining or SearchState.Searching)) return;
-        Progress = progress;
+        (Progress, _progressAt) = (progress, _time.GetTimestamp());
         Set(State, Error);
     }
 
@@ -139,7 +185,7 @@ internal sealed class MatchSearch : IDisposable
 
     private void OnFailed(Error error)
     {
-        if (State is SearchState.Joining or SearchState.Searching or SearchState.Cancelling) Set(SearchState.Idle, error);
+        if (State is SearchState.Joining or SearchState.Searching or SearchState.Cancelling or SearchState.Switching) Set(SearchState.Idle, error);
     }
 
     // Also when idle: the server may have paired the player just before the cancellation reached it.

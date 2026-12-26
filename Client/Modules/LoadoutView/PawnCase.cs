@@ -130,7 +130,6 @@ internal sealed partial class PawnCase : Control
         public const int Width = 246;
         /// <summary>How far the gold frame of a place to choose reaches out from the card.</summary>
         private const int Rim = 8;
-        private const float SmallCard = 0.6f, Overshoot = 1.9f;
 
         private readonly Panel _frame = new() { ThemeTypeVariation = ThemeVariations.CaseSlotChosenPanel, MouseFilter = MouseFilterEnum.Ignore };
         private TextureRect _recess = null!;
@@ -159,9 +158,7 @@ internal sealed partial class PawnCase : Control
         {
             // The pawn may already be gone again.
             if (_card is null) return;
-            var came = Motion.Part(t, wait / (wait + Motion.PlaceSeconds), 1);
-            Motion.Fade(_card, Mathf.Min(came * 3, 1));
-            Motion.Shift(_card, Vector2.Zero, Mathf.Lerp(SmallCard, 1, Motion.Settle(came, Overshoot)));
+            Motion.Arrive(_card, Motion.Part(t, wait / (wait + Motion.PlaceSeconds), 1));
         });
 
         public void Show(PawnDefinition? pawn, PawnSetId? set, bool highlighted)

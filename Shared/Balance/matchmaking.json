@@ -1,0 +1,5 @@
+{
+  "startNowAfterSeconds": 10,
+  "botsJoinAfterSeconds": 30,
+  "roomPlaceKeptMinutes": 5
+}

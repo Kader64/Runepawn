@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://Ui/Avatar.cs" id="avatar"]
 [ext_resource type="Script" path="res://Modules/Menu/HomeScreen.cs" id="1"]
@@ -29,6 +29,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Ui/icon_shop_chosen.svg" id="26"]
 [ext_resource type="Script" path="res://Ui/ActionButton.cs" id="27"]
 [ext_resource type="Script" path="res://Ui/CardButton.cs" id="28"]
+[ext_resource type="Script" path="res://Modules/Menu/Controls/RoomPage.cs" id="29"]
+[ext_resource type="Script" path="res://Modules/Menu/Controls/FriendsWindow.cs" id="30"]
 
 [node name="HomeScreen" type="Control"]
 layout_mode = 3
@@ -82,16 +84,26 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="BattlePage" type="Container" parent="Pager"]
+[node name="Battle" type="Control" parent="Pager"]
 anchors_preset = 0
+mouse_filter = 2
+
+[node name="BattlePage" type="Container" parent="Pager/Battle"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("6")
 
-[node name="Player" type="Button" parent="Pager/BattlePage"]
+[node name="Player" type="Button" parent="Pager/Battle/BattlePage"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("28")
 
-[node name="Sign" type="PanelContainer" parent="Pager/BattlePage/Player"]
+[node name="Sign" type="PanelContainer" parent="Pager/Battle/BattlePage/Player"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -101,14 +113,14 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"PlayerPanel"
 
-[node name="Avatar" type="Control" parent="Pager/BattlePage/Player"]
+[node name="Avatar" type="Control" parent="Pager/Battle/BattlePage/Player"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_right = 132.0
 offset_bottom = 132.0
 script = ExtResource("avatar")
 
-[node name="PlayerName" type="Label" parent="Pager/BattlePage/Player"]
+[node name="PlayerName" type="Label" parent="Pager/Battle/BattlePage/Player"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 156.0
@@ -121,7 +133,7 @@ theme_override_font_sizes/font_size = 52
 vertical_alignment = 1
 text_overrun_behavior = 3
 
-[node name="Status" type="Label" parent="Pager/BattlePage/Player"]
+[node name="Status" type="Label" parent="Pager/Battle/BattlePage/Player"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 156.0
@@ -133,56 +145,56 @@ theme_override_font_sizes/font_size = 38
 text = "menu.home.guest"
 vertical_alignment = 1
 
-[node name="Crowns" type="Panel" parent="Pager/BattlePage"]
+[node name="Crowns" type="Panel" parent="Pager/Battle/BattlePage"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("24")
 
-[node name="Runes" type="Panel" parent="Pager/BattlePage"]
+[node name="Runes" type="Panel" parent="Pager/Battle/BattlePage"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("24")
 Currency = 1
 
-[node name="Logo" type="TextureRect" parent="Pager/BattlePage"]
+[node name="Logo" type="TextureRect" parent="Pager/Battle/BattlePage"]
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("7")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Ornament" type="TextureRect" parent="Pager/BattlePage"]
+[node name="Ornament" type="TextureRect" parent="Pager/Battle/BattlePage"]
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("8")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Showcase" type="AspectRatioContainer" parent="Pager/BattlePage"]
+[node name="Showcase" type="AspectRatioContainer" parent="Pager/Battle/BattlePage"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("9")
 
-[node name="Mode" type="Button" parent="Pager/BattlePage"]
+[node name="Mode" type="Button" parent="Pager/Battle/BattlePage"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("18")
 
-[node name="Play" type="Button" parent="Pager/BattlePage"]
+[node name="Play" type="Button" parent="Pager/Battle/BattlePage"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PrimaryLargeButton"
 script = ExtResource("27")
 text = "menu.home.play"
 
-[node name="Block" type="PanelContainer" parent="Pager/BattlePage"]
+[node name="Block" type="PanelContainer" parent="Pager/Battle/BattlePage"]
 unique_name_in_owner = true
 layout_mode = 2
 visible = false
 script = ExtResource("22")
 
-[node name="PlayNote" type="Label" parent="Pager/BattlePage"]
+[node name="PlayNote" type="Label" parent="Pager/Battle/BattlePage"]
 unique_name_in_owner = true
 layout_mode = 2
 visible = false
@@ -190,30 +202,41 @@ theme_type_variation = &"NoteLabel"
 text = "menu.home.blocked"
 horizontal_alignment = 1
 
-[node name="Notice" type="PanelContainer" parent="Pager/BattlePage"]
+[node name="Notice" type="PanelContainer" parent="Pager/Battle/BattlePage"]
 unique_name_in_owner = true
 layout_mode = 2
 visible = false
 theme_type_variation = &"CardPanel"
 
-[node name="Texts" type="VBoxContainer" parent="Pager/BattlePage/Notice"]
+[node name="Texts" type="VBoxContainer" parent="Pager/Battle/BattlePage/Notice"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Error" type="Label" parent="Pager/BattlePage/Notice/Texts"]
+[node name="Error" type="Label" parent="Pager/Battle/BattlePage/Notice/Texts"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ErrorLabel"
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="FixLoadout" type="Button" parent="Pager/BattlePage/Notice/Texts"]
+[node name="FixLoadout" type="Button" parent="Pager/Battle/BattlePage/Notice/Texts"]
 unique_name_in_owner = true
 layout_mode = 2
 visible = false
 custom_minimum_size = Vector2(0, 120)
 size_flags_horizontal = 4
 text = "menu.home.fix_loadout"
+
+[node name="RoomPage" type="Container" parent="Pager/Battle"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("29")
 
 [node name="SettingsPage" type="Control" parent="Pager"]
 unique_name_in_owner = true
@@ -408,14 +431,12 @@ text = "0:00"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SearchSlow" type="Label" parent="SearchOverlay/Page"]
+[node name="SearchNote" type="Label" parent="SearchOverlay/Page"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"NoteLabel"
 theme_override_font_sizes/font_size = 44
-modulate = Color(1, 1, 1, 0)
 autowrap_mode = 2
-text = "menu.search.slow"
 horizontal_alignment = 1
 
 [node name="SearchPlayers" type="Control" parent="SearchOverlay/Page"]
@@ -432,6 +453,13 @@ theme_type_variation = &"ErrorLabel"
 autowrap_mode = 2
 horizontal_alignment = 1
 
+[node name="Offer" type="Button" parent="SearchOverlay/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+theme_type_variation = &"PrimaryLargeButton"
+text = "menu.search.start_now"
+
 [node name="Cancel" type="Button" parent="SearchOverlay/Page"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -441,3 +469,7 @@ text = "menu.search.cancel"
 [node name="Modes" type="CanvasLayer" parent="."]
 unique_name_in_owner = true
 script = ExtResource("17")
+
+[node name="Friends" type="CanvasLayer" parent="."]
+unique_name_in_owner = true
+script = ExtResource("30")

@@ -68,14 +68,17 @@ internal sealed partial class MenuDemo : Control
                 if (CommandLine.Value("search-for") is not null)
                     ((Button)modes.FindChild("ChooseMode", owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
             };
-            // Two others are already waiting.
+            // Two others are already waiting, and one of them wants to start.
             _harness.Events.Subscribe<SearchStarted>(e =>
             {
-                if (e.Mode == GameMode.FourPlayers)
-                    _harness.Events.Publish(new SearchProgress(
-                        [new PlayerSummary(PlayerId.New(), "Bartek"), new PlayerSummary(PlayerId.New(), "Mira"), FakeServer.Player], 4));
+                if (e.Mode != GameMode.FourPlayers) return;
+                var bartek = new PlayerSummary(PlayerId.New(), "Bartek");
+                var offered = double.TryParse(CommandLine.Value("search-for"), out var lasted) && lasted >= MatchSearch.OfferAfter.TotalSeconds;
+                _harness.Events.Publish(new SearchProgress([bartek, FakeServer.Friend, FakeServer.Player], 4, offered ? [bartek.Player] : null, 30_000));
             });
         }
+        // After the login, which clears the room.
+        if (CommandLine.Value("room") is { } room) GetTree().CreateTimer(1).Timeout += () => server.SendRoom(DemoRoom(room));
         if (CommandLine.Value("press") is { } button)
             GetTree().CreateTimer(1).Timeout += () => _harness.Find<Button>(button).EmitSignal(BaseButton.SignalName.Pressed);
 
@@ -101,6 +104,19 @@ internal sealed partial class MenuDemo : Control
         };
 
         _harness.Navigator.Show(Enum.TryParse<ScreenId>(CommandLine.Value("screen"), out var screen) ? screen : ScreenId.Loading);
+    }
+
+    private static Room DemoRoom(string kind)
+    {
+        var own = FakeServer.OwnRoom();
+        var bartek = new PlayerSummary(PlayerId.New(), "Bartek");
+        return kind switch
+        {
+            "member" => own with { Owner = FakeServer.Friend.Player, Members = [new(FakeServer.Friend, RoomMemberState.Ready), new(FakeServer.Player, RoomMemberState.NotReady), new(bartek, RoomMemberState.Away)] },
+            "ready" => own with { Members = [.. own.Members, new(FakeServer.Friend, RoomMemberState.Ready), new(bartek, RoomMemberState.Ready)], Bots = 1, CanStart = true },
+            "waiting" => own with { Members = [.. own.Members, new(FakeServer.Friend, RoomMemberState.NotReady)], Bots = 1 },
+            _ => own,
+        };
     }
 
     public override void _Process(double delta) => _harness.Time.Advance(TimeSpan.FromSeconds(delta));

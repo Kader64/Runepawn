@@ -15,16 +15,16 @@ internal sealed class PlayerHub(
     PlayerConnections connections,
     IServerEventBus events,
     Module<IMatchmakingService> matchmaking,
+    Module<IRoomService> rooms,
     Module<IGameSessionService> matches) : Hub
 {
     private PlayerId Player => Context.User.GetPlayerId();
     private ConnectionCalls Calls => (ConnectionCalls)Context.Items[typeof(ConnectionCalls)]!;
 
-    public override Task OnConnectedAsync()
+    public override async Task OnConnectedAsync()
     {
         Context.Items[typeof(ConnectionCalls)] = new ConnectionCalls();
-        connections.Add(Player);
-        return Task.CompletedTask;
+        if (connections.AddAndCheckFirst(Player)) await events.PublishAsync(new PlayerConnected(Player));
     }
 
     public override async Task OnDisconnectedAsync(Exception? exception)
@@ -43,6 +43,38 @@ internal sealed class PlayerHub(
     [HubMethodName(GameHub.LeaveQueue)]
     public Task<HubReply> LeaveQueue(LeaveQueueRequest request) =>
         Calls.RunAsync(() => matchmaking.Service.LeaveQueueAsync(Player));
+
+    [HubMethodName(GameHub.StartNow)]
+    public Task<HubReply> StartNow(StartNowRequest request) =>
+        Calls.RunAsync(() => matchmaking.Service.StartNowAsync(Player));
+
+    [HubMethodName(GameHub.CreateRoom)]
+    public Task<HubReply> CreateRoom(CreateRoomRequest request) =>
+        Calls.RunAsync(() => rooms.Service.CreateRoomAsync(Player));
+
+    [HubMethodName(GameHub.JoinRoom)]
+    public Task<HubReply> JoinRoom(JoinRoomRequest request) =>
+        Calls.RunAsync(() => rooms.Service.JoinRoomAsync(Player, request));
+
+    [HubMethodName(GameHub.LeaveRoom)]
+    public Task<HubReply> LeaveRoom(LeaveRoomRequest request) =>
+        Calls.RunAsync(() => rooms.Service.LeaveRoomAsync(Player));
+
+    [HubMethodName(GameHub.SetReady)]
+    public Task<HubReply> SetReady(SetReadyRequest request) =>
+        Calls.RunAsync(() => rooms.Service.SetReadyAsync(Player, request));
+
+    [HubMethodName(GameHub.SetRoomBots)]
+    public Task<HubReply> SetRoomBots(SetRoomBotsRequest request) =>
+        Calls.RunAsync(() => rooms.Service.SetBotsAsync(Player, request));
+
+    [HubMethodName(GameHub.RemoveFromRoom)]
+    public Task<HubReply> RemoveFromRoom(RemoveFromRoomRequest request) =>
+        Calls.RunAsync(() => rooms.Service.RemovePlayerAsync(Player, request));
+
+    [HubMethodName(GameHub.StartRoom)]
+    public Task<HubReply> StartRoom(StartRoomRequest request) =>
+        Calls.RunAsync(() => rooms.Service.StartRoomAsync(Player));
 
     [HubMethodName(GameHub.JoinMatch)]
     public Task<HubReply> JoinMatch(JoinMatchRequest request) =>

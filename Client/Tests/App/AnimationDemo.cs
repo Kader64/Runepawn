@@ -9,6 +9,7 @@ using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Economy;
+using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Loadout;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
@@ -18,7 +19,8 @@ namespace Runepawn.Client.Tests.App;
 /// <summary>
 /// Plays the animations of the menu one after another, on the real screens without a server, and quits. To film it:
 /// <c>godot --path Client --write-movie /tmp/menu.avi --fixed-fps 30 res://Tests/App/animation_demo.tscn -- --lang=pl</c>.
-/// The film has the size of the window from the project settings. The animations of a match are filmed with <c>match_demo.tscn</c>.
+/// <c>--part=friends</c> shows a room of friends and the search for four players instead. The film has the size of the
+/// window from the project settings. The animations of a match are filmed with <c>match_demo.tscn</c>.
 /// </summary>
 internal sealed partial class AnimationDemo : Control
 {
@@ -28,6 +30,7 @@ internal sealed partial class AnimationDemo : Control
     private readonly Menu.ManualTime _time = new();
     private readonly FakeMatchServer _matches = new();
     private readonly Control _host = new() { Name = "Host" };
+    private Menu.FakeServer _server = null!;
     private ServiceProvider _services = null!;
     private ScreenNavigator _navigator = null!;
 
@@ -44,7 +47,9 @@ internal sealed partial class AnimationDemo : Control
         try
         {
             Prepare();
-            await PlayAsync();
+            _navigator.Show(ScreenId.Loading);
+            await Seconds(2.5);
+            await (CommandLine.Value("part") == "friends" ? PlayFriendsAsync() : PlayMenuAsync());
             GetTree().Quit();
         }
         catch (Exception exception)
@@ -70,7 +75,7 @@ internal sealed partial class AnimationDemo : Control
         var localizer = new Localizer();
         localizer.Load(registry.TranslationFolders);
 
-        var player = new Menu.FakeServer(_events) { CurrentPlayer = Menu.FakeServer.Player };
+        _server = new Menu.FakeServer(_events) { CurrentPlayer = Menu.FakeServer.Player };
         var loadouts = new FakeLoadoutClient();
         FakeServices.AddMorePawns(loadouts);
         FakeServices.AddSets(loadouts);
@@ -78,8 +83,9 @@ internal sealed partial class AnimationDemo : Control
             .AddSingleton<IClientEventBus>(_events)
             .AddSingleton<IScreenNavigator>(_navigator)
             .AddSingleton<ILocalizer>(localizer)
-            .AddSingleton<ISessionClient>(player)
-            .AddSingleton<IMatchmakingClient>(player)
+            .AddSingleton<ISessionClient>(_server)
+            .AddSingleton<IMatchmakingClient>(_server)
+            .AddSingleton<IRoomClient>(_server)
             .AddSingleton<ILoadoutClient>(loadouts)
             .AddSingleton<IEconomyClient>(new DemoEconomy())
             .AddSingleton<IProfileClient>(new ProfileView.FakeServer())
@@ -91,11 +97,8 @@ internal sealed partial class AnimationDemo : Control
         Localizer.Use(CommandLine.Value("lang") == "pl" ? Language.Polish : Language.English);
     }
 
-    private async Task PlayAsync()
+    private async Task PlayMenuAsync()
     {
-        _navigator.Show(ScreenId.Loading);
-        await Seconds(2.5);
-
         Press("Mode");
         await Seconds(1.2);
         _navigator.HandleBackButton();
@@ -126,6 +129,64 @@ internal sealed partial class AnimationDemo : Control
 
         Press("Play");
         await Seconds(2);
+        await FindMatchAsync();
+    }
+
+    private async Task PlayFriendsAsync()
+    {
+        var friend = Menu.FakeServer.Friend;
+        var bartek = new PlayerSummary(PlayerId.New(), "Bartek");
+        Choose(GameMode.Friends);
+        Press("Play");
+        await Seconds(1);
+        PressIn("CreateRoom");
+        await Seconds(1.5);
+        Press("CopyCode");
+        await Seconds(1.2);
+
+        var room = Menu.FakeServer.OwnRoom();
+        await Change(room with { Members = [.. room.Members, new(friend, RoomMemberState.NotReady)] });
+        await Change(room with { Members = [.. room.Members, new(friend, RoomMemberState.NotReady), new(bartek, RoomMemberState.NotReady)] });
+        Press("AddBot");
+        await Seconds(1.2);
+        await Change(room with { Members = [.. room.Members, new(friend, RoomMemberState.Ready), new(bartek, RoomMemberState.NotReady)], Bots = 1 });
+        await Change(room with { Members = [.. room.Members, new(friend, RoomMemberState.Ready), new(bartek, RoomMemberState.Ready)], Bots = 1, CanStart = true });
+        Press("LeaveRoom");
+        await Seconds(1.2);
+
+        Choose(GameMode.FourPlayers);
+        Press("Play");
+        await Seconds(0.8);
+        PlayerSummary own = Menu.FakeServer.Player;
+        await Search([own, friend], null);
+        _time.Advance(TimeSpan.FromSeconds(10));
+        await Search([own, friend, bartek], []);
+        await Search([own, friend, bartek], [friend.Player]);
+        await Search([own, friend, bartek], [friend.Player, own.Player]);
+        await FindMatchAsync();
+
+        async Task Change(Room next)
+        {
+            _server.SendRoom(next);
+            await Seconds(1.2);
+        }
+
+        async Task Search(PlayerSummary[] players, PlayerId[]? ready)
+        {
+            _events.Publish(new SearchProgress(players, 4, ready, 20_000));
+            await Seconds(1.2);
+        }
+
+        void Choose(GameMode mode)
+        {
+            var modes = _host.FindChildren("Modes", owned: false).OfType<ModeWindow>().Single();
+            modes.Open(new ModeChoice(ModeOption.All.Single(option => option.Mode == mode), 1));
+            PressIn("ChooseMode");
+        }
+    }
+
+    private async Task FindMatchAsync()
+    {
         var snapshot = (MatchSnapshot)RecordedMatch.Load(ProjectSettings.GlobalizePath("res://Tests/MatchView"), 0)[0];
         _matches.Active = Result<ActiveMatchResponse>.Ok(new ActiveMatchResponse(snapshot.Match));
         _matches.OnJoin = () => _events.Publish(snapshot);
@@ -136,6 +197,8 @@ internal sealed partial class AnimationDemo : Control
     /// <summary>Presses the button with this name that can be seen.</summary>
     private void Press(string name) => _host.FindChildren(name, nameof(Button), owned: false).Cast<Button>().Last(button => button.IsVisibleInTree())
         .EmitSignal(BaseButton.SignalName.Pressed);
+
+    private void PressIn(string window) => ((Button)_host.FindChildren(window, owned: false).Single()).EmitSignal(BaseButton.SignalName.Pressed);
 
     private void PressIn(string list, int index) => _host.FindChildren(list, owned: false).Cast<Control>().Last(control => control.IsVisibleInTree()).GetChild(index).EmitSignal(BaseButton.SignalName.Pressed);
 

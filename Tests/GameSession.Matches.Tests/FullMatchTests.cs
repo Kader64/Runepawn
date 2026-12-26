@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Time.Testing;
 using Npgsql;
+using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Match;
 using Runepawn.Contracts.Matchmaking;
 using Xunit;
@@ -115,6 +116,30 @@ public sealed class FullMatchTests(GameServer server, ITestOutputHelper output) 
         Assert.Equal(penalty, await leaving.GetLeavePenaltyAsync());
         Assert.NotNull(await players[1].GetActiveMatchAsync());
         foreach (var player in players) await player.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task Friends_play_with_a_bot_and_leave_without_a_penalty_back_to_their_room()
+    {
+        await using var running = server.Start(new FakeTimeProvider(DateTimeOffset.UtcNow));
+        await using var owner = await TestPlayer.LogInAsync(running.Address, seed: 1);
+        await using var friend = await TestPlayer.LogInAsync(running.Address, seed: 2);
+        await owner.RoomCallAsync(GameHub.CreateRoom, new CreateRoomRequest());
+        await owner.WaitForRoomAsync(_ => true);
+        await friend.RoomCallAsync(GameHub.JoinRoom, new JoinRoomRequest(owner.Room!.Code));
+        await owner.RoomCallAsync(GameHub.SetRoomBots, new SetRoomBotsRequest(1));
+        await friend.RoomCallAsync(GameHub.SetReady, new SetReadyRequest(true));
+        await owner.WaitForRoomAsync(room => room.CanStart);
+
+        await owner.RoomCallAsync(GameHub.StartRoom, new StartRoomRequest());
+        await Task.WhenAll(owner.WaitForReadyMatchAsync(), friend.WaitForReadyMatchAsync());
+        await friend.LeaveAsync();
+
+        Assert.Equal(0, (await friend.GetLeavePenaltyAsync()).BlockedForMs);
+        await friend.WaitForRoomAsync(room => room.Members.Select(member => member.State).SequenceEqual([RoomMemberState.Playing, RoomMemberState.NotReady]));
+        // The only one who stayed takes the win.
+        await owner.LeaveAsync();
+        await owner.WaitForRoomAsync(room => room.Members.All(member => member.State != RoomMemberState.Playing));
     }
 
     [Theory]

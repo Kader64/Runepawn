@@ -22,6 +22,8 @@ internal sealed partial class Motion : Node
     /// <summary>The first frames of a new screen or window may take long, and nothing may be missed then.</summary>
     private const float LongestStep = 0.05f;
 
+    private const float ArrivalOvershoot = 2;
+
     private Action<float>? _step;
     private Action? _done;
     private float _seconds, _time;
@@ -83,6 +85,15 @@ internal sealed partial class Motion : Node
         control.OffsetTransformScale = Vector2.One * scale;
         control.OffsetTransformPivotRatio = Vector2.Zero;
         control.OffsetTransformPivot = pivot ?? control.Size / 2;
+    }
+
+    /// <summary>One moment of a thing that jumps into its place.</summary>
+    /// <param name="came">From 0, when nothing can be seen, to 1.</param>
+    /// <param name="from">Its scale at the start.</param>
+    public static void Arrive(Control control, float came, float from = 0.6f)
+    {
+        Fade(control, Mathf.Min(came * 3, 1));
+        Shift(control, Vector2.Zero, Mathf.Lerp(from, 1, Settle(came, ArrivalOvershoot)));
     }
 
     /// <summary>Only the light of a control, so it can be used together with another <see cref="CanvasItem.Modulate"/> of its parts.</summary>

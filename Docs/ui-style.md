@@ -59,6 +59,8 @@ The profile is a list of blocks over `background_runes.svg`, which has one color
 - A button that is blocked, e.g. by a price that is too high, looks switched off but still answers: it moves a little to the sides, and the reason (the balance and the note) gets a red tint that fades. Nothing jumps or grows. When the reason is on another screen, it is written below the button and the touch opens that screen.
 - A character card always has the icon that says what limits the ability, on every screen.
 - A question, a choice or a message uses one window, `TitledWindow`: the title 84, the line, the content, the main button and below it the other one. Only the color of the title may differ. It has a cross only when the player may leave without choosing.
+- A place in a room of friends is a block with the picture 112, the name and below it the state in its color: green for ready, gold for the owner, red without a connection. A free place has no gold. What the owner can do with a place is on its right.
+- An offer during a search stands above the button to cancel, in a place that is empty until then, so nothing moves under the finger.
 - Without a connection every screen shows the same `ConnectionBar`, 96 high and 8 above the panel at the bottom. It covers nothing the player must touch and blocks nothing. In a match the same is said by the `MessageBar`, and a `TitledWindow` "Disconnected" takes its place after 3 seconds. The same window stands there while the bot plays for the player.
 - The window of a character is the same on every screen: the mountains of its set, its group on the lower edge of the picture (the set of a pawn, "Commander" for a commander), the name, the ability, and one row of buttons 144 high. A line with an arrow below the description unfolds the exact rules and folds them again. While something is for sale, there is a note above the buttons and both balances stand at the top of the screen.
 - A price on a card is centered in its width, at the bottom of the portrait. It never covers the eyes.
@@ -91,6 +93,7 @@ The profile is a list of blocks over `background_runes.svg`, which has one color
 - A pawn that reaches home makes its icon on the banner hop and shine for 0.3 s. An ability that is ready again lights its card gold once for 0.4 s, and the frame does not stay.
 - A pawn added to the loadout jumps into its place in 0.2 s. The cards that stay do not move.
 - When a match is found, the whole ring of runes lights up for 0.5 s before the match opens.
+- A room of friends takes the place of the Battle tab from a little below in 0.25 s, and the tab comes back the same way. Whoever arrives in a room or in a search for four jumps in with a sound, and whoever gets ready shines once with another one. Those who were there already do not move. When the match can start, the button gets larger once.
 - A new level is a plate over the podium for 1.5 s with the number and the reward. The coins fly after it. The amounts of both are together in the balance.
 - The result of a match is complete after 1 s: the background gets bright, the pawns jump onto the podium, and the rows and the button slide in.
 - The music of a match is calmer and quieter than the one of the menu, and ends with the match.

@@ -5,7 +5,7 @@ Effect scenes and sounds for Runepawn. The game files contain no code. The modul
 | Folder in `Client/Assets/` | Contents |
 | --- | --- |
 | `Effects/<name>.tscn` | 31 effect scenes, with their textures in `Textures/` |
-| `Sounds/<name>.wav` | One sound for every effect except the `status_*` loops, under the same name, and the sounds without a scene: `button_press`, `match_found`, `turn_start`, `victory`, `defeat` and `level_up` |
+| `Sounds/<name>.wav` | One sound for every effect except the `status_*` loops, under the same name, and the sounds without a scene: `button_press`, `match_found`, `player_joined`, `player_ready`, `turn_start`, `victory`, `defeat` and `level_up` |
 
 ## Playing an effect
 

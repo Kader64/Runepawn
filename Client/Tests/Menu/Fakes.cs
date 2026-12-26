@@ -10,7 +10,7 @@ using Runepawn.Contracts.Matchmaking;
 namespace Runepawn.Client.Tests.Menu;
 
 /// <summary>Stands in for Network and the server. Set the errors to see how the menu reacts.</summary>
-internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoadoutClient, IEconomyClient, IMatchmakingClient, IMatchClient
+internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoadoutClient, IEconomyClient, IMatchmakingClient, IRoomClient, IMatchClient
 {
     public static readonly PlayerSummary Player = new(PlayerId.New(), "Raven Rider");
 
@@ -103,6 +103,54 @@ internal sealed class FakeServer(IClientEventBus events) : ISessionClient, ILoad
     public Task<Result> JoinMatchAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<Result> SubmitActionAsync(MatchId match, long actionNumber, GameAction action, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<Result> ConfirmPresenceAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+    public Task<Result> StartNowAsync(CancellationToken cancellationToken = default)
+    {
+        StartsNow++;
+        return Task.FromResult(Reply(RoomError));
+    }
+
+    public Task<Result> CreateRoomAsync(CancellationToken cancellationToken = default) => ChangeRoomAsync("create", _ => OwnRoom());
+    public Task<Result> JoinRoomAsync(string code, CancellationToken cancellationToken = default) =>
+        ChangeRoomAsync($"join {code}", _ => OwnRoom() with { Code = code, Owner = Friend.Player, Members = [new(Friend, RoomMemberState.Ready), new(Player, RoomMemberState.NotReady)] });
+
+    public Task<Result> LeaveRoomAsync(CancellationToken cancellationToken = default) => ChangeRoomAsync("leave", _ => null);
+    public Task<Result> SetReadyAsync(bool ready, CancellationToken cancellationToken = default) => ChangeRoomAsync($"ready {ready}", room => room with
+    {
+        Members = [.. room.Members.Select(m => m.Player == Player ? m with { State = ready ? RoomMemberState.Ready : RoomMemberState.NotReady } : m)],
+    });
+    public Task<Result> SetBotsAsync(int bots, CancellationToken cancellationToken = default) => ChangeRoomAsync($"bots {bots}", room => room with { Bots = bots });
+    public Task<Result> RemovePlayerAsync(PlayerId player, CancellationToken cancellationToken = default) =>
+        ChangeRoomAsync("remove", room => room with { Members = [.. room.Members.Where(m => m.Player.Player != player)], CanStart = false });
+    public Task<Result> StartRoomAsync(CancellationToken cancellationToken = default) => ChangeRoomAsync("start", room => room);
+
+    public static readonly PlayerSummary Friend = new(PlayerId.New(), "Mira");
+
+    /// <summary>What the player did with the room, in order.</summary>
+    public List<string> RoomCalls { get; } = [];
+    public ErrorCode? RoomError { get; set; }
+    public Room? Room { get; private set; }
+    public int StartsNow { get; private set; }
+
+    public static Room OwnRoom() => new("K7MWQ4", Player.Player, [new(Player, RoomMemberState.Ready)], 0, false);
+
+    /// <summary>Something changed in the room without the player.</summary>
+    public void SendRoom(Room? room, RoomExit? exit = null)
+    {
+        Room = room;
+        events.Publish(new RoomChanged(room, exit));
+    }
+
+    private Task<Result> ChangeRoomAsync(string call, Func<Room, Room?> change)
+    {
+        RoomCalls.Add(call);
+        if (RoomError is null)
+        {
+            var room = change(Room ?? OwnRoom());
+            SendRoom(room, room is null ? RoomExit.Left : null);
+        }
+        return Task.FromResult(Reply(RoomError));
+    }
 
     public Task<Result> LeaveMatchAsync(MatchId match, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public async Task<Result<LeavePenaltyResponse>> GetLeavePenaltyAsync(CancellationToken cancellationToken = default)

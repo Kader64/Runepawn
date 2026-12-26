@@ -122,7 +122,7 @@ internal sealed class FakeHud(FakeStage stage) : IMatchHud
     public MatchProblem? Problem { get; private set; }
     public (int? Winner, MatchEndReason Reason)? Result { get; private set; }
 
-    public void ShowSeats(IReadOnlyList<MatchSeat> seats, int viewerSeat)
+    public void ShowSeats(IReadOnlyList<MatchSeat> seats, int viewerSeat, bool amongFriends = false)
     {
         foreach (var seat in seats) Controllers[seat.Seat] = seat.Controller;
     }

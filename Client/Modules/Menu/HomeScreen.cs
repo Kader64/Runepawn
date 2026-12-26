@@ -20,6 +20,9 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     /// <summary>The height on the podium below the pawns, so that nothing covers their faces.</summary>
     private const float FrontOfPodium = 0.76f;
 
+    /// <summary>How far the room comes from below.</summary>
+    private const float RoomSlide = 160;
+
     private readonly CancellationTokenSource _closed = new();
     private IScreenNavigator _navigator = null!;
     private ISessionClient _session = null!;
@@ -28,6 +31,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private IMatchmakingClient _matchmaking = null!;
     private IClientEventBus _events = null!;
     private MatchSearch _search = null!;
+    private FriendsRoom _room = null!;
     private MenuAudio _audio = null!;
     private MenuStorage _storage = null!;
     private ILocalizer _texts = null!;
@@ -36,8 +40,10 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private MatchEarnings _earnings = null!;
     private readonly EarnedCurrency _earned = new() { Name = "Earned" };
     private readonly LevelBadge _level = new() { Name = "Level" };
-    private readonly Motion _profileMotion = new();
+    private readonly Motion _profileMotion = new(), _roomMotion = new();
     private bool _isProfileOpen;
+    /// <summary>The first state of the room is there, and what comes now is a change.</summary>
+    private bool _isShown;
     private IDisposable? _tabRequests;
 
     private TabPager _pager = null!;
@@ -50,6 +56,9 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     private SearchOverlay _overlay = null!;
     private ChoiceCard _modeCard = null!;
     private ModeWindow _modes = null!;
+    private FriendsWindow _friends = null!;
+    private Control _battlePage = null!;
+    private RoomPage _roomPage = null!;
     private ModeChoice _mode = ModeChoice.Default;
     private PawnPodium _showcase = null!;
     private BalancePlate _crowns = null!;
@@ -80,13 +89,16 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _texts = services.GetRequiredService<ILocalizer>();
         _connection = services.GetRequiredService<ConnectionStatus>();
         _earnings = services.GetRequiredService<MatchEarnings>();
+        _room = services.GetRequiredService<FriendsRoom>();
         _search = ActivatorUtilities.CreateInstance<MatchSearch>(services);
     }
 
     public override void _Notification(int what)
     {
-        // Nodes translate plain keys themselves. The text with a number is made in RefreshPlay.
-        if (what == NotificationTranslationChanged && _playNote is not null) RefreshPlay();
+        // Nodes translate plain keys themselves. The text with a number is made in RefreshPlay and ShowRoom.
+        if (what != NotificationTranslationChanged || _playNote is null) return;
+        RefreshPlay();
+        ShowRoom();
     }
 
     public override void _EnterTree() => AddChild(new ButtonSound(this));
@@ -104,6 +116,9 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _runes = GetNode<BalancePlate>("%Runes");
         _modeCard = GetNode<ChoiceCard>("%Mode");
         _modes = GetNode<ModeWindow>("%Modes");
+        _friends = GetNode<FriendsWindow>("%Friends");
+        _battlePage = GetNode<Control>("%BattlePage");
+        _roomPage = GetNode<RoomPage>("%RoomPage");
         _notice = GetNode<Control>("%Notice");
         _error = GetNode<Label>("%Error");
         _fixLoadout = GetNode<Button>("%FixLoadout");
@@ -132,11 +147,26 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         AddChild(_level);
         MoveChild(_level, _overlay.GetIndex());
         AddChild(_profileMotion);
+        AddChild(_roomMotion);
         _earnings.Arrived += ShowEarnings;
         _pager.PageChanged += OnPageChanged;
         _pager.GoTo(BattleTab, animate: false);
 
-        _play.Activated += () => ScreenTask.Run(_search.StartAsync(_mode.Option.Mode, _mode.Bots));
+        _play.Activated += () =>
+        {
+            if (_mode.Option.Mode == GameMode.Friends) _friends.Open();
+            else ScreenTask.Run(_search.StartAsync(_mode.Option.Mode, _mode.Bots));
+        };
+        _friends.Setup(_room.CreateAsync, _room.JoinAsync);
+        _roomPage.LeavePressed += () => ScreenTask.Run(_room.LeaveAsync());
+        _roomPage.StartPressed += () => ScreenTask.Run(_room.StartAsync());
+        _roomPage.ReadyPressed += ready => ScreenTask.Run(_room.SetReadyAsync(ready));
+        _roomPage.BotsChosen += bots => ScreenTask.Run(_room.SetBotsAsync(bots));
+        _roomPage.RemovePressed += player => ScreenTask.Run(_room.RemoveAsync(player));
+        _roomPage.LoadoutNeeded += () => _pager.GoTo(LoadoutTab);
+        _room.Changed += OnRoomChanged;
+        OnRoomChanged();
+        _isShown = true;
         _play.Refused += () => _pager.GoTo(LoadoutTab);
         _loadoutSaves = _events.Subscribe<LoadoutSaved>(e =>
         {
@@ -154,6 +184,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _block.Ended += RefreshPlay;
         ScreenTask.Run(LoadBlockAsync());
         _overlay.CancelPressed += () => ScreenTask.Run(_search.CancelAsync());
+        _overlay.OfferPressed += () => ScreenTask.Run(_search.OffersBot ? _search.PlayWithBotAsync() : _search.StartNowAsync());
         _fixLoadout.Pressed += () => _pager.GoTo(LoadoutTab);
         _search.Changed += OnSearchChanged;
         _tabRequests = _events.Subscribe<TabRequested>(e => OpenTab(e.Tab));
@@ -180,6 +211,12 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
             return true;
         }
 
+        if (_friends.IsOpen)
+        {
+            _friends.Close();
+            return true;
+        }
+
         if (_isProfileOpen)
         {
             if (!HandledBy(_profileMount)) CloseProfile();
@@ -199,13 +236,14 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
 
     public override void _Process(double delta)
     {
-        if (_overlay.Visible) _overlay.ShowTime(_search.Elapsed, _search.IsSlow);
+        if (_overlay.Visible) _overlay.ShowTime(_search);
     }
 
     public override void _ExitTree()
     {
         _closed.Cancel();
         _connection.Changed -= ShowConnection;
+        _room.Changed -= OnRoomChanged;
         _earnings.Arrived -= ShowEarnings;
         _tabRequests?.Dispose();
         _loadoutSaves?.Dispose();
@@ -266,7 +304,11 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         for (var i = 0; i < _tabs.Length; i++) _tabs[i].SetChosen(i == page);
         // The balances leave the screen with the page.
         FinishEarnings();
-        if (page != BattleTab) _search.ClearError();
+        if (page != BattleTab)
+        {
+            _search.ClearError();
+            _room.ClearNotice();
+        }
         // The player may have just changed the loadout or bought something in the other tabs.
         else
         {
@@ -285,7 +327,8 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
     /// <summary>The new level, and then what the last match gave flies to the balances. On another tab it waits for the return to this one.</summary>
     private void ShowEarnings()
     {
-        if (_pager.Page != BattleTab || _isProfileOpen || _earnings.Take() is not { } match) return;
+        // In a room the balances are not on the screen.
+        if (_pager.Page != BattleTab || _isProfileOpen || _room.Room is not null || _earnings.Take() is not { } match) return;
         var levels = match.Rewards.Where(reward => reward.Reason == RewardReason.LevelUp).ToList();
         if (levels.Count > 0)
             _level.Play(_showcase, match.Level.Level, new Wallet(levels.Sum(reward => reward.Crowns), levels.Sum(reward => reward.Runes)), _texts);
@@ -329,6 +372,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _activeLoadout = loadout;
         _showcase.ShowPawns(loadout.Pawns);
         RefreshPlay();
+        ShowRoom();
     }
 
     /// <summary>What the loadout lacks to start a match, as a translated text, or <c>null</c>. The server checks it again.</summary>
@@ -361,10 +405,10 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         RefreshPlay();
     }
 
-    /// <summary>Matches against bots are open also during the block after leaving a match, but every match needs a complete loadout.</summary>
+    /// <summary>Matches against bots and with friends are open also during the block after leaving a match, but every match needs a complete loadout.</summary>
     private void RefreshPlay()
     {
-        var blocked = _block.IsActive && _mode.Option.Mode != GameMode.BotMatch;
+        var blocked = _block.IsActive && _mode.Option.Mode is not (GameMode.BotMatch or GameMode.Friends);
         var missing = MissingInLoadout();
         _block.Visible = blocked;
         _play.Visible = !blocked;
@@ -372,6 +416,56 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
         _playNote.Visible = blocked || missing is not null;
         _playNote.Text = blocked ? "menu.home.blocked" : missing ?? "";
         _playNote.ThemeTypeVariation = blocked ? ThemeVariations.NoteLabel : ThemeVariations.ErrorLabel;
+    }
+
+    /// <summary>A room takes the place of the Battle tab, so the other tabs stay within reach.</summary>
+    private void OnRoomChanged()
+    {
+        var wasInRoom = _roomPage.Visible;
+        _roomPage.Visible = _room.Room is not null;
+        _battlePage.Visible = !_roomPage.Visible;
+        ShowRoom();
+        ShowNotice();
+        if (_roomPage.Visible == wasInRoom) return;
+        SlideIn(_roomPage.Visible ? _roomPage : _battlePage);
+        if (_roomPage.Visible)
+        {
+            _friends.Close();
+            FinishEarnings();
+        }
+        else
+        {
+            _roomPage.Forget();
+            ScreenTask.Run(RefreshBalancesAsync());
+            ShowEarnings();
+        }
+    }
+
+    /// <summary>One page of the tab takes the place of the other. After a match the whole screen appears at once, together with the room.</summary>
+    private void SlideIn(Control page)
+    {
+        _roomMotion.Finish();
+        if (!_isShown) return;
+        _roomMotion.Play(Motion.PageSeconds, t =>
+        {
+            Motion.Fade(page, t);
+            Motion.Shift(page, Vector2.Down * RoomSlide * (1 - Motion.Slow(t)));
+        });
+    }
+
+    private void ShowRoom()
+    {
+        if (_room.Room is { } room) _roomPage.Show(room, _session.CurrentPlayer?.Player, MissingInLoadout(), _room.Error);
+    }
+
+    /// <summary>Why the last search or the room ended.</summary>
+    private void ShowNotice()
+    {
+        var text = _search.Error is { } error ? $"error.{error.Code}" : _room.Notice;
+        _notice.Visible = _search.State == SearchState.Idle && text is not null;
+        _error.Text = text ?? "";
+        _fixLoadout.Visible = _search.Error?.Code is ErrorCode.LoadoutIncomplete
+            or ErrorCode.LoadoutDuplicatePawn or ErrorCode.PawnNotOwned or ErrorCode.CommanderNotOwned;
     }
 
     private void OnSearchChanged()
@@ -389,10 +483,7 @@ internal sealed partial class HomeScreen : Control, IScreen, IBackButtonHandler
             _search.ClearError();
             return;
         }
-        _notice.Visible = !active && _search.Error is not null;
-        _error.Text = _search.Error is { } error ? $"error.{error.Code}" : "";
-        _fixLoadout.Visible = _search.Error?.Code is ErrorCode.LoadoutIncomplete
-            or ErrorCode.LoadoutDuplicatePawn or ErrorCode.PawnNotOwned or ErrorCode.CommanderNotOwned;
+        ShowNotice();
 
         if (_search.State != SearchState.Found) return;
         _audio.StopMusic();

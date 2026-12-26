@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Economy;
 using Runepawn.Contracts.Match;
+using Runepawn.Contracts.Matchmaking;
 using Runepawn.Contracts.Server;
 
 namespace Runepawn.Server.Economy;
@@ -38,7 +39,7 @@ internal sealed class MatchRewards(
         var account = change.Account;
         account.StartDay(DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
         var (rewards, points) = account.AddMatch(
-            balance, match.Places.ToList().IndexOf(player), match.Places.Count, againstPlayers: match.Players.Count > 1);
+            balance, match.Places.ToList().IndexOf(player), match.Places.Count, againstPlayers: match.Players.Count > 1 && match.Mode != GameMode.Friends);
         if (!await change.TryAddMatchAsync(match.Match, rewards, points, cancellationToken)) return null;
 
         await change.CommitAsync(cancellationToken);

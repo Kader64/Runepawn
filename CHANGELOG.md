@@ -4,8 +4,14 @@ What players notice in each version, newest first. Every such change adds its li
 
 ## Next version
 
+The app and the server have to be updated together.
+
+- A new mode, **Play with friends**. Create a room and send its code, or join a room with a code. Bots can take the free places. The owner starts when everyone is ready, and after the match you are all back in the room. These matches pay like matches with bots, have no penalty for leaving and their own statistics.
+- In 1v1v1v1 you can start after 10 seconds with those who already wait, when all of them agree. After 30 seconds bots take the free places.
+- When nobody has come for a duel after 10 seconds, you can play with a bot instead.
 - Screens change through a short fade, and windows grow and disappear instead of jumping in. The profile slides in from the bottom.
 - When an opponent is found, the ring of runes lights up with a sound before the match opens.
+- In a room of friends and in a search for four players you see and hear who arrives and who is ready.
 - A new level is shown with its number and reward before the Crowns and Runes fly to the balance.
 - A pawn added to the loadout jumps into its place.
 - When your turn starts, your banner and the die move once and a quiet sound plays.

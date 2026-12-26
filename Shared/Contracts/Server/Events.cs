@@ -35,10 +35,13 @@ public interface IPlayerNotifier
 /// <summary>Published by Identity after creating an account, before returning the token. Loadout then grants the starting content.</summary>
 public sealed record PlayerRegistered(PlayerId Player) : IServerEvent;
 
+/// <summary>Published by Host when a player without a hub connection opens one.</summary>
+public sealed record PlayerConnected(PlayerId Player) : IServerEvent;
+
 /// <summary>Published by Host when the player's last hub connection closes.</summary>
 public sealed record PlayerDisconnected(PlayerId Player) : IServerEvent;
 
-/// <summary>Published by Matchmaking when a match has all its players. GameSession then creates the match.</summary>
+/// <summary>Published by Matchmaking when a match can start. GameSession then creates it.</summary>
 /// <param name="Players">Players in seat order: the list index is the seat number.</param>
 /// <param name="Bots">Number of bots. They take the seats after the players.</param>
 public sealed record MatchFound(MatchId Match, IReadOnlyList<PlayerId> Players, GameMode Mode = GameMode.Duel1v1, int Bots = 0) : IServerEvent;
@@ -52,8 +55,9 @@ public sealed record MatchCreationFailed(MatchId Match, IReadOnlyList<PlayerId> 
 /// </summary>
 /// <param name="HasFinished">All pawns of the player were already home.</param>
 /// <param name="AgainstPlayers">The match had other players, not only bots from the start.</param>
+/// <param name="Mode">Leaving a match with friends brings no penalty.</param>
 public sealed record PlayerLeftMatch(
-    MatchId Match, PlayerId Player, bool HasFinished, bool AgainstPlayers, DateTimeOffset LeftAt) : IServerEvent;
+    MatchId Match, PlayerId Player, bool HasFinished, bool AgainstPlayers, DateTimeOffset LeftAt, GameMode Mode = GameMode.Duel1v1) : IServerEvent;
 
 /// <summary>Published by GameSession after saving the result. From then on the players can search for another match.</summary>
 /// <param name="Players">Without the bots.</param>
@@ -84,7 +88,7 @@ public sealed record PlayerResult(
     PlayerId Player, CommanderId Commander, IReadOnlyList<PawnTypeId> Pawns, int Captured, int Lost, int Home);
 
 /// <summary>Published by Economy for each player it has paid for a match. It can come before or after other modules handle <see cref="MatchCompleted"/>.</summary>
-/// <param name="Points">Points for the level, 0 when the player has used up today's rewards for matches against bots.</param>
+/// <param name="Points">Points for the level, 0 when the player has used up today's rewards for matches against bots and with friends.</param>
 public sealed record MatchPaid(MatchId Match, PlayerId Player, int Points) : IServerEvent;
 
 /// <summary>A match as GameSession saved it. Older ones have less data than <see cref="MatchCompleted"/>.</summary>

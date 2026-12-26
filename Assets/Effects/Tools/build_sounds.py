@@ -11,7 +11,7 @@ from paths import SOUNDS
 
 RATE = 44100
 LOUDNESS = 0.17  # of the loudest 0.3 s
-QUIETER = {"pawn_move": 0.6, "dice_roll": 0.8, "button_press": 0.22, "turn_start": 0.4}  # heard all the time
+QUIETER = {"pawn_move": 0.6, "dice_roll": 0.8, "button_press": 0.22, "turn_start": 0.4, "player_joined": 0.55, "player_ready": 0.55}  # heard all the time
 SOUND = {}
 
 
@@ -528,6 +528,23 @@ def level_up():
     for i in range(8):
         m.add(.5 + i * .07, bell(note((19, 24, 28)[i % 3]), .08), .12 * .92 ** i)
     return room(m.data, .8)
+
+
+@sound
+def player_joined():
+    m = Mix(.8, 35)
+    m.add(0, decay(glide(220, 120, .15), .05), .5)  # a step at the door
+    for at, step in ((.06, -5), (.15, 0)):
+        m.add(at, bell(note(step), .18), .5)
+    return room(m.data, .6)
+
+
+@sound
+def player_ready():
+    m = Mix(.8, 36)
+    for at, step in ((0, 4), (.07, 7), (.14, 12)):
+        m.add(at, bell(note(step), .12), .45)
+    return room(m.data, .5)
 
 
 def level(samples, volume):

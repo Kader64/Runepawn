@@ -19,7 +19,7 @@ All prices and rewards are in [`Shared/Balance/economy.json`](../../../Shared/Ba
 - **Day:** ends at midnight UTC. It brings new cheaper pawns, a new gift and a new first win. The cheaper pawns are drawn for each player and saved, so buying one does not bring another. They are cheaper only in Crowns.
 - **Sets:** the missing pawns of a set are offered together for fewer Runes when at least two are missing and all of them are for sale. A complete set of 4 pays its Runes once, the next time the player opens the shop.
 - **Price seen by the player:** a purchase carries it. When the price has changed, nothing is bought and the error is `PriceChanged`.
-- **Matches:** a player who forfeited gets nothing, and neither does anyone after an aborted match. Against bots only the first matches of a day pay. A match is paid for once, also when its event comes again.
+- **Matches:** a player who forfeited gets nothing, and neither does anyone after an aborted match. Against bots and with friends only the first matches of a day pay, both kinds together, and they pay the same. A match is paid for once, also when its event comes again.
 - **Levels:** they pay when they are reached, several in one match if needed.
 
 | A purchase | Error |

@@ -13,7 +13,8 @@ internal sealed class PlayerConnections
 {
     private readonly ConcurrentDictionary<PlayerId, int> _counts = new();
 
-    public void Add(PlayerId player) => _counts.AddOrUpdate(player, 1, (_, count) => count + 1);
+    /// <returns><c>true</c> when the player had no connection before.</returns>
+    public bool AddAndCheckFirst(PlayerId player) => _counts.AddOrUpdate(player, 1, (_, count) => count + 1) == 1;
 
     /// <returns><c>true</c> when this was the player's last connection.</returns>
     public bool RemoveAndCheckLast(PlayerId player)

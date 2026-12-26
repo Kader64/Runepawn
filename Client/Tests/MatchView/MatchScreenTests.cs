@@ -10,6 +10,7 @@ using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
+using Runepawn.Contracts.Identity;
 using Runepawn.Contracts.Match;
 
 namespace Runepawn.Client.Tests.MatchView;
@@ -504,6 +505,21 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         Check(texts.Any(text => text.Contains("2:00") || text.Contains("1:59")), $"The window must show the time that is left: {string.Join(" | ", texts)}");
 
         static bool HasText(Node node, string text) => node.FindChildren("*", nameof(Label), owned: false).Cast<Label>().Any(label => label.Text == text);
+    }
+
+    [EngineTest]
+    public async Task Leaving_friends_has_no_penalty()
+    {
+        await OpenAsync(0, m => m.Prompt is not null);
+        MatchSeat[] seats = [.. Enumerable.Range(0, 2).Select(seat => new MatchSeat(seat, new PlayerSummary(PlayerId.New(), "Mira"), SeatController.Player))];
+        foreach (var amongFriends in new[] { false, true })
+        {
+            _screen.Hud.ShowSeats(seats, 0, amongFriends);
+            _screen.Hud.PressBack();
+            _screen.Hud.Menu.FindChildren("*", nameof(Button), owned: false).Cast<Button>().Single(b => b.Text == "matchview.menu.leave").EmitSignal(BaseButton.SignalName.Pressed);
+            Equal(!amongFriends, _screen.Hud.Leave.FindChildren("*", nameof(Label), owned: false).Cast<Label>().Single(l => l.Text == "matchview.leave.penalty").Visible);
+            _screen.Hud.Leave.Close();
+        }
     }
 
     [EngineTest]

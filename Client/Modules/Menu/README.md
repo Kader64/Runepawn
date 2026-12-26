@@ -18,7 +18,8 @@ Everything between launching the game and entering a match: loading, guest entry
 | `ISessionClient` | `CurrentPlayer` is `null` only for a player who has to log in. |
 | `IMatchClient` | Only `GetActiveMatchAsync`, to return to an ongoing match after launch. |
 | `IMatchmakingClient` | Joins and leaves the queue. `GetLeavePenaltyAsync` and the error `SearchBlocked` say how long a player who left a match has to wait: a countdown (`SearchBlock`) then takes the place of the Play button. |
-| `SearchProgress` | Shows who waits in a search for four players. |
+| `SearchProgress` | Shows who waits in a search for four players, who agreed to start now (`StartNowAsync`) and when bots join. |
+| `IRoomClient`, `RoomChanged` | Matches with friends, see [Rooms](#rooms). |
 | `SearchStarted`, `SearchCancelled`, `SearchFailed`, `MatchReady` | Follow the search. Network also reports a connection lost during a search as `SearchFailed`. |
 | `ILoadoutClient` | Only `GetLoadoutAsync`, to show the player's pawns on the Battle tab. While a pawn or the commander is missing, Play is blocked, the line below it says what is missing, and a touch opens the loadout. |
 | `LoadoutSaved` | Updates the pawns and the Play button at once after a change in the loadout tab. |
@@ -35,7 +36,7 @@ On `MatchReady` Menu only shows the `Match` screen. MatchView finds the match wi
 
 ## Layout by a table
 
-`DesignedPage` from [`Client/Ui`](../../Ui/README.md) places its children by a table with their areas on a 1080x2400 and a 1080x1920 screen and interpolates between them, so a change of the design is a change of the table. `BattlePage`, `WelcomePage` (login and loading) and `SearchPage` are such pages. The podium always keeps the ratio of its picture.
+`DesignedPage` from [`Client/Ui`](../../Ui/README.md) places its children by a table with their areas on a 1080x2400 and a 1080x1920 screen and interpolates between them, so a change of the design is a change of the table. `BattlePage`, `WelcomePage` (login and loading), `RoomPage` and `SearchPage` are such pages. The podium always keeps the ratio of its picture.
 
 The game uses the OpenGL renderer (Compatibility) on every device, because it is faster on phones. The Vulkan one shows the same scene paler, so do not judge colors with `--rendering-method mobile`.
 
@@ -44,6 +45,18 @@ The game uses the OpenGL renderer (Compatibility) on every device, because it is
 `LanguageWindow` and `ModeWindow` are a `TitledWindow` from [`Client/Ui`](../../Ui/README.md). A tap beside it, its cross and the back button close it.
 
 `ModeOption.All` is the list of game modes. `ModeChoice` adds the number of bots.
+
+## Offers during a search
+
+`MatchSearch` offers something after 10 seconds. In 1v1 it is a match with one bot: the client leaves the queue and joins `BotMatch`, and an opponent found in the meantime is played instead. In 1v1v1v1 it is starting without the missing players, when the server says so.
+
+## Rooms
+
+`FriendsRoom` keeps the last `RoomChanged` from the launch to the logout, so the player is back in the room after a match. Play in the mode `Friends` opens `FriendsWindow`, which creates a room or joins one with a code. A pasted message may contain the code anywhere.
+
+While the player is in a room, `RoomPage` takes the place of the Battle tab. The other tabs still work, for example to change the loadout. A room that ended without the player's own doing leaves a message on the Battle tab.
+
+`RoomPage` compares every room with the one before and moves only what has changed, so a message with the same room moves nothing.
 
 ## Phone sizes
 
@@ -77,11 +90,12 @@ godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8
 | `--offline=1` | The connection breaks after two seconds. With `--tab=0` to `3` on this tab |
 | `--top-inset=100` | Leaves a strip free at the top, as on a phone with a camera hole |
 | `--bottom-inset=60` | Leaves a strip free at the bottom, as on a phone with a navigation bar |
-| `--mode=bots` | Opens the list of modes with this one marked (`duel`, `four`, `bots`). With `--search-for` the search is for this mode |
+| `--mode=bots` | Opens the list of modes with this one marked (`duel`, `four`, `friends`, `bots`). With `--search-for` the search is for this mode |
+| `--room=alone` | The player is in a room: `alone`, `waiting` or `ready` as its owner, `member` in the room of a friend |
 | `--press=Mode` | Presses the button with this name after a second, for example to open a window |
 | `--blocked-for=107` | The player left a match and must wait this many seconds |
 | `--screenshot=/tmp/menu.png` | Saves a picture after three seconds and quits |
-| `--search-for=65` | Starts a search at once, as if it had already lasted this long |
+| `--search-for=12` | Starts a search at once, as if it had already lasted this long |
 
 ## Sounds
 

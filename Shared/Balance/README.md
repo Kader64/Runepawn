@@ -82,12 +82,22 @@ Leave a line out to turn the rule off for good. To turn it off only for a compar
 | `shop.cheaperPawnsPerDay`, `cheaperPawnPercent` | How many pawns are cheaper each day, and by how much. Only in Crowns |
 | `shop.wholeSetPercent` | How much cheaper the missing pawns of a set are when bought together in Runes |
 | `shop.completeSetRunes` | Runes for a complete set, once |
-| `matches.crownsByPlace` | Crowns for the first, second... place in a match of 2 or 4 players |
-| `matches.pointsByPlace` | Level points from the first place to the last, for matches of 2 and of 4 players |
+| `matches.crownsByPlace` | Crowns for the first, second... place in a match of 2, 3 or 4 players |
+| `matches.pointsByPlace` | Level points from the first place to the last, for matches of 2, 3 and 4 players |
 | `matches.firstWinCrowns` | Added for the first win of a day against players |
-| `matches.againstBots` | The same for matches against bots. Only `rewardedPerDay` of them pay each day |
+| `matches.againstBots` | The same for matches against bots and with friends. Only `rewardedPerDay` of them pay each day |
 | `levels.firstLevelPoints`, `morePointsPerLevel` | Points that level 1 takes, and how many more each next level takes |
 | `levels.crowns`, `runes` | Reward for a new level. `crownsForLevel` replaces the Crowns for single levels |
+
+## Matchmaking
+
+[`matchmaking.json`](matchmaking.json) has the times of the Matchmaking module on the server. The client has its own copy of the first one, `MatchSearch.OfferAfter`, for the offer of a bot in 1v1.
+
+| Field | Meaning |
+| --- | --- |
+| `startNowAfterSeconds` | When those who wait for 1v1v1v1 can start without the missing players |
+| `botsJoinAfterSeconds` | When bots take the free places |
+| `roomPlaceKeptMinutes` | How long a player without a connection keeps the place in a room of friends |
 
 ## Penalty for leaving
 

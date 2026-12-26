@@ -42,6 +42,14 @@ public sealed class HubTests : IAsyncLifetime
         {
             (GameHub.JoinQueue, new JoinQueueRequest(GameMode.Duel1v1)),
             (GameHub.LeaveQueue, new LeaveQueueRequest()),
+            (GameHub.StartNow, new StartNowRequest()),
+            (GameHub.CreateRoom, new CreateRoomRequest()),
+            (GameHub.JoinRoom, new JoinRoomRequest("K7MPXQ")),
+            (GameHub.LeaveRoom, new LeaveRoomRequest()),
+            (GameHub.SetReady, new SetReadyRequest(true)),
+            (GameHub.SetRoomBots, new SetRoomBotsRequest(2)),
+            (GameHub.RemoveFromRoom, new RemoveFromRoomRequest(_player)),
+            (GameHub.StartRoom, new StartRoomRequest()),
             (GameHub.JoinMatch, new JoinMatchRequest(match)),
             (GameHub.SubmitAction, new SubmitActionRequest(match, 7, new RollDice())),
             (GameHub.ConfirmPresence, new ConfirmPresenceRequest(match)),
@@ -51,7 +59,9 @@ public sealed class HubTests : IAsyncLifetime
 
         Assert.Equal(
         [
-            $"joinQueue {_player} Duel1v1", $"leaveQueue {_player}", $"joinMatch {_player} {match}",
+            $"joinQueue {_player} Duel1v1", $"leaveQueue {_player}", $"startNow {_player}",
+            "createRoom", "joinRoom K7MPXQ", "leaveRoom", "setReady True", "setBots 2", $"removePlayer {_player}", "startRoom",
+            $"joinMatch {_player} {match}",
             $"submitAction {_player} 7 RollDice", $"confirmPresence {_player} {match}", $"leaveMatch {_player} {match}",
         ], _modules.Calls);
     }

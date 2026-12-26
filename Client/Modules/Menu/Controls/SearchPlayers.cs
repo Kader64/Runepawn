@@ -7,11 +7,13 @@ namespace Runepawn.Client.Menu;
 /// <summary>The players who already wait for the same match, and the free places.</summary>
 internal sealed partial class SearchPlayers : Control
 {
-    private const int Side = 128, Gap = Spacing.Parts;
+    private const int Side = 128, Mark = 72, Gap = Spacing.Parts;
 
     private static readonly string[] Avatars = [ThemeVariations.BlueAvatarPanel, ThemeVariations.RedAvatarPanel, ThemeVariations.GreenAvatarPanel];
 
     private readonly List<Control> _players = [];
+    private IReadOnlyList<string> _names = [];
+    private IReadOnlyList<bool> _ready = [];
     private readonly Label _count = new()
     {
         AutoTranslateMode = AutoTranslateModeEnum.Disabled,
@@ -29,8 +31,11 @@ internal sealed partial class SearchPlayers : Control
     }
 
     /// <param name="names">The player's own name first.</param>
-    public void ShowPlayers(IReadOnlyList<string> names, int needed)
+    /// <param name="ready">Who of them agreed to start now. Empty while it is not offered.</param>
+    public void ShowPlayers(IReadOnlyList<string> names, int needed, IReadOnlyList<bool> ready)
     {
+        var known = _names.ToList();
+        var hasJoined = false;
         foreach (var old in _players) old.QueueFree();
         _players.Clear();
         foreach (var (name, avatar) in names.Zip(Avatars))
@@ -38,12 +43,39 @@ internal sealed partial class SearchPlayers : Control
             var player = new Avatar { Size = Vector2.One * Side };
             AddChild(player);
             player.Show(name, frame: avatar);
+            if (ready.ElementAtOrDefault(_players.Count))
+            {
+                var mark = Look.Picture(Look.Ui(UiNames.IconCheck), new Rect2(Vector2.One * (Side - Mark * 0.75f), Vector2.One * Mark));
+                player.AddChild(mark);
+                if (!HadAgreed(name)) JumpIn(player, mark);
+            }
+            // The player is there from the start, so only the others arrive.
+            if (!known.Remove(name) && _players.Count > 0)
+            {
+                JumpIn(player, player);
+                hasJoined = true;
+            }
             _players.Add(player);
         }
+        if (hasJoined) UiSound.Play(this, SoundNames.PlayerJoined);
+        (_names, _ready) = (names, ready);
         _needed = needed;
         _count.Text = string.Format(Tr("menu.search.players"), names.Count, needed);
         Arrange();
         QueueRedraw();
+    }
+
+    /// <summary>A new search begins, and nobody from the last one is still here.</summary>
+    public void Forget() => (_names, _ready) = ([], []);
+
+    private bool HadAgreed(string name) => _names.Zip(_ready).Any(old => old.First == name && old.Second);
+
+    private static void JumpIn(Control owner, Control thing)
+    {
+        // It goes away together with the player.
+        var motion = new Motion();
+        owner.AddChild(motion);
+        motion.Play(Motion.PageSeconds, t => Motion.Arrive(thing, t));
     }
 
     public override void _Draw()

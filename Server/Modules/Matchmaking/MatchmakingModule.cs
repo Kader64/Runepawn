@@ -13,9 +13,13 @@ public static class MatchmakingModule
         services.AddSingleton(LeavePenalty.Load());
         services.AddSingleton<LeaveHistory>();
         services.AddHostedService(provider => provider.GetRequiredService<LeaveHistory>());
+        services.AddSingleton(MatchmakingTimes.Load());
         services.AddSingleton<MatchQueue>();
+        services.AddSingleton<Rooms>();
         // Scoped, because the Loadout module may register its service as scoped.
         services.AddScoped<IMatchmakingService, MatchmakingService>();
+        services.AddScoped<IRoomService, RoomService>();
+        services.AddScoped<IServerEventHandler<PlayerConnected>, MatchmakingEvents>();
         services.AddScoped<IServerEventHandler<PlayerDisconnected>, MatchmakingEvents>();
         services.AddScoped<IServerEventHandler<MatchCreationFailed>, MatchmakingEvents>();
         services.AddScoped<IServerEventHandler<MatchCompleted>, MatchmakingEvents>();

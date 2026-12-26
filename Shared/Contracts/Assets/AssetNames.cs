@@ -74,6 +74,10 @@ public static class SoundNames
     public const string TurnStart = "turn_start";
     public const string Victory = "victory";
     public const string Defeat = "defeat";
+    /// <summary>Somebody has come to a room of friends or to the search for four players.</summary>
+    public const string PlayerJoined = "player_joined";
+    /// <summary>Somebody in a room of friends is ready.</summary>
+    public const string PlayerReady = "player_ready";
     /// <summary>The player has a new level.</summary>
     public const string LevelUp = "level_up";
 }
@@ -164,6 +168,7 @@ public static class UiNames
     /// <summary>Game modes.</summary>
     public const string IconDuel = "icon_duel.svg";
     public const string IconFourPlayers = "icon_four_players.svg";
+    public const string IconFriends = "icon_friends.svg";
     public const string IconBot = "icon_bot.svg";
     /// <summary>Button which shows the whole board again after zooming.</summary>
     public const string IconWholeBoard = "icon_whole_board.svg";
