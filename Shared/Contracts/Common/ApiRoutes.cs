@@ -60,6 +60,22 @@ public static class GameHub
     public const string JoinQueue = "JoinQueue";
     /// <summary>Argument: <c>LeaveQueueRequest</c></summary>
     public const string LeaveQueue = "LeaveQueue";
+    /// <summary>Argument: <c>StartNowRequest</c></summary>
+    public const string StartNow = "StartNow";
+    /// <summary>Argument: <c>CreateRoomRequest</c>. The room then arrives as <c>RoomChanged</c>, also after the other calls about it.</summary>
+    public const string CreateRoom = "CreateRoom";
+    /// <summary>Argument: <c>JoinRoomRequest</c></summary>
+    public const string JoinRoom = "JoinRoom";
+    /// <summary>Argument: <c>LeaveRoomRequest</c></summary>
+    public const string LeaveRoom = "LeaveRoom";
+    /// <summary>Argument: <c>SetReadyRequest</c></summary>
+    public const string SetReady = "SetReady";
+    /// <summary>Argument: <c>SetRoomBotsRequest</c></summary>
+    public const string SetRoomBots = "SetRoomBots";
+    /// <summary>Argument: <c>RemoveFromRoomRequest</c></summary>
+    public const string RemoveFromRoom = "RemoveFromRoom";
+    /// <summary>Argument: <c>StartRoomRequest</c></summary>
+    public const string StartRoom = "StartRoom";
     /// <summary>Argument: <c>JoinMatchRequest</c>. The match state then arrives as <c>MatchSnapshot</c>.</summary>
     public const string JoinMatch = "JoinMatch";
     /// <summary>Argument: <c>SubmitActionRequest</c></summary>

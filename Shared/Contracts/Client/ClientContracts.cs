@@ -177,7 +177,25 @@ public interface IMatchmakingClient
     /// <param name="bots">As in <see cref="JoinQueueRequest"/>.</param>
     Task<Result> JoinQueueAsync(GameMode mode, int bots = 0, CancellationToken cancellationToken = default);
     Task<Result> LeaveQueueAsync(CancellationToken cancellationToken = default);
+    /// <summary>As <see cref="StartNowRequest"/>.</summary>
+    Task<Result> StartNowAsync(CancellationToken cancellationToken = default);
     Task<Result<LeavePenaltyResponse>> GetLeavePenaltyAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// Rooms for matches with friends. Implemented by Network. The room arrives on the bus as <see cref="RoomChanged"/>, after every
+/// change and every time the connection opens.
+/// </summary>
+public interface IRoomClient
+{
+    Task<Result> CreateRoomAsync(CancellationToken cancellationToken = default);
+    Task<Result> JoinRoomAsync(string code, CancellationToken cancellationToken = default);
+    Task<Result> LeaveRoomAsync(CancellationToken cancellationToken = default);
+    Task<Result> SetReadyAsync(bool ready, CancellationToken cancellationToken = default);
+    /// <param name="bots">As in <see cref="SetRoomBotsRequest"/>.</param>
+    Task<Result> SetBotsAsync(int bots, CancellationToken cancellationToken = default);
+    Task<Result> RemovePlayerAsync(PlayerId player, CancellationToken cancellationToken = default);
+    Task<Result> StartRoomAsync(CancellationToken cancellationToken = default);
 }
 
 /// <summary>Implemented by Network. Match state and events arrive on the bus as <see cref="ServerMessage"/>.</summary>

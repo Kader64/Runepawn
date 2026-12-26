@@ -12,7 +12,7 @@ Remembers every match of every player and counts what the profile shows: matches
 
 - **Counting:** the answer is counted from the matches of the player on every request, so a changed rule also covers the past.
 - **Forfeited match:** the player takes the last place, also when the bot won for them. An aborted match does not count at all.
-- **Matches against bots:** only in their own mode and among the last matches. They do not count for the pawns on the board or the favorites.
+- **Matches against bots and with friends:** only in their own mode and among the last matches. They do not count for the pawns on the board or the favorites.
 - **Best pawn:** the highest percent of wins, from 10 matches. Among equal pawns the one with more matches wins, then the one played last.
 - **Streak:** wins in a row in one mode.
 - **Repeated events:** a match is saved once for each player. The points come in an event of their own, before or after the match.

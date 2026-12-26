@@ -57,6 +57,10 @@ internal sealed class MatchmakingService(
         return Result.Ok;
     }
 
+    // Not offered yet.
+    public Task<Result> StartNowAsync(PlayerId player, CancellationToken cancellationToken) =>
+        Task.FromResult(Result.Fail(ErrorCode.InvalidRequest));
+
     public async Task<LeavePenaltyResponse> GetLeavePenaltyAsync(PlayerId player, CancellationToken cancellationToken)
     {
         var history = await leaves.FindAsync(player, cancellationToken);

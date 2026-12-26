@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Runepawn.Contracts.Common;
 using Runepawn.Contracts.Game;
 using Runepawn.Contracts.Identity;
+using Runepawn.Contracts.Matchmaking;
 
 namespace Runepawn.Contracts.Match;
 
@@ -56,13 +57,15 @@ public sealed record MatchReady(MatchId Match) : ServerMessage;
 /// <param name="LastEventNumber">Number of the last event included in <paramref name="View"/>.</param>
 /// <param name="TurnTimeLeftMs">Time left in the turn at the moment of sending. Does not depend on the phone's clock.</param>
 /// <param name="Prompt"><c>null</c> when it is the opponent's turn.</param>
+/// <param name="Mode">Leaving a match with friends brings no penalty.</param>
 public sealed record MatchSnapshot(
     MatchId Match,
     IReadOnlyList<MatchSeat> Seats,
     GameView View,
     long LastEventNumber,
     int TurnTimeLeftMs,
-    ActionPrompt? Prompt) : ServerMessage;
+    ActionPrompt? Prompt,
+    GameMode Mode = GameMode.Duel1v1) : ServerMessage;
 
 /// <summary>Events caused by one action and the state after them. When the player can see none of them, the message is not sent.</summary>
 /// <param name="FirstEventNumber">

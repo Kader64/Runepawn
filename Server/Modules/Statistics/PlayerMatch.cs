@@ -16,7 +16,8 @@ internal sealed record PlayerMatch(
     int Captured = 0, int Lost = 0, int Home = 0, int? Points = null)
 {
     public bool IsWon => Place == 1;
-    public bool IsAgainstPlayers => Mode != GameMode.BotMatch;
+    /// <summary>Against opponents found by the search. Only these count for the pawns on the board and the favorites.</summary>
+    public bool IsAgainstPlayers => Mode is GameMode.Duel1v1 or GameMode.FourPlayers;
 
     /// <returns>Nothing for an aborted match.</returns>
     public static IReadOnlyList<PlayerMatch> From(MatchCompleted match) => match.Reason == MatchEndReason.Aborted ? [] :

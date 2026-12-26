@@ -68,7 +68,7 @@ public enum RewardReason
 {
     /// <summary>For the place in the match.</summary>
     Match,
-    /// <summary>The first win of the day against other players.</summary>
+    /// <summary>The first win of the day against other players, but not friends from a room.</summary>
     FirstWin,
     LevelUp,
 }
@@ -80,7 +80,7 @@ public sealed record Reward(RewardReason Reason, int Crowns, int Runes);
 /// Sent by Economy after a match that was not aborted, shortly after <c>MatchEnded</c>. A player who left before
 /// bringing their pawns home gets nothing and no message.
 /// </summary>
-/// <param name="Rewards">Empty when the player has used up today's rewards for matches against bots.</param>
+/// <param name="Rewards">Empty when the player has used up today's rewards for matches against bots and with friends, which are counted together.</param>
 /// <param name="Points">Points for the level that the match gave.</param>
 /// <param name="Wallet">Already with the rewards.</param>
 /// <param name="Level">Already with the points.</param>
