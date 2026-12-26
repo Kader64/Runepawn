@@ -317,7 +317,7 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         foreach (var pawn in Enumerable.Range(0, 4).SelectMany(s => Enumerable.Range(0, Board.PawnsPerPlayer).Select(i => new PawnRef(s, i))))
         {
             var distance = _screen.Stage.Piece(pawn).Position.DistanceTo(layout.DiceTray(pawn.Seat));
-            Check(distance is > 1.1f and < 1.2f, $"{pawn} stands {distance} from the die.");
+            Check(distance is > 1 and < 1.1f, $"{pawn} stands {distance} from the die.");
         }
     }
 

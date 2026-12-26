@@ -223,7 +223,9 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         var piece = _pawns[pawn];
         var target = PositionOf(pawn, to);
         _effects.Play(EffectNames.PawnLeaveBase, target, Palette.Gold);
-        await HopAsync(piece, piece.Position, target, 2, MatchTuning.LeaveBaseMoment, cancellation);
+        await Task.WhenAll(
+            HopAsync(piece, piece.Position, target, 2, MatchTuning.LeaveBaseMoment, cancellation),
+            ScaleAsync([piece], piece.Scale.X, BoardLayout.PawnScale(to), MatchTuning.LeaveBaseMoment, cancellation));
         Put(piece, to);
     }
 
@@ -247,7 +249,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         await ScaleAsync([piece], 1, Hidden, MatchTuning.CaptureMoment, cancellation);
         await _timeline.WaitAsync(MatchTuning.EffectSeconds, cancellation);
         Put(piece, new PawnLocation(PawnZone.StartBase, 0), Hidden);
-        await ScaleAsync([piece], Hidden, 1, MatchTuning.AppearSeconds, cancellation);
+        await ScaleAsync([piece], Hidden, BoardLayout.PawnScale(piece.Location), MatchTuning.AppearSeconds, cancellation);
     }
 
     public async Task RebornAsync(PawnRef pawn, PawnLocation to, CancellationToken cancellation)
@@ -255,7 +257,7 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         var piece = _pawns[pawn];
         var name = EffectNames.Ability(Abilities.Rebirth);
         _effects.Play(name, PositionOf(pawn, to), Palette.Gold);
-        await ScaleAsync([piece], 1, Hidden, MatchTuning.VanishSeconds, cancellation);
+        await ScaleAsync([piece], piece.Scale.X, Hidden, MatchTuning.VanishSeconds, cancellation);
         Put(piece, to, Hidden);
         await _timeline.WaitAsync(Math.Max(0, _effects.Describe(name).Moment - MatchTuning.VanishSeconds), cancellation);
         await ScaleAsync([piece], Hidden, 1, MatchTuning.AppearSeconds, cancellation);
