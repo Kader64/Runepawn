@@ -236,11 +236,10 @@
         "kind": "Active",
         "name": { "en": "Turn Back Time", "pl": "Cofnięcie czasu" },
         "description": {
-          "en": "Moves any enemy pawn on the track back {steps} tiles.\n- The tile must be free and not before that pawn's start tile.\n- Does not capture, but can push into a trap or fire.",
-          "pl": "Cofa dowolny pionek przeciwnika na trasie o {steps} pola.\n- Pole musi być wolne i nie może leżeć przed startem tego pionka.\n- Nie zbija, ale może wepchnąć w pułapkę lub ogień."
+          "en": "Sends any enemy pawn on the track back to the tile where it stood **before its last move**.\n- That tile must be free.\n- Not a pawn that has just left its start base.\n- Does not capture, but can push into a trap or fire.",
+          "pl": "Cofa dowolny pionek przeciwnika na trasie na pole, na którym stał **przed swoim ostatnim ruchem**.\n- To pole musi być wolne.\n- Nie działa na pionek, który dopiero wyszedł z bazy startowej.\n- Nie zbija, ale może wepchnąć w pułapkę lub ogień."
         },
-        "usesPerLife": 1,
-        "values": { "steps": 3 }
+        "usesPerLife": 1
       }
     },
     {

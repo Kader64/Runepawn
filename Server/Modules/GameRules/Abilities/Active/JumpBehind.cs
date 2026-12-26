@@ -15,6 +15,7 @@ internal sealed class JumpBehind(int sightRange, int slowMoves) : ActiveEffect
 
     public override void Apply(Play play, PawnState user, PawnState? target)
     {
+        play.RememberTile(user.Pawn);
         var to = play.Place(user.Pawn, StepsBehind(play, user, target!)!.Value);
         play.Emit(new PawnTeleported(user.Pawn, user.Location, to));
         if (!play.IsImmune(target!)) play.AddEffect(target!.Pawn, new StatusEffect(StatusEffects.Slowed, slowMoves, user.Pawn));

@@ -61,7 +61,6 @@ Leave a line out to turn the rule off for good. To turn it off only for a compar
 | `rebirth` | `chance` | Chance to be reborn without stacks, in percent |
 | `rebirth` | `chancePerStack` | What every captured enemy adds, in percent |
 | `brew` | `shieldTurns` | Rounds that the shield from a potion lasts |
-| `turn_back_time` | `steps` | Tiles that the enemy is moved back |
 | `rune_of_protection` | `shieldTurns` | Rounds that the shield lasts |
 | `cannonball` | `sightRange` | How far the Cannoneer sees, in tiles |
 | `cannonball` | `pushSteps` | Tiles that the enemy goes back |

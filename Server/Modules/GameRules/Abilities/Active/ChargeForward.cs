@@ -24,6 +24,7 @@ internal sealed class ChargeForward(int stunTurns) : ActiveEffect
     public override void Apply(Play play, PawnState user, PawnState? target)
     {
         var route = Plan(play, user)!;
+        play.RememberTile(user.Pawn);
         play.Walk(user.Pawn, route.Steps);
         // The trap works first, as in a move by a roll.
         if (play.EnterTile(user.Pawn)) return;

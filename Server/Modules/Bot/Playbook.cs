@@ -60,7 +60,7 @@ internal sealed class Playbook
             [PawnTypes.Snowman] = new() { Ability = new HarmEnemy(StatusEffects.Stunned, balance.SnowballStunTurns) },
             [PawnTypes.Phoenix] = new() { StackWorth = weights.Stack, RebirthChance = balance.RebirthChance },
             [PawnTypes.Alchemist] = new() { Ability = new HelpNextMove(weights.Potion) },
-            [PawnTypes.Chronomancer] = new() { Ability = new SendBack(balance.PushSteps) },
+            [PawnTypes.Chronomancer] = new() { Ability = new TurnBackMove() },
             [PawnTypes.Runemage] = new() { Ability = new ShieldAlly(balance.RuneShieldTurns) },
             [PawnTypes.Cannoneer] = new() { Ability = new ShootBack(balance.CannonPushSteps, balance.CannonStunTurns) },
             [PawnTypes.Boatswain] = new() { Ability = new PullPast() },

@@ -11,7 +11,9 @@ internal sealed class SwapPlaces : ActiveEffect
 
     public override void Apply(Play play, PawnState user, PawnState? target)
     {
-        var userTo = play.Place(user.Pawn, target!.Steps!.Value);
+        play.RememberTile(user.Pawn);
+        play.RememberTile(target!.Pawn);
+        var userTo = play.Place(user.Pawn, target.Steps!.Value);
         var targetTo = play.Place(target.Pawn, user.Steps!.Value);
         play.Emit(new PawnsSwapped(user.Pawn, userTo, target.Pawn, targetTo));
         play.EnterTile(user.Pawn);

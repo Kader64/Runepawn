@@ -95,13 +95,13 @@ internal sealed class ShieldAlly(int turns) : AbilityUse
     }
 }
 
-/// <summary>Moves an enemy back.</summary>
-internal sealed class SendBack(int steps) : AbilityUse
+/// <summary>Sends an enemy back to where it stood before its last move.</summary>
+internal sealed class TurnBackMove : AbilityUse
 {
     public override bool TryPreview(Situation after, UseAbility use, LegalAction legal)
     {
-        if (use.Target is not { } enemy) return false;
-        after.MoveBack(enemy, steps);
+        if (use.Target is not { } enemy || after[enemy] is not { Steps: { } steps, StepsBeforeMove: { } before }) return false;
+        after.MoveBack(enemy, steps - before);
         return true;
     }
 }

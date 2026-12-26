@@ -70,8 +70,7 @@ internal sealed record Rulebook(
                 balance.Of(AbilityIds.Rebirth).Value("chance"), balance.Of(AbilityIds.Rebirth).Value("chancePerStack"))),
             [PawnTypes.Alchemist] = Active(AbilityIds.Brew, Targets.None, new DrawWaitingEffect([.. waiting.Keys])),
             [PawnTypes.Shaman] = WorkingAlone(AbilityIds.AncestralSpirits, new SpeedAfterLoss(AbilityIds.AncestralSpirits)),
-            [PawnTypes.Chronomancer] = Active(AbilityIds.TurnBackTime, Targets.EnemiesOnTrack,
-                new PushBack(balance.Of(AbilityIds.TurnBackTime).Value("steps"))),
+            [PawnTypes.Chronomancer] = Active(AbilityIds.TurnBackTime, Targets.EnemiesOnTrack, new TurnBackMove()),
             [PawnTypes.Runemage] = Active(AbilityIds.RuneOfProtection, Targets.OwnOnTrack,
                 new ShieldAlly(balance.Of(AbilityIds.RuneOfProtection).Value("shieldTurns"))),
             [PawnTypes.Cannoneer] = Active(AbilityIds.Cannonball, Targets.EnemiesOnTrack, new FireCannon(

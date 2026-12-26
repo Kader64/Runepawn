@@ -88,6 +88,12 @@ public sealed record PawnState(
 {
     /// <summary>The most stacks the pawn can have in this match. <c>null</c> when there is no limit or its ability collects nothing.</summary>
     public int? MaxStacks { get; init; }
+
+    /// <summary>
+    /// <see cref="Steps"/> before the last move that the pawn's own player made with it: by a roll, a charge or a teleport. What enemies do to the
+    /// pawn is not such a move. <c>null</c> when it has not moved since it left StartBase, or when that move was turned back.
+    /// </summary>
+    public int? StepsBeforeMove { get; init; }
 }
 
 /// <param name="CommanderUsesLeft">For the rest of the match. <c>null</c> as in <see cref="PawnState.AbilityUsesLeft"/>.</param>

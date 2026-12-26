@@ -17,7 +17,7 @@ public sealed class WeightedBotPlayerTests
     /// <summary>Fixed here, so that a change of the balance file does not break the tests.</summary>
     private static readonly BotBalance Balance = new(
         PoisonTurns: 6, PullRange: 5, Souls: new Dictionary<int, int> { [2] = 3, [3] = 5, [4] = 7 }, StunTurns: 1,
-        SnowballStunTurns: 1, RageRolls: 3, BleedingTurns: 3, RebirthChance: stacks => Math.Min(1, 0.25 + stacks * 0.25), PushSteps: 3, RuneShieldTurns: 2,
+        SnowballStunTurns: 1, RageRolls: 3, BleedingTurns: 3, RebirthChance: stacks => Math.Min(1, 0.25 + stacks * 0.25), RuneShieldTurns: 2,
         BackstabSlowMoves: 1, CannonPushSteps: 2, CannonStunTurns: 1,
         StarvationCaptures: total => (total + 1) / 2);
 
@@ -329,7 +329,7 @@ public sealed class WeightedBotPlayerTests
     public void Chronomancer_sends_back_the_enemy_that_threatens_a_pawn()
     {
         // The first enemy is 4 tiles behind the Chronomancer, the second one has already passed it.
-        var view = new BoardBuilder().With(0, 0, EnemyStart + 8, PawnTypes.Chronomancer).With(1, 0, 4).With(1, 1, 12).View(TurnPhase.AfterMove);
+        var view = new BoardBuilder().With(0, 0, EnemyStart + 8, PawnTypes.Chronomancer).With(1, 0, 4).MovedFrom(1, 0, 1).With(1, 1, 12).MovedFrom(1, 1, 9).View(TurnPhase.AfterMove);
 
         AlwaysChooses(Ability(0, Enemy(0)), view, Ability(0, Enemy(1)), End);
     }

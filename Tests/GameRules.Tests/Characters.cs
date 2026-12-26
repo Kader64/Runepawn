@@ -85,7 +85,6 @@ internal sealed class Characters
         Ready(Contracts.Common.Abilities.Brew, turns: 3);
         Value(Contracts.Common.Abilities.Brew, "shieldTurns", 1);
         Limit(Contracts.Common.Abilities.TurnBackTime, uses: 1);
-        Value(Contracts.Common.Abilities.TurnBackTime, "steps", 3);
         Ready(Contracts.Common.Abilities.RuneOfProtection, turns: 7);
         Value(Contracts.Common.Abilities.RuneOfProtection, "shieldTurns", 2);
         Ready(Contracts.Common.Abilities.Cannonball, turns: 3);

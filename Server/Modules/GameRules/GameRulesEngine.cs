@@ -234,6 +234,7 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         var wasExtraRollForPawn = play.State.RollOnlyFor is not null;
         CloseRoll(play);
         var waiting = TakeWaitingEffects(play, pawn);
+        play.RememberTile(pawn.Pawn);
         play.Walk(pawn.Pawn, plan.Steps, plan.BonusSteps);
         foreach (var effect in waiting) effect.Apply(play, pawn.Pawn);
 

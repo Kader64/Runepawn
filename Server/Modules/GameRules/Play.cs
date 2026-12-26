@@ -53,6 +53,9 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         return isInHome ? own : own.Concat(rules.Commanders[State.Seats[pawn.Pawn.Seat].Commander].Passives);
     }
 
+    /// <summary>Call it before the pawn's own player moves the pawn, see <see cref="PawnState.StepsBeforeMove"/>.</summary>
+    public void RememberTile(PawnRef pawn) => Update(Pawn(pawn) with { StepsBeforeMove = Pawn(pawn).Steps });
+
     /// <summary>The tile that many steps back is free and not before the start tile of the pawn.</summary>
     /// <param name="pawn">Stands on the track.</param>
     public bool CanStepBack(PawnState pawn, int steps) =>
@@ -181,7 +184,7 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
             return false;
         }
 
-        Update(pawn with { Location = Track.StartBase, Steps = null, LeftBaseThisTurn = false, Effects = [], AbilityUsesLeft = pawn.AbilityUses, AbilityCooldownLeft = 0, Stacks = 0 });
+        Update(pawn with { Location = Track.StartBase, Steps = null, LeftBaseThisTurn = false, Effects = [], AbilityUsesLeft = pawn.AbilityUses, AbilityCooldownLeft = 0, Stacks = 0, StepsBeforeMove = null });
         CountPawnsOnBoard(victim.Seat);
         if (capturedBy.Seat != victim.Seat) Update(State.Seats[capturedBy.Seat] with { Captures = State.Seats[capturedBy.Seat].Captures + 1 });
         Emit(new PawnCaptured(victim, pawn.Location, capturedBy, cause));

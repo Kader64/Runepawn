@@ -14,15 +14,15 @@ It plays that many matches between bots with 2, 3 and 4 players, in about a minu
 
 ## Baseline
 
-26 December 2026, 40 tiles, 4000 matches each, before and after slowness, bleeding and speed of 1 tile:
+26 December 2026, 40 tiles, 4000 matches each, before and after slowness, bleeding, speed of 1 tile and the new Chronomancer:
 
 | Players | Turns on average | Minutes at 5 s | Matches that reach the limit | Winner chosen by the limit |
 | --- | --- | --- | --- | --- |
-| 2 | 113, then 113 | 9 | 50%, then 52% | 50%, then 52% |
-| 3 | 215, then 216 | 18 | 77%, then 79% | 40%, then 45% |
+| 2 | 113, then 114 | 9 | 50%, then 54% | 50%, then 54% |
+| 3 | 215, then 216 | 18 | 77%, then 80% | 40%, then 46% |
 | 4 | 297, then 297 | 25 | 99%, then 99% | 69%, then 72% |
 
-The Siren gained the most in duels, from 54% to 58% of wins, and is there next to Trapper (59%) and Poisoner (57%). The other changes are too small to tell apart from chance.
+The Siren gained the most in duels, from 54% to 59% of wins, and is now first there, before Trapper (57%) and Poisoner (55%). The other changes are too small to tell apart from chance.
 
 The numbers of the old board, for comparison:
 

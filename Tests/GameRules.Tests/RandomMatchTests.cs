@@ -136,6 +136,7 @@ public sealed class RandomMatchTests
                 { } steps => Track.Locate(state.Seats.Count, pawn.Pawn.Seat, steps),
             }, pawn.Location);
             Assert.InRange(pawn.Location.Zone == PawnZone.Home ? pawn.Location.Index : 0, 0, Board.PawnsPerPlayer - 1);
+            Assert.True(pawn.StepsBeforeMove is null || pawn.Steps is not null);
             Assert.True(pawn.AbilityUsesLeft is null or >= 0 && pawn.AbilityUsesLeft <= (pawn.AbilityUses ?? 0) || pawn.AbilityUses is null);
             Assert.True(!pawn.LeftBaseThisTurn || pawn.Pawn.Seat == state.ActiveSeat);
             Assert.True(pawn.Effects.Count == 0 || pawn.Location.Zone == PawnZone.Track);

@@ -16,7 +16,6 @@ namespace Runepawn.Server.Bot;
 /// <param name="RageRolls">Moves of a Berserker that give an extra roll.</param>
 /// <param name="BleedingTurns">Turns in which a Berserker has to reach home.</param>
 /// <param name="RebirthChance">Chance that a captured Phoenix returns, from 0 to 1, by its stacks.</param>
-/// <param name="PushSteps">Tiles that a Chronomancer sends an enemy back.</param>
 /// <param name="RuneShieldTurns">Rounds that the shield from a Runemage lasts.</param>
 /// <param name="BackstabSlowMoves">Moves of an enemy that an Assassin makes shorter.</param>
 /// <param name="CannonPushSteps">Tiles that a cannonball sends an enemy back.</param>
@@ -24,7 +23,7 @@ namespace Runepawn.Server.Bot;
 /// <param name="StarvationCaptures">How many of the given number of pawns a Famine captures.</param>
 internal sealed record BotBalance(
     int PoisonTurns, int PullRange, IReadOnlyDictionary<int, int> Souls, int StunTurns,
-    int SnowballStunTurns, int RageRolls, int BleedingTurns, Func<int, double> RebirthChance, int PushSteps, int RuneShieldTurns,
+    int SnowballStunTurns, int RageRolls, int BleedingTurns, Func<int, double> RebirthChance, int RuneShieldTurns,
     int BackstabSlowMoves, int CannonPushSteps, int CannonStunTurns,
     Func<int, int> StarvationCaptures)
 {
@@ -54,7 +53,6 @@ internal sealed record BotBalance(
             Number(Abilities.Rage, "extraRolls"),
             Number(Abilities.Rage, "bleedingTurns"),
             Rebirth(Number(Abilities.Rebirth, "chance"), Number(Abilities.Rebirth, "chancePerStack")),
-            Number(Abilities.TurnBackTime, "steps"),
             Number(Abilities.RuneOfProtection, "shieldTurns"),
             Number(Abilities.Backstab, "slowMoves"),
             Number(Abilities.Cannonball, "pushSteps"),
