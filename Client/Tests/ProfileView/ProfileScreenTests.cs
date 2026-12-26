@@ -26,6 +26,18 @@ internal sealed partial class ProfileScreenTests : EngineTestCase
     }
 
     [EngineTest]
+    public async Task Buttons_stand_in_line_with_what_is_next_to_them()
+    {
+        await OpenAsync();
+        var (change, picture, points) = (Find<Button>("ChangeName").GetGlobalRect(), Find<Control>("Avatar").GetGlobalRect(), Find<Control>("LevelPoints").GetGlobalRect());
+        Check(Math.Abs(change.GetCenter().Y - picture.GetCenter().Y) <= 1, $"The button {change} must have the middle of the picture {picture}.");
+        Check(Math.Abs(change.End.X - points.End.X) <= 1, $"The button {change} must end with the points {points}.");
+
+        var back = Find<Button>("Back").GetGlobalRect();
+        Check(Math.Abs(back.Size.Y - 112) <= 2 && Math.Abs(back.Size.X - 216) <= 1, $"The button {back} must not outgrow its place.");
+    }
+
+    [EngineTest]
     public async Task New_player_sees_empty_places()
     {
         _server.Statistics = FakeServer.None;

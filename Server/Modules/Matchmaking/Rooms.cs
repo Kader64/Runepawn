@@ -266,7 +266,7 @@ internal sealed class Rooms(MatchQueue queue, IPlayerNotifier notifier, TimeProv
         : RoomMemberState.NotReady;
 
     private bool CanStart(OpenRoom room) =>
-        room.Members.Count >= Room.MinPlayers && room.Members.All(member => StateOf(room, member) == RoomMemberState.Ready);
+        room.Members.Count + room.Bots >= Room.MinPlaces && room.Members.All(member => StateOf(room, member) == RoomMemberState.Ready);
 
     /// <summary>The sending starts under the lock, so that nobody gets an older state after a newer one, but nothing waits for it.</summary>
     private void Announce(OpenRoom room)

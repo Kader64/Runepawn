@@ -2,6 +2,14 @@
 
 What players notice in each version, newest first. Every such change adds its line to **Next version** in the same pull request. On release that section gets the version number and date.
 
+## Next version
+
+The app and the server have to be updated together.
+
+- In **Play with friends** you can also start alone with bots. One other player or one bot is enough.
+- The profile is shorter: the section "On the board" is gone.
+- The buttons to go back and to leave a room stand in line with the title, and the button that changes the name in line with the picture.
+
 ## 1.0.0 (2026-12-26)
 
 The app and the server have to be updated together.

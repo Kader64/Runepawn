@@ -74,7 +74,7 @@
   "menu.room.ready": "Gotowy",
   "menu.room.not_ready": "Jeszcze nie",
   "menu.room.can_start": "Wszyscy są gotowi",
-  "menu.room.needs_players": "Zaproś co najmniej jedną osobę",
+  "menu.room.needs_players": "Zaproś kogoś lub dodaj bota",
   "menu.room.waits_for_ready": "Czekamy, aż wszyscy będą gotowi",
   "menu.room.waits_for_owner": "Czekamy, aż właściciel zacznie mecz",
   "menu.room.not_ready_yet": "Potwierdź, że możemy zaczynać",
