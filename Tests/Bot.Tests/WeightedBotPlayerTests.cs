@@ -18,7 +18,7 @@ public sealed class WeightedBotPlayerTests
     private static readonly BotBalance Balance = new(
         PoisonTurns: 6, PullRange: 5, Souls: new Dictionary<int, int> { [2] = 3, [3] = 5, [4] = 7 }, StunTurns: 1,
         SnowballStunTurns: 1, RageRolls: 3, BleedingTurns: 3, RebirthChance: stacks => Math.Min(1, 0.25 + stacks * 0.25), RuneShieldTurns: 2,
-        BackstabSlowMoves: 1, CannonPushSteps: 2, CannonStunTurns: 1,
+        BackstabSlowMoves: 1, CannonPushSteps: 2, CannonStunTurns: 1, OrderTiles: 3,
         StarvationCaptures: total => (total + 1) / 2);
 
     private static readonly LegalAction Roll = Simple(new RollDice());

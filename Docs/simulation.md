@@ -14,7 +14,7 @@ It plays that many matches between bots with 2, 3 and 4 players, in about a minu
 
 ## Baseline
 
-26 December 2026, 40 tiles, 4000 matches each, before and after slowness, bleeding, speed of 1 tile and the new Chronomancer:
+26 December 2026, 40 tiles, 4000 matches each, before and after slowness, bleeding, speed of 1 tile and the new Chronomancer. The Captain came later and has not been simulated, because Kader did not need it:
 
 | Players | Turns on average | Minutes at 5 s | Matches that reach the limit | Winner chosen by the limit |
 | --- | --- | --- | --- | --- |

@@ -15,6 +15,8 @@ The app and the server have to be updated together.
 - The fire of Inferno burns for 5 turns with 2 players, 4 with 3 and 3 with 4, instead of always 3.
 - The Cannoneer no longer moves back after a shot.
 - The Chronomancer sends an enemy back to the tile where it stood before its last move, instead of 3 tiles.
+- A new pawn, the Captain, completes the Pirate Crew. Twice in its life its order gives any of your pawns on the track Speed x3, so its next move is 3 tiles longer, and Renewal, which ends its cooldown. It costs 1000 Crowns or 100 Runes.
+- Speed can have a power now. Without a number it is 1 tile, and x3 on the icon means 3 tiles.
 - In **Play with friends** you can also start alone with bots. One other player or one bot is enough.
 - The profile is shorter: the section "On the board" is gone.
 - The buttons to go back and to leave a room stand in line with the title, and the button that changes the name in line with the picture.

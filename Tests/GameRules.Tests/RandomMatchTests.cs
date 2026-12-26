@@ -113,6 +113,7 @@ public sealed class RandomMatchTests
         var longestMoves = new Dictionary<StatusEffectId, int>
         {
             [StatusEffects.ExtraRoll] = balance.Of(Abilities.Rage).Value("extraRolls"),
+            [StatusEffects.Speed] = balance.Of(Abilities.ForwardOrder).Value("speedMoves"),
             [StatusEffects.Slowed] = Math.Max(balance.Of(Abilities.CallOfTheSea).Value("slowMoves"), balance.Of(Abilities.Backstab).Value("slowMoves")),
         };
         var longestTurns = new[]
@@ -140,7 +141,7 @@ public sealed class RandomMatchTests
             Assert.True(pawn.AbilityUsesLeft is null or >= 0 && pawn.AbilityUsesLeft <= (pawn.AbilityUses ?? 0) || pawn.AbilityUses is null);
             Assert.True(!pawn.LeftBaseThisTurn || pawn.Pawn.Seat == state.ActiveSeat);
             Assert.True(pawn.Effects.Count == 0 || pawn.Location.Zone == PawnZone.Track);
-            Assert.All(pawn.Effects, effect => Assert.True(pawn.Type != Jester || effect.Id == StatusEffects.Shield));
+            Assert.All(pawn.Effects, effect => Assert.True(pawn.Type != Jester || effect.Id == StatusEffects.Shield || effect.Id == StatusEffects.Speed));
             Assert.True(pawn.Type == Berserker || pawn.Effects.All(effect => effect.Id != StatusEffects.Bleeding));
             Assert.Equal(pawn.Effects.Count, pawn.Effects.DistinctBy(effect => effect.Id).Count());
             Assert.Equal(pawn.Type == SoulCollector ? souls : pawn.Type == Phoenix ? (int?)stacksOfPhoenix : null, pawn.MaxStacks);

@@ -4,7 +4,7 @@ Effect scenes and sounds for Runepawn. The game files contain no code. The modul
 
 | Folder in `Client/Assets/` | Contents |
 | --- | --- |
-| `Effects/<name>.tscn` | 32 effect scenes, with their textures in `Textures/` |
+| `Effects/<name>.tscn` | 33 effect scenes, with their textures in `Textures/` |
 | `Sounds/<name>.wav` | One sound for every effect except the `status_*` loops, under the same name, and the sounds without a scene: `button_press`, `match_found`, `pawn_enter_home`, `player_joined`, `turn_start`, `victory`, `defeat` and `level_up` |
 
 ## Playing an effect
@@ -48,6 +48,7 @@ The root node of every `ability_*` and `commander_*` scene describes itself in i
 | `ability_rune_of_protection` | The target | 1.5 s | 0.45 s, the signs close under the pawn and `status_shield` may start |
 | `ability_cannonball` | The target; the ball flies in inside the scene | 1.6 s | 0.35 s, the ball hits, the pawn starts moving back and `status_stunned` may start |
 | `ability_grappling_hook` | The target; the hook comes in inside the scene | 1.4 s | 0.4 s, the hook holds the pawn, which starts moving |
+| `ability_forward_order` | The target | 1.5 s | 0.4 s, the arrows pass through the pawn and the speed is ready |
 | `commander_oracle` | The die, before the second roll | 1.6 s | 0.45 s, the die may start rolling |
 | `commander_herald` | The die, before a guaranteed six | 1.8 s | 0.55 s, the die may start rolling |
 | `dice_lucky` | The die, from the start of a roll that is a guaranteed six, together with `dice_roll` | 2.4 s | 0.9 s, the die lands |

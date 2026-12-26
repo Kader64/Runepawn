@@ -14,7 +14,7 @@ Keywords for everything that a character can put on a pawn or a player. An effec
 | Shield (osłona) | `shield` | Light blue `#6fd0ff` | The pawn cannot be captured in any way: by a move, a trap, poison, fire, a charge, a Siren, a Famine or bleeding. An enemy cannot end a move on its tile | Alchemist, Warden |
 | Poison (trucizna) | `poison` | Green `#7bd957` | The pawn is captured when the counter ends. It is a normal capture, so a shield stops it. Entering home and a cure with a 6 remove it | Poisoner |
 | Bleeding (krwawienie) | `bleeding` | Red `#ff3b30` | The same as poison. It is a separate effect, because it tells another story and may change later | Berserker, on itself |
-| Speed (szybkość) | `speed` | White icon | The next move of the pawn is 1 tile longer | Nobody puts it on a pawn yet, see below |
+| Speed (szybkość) | `speed` | White icon | The next move of the pawn is 1 tile longer. With a power, e.g. **x3**, it is that many tiles longer | Captain with x3, and see below |
 | Slowed (spowolnienie) | `slowed` | Orange `#ff9a3c` | The next move of the pawn is 1 tile shorter. After a 1 the pawn cannot move, and stays slowed | Siren, Assassin |
 | Extra roll (dodatkowy rzut) | `extra_roll` | Pink `#ff6ec7` | A move of the pawn gives it an extra roll, once per turn. Only this pawn can use it | Berserker, Soul Collector without an end |
 
@@ -28,7 +28,7 @@ They belong to the player and work on the next pawn moved by a roll. A pawn leav
 | --- | --- | --- | --- | --- |
 | Speed (szybkość) | `speed` | As above | The pawn has speed for this move | Alchemist, Shaman |
 | Shield (osłona) | `shield` | As above | The pawn gets a shield until the end of its owner's next turn | Alchemist |
-| Renewal (odnowienie) | `renewal` | Violet icon | The cooldown of the pawn ends. It does nothing for a pawn without one, and does not wait for another | Alchemist |
+| Renewal (odnowienie) | `renewal` | Violet icon | The cooldown of the pawn ends. It does nothing for a pawn without one, and does not wait for another | Alchemist. The Captain gives it at once to the pawn he chooses |
 
 Speed and slowness are the same numbers for every character: `effects.speedSteps` and `effects.slowSteps` in [`characters.json`](../Shared/Balance/README.md). The Wolf's Scent is its own ability and not this effect (decided by Kader), so it adds up with speed.
 
@@ -38,7 +38,8 @@ Speed and slowness are the same numbers for every character: `effects.speedSteps
 - **Same effect, same look.** The loop around the pawn is `status_<id>.tscn` and the icon is `effect_<id>.svg`. A character has a scene only for its ability, never for the effect that follows. Above the pawn stands the icon with the turns left, those without an end at the bottom and then the shortest effect, in columns of three, at most nine. The next ones appear when a place is free. All icons are as high as their field.
 - **Stacks**, i.e. what an ability collects (souls, captures), are not an effect, but stand in the lowest row with them. All characters share the icon `effect_stacks.svg`, and a limit follows the number in a smaller size, e.g. 1/3. Without a limit there is only the number. Nothing stands above a pawn in home.
 - **Only the track.** Abilities can be aimed only at pawns on the track.
-- **The same effect again:** the stronger one stays, so times do not add up. This is the one that lasts longer, and an effect without an end is the longest. Only of two poisons or two bleedings the shorter one stays, because they capture at their end (decided by Kader). A Poisoner cannot aim at a pawn that is already poisoned.
+- **Power:** an effect without a number has its usual strength. A stronger one has its power on the icon above the pawn and in its texts, e.g. Speed x3 (decided by Kader). In code it is `StatusEffect.Power`, and only speed and slowness use it so far.
+- **The same effect again:** the stronger one stays, so neither powers nor times add up. This is the one with the higher power, and of two with the same power the one that lasts longer, and an effect without an end is the longest. Only of two poisons or two bleedings the shorter one stays, because they capture at their end (decided by Kader). A Poisoner cannot aim at a pawn that is already poisoned.
 - **Immunity:** the Jester cannot be aimed at by enemy abilities, so it cannot be stunned or poisoned by them.
 
 ## Adding an effect

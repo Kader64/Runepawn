@@ -33,7 +33,7 @@ internal sealed class FakeStage : IMatchStage
             if (Played.Count > 0 && !effects.SetEquals(shownEffects))
                 Corrections.Add($"turn {view.TurnNumber}: {pawn.Pawn} shown with {string.Join(", ", shownEffects)}, has {string.Join(", ", effects)}");
             foreach (var (effect, _) in shownEffects) RemoveEffect(pawn.Pawn, effect);
-            foreach (var (effect, turns) in effects) SetEffect(pawn.Pawn, effect, turns);
+            foreach (var effect in pawn.Effects) SetEffect(pawn.Pawn, effect);
         }
 
         var objects = BoardObject.In(view).Select(thing => (thing.Kind, thing.TrackIndex)).ToHashSet();

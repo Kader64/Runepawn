@@ -115,7 +115,7 @@ An effect is counted in turns of the owner of the affected pawn. The counter dec
 
 ## Pawns and commanders
 
-The game has 20 pawns and two commanders. The “Clarification” column completes the original ability descriptions.
+The game has 21 pawns and two commanders. The “Clarification” column completes the original ability descriptions.
 
 | Pawn | Ability | Type | Uses per life | Effect | Clarification |
 | --- | --- | --- | --- | --- | --- |
@@ -139,6 +139,7 @@ The game has 20 pawns and two commanders. The “Clarification” column complet
 | Warden (`runemage` in the code) | Rune of Protection | ACTIVE | cooldown 7 | Gives a **shield** for 2 turns to any own pawn on the track, also to itself | No distance limit. The turn in which it is given does not count, so it holds for 2 rounds of the opponents. A pawn whose shield already lasts as long cannot be chosen |
 | Cannoneer | Cannonball | ACTIVE_TURN | cooldown 3 | Hits an enemy in its line of sight within 6 tiles: moves it back 2 tiles and **stuns** it for 1 turn | The Cannoneer stays where it is. An enemy whose tile is taken or before its start tile stays too, and is still stunned. Does not capture, but the enemy can end up in a trap or fire. A shield does not stop it. Cannot target a Jester |
 | Boatswain | Grappling Hook | ACTIVE | cooldown 3, 2 or 1 in a match of 2, 3 or 4 players | Pulls the nearest enemy within 5 tiles ahead or behind to its other side: from the front 1 tile behind the Boatswain, from behind 1 tile ahead. When that tile is taken, the enemy is captured | Another pawn in between blocks the hook. Traps and fire work on the pulled pawn. It cannot be pulled before its start tile or past its last track tile. A shielded enemy can be pulled only to a free tile. Cannot target a Jester |
+| Captain | Order: Forward! | ACTIVE | 2 | Gives any own pawn on the track, also itself, **speed x3** for its next move and **renewal**, which ends its cooldown | No distance limit. The speed waits until that pawn moves, and can also be given after the roll. It does not add up with other speed, the stronger one works. A pawn that would gain neither speed nor renewal cannot be chosen |
 
 **Things on the board:** a tile has room for one. A new trap or fire replaces the one that lies there, whoever left it, and the old one is lost. Future things follow the same rule.
 
@@ -161,7 +162,7 @@ The game has 20 pawns and two commanders. The “Clarification” column complet
 | Circle of Mages | Wizard, Alchemist, Chronomancer, Warden | |
 | Royal Court | Poisoner, Jester, Assassin, Cavalry | |
 | Heralds of Doom | Famine, Soul Collector | two pawns without a name |
-| Pirate Crew | Trapper, Cannoneer, Boatswain | one pawn without a name |
+| Pirate Crew | Trapper, Cannoneer, Boatswain, Captain | |
 
 - A pawn or commander costs Crowns or Runes, whichever the player chooses. Each day two pawns are cheaper in Crowns and there is a small gift. The missing pawns of a set are cheaper together in Runes, and a complete set gives Runes.
 - Matches give Crowns and level points by place. The first win of the day and every new level give more. Matches against bots or with friends give little, and only the first five a day, both kinds together. A player who forfeits a match, or for whom the bot plays at its end, gets nothing.
