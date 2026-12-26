@@ -4,8 +4,8 @@ Effect scenes and sounds for Runepawn. The game files contain no code. The modul
 
 | Folder in `Client/Assets/` | Contents |
 | --- | --- |
-| `Effects/<name>.tscn` | 31 effect scenes, with their textures in `Textures/` |
-| `Sounds/<name>.wav` | One sound for every effect except the `status_*` loops, under the same name, and `button_press`, which has no scene |
+| `Effects/<name>.tscn` | 32 effect scenes, with their textures in `Textures/` |
+| `Sounds/<name>.wav` | One sound for every effect except the `status_*` loops, under the same name, and the sounds without a scene: `button_press`, `match_found`, `pawn_enter_home`, `player_joined`, `turn_start`, `victory`, `defeat` and `level_up` |
 
 ## Playing an effect
 
@@ -27,7 +27,6 @@ The root node of every `ability_*` and `commander_*` scene describes itself in i
 | `pawn_move` | Tile the pawn lands on | 0.7 s | 0 s |
 | `pawn_capture` | Tile where the pawn was captured | 1.4 s | 0.1 s, pawn disappears |
 | `pawn_leave_base` | Start tile | 1.5 s | 0.42 s, pawn appears |
-| `pawn_enter_home` | Place in home | 2.4 s | 0.42 s, pawn appears |
 | `ability_scent` | The Wolf, when it gets the bonus | 1.2 s | 0 s |
 | `ability_fools_immunity` | The Jester, when an ability is blocked | 1.3 s | 0.15 s |
 | `ability_teleport` | Both swapped pawns | 1.5 s | 0.52 s, pawns change places |
@@ -52,6 +51,7 @@ The root node of every `ability_*` and `commander_*` scene describes itself in i
 | `commander_oracle` | The die, before the second roll | 1.6 s | 0.45 s, the die may start rolling |
 | `commander_herald` | The die, before a guaranteed six | 1.8 s | 0.55 s, the die may start rolling |
 | `dice_lucky` | The die, from the start of a roll that is a guaranteed six, together with `dice_roll` | 2.4 s | 0.9 s, the die lands |
+| `confetti` | Home of a player who got a place, and the home of the winner at the end | 2.4 s | At once |
 
 ## Lasting effects
 
@@ -62,6 +62,7 @@ A `status_*` scene shows an effect that stays on a pawn. All characters share th
 | `status_stunned` | Gold `#e0a010` | Ring and three stars around the head |
 | `status_shield` | Light blue `#6fd0ff` | Ring and bubble |
 | `status_rage` | Red `#ff3b30` | Jagged ring |
+| `status_poison` | Green `#7bd957` | Glow on the ground and rising bubbles. No ring, because a green ring means a pawn that can move |
 
 The icons `Client/Assets/Ui/effect_<id>.svg` use the same colors: `stunned`, `shield`, `rage`, `poison`, `speed` and `renewal`.
 

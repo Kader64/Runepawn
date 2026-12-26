@@ -1,6 +1,7 @@
 using Godot;
 using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Client.App.Diagnostics;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Client;
 
 namespace Runepawn.Client.App;
@@ -34,7 +35,9 @@ internal sealed partial class Main : Control
         ClientModules.AddAll(registry);
 
         _events = new ClientEventBus(e => GD.PushError($"An event handler failed: {e}"));
-        _navigator = new ScreenNavigator(GetNode<Control>("SafeArea/Screen"), registry.Screens, () => _services);
+        var fade = new ScreenFade { Name = "ScreenFade" };
+        AddChild(fade);
+        _navigator = new ScreenNavigator(GetNode<Control>("SafeArea/Screen"), registry.Screens, () => _services, fade);
         var localizer = new Localizer();
         localizer.Load(registry.TranslationFolders);
 

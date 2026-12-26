@@ -35,7 +35,22 @@ internal static class MatchTuning
     // Key moments of the effect scenes, from Assets/Effects/README.md. The pawn changes exactly then.
     public const double CaptureMoment = 0.1;
     public const double LeaveBaseMoment = 0.42;
-    public const double EnterHomeMoment = 0.42;
+
+    /// <summary>A pawn gets smaller in home.</summary>
+    public const double EnterHomeSeconds = 0.4;
+
+    /// <summary>A trap or a fire grows out of its tile, or disappears in it.</summary>
+    public const double ObjectGrowSeconds = 0.25;
+
+    // The end of a match.
+    /// <summary>Confetti over a home before the window about the place.</summary>
+    public const double CelebrationSeconds = 1;
+    /// <summary>Time to read that the last round is over.</summary>
+    public const double TimeUpSeconds = 1;
+    public const double VictorySeconds = 2;
+    public const double DefeatSeconds = 1.5;
+    /// <summary>The camera reaches the home of the winner.</summary>
+    public const double EndingCameraSeconds = 0.8;
 
     /// <summary>Key moment of an effect scene that does not name its own.</summary>
     public const double DefaultMoment = 0.5;

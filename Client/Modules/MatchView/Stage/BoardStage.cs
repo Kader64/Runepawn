@@ -18,6 +18,15 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     /// <summary>Under the tiles, in view of the camera.</summary>
     private static readonly Vector3 InsideBoard = new(0, -0.2f, 0);
     private const float HopHeight = 0.45f;
+    private const float GrowOvershoot = 1.7f;
+
+    /// <summary>How many tiles the last scene shows from the left to the right, and how far its middle is above the home, so that a text fits over it.</summary>
+    private const float EndingWidth = 6.5f, EndingLift = 1;
+    /// <summary>The pawns of the winner jump one after another.</summary>
+    private const float JumpsAt = 0.4f, NextJump = 0.09f, JumpSeconds = 0.4f, JumpHeight = 0.7f;
+    private const int JumpCount = 3;
+    private static readonly (float At, float Side)[] Bursts = [(0.45f, 0), (0.8f, -1.6f), (1.05f, 1.6f)];
+
     /// <summary>How far from a pawn a tap still counts, in tiles.</summary>
     private const float TouchRadius = 0.8f;
 
@@ -32,6 +41,12 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 
     private BoardLayout _layout = new(0, Board.MinPlayers);
     private Vector2 _viewport = Vector2.One;
+    /// <summary>In viewport pixels, see <see cref="Look"/>.</summary>
+    private (Vector2 Offset, float Scale) _lens = (Vector2.Zero, 1);
+    /// <summary>Where the camera shows the whole board.</summary>
+    private Transform3D _usual = Transform3D.Identity;
+    /// <summary>The camera belongs to the last scene now.</summary>
+    private bool _isEnding;
     /// <summary>The last effect on a pawn. It is repeated where a pawn lands after a jump.</summary>
     private string? _jump;
     private int? _viewerSeat;
@@ -91,7 +106,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     {
         if (viewport.X <= 0 || bottom - top < 100) return;
         _viewport = viewport;
-        _camera.Transform = CameraFraming.Fit(HorizontalFov, viewport.Y / viewport.X, top / viewport.Y, bottom / viewport.Y);
+        _usual = CameraFraming.Fit(HorizontalFov, viewport.Y / viewport.X, top / viewport.Y, bottom / viewport.Y);
+        if (!_isEnding) _camera.Transform = _usual;
     }
 
     /// <summary>
@@ -99,14 +115,21 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     /// </summary>
     public void Look(BoardZoom zoom)
     {
-        var center = (_viewport / 2 - zoom.Offset) / zoom.Scale;
+        if (_isEnding) return;
+        _lens = ((_viewport / 2 - zoom.Offset) / zoom.Scale - _viewport / 2, zoom.Scale);
+        ApplyLens(_lens.Offset, _lens.Scale);
+    }
+
+    /// <param name="center">From the middle of the usual picture to the middle of the shown part.</param>
+    private void ApplyLens(Vector2 center, float scale)
+    {
         var width = 2 * NearPlane * Mathf.Tan(HorizontalFov / 2);
-        var offset = (center - _viewport / 2) * width / Mathf.Max(_viewport.X, 1);
+        var offset = center * width / Mathf.Max(_viewport.X, 1);
 
         // The size is the height of the picture. With KeepAspect = Width the engine draws a frustum correctly, but
         // UnprojectPosition still takes the width for the height, so touches would miss the pawns.
         var height = width * _viewport.Y / Mathf.Max(_viewport.X, 1);
-        _camera.SetFrustum(Mathf.Max(height, 0.001f) / zoom.Scale, new Vector2(offset.X, -offset.Y), NearPlane, _camera.Far);
+        _camera.SetFrustum(Mathf.Max(height, 0.001f) / scale, new Vector2(offset.X, -offset.Y), NearPlane, _camera.Far);
     }
 
     public PawnRef? PawnAt(Vector2 screen) => _pawns.Values
@@ -170,8 +193,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         }
 
         var objects = BoardObject.In(view).ToList();
-        foreach (var index in _marks.Objects.Except(objects.Select(thing => thing.TrackIndex))) RemoveObject(index);
-        foreach (var (kind, index, owner) in objects) PutObject(kind, index, owner);
+        foreach (var index in _marks.Objects.Except(objects.Select(thing => thing.TrackIndex))) _marks.TakeObject(index)?.QueueFree();
+        foreach (var (kind, index, owner) in objects) _marks.PutObject(kind, index, TrackPosition(index), ColorOf(owner));
 
         if (view.ActiveSeat == view.ViewerSeat) _dice.Visible = false;
         else PlaceDice(view.ActiveSeat, view.Roll ?? DiceValue);
@@ -215,7 +238,8 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
             await HopAsync(piece, start, end, HopHeight, MatchTuning.StepSeconds, cancellation);
             _effects.Play(EffectNames.PawnMove, end, UiColors.Cream with { A = 0.6f });
         }
-        Put(piece, to);
+        // It gets smaller only in its place, see ReachHomeAsync.
+        Put(piece, to, piece.Scale.X);
     }
 
     public async Task LeaveBaseAsync(PawnRef pawn, PawnLocation to, CancellationToken cancellation)
@@ -261,12 +285,50 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
         await ScaleAsync([piece], Hidden, 1, MatchTuning.AppearSeconds, cancellation);
     }
 
-    public Task ReachHomeAsync(PawnRef pawn, CancellationToken cancellation)
+    /// <summary>The pawn gets smaller in its place, because it does not play any more.</summary>
+    public async Task ReachHomeAsync(PawnRef pawn, CancellationToken cancellation)
     {
         var piece = _pawns[pawn];
-        _effects.Play(EffectNames.PawnEnterHome, piece.Position, Palette.Gold);
-        return HopAsync(piece, piece.Position, piece.Position, 1.2f, MatchTuning.EnterHomeMoment, cancellation);
+        _effects.PlaySound(SoundNames.PawnEnterHome);
+        await ScaleAsync([piece], piece.Scale.X, BoardLayout.PawnScale(piece.Location), MatchTuning.EnterHomeSeconds, cancellation);
     }
+
+    public void Celebrate(int seat) => _effects.Play(EffectNames.Confetti, HomeOf(seat), Palette.Gold);
+
+    public async Task PlayEndingAsync(int seat, bool isFestive, CancellationToken cancellation)
+    {
+        _isEnding = true;
+        _marks.Clear();
+        _dice.Visible = false;
+        var home = HomeOf(seat);
+        var pieces = _pawns.Values.Where(piece => piece.Pawn.Seat == seat && piece.Location.Zone == PawnZone.Home)
+            .OrderBy(piece => piece.Location.Index).Select(piece => (piece, place: piece.Position)).ToList();
+        var lens = _lens;
+        var away = new Vector3(0, EndingLift, EndingWidth / 2 / Mathf.Tan(HorizontalFov / 2));
+        var seconds = isFestive ? MatchTuning.VictorySeconds : MatchTuning.DefeatSeconds;
+        var burst = 0;
+        await _timeline.PlayAsync(seconds, t =>
+        {
+            var time = t * (float)seconds;
+            var near = Mathf.SmoothStep(0, (float)MatchTuning.EndingCameraSeconds, time);
+            // Taken again every time, because the size of the screen can still change.
+            _camera.Transform = new Transform3D(_usual.Basis, _usual.Origin.Lerp(home + _usual.Basis * away, near));
+            // An enlarged board gets back to its usual size on the way.
+            ApplyLens(lens.Offset * (1 - near), Mathf.Lerp(lens.Scale, 1, near));
+            if (!isFestive) return;
+            foreach (var ((piece, place), i) in pieces.Select((pawn, i) => (pawn, i)))
+            {
+                var hops = Mathf.Clamp((time - JumpsAt - i * NextJump) / JumpSeconds, 0, JumpCount);
+                piece.Position = place + Vector3.Up * Arc(JumpHeight, hops % 1);
+            }
+            for (; burst < Bursts.Length && time >= Bursts[burst].At; burst++)
+                _effects.Play(EffectNames.Confetti, home + Vector3.Right * Bursts[burst].Side, Palette.Gold, withSound: burst == 0);
+        }, cancellation);
+    }
+
+    /// <summary>The middle of the four places.</summary>
+    private Vector3 HomeOf(int seat) => Enumerable.Range(0, Board.PawnsPerPlayer)
+        .Aggregate(Vector3.Zero, (sum, place) => sum + PositionOf(new PawnRef(seat, 0), new PawnLocation(PawnZone.Home, place))) / Board.PawnsPerPlayer;
 
     public Task UseAbilityAsync(PawnRef pawn, AbilityId ability, PawnRef? target, CancellationToken cancellation) =>
         ShowOnPawnsAsync(EffectNames.Ability(ability), pawn, target, cancellation);
@@ -300,10 +362,27 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
 
     public void RemoveEffect(PawnRef pawn, StatusEffectId effect) => _pawns[pawn].RemoveEffect(effect);
 
-    public void PutObject(BoardObjectKind kind, int trackIndex, int ownerSeat) =>
-        _marks.PutObject(kind, trackIndex, TrackPosition(trackIndex), ColorOf(ownerSeat));
+    public void PutObject(BoardObjectKind kind, int trackIndex, int ownerSeat)
+    {
+        if (_marks.PutObject(kind, trackIndex, TrackPosition(trackIndex), ColorOf(ownerSeat)) is not { } thing) return;
+        _ = _timeline.PlayAsync(MatchTuning.ObjectGrowSeconds, t => Resize(thing, Motion.Settle(t, GrowOvershoot)));
+    }
 
-    public void RemoveObject(int trackIndex) => _marks.RemoveObject(trackIndex);
+    public void RemoveObject(int trackIndex)
+    {
+        if (_marks.TakeObject(trackIndex) is not { } thing) return;
+        _ = _timeline.PlayAsync(MatchTuning.ObjectGrowSeconds, t =>
+        {
+            Resize(thing, 1 - t * t);
+            if (t >= 1 && IsInstanceValid(thing)) thing.QueueFree();
+        });
+    }
+
+    /// <summary>A snapshot may have taken the thing away during its animation.</summary>
+    private static void Resize(Node3D thing, float scale)
+    {
+        if (IsInstanceValid(thing)) thing.Scale = Vector3.One * Mathf.Max(scale, Hidden);
+    }
 
     public async Task UseObjectAsync(int trackIndex, CancellationToken cancellation)
     {
@@ -380,7 +459,10 @@ internal sealed partial class BoardStage : Node3D, IMatchStage
     }
 
     private Task HopAsync(PawnPiece piece, Vector3 from, Vector3 to, float height, double seconds, CancellationToken cancellation) =>
-        _timeline.PlayAsync(seconds, t => piece.Position = from.Lerp(to, t) + Vector3.Up * (4 * height * t * (1 - t)), cancellation);
+        _timeline.PlayAsync(seconds, t => piece.Position = from.Lerp(to, t) + Vector3.Up * Arc(height, t), cancellation);
+
+    /// <summary>Height of a jump at a moment from 0 to 1.</summary>
+    private static float Arc(float height, float t) => 4 * height * t * (1 - t);
 
     private Task ScaleAsync(IReadOnlyList<PawnPiece> pieces, float from, float to, double seconds, CancellationToken cancellation) =>
         _timeline.PlayAsync(seconds, t =>

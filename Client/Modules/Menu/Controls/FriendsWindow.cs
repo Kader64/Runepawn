@@ -78,7 +78,7 @@ internal sealed partial class FriendsWindow : InputWindow
         _error.Visible = false;
         var error = await call();
         _isBusy = false;
-        if (!IsInsideTree() || !Visible) return;
+        if (!IsInsideTree() || !IsOpen) return;
         if (error is null) Close();
         else ShowError("error." + error.Code);
     }

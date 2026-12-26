@@ -11,7 +11,7 @@ RUNE, RUNE_DARK = "#4ff2dc", "#0f9fa8"
 VIOLET, VIOLET_DARK = "#a35bff", "#4d1fb0"
 TOXIC, TOXIC_DARK = "#a6f02e", "#2f9a2a"
 # Shared effects have one colour each, whoever causes them. The dictionary is in Docs/project-description.md.
-STUN, SHIELD, RAGE, SPEED, RENEWAL = "#e0a010", "#6fd0ff", "#ff3b30", "#ffffff", "#a35bff"
+STUN, SHIELD, RAGE, POISON, SPEED, RENEWAL = "#e0a010", "#6fd0ff", "#ff3b30", "#7bd957", "#ffffff", "#a35bff"
 
 POP = ((0, 0), (.18, 1), (.55, .9), (1, 0))  # appears quickly, then shrinks away
 SWELL = ((0, .35), (.3, .85), (1, 1))  # keeps growing
@@ -69,21 +69,15 @@ def pawn_leave_base():
     e.save()
 
 
-def pawn_enter_home():
-    e = Effect("pawn_enter_home", 2.4)
-    e.particles("Beam", e.picture("beam", BEAM, True, False), [(0, GOLD, 0), (.2, GOLD, .8), (.7, ORANGE, .55), (1, ORANGE, 0)], 2.0,
-                size=(3.2, 3.2), grow=((0, .3), (.21, 1), (1, .9)), at=(0.0, .02, 0.0))
-    ground_ring(e, "RingSmall", GOLD, 2.0, .5)
-    ground_ring(e, "RingBig", GOLD, 4.0, .7, start=.42)
-    flash(e, GOLD, 3.2, .4, start=.42, height=1.0)
-    e.particles("Stars", e.picture("star", SPRITE, False, True), [(0, CREAM, 1), (.4, GOLD, 1), (1, ORANGE, 1)], 1.35, 14, (.28, .5), POP,
-                (0.0, 1.0, 0.0), .42, spread=42, speed=(3.2, 4.8), gravity=-5.5, spin=240, turn=(0, 360), uneven=.25)
+def confetti():
+    e = Effect("confetti", 2.4)
+    flash(e, CREAM, 2.4, .3, height=.8)
     paper = e.solid("BoxMesh", size=(1.0, .12, .6))
-    for name, code in (("Pink", "#ff4f8f"), ("Teal", "#22d3b8"), ("Blue", "#4a8dff")):
-        e.particles("Confetti" + name, paper, [(0, code, 1), (1, code, 1)], 1.6, 9, (.10, .16), ((0, 1), (.8, 1), (1, 0)), (0.0, 1.0, 0.0), .42,
-                    spread=38, speed=(3.0, 5.2), gravity=-5, damping=1.2, along=True, flat=True, spin=300, turn=(0, 360), uneven=.2)
-    e.particles("Sparkles", e.picture("sparkle", SPRITE, True, True), FADE(WHITE, GOLD), .7, 22, (.3, .55), POP, (0.0, .9, 0.0), .5,
-                spread_out=.0, speed=(.2, .6), spread=180, area=("ball", .9), uneven=.3)
+    for name, code in (("Pink", "#ff4f8f"), ("Teal", "#22d3b8"), ("Blue", "#4a8dff"), ("Gold", GOLD)):
+        e.particles("Paper" + name, paper, [(0, code, 1), (1, code, 1)], 2.1, 9, (.12, .19), ((0, 1), (.8, 1), (1, 0)), (0.0, .5, 0.0),
+                    spread=34, speed=(4.6, 7.4), gravity=-5, damping=1.6, along=True, flat=True, spin=300, turn=(0, 360), uneven=.2)
+    e.particles("Stars", e.picture("star", SPRITE, False, True), [(0, CREAM, 1), (.4, GOLD, 1), (1, ORANGE, 1)], 1.3, 7, (.26, .42), POP,
+                (0.0, .6, 0.0), spread=40, speed=(3.4, 5.2), gravity=-5, spin=240, turn=(0, 360), uneven=.25)
     e.save()
 
 
@@ -365,6 +359,24 @@ def status_rage():
     e.save()
 
 
+def status_poison():
+    e = Effect("status_poison", 2.4, loop=True)
+    # No ring: a green ring already means a pawn that can move.
+    part(e, "Glow", e.picture("glow", FLAT, False, False, ("#1f9a35", 1)), at=(0.0, .05, 0.0), size=3.0)
+    part(e, "Beam", e.picture("beam", BEAM, True, False, (POISON, .8)), at=(0.0, .02, 0.0), size=1.7)
+    pulse(e, "Beam", 1.6, 1.9)
+    bubble, count, steps = e.picture("bubble", SPRITE, False, True, (POISON, 1)), 6, 12
+    for i in range(count):
+        a, way = 2 * math.pi * i * 2 / count + i, []
+        part(e, f"Bubble{i}", bubble, size=.3)
+        for step in range(steps + 1):  # each one rises once in a loop, and starts again while it is too small to be seen
+            phase = (step / steps + round(i * steps / count) / steps) % 1
+            way.append((2.4 * step / steps, phase))
+        e.track(f"Bubble{i}", "position", [(t, (.52 * math.sin(a), .1 + 1.35 * p, .52 * math.cos(a))) for t, p in way])
+        e.track(f"Bubble{i}", "scale", [(t, (max(.01, math.sin(math.pi * p)) * (.24 + .05 * (i % 3)),) * 3) for t, p in way])
+    e.save()
+
+
 def ability_rage():
     e = Effect("ability_rage", 1.5, .3)
     e.particles("Burst", e.picture("rage", FLAT, False, False), [(0, WHITE, 1), (.3, RAGE, 1), (.8, "#a3122a", 1), (1, "#a3122a", 0)], .7, size=(3.2, 3.2),
@@ -557,10 +569,10 @@ def dice_lucky():
     e.save()
 
 
-for build in (pawn_move, pawn_capture, pawn_leave_base, pawn_enter_home, ability_scent, ability_fools_immunity,
+for build in (pawn_move, pawn_capture, pawn_leave_base, confetti, ability_scent, ability_fools_immunity,
               ability_teleport, ability_toxic_shot, ability_place_trap, ability_backstab,
               ability_eternal_flame, ability_soul_harvest, ability_charge, ability_starvation, ability_call_of_the_sea,
-              dice_roll, commander_oracle, status_stunned, status_shield, status_rage, ability_rage, ability_snowball, ability_rebirth, ability_brew,
+              dice_roll, commander_oracle, status_stunned, status_shield, status_rage, status_poison, ability_rage, ability_snowball, ability_rebirth, ability_brew,
               ability_ancestral_spirits, ability_turn_back_time, ability_rune_of_protection, ability_cannonball, ability_grappling_hook,
               commander_herald, dice_lucky):
     build()

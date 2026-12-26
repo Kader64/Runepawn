@@ -11,7 +11,11 @@ internal sealed partial class RoomRow : Panel
     public const float FaceTop = 14, FaceBottom = 22;
     private const float PictureSide = 112, ButtonWidth = 312, ButtonHeight = 112;
 
+
     private readonly HBoxContainer _row = null!;
+    private readonly Motion _motion = new();
+    private Avatar? _picture;
+    private Control? _texts;
 
     public RoomRow()
     {
@@ -23,6 +27,7 @@ internal sealed partial class RoomRow : Panel
         (Name, MouseFilter, SizeFlagsVertical) = (name, MouseFilterEnum.Ignore, SizeFlags.ExpandFill);
         ThemeTypeVariation = isFree ? ThemeVariations.QuietBlockPanel : ThemeVariations.BlockPanel;
         _row = Content(this);
+        AddChild(_motion);
     }
 
     /// <summary>A row on the face of the block, with everything in the middle of its height.</summary>
@@ -53,6 +58,18 @@ internal sealed partial class RoomRow : Panel
         state.Name = "State";
         texts.AddChild(state);
         _row.AddChild(texts);
+        (_picture, _texts) = (picture, texts);
+    }
+
+    /// <summary>The player or the bot has just taken the place.</summary>
+    public void Arrive()
+    {
+        if (_picture is null || _texts is null) return;
+        _motion.Play(Motion.PageSeconds, t =>
+        {
+            Motion.Arrive(_picture, t);
+            Motion.Fade(_texts, t);
+        });
     }
 
     public void AddFree()

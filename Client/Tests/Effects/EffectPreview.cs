@@ -18,7 +18,6 @@ internal sealed partial class EffectPreview : Node3D
     {
         [EffectNames.PawnCapture] = (0.1, false),
         [EffectNames.PawnLeaveBase] = (0.42, true),
-        [EffectNames.PawnEnterHome] = (0.42, true),
         [EffectNames.Ability(Abilities.Teleport)] = (0.52, true),
         [EffectNames.Ability(Abilities.Backstab)] = (0.1, true),
         [EffectNames.Ability(Abilities.Rebirth)] = (0.7, true),

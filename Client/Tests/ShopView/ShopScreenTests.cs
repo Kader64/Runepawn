@@ -37,17 +37,17 @@ internal sealed partial class ShopScreenTests : EngineTestCase
         using var subscription = _events.Subscribe<TabRequested>(e => asked.Add(e.Tab));
 
         Press(Cards("Today")[1]);
-        Check(Purchase.Visible, "The window must be open.");
+        Check(Purchase.IsOpen, "The window must be open.");
         Equal(0, _shop.Purchases);
         Press(Price(Currency.Crowns));
         await NextFrameAsync();
 
-        Check(!Purchase.Visible && New.Visible, "The new pawn must be shown.");
+        Check(!Purchase.IsOpen && New.IsOpen, "The new pawn must be shown.");
         Check(_shop.OwnedPawns.Contains(PawnTypes.Alchemist), "The pawn must be bought.");
         Equal("450", _screen.GetNode<BalancePlate>("%Header/Content/Crowns").Text);
 
         Press((Button)New.FindChild("Action", owned: false));
-        Check(!New.Visible, "The page must close.");
+        Check(!New.IsOpen, "The page must close.");
         Equal(ScreenId.Loadout, asked.Single());
     }
 
@@ -66,7 +66,7 @@ internal sealed partial class ShopScreenTests : EngineTestCase
         Press(Price(Currency.Crowns));
         Check(plate.Modulate != Colors.White, "The balance must show why.");
         Equal(0, _shop.Purchases);
-        Check(Purchase.Visible, "The window stays open.");
+        Check(Purchase.IsOpen, "The window stays open.");
         var place = Price(Currency.Crowns).Position;
         await UntilAsync(() => plate.Modulate == Colors.White && plate.Scale == Vector2.One, "The balance must calm down.");
         Equal(place, Price(Currency.Crowns).Position);
@@ -95,7 +95,7 @@ internal sealed partial class ShopScreenTests : EngineTestCase
     {
         await OpenAsync();
         Press(Cards("Set_mythical")[0]);
-        Check(Purchase.Visible && !Purchase.FindChildren("*", "Button", owned: false).OfType<PriceButton>().Any() && !Purchase.GetNode<Control>("Balances").Visible, "An owned pawn is not for sale.");
+        Check(Purchase.IsOpen && !Purchase.FindChildren("*", "Button", owned: false).OfType<PriceButton>().Any() && !Purchase.GetNode<Control>("Balances").Visible, "An owned pawn is not for sale.");
     }
 
     [EngineTest]
@@ -127,7 +127,7 @@ internal sealed partial class ShopScreenTests : EngineTestCase
         await OpenAsync();
         Check(!_screen.HandleBackButton(), "Nothing is open.");
         Press(Cards("Today")[1]);
-        Check(_screen.HandleBackButton() && !Purchase.Visible, "Back must close the window.");
+        Check(_screen.HandleBackButton() && !Purchase.IsOpen, "Back must close the window.");
     }
 
     [EngineTest]

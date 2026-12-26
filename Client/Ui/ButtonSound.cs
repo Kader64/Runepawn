@@ -34,15 +34,8 @@ internal sealed partial class ButtonSound(Control root) : AudioStreamPlayer
     public override void _ExitTree()
     {
         GetTree().NodeAdded -= Listen;
-        if (_pressedAt is { } pressed && Time.GetTicksMsec() - pressed < JustPressedMilliseconds) PlayWithoutScreen();
-    }
-
-    /// <summary>The button closed its screen, and the click would be cut off with it.</summary>
-    private void PlayWithoutScreen()
-    {
-        var click = new AudioStreamPlayer { Stream = Stream, Bus = Bus, Autoplay = true };
-        click.Finished += click.QueueFree;
-        GetTree().Root.CallDeferred(Node.MethodName.AddChild, click);
+        // The click would be cut off with its screen.
+        if (_pressedAt is { } pressed && Time.GetTicksMsec() - pressed < JustPressedMilliseconds && Stream is not null) UiSound.Play(this, Stream);
     }
 
     private void Listen(Node node)

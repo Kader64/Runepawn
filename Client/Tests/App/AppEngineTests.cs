@@ -2,6 +2,7 @@ using Godot;
 using Microsoft.Extensions.DependencyInjection;
 using Runepawn.Client.App;
 using Runepawn.Client.App.Diagnostics;
+using Runepawn.Client.Ui;
 using Runepawn.Contracts.Assets;
 using Runepawn.Contracts.Client;
 
@@ -116,6 +117,53 @@ internal sealed partial class AppEngineTests : EngineTestCase
     }
 
     [EngineTest]
+    public async Task Screens_change_in_the_dark()
+    {
+        var fade = new ScreenFade();
+        AddChild(fade);
+        var navigator = Navigator(new() { [ScreenId.Home] = TestScene, [ScreenId.Settings] = TestScene }, fade);
+        // The game starts dark, so the first screen does not wait.
+        navigator.Show(ScreenId.Home);
+        await NextFrameAsync();
+        var home = (TestScreen)_host.GetChild(0);
+        await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+        Check(!fade.Visible, "Nothing may cover a screen that is ready.");
+
+        navigator.Show(ScreenId.Settings);
+        await NextFrameAsync();
+        Check(IsInstanceValid(home) && home.IsInsideTree(), "The old screen must stay until it is dark.");
+        Check(navigator.HandleBackButton(), "App must not act on a press during a change of screens.");
+        navigator.Show(ScreenId.Loadout);
+        await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+
+        Equal(ScreenId.Loadout, navigator.Current);
+        Equal(1, _host.GetChildCount());
+        Check(_host.GetChild(0) is PlaceholderScreen && !fade.Visible, "The last screen must win.");
+    }
+
+    [EngineTest]
+    public async Task Window_that_closes_lets_touches_through_at_once()
+    {
+        var window = new TestWindow();
+        AddChild(window);
+        window.Open();
+        Check(window.IsOpen && window.Visible, "The window must be there from the first frame.");
+        await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+        Equal(1f, window.Cover.Modulate.A);
+
+        window.Close();
+        Check(!window.IsOpen && window.Visible, "The window must disappear with an animation.");
+        Equal(Control.MouseBehaviorRecursiveEnum.Disabled, window.Cover.MouseBehaviorRecursive);
+        window.Open();
+        await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+        Check(window.IsOpen && window.Visible && window.Cover.Modulate.A == 1, "A window that opens again must stay.");
+
+        window.Close();
+        await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+        Check(!window.Visible, "The window must be gone.");
+    }
+
+    [EngineTest]
     public void Language_changes_texts_of_code_and_nodes()
     {
         var localizer = new Localizer();
@@ -179,11 +227,17 @@ internal sealed partial class AppEngineTests : EngineTestCase
         Check(Mathf.Abs(AudioServer.GetBusVolumeLinear(0) - 0.7f) < 0.01f, "The whole game plays at 70% of the full volume.");
     }
 
-    private ScreenNavigator Navigator(Dictionary<ScreenId, string> scenes)
+    private ScreenNavigator Navigator(Dictionary<ScreenId, string> scenes, ScreenFade? fade = null)
     {
         IServiceProvider? services = null;
-        var navigator = new ScreenNavigator(_host, scenes, () => services!);
+        var navigator = new ScreenNavigator(_host, scenes, () => services!, fade);
         services = new ServiceCollection().AddSingleton<IScreenNavigator>(navigator).BuildServiceProvider();
         return navigator;
+    }
+
+    private sealed partial class TestWindow : WindowLayer
+    {
+        public Control Cover => Shade;
+        public void Open() => Reveal();
     }
 }

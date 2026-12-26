@@ -15,7 +15,8 @@ internal enum MatchProblem
 internal interface IMatchHud
 {
     /// <summary>All pawns of the player are home. The places are not final before the end, because players can still leave.</summary>
-    void ShowFinished(int seat);
+    /// <returns><c>false</c> when the match ends with it.</returns>
+    bool ShowFinished(int seat, int place);
     /// <param name="amongFriends">Leaving such a match has no penalty.</param>
     void ShowSeats(IReadOnlyList<MatchSeat> seats, int viewerSeat, bool amongFriends = false);
     void ShowCatalog(CatalogResponse catalog);
@@ -50,6 +51,10 @@ internal interface IMatchHud
     void ShowController(int seat, SeatController controller, int? returnTimeLeftMs);
     void ShowOnline(bool online);
     void ShowProblem(MatchProblem? problem, ErrorCode? error = null);
+    /// <summary>The last round is over. The scene of the end follows.</summary>
+    void ShowTimeUp();
+    /// <summary>What belongs to the scene of the end over the board: its text and its sound.</summary>
+    void ShowEnding(MatchEnding ending);
     /// <param name="places">All seats, from the first place to the last. Empty when the match was aborted.</param>
     void ShowResult(IReadOnlyList<int> places, MatchEndReason reason);
 }

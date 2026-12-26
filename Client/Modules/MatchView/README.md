@@ -13,7 +13,7 @@ The match screen: 3D board, players, die, legal moves, abilities, turn time, ina
 | `IScreenNavigator` | Shows `Home` after the match, or when there is none |
 | `ILocalizer` | Own texts under `matchview.`. Texts of the catalog come from LoadoutView |
 | `Board` | Size of the track and the start tiles |
-| `ModelNames`, `EffectNames`, `SoundNames`, `AudioBuses.Effects` | Assets. A missing one has a simple replacement |
+| `ModelNames`, `EffectNames`, `SoundNames`, `AudioBuses` | Assets. A missing one has a simple replacement |
 | `UiNames`, `ThemeVariations` | Common look of the panels, buttons and symbols |
 
 Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active match by itself.
@@ -46,9 +46,14 @@ Whoever shows `ScreenId.Match` passes nothing: the screen asks for the active ma
 - **Only move:** when the only legal action is a move and `ClientSettings.AutoMove` is on, the session sends it after `OnlyMoveSeconds`. An ability, a cure or a reroll that can still be used stops this, and so does an inactivity warning.
 - **Rounds:** `RoundLine` shows `GameView.Round` in the upper line of the `MessageBar`, which it also draws. Both appear and disappear together. `RoundInfo` turns it into a stage with `LastRound` of the view, so a changed limit needs no code here. The last round is announced with its first turn. On the shortest screens the messages lie on the wall of the board, which keeps its size.
 - **Guaranteed 6:** the message says how many turns are left. Such a roll plays `dice_lucky` together with the normal one.
-- **Early finish:** `FinishedWindow` opens once, when the player gets a place and at least two others still play. From then on leaving has no penalty, so the menu does not ask. The window has no cross and the back button does not close it, because the player has to choose.
+- **Things on the board:** a trap and a fire grow into place and shrink away in 0.25 s, without holding up the match. A pawn that reaches home only gets smaller in its place, with a sound.
+- **Early finish:** confetti flies over the home of every player who gets a place. When it is the viewer, the board stays free for 1 s. Then `FinishedWindow` opens once, when the player gets a place and at least two others still play. From then on leaving has no penalty, so the menu does not ask. The window has no cross and the back button does not close it, because the player has to choose.
+- **End:** before the result the board shows the home of the winner. `MatchEnding` says whose it is and how it looks, `BoardStage.PlayEndingAsync` moves the camera there, and `EndingOverlay` writes over it. The viewer's win and a place take 2 s with hopping pawns and confetti, a defeat 1.5 s in the dark. After the last round "No rounds left" comes first for 1 s. A touch or the back button skips all of it. The sound of the result plays here, so `ResultOverlay` plays it only when nothing was shown before.
 - **Result:** `ResultOverlay` covers the match when somebody has won. The places come only from `MatchEnded.Places`, because a player who left is last even when the bot brings the pawns home. A match without a winner and problems use the window `MessageWindow`.
   After `MatchEndReason.RoundLimit` every row also says how many tiles the pawns still had to go.
+  Its parts come in one after another, and the last picture is there after a second. A touch on the button counts from its first moment.
+- **Attention:** when the viewer's turn starts, `MatchHud` moves `TurnSlot` once and plays `turn_start`. `PlayerBanner` hops the icon of a pawn that came home, and `PlayingCard` shines once when the ability is ready again.
+- **Music:** `MatchMusic` plays `Sounds/match_music.ogg` more quietly than the menu and fades out on `MatchHud.Ended`. `Sounds/build_sounds.py` generates it, and its `.import` file makes it loop.
 - **Leaving:** the menu (`MenuWindow`) asks through `LeaveWindow` first, which mentions the penalty unless only bots or friends play (`MatchSnapshot.Mode`). All these windows are a `TitledWindow` from [`Client/Ui`](../../Ui/README.md). The match goes on behind them. The back button opens and closes the menu, and never leaves by itself. After `LeaveMatchAsync` the player returns to `Home` without a result.
 - **Camera:** `CameraFraming` fits the board between the panels, `BoardZoom` enlarges the picture with two fingers or the mouse wheel. One finger moves it, also up into half of the place of the messages, where every tile stays visible under them. A button brings the usual picture back.
 - **Taps:** a pawn or its card at the bottom do the same. A pawn whose only action is a move goes at once. Otherwise its description opens. An ability always needs the Use button, and then a target if it has one.
@@ -77,6 +82,8 @@ godot --path Client res://Tests/MatchView/match_demo.tscn
 ```
 
 It plays a recorded match, of 3 or 4 players with `--players=4`. Arguments for single moments and screenshots are described in `Client/Tests/MatchView/MatchDemo.cs`.
+
+`Client/Tests/App/animation_demo.tscn` plays the animations of the menu up to the start of a match, for a film. How to record it is described in `AnimationDemo.cs`.
 
 The recording comes from the real rules engine. Make it again after a change to the rules or the board:
 

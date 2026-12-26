@@ -76,9 +76,9 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
 
     public bool HandleBackButton()
     {
-        if (_new.Visible) _new.Close();
-        else if (_character.Visible) _character.Close();
-        else if (_set.Visible) _set.Close();
+        if (_new.IsOpen) _new.Close();
+        else if (_character.IsOpen) _character.Close();
+        else if (_set.IsOpen) _set.Close();
         else return false;
         return true;
     }
@@ -292,7 +292,7 @@ internal sealed partial class ShopScreen : Control, IScreen, IBackButtonHandler
             var (bought, error) = await buy(currency);
             if (bought is not null && !_closed.IsCancellationRequested)
             {
-                window.Visible = false;
+                window.CloseAfterPurchase();
                 var shelf = bought.Pawns.Count > 0 ? _state.ShelfOf(bought.Pawns[0].Id) : null;
                 _new.Open(new NewCharacters(bought.Pawns, bought.Commander, shelf?.Set, shelf?.Owned ?? 0, bought.CompletedSetRunes),
                     new CharacterAction("shop.to_loadout", true, () => _events.Publish(new TabRequested(ScreenId.Loadout))));

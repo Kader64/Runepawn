@@ -48,7 +48,8 @@ public static class EffectNames
     public const string PawnMove = "pawn_move";
     public const string PawnCapture = "pawn_capture";
     public const string PawnLeaveBase = "pawn_leave_base";
-    public const string PawnEnterHome = "pawn_enter_home";
+    /// <summary>Over the home of a player who has a place.</summary>
+    public const string Confetti = "confetti";
     /// <summary>Played where the die lands, from the start of the roll.</summary>
     public const string DiceRoll = "dice_roll";
     /// <summary>Played on the die when its 6 was guaranteed.</summary>
@@ -58,7 +59,7 @@ public static class EffectNames
     public static string Commander(CommanderId commander) => "commander_" + commander.Value;
 
     /// <summary>Statuses with a loop that stays on the pawn as long as they last. The others show only their counter.</summary>
-    public static readonly IReadOnlyList<StatusEffectId> StatusLoops = [StatusEffects.Stunned, StatusEffects.Shield, StatusEffects.Rage];
+    public static readonly IReadOnlyList<StatusEffectId> StatusLoops = [StatusEffects.Stunned, StatusEffects.Shield, StatusEffects.Rage, StatusEffects.Poison];
 
     /// <summary>Loop around the pawn, the same for every character that causes the status.</summary>
     public static string Status(StatusEffectId status) => "status_" + status.Value;
@@ -68,6 +69,18 @@ public static class EffectNames
 public static class SoundNames
 {
     public const string ButtonPress = "button_press";
+    /// <summary>The search has found a match.</summary>
+    public const string MatchFound = "match_found";
+    /// <summary>The turn of the player begins. Quiet, because it is heard all the time.</summary>
+    public const string TurnStart = "turn_start";
+    /// <summary>A pawn is in home and gets smaller.</summary>
+    public const string PawnEnterHome = "pawn_enter_home";
+    public const string Victory = "victory";
+    public const string Defeat = "defeat";
+    /// <summary>Somebody has come to a room of friends or to the search for four players.</summary>
+    public const string PlayerJoined = "player_joined";
+    /// <summary>The player has a new level.</summary>
+    public const string LevelUp = "level_up";
 }
 
 /// <summary>

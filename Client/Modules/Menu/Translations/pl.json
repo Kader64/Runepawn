@@ -42,6 +42,8 @@
   "menu.settings.guest": "Konto gościa na tym urządzeniu",
   "menu.settings.logout": "Wyloguj",
   "menu.settings.back": "Wróć",
+  "menu.level.title": "Nowy poziom!",
+  "menu.level.number": "Poziom {0}",
   "menu.home.blocked": "Kara za wyjście z meczu. Gra z botami i przyjaciółmi działa.",
   "menu.mode.four_info": "Czterech graczy, każdy sam",
   "menu.mode.bots_info": "Trening z 1, 2 lub 3 botami",

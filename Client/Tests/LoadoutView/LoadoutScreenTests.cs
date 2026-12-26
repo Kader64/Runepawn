@@ -149,7 +149,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         await OpenAsync();
 
         Press(Cards("%PawnGrid")[5]);
-        Check(Details.Visible, "A card opens its details.");
+        Check(Details.IsOpen, "A card opens its details.");
         Press(Action);
         Check(IsSwapping, "A full loadout asks for the slot.");
         Press(Places[1]);
@@ -192,7 +192,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         // The list of a single commander has only now appeared.
         await NextFrameAsync();
         Press(lid);
-        Check(!Details.Visible, "There is nobody to describe.");
+        Check(!Details.IsOpen, "There is nobody to describe.");
         await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
         Check(_screen.GetViewport().GetVisibleRect().Encloses(Cards("%CommanderGrid")[0].GetGlobalRect()), "The player must see the commanders.");
 
@@ -330,7 +330,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Press(Cards("%PawnGrid")[4]);
 
         Check(_screen.HandleBackButton(), "The window takes the press.");
-        Check(!Details.Visible, "The window must close.");
+        Check(!Details.IsOpen, "The window must close.");
         Check(!_screen.HandleBackButton(), "Nothing is left to close.");
     }
 
@@ -393,11 +393,11 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Press(Price(Currency.Crowns));
         await NextFrameAsync();
 
-        Check(New.Visible && !Details.Visible, "The new pawn must be shown, as in the shop.");
+        Check(New.IsOpen && !Details.IsOpen, "The new pawn must be shown, as in the shop.");
         Check(New.FindChild("Action", owned: false) is null, "The player is already in the loadout.");
         Press((Button)New.FindChild("Back", owned: false));
-        Check(!New.Visible, "The page must close.");
-        Check(Details.Visible && !Details.GetNode<Control>("Balances").Visible, "The window now shows what to do with the pawn.");
+        Check(!New.IsOpen, "The page must close.");
+        Check(Details.IsOpen && !Details.GetNode<Control>("Balances").Visible, "The window now shows what to do with the pawn.");
         Check(!Cards("%PawnGrid")[4].HasNode("Price"), "The card in the list is bright.");
         Press(Action);
         Check(IsSwapping, "The new pawn can be used at once.");
@@ -421,7 +421,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
             Press(Price(Currency.Crowns));
             await ToSignal(GetTree().CreateTimer(0.15), SceneTreeTimer.SignalName.Timeout);
 
-            Check(New.Visible, "The new pawn must be shown.");
+            Check(New.IsOpen, "The new pawn must be shown.");
             _screen.HandleBackButton();
             await NextFrameAsync();
             Check(Details.FindChildren("Action", owned: false).Count == 1, "The pawn was not bought.");
@@ -443,7 +443,7 @@ internal sealed partial class LoadoutScreenTests : EngineTestCase
         Press(Cards("%CommanderGrid")[1]);
         Press(Price(Currency.Runes));
         await NextFrameAsync();
-        Check(New.Visible, "The new commander must be shown.");
+        Check(New.IsOpen, "The new commander must be shown.");
         _screen.HandleBackButton();
         Press(Action);
 

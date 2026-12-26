@@ -6,11 +6,17 @@ namespace Runepawn.Client.Ui;
 
 /// <summary>
 /// Four pawns on the stone podium. The podium is a picture and the pawns are 3D models seen by the same camera, so both
-/// always keep the ratio of the picture. Rendered only when the pawns or the size change.
+/// always keep the ratio of the picture. Rendered only when the pawns or the size change, and while the pawns jump.
 /// </summary>
 internal sealed partial class PawnPodium : AspectRatioContainer
 {
     private const float PawnScale = 1.12f;
+    /// <summary>The jump onto the podium: its height, one jump, and how much later the next pawn starts, in seconds.</summary>
+    private const float JumpHeight = 2.2f, JumpSeconds = 0.32f, NextJump = 0.09f;
+    /// <summary>Of the whole time of all jumps.</summary>
+    public const float AllJumpsSeconds = JumpSeconds + 3 * NextJump;
+    /// <summary>A pawn is flat for a moment when it lands. A part of its height, and a part of the jump.</summary>
+    private const float Squash = 0.14f, Landing = 0.7f;
 
     /// <summary>Front row first. Position on the podium and the turn towards its middle.</summary>
     private static readonly (Vector2 Position, float Turn)[] Spots =
@@ -35,6 +41,10 @@ internal sealed partial class PawnPodium : AspectRatioContainer
         FillFrom = new Vector2(0.5f, 0.5f),
         FillTo = new Vector2(1, 0.5f),
     };
+    private readonly Motion _motion = new();
+    private readonly List<Node3D> _pieces = [];
+    /// <summary>How much each pawn is there, for its shadow.</summary>
+    private readonly float[] _landed = [1, 1, 1, 1];
     private IReadOnlyList<PawnTypeId> _pawns = [];
     private Color? _color;
 
@@ -48,6 +58,7 @@ internal sealed partial class PawnPodium : AspectRatioContainer
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             MouseFilter = MouseFilterEnum.Ignore,
         });
+        AddChild(_motion);
         _shadows.Draw += DrawShadows;
         AddChild(_shadows);
         var container = new SubViewportContainer { Stretch = true, MouseFilter = MouseFilterEnum.Ignore };
@@ -77,8 +88,10 @@ internal sealed partial class PawnPodium : AspectRatioContainer
         PawnTypeId[] shown = [.. pawns.Take(Spots.Length)];
         if (_color == color && _pawns.SequenceEqual(shown)) return;
         (_pawns, _color) = (shown, color);
+        _motion.Finish();
 
         foreach (var old in _stage.GetChildren()) old.QueueFree();
+        _pieces.Clear();
         foreach (var (type, spot) in _pawns.Zip(Spots))
         {
             var pawn = Models.CreatePawn(type, color);
@@ -86,8 +99,33 @@ internal sealed partial class PawnPodium : AspectRatioContainer
             pawn.Rotation = new Vector3(0, spot.Turn, 0);
             pawn.Scale = Vector3.One * PawnScale;
             _stage.AddChild(pawn);
+            _pieces.Add(pawn);
         }
         Render();
+    }
+
+    /// <summary>The pawns jump onto the podium one after another. Until then it is empty.</summary>
+    /// <param name="wait">Seconds before the first one.</param>
+    public void JumpIn(float wait)
+    {
+        var seconds = wait + AllJumpsSeconds;
+        _motion.Play(seconds, t =>
+        {
+            for (var i = 0; i < _pieces.Count; i++) Place(i, Motion.Part(t * seconds, wait + i * NextJump, wait + i * NextJump + JumpSeconds));
+            Render();
+        });
+    }
+
+    /// <param name="progress">Of the jump: up in the air at 0, on the podium from <see cref="Landing"/> on.</param>
+    private void Place(int index, float progress)
+    {
+        var piece = _pieces[index];
+        var fall = Motion.Part(progress, 0, Landing);
+        var flat = Squash * Motion.Bump(Motion.Part(progress, Landing, 1));
+        piece.Visible = progress > 0;
+        piece.Position = piece.Position with { Y = JumpHeight * (1 - fall * fall) };
+        piece.Scale = new Vector3(1 + flat, 1 - flat, 1 + flat) * PawnScale;
+        _landed[index] = progress > 0 ? fall * fall : 0;
     }
 
     private static DirectionalLight3D Light(Vector3 from, Color color, float energy) => new()
@@ -104,11 +142,11 @@ internal sealed partial class PawnPodium : AspectRatioContainer
     private void DrawShadows()
     {
         var width = _shadows.Size.X * 0.27f;
-        foreach (var (position, _) in Spots.Take(_pawns.Count))
+        foreach (var ((position, _), landed) in Spots.Take(_pawns.Count).Zip(_landed))
         {
             var foot = _camera.UnprojectPosition(new Vector3(position.X + 0.12f, 0, position.Y));
             var size = new Vector2(width, width * 0.42f);
-            _shadows.DrawTextureRect(_shadow, new Rect2(foot - size / 2, size), tile: false);
+            _shadows.DrawTextureRect(_shadow, new Rect2(foot - size / 2, size), tile: false, Colors.White with { A = landed });
         }
     }
 

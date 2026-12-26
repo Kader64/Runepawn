@@ -39,14 +39,16 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         var player = _menu.Find<Button>("Player");
 
         player.EmitSignal(BaseButton.SignalName.Pressed);
-        Check(profile.Visible && !pager.Visible && profile.GetChildCount() == 1, "The profile must cover the tabs.");
-        Check(_menu.Navigator.HandleBackButton() && !profile.Visible && pager.Visible, "Back must close the profile.");
+        await UntilAsync(() => profile.Visible && !pager.Visible && profile.GetChildCount() == 1, "The profile must cover the tabs.");
+        Check(_menu.Navigator.HandleBackButton() && pager.Visible, "Back must close the profile.");
+        await UntilAsync(() => !profile.Visible, "The profile must slide away.");
+        Check(pager.Visible, "The tabs must stay.");
 
         player.EmitSignal(BaseButton.SignalName.Pressed);
         _menu.Events.Publish(new NameChanged("Raven"));
         _menu.Events.Publish(new TabRequested(ScreenId.Home));
-        await NextFrameAsync();
-        Check(!profile.Visible && profile.GetChildCount() == 1, "The profile must close and stay ready.");
+        await UntilAsync(() => !profile.Visible, "The profile must close.");
+        Check(pager.Visible && profile.GetChildCount() == 1, "The profile must stay ready.");
         Equal("Raven", _menu.Find<Label>("PlayerName").Text);
     }
 
@@ -101,7 +103,8 @@ internal sealed partial class MenuEngineTests : EngineTestCase
 
         _menu.Events.Publish(new MatchReady(MatchId.New()));
         await NextFrameAsync();
-        Equal(ScreenId.Match, _menu.Navigator.Current);
+        Equal(ScreenId.Home, _menu.Navigator.Current);
+        await UntilAsync(() => _menu.Navigator.Current == ScreenId.Match, "The match must open after the light of the ring.");
     }
 
     [EngineTest]
@@ -424,8 +427,11 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         var earned = _menu.Screen.GetNode<EarnedCurrency>("Earned");
         Check(earned.IsPlaying, "The rewards must be shown.");
         Equal(("1\u00a0070", "30"), Balances());
+        var level = _menu.Screen.GetNode<LevelBadge>("Level");
+        Check(level.IsPlaying && level.Visible, "The new level must be shown first.");
 
         await UntilAsync(() => !earned.IsPlaying, "The animation must end.");
+        Check(!level.IsPlaying && !level.Visible, "The new level must be gone.");
         Equal(("1\u00a0250", "40"), Balances());
 
         // Later than the player, who is already looking at another tab.
@@ -541,6 +547,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
             ((Button)friends.FindChild("JoinRoom", owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
             await CheckPhonesAsync("Friends with an error");
             friends.Close();
+            await UntilAsync(() => !friends.Visible, "The window must disappear.");
 
             foreach (var (name, room) in Rooms())
             {
@@ -589,11 +596,11 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         PressIn(_menu.Find<ModeWindow>("Modes"), "ChooseMode");
         Press("Play");
         var friends = _menu.Find<FriendsWindow>("Friends");
-        Check(friends.Visible, "The window with a new room and a code must open.");
+        Check(friends.IsOpen, "The window with a new room and a code must open.");
         PressIn(friends, "CreateRoom");
         await NextFrameAsync();
         var page = _menu.Find<RoomPage>("RoomPage");
-        Check(!friends.Visible && page.IsVisibleInTree(), "The room must take the place of the tab.");
+        Check(!friends.IsOpen && page.IsVisibleInTree(), "The room must take the place of the tab.");
         Equal("K7MWQ4", TextIn(page, "RoomCode"));
 
         PressIn(page, "RoomMain");
@@ -614,6 +621,32 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         await NextFrameAsync();
         Check(!page.Visible && _menu.Find<Control>("BattlePage").Visible, "The Battle tab must be back.");
         Equal("create, bots 1, bots 0, start, remove, leave", string.Join(", ", _menu.Server.RoomCalls));
+    }
+
+    [EngineTest]
+    public async Task Only_what_changes_in_a_room_moves()
+    {
+        await ShowHomeAsync();
+        var page = _menu.Find<RoomPage>("RoomPage");
+        var own = FakeServer.OwnRoom();
+        var withFriend = own with { Members = [.. own.Members, new(FakeServer.Friend, RoomMemberState.NotReady)] };
+        _menu.Server.SendRoom(own);
+        await NextFrameAsync();
+        Equal(0, Moving());
+
+        _menu.Server.SendRoom(withFriend);
+        await NextFrameAsync();
+        Equal(1, Moving());
+        _menu.Server.SendRoom(withFriend);
+        await NextFrameAsync();
+        Equal(0, Moving());
+
+        _menu.Server.SendRoom(withFriend with { Members = [.. own.Members, new(FakeServer.Friend, RoomMemberState.Ready)], CanStart = true });
+        await NextFrameAsync();
+        Equal(0, Moving());
+        await UntilAsync(() => page.Modulate == Colors.White, "The room must come to rest.");
+
+        int Moving() => page.FindChildren("*", owned: false).OfType<RoomRow>().Count(row => row.GetChildren().OfType<Motion>().Any(motion => motion.IsPlaying));
     }
 
     [EngineTest]
@@ -701,7 +734,7 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         const float touch = 144;
         var search = _menu.Screen.GetNodeOrNull<Control>("%SearchOverlay");
         // A window lies over the whole viewport, which here is not a phone, so only its size matters.
-        var window = _menu.Screen.FindChildren("*", nameof(CanvasLayer), owned: false).OfType<TitledWindow>().FirstOrDefault(window => window.Visible);
+        var window = _menu.Screen.FindChildren("*", nameof(CanvasLayer), owned: false).OfType<TitledWindow>().FirstOrDefault(window => window.IsOpen);
         var screen = window is null ? new Rect2(_menu.GlobalPosition, area).Grow(1) : _menu.GetViewportRect();
         Node root = window ?? (search is { Visible: true } ? search : (Node)_menu.Screen);
         var parts = root.FindChildren("*", "Control", owned: false).Cast<Control>()
@@ -804,9 +837,9 @@ internal sealed partial class MenuEngineTests : EngineTestCase
             Press("ChangeLanguage");
             await NextFrameAsync();
             var window = _menu.Find<LanguageWindow>("Languages");
-            Check(window.Visible, "The list of languages must be open.");
+            Check(window.IsOpen, "The list of languages must be open.");
             ((Button)window.FindChild(name, owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
-            Check(!window.Visible, "The choice must close the list.");
+            Check(!window.IsOpen, "The choice must close the list.");
         }
     }
 
@@ -817,19 +850,19 @@ internal sealed partial class MenuEngineTests : EngineTestCase
         var modes = _menu.Find<ModeWindow>("Modes");
         Press("Mode");
         await NextFrameAsync();
-        Check(modes.Visible, "The window must be open.");
+        Check(modes.IsOpen, "The window must be open.");
 
         Swipe(new Vector2(800, 900), new Vector2(-600, 10));
         Equal(2, _menu.Find<TabPager>("Pager").Page);
 
-        Check(((IBackButtonHandler)_menu.Screen).HandleBackButton() && !modes.Visible, "Back must close the window first.");
+        Check(((IBackButtonHandler)_menu.Screen).HandleBackButton() && !modes.IsOpen, "Back must close the window first.");
         Press("Mode");
         Check(!Card("Bots2").IsVisibleInTree(), "The number of bots belongs to their mode.");
         Card("bots").EmitSignal(BaseButton.SignalName.Pressed);
         Card("Bots2").EmitSignal(BaseButton.SignalName.Pressed);
         Check(Card("Bots2").IsVisibleInTree() && Card("Bots2").ButtonPressed && !Card("Bots1").ButtonPressed, "Two bots must be chosen.");
         ((Button)modes.FindChild("ChooseMode", owned: false)).EmitSignal(BaseButton.SignalName.Pressed);
-        Check(!modes.Visible, "The choice must close the window.");
+        Check(!modes.IsOpen, "The choice must close the window.");
         Press("Play");
         await NextFrameAsync();
         Equal((GameMode.BotMatch, 2), _menu.Server.Joined);

@@ -17,12 +17,14 @@ internal sealed record NewCharacters(
 internal sealed partial class NewItems : WindowLayer
 {
     private const float RaysSize = 1800;
-    private const float AppearSeconds = 0.35f;
 
     private readonly Rays _rays = new();
     private readonly VBoxContainer _rows = new() { Name = "Rows", MouseFilter = Control.MouseFilterEnum.Ignore };
     private ILocalizer _texts = null!;
     private Action? _onClosed;
+
+    /// <summary>What the player has bought may take its time.</summary>
+    protected override float AppearSeconds => 0.35f;
 
     public void Setup(ILocalizer texts) => _texts = texts;
 
@@ -65,10 +67,8 @@ internal sealed partial class NewItems : WindowLayer
             });
         WindowButtons.AddSecond(_rows, "Back", "ui.new.back", Close);
 
-        Visible = true;
+        Reveal();
         Arrange();
-        Shade.Modulate = Colors.Transparent;
-        CreateTween().TweenProperty(Shade, "modulate", Colors.White, AppearSeconds);
     }
 
     public override void Close()

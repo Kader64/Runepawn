@@ -56,6 +56,8 @@ The game uses the OpenGL renderer (Compatibility) on every device, because it is
 
 While the player is in a room, `RoomPage` takes the place of the Battle tab. The other tabs still work, for example to change the loadout. A room that ended without the player's own doing leaves a message on the Battle tab.
 
+`RoomPage` compares every room with the one before and moves only what has changed, so a message with the same room moves nothing.
+
 ## Phone sizes
 
 The view is at least 1080x1920, and App takes the safe area off it. Screens keep to these rules, which `Every_screen_fits_and_can_be_touched_on_every_phone` checks in both languages:
@@ -98,6 +100,8 @@ godot --path Client res://Tests/Menu/demo.tscn -- --opponent-after=8
 ## Sounds
 
 `Sounds/build_sounds.py` generates the music. It loops, which is set in its `.import` file.
+
+`LevelBadge` and `SearchOverlay` play `SoundNames.LevelUp` and `SoundNames.MatchFound`. The match opens 0.5 s after `MatchReady`, when the ring has shone.
 
 ## Tests
 

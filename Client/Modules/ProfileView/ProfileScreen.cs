@@ -62,7 +62,7 @@ internal sealed partial class ProfileScreen : Control, IScreen, IBackButtonHandl
 
     public bool HandleBackButton()
     {
-        if (!_name.Visible) return false;
+        if (!_name.IsOpen) return false;
         _name.Close();
         return true;
     }

@@ -73,7 +73,7 @@ internal sealed partial class SettingsScreen : Control, IScreen, IBackButtonHand
 
     public bool HandleBackButton()
     {
-        if (!_languages.Visible) return false;
+        if (!_languages.IsOpen) return false;
         _languages.Close();
         return true;
     }

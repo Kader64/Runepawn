@@ -60,6 +60,9 @@ internal abstract partial class OfferWindow : SheetWindow
         if (!_isBusy) base.Close();
     }
 
+    /// <summary>The purchase has succeeded, so the window gives way to what is new.</summary>
+    public void CloseAfterPurchase() => base.Close();
+
     protected override void Fit()
     {
         base.Fit();

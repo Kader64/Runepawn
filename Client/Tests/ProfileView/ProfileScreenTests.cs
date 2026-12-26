@@ -43,17 +43,17 @@ internal sealed partial class ProfileScreenTests : EngineTestCase
         _server.Refusal = new(ErrorCode.InvalidName);
         Find<LineEdit>("Input").Text = "a!";
         Press("Save");
-        Check(Window.Visible && Find<Label>("Error").Visible, "A refusal must say why.");
+        Check(Window.IsOpen && Find<Label>("Error").Visible, "A refusal must say why.");
 
         _server.Refusal = null;
         Find<LineEdit>("Input").Text = " Raven ";
         Press("Save");
-        Check(!Window.Visible, "The window must close.");
+        Check(!Window.IsOpen, "The window must close.");
         Equal("Raven", Find<Label>("PlayerName").Text);
 
         Press("ChangeName");
         Check(!Find<LineEdit>("Input").Visible, "The next change has to wait.");
-        Check(_screen.HandleBackButton() && !Window.Visible, "Back must close the window.");
+        Check(_screen.HandleBackButton() && !Window.IsOpen, "Back must close the window.");
     }
 
     private NameWindow Window => _screen.GetNode<NameWindow>("NameWindow");

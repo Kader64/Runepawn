@@ -11,7 +11,7 @@ from paths import SOUNDS
 
 RATE = 44100
 LOUDNESS = 0.17  # of the loudest 0.3 s
-QUIETER = {"pawn_move": 0.6, "dice_roll": 0.8, "button_press": 0.22}  # heard all the time
+QUIETER = {"pawn_move": 0.6, "dice_roll": 0.8, "button_press": 0.22, "turn_start": 0.24, "player_joined": 0.55, "confetti": 0.7}  # heard all the time
 SOUND = {}
 
 
@@ -132,6 +132,18 @@ def pawn_enter_home():
     for i in range(14):  # glitter
         m.add(.5 + i * .075, bell(note(m.random.choice((12, 16, 19, 24, 28))), .09), .13 * .93 ** i)
     return room(m.data, .8)
+
+
+@sound
+def confetti():
+    m = Mix(1.3, 37)
+    m.add(0, decay(glide(260, 70, .2), .05), .9)  # the pop
+    m.add(0, decay(m.noise(.18, 500, 5000), .035), .7)
+    for i in range(16):  # paper falls
+        m.add(.12 + i * .055, decay(m.noise(.05, 3500, 9000), .012), .14 * .93 ** i)
+    for i, step in enumerate((7, 12, 16)):
+        m.add(.05 + i * .06, bell(note(step), .14), .25)
+    return room(m.data, .5)
 
 
 @sound
@@ -466,6 +478,77 @@ def button_press():
     m.add(0, modes([620, 1480], [.017, .017], .12, [1, .5]))
     m.add(0, decay(m.noise(.03, 1500, 9000), .0025, .001), .35)
     return m.data
+
+
+@sound
+def match_found():
+    m = Mix(1.4, 30)
+    m.add(0, swell(m.noise(.35, 700, 5000), .85), .3)  # the light runs around the ring
+    for i in range(8):  # one chime for each rune
+        m.add(i * .035, bell(note((0, 2, 4, 7, 9, 12, 14, 16)[i]), .1), .2)
+    m.add(.3, decay(glide(150, 60, .4), .1), .8)
+    for step, volume in ((-12, .5), (-5, .4), (0, .55), (7, .4), (12, .3)):
+        m.add(.3, bell(note(step), .32), volume)
+    return room(m.data, .8)
+
+
+@sound
+def turn_start():
+    m = Mix(.7, 31)
+    for at, step in ((0, 0), (.09, 7)):
+        m.add(at, bell(note(step), .16), .5)
+    return room(m.data, .5)
+
+
+@sound
+def victory():
+    m = Mix(2.5, 32)
+    for at, length, step in ((0, .13, -5), (.15, .13, -5), (.30, .13, 0), (.45, .28, 4), (.75, 1.2, 7)):  # a fanfare in three voices
+        t = times(length)
+        for shift, volume in ((0, .24), (-5 if step != 7 else -3, .15), (-12, .13)):
+            phase = 2 * np.pi * note(step + shift) / 2 * t + .12 * np.sin(2 * np.pi * 5.5 * t) * (t > .25)
+            horn = np.tanh(2.2 * np.sin(phase)) + .35 * np.sin(2 * phase) + .18 * np.sin(3 * phase)
+            m.add(at, horn * np.minimum(t / .02, 1) * np.minimum((length - t) / (length * .45), 1), volume)
+    m.add(.75, decay(glide(140, 55, .4), .12), .8)
+    for step, volume in ((0, .4), (4, .3), (7, .3), (12, .35)):
+        m.add(.75, bell(note(step), .4), volume)
+    for i in range(14):  # glitter
+        m.add(.85 + i * .08, bell(note(m.random.choice((12, 16, 19, 24, 28))), .09), .12 * .94 ** i)
+    return room(m.data, .8)
+
+
+@sound
+def defeat():
+    m = Mix(2.3, 33)
+    for at, step in ((0, 3), (.32, 0), (.64, -4), (.96, -9)):  # slowly down, soft and without a blow
+        m.add(at, bell(note(step), .34), .45)
+        m.add(at, bell(note(step - 12), .4), .4)
+    t = times(2.2)
+    for step, volume in ((-33, .3), (-26, .2), (-21, .14)):
+        m.add(0, swell(np.sin(2 * np.pi * note(step) * t), .5), volume)
+    return room(m.data, .9)
+
+
+@sound
+def level_up():
+    m = Mix(1.9, 34)
+    m.add(0, swell(m.noise(.4, 900, 5000), .9), .14)
+    for i, step in enumerate((-5, 0, 4, 7, 12)):
+        m.add(i * .07, bell(note(step), .16), .4)
+    for step, volume in ((-12, .45), (0, .5), (7, .4), (12, .45), (16, .3)):
+        m.add(.38, bell(note(step), .4), volume)
+    for i in range(8):
+        m.add(.5 + i * .07, bell(note((19, 24, 28)[i % 3]), .08), .12 * .92 ** i)
+    return room(m.data, .8)
+
+
+@sound
+def player_joined():
+    m = Mix(.8, 35)
+    m.add(0, decay(glide(220, 120, .15), .05), .5)  # a step at the door
+    for at, step in ((.06, -5), (.15, 0)):
+        m.add(at, bell(note(step), .18), .5)
+    return room(m.data, .6)
 
 
 def level(samples, volume):

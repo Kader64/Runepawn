@@ -63,7 +63,7 @@ internal sealed partial class NameWindow : InputWindow
         _isBusy = true;
         var error = await _save(name);
         _isBusy = false;
-        if (!IsInsideTree() || !Visible) return;
+        if (!IsInsideTree() || !IsOpen) return;
         if (error is null)
         {
             Close();

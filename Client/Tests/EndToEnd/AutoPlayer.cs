@@ -191,7 +191,7 @@ internal sealed partial class AutoPlayer : Control
             return true;
         }
 
-        if (match.Hud.Finished.Visible)
+        if (match.Hud.Finished.IsOpen)
         {
             await Seconds(0.5);
             var leaves = CommandLine.Value("leave-finished") is not null;
@@ -200,7 +200,7 @@ internal sealed partial class AutoPlayer : Control
             await ClickAsync(ButtonIn(match.Hud.Finished, leaves ? "matchview.menu.leave" : "matchview.finished.watch"));
             await Seconds(0.5);
             if (leaves) return await CheckLeftAsync(penalty: false);
-            Check(!match.Hud.Finished.Visible, "The window about the place did not close.");
+            Check(!match.Hud.Finished.IsOpen, "The window about the place did not close.");
             return false;
         }
 

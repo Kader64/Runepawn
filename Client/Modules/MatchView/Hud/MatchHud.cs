@@ -14,6 +14,8 @@ namespace Runepawn.Client.MatchView.Hud;
 /// <summary>All panels over the board. Reports what the player pressed and shows what the session tells it.</summary>
 internal sealed partial class MatchHud : Control, IMatchHud
 {
+    /// <summary>The panels disappear before the last scene.</summary>
+    private const float PanelsLeaveSeconds = 0.3f;
     private static readonly Vector2 IconSize = new(64, 64);
 
     private readonly ILocalizer _localizer;
@@ -36,6 +38,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private CommanderButton? _commander;
     private readonly IntroOverlay _intro;
     private readonly MessageWindow _message = new();
+    private readonly EndingOverlay _ending = new();
+    private readonly Motion _panels = new();
     private readonly ResultOverlay _result = new();
     private readonly TouchButton _openMenu = new() { Name = "OpenMenu", FocusMode = FocusModeEnum.None };
     private readonly MenuWindow _menu;
@@ -106,6 +110,10 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public event Action? RetryPressed;
     /// <summary>The match is over for the player, who goes back to the menu.</summary>
     public event Action? Left;
+    /// <summary>The match is over for everybody.</summary>
+    public event Action? Ended;
+    /// <summary>The player wants to see the result at once.</summary>
+    public event Action? EndingSkipped;
     /// <summary>The player wants to leave a match that is still going on.</summary>
     public event Action? LeaveConfirmed;
     /// <summary>Everybody else has left, and the player takes the win now.</summary>
@@ -130,6 +138,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public EffectSheet Effects => _effects;
     public PawnCard Card => _card;
     public MessageWindow Message => _message;
+    public EndingOverlay Ending => _ending;
     public ResultOverlay Result => _result;
     public Button OpenMenu => _openMenu;
     public MenuWindow Menu => _menu;
@@ -191,6 +200,8 @@ internal sealed partial class MatchHud : Control, IMatchHud
         _message.Left += () => Left?.Invoke();
         _message.RetryPressed += () => RetryPressed?.Invoke();
         _result.Left += () => Left?.Invoke();
+        _ending.Skipped += () => EndingSkipped?.Invoke();
+        AddChild(_panels);
         Refresh();
     }
 
@@ -226,7 +237,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// </summary>
     public override void _Input(InputEvent input)
     {
-        if (input is InputEventMouseButton { Pressed: true } && IsWarningVisible && _offlineSince is null && !_message.Visible && !_result.Visible)
+        if (input is InputEventMouseButton { Pressed: true } && IsWarningVisible && _offlineSince is null && !_message.IsOpen && !IsOver)
             PresenceConfirmed?.Invoke();
     }
 
@@ -290,6 +301,9 @@ internal sealed partial class MatchHud : Control, IMatchHud
         SetActiveSeat(seat);
         if (isNew && seat != _viewerSeat) Announce("matchview.turn.opponent", Info(seat).Name);
         ShowSlot();
+        if (!isNew || seat != _viewerSeat) return;
+        _slot.Pulse();
+        UiSound.Play(this, SoundNames.TurnStart);
     }
 
     private void SetActiveSeat(int seat)
@@ -349,11 +363,41 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public void Announce(string key, params object[] args) =>
         ShowNews(new BarMessage(args.Length == 0 ? Translate(key) : _localizer.Translate(key, args)));
 
-    public void ShowFinished(int seat)
+    public bool ShowFinished(int seat, int place)
     {
-        // A duel ends at once, and the result says it. The viewer gets a window.
-        if (_seats.Count <= Board.MinPlayers || seat == _viewerSeat) return;
-        Announce("matchview.event.finished", Info(seat).Name);
+        // The last place is the end of the match, and the result says it. The viewer gets a window.
+        if (place >= _seats.Count - 1) return false;
+        if (seat != _viewerSeat) Announce("matchview.event.finished", Info(seat).Name);
+        return true;
+    }
+
+    /// <summary>The scene at the end or the result is there.</summary>
+    private bool IsOver => _ending.Visible || _result.Visible;
+
+    public void ShowTimeUp()
+    {
+        ClearBoard();
+        _ending.ShowTimeUp();
+    }
+
+    public void ShowEnding(MatchEnding ending)
+    {
+        ClearBoard();
+        _ending.ShowEnding(ending);
+    }
+
+    /// <summary>Takes away everything that lies over the board, because nobody plays any more.</summary>
+    private void ClearBoard()
+    {
+        if (_ending.Visible) return;
+        CloseWindows();
+        _disconnected.Close();
+        Ended?.Invoke();
+        var parts = new Control[] { _messages, _opponents, _round, _wholeBoard, _openMenu, _controls, _ownRow, _cards, _card, _effects };
+        _panels.Play(PanelsLeaveSeconds, t =>
+        {
+            foreach (var part in parts) Motion.Fade(part, 1 - t);
+        });
     }
 
     public void ShowError(ErrorCode error) => ShowNews(new BarMessage(Translate("error." + error), Tone: MessageTone.Problem));
@@ -392,7 +436,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
 
     private void ShowLastPlayer()
     {
-        if (!IsLastPlayer || _playsOn || _last.Visible || _absence is not null || _message.Visible || _result.Visible) return;
+        if (!IsLastPlayer || _playsOn || _last.IsOpen || _absence is not null || _message.IsOpen || IsOver) return;
         CloseWindows();
         _last.Open(isDuel: _seats.Count == Board.MinPlayers);
     }
@@ -406,7 +450,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>A message at once, and the window after a longer break or when the bot plays. A result and a problem have their own windows.</summary>
     private void ShowAbsence()
     {
-        var isOver = _message.Visible || _result.Visible;
+        var isOver = _message.IsOpen || IsOver;
         // Nothing more can happen to a player who already has a place.
         var isPlaying = _seats.Count > 0 && _view?.FinishedSeats.Contains(_viewerSeat) != true;
         var isLong = _now() - _offlineSince >= MatchTuning.OfflineWindowMs;
@@ -452,6 +496,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     public void ShowResult(IReadOnlyList<int> places, MatchEndReason reason)
     {
         CloseWindows();
+        if (!_ending.Visible) Ended?.Invoke();
         if (places.Count == 0 || _view is null)
         {
             _message.Open("matchview.result.aborted", _localizer.Translate("matchview.result.aborted_text"));
@@ -463,19 +508,25 @@ internal sealed partial class MatchHud : Control, IMatchHud
             summary.Look, summary.TitleKey, summary.Text,
             _view.Seats.First(s => s.Seat == summary.PodiumSeat).Pawns.Select(p => p.Type),
             Info(summary.PodiumSeat).Style.Color,
-            [.. summary.Rows.Select(row => new ResultPlayer(Info(row.Seat), row.Homes, row.Place, row.Note))]);
+            [.. summary.Rows.Select(row => new ResultPlayer(Info(row.Seat), row.Homes, row.Place, row.Note))],
+            withSound: !_ending.Visible);
     }
 
     /// <summary>Closes the window that is open, or opens the menu. A place waits for the player's choice.</summary>
     public void PressBack()
     {
-        if (_finished.Visible || _disconnected.Visible || _last.Visible) return;
-        if (_leave.Visible || _menu.Visible) CloseWindows();
-        else if (!_intro.IsPlaying && !_message.Visible && !_result.Visible) _menu.Open();
+        if (_ending.Visible && !_result.Visible)
+        {
+            EndingSkipped?.Invoke();
+            return;
+        }
+        if (_finished.IsOpen || _disconnected.IsOpen || _last.IsOpen) return;
+        if (_leave.IsOpen || _menu.IsOpen) CloseWindows();
+        else if (!_intro.IsPlaying && !_message.IsOpen && !_result.Visible) _menu.Open();
     }
 
     /// <summary>They cover the whole screen, the later ones on top.</summary>
-    private Control[] Overlays => [_intro, _result];
+    private Control[] Overlays => [_intro, _ending, _result];
     /// <summary>Above the overlays.</summary>
     private SheetWindow[] Windows => [_finished, _menu, _leave, _last, _disconnected, _message];
 
@@ -509,7 +560,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     /// <summary>Opens once, when the player gets a place and at least two others still play.</summary>
     private void ShowFinished(GameView view)
     {
-        var place = ResultSummary.PlaceOf(view.FinishedSeats, _viewerSeat);
+        var place = MatchEnding.PlaceOf(view.FinishedSeats, _viewerSeat);
         var playing = view.Seats.Count - view.FinishedSeats.Count;
         if (_finishedShown || place == 0 || playing < 2) return;
         _finishedShown = true;
@@ -608,7 +659,7 @@ internal sealed partial class MatchHud : Control, IMatchHud
     private void ShowMessage()
     {
         if (_news is not null && _now() >= _newsEndsAt) _news = null;
-        var isOver = _message.Visible || _result.Visible || _disconnected.Visible;
+        var isOver = _message.IsOpen || IsOver || _disconnected.IsOpen;
         _messages.Show(isOver ? null : _texts.Problem(_offlineSince is not null, _warningEndsAt, _now()) ?? _news ?? _texts.Decision(_view, _catalog));
     }
 }

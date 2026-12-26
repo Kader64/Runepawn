@@ -13,7 +13,7 @@ namespace Runepawn.Client.Tests.MatchView;
 /// <summary>
 /// Plays the recorded match without a server, to look at the screen while working on it:
 /// <c>godot --path Client res://Tests/MatchView/match_demo.tscn -- --at=40 --screenshot=/tmp/a.png</c>.
-/// Arguments: <c>seat</c> (0 or 1), <c>players</c> (3 or 4, seen from seat 1), <c>at</c> (message to start from), <c>play</c> (how many messages to play after it),
+/// Arguments: <c>seat</c> (0 or 1), <c>players</c> (3 or 4, seen from seat 1), <c>at</c> (message to start from), <c>play</c> (how many messages to play after it), <c>pace</c> (seconds between them, 1.5 unless given),
 /// <c>select</c> (slot of the viewer's pawn), <c>use</c>, <c>zoom</c> (e.g. 2), <c>cutout</c> and <c>bar</c> (unsafe pixels at the top and the bottom),
 /// <c>round</c> (with the usual limit), <c>stacks</c> (what every pawn on the track has collected; every second one also has effects), <c>effects</c> (some players have effects waiting), <c>show</c> (effects: the list of effects of all kinds, next: the round after <c>round</c>, limit, warning, bot, away, last, offline, problem, won, bot_won, lost, menu, leave, and for four players: away4, last4, found, finished, place1 to place4), <c>lang</c>, <c>wait</c> (seconds), <c>screenshot</c>.
 /// </summary>
@@ -90,7 +90,7 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
         foreach (var message in messages.Skip(at + 1).Take(Number("play", CommandLine.Value("screenshot") is null ? int.MaxValue : 0)))
         {
             _events.Publish(message);
-            if (CommandLine.Value("screenshot") is null) await Seconds(1.5);
+            if (CommandLine.Value("screenshot") is null) await Seconds(CommandLine.Value("pace")?.ToFloat() ?? 1.5);
         }
 
         var match = first.Match;
@@ -137,7 +137,7 @@ internal sealed partial class MatchDemo : Control, IScreenNavigator
                 break;
             case "next": screen.Hud.ShowRound(start.View.Round + 1); break;
             case "limit":
-                screen.Hud.ShowResult([.. start.View.Seats.OrderByDescending(s => s.Pawns.Sum(p => p.Steps ?? -1)).Select(s => s.Seat)], MatchEndReason.RoundLimit);
+                _events.Publish(new MatchEnded(match, [.. start.View.Seats.OrderByDescending(s => s.Pawns.Sum(p => p.Steps ?? -1)).Select(s => s.Seat)], MatchEndReason.RoundLimit));
                 break;
             case "bot_won":
                 _events.Publish(new SeatControlChanged(match, seat, SeatController.Bot));

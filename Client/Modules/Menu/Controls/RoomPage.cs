@@ -15,6 +15,7 @@ internal sealed partial class RoomPage : DesignedPage
 {
     private const float LeaveWidth = 216, LeaveHeight = 96, CodeHeight = 192, CopyWidth = 312, CopyHeight = 112;
     private const double CopiedSeconds = 2;
+    private const float ButtonPulse = 1.05f;
     private static readonly string[] OtherFrames = [ThemeVariations.RedAvatarPanel, ThemeVariations.GreenAvatarPanel, ThemeVariations.AvatarPanel];
 
     private Label _code = null!;
@@ -26,6 +27,7 @@ internal sealed partial class RoomPage : DesignedPage
     private PlayerId? _own;
     private bool _lacksLoadout;
     private int _copies;
+    private readonly Motion _copyMotion = new();
 
     public event Action? LeavePressed, StartPressed, LoadoutNeeded;
     public event Action<bool>? ReadyPressed;
@@ -62,6 +64,7 @@ internal sealed partial class RoomPage : DesignedPage
         AddChild(_places);
         AddChild(_main);
         AddChild(_note);
+        AddChild(_copyMotion);
         _main.Activated += () =>
         {
             if (IsOwner) StartPressed?.Invoke();
@@ -78,6 +81,8 @@ internal sealed partial class RoomPage : DesignedPage
     /// <param name="missing">What the player's loadout lacks, already translated, or <c>null</c>.</param>
     public void Show(Room room, PlayerId? own, string? missing, Error? error)
     {
+        // The same room may come again, for example with another error. Only what has changed moves, and nothing in a room that has just opened.
+        var before = _room?.Code == room.Code ? _room : null;
         (_room, _own, _lacksLoadout) = (room, own, missing is not null);
         _code.Text = room.Code;
         Look.Clear(_places);
@@ -88,6 +93,27 @@ internal sealed partial class RoomPage : DesignedPage
             _places.AddChild(bot < 0 ? MemberRow(room.Members[place], place, room.Members[place].Player.Player == own ? "" : OtherFrames[others++ % OtherFrames.Length]) : bot < room.Bots ? BotRow(room.Bots) : FreeRow(room.Bots));
         }
         ShowMain(room, missing, error);
+        if (before is not null) Animate(before, room);
+    }
+
+    /// <summary>The player has left, so the next room is a new one, also with the same code.</summary>
+    public void Forget() => _room = null;
+
+    private void Animate(Room before, Room now)
+    {
+        // Getting ready does not move or play anything, because a player can do it again and again.
+        var hasJoined = false;
+        for (var place = 0; place < now.Members.Count; place++)
+        {
+            var member = now.Members[place];
+            if (before.Members.Any(m => m.Player.Player == member.Player.Player)) continue;
+            Row(place).Arrive();
+            hasJoined = true;
+        }
+        for (var bot = before.Bots; bot < now.Bots; bot++) Row(now.Members.Count + bot).Arrive();
+        if (hasJoined) UiSound.Play(this, SoundNames.PlayerJoined);
+
+        RoomRow Row(int place) => _places.GetChild<RoomRow>(place);
     }
 
     private void ShowMain(Room room, string? missing, Error? error)
@@ -139,6 +165,7 @@ internal sealed partial class RoomPage : DesignedPage
         if (_room is null) return;
         DisplayServer.ClipboardSet(_room.Code);
         _copy.Text = "menu.room.copied";
+        _copyMotion.Pulse(_copy, ButtonPulse);
         var copy = ++_copies;
         GetTree().CreateTimer(CopiedSeconds).Timeout += () =>
         {

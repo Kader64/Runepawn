@@ -18,6 +18,19 @@ The app and the server have to be updated together.
 - The Boatswain has no limit of uses. The Grappling Hook is ready again after 3 turns with 2 players, 2 with 3 and 1 with 4.
 - The Snowball of the Snowman is ready again after 5 turns with 2 players, 4 with 3 and 3 with 4, instead of always 3.
 - The potion of renewal only ends a cooldown. It no longer gives back a use.
+- Screens change through a short fade, and windows grow and disappear instead of jumping in. The profile slides in from the bottom.
+- When an opponent is found, the ring of runes lights up with a sound before the match opens.
+- In a room of friends and in a search for four players you see and hear who arrives.
+- A new level is shown with its number and reward before the Crowns and Runes fly to the balance.
+- A pawn added to the loadout jumps into its place.
+- When your turn starts, the die moves once and a quiet sound plays.
+- The icon of a pawn on the banner hops and shines when the pawn reaches home, and a card shines once when its ability is ready again.
+- A match ends on the board: the camera moves to the home of the winner. After a win your pawns hop in confetti, after a loss the board gets dark. After the last round you see "No rounds left" first. A touch skips it.
+- Confetti flies over home when a player gets a place before the end of a match.
+- Traps and fire grow into place and shrink away, and a pawn gets smaller when it reaches home.
+- A poisoned pawn glows green as long as the poison lasts.
+- The result of a match opens step by step, with a different sound for a win and for a loss.
+- A match has its own calm music.
 
 ## 0.9.1 (2026-12-25)
 

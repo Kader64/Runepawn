@@ -42,6 +42,8 @@
   "menu.settings.guest": "Guest account, tied to this device",
   "menu.settings.logout": "Log out",
   "menu.settings.back": "Back",
+  "menu.level.title": "New level!",
+  "menu.level.number": "Level {0}",
   "menu.home.blocked": "You left a match. Bots and friends are still open.",
   "menu.mode.four_info": "Four players, every one alone",
   "menu.mode.bots_info": "Practice against 1 to 3 bots",

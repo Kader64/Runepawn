@@ -50,8 +50,15 @@ internal sealed partial class PlayerBanner : Control
     /// <summary>Of the height of their pictures: what the figure of a pawn and an effect take.</summary>
     private const float PawnFigure = 0.66f, EffectFigure = 0.88f;
     private const float PawnShape = 58 / 70f;
+    /// <summary>A pawn that has just come home jumps this high, in parts of its picture, and shines.</summary>
+    private const float HomeHop = 0.35f, HomeShine = 1.2f;
 
     private readonly Measures _measures;
+    private readonly Motion _arrival = new();
+    /// <summary><c>null</c> until the first state.</summary>
+    private int? _homeCount;
+    /// <summary>Pawns that came home while their row could not be seen.</summary>
+    private int _arrived;
     private readonly PanelContainer _plate = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _name;
     private readonly TextureRect _bot;
@@ -92,9 +99,10 @@ internal sealed partial class PlayerBanner : Control
     public override void _Ready()
     {
         foreach (var part in new Control[] { _plate, _name, _bot, _homes, _icons, _timer, _touch, Portrait }) AddChild(part);
+        AddChild(_arrival);
         _touch.Pressed += () => Pressed?.Invoke();
         Portrait.Show(null, Player.Style.Rim);
-        ShowHomes(0);
+        ShowPictures(0);
         Resized += () => { ShowIcons(); Arrange(); };
         ShowIcons();
         Update();
@@ -103,6 +111,32 @@ internal sealed partial class PlayerBanner : Control
     public void ShowCommander(CommanderId commander) => Portrait.Show(commander, Player.Style.Rim);
 
     public void ShowHomes(int count)
+    {
+        if (count == _homeCount) return;
+        _arrived = _homeCount is { } before && count > before ? _arrived + count - before : 0;
+        _homeCount = count;
+        ShowPictures(count);
+        CelebrateHomes();
+    }
+
+    /// <summary>The pawns that have just come home jump and shine, as soon as the player can see them.</summary>
+    private void CelebrateHomes()
+    {
+        if (_arrived == 0 || !_homes.Visible || _homeCount is not { } count) return;
+        var pawns = _pawns[Math.Max(0, count - _arrived)..count];
+        _arrived = 0;
+        _arrival.Play(Motion.PulseSeconds, t =>
+        {
+            foreach (var pawn in pawns)
+            {
+                Motion.Shift(pawn, Vector2.Up * HomeHop * pawn.Size.Y * Motion.Bump(t), 1 + HomeHop * Motion.Bump(t));
+                var light = 1 + HomeShine * Motion.Bump(t);
+                pawn.Modulate = new Color(light, light, light);
+            }
+        });
+    }
+
+    private void ShowPictures(int count)
     {
         for (var i = 0; i < _pawns.Length; i++)
             _pawns[i].Texture = Look.Ui(i < count ? Player.Style.HomeIcon : UiNames.IconPawnNotHome);
@@ -155,6 +189,7 @@ internal sealed partial class PlayerBanner : Control
         _homes.Visible = State == BannerState.Homes;
         _touch.Visible = Effects.Count > 0;
         Arrange();
+        CelebrateHomes();
     }
 
     /// <summary>What is really seen of the second row, so the spaces around it are equal in every state.</summary>
