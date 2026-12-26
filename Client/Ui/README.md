@@ -38,6 +38,7 @@ Texts used by several screens are in `Translations`, under keys that start with 
 | `RoundPortrait` | The commander of a player in a circle with a colored rim, dark or with a light around it |
 | `CommanderPortrait` | Oblong picture of the commander of a loadout in a gold frame, or an empty recess of the same size |
 | `ScreenHeader` | The bar at the top of a screen: the title, and the balances where something is for sale |
+| `HeaderButton` | The button on the right of the `ScreenHeader`, e.g. to go back. It places itself in line with the title |
 | `ScreenMessage` | What a screen shows until its content is loaded, and the button to try again after an error |
 | `ConnectionBar` | No connection, the game is restoring it. Above the panel at the bottom of the menu |
 | `MessageBar` | The one place for messages over a game: a decision, news or a problem, each in its color. The screen draws its upper line, which comes and goes with it |

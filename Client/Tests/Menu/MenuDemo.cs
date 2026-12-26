@@ -114,6 +114,7 @@ internal sealed partial class MenuDemo : Control
         {
             "member" => own with { Owner = FakeServer.Friend.Player, Members = [new(FakeServer.Friend, RoomMemberState.Ready), new(FakeServer.Player, RoomMemberState.NotReady), new(bartek, RoomMemberState.Away)] },
             "ready" => own with { Members = [.. own.Members, new(FakeServer.Friend, RoomMemberState.Ready), new(bartek, RoomMemberState.Ready)], Bots = 1, CanStart = true },
+            "bots" => own with { Bots = 1, CanStart = true },
             "waiting" => own with { Members = [.. own.Members, new(FakeServer.Friend, RoomMemberState.NotReady)], Bots = 1 },
             _ => own,
         };

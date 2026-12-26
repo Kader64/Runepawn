@@ -11,13 +11,13 @@ namespace Runepawn.Contracts.Matchmaking;
 /// <param name="Owner">Adds bots, removes players and starts the match. When they leave, the one who joined first takes over.</param>
 /// <param name="Members">In the order in which they joined.</param>
 /// <param name="Bots">Places taken by bots.</param>
-/// <param name="CanStart">At least <see cref="MinPlayers"/> players are here, and all of them are ready.</param>
+/// <param name="CanStart">At least <see cref="MinPlaces"/> places are taken, and all players are ready.</param>
 public sealed record Room(string Code, PlayerId Owner, IReadOnlyList<RoomMember> Members, int Bots, bool CanStart)
 {
     /// <summary>Players and bots together.</summary>
     public const int Places = 4;
-    /// <summary>Without the bots.</summary>
-    public const int MinPlayers = 2;
+    /// <summary>Players and bots together, so the owner may also play only with bots.</summary>
+    public const int MinPlaces = 2;
 }
 
 public sealed record RoomMember(PlayerSummary Player, RoomMemberState State);

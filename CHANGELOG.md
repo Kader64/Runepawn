@@ -4,6 +4,11 @@ What players notice in each version, newest first. Every such change adds its li
 
 ## Next version
 
+The app and the server have to be updated together.
+
+- In **Play with friends** you can also start alone with bots. One other player or one bot is enough.
+- The profile is shorter: the section "On the board" is gone.
+- The buttons to go back and to leave a room stand in line with the title, and the button that changes the name in line with the picture.
 - The Poisoner no longer has potions at its ears.
 - No souls fly around the head of the Soul Collector any more.
 - The Runemage is now called the Warden, because it protects your pawns. It wears a small shield in its hair instead of the rune stones.
