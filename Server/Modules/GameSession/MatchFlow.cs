@@ -411,7 +411,7 @@ internal sealed class MatchFlow
         {
             case PawnCaptured captured:
                 Add(captured.Pawn.Seat, lost: 1);
-                // The end of a Berserker's rage captures the player's own pawn.
+                // A bleeding Berserker captures itself, which is the player's own pawn.
                 if (captured.CapturedBy.Seat != captured.Pawn.Seat) Add(captured.CapturedBy.Seat, captured: 1);
                 break;
             case PawnReachedHome reached:

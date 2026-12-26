@@ -349,13 +349,21 @@ def status_shield():
     e.save()
 
 
-def status_rage():
-    e = Effect("status_rage", 1.2, loop=True)
-    part(e, "Ring", e.picture("rage", FLAT, False, False, (RAGE, 1)), at=(0.0, .05, 0.0), size=1.42)
-    e.track("Ring", "rotation", [(0, (0.0, 0.0, 0.0)), (1.2, (0.0, -2 * math.pi / 14 * 3, 0.0))])
-    pulse(e, "Ring", 1.36, 1.52)
-    part(e, "Beam", e.picture("beam", BEAM, True, False, (RAGE, .55)), at=(0.0, .02, 0.0), size=1.6)
-    pulse(e, "Beam", 1.45, 1.8)
+def status_bleeding():
+    e = Effect("status_bleeding", 1.8, loop=True)
+    # No ring: a red ring already means a pawn that can be aimed at.
+    part(e, "Glow", e.picture("glow", FLAT, False, False, ("#a3122a", 1)), at=(0.0, .05, 0.0), size=2.8)
+    part(e, "Beam", e.picture("beam", BEAM, True, False, (RAGE, .5)), at=(0.0, .02, 0.0), size=1.6)
+    pulse(e, "Beam", 1.45, 1.75)
+    drop, count, steps = e.picture("drop", SPRITE, False, False, (RAGE, 1)), 6, 12
+    for i in range(count):
+        a, way = 2 * math.pi * i * 2 / count + i, []
+        part(e, f"Drop{i}", drop, size=.3)
+        for step in range(steps + 1):  # each one falls once in a loop, faster and faster, and starts again while it is too small to be seen
+            phase = (step / steps + round(i * steps / count) / steps) % 1
+            way.append((1.8 * step / steps, phase))
+        e.track(f"Drop{i}", "position", [(t, (.54 * math.sin(a), 1.2 - 1.1 * p * p, .54 * math.cos(a))) for t, p in way])
+        e.track(f"Drop{i}", "scale", [(t, (max(.01, math.sin(math.pi * p)) * (.26 + .05 * (i % 3)),) * 3) for t, p in way])
     e.save()
 
 
@@ -572,7 +580,7 @@ def dice_lucky():
 for build in (pawn_move, pawn_capture, pawn_leave_base, confetti, ability_scent, ability_fools_immunity,
               ability_teleport, ability_toxic_shot, ability_place_trap, ability_backstab,
               ability_eternal_flame, ability_soul_harvest, ability_charge, ability_starvation, ability_call_of_the_sea,
-              dice_roll, commander_oracle, status_stunned, status_shield, status_rage, status_poison, ability_rage, ability_snowball, ability_rebirth, ability_brew,
+              dice_roll, commander_oracle, status_stunned, status_shield, status_bleeding, status_poison, ability_rage, ability_snowball, ability_rebirth, ability_brew,
               ability_ancestral_spirits, ability_turn_back_time, ability_rune_of_protection, ability_cannonball, ability_grappling_hook,
               commander_herald, dice_lucky):
     build()

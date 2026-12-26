@@ -30,12 +30,12 @@ internal sealed record Rulebook(
     {
         var waiting = new Dictionary<StatusEffectId, WaitingEffect>
         {
-            [StatusEffects.Speed] = new LongerMove(balance.Effects.SpeedSteps),
+            [StatusEffects.Speed] = new WorksDuringMove(StatusEffects.Speed),
             [StatusEffects.Shield] = new ShieldMovedPawn(balance.Of(AbilityIds.Brew).Value("shieldTurns")),
             [StatusEffects.Renewal] = new RenewAbility(),
         };
         var trap = new Trap();
-        var fire = new Fire(AbilityIds.EternalFlame, balance.Of(AbilityIds.EternalFlame).Value("fireTurns"));
+        var fire = new Fire(AbilityIds.EternalFlame, balance.Of(AbilityIds.EternalFlame).ByPlayers("fireTurns"));
         var abilities = new Dictionary<PawnTypeId, Ability>
         {
             [PawnTypes.Wolf] = WorkingAlone(AbilityIds.Scent,
@@ -46,24 +46,22 @@ internal sealed record Rulebook(
                 new ApplyStatus(StatusEffects.Poison, balance.Of(AbilityIds.ToxicShot).Value("poisonTurns"))),
             [PawnTypes.Trapper] = Active(AbilityIds.PlaceTrap, Targets.None, new LeaveOnTile(trap)),
             [PawnTypes.Assassin] = Active(AbilityIds.Backstab, Targets.EnemiesOnTrack,
-                new JumpBehind(balance.Of(AbilityIds.Backstab).Value("sightRange"))),
+                new JumpBehind(balance.Of(AbilityIds.Backstab).Value("sightRange"), balance.Of(AbilityIds.Backstab).Value("slowMoves"))),
             [PawnTypes.Inferno] = WorkingAlone(AbilityIds.EternalFlame, new LeaveBehind(fire)),
-            [PawnTypes.SoulCollector] = WorkingAlone(AbilityIds.SoulHarvest, new CollectSouls(new Dictionary<int, int>
-            {
-                [2] = balance.Of(AbilityIds.SoulHarvest).Value("soulsFor2Players"),
-                [3] = balance.Of(AbilityIds.SoulHarvest).Value("soulsFor3Players"),
-                [4] = balance.Of(AbilityIds.SoulHarvest).Value("soulsFor4Players"),
-            })),
+            [PawnTypes.SoulCollector] = WorkingAlone(AbilityIds.SoulHarvest, new CollectSouls(balance.Of(AbilityIds.SoulHarvest).ByPlayers("souls"))),
             [PawnTypes.Chivalry] = Active(AbilityIds.Charge, Targets.None,
                 new ChargeForward(balance.Of(AbilityIds.Charge).Value("stunTurns"))),
             [PawnTypes.Famine] = WorkingAlone(AbilityIds.Starvation,
                 new CaptureOnReachingHome(AbilityIds.Starvation, balance.Of(AbilityIds.Starvation).Amount("captures"))),
             [PawnTypes.Siren] = WorkingAlone(AbilityIds.CallOfTheSea, new PullEnemies(AbilityIds.CallOfTheSea,
-                balance.Of(AbilityIds.CallOfTheSea).Value("range"), balance.Of(AbilityIds.CallOfTheSea).Value("pullSteps"))),
+                balance.Of(AbilityIds.CallOfTheSea).Value("range"), balance.Of(AbilityIds.CallOfTheSea).Value("pullSteps"),
+                balance.Of(AbilityIds.CallOfTheSea).Value("slowMoves"))),
             [PawnTypes.Berserker] = Active(AbilityIds.Rage, Targets.None,
-                new ApplyStatusToSelf(StatusEffects.Rage, balance.Of(AbilityIds.Rage).Value("rageTurns"))) with
+                new ApplyStatusesToSelf(
+                    (StatusEffects.ExtraRoll, balance.Of(AbilityIds.Rage).Value("extraRolls")),
+                    (StatusEffects.Bleeding, balance.Of(AbilityIds.Rage).Value("bleedingTurns")))) with
             {
-                // The turn in which the rage starts counts, so after the roll one of its extra rolls would be lost.
+                // The turn in which the bleeding starts counts, so after the roll one of the turns with an extra roll would be lost.
                 IsOnlyBeforeRoll = true,
             },
             [PawnTypes.Snowman] = Active(AbilityIds.Snowball, Targets.EnemiesOnTrack,
@@ -78,7 +76,7 @@ internal sealed record Rulebook(
                 new ShieldAlly(balance.Of(AbilityIds.RuneOfProtection).Value("shieldTurns"))),
             [PawnTypes.Cannoneer] = Active(AbilityIds.Cannonball, Targets.EnemiesOnTrack, new FireCannon(
                 balance.Of(AbilityIds.Cannonball).Value("sightRange"), balance.Of(AbilityIds.Cannonball).Value("pushSteps"),
-                balance.Of(AbilityIds.Cannonball).Value("recoilSteps"), balance.Of(AbilityIds.Cannonball).Value("stunTurns"))),
+                balance.Of(AbilityIds.Cannonball).Value("stunTurns"))),
             [PawnTypes.Boatswain] = Active(AbilityIds.GrapplingHook, Targets.EnemiesOnTrack,
                 new PullPast(balance.Of(AbilityIds.GrapplingHook).Value("range"))),
         };
@@ -89,11 +87,13 @@ internal sealed record Rulebook(
         };
         var statuses = new Dictionary<StatusEffectId, Status>
         {
-            [StatusEffects.Poison] = new Poison(),
+            [StatusEffects.Poison] = new CapturesAtEnd(CaptureCause.Poison),
             [StatusEffects.Stunned] = new Stunned(),
             [StatusEffects.Shield] = new Shield(),
-            [StatusEffects.Rage] = new Rage(),
+            [StatusEffects.Bleeding] = new CapturesAtEnd(CaptureCause.Bleeding),
             [StatusEffects.ExtraRoll] = new ExtraRoll(),
+            [StatusEffects.Speed] = new ChangedMove(balance.Effects.SpeedSteps),
+            [StatusEffects.Slowed] = new ChangedMove(-balance.Effects.SlowSteps),
         };
         return new Rulebook(abilities, commanders, statuses, waiting, [trap, fire], balance.Rules);
 

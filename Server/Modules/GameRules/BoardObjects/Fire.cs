@@ -8,8 +8,8 @@ namespace Runepawn.Server.GameRules.BoardObjects;
 /// when the pawn that lit it is captured or enters home.
 /// </summary>
 /// <param name="ability">Announced to the players when it captures someone.</param>
-/// <param name="turns">Turns of the owner's player until it goes out, so every opponent has as many turns with it.</param>
-internal sealed class Fire(AbilityId ability, int turns) : BoardObject
+/// <param name="turnsByPlayers">Turns of the owner's player until it goes out, so every opponent has as many turns with it. For each number of players.</param>
+internal sealed class Fire(AbilityId ability, IReadOnlyDictionary<int, int> turnsByPlayers) : BoardObject
 {
     public override bool IsOn(Play play, int trackIndex, int seat) => play.State.Fires.Any(fire => fire.TrackIndex == trackIndex && fire.Owner.Seat == seat);
 
@@ -17,7 +17,7 @@ internal sealed class Fire(AbilityId ability, int turns) : BoardObject
 
     public override void Place(Play play, PawnRef owner, int trackIndex)
     {
-        play.State = play.State with { Fires = [.. play.State.Fires, new FireState(owner, trackIndex, turns)] };
+        play.State = play.State with { Fires = [.. play.State.Fires, new FireState(owner, trackIndex, turnsByPlayers[play.State.Seats.Count])] };
         play.Emit(new FirePlaced(owner, trackIndex));
     }
 

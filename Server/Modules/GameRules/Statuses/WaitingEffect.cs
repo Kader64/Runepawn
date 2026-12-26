@@ -6,8 +6,8 @@ namespace Runepawn.Server.GameRules.Statuses;
 /// <summary>An effect of the whole player that works on the next pawn moved by a roll and is gone after it.</summary>
 internal abstract class WaitingEffect
 {
-    /// <summary>Tiles added to the move. The player cannot skip them.</summary>
-    public virtual int BonusSteps => 0;
+    /// <summary>The status that the pawn has only during this move. One that it already has does not add up with it.</summary>
+    public virtual StatusEffectId? DuringMove => null;
 
     /// <summary>The status that the pawn gets with the move, before anything on the new tile works. <c>null</c> when there is none.</summary>
     public virtual StatusEffect? StatusFor(PawnRef pawn) => null;
@@ -19,9 +19,9 @@ internal abstract class WaitingEffect
     }
 }
 
-internal sealed class LongerMove(int steps) : WaitingEffect
+internal sealed class WorksDuringMove(StatusEffectId status) : WaitingEffect
 {
-    public override int BonusSteps => steps;
+    public override StatusEffectId? DuringMove => status;
 }
 
 /// <param name="turns">Rounds of the opponents that the shield lasts.</param>

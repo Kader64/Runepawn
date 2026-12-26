@@ -145,10 +145,14 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
         var target = 0;
         if (pawn.Steps is { } steps)
         {
-            var rolled = steps + roll;
+            // Speed that waited for the pawn does not add up with speed that it already has.
+            var statuses = pawn.Effects.Select(effect => effect.Id).Union(WaitingEffectsOf(pawn).Select(effect => effect.DuringMove).OfType<StatusEffectId>());
+            var rolled = roll + statuses.Sum(status => rules.Statuses[status].AddedSteps);
+            // A slowed pawn has nowhere to go after a 1.
+            if (rolled + bonus <= 0) return null;
             // Home needs no exact roll: a pawn that would go past it enters it.
-            target = Math.Min(Board.HomeSteps, rolled + bonus + WaitingEffectsOf(pawn).Sum(effect => effect.BonusSteps));
-            bonus = Math.Clamp(target - rolled, 0, bonus);
+            target = Math.Min(Board.HomeSteps, steps + rolled + bonus);
+            bonus = Math.Clamp(target - steps - rolled, 0, bonus);
         }
 
         var destination = Locate(pawn.Pawn.Seat, target);
@@ -242,6 +246,20 @@ internal sealed class Play(GameState state, Rulebook rules, Draw? draw = null)
     {
         var endsOfTurn = effect.TurnsLeft + (effect.FromNextTurn ? 1 : 0) ?? double.PositiveInfinity;
         return StatusOf(effect).IsStrongerWhenShorter ? -endsOfTurn : endsOfTurn;
+    }
+
+    /// <summary>Takes one turn or move from an effect with an end, and ends it after the last one.</summary>
+    public void CountDown(PawnRef pawn, StatusEffect effect)
+    {
+        if (effect.TurnsLeft is not { } left) return;
+
+        var current = Pawn(pawn);
+        Update(current with { Effects = [.. current.Effects.Select(e => e.Id == effect.Id ? effect with { TurnsLeft = left - 1 } : e)] });
+        Emit(new EffectTicked(pawn, effect.Id, left - 1));
+        if (left > 1) return;
+
+        RemoveEffect(pawn, effect.Id, EffectRemovalReason.Expired);
+        StatusOf(effect).OnExpired(this, Pawn(pawn), effect);
     }
 
     public void RemoveEffect(PawnRef pawn, StatusEffectId effect, EffectRemovalReason reason)

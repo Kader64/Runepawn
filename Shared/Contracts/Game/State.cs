@@ -53,7 +53,8 @@ public readonly record struct PawnRef(int Seat, int Slot);
 
 /// <param name="TurnsLeft">
 /// Turns of the owner of the affected pawn, the number that players see. Decreases at the end of their turn, so an effect applied in that
-/// turn counts it too, unless <see cref="FromNextTurn"/>. <c>null</c> when it does not end by itself.
+/// turn counts it too, unless <see cref="FromNextTurn"/>. An effect that works on the next moves of the pawn, such as speed, has the number of
+/// those moves here instead, and only they decrease it. <c>null</c> when it does not end by itself.
 /// </param>
 /// <param name="Source">Pawn that applied the effect.</param>
 public sealed record StatusEffect(StatusEffectId Id, int? TurnsLeft, PawnRef Source)

@@ -9,7 +9,8 @@ namespace Runepawn.Server.GameRules.Abilities.Passive;
 /// a shielded one stops next to the pawn.
 /// </summary>
 /// <param name="ability">Announced to the players when it pulls someone.</param>
-internal sealed class PullEnemies(AbilityId ability, int range, int steps) : PassivePart
+/// <param name="slowMoves">Next moves of a pulled enemy that are shorter.</param>
+internal sealed class PullEnemies(AbilityId ability, int range, int steps, int slowMoves) : PassivePart
 {
     public override void MovePawnsAtTurnStart(Play play, PawnState pawn)
     {
@@ -50,5 +51,6 @@ internal sealed class PullEnemies(AbilityId ability, int range, int steps) : Pas
             if (play.EnterTile(enemy)) return;
         }
         if (reached) play.Capture(enemy, siren.Pawn, CaptureCause.Siren);
+        else play.AddEffect(enemy, new StatusEffect(StatusEffects.Slowed, slowMoves, siren.Pawn));
     }
 }

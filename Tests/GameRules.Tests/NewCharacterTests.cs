@@ -120,7 +120,7 @@ public sealed class NewCharacterTests
         var game = new Scenario([Berserker]);
         var berserker = game.Mine(Berserker);
         game.OnTrack(berserker, 5).OnTrack(game.Mine(Wizard), 32).Use(berserker);
-        Assert.Equal(3, game.Single<EffectApplied>().Effect.TurnsLeft);
+        Assert.Equal([(StatusEffects.ExtraRoll, 3), (StatusEffects.Bleeding, 3)], Left());
 
         game.Roll(2).Move(berserker);
         Assert.Equal(berserker, game.Single<ExtraRollGranted>().OnlyFor);
@@ -130,7 +130,10 @@ public sealed class NewCharacterTests
 
         game.AssertOnTrack(berserker, 10);
         Assert.Empty(game.Events.OfType<ExtraRollGranted>());
-        Assert.Equal((1, 2), (game.State.ActiveSeat, game[berserker].Effects.Single().TurnsLeft));
+        Assert.Equal(1, game.State.ActiveSeat);
+        Assert.Equal([(StatusEffects.ExtraRoll, 2), (StatusEffects.Bleeding, 2)], Left());
+
+        IEnumerable<(StatusEffectId, int?)> Left() => game[berserker].Effects.Select(effect => (effect.Id, effect.TurnsLeft));
     }
 
     [Fact]
@@ -165,16 +168,40 @@ public sealed class NewCharacterTests
         game.OnTrack(game.Mine(Berserker), 5).OnTrack(game.Mine(Wizard), 32).Use(game.Mine(Berserker)).Roll(2).Move(game.Mine(Wizard));
 
         Assert.Empty(game.Events.OfType<ExtraRollGranted>());
+        // The turn counts for the bleeding, but the extra rolls wait for the Berserker.
+        Assert.Equal([3, 2], game[game.Mine(Berserker)].Effects.Select(effect => effect.TurnsLeft));
     }
 
     [Fact]
-    public void Berserker_is_captured_when_the_rage_ends_on_the_track()
+    public void A_6_stops_the_bleeding_instead_of_a_move()
+    {
+        var game = Raging(turnsLeft: 1, steps: 20);
+        game.Roll(6).Do(new CurePawn(game.Mine(Berserker)));
+
+        game.AssertOnTrack(game.Mine(Berserker), 20);
+        Assert.Equal((1, StatusEffects.ExtraRoll), (game.State.ActiveSeat, Assert.Single(game[game.Mine(Berserker)].Effects).Id));
+    }
+
+    [Fact]
+    public void Shield_saves_a_pawn_from_the_end_of_its_bleeding()
+    {
+        var game = Raging(turnsLeft: 1, steps: 20);
+        var berserker = game.Mine(Berserker);
+        game.OnTrack(game.Mine(Wizard), 5).Set(game[berserker] with { Effects = [new(StatusEffects.Shield, 1, berserker), new(StatusEffects.Bleeding, 1, berserker)] })
+            .Roll(2).Move(game.Mine(Wizard));
+
+        game.AssertOnTrack(berserker, 20);
+        Assert.Equal(CaptureCause.Bleeding, game.Single<CaptureBlocked>().Cause);
+    }
+
+    [Fact]
+    public void Berserker_is_captured_when_the_bleeding_ends_on_the_track()
     {
         var game = Raging(turnsLeft: 1, steps: 20);
         game.Roll(2).Move(game.Mine(Berserker)).Roll(2).Move(game.Mine(Berserker));
 
         game.AssertInBase(game.Mine(Berserker));
-        Assert.Equal(CaptureCause.Rage, game.Single<PawnCaptured>().Cause);
+        Assert.Equal(CaptureCause.Bleeding, game.Single<PawnCaptured>().Cause);
         Assert.Equal(1, game[game.Mine(Berserker)].AbilityUsesLeft);
     }
 
@@ -188,7 +215,7 @@ public sealed class NewCharacterTests
 
         Assert.Equal(PawnZone.Home, game[game.Mine(Berserker)].Location.Zone);
         Assert.Empty(game[game.Mine(Berserker)].Effects);
-        Assert.Equal(EffectRemovalReason.ReachedHome, game.Single<EffectRemoved>().Reason);
+        Assert.All(game.Events.OfType<EffectRemoved>(), removed => Assert.Equal(EffectRemovalReason.ReachedHome, removed.Reason));
     }
 
     // Phoenix
@@ -362,7 +389,7 @@ public sealed class NewCharacterTests
         var game = new Scenario([Berserker]);
         var berserker = game.Mine(Berserker);
         game.At(berserker, steps);
-        return game.Set(game[berserker] with { AbilityUsesLeft = 0, Effects = [new StatusEffect(StatusEffects.Rage, turnsLeft, berserker)] });
+        return game.Set(game[berserker] with { AbilityUsesLeft = 0, Effects = [new(StatusEffects.ExtraRoll, 3, berserker), new(StatusEffects.Bleeding, turnsLeft, berserker)] });
     }
 
     private static (Scenario Game, PawnRef Phoenix) CapturedPhoenix(int stacks, int drawn, int phoenixAt)

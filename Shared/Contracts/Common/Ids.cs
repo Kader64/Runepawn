@@ -135,14 +135,16 @@ public static class StatusEffects
     public static readonly StatusEffectId Stunned = new("stunned");
     /// <summary>The pawn cannot be captured in any way.</summary>
     public static readonly StatusEffectId Shield = new("shield");
-    /// <summary>The pawn gets extra rolls, and is captured at the end if it is still on the track.</summary>
-    public static readonly StatusEffectId Rage = new("rage");
-    /// <summary>A move of the pawn gives an extra roll. Also the roll that a player gets for a pawn that has just left StartBase.</summary>
+    /// <summary>The pawn is captured at the end, like by poison.</summary>
+    public static readonly StatusEffectId Bleeding = new("bleeding");
+    /// <summary>A move of the pawn gives it an extra roll.</summary>
     public static readonly StatusEffectId ExtraRoll = new("extra_roll");
-    /// <summary>The next move is longer. Only as a waiting effect of a player, see <c>SeatState.WaitingEffects</c>.</summary>
+    /// <summary>The next move is longer. Also a waiting effect of a player, see <c>SeatState.WaitingEffects</c>.</summary>
     public static readonly StatusEffectId Speed = new("speed");
+    /// <summary>The next move is shorter.</summary>
+    public static readonly StatusEffectId Slowed = new("slowed");
     /// <summary>The next moved pawn gets its ability back. Only as a waiting effect of a player.</summary>
     public static readonly StatusEffectId Renewal = new("renewal");
 
-    public static readonly IReadOnlyList<StatusEffectId> All = [Poison, Stunned, Shield, Rage, ExtraRoll, Speed, Renewal];
+    public static readonly IReadOnlyList<StatusEffectId> All = [Poison, Stunned, Shield, Bleeding, ExtraRoll, Speed, Slowed, Renewal];
 }

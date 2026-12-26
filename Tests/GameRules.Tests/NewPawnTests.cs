@@ -37,6 +37,14 @@ public sealed class EternalFlameTests
     }
 
     [Fact]
+    public void Fire_burns_for_as_long_as_the_number_of_players_says()
+    {
+        var game = new Scenario([Inferno], players: 4);
+        game.OnTrack(game.Mine(Inferno), 5).Roll(3).Move(game.Mine(Inferno));
+        Assert.Equal(2, Assert.Single(game.State.Fires).TurnsLeft);
+    }
+
+    [Fact]
     public void Burns_for_three_turns_of_every_opponent()
     {
         _game.OnTrack(Fire, 32).Roll(3).Move(Fire);
@@ -428,6 +436,8 @@ public sealed class CallOfTheSeaTests
         _game.AssertOnTrack(Enemy, to);
         Assert.Equal((0, TurnPhase.BeforeRoll), (_game.State.ActiveSeat, _game.State.Phase));
         Assert.Equal(from == to ? 0 : 1, _game.Events.OfType<AbilityUsed>().Count());
+        // Only an enemy that has been pulled is slowed.
+        Assert.Equal(from == to ? [] : [new StatusEffect(StatusEffects.Slowed, 1, MySiren)], _game[Enemy].Effects);
     }
 
     [Theory]

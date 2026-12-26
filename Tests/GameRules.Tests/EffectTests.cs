@@ -54,4 +54,41 @@ public sealed class EffectTests
         Assert.Empty(_game.Events.OfType<ExtraRollGranted>());
         Assert.Equal(1, _game.State.ActiveSeat);
     }
+
+    // Effects that count moves
+
+    [Fact]
+    public void Slowed_pawn_goes_one_tile_less_and_only_once()
+    {
+        Slow(1).Roll(4).Move(Ally);
+
+        _game.AssertOnTrack(Ally, 8);
+        Assert.Equal(3, _game.Single<PawnMoved>().Steps);
+        Assert.Empty(_game[Ally].Effects);
+    }
+
+    [Fact]
+    public void Slowed_pawn_cannot_move_after_a_1_and_stays_slowed()
+    {
+        Slow(1).OnTrack(Other, 22).Roll(1);
+        Assert.False(_game.Can(new MovePawn(Ally)));
+
+        _game.Move(Other);
+        Assert.Equal(1, _game.State.ActiveSeat);
+        Assert.Equal(1, Assert.Single(_game[Ally].Effects).TurnsLeft);
+    }
+
+    [Fact]
+    public void Speed_makes_up_for_slowness_and_does_not_add_up_with_itself()
+    {
+        // Speed is 2 tiles here.
+        Slow(2).Set(_game[Ally] with { Effects = [.. _game[Ally].Effects, new(StatusEffects.Speed, 1, Ally)] });
+        _game.State = _game.State with { Seats = [_game.State.Seats[0] with { WaitingEffects = [StatusEffects.Speed] }, .. _game.State.Seats.Skip(1)] };
+        _game.Roll(1).Move(Ally);
+
+        _game.AssertOnTrack(Ally, 7);
+        Assert.Equal(new StatusEffect(StatusEffects.Slowed, 1, Ally), Assert.Single(_game[Ally].Effects));
+    }
+
+    private Scenario Slow(int moves) => _game.OnTrack(Ally, 5).Set(_game[Ally] with { Effects = [new(StatusEffects.Slowed, moves, Ally)] });
 }

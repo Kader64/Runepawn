@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjjfm483oekv7"
-path="res://.godot/imported/effect_rage.svg-06f486d0cf210a36b5a0a04a7c965a7c.ctex"
+uid="uid://88w0lx2s1ev0"
+path="res://.godot/imported/effect_slowed.svg-c550a7969ebd4f48493cafbc2fe2ca47.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Ui/effect_rage.svg"
-dest_files=["res://.godot/imported/effect_rage.svg-06f486d0cf210a36b5a0a04a7c965a7c.ctex"]
+source_file="res://Assets/Ui/effect_slowed.svg"
+dest_files=["res://.godot/imported/effect_slowed.svg-c550a7969ebd4f48493cafbc2fe2ca47.ctex"]
 
 [params]
 

@@ -243,13 +243,15 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
             return;
         }
 
+        foreach (var effect in play.Pawn(pawn.Pawn).Effects.Where(effect => play.StatusOf(effect) is { CountsMoves: true, GivesExtraRoll: false }))
+            play.CountDown(pawn.Pawn, effect);
         // The trap works first, so it also protects the pawn standing on it.
         if (play.EnterTile(pawn.Pawn)) return;
         CaptureOccupant(play, pawn.Pawn, plan);
         foreach (var passive in play.PassivesOf(play.Pawn(pawn.Pawn))) passive.OnMoved(play, pawn);
-        var moved = play.Pawn(pawn.Pawn);
-        if (!wasExtraRollForPawn && moved.Effects.Any(effect => play.StatusOf(effect).GivesExtraRoll))
-            GrantExtraRoll(play, onlyFor: pawn.Pawn);
+        if (wasExtraRollForPawn || play.Pawn(pawn.Pawn).Effects.FirstOrDefault(effect => play.StatusOf(effect).GivesExtraRoll) is not { } extraRoll) return;
+        play.CountDown(pawn.Pawn, extraRoll);
+        GrantExtraRoll(play, onlyFor: pawn.Pawn);
     }
 
     /// <summary>The next move uses up everything that waited for it, whether it helps this pawn or not.</summary>
@@ -398,18 +400,15 @@ internal sealed class GameRulesEngine(Rulebook rules) : IGameRules
         {
             // An earlier effect may have captured the pawn.
             if (!play.Pawn(pawn).Effects.Contains(effect)) return;
-            if (effect.TurnsLeft is not { } turns) continue;
+            if (play.StatusOf(effect).CountsMoves) continue;
 
-            var ticked = effect.FromNextTurn ? effect with { FromNextTurn = false } : effect with { TurnsLeft = turns - 1 };
+            if (!effect.FromNextTurn)
+            {
+                play.CountDown(pawn, effect);
+                continue;
+            }
             var current = play.Pawn(pawn);
-            play.Update(current with { Effects = [.. current.Effects.Select(e => e.Id == effect.Id ? ticked : e)] });
-            if (effect.FromNextTurn) continue;
-
-            play.Emit(new EffectTicked(pawn, effect.Id, turns - 1));
-            if (turns > 1) continue;
-
-            play.RemoveEffect(pawn, effect.Id, EffectRemovalReason.Expired);
-            play.StatusOf(effect).OnExpired(play, play.Pawn(pawn), effect);
+            play.Update(current with { Effects = [.. current.Effects.Select(e => e.Id == effect.Id ? effect with { FromNextTurn = false } : e)] });
         }
     }
 

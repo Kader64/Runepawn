@@ -24,7 +24,7 @@ Rolling and ending the turn score zero. An ability must gain more than its cost,
 | Place trap | when enemies approach the Trapper's tile |
 | Backstab | when it takes the Assassin out of danger or sets up a capture |
 | Charge | when it captures an enemy with something to lose |
-| Rage | when the Berserker is likely to reach its home before the rage ends |
+| Rage | when the Berserker is likely to reach its home before the bleeding ends |
 | Snowball | on the enemy that threatens most or has most to lose |
 | Brew | whenever it is ready |
 | Turn Back Time | on an enemy that threatens a pawn or loses its way home, also into a trap or fire |
@@ -43,7 +43,7 @@ The numbers that shape its play are in `BotWeights.cs`. The chances are estimate
 | --- | --- | --- |
 | `AbilityUse` | `AbilityUses/` | What the board looks like after the ability, when to use it, and how many turns it costs |
 | `Threat` | `Risks/Threat.cs` | How dangerous the pawn's ability is to an enemy pawn |
-| `Risk` | `Risks/Risk.cs` | How likely a pawn is lost in a way that does not depend on the enemy's type: a roll, poison, a trap |
+| `Risk` | `Risks/Risk.cs` | How likely a pawn is lost in a way that does not depend on the enemy's type: a roll, poison, bleeding, a trap |
 | `CannotCapture`, `IsImmune`, `StackWorth`, `CollectsStacks` | `PawnTraits` | Simple facts about the pawn |
 
 A new pawn whose parts exist needs only an entry in `Playbook`. Without an entry the bot treats it as a pawn without an ability: it uses the ability only when nothing else is allowed. The view does not contain the balance numbers, so `BotBalance` reads them from `Shared/Balance/characters.json`. An order of a commander needs an `AbilityUse` in the `Playbook` too; no commander gives orders yet.

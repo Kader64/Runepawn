@@ -372,9 +372,19 @@ public sealed class BackstabTests
 
         _game.AssertOnTrack(MyAssassin, 21);
         _game.AssertOnTrack(Enemy, 22);
+        Assert.Equal(new StatusEffect(StatusEffects.Slowed, 1, MyAssassin), Assert.Single(_game[Enemy].Effects));
         Assert.Equal((21, 0), (_game[MyAssassin].Steps, _game[MyAssassin].AbilityUsesLeft));
         Assert.Equal((0, TurnPhase.BeforeRoll), (_game.State.ActiveSeat, _game.State.Phase));
         Assert.Equal(new PawnTeleported(MyAssassin, new(PawnZone.Track, 25), new(PawnZone.Track, 21)), _game.Events[1]);
+    }
+
+    [Fact]
+    public void Jester_is_not_slowed()
+    {
+        var game = new Scenario([Assassin], [Jester]);
+        game.OnTrack(game.Theirs(Jester), 22).OnTrack(game.Mine(Assassin), 25).Use(game.Mine(Assassin), game.Theirs(Jester));
+        game.AssertOnTrack(game.Mine(Assassin), 21);
+        Assert.Empty(game[game.Theirs(Jester)].Effects);
     }
 
     [Fact]
@@ -427,6 +437,6 @@ public sealed class BackstabTests
         _game.Do(Stab);
 
         _game.AssertInBase(MyAssassin);
-        Assert.Equal([typeof(AbilityUsed), typeof(PawnTeleported), typeof(TrapTriggered), typeof(PawnCaptured)], _game.Events.Select(e => e.GetType()));
+        Assert.Equal([typeof(AbilityUsed), typeof(PawnTeleported), typeof(EffectApplied), typeof(TrapTriggered), typeof(PawnCaptured)], _game.Events.Select(e => e.GetType()));
     }
 }

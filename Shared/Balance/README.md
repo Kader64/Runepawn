@@ -13,7 +13,7 @@
 | `values` | Settings that belong only to this ability, listed below |
 | `words` | Texts for the values that are words, used in descriptions |
 | `rules` | Rules for every player: `sureSixAfterTurns`, the turns without a pawn on the board before a guaranteed 6, and the [pace of a match](#pace-of-a-match) |
-| `effects` | Numbers of shared effects, the same for every character: `speedSteps`, the tiles that speed adds. See the [effect dictionary](../../Docs/effect-dictionary.md) |
+| `effects` | Numbers of shared effects, the same for every character: `speedSteps` and `slowSteps`, the tiles that speed adds and slowness takes. See the [effect dictionary](../../Docs/effect-dictionary.md) |
 | `sets` | Themed sets of 4 pawns, in the order to show them. `color` is the color in the interface, `pawns` are the ones in the game, and `coming` has the names of those that will join later. Places without a name are left out. A pawn is in one set at most, and sets change nothing in a match |
 | `starter` | What a new player owns, and their first loadout |
 
@@ -47,13 +47,16 @@ Leave a line out to turn the rule off for good. To turn it off only for a compar
 | `scent` | `bonusSteps` | Tiles added to a move |
 | `toxic_shot` | `poisonTurns` | Turns of the poisoned pawn's owner until it is captured |
 | `backstab` | `sightRange` | How far an enemy sees the Assassin, in tiles |
-| `eternal_flame` | `fireTurns` | Turns that a tile left by Inferno burns |
+| `backstab` | `slowMoves` | Next moves of that enemy that are shorter |
+| `eternal_flame` | `fireTurnsFor2Players`, `fireTurnsFor3Players`, `fireTurnsFor4Players` | Turns that a tile left by Inferno burns |
 | `soul_harvest` | `soulsFor2Players`, `soulsFor3Players`, `soulsFor4Players` | Souls of a full collection |
 | `charge` | `stunTurns` | Turns that Cavalry loses after a charge that ends at a corner |
 | `starvation` | `captures` | How many enemy pawns are captured: `"half"` (rounded up), `"all"`, or a number, e.g. `2` |
 | `call_of_the_sea` | `range` | How far the Siren reaches in each direction, in tiles |
 | `call_of_the_sea` | `pullSteps` | Tiles that a pawn is pulled each turn |
-| `rage` | `rageTurns` | Turns of the rage, with the one in which it starts |
+| `call_of_the_sea` | `slowMoves` | Next moves of a pulled pawn that are shorter |
+| `rage` | `extraRolls` | Moves of the Berserker that give an extra roll |
+| `rage` | `bleedingTurns` | Turns until the bleeding captures the Berserker, with the one in which it starts |
 | `snowball` | `stunTurns` | Turns that the hit pawn loses |
 | `rebirth` | `chance` | Chance to be reborn without stacks, in percent |
 | `rebirth` | `chancePerStack` | What every captured enemy adds, in percent |
@@ -61,7 +64,7 @@ Leave a line out to turn the rule off for good. To turn it off only for a compar
 | `turn_back_time` | `steps` | Tiles that the enemy is moved back |
 | `rune_of_protection` | `shieldTurns` | Rounds that the shield lasts |
 | `cannonball` | `sightRange` | How far the Cannoneer sees, in tiles |
-| `cannonball` | `pushSteps`, `recoilSteps` | Tiles that the enemy and the Cannoneer itself go back |
+| `cannonball` | `pushSteps` | Tiles that the enemy goes back |
 | `cannonball` | `stunTurns` | Turns that the hit pawn loses |
 | `grappling_hook` | `range` | How far the Boatswain reaches in each direction, in tiles |
 

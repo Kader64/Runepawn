@@ -47,14 +47,16 @@ internal sealed class PoisonRunsOut(BotWeights weights) : Risk
     }
 }
 
-/// <summary>A Berserker does not reach home before its rage ends.</summary>
-internal sealed class RageRunsOut : Risk
+/// <summary>The pawn does not reach home before its bleeding ends. Without the cure, which costs a 6 that would take it closer.</summary>
+internal sealed class BleedingRunsOut : Risk
 {
-    private const int RollsPerTurn = 2;
+    public override double For(Situation situation, BotPawn victim)
+    {
+        if (victim.TurnsOf(StatusEffects.Bleeding) is not { } left) return 0;
 
-    public override double For(Situation situation, BotPawn victim) => victim.TurnsOf(StatusEffects.Rage) is { } turns
-        ? 1 - ChanceToTravel(Board.HomeSteps - victim.Steps!.Value, situation.TurnsAhead(victim, turns) * RollsPerTurn)
-        : 0;
+        var turns = situation.TurnsAhead(victim, left);
+        return 1 - ChanceToTravel(Board.HomeSteps - victim.Steps!.Value, turns + Math.Min(turns, victim.TurnsOf(StatusEffects.ExtraRoll) ?? 0));
+    }
 
     /// <summary>Chance that this many rolls add up to the distance, when nothing stands in the way.</summary>
     private static double ChanceToTravel(int tiles, int rolls)

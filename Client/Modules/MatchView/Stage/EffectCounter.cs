@@ -35,7 +35,7 @@ internal sealed partial class EffectCounter : Node3D
     private static readonly float[] RowScales = [1, 0.8f, 0.68f], ColumnScales = [1, 0.6f, 0.45f];
 
     private static readonly StatusEffectId[] EffectsOnPawns =
-        [StatusEffects.Stunned, StatusEffects.Shield, StatusEffects.Rage, StatusEffects.Poison, StatusEffects.ExtraRoll];
+        [StatusEffects.Stunned, StatusEffects.Shield, StatusEffects.Bleeding, StatusEffects.Poison, StatusEffects.ExtraRoll, StatusEffects.Speed, StatusEffects.Slowed];
 
     /// <summary>From the bottom of the first column to the top of the last one.</summary>
     public IReadOnlyList<(StatusEffectId Effect, string Turns)> Shown { get; private set; } = [];

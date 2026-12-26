@@ -39,7 +39,7 @@ The root node of every `ability_*` and `commander_*` scene describes itself in i
 | `ability_starvation` | The Famine, when it enters home | 2.1 s | 0.55 s, the wheat withers and the pawns disappear |
 | `ability_call_of_the_sea` | The Siren, when it pulls | 1.9 s | 0.3 s, the pulled pawns start moving; the waves run in until 1.3 s |
 | `dice_roll` | Where the die lands, from the start of the roll | 1.5 s | Bounces at 0.18, 0.54 and 0.9 s |
-| `ability_rage` | The Berserker | 1.5 s | 0.3 s, `status_rage` may start |
+| `ability_rage` | The Berserker | 1.5 s | 0.3 s, `status_bleeding` may start |
 | `ability_snowball` | The target; the snowball flies in inside the scene | 1.6 s | 0.35 s, the snowball hits and `status_stunned` may start |
 | `ability_rebirth` | The start tile of the Phoenix | 1.3 s | 0.7 s, the pawn appears in the flames |
 | `ability_brew` | The Alchemist | 1.7 s | 0.65 s, the potion is ready |
@@ -61,10 +61,10 @@ A `status_*` scene shows an effect that stays on a pawn. All characters share th
 | --- | --- | --- |
 | `status_stunned` | Gold `#e0a010` | Ring and three stars around the head |
 | `status_shield` | Light blue `#6fd0ff` | Ring and bubble |
-| `status_rage` | Red `#ff3b30` | Jagged ring |
+| `status_bleeding` | Red `#ff3b30` | Dark red glow on the ground and falling drops. No ring, because a red ring means a pawn that can be aimed at |
 | `status_poison` | Green `#7bd957` | Glow on the ground and rising bubbles. No ring, because a green ring means a pawn that can move |
 
-The icons `Client/Assets/Ui/effect_<id>.svg` use the same colors: `stunned`, `shield`, `rage`, `poison`, `speed` and `renewal`.
+The icons `Client/Assets/Ui/effect_<id>.svg` use the same colors: `stunned`, `shield`, `bleeding`, `poison`, `extra_roll`, `speed`, `slowed` and `renewal`.
 
 `button_press` is the click of every button in the game.
 

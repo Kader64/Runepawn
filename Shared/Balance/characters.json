@@ -78,11 +78,11 @@
         "kind": "Active",
         "name": { "en": "Backstab", "pl": "Cios w plecy" },
         "description": {
-          "en": "Moves right behind an enemy that has it in **Line of Sight**.\n- Up to {sightRange} tiles away.\n- The tile must be free and not before your start tile.\n- Does not capture.\n> **Line of Sight:** the first pawn ahead.",
-          "pl": "Staje tuż za przeciwnikiem, który ma go w **polu widzenia**.\n- Z odległości do {sightRange} pól.\n- Pole musi być wolne i nie może leżeć przed twoim startem.\n- Nie zbija.\n> **Pole widzenia:** pierwszy pionek z przodu."
+          "en": "Moves right behind an enemy that has it in **Line of Sight** and **Slows** it for {slowMoves} move.\n- Up to {sightRange} tiles away. Does not capture.\n- The tile must be free and not before your start tile.\n- **Slowed:** the pawn's next move is {slowSteps} tile shorter.\n> **Line of Sight:** the first pawn ahead.",
+          "pl": "Staje tuż za przeciwnikiem, który ma go w **polu widzenia**, i **spowalnia** go na {slowMoves} ruch.\n- Z odległości do {sightRange} pól. Nie zbija.\n- Pole musi być wolne i nie może leżeć przed twoim startem.\n- **Spowolnienie:** następny ruch pionka jest o {slowSteps} pole krótszy.\n> **Pole widzenia:** pierwszy pionek z przodu."
         },
         "usesPerLife": 1,
-        "values": { "sightRange": 3 }
+        "values": { "sightRange": 3, "slowMoves": 1 }
       }
     },
     {
@@ -93,10 +93,10 @@
         "kind": "Passive",
         "name": { "en": "Fire Trail", "pl": "Ognisty ślad" },
         "description": {
-          "en": "After each move leaves **Fire** on the tile where it stood.\n- The Fire burns for {fireTurns} turns and captures every enemy that stops on it.\n- It replaces a trap on that tile.\n- Not on start tiles.\n- Goes out when Inferno is captured or enters home.",
-          "pl": "Po każdym ruchu zostawia **ogień** na polu, na którym stało.\n- Ogień płonie {fireTurns} tury i zbija każdego przeciwnika, który na nim stanie.\n- Zastępuje pułapkę na tym polu.\n- Nie na polach startowych.\n- Gaśnie, gdy Inferno zostanie zbite lub wejdzie do bazy."
+          "en": "After each move leaves **Fire** on the tile where it stood.\n- The Fire burns for {fireTurnsFor2Players} turns ({fireTurnsFor3Players} with 3 players, {fireTurnsFor4Players} with 4) and captures every enemy that stops on it.\n- It replaces a trap on that tile.\n- Not on start tiles.\n- Goes out when Inferno is captured or enters home.",
+          "pl": "Po każdym ruchu zostawia **ogień** na polu, na którym stało.\n- Ogień płonie {fireTurnsFor2Players} tur ({fireTurnsFor3Players} przy 3 graczach, {fireTurnsFor4Players} przy 4) i zbija każdego przeciwnika, który na nim stanie.\n- Zastępuje pułapkę na tym polu.\n- Nie na polach startowych.\n- Gaśnie, gdy Inferno zostanie zbite lub wejdzie do bazy."
         },
-        "values": { "fireTurns": 3 }
+        "values": { "fireTurnsFor2Players": 5, "fireTurnsFor3Players": 4, "fireTurnsFor4Players": 3 }
       }
     },
     {
@@ -150,10 +150,10 @@
         "kind": "Passive",
         "name": { "en": "Call of the Sea", "pl": "Zew morza" },
         "description": {
-          "en": "At the start of your turn, **pulls** enemies within {range} tiles closer by {pullSteps}.\n- Works in both directions.\n- An enemy that reaches the Siren is captured.\n- A taken tile or the end of its path stops an enemy.",
-          "pl": "Na początku twojej tury **przyciąga** przeciwników z {range} pól o {pullSteps} pole.\n- Działa w obie strony.\n- Przeciwnik, który dotrze do Syreny, zostaje zbity.\n- Zatrzymuje go zajęte pole lub koniec jego trasy."
+          "en": "At the start of your turn, **pulls** enemies within {range} tiles closer by {pullSteps} and **Slows** them for {slowMoves} move.\n- Works in both directions.\n- An enemy that reaches the Siren is captured.\n- A taken tile or the end of its path stops an enemy.\n> **Slowed:** the pawn's move is {slowSteps} tile shorter, so it stays after a rolled 1.",
+          "pl": "Na początku twojej tury **przyciąga** przeciwników z {range} pól o {pullSteps} pole i **spowalnia** ich na {slowMoves} ruch.\n- Działa w obie strony.\n- Przeciwnik, który dotrze do Syreny, zostaje zbity.\n- Zatrzymuje go zajęte pole lub koniec jego trasy.\n> **Spowolnienie:** ruch pionka jest o {slowSteps} pole krótszy, więc po wyrzuceniu 1 pionek stoi."
         },
-        "values": { "range": 5, "pullSteps": 1 }
+        "values": { "range": 5, "pullSteps": 1, "slowMoves": 1 }
       }
     },
     {
@@ -164,11 +164,11 @@
         "kind": "Active",
         "name": { "en": "Rage", "pl": "Szał" },
         "description": {
-          "en": "Falls into a **Rage** for {rageTurns} turns: its move gives an **Extra Roll**.\n- Used only before the roll, and the current turn counts.\n- Once per turn. Only the Berserker can use that roll.\n- It is captured when the Rage ends before it enters home.",
-          "pl": "Wpada w **szał** na {rageTurns} tury: jego ruch daje **dodatkowy rzut**.\n- Tylko przed rzutem, a bieżąca tura też się liczy.\n- Raz na turę. Tylko Berserker może użyć tego rzutu.\n- Gdy szał skończy się, zanim Berserker wejdzie do bazy, zostaje zbity."
+          "en": "Gets an **Extra Roll** for {extraRolls} moves and **Bleeds** for {bleedingTurns} turns.\n- Only before the roll. The current turn counts.\n- **Extra Roll:** once per turn its move gives it another roll.\n- Cured by giving up the move after a rolled 6.\n> **Bleeding:** captures the pawn when it ends. A Shield saves it.",
+          "pl": "Dostaje **dodatkowy rzut** na {extraRolls} ruchy i **krwawi** przez {bleedingTurns} tury.\n- Tylko przed rzutem, a bieżąca tura też się liczy.\n- **Dodatkowy rzut:** raz na turę jego ruch daje mu jeszcze jeden rzut.\n- Leczy je rezygnacja z ruchu po wyrzuceniu 6.\n> **Krwawienie:** gdy się skończy, zbija pionka. Osłona go ratuje."
         },
         "usesPerLife": 1,
-        "values": { "rageTurns": 3 }
+        "values": { "extraRolls": 3, "bleedingTurns": 3 }
       }
     },
     {
@@ -208,8 +208,8 @@
         "kind": "Active",
         "name": { "en": "Brew", "pl": "Mikstura" },
         "description": {
-          "en": "Brews a random **Potion** for the next pawn you move.\n- **Speed:** moves {speedSteps} tiles further.\n- **Shield:** cannot be captured for {shieldTurns} turn.\n- **Renewal:** ends the cooldown of its ability.\n- Leaving the start base does not use it up.",
-          "pl": "Warzy losową **miksturę** dla następnego pionka, którym się ruszysz.\n- **Szybkość:** idzie o {speedSteps} pola dalej.\n- **Osłona:** przez {shieldTurns} turę nie można go zbić.\n- **Odnowienie:** kończy odliczanie jego umiejętności.\n- Wyjście z bazy startowej jej nie zużywa."
+          "en": "Brews a random **Potion** for the next pawn you move.\n- **Speed:** moves {speedSteps} tile further.\n- **Shield:** cannot be captured for {shieldTurns} turn.\n- **Renewal:** ends the cooldown of its ability.\n- Leaving the start base does not use it up.",
+          "pl": "Warzy losową **miksturę** dla następnego pionka, którym się ruszysz.\n- **Szybkość:** idzie o {speedSteps} pole dalej.\n- **Osłona:** przez {shieldTurns} turę nie można go zbić.\n- **Odnowienie:** kończy odliczanie jego umiejętności.\n- Wyjście z bazy startowej jej nie zużywa."
         },
         "cooldownTurns": 3,
         "values": { "shieldTurns": 1 }
@@ -223,8 +223,8 @@
         "kind": "Passive",
         "name": { "en": "Ancestral Spirits", "pl": "Duchy przodków" },
         "description": {
-          "en": "When an opponent captures another of your pawns, the next pawn you move gets **Speed**.\n- Only while the Shaman is on the board.\n- Leaving the start base does not use it up.\n- It does not add up.\n> **Speed:** moves {speedSteps} tiles further.",
-          "pl": "Gdy przeciwnik zbije inny twój pionek, następny pionek, którym się ruszysz, dostaje **szybkość**.\n- Tylko gdy Szaman jest na planszy.\n- Wyjście z bazy startowej jej nie zużywa.\n- Nie sumuje się.\n> **Szybkość:** idzie o {speedSteps} pola dalej."
+          "en": "When an opponent captures another of your pawns, the next pawn you move gets **Speed**.\n- Only while the Shaman is on the board.\n- Leaving the start base does not use it up.\n- It does not add up.\n> **Speed:** moves {speedSteps} tile further.",
+          "pl": "Gdy przeciwnik zbije inny twój pionek, następny pionek, którym się ruszysz, dostaje **szybkość**.\n- Tylko gdy Szaman jest na planszy.\n- Wyjście z bazy startowej jej nie zużywa.\n- Nie sumuje się.\n> **Szybkość:** idzie o {speedSteps} pole dalej."
         }
       }
     },
@@ -266,11 +266,11 @@
         "kind": "ActiveTurn",
         "name": { "en": "Cannonball", "pl": "Kula armatnia" },
         "description": {
-          "en": "Hits the enemy in its **Line of Sight** up to {sightRange} tiles away: sends it back {pushSteps} tiles and **Stuns** it for {stunTurns} turn.\n- The recoil moves the Cannoneer back {recoilSteps} tile.\n- A pawn stays in place when its new tile is taken or before its start.\n- Does not capture, but can push into a trap or fire.\n> **Line of Sight:** the first pawn ahead.",
-          "pl": "Trafia przeciwnika w **polu widzenia** do {sightRange} pól: cofa go o {pushSteps} pola i **ogłusza** na {stunTurns} turę.\n- Odrzut cofa Kanoniera o {recoilSteps} pole.\n- Pionek zostaje na miejscu, gdy nowe pole jest zajęte lub leży przed jego startem.\n- Nie zbija, ale może wepchnąć w pułapkę lub ogień.\n> **Pole widzenia:** pierwszy pionek z przodu."
+          "en": "Hits the enemy in its **Line of Sight** up to {sightRange} tiles away: sends it back {pushSteps} tiles and **Stuns** it for {stunTurns} turn.\n- The enemy stays in place when its new tile is taken or before its start.\n- Does not capture, but can push into a trap or fire.\n> **Line of Sight:** the first pawn ahead.",
+          "pl": "Trafia przeciwnika w **polu widzenia** do {sightRange} pól: cofa go o {pushSteps} pola i **ogłusza** na {stunTurns} turę.\n- Przeciwnik zostaje na miejscu, gdy nowe pole jest zajęte lub leży przed jego startem.\n- Nie zbija, ale może wepchnąć w pułapkę lub ogień.\n> **Pole widzenia:** pierwszy pionek z przodu."
         },
         "cooldownTurns": 3,
-        "values": { "sightRange": 6, "pushSteps": 2, "recoilSteps": 1, "stunTurns": 1 }
+        "values": { "sightRange": 6, "pushSteps": 2, "stunTurns": 1 }
       }
     },
     {
@@ -352,7 +352,7 @@
     "turnLimitFor2Players": 60,
     "turnLimitForMorePlayers": 75
   },
-  "effects": { "speedSteps": 2 },
+  "effects": { "speedSteps": 1, "slowSteps": 1 },
   "words": {
     "half": { "en": "half of them, rounded up", "pl": "połowę, zaokrągloną w górę" },
     "all": { "en": "all of them", "pl": "wszystkie" }

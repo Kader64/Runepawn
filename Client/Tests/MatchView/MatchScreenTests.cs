@@ -91,9 +91,9 @@ internal sealed partial class MatchScreenTests : EngineTestCase, IScreenNavigato
         var single = counter.RowHeight;
         counter.Show(new Dictionary<StatusEffectId, int?>
         {
-            [StatusEffects.Poison] = 3, [StatusEffects.Shield] = 1, [new("future")] = 2, [StatusEffects.Stunned] = 4, [StatusEffects.Rage] = 5,
+            [StatusEffects.Poison] = 3, [StatusEffects.Shield] = 1, [new("future")] = 2, [StatusEffects.Stunned] = 4, [StatusEffects.Bleeding] = 5,
         });
-        Check(counter.Shown.SequenceEqual([(StatusEffects.Shield, "1"), (new("future"), "2"), (StatusEffects.Poison, "3"), (StatusEffects.Stunned, "4"), (StatusEffects.Rage, "5")]), "The effects that end first come first.");
+        Check(counter.Shown.SequenceEqual([(StatusEffects.Shield, "1"), (new("future"), "2"), (StatusEffects.Poison, "3"), (StatusEffects.Stunned, "4"), (StatusEffects.Bleeding, "5")]), "The effects that end first come first.");
         Equal(5, counter.GetChildren().OfType<Sprite3D>().Count());
         Check(counter.RowHeight < single, "More rows must be smaller.");
         counter.Show(new Dictionary<StatusEffectId, int?> { [StatusEffects.ExtraRoll] = null, [StatusEffects.Poison] = 6 });

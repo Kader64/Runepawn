@@ -19,19 +19,17 @@ public sealed class PirateTests
     [Theory]
     [InlineData(6)]
     [InlineData(3)]
-    // The recoil makes room for the enemy.
-    [InlineData(2)]
-    public void Cannonball_sends_the_enemy_back_stuns_it_and_moves_the_Cannoneer_back(int distance)
+    public void Cannonball_sends_the_enemy_back_and_stuns_it_while_the_Cannoneer_stays(int distance)
     {
         _cannon.OnTrack(Gun, 22).OnTrack(Target, 22 + distance);
-        Assert.Equal(new PawnLocation(PawnZone.Track, 21), _cannon.Preview(Shot).Destination);
+        Assert.Null(_cannon.Preview(Shot).Destination);
 
         _cannon.Do(Shot);
-        _cannon.AssertOnTrack(Gun, 21);
+        _cannon.AssertOnTrack(Gun, 22);
         _cannon.AssertOnTrack(Target, 20 + distance);
         Assert.Equal(new StatusEffect(StatusEffects.Stunned, 1, Gun), Assert.Single(_cannon[Target].Effects));
         Assert.Equal((1, 3), (_cannon.State.ActiveSeat, _cannon[Gun].AbilityCooldownLeft));
-        Assert.Equal([-1, -2], _cannon.Events.OfType<PawnMoved>().Select(moved => moved.Steps));
+        Assert.Equal(-2, _cannon.Single<PawnMoved>().Steps);
     }
 
     [Fact]
@@ -44,11 +42,9 @@ public sealed class PirateTests
     }
 
     [Fact]
-    public void Pawns_that_have_no_tile_to_go_to_stay_and_the_enemy_is_still_stunned()
+    public void Enemy_that_has_no_tile_to_go_to_stays_and_is_still_stunned()
     {
         _cannon.At(Gun, 0).OnTrack(Target, 2);
-        Assert.Null(_cannon.Preview(Shot).Destination);
-
         _cannon.Do(Shot);
         _cannon.AssertOnTrack(Gun, 0);
         _cannon.AssertOnTrack(Target, 2);
@@ -64,12 +60,11 @@ public sealed class PirateTests
     }
 
     [Fact]
-    public void Cannonball_can_send_the_enemy_into_a_trap_and_the_recoil_too()
+    public void Cannonball_can_send_the_enemy_into_a_trap()
     {
-        var (mine, theirs) = (_cannon.Mine(Trapper), _cannon.Theirs(Trapper));
-        _cannon.OnTrack(mine, 10).WithTrap(mine, 25).OnTrack(theirs, 32).WithTrap(theirs, 21).OnTrack(Gun, 22).OnTrack(Target, 27).Do(Shot);
+        var trapper = _cannon.Mine(Trapper);
+        _cannon.OnTrack(trapper, 10).WithTrap(trapper, 25).OnTrack(Gun, 22).OnTrack(Target, 27).Do(Shot);
 
-        _cannon.AssertInBase(Gun);
         _cannon.AssertInBase(Target);
         Assert.Empty(_cannon.Events.OfType<EffectApplied>());
     }

@@ -15,12 +15,15 @@ internal sealed class ApplyStatus(StatusEffectId status, int turns) : ActiveEffe
         play.AddEffect(target!.Pawn, new StatusEffect(status, turns, user.Pawn));
 }
 
-/// <summary>Puts a status on the pawn itself. It cannot be used again while the status lasts.</summary>
-/// <param name="turns">Turns of the owner, counting the current one.</param>
-internal sealed class ApplyStatusToSelf(StatusEffectId status, int turns) : ActiveEffect
+/// <summary>Puts statuses on the pawn itself. It cannot be used while the pawn has one of them.</summary>
+/// <param name="statuses">Each with its turns of the owner, counting the current one, or its moves.</param>
+internal sealed class ApplyStatusesToSelf(params (StatusEffectId Id, int Turns)[] statuses) : ActiveEffect
 {
-    public override bool CanApply(Play play, PawnState user, PawnState? target) => user.Effects.All(effect => effect.Id != status);
+    public override bool CanApply(Play play, PawnState user, PawnState? target) =>
+        user.Effects.All(effect => statuses.All(status => status.Id != effect.Id));
 
-    public override void Apply(Play play, PawnState user, PawnState? target) =>
-        play.AddEffect(user.Pawn, new StatusEffect(status, turns, user.Pawn));
+    public override void Apply(Play play, PawnState user, PawnState? target)
+    {
+        foreach (var (id, turns) in statuses) play.AddEffect(user.Pawn, new StatusEffect(id, turns, user.Pawn));
+    }
 }

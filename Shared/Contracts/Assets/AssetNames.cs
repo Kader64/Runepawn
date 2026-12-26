@@ -59,7 +59,7 @@ public static class EffectNames
     public static string Commander(CommanderId commander) => "commander_" + commander.Value;
 
     /// <summary>Statuses with a loop that stays on the pawn as long as they last. The others show only their counter.</summary>
-    public static readonly IReadOnlyList<StatusEffectId> StatusLoops = [StatusEffects.Stunned, StatusEffects.Shield, StatusEffects.Rage, StatusEffects.Poison];
+    public static readonly IReadOnlyList<StatusEffectId> StatusLoops = [StatusEffects.Stunned, StatusEffects.Shield, StatusEffects.Bleeding, StatusEffects.Poison];
 
     /// <summary>Loop around the pawn, the same for every character that causes the status.</summary>
     public static string Status(StatusEffectId status) => "status_" + status.Value;
@@ -213,8 +213,9 @@ public static class UiNames
     public const string EffectPoison = "effect_poison.svg";
     public const string EffectStunned = "effect_stunned.svg";
     public const string EffectShield = "effect_shield.svg";
-    public const string EffectRage = "effect_rage.svg";
+    public const string EffectBleeding = "effect_bleeding.svg";
     public const string EffectExtraRoll = "effect_extra_roll.svg";
+    public const string EffectSlowed = "effect_slowed.svg";
     public const string EffectSpeed = "effect_speed.svg";
     public const string EffectRenewal = "effect_renewal.svg";
     /// <summary>What the ability of a pawn has collected, the same for every character. Shown among the effects.</summary>
