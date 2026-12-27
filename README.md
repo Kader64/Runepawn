@@ -26,7 +26,7 @@ All the rules and pawns are in the [project description](Docs/project-descriptio
 
 ## Download
 
-Published versions for Android (`.apk`) and Windows (`.zip`) are on the [Releases](https://github.com/Kader64/Ludo/releases) page.
+Published versions for Android (`.apk`) and Windows (`.zip`) are on the [Releases](https://github.com/Kader64/Runepawn/releases) page.
 
 The game is still in testing and has no public server, so you need [your own](#run-it-yourself). To connect, tap the server address at the top of the first screen, type the address of your server, run the test and close the panel. The game and the server must be from the same version.
 
