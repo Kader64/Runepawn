@@ -1,0 +1,16 @@
+{
+  "shop.title": "Shop",
+  "shop.loading": "Opening the shop…",
+  "shop.today": "Today",
+  "shop.today.hours": "Changes in {0} h",
+  "shop.today.minutes": "Changes in {0} min",
+  "shop.gift": "Gift",
+  "shop.gift.take": "Take",
+  "shop.gift.taken": "Taken",
+  "shop.commanders": "Commanders",
+  "shop.owned": "Owned",
+  "shop.whole_set": "Whole set",
+  "shop.buy.set": "All the missing pawns at once, cheaper than one by one.",
+  "shop.buy.separately": "One by one: {0}",
+  "shop.to_loadout": "To the loadout"
+}

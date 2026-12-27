@@ -1,0 +1,73 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Ui/ScreenMessage.cs" id="message"]
+[ext_resource type="Script" path="res://Ui/ScreenHeader.cs" id="header"]
+[ext_resource type="Script" path="res://Modules/ShopView/ShopScreen.cs" id="1"]
+[ext_resource type="Script" path="res://Ui/SpringScroll.cs" id="2"]
+[ext_resource type="Script" path="res://Modules/ShopView/ShopPage.cs" id="3"]
+[ext_resource type="Script" path="res://Modules/ShopView/Wall.cs" id="4"]
+
+[node name="ShopScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Backdrop" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Message" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("message")
+LoadingText = "shop.loading"
+
+[node name="List" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 136.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+scroll_deadzone = 24
+script = ExtResource("2")
+
+[node name="Page" type="Container" parent="List"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("3")
+
+[node name="Column" type="VBoxContainer" parent="List/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 136
+
+[node name="Header" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 136.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("header")
+Title = "shop.title"

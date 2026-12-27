@@ -1,0 +1,16 @@
+{
+  "shop.title": "Sklep",
+  "shop.loading": "Otwieranie sklepu…",
+  "shop.today": "Dzisiaj",
+  "shop.today.hours": "Zmiana za {0} godz.",
+  "shop.today.minutes": "Zmiana za {0} min",
+  "shop.gift": "Prezent",
+  "shop.gift.take": "Odbierz",
+  "shop.gift.taken": "Odebrany",
+  "shop.commanders": "Dowódcy",
+  "shop.owned": "Posiadane",
+  "shop.whole_set": "Cały zestaw",
+  "shop.buy.set": "Wszystkie brakujące pionki naraz, taniej niż osobno.",
+  "shop.buy.separately": "Osobno: {0}",
+  "shop.to_loadout": "Do zestawu"
+}

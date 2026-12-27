@@ -1,0 +1,201 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://Ui/SectionHeading.cs" id="heading"]
+[ext_resource type="Script" path="res://Ui/ScreenMessage.cs" id="message"]
+[ext_resource type="Script" path="res://Ui/ScreenHeader.cs" id="header"]
+[ext_resource type="Script" path="res://Ui/HeaderButton.cs" id="header_button"]
+[ext_resource type="Script" path="res://Modules/LoadoutView/LoadoutScreen.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Modules/LoadoutView/PawnCase.tscn" id="4"]
+[ext_resource type="Texture2D" path="res://Assets/Ui/background_loadout.svg" id="5"]
+[ext_resource type="Script" path="res://Ui/SpringScroll.cs" id="9"]
+[ext_resource type="Script" path="res://Ui/SpringPage.cs" id="10"]
+
+[node name="LoadoutScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+script = ExtResource("1")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Message" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("message")
+LoadingText = "loadout.loading"
+
+[node name="Content" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+offset_top = 136.0
+grow_vertical = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+scroll_deadzone = 24
+script = ExtResource("9")
+
+[node name="Page" type="Container" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("10")
+Top = 24.0
+
+[node name="Column" type="VBoxContainer" parent="Content/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Case" parent="Content/Page/Column" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="PawnsGap" type="Control" parent="Content/Page/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+mouse_filter = 2
+
+[node name="PawnsTitle" type="HBoxContainer" parent="Content/Page/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("heading")
+Text = "loadout.pawns"
+
+[node name="Filters" type="HBoxContainer" parent="Content/Page/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="SetRow" type="Control" parent="Content/Page/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 112)
+mouse_filter = 2
+
+[node name="SetScroll" type="ScrollContainer" parent="Content/Page/Column/SetRow"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = -24.0
+offset_top = -16.0
+offset_right = 24.0
+offset_bottom = 16.0
+mouse_filter = 1
+horizontal_scroll_mode = 3
+vertical_scroll_mode = 0
+scroll_deadzone = 24
+
+[node name="Margin" type="MarginContainer" parent="Content/Page/Column/SetRow/SetScroll"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="SetFilters" type="HBoxContainer" parent="Content/Page/Column/SetRow/SetScroll/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="SetHeader" type="CenterContainer" parent="Content/Page/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NoPawns" type="Label" parent="Content/Page/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"NoteLabel"
+custom_minimum_size = Vector2(0, 200)
+text = "loadout.filter.nothing"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PawnGrid" type="GridContainer" parent="Content/Page/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 24
+columns = 3
+
+[node name="Commanders" type="VBoxContainer" parent="Content/Page/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Gap" type="Control" parent="Content/Page/Column/Commanders"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+mouse_filter = 2
+
+[node name="CommandersTitle" type="HBoxContainer" parent="Content/Page/Column/Commanders"]
+layout_mode = 2
+script = ExtResource("heading")
+Text = "loadout.commanders"
+
+[node name="CommanderGrid" type="GridContainer" parent="Content/Page/Column/Commanders"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 24
+columns = 3
+
+[node name="End" type="Control" parent="Content/Page/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 60)
+mouse_filter = 2
+
+[node name="Header" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 136.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("header")
+Title = "loadout.title"
+
+[node name="Back" type="Button" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 0
+text = "loadout.back"
+script = ExtResource("header_button")

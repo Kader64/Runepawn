@@ -1,0 +1,55 @@
+<Solution>
+  <Folder Name="/Server/">
+    <Project Path="Server/Host/Runepawn.Server.Host.csproj" />
+    <Project Path="Tests/Host.Tests/Runepawn.Server.Host.Tests.csproj" />
+  </Folder>
+  <!-- Each server module adds its project and its tests inside its own folder, so parallel branches do not conflict. -->
+  <Folder Name="/Server/Bot/">
+    <Project Path="Server/Modules/Bot/Runepawn.Server.Bot.csproj" />
+    <Project Path="Tests/Bot.Tests/Runepawn.Server.Bot.Tests.csproj" />
+    <Project Path="Tests/Bot.Matches.Tests/Runepawn.Server.Bot.Matches.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Server/Economy/">
+    <Project Path="Server/Modules/Economy/Runepawn.Server.Economy.csproj" />
+    <Project Path="Tests/Economy.Tests/Runepawn.Server.Economy.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Server/GameRules/">
+    <Project Path="Server/Modules/GameRules/Runepawn.Server.GameRules.csproj" />
+    <Project Path="Tests/GameRules.Tests/Runepawn.Server.GameRules.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Server/GameSession/">
+    <Project Path="Server/Modules/GameSession/Runepawn.Server.GameSession.csproj" />
+    <Project Path="Tests/GameSession.Tests/Runepawn.Server.GameSession.Tests.csproj" />
+    <Project Path="Tests/GameSession.Matches.Tests/Runepawn.Server.GameSession.Matches.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Server/Identity/">
+    <Project Path="Server/Modules/Identity/Runepawn.Server.Identity.csproj" />
+    <Project Path="Tests/Identity.Tests/Runepawn.Server.Identity.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Server/Loadout/">
+    <Project Path="Server/Modules/Loadout/Runepawn.Server.Loadout.csproj" />
+    <Project Path="Tests/Loadout.Tests/Runepawn.Server.Loadout.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Server/Matchmaking/">
+    <Project Path="Server/Modules/Matchmaking/Runepawn.Server.Matchmaking.csproj" />
+    <Project Path="Tests/Matchmaking.Tests/Runepawn.Server.Matchmaking.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Server/Statistics/">
+    <Project Path="Server/Modules/Statistics/Runepawn.Server.Statistics.csproj" />
+    <Project Path="Tests/Statistics.Tests/Runepawn.Server.Statistics.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Shared/">
+    <Project Path="Shared/Contracts/Runepawn.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/Client/">
+    <Project Path="Client/Runepawn.Client.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/Database/Runepawn.Tests.Database.csproj" />
+    <Project Path="Tests/Client.MatchRecorder/Runepawn.Client.MatchRecorder.csproj" />
+    <Project Path="Tests/Client.ProbeServer/Runepawn.Client.ProbeServer.csproj" />
+    <Project Path="Tests/Client.Tests/Runepawn.Client.Tests.csproj" />
+    <Project Path="Tests/Architecture.Tests/Runepawn.Architecture.Tests.csproj" />
+    <Project Path="Tests/Contracts.Tests/Runepawn.Contracts.Tests.csproj" />
+  </Folder>
+</Solution>

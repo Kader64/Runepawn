@@ -1,0 +1,381 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Effects/Textures/ring.png" id="texture_ring"]
+[ext_resource type="Texture2D" path="res://Assets/Effects/Textures/glow.png" id="texture_glow"]
+[ext_resource type="Texture2D" path="res://Assets/Effects/Textures/flame.png" id="texture_flame"]
+[ext_resource type="Texture2D" path="res://Assets/Effects/Textures/sparkle.png" id="texture_sparkle"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = ExtResource("texture_ring")
+cull_mode = 2
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_2"]
+material = SubResource("StandardMaterial3D_1")
+size = Vector2(1, 1)
+
+[sub_resource type="Curve" id="Curve_3"]
+_data = [Vector2(0, 0.35), 0.0, 1.6667, 1, 1, Vector2(0.3, 0.85), 1.6667, 0.2143, 1, 1, Vector2(1, 1), 0.2143, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_4"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.4784, 0.1216, 1, 1, 0.4784, 0.1216, 1, 1, 0.4784, 0.1216, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = ExtResource("texture_glow")
+cull_mode = 2
+blend_mode = 1
+no_depth_test = true
+render_priority = 1
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_6"]
+material = SubResource("StandardMaterial3D_5")
+
+[sub_resource type="Curve" id="Curve_7"]
+_data = [Vector2(0, 0.4), 0.0, 2.0, 1, 1, Vector2(0.3, 1), 2.0, -0.4286, 1, 1, Vector2(1, 0.7), -0.4286, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_8"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.4784, 0.1216, 1, 1, 0.4784, 0.1216, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_9"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = ExtResource("texture_flame")
+cull_mode = 2
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_10"]
+material = SubResource("StandardMaterial3D_9")
+
+[sub_resource type="Curve" id="Curve_11"]
+_data = [Vector2(0, 0), 0.0, 5.5556, 1, 1, Vector2(0.18, 1), 5.5556, -0.2703, 1, 1, Vector2(0.55, 0.9), -0.2703, -2.0, 1, 1, Vector2(1, 0), -2.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="Gradient" id="Gradient_12"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 0.8471, 0.4157, 0.3529, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_13"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = ExtResource("texture_sparkle")
+cull_mode = 2
+blend_mode = 1
+no_depth_test = true
+render_priority = 1
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_14"]
+material = SubResource("StandardMaterial3D_13")
+
+[sub_resource type="Gradient" id="Gradient_15"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.9451, 0.7882, 1, 1, 0.4784, 0.1216, 1, 1, 0.4784, 0.1216, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_16"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_17"]
+material = SubResource("StandardMaterial3D_16")
+radial_segments = 14
+rings = 7
+
+[sub_resource type="Gradient" id="Gradient_18"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.4784, 0.2314, 0.3216, 1, 0.2902, 0.1451, 0.251, 1, 0.1725, 0.0902, 0.1882, 1)
+
+[sub_resource type="Animation" id="play"]
+length = 1.75
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Ring:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0.12),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Flash:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0.1),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("FlamesOutside:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0.1),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Embers:emitting")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0.15),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Smoke:emitting")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0.5),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/5/type = "method"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath(".")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(1.7),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"queue_free"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="library"]
+_data = {
+&"play": SubResource("play")
+}
+
+[node name="AbilityEternalFlame" type="Node3D"]
+metadata/moment = 0.1
+metadata/place = "target"
+
+[node name="Ring" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 0.55
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.0
+fixed_fps = 0
+local_coords = true
+mesh = SubResource("PlaneMesh_2")
+direction = Vector3(0.0, 1.0, 0.0)
+spread = 0.0
+gravity = Vector3(0.0, 0.0, 0.0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+damping_min = 0.0
+damping_max = 0.0
+scale_amount_min = 3.4
+scale_amount_max = 3.4
+scale_amount_curve = SubResource("Curve_3")
+color_ramp = SubResource("Gradient_4")
+angle_min = 0.0
+angle_max = 0.0
+custom_aabb = AABB(-3, -1, -3, 6, 6, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+
+[node name="Flash" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 0.35
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.0
+fixed_fps = 0
+local_coords = true
+mesh = SubResource("QuadMesh_6")
+direction = Vector3(0.0, 1.0, 0.0)
+spread = 0.0
+gravity = Vector3(0.0, 0.0, 0.0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+damping_min = 0.0
+damping_max = 0.0
+scale_amount_min = 3.0
+scale_amount_max = 3.0
+scale_amount_curve = SubResource("Curve_7")
+color_ramp = SubResource("Gradient_8")
+angle_min = 0.0
+angle_max = 0.0
+custom_aabb = AABB(-3, -1, -3, 6, 6, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="FlamesOutside" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.75
+one_shot = true
+explosiveness = 0.45
+lifetime_randomness = 0.2
+fixed_fps = 0
+local_coords = true
+mesh = SubResource("QuadMesh_10")
+direction = Vector3(0.0, 1.0, 0.0)
+spread = 6.0
+gravity = Vector3(0.0, 0.0, 0.0)
+initial_velocity_min = 0.5
+initial_velocity_max = 1.0
+damping_min = 0.0
+damping_max = 0.0
+scale_amount_min = 0.7
+scale_amount_max = 1.0
+scale_amount_curve = SubResource("Curve_11")
+color_ramp = SubResource("Gradient_12")
+angle_min = -8.0
+angle_max = 8.0
+custom_aabb = AABB(-3, -1, -3, 6, 6, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+emission_shape = 6
+emission_ring_axis = Vector3(0.0, 1.0, 0.0)
+emission_ring_radius = 1.0
+emission_ring_inner_radius = 0.85
+emission_ring_height = 0.05
+
+[node name="FlamesInside" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = true
+amount = 9
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.6
+lifetime_randomness = 0.2
+fixed_fps = 0
+local_coords = true
+mesh = SubResource("QuadMesh_10")
+direction = Vector3(0.0, 1.0, 0.0)
+spread = 5.0
+gravity = Vector3(0.0, 0.0, 0.0)
+initial_velocity_min = 0.9
+initial_velocity_max = 1.5
+damping_min = 0.0
+damping_max = 0.0
+scale_amount_min = 0.95
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("Curve_11")
+color_ramp = SubResource("Gradient_12")
+angle_min = -8.0
+angle_max = 8.0
+custom_aabb = AABB(-3, -1, -3, 6, 6, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+emission_shape = 6
+emission_ring_axis = Vector3(0.0, 1.0, 0.0)
+emission_ring_radius = 0.55
+emission_ring_inner_radius = 0.4
+emission_ring_height = 0.05
+
+[node name="Embers" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 20
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.5
+lifetime_randomness = 0.3
+fixed_fps = 0
+local_coords = true
+mesh = SubResource("QuadMesh_14")
+direction = Vector3(0.0, 1.0, 0.0)
+spread = 25.0
+gravity = Vector3(0.0, 0.0, 0.0)
+initial_velocity_min = 1.8
+initial_velocity_max = 3.2
+damping_min = 0.0
+damping_max = 0.0
+scale_amount_min = 0.2
+scale_amount_max = 0.4
+scale_amount_curve = SubResource("Curve_11")
+color_ramp = SubResource("Gradient_15")
+angle_min = 0.0
+angle_max = 0.0
+custom_aabb = AABB(-3, -1, -3, 6, 6, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+emission_shape = 6
+emission_ring_axis = Vector3(0.0, 1.0, 0.0)
+emission_ring_radius = 0.8
+emission_ring_inner_radius = 0.4
+emission_ring_height = 0.2
+
+[node name="Smoke" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 8
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.92
+lifetime_randomness = 0.3
+fixed_fps = 0
+local_coords = true
+mesh = SubResource("SphereMesh_17")
+direction = Vector3(0.0, 0.35, 0.0)
+spread = 180.0
+gravity = Vector3(0.0, 1.2, 0.0)
+initial_velocity_min = 0.7
+initial_velocity_max = 1.2
+damping_min = 2.5
+damping_max = 2.5
+scale_amount_min = 0.18
+scale_amount_max = 0.32
+scale_amount_curve = SubResource("Curve_11")
+color_ramp = SubResource("Gradient_18")
+angle_min = 0.0
+angle_max = 0.0
+custom_aabb = AABB(-3, -1, -3, 6, 6, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+radial_accel_min = 2.0
+radial_accel_max = 2.0
+emission_shape = 6
+emission_ring_axis = Vector3(0.0, 1.0, 0.0)
+emission_ring_radius = 0.7
+emission_ring_inner_radius = 0.5
+emission_ring_height = 0.1
+
+[node name="Player" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("library")
+}
+autoplay = &"play"

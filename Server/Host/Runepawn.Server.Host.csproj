@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>Runepawn.Server.Host</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <!-- Not used directly. JwtBearer brings in 10.0.2, which has a known vulnerability (GHSA-jhxf-6qff-p2jg). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <ProjectReference Include="../../Shared/Contracts/Runepawn.Contracts.csproj" />
+    <InternalsVisibleTo Include="Runepawn.Server.Host.Tests" />
+  </ItemGroup>
+
+  <!-- Every project in Server/Modules/<Module>/ is connected by itself, so adding a module never edits the Host. -->
+  <ItemGroup>
+    <ServerModule Include="../Modules/*/Runepawn.Server.*.csproj" />
+    <ProjectReference Include="@(ServerModule)" />
+  </ItemGroup>
+
+  <!-- Writes ServerModules.AddServerModules(), which calls Add<Module>() of each module. A missing method fails the build. -->
+  <Target Name="GenerateServerModules" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <ServerModulesFile>$(IntermediateOutputPath)ServerModules.g.cs</ServerModulesFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <ServerModule>
+        <ModuleName>$([System.String]::Copy('%(Filename)').Substring(16))</ModuleName>
+      </ServerModule>
+      <ServerModuleLine Include="// &lt;auto-generated /&gt;" />
+      <ServerModuleLine Include="@(ServerModule->'using %(Filename)%3B')" />
+      <ServerModuleLine Include="namespace Runepawn.Server.Host%3B" />
+      <ServerModuleLine Include="internal static class ServerModules { public static void AddServerModules(this IServiceCollection services) {" />
+      <ServerModuleLine Include="@(ServerModule->'services.Add%(ModuleName)()%3B')" />
+      <ServerModuleLine Include="} }" />
+      <Compile Include="$(ServerModulesFile)" />
+      <FileWrites Include="$(ServerModulesFile)" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(ServerModulesFile)" Lines="@(ServerModuleLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+</Project>
