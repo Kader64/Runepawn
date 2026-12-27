@@ -41,5 +41,5 @@ Later, without a date: sorting the collection instead of filtering it (by kind o
 - Kader approves every change of graphics, every new character and every change of balance before it goes to `develop`. Other pull requests are merged by Claude when the checks on GitHub pass.
 - Everything on a screen is aligned by measuring, not by eye. Graphics stay simple, because this is a phone game.
 - Run whole matches only when a change needs it, and speed them up.
-- Nobody but Kader approves changes to `main`, and it stays untouched until version 1.0.
+- Nobody but Kader approves changes to `main`.
 - Oracle keeps its cooldown of 3 turns, although simulations suggested 4 or 5.
